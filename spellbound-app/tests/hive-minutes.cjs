@@ -22,10 +22,23 @@
    Proved by breaking: with the two flush listeners removed, 7 fail (nothing is flushed, and the boot's
    own count is never stopped); with the drop-in's tracker left running after a flush, 6 fail (two
    trackers count every minute twice — 8 where there should be 2).
+   THE LEAVE SEAL (29 Nov 2026). Full run 7 read "(0)" at (6), and then this test alone failed about one run in eight —
+   on the live tree as often as on the new one (1 in 12 each, run side by side from the same folder): (5) read "2 → 0"
+   or (6) read "(0)". In every failure the page that came back had the household and the seed but not the feed — it had
+   started on storage from before the page it replaced wrote its last minutes, and a later page saw them again. The
+   browser, not the drop-in (switching the back-forward cache off changed nothing: 3 of 12). So, as store.js's reload
+   seal does for erase and restore: the page being left writes a seal in a pagehide listener added after the app's own,
+   so it is written after the app's flush (one page's writes reach the browser in order), and a page that comes back
+   without that seal started on older storage and proves nothing — the walk leaves and comes back again, five times at
+   most, and the checks always judge the page that came back (a note says when). The checks themselves are unchanged.
+   Measured: 26 of 26 green with the seal (16 in a scratch copy, 10 in place), 11 stale returns among them, each seen
+   (once it took four returns to come back sealed).
+   Broken again with the seal in place (SB_ROOT, a scratch root of symlinks with ONE file replaced): the two flush
+   listeners removed → 7 fail, as before; the ?demo sandbox taken out of index.html → (6) fails (4 where 3).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/hive-minutes.cjs                          */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
+const URL = 'file://' + (process.env.SB_ROOT || path.resolve(__dirname, '..')) + '/index.html';
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [
@@ -63,6 +76,17 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
     return pg.evaluate(() => typeof state !== 'undefined' && state.screen === 'app' && !!window.BZ_ACTIVITY); };
   const feed = () => pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('bizzing.activity') || 'null'); } catch (e) { return null; } });
   const mins = async () => ((await feed()) || { s: [] }).s.filter(x => x.a === 'bee').reduce((t, x) => t + (x.m || 0), 0);
+  /* THE LEAVE SEAL (header): sealLeave() puts a pagehide listener on the page about to be left — added after the app's
+     own, so it writes after the app's flush; comeBack() leaves (about:blank, a real pagehide) and boots, and a page that
+     came back without the seal started on storage older than the page it replaced: leave and come back again. */
+  let sealN = 0;
+  const sealLeave = async () => { const v = 'leave-' + (++sealN);
+    await pg.evaluate((v) => addEventListener('pagehide', () => { try { localStorage.setItem('__sb_leave', v); } catch (e) {} }), v); return v; };
+  const comeBack = async (seal) => { for (let k = 1; ; k++) {
+      await pg.goto('about:blank'); await boot();
+      if (await pg.evaluate(() => localStorage.getItem('__sb_leave')).catch(() => null) === seal) return;
+      if (k >= 5) { console.log('  note five returns never saw the leave seal — judging this one anyway'); return; }
+      console.log(`  note return ${k} started on storage from before the page left (no leave seal) — leaving and coming back again`); } };
   /* what a browser does when a tab is hidden or shown: the property changes, then the event fires */
   const show = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }, v);
@@ -114,18 +138,17 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   /* ---- 5. leaving the page: a real pagehide ---- */
   await drill(40);
   const pre = await mins();
-  await pg.goto('about:blank');
-  await boot();
+  await comeBack(await sealLeave());
   const left = await mins();
   ok(pre === 2 && left === 3, `a 40-second drill and then leaving the page (pagehide) is recorded: ${pre} → ${left}, want 3`);
 
   /* ---- 6. ?demo writes nothing to the real feed ---- */
+  const seal6 = await sealLeave();   /* the real page is left here, for ?demo */
   await boot(URL + '?demo');
   await pg.evaluate(() => { try { app.playGame('buzz'); render(); } catch (e) {} });
   await drill(70);
   await show('hidden'); await show('visible');
-  await pg.goto('about:blank');
-  await boot();
+  await comeBack(seal6);
   ok(await mins() === 3, `a ?demo drill, hidden and left, adds nothing to the real feed (${await mins()})`);
 
   await ctx.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
