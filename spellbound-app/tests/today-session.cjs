@@ -19,6 +19,11 @@
    fill → the one-filled-button check fails on the phone (light and dusk) and the desktop; the first-day Start opening
    Today's ten instead of goNext → the one-button check fails (light and dusk); a finish that pays a `stop` coin → the
    coins check and the card-equals-ledger check fail (13 against 8).
+   §1b (29 Nov 2026): full run 6 drew "ten" while "Today's ten" headed the page, and the leak check failed — on that
+   day's draw only. today.js now never draws a word its screen prints round the word (`shownWords`: its own strings,
+   the tab labels, the brand, the child's name, the shell's text); §1b offers the draw every word the asking screen
+   printed, first, and fails if one lands. Proved by breaking (a scratch root, ONE file — today.js — replaced): `fit` back
+   to `plain` → fails (enter, home, today, ten, words…); the child's name left out of shownWords → fails (hope).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/today-session.cjs                                              */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -97,6 +102,9 @@ function ribbon() { const r2 = document.querySelector('.sb-content .sb-home-r2')
     const word = () => pg.evaluate(() => { const T = active().today; return { i: T.i, w: T.ws[T.i] && T.ws[T.i].w, st: T.st }; });
     const leaks = [];
     let W0 = await word(); if (await leak()) leaks.push(W0.w);
+    /* every word the asking screen prints round the word (its masked meaning aside) — §1b offers them to the draw */
+    const onScreen = await pg.evaluate(() => { const m = document.querySelector('.td-mean'); if (m) m.style.display = 'none';
+      const t = document.querySelector('#root').innerText; if (m) m.style.display = ''; return [...new Set(t.toLowerCase().match(/[a-z]{3,}/g) || [])]; });
     await pg.keyboard.press('1'); const said = await pg.evaluate(() => window.__said.slice(-1)[0]);
     ok(said === W0.w, `the 1 key says the word (${said})`);
     await type(W0.w.slice(0, -1) + (W0.w.endsWith('e') ? 'a' : 'e')); await pg.keyboard.press('Enter');
@@ -137,6 +145,17 @@ function ribbon() { const r2 = document.querySelector('.sb-content .sb-home-r2')
     ok(/8 of 10 right/.test(done) && /See it/.test(done), `back on Home the ribbon says the day's ten are done: "${done}"`);
     const again = await pg.evaluate(async () => { const ws = active().today.ws.map((w) => w.w).join(); app.openToday(); await new Promise((r) => setTimeout(r, 300)); return { same: active().today.ws.map((w) => w.w).join() === ws, fin: !!document.querySelector('.td-fin') }; });
     ok(again.same && again.fin, 'opened again the same day, it is the same ten and the finish card — the day\'s session is built once');
+    /* 1b. the draw never takes a word the screen prints round it. "ten" under "Today's ten" was 28 Nov 2026's draw, and
+       the leak check above saw it only because that day drew it. So the door is made to offer EVERY word that screen
+       printed first — honouring the caller's filter, as the real door does — to a child named Hope with "enter" due */
+    const bait = onScreen.concat('hope');
+    const drawn = await pg.evaluate((bait) => { const c = JSON.parse(JSON.stringify(active())); c.name = 'Hope'; delete c.today; c.mast = {};
+      c.missed = [{ w: 'enter', ts: Date.now() - 3 * 864e5, n: 1 }];
+      const f = window.nextWords; window.nextWords = function (ch, n, o) { const real = f.apply(this, arguments) || [];
+        const fake = bait.map((w) => ({ w, d: 'a thing to know', s: '', p: '', y: 3 })).filter((w) => !(o && typeof o.filter === 'function') || o.filter(w));
+        return fake.concat(real.filter((w) => !bait.includes(String(w.w).toLowerCase()))).slice(0, n); };
+      try { return SB_TODAY.build(c).ws.map((w) => w.w.toLowerCase()); } finally { window.nextWords = f; } }, bait);
+    ok(drawn.length === 10 && !drawn.some((w) => bait.includes(w)), `the draw never takes a word the screen prints round it (${bait.length} offered first: ${bait.slice(0, 8).join(', ')}…, the name, a due "enter") — ${drawn.filter((w) => bait.includes(w)).join(', ') || drawn.join(' ')}`);
     await ctx.close(); }
 
   /* ================= 2. a returning child on a desktop: above the two journey cards, one line ================= */

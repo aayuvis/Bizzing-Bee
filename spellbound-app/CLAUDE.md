@@ -103,6 +103,11 @@ bots; five breaks in its header). In the plain Mock Analogy Bee at Champ (`b.cha
 - Found on the way, not changed: for a 9-year-old, Medium and Hard serve level 1–3 analogies like Easy (the word-band window
   caps the item's words at the child's band); and 28% of analogies at every level can be spotted by shape — Champ alone
   filters them.
+- **Today's ten never draws a word its own screen prints** (29 Nov 2026, found by this change's full run): the day's draw
+  was "ten" while "Today's ten" headed the page — a leak on that day's draw only. today.js `shownWords` (its own strings in
+  `S`, which the views print, the tab labels, the brand, the child's name, the shell's text) filters both the due words
+  and the level words. Guard: today-session §1b offers the draw every word the asking screen printed, first (two breaks).
+  **A drill whose screen has a title owes the same check** — a word list will draw "check", "next" or "home" one day.
 
 ## Concept explainers play to the end (8 Nov 2026) — READ FIRST
 Owner: "the animated narrator is not playing fully … the alphabet sound and the stop before it … the 3 or 4th are not
