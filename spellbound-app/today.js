@@ -12,7 +12,8 @@
        the standard `answer` coin, a miss is evidence the other way (addMiss) and HOLDS with the shared miss panel —
        the letters, and a tip matched to the mistake (P1.19) — until Next. Nothing is paid for finishing;
      · nothing on screen spells the word before the try: the meaning is masked (maskTxt), the sentence is only spoken,
-       and the header search is off while a word is open (app3 drillLive);
+       and the header search is off while a word is open (app3 drillLive); and no word the screen itself prints round
+       the word is ever drawn (shownWords — "ten" under "Today's ten" was drawn on 28 Nov 2026);
      · the day's session is the child's own record, c.today {d, ws, i, res, coins, done, st, typed}, kept through the
        Store seam with the rest of the child: leave half way and Home says "Carry on", and it resumes at that word;
      · keyboard: Enter checks and moves on, 1 hears the word, 2 slowly, 3 in a sentence; touch: every one of those is a
@@ -31,16 +32,33 @@
   /* ------------------------------------------------------------------ the day's record */
   function rec(c) { c = c || kid(); const T = c && c.today; return T && typeof T === 'object' && T.d === day() && Array.isArray(T.ws) ? T : null; }
   const slim = (w, due) => ({ w: w.w, d: w.d || '', s: w.s || '', p: w.p || '', y: w.y || 3, h: w.h || '', due: due ? 1 : 0 });
+  /* ------------------------------------------------------------------ what the screen prints round the word */
+  /* The asking screen's own words (the views below print these and nothing else), every tab's label, the brand, the
+     child's name and whatever else the shell prints round the page (read off it — a child with homework has "My
+     homework" up there). A word among them would be spelled on the page while it is asked: "ten" under "Today's ten"
+     was the draw of 28 Nov 2026, and the test caught it only because that day drew it. build() never draws one. */
+  const S = { title: "Today's ten", sub: 'Ten words, about five minutes. Words due for revision come first.', over: 'Done for today.',
+    of: (n, m) => 'Word ' + n + ' of ' + m, due: 'Back for revision', hear: 'Hear it', slow: 'Slowly', sent: 'In a sentence',
+    mean: 'Meaning:', check: 'Check', enter: 'Enter', back: 'Home', ph: 'spell it', prompt: (n, m) => 'Word ' + n + ' of ' + m + '. Listen, then spell it.',
+    aHear: 'Hear the word', aSlow: 'Hear it slowly', aSent: 'Hear it in a sentence', aIn: 'Spell the word you hear' };
+  function shellText() { try { const root = document.getElementById('root'); if (!root) return '';
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.sb-content') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    let t = '', n; while ((n = tw.nextNode())) t += ' ' + n.nodeValue; return t; } catch (e) { return ''; } }
+  function shownWords(c) { const t = Object.values(S).map((v) => (typeof v === 'function' ? v(1, N) : v));
+    try { if (typeof NAV_TABS === 'function') [true, false].forEach((p) => NAV_TABS(p).forEach((x) => t.push(x[1]))); } catch (e) {}
+    t.push('Bizzing Bee', (c && c.name) || '', shellText());
+    return new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []); }
   const plain = (w) => /^[a-z]{3,}$/.test(String(w && w.w || ''));
   function build(c) {
-    const due = new Set((typeof homeDueWords === 'function' ? homeDueWords(c) : []).map(K));
+    const due = new Set((typeof homeDueWords === 'function' ? homeDueWords(c) : []).map(K)), shown = shownWords(c);
+    const fit = (w) => plain(w) && !shown.has(K(w));
     /* the due words first, through the door (its review pile, held to Home's and My Feed's "due") */
-    const rev = due.size ? nextWords(c, N, { purpose: 'review', filter: (w) => due.has(K(w)) && plain(w) }) : [];
+    const rev = due.size ? nextWords(c, N, { purpose: 'review', filter: (w) => due.has(K(w)) && fit(w) }) : [];
     const have = new Set(rev.map(K)), fresh = [];
-    const add = (list) => list.forEach((w) => { if (fresh.length + rev.length < N && !have.has(K(w))) { have.add(K(w)); fresh.push(w); } });
+    const add = (list) => list.forEach((w) => { if (fresh.length + rev.length < N && !have.has(K(w)) && fit(w)) { have.add(K(w)); fresh.push(w); } });
     /* then words at the child's level: their band, a step either side ('medium' is the band ±1) */
-    add(nextWords(c, N - rev.length, { purpose: 'drill', level: 'medium', needDef: true, lemmaOnly: true, filter: (w) => plain(w) && !have.has(K(w)) }));
-    if (rev.length + fresh.length < N) add(nextWords(c, N - rev.length - fresh.length, { purpose: 'drill', level: 'auto', needDef: true, filter: (w) => plain(w) && !have.has(K(w)) }));
+    add(nextWords(c, N - rev.length, { purpose: 'drill', level: 'medium', needDef: true, lemmaOnly: true, filter: (w) => fit(w) && !have.has(K(w)) }));
+    if (rev.length + fresh.length < N) add(nextWords(c, N - rev.length - fresh.length, { purpose: 'drill', level: 'auto', needDef: true, filter: (w) => fit(w) && !have.has(K(w)) }));
     c.today = { d: day(), ws: rev.map((w) => slim(w, 1)).concat(fresh.map((w) => slim(w, 0))).slice(0, N), i: 0, res: [], coins: 0, done: 0, st: 'ask', typed: '' };
     persist(); return c.today; }
   const cur = (T) => T && !T.done ? T.ws[T.i] || null : null;
@@ -86,19 +104,19 @@
     const n = T.i + 1, of = T.ws.length, st = T.st;
     const mean = w.d ? maskTxt(w.d, w.w) : '';
     const tools = `<div class="td-tools">
-        <button class="td-tool" data-act="tdHear" aria-label="Hear the word">${ic('volume', 18)} <span>Hear it</span> <kbd>1</kbd></button>
-        <button class="td-tool" data-act="tdSlow" aria-label="Hear it slowly">${typeof tortoiseSVG === 'function' ? tortoiseSVG(18) : ''} <span>Slowly</span> <kbd>2</kbd></button>
-        ${w.s ? `<button class="td-tool" data-act="tdSent" aria-label="Hear it in a sentence">${ic('quote', 17)} <span>In a sentence</span> <kbd>3</kbd></button>` : ''}</div>`;
+        <button class="td-tool" data-act="tdHear" aria-label="${S.aHear}">${ic('volume', 18)} <span>${S.hear}</span> <kbd>1</kbd></button>
+        <button class="td-tool" data-act="tdSlow" aria-label="${S.aSlow}">${typeof tortoiseSVG === 'function' ? tortoiseSVG(18) : ''} <span>${S.slow}</span> <kbd>2</kbd></button>
+        ${w.s ? `<button class="td-tool" data-act="tdSent" aria-label="${S.aSent}">${ic('quote', 17)} <span>${S.sent}</span> <kbd>3</kbd></button>` : ''}</div>`;
     const ask = st === 'ask' ? `<div class="td-ask">
-        <input class="td-in" data-inp="tdType" data-fkey="tdTyped" value="${typeof escA === 'function' ? escA(T.typed || '') : ''}" placeholder="spell it" aria-label="Spell the word you hear" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
-        <button class="td-check" data-act="tdCheck">Check <kbd>Enter</kbd></button></div>` : '';
+        <input class="td-in" data-inp="tdType" data-fkey="tdTyped" value="${typeof escA === 'function' ? escA(T.typed || '') : ''}" placeholder="${S.ph}" aria-label="${S.aIn}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        <button class="td-check" data-act="tdCheck">${S.check} <kbd>${S.enter}</kbd></button></div>` : '';
     const right = st === 'right' ? `<div class="td-yes" role="status">${ic('check', 18)} <b>${E(w.w)}</b> — right!</div>` : '';
     const miss = st === 'miss' ? (typeof missFeedbackHTML === 'function' ? missFeedbackHTML(w, T.last || '', { head: typeof nearHead === 'function' ? nearHead(T.last, w.w) : null, foot: 'Saved for revision — it comes back on a later day.' }) : '')
       + `<button class="td-next" data-act="tdNext">${n < of ? 'Next word' : 'See how it went'} <kbd>Enter</kbd></button>` : '';
-    return `<div class="sb-card td-card" data-live-prompt="${typeof escA === 'function' ? escA('Word ' + n + ' of ' + of + '. Listen, then spell it.') : ''}">
-      <div class="td-meta"><span>Word ${n} of ${of}</span>${w.due ? `<span class="td-due">${ic('retry', 13)} Back for revision</span>` : ''}</div>
+    return `<div class="sb-card td-card" data-live-prompt="${typeof escA === 'function' ? escA(S.prompt(n, of)) : ''}">
+      <div class="td-meta"><span>${S.of(n, of)}</span>${w.due ? `<span class="td-due">${ic('retry', 13)} ${S.due}</span>` : ''}</div>
       ${tools}
-      ${mean ? `<p class="td-mean"><b>Meaning:</b> ${E(mean)}</p>` : ''}
+      ${mean ? `<p class="td-mean"><b>${S.mean}</b> ${E(mean)}</p>` : ''}
       ${ask}${right}${miss}</div>`; }
   function finView(T) { const ok = T.res.filter((x) => x.ok), no = T.res.filter((x) => !x.ok);
     const chip = (x) => `<button class="td-chip ${x.ok ? 'ok' : 'no'}" data-act="say" data-arg="${typeof escA === 'function' ? escA(x.w) : ''}" aria-label="${typeof escA === 'function' ? escA('Hear ' + x.w) : ''}">${x.ok ? ic('check', 13) : ic('retry', 13)} ${E(x.w)}</button>`;
@@ -114,8 +132,8 @@
   function view() { const c = kid(); if (!c) return ''; css();
     const T = rec(c) || build(c);
     if (!T.ws.length) return `<div class="td-page">${pageHead("Today's ten", '', '', null, 'goHome', 'Home', null, ic('sun', 20))}<div class="sb-card td-card"><p>Today's words are still arriving — try again in a moment.</p><button class="bz-btn out" data-act="goHome">Home</button></div></div>`;
-    const sub = T.done ? 'Done for today.' : 'Ten words, about five minutes. Words due for revision come first.';
-    return `<div class="td-page">${pageHead("Today's ten", '', sub, null, 'goHome', 'Home', null, ic('sun', 20))}${pips(T)}${T.done ? finView(T) : wordView(T)}</div>`; }
+    const sub = T.done ? S.over : S.sub;
+    return `<div class="td-page">${pageHead(S.title, '', sub, null, 'goHome', S.back, null, ic('sun', 20))}${pips(T)}${T.done ? finView(T) : wordView(T)}</div>`; }
   function open() { const c = kid(); if (!c) return; if (!rec(c)) build(c); state.nav = 'today'; state.screen = 'app'; state.game = null; render(); if (live()) arrive(); }
 
   /* keys: Enter checks or moves on, 1–3 the voice (no spelling holds a digit) */
@@ -156,5 +174,5 @@
 
   try { Object.assign(app, { tdType: (v) => { const T = rec(); if (T) T.typed = String(v || ''); }, tdCheck: check, tdNext: next,
     tdHear: () => hear(''), tdSlow: () => hear('slow'), tdSent: () => hear('sent') }); } catch (e) {}
-  W.SB_TODAY = { open, view, live, rec, build, check, next, N };
+  W.SB_TODAY = { open, view, live, rec, build, check, next, N, shownWords };
 })();
