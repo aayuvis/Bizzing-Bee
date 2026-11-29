@@ -108,6 +108,13 @@ bots; five breaks in its header). In the plain Mock Analogy Bee at Champ (`b.cha
   `S`, which the views print, the tab labels, the brand, the child's name, the shell's text) filters both the due words
   and the level words. Guard: today-session §1b offers the draw every word the asking screen printed, first (two breaks).
   **A drill whose screen has a title owes the same check** — a word list will draw "check", "next" or "home" one day.
+- **hive-minutes leaves and comes back through a LEAVE SEAL** (29 Nov 2026, full run 7's one red). About one run in eight a
+  page that came back after about:blank started on storage from before the page it replaced wrote its last minutes (the
+  household there, the feed not; a later page saw them again) — on the live tree as often as the new one, and not the
+  back-forward cache. The page being left writes a seal in a pagehide listener added after the app's own; a page that comes
+  back without it proves nothing and the walk returns again (≤5). The checks are unchanged; 26 of 26 green, 11 stale returns
+  seen (once four in a row). **A test that counts what a page wrote as it was LEFT needs the same seal** — reloadSettled cannot help there, the
+  write happens during the leave.
 
 ## Concept explainers play to the end (8 Nov 2026) — READ FIRST
 Owner: "the animated narrator is not playing fully … the alphabet sound and the stop before it … the 3 or 4th are not
