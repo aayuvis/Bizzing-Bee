@@ -89,6 +89,21 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
+## The Champ Analogy Bee is a championship (28 Nov 2026) — READ FIRST
+Owner: "the champ analogy bee is too easy". Guard: **`tests/analogy-champ.cjs`** (browser, ~1.5 min, date pinned, seeded
+bots; five breaks in its header). In the plain Mock Analogy Bee at Champ (`b.champ`, analogy.js `CHAMP`, `champP`,
+`rivalP`, `byShape`, `champPick`) — never in a Bee Hall (hallStart builds its own record) and never at Easy/Medium/Hard:
+- **The field is championship strength**: 92–98% on round one by each seat's `voc`, 1 point less a round (was the same
+  field as every level: 72–94%, 3.5 less a round). A child who never misses still always wins, but at ~17 rounds, not 9; right
+  9 in 10 → ~20% wins (was ~50%); a random tapper never reaches the podium. Podium pay is unchanged (contest coin on merit).
+- **Five answers every turn** where the analogy has four wrong ones; **no analogy whose answer is spotted by its shape**
+  (it starts like the first word, 4+ letters, and no wrong option does — 28% of level 6–8 analogies did); when levels 8–9
+  run thin it steps DOWN one level at a time (never below 6), never to the whole pool; unseen analogies (or the longest
+  ago) first, from `rec().seen`. No Math.random.
+- Found on the way, not changed: for a 9-year-old, Medium and Hard serve level 1–3 analogies like Easy (the word-band window
+  caps the item's words at the child's band); and 28% of analogies at every level can be spotted by shape — Champ alone
+  filters them.
+
 ## Concept explainers play to the end (8 Nov 2026) — READ FIRST
 Owner: "the animated narrator is not playing fully … the alphabet sound and the stop before it … the 3 or 4th are not
 playing". Guard: **`tests/concept-narration.cjs`** (browser, ~2 min; seven breaks in its header).

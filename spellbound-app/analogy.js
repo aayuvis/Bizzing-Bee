@@ -665,6 +665,32 @@
      beat here, and Pip, who never asks, is not. */
   const SEATS = 7;
   const skillOf = (r) => 0.72 + 0.22 * (+r.voc || 0.5);
+  /* CHAMP IS A CHAMPIONSHIP (owner, 28 Nov 2026: "the champ analogy bee is too easy"). Measured before: the field was the
+     same at every level (each rival 72–94% on round one, 3.5 points less a round), so a child right on 9 analogies in 10
+     won about half of Champ bees, and one who never missed was champion by round 9 — Champ only changed the level of the
+     analogy, and 28% of its analogies gave the answer away by its shape (bookcase → bookshelf: the one option that starts
+     like the first word). Now, in the Mock Analogy Bee at Champ (the halls keep their own seats and pace):
+       · the field is championship strength — 92–98% on round one by the same `voc`, 1 point less a round — so the bee
+         runs about 17 rounds and a child right 9 in 10 wins about 1 bee in 7 (tests/analogy-champ.cjs);
+       · every turn offers five answers where the analogy has four wrong ones;
+       · no analogy whose answer can be spotted by its shape;
+       · the climb never falls back to an easy analogy: when the top levels run thin it steps down one level at a time,
+         never below 6, and the ones this child has not met (or met longest ago) come first. Never a roll. */
+  const CHAMP = 7;
+  const champP = (r, round) => 0.92 + 0.06 * ((r.sk - 0.72) / 0.22) - 0.01 * (round - 1);
+  const rivalP = (b, r, round) => (b.champ ? champP(r, round) : r.sk - 0.035 * (round - 1));
+  const lcp = (a, b) => { a = String(a).toLowerCase(); b = String(b).toLowerCase(); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; };
+  /* the answer starts like the first word (4+ letters) and no wrong option does as much: spotted by its shape */
+  function byShape(it) { const s = lcp(it[3], it[2]); return s >= 4 && it.slice(4).every((x) => lcp(String(x).split('|')[0], it[2]) < s); }
+  function champPick(b, pool, lv) { const A0 = D(), seen = rec().seen || {};
+    const ok = (id, lo, hi) => { const it = A0.items[id]; return it && !b.used[id] && it.length >= 7 && it[1] >= lo && it[1] <= hi && !byShape(it); };
+    let lo = lv - 1, P = pool.filter((id) => ok(id, lo, lv + 1));
+    while (P.length < 6 && lo > CHAMP - 1) { lo--; P = pool.filter((id) => ok(id, lo, lv + 1)); }
+    if (!P.length) P = pool.filter((id) => ok(id, 1, 10));
+    if (!P.length) P = pool.filter((id) => !b.used[id]);
+    const fresh = P.filter((id) => !seen[id]);
+    const pick = fresh.length ? fresh : P.slice().sort((x, y) => (seen[x] || 0) - (seen[y] || 0) || (x < y ? -1 : 1)).slice(0, Math.max(1, Math.ceil(P.length / 2)));
+    return pick[hash(b.seed + '|' + b.round) % pick.length]; }
   const LVL_LO = { easy: 1, medium: 3, hard: 5, champ: 7 };
   function beeLevel() { let L = 'auto'; try { L = W.SB_LEVEL ? SB_LEVEL.get('mockAnalogy') : 'auto'; } catch (e) {}
     if (LVL_LO[L]) return LVL_LO[L]; const h = here(); return h ? h.r.lv[0] : 1; }
@@ -683,17 +709,17 @@
     if (!(hall ? hallSeats(hall) : castFor()).length) { try { if (W.SB_LAZY) SB_LAZY.need('mockbee', () => { if (state.nav === 'anlbee') beeStart(); }); } catch (e) {} return; }
     if (hall) { hallStart(hall); return; }
     const lo = beeLevel(); const seed = day() + '|bee|' + (rec().n++); const names = castFor(lo).map(([id, name, sk, rid]) => ({ id, rid, name, sk, out: 0 }));
-    state.anlBee = { phase: 'turn', seed, lo, round: 1, field: names, me: { out: 0 }, used: {}, log: [], e0: (W.earnedSoFar ? earnedSoFar() : 0) };
+    state.anlBee = { phase: 'turn', seed, lo, champ: lo >= CHAMP ? 1 : 0, round: 1, field: names, me: { out: 0 }, used: {}, log: [], e0: (W.earnedSoFar ? earnedSoFar() : 0) };
     store(); beeAsk(); }
   function beeAsk() { const b = B(); const lv = Math.min(9, b.lo + Math.floor((b.round - 1) / 2)); const pool = beePool(b.hall);
     const A0 = D(); const fits = pool.filter((id) => { const it = A0.items[id]; return it && !b.used[id] && it[1] >= lv - 1 && it[1] <= lv + 1 && it.length >= 7; });
-    const P = fits.length ? fits : pool.filter((id) => !b.used[id]); const id = P[hash(b.seed + '|' + b.round) % Math.max(1, P.length)];
-    b.used[id] = 1; b.q = question(id, b.round >= 5 ? 5 : 4, b.seed + '|' + b.round); b.picked = null; b.phase = 'turn'; b.qAt = Date.now(); b.fx = null; render(); }
+    const P = fits.length ? fits : pool.filter((id) => !b.used[id]); const id = b.champ && !b.hall ? champPick(b, pool, lv) : P[hash(b.seed + '|' + b.round) % Math.max(1, P.length)];
+    b.used[id] = 1; b.q = question(id, b.round >= 5 || (b.champ && !b.hall) ? 5 : 4, b.seed + '|' + b.round); b.picked = null; b.phase = 'turn'; b.qAt = Date.now(); b.fx = null; render(); }
   function beePick(i) { const b = B(); if (!b || b.phase !== 'turn' || b.picked != null) return; i = +i; const q = b.q; if (!q || !(i >= 0 && i < q.opts.length)) return;
     b.picked = i; const ok = i === q.ans; b.log.push({ c: q.c, d: q.d, ok, w: q.opts[i] }); rec().seen[q.id] = Date.now(); b.fx = { t: Date.now() };
     ding('anlbee', ok);
     /* the rivals' turn: each standing rival is right with a chance that falls as the rounds climb */
-    b.calls = []; b.field.forEach((r) => { if (r.out) return; const p = r.sk - 0.035 * (b.round - 1); const right = (hash(b.seed + '|' + b.round + '|' + (r.rid || r.id)) % 1000) / 1000 < p; b.calls.push({ r, right }); });
+    b.calls = []; b.field.forEach((r) => { if (r.out) return; const p = rivalP(b, r, b.round); const right = (hash(b.seed + '|' + b.round + '|' + (r.rid || r.id)) % 1000) / 1000 < p; b.calls.push({ r, right }); });
     if (b.round > 1) { b.calls.forEach((x) => { if (!x.right) x.r.out = b.round; }); if (!ok) b.me.out = b.round; }
     const standing = b.field.filter((r) => !r.out).length + (b.me.out ? 0 : 1);
     if (standing === 0) { /* everybody missed: the round runs again, nobody sits down */ b.calls.forEach((x) => { if (x.r.out === b.round) x.r.out = 0; }); if (b.me.out === b.round) b.me.out = 0; b.again = 1; } else b.again = 0;
@@ -706,7 +732,7 @@
     b.round++; beeAsk(); }
   /* out, or the last one standing: the rest is resolved at once from the same hash */
   function beeFinish() { const b = B(); let r = b.round;
-    while (b.field.filter((x) => !x.out).length > (b.me.out ? 1 : 0) && r < 40) { r++; b.field.forEach((x) => { if (x.out) return; const p = x.sk - 0.035 * (r - 1); if ((hash(b.seed + '|' + r + '|' + (x.rid || x.id)) % 1000) / 1000 >= p) x.out = r; });
+    while (b.field.filter((x) => !x.out).length > (b.me.out ? 1 : 0) && r < 40) { r++; b.field.forEach((x) => { if (x.out) return; const p = rivalP(b, x, r); if ((hash(b.seed + '|' + r + '|' + (x.rid || x.id)) % 1000) / 1000 >= p) x.out = r; });
       if (!b.field.some((x) => !x.out)) { const last = b.field.filter((x) => x.out === r); last.forEach((x) => { x.out = 0; }); if (last.length === 1) break; } }
     const outAt = (x) => (x.out || 999); const myOut = b.me.out || 999;
     b.place = 1 + b.field.filter((x) => outAt(x) > myOut).length;
@@ -741,7 +767,7 @@
       return stage({ hud: { left: back + stat('spellers', String(seats.length + 1), 'users'), center: title, right: stat('best finish', H ? (hp.best ? ordOf(hp.best) : '–') : p.played ? ordOf(p.best) : '–', 'trophy') + pad },
         play: `<div class="anl-card sg-panel anl-center anl-lobby"><ul class="anl-field">${cast}<li class="anl-rival me">${me}<span>You</span></li></ul>
         <p class="anl-big">Every speller gets one analogy a round. Round one is a warm-up: nobody sits down. After that, miss the link and you sit down. The last speller standing wins.</p>
-        <p class="anl-note">The analogies climb a level every two rounds.${!H && p.played && p.wins ? ' ' + p.wins + ' won so far.' : ''}</p></div>`,
+        <p class="anl-note">${!H && beeLevel() >= CHAMP ? 'Champ: the strongest spellers in the cast, and they rarely miss. Five answers every turn. ' : ''}The analogies climb a level every two rounds.${!H && p.played && p.wins ? ' ' + p.wins + ' won so far.' : ''}</p></div>`,
         controls: `<div class="anl-btns center">${!H && W.SB_LEVEL && SB_LEVEL.chip ? SB_LEVEL.chip('mockAnalogy', 'Mock Analogy Bee') : ''}<button class="anl-btn main" data-act="anlBee" data-arg="start">${ic('trophy', 16)} Take the stage <span class="anl-kb">Enter</span></button></div>` }); }
     const standing = b.field.filter((r) => !r.out || r.out >= b.round).length + (b.me.out && b.me.out < b.round ? 0 : 1);
     const field = `<ul class="anl-field run${b.phase === 'result' ? ' res' : ''}" aria-label="The field">${b.field.map((r) => { const call = (b.calls || []).find((x) => x.r === r); const st = r.out && r.out < b.round ? ' sat' : (b.phase === 'result' && call) ? (call.right ? ' right' : (b.round > 1 ? ' sat now' : ' miss')) : '';
