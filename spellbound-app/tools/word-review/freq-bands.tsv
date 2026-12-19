@@ -1,0 +1,2080 @@
+# freq-bands.tsv — every served word whose band sat 3+ bands from its frequency band, READ (19 Dec 2026 word audit).
+# Owner: "While at it check banding for all words". Frequency: wordfreq 3.1.1 (R. Speer et al., data CC BY-SA 4.0), English,
+# its Zipf value scaled to the served corpus's own band sizes (tools/word-review/BANDS.md).
+# word TAB verdict TAB was TAB f TAB band TAB note
+#   verdict: FREQ take the frequency band · SET a band the reader chose (the frequency over- or understates the card sense)
+#            KEEP the band was right (a name, a brand, another sense) · NAME the word is a name (left for the names pass)
+#   band: what the served record carries. Applied by tools/word-review/apply-bands.cjs; held by tests/band-rules.cjs.
+aah	KEEP	3	5	3	interjection common in children's books
+aal	SET	4	6	8	obscure dye shrub; abbreviations inflate f
+aba	SET	5	3	8	ABA acronyms inflate f; fabric obscure
+abattoir	KEEP	7	5	7	adult word children rarely meet
+abba	KEEP	6	4	6	ABBA the band inflates f
+abyss	SET	5	3	4	middle-grade fantasy word; games inflate f
+acacia	SET	6	4	5	savanna lessons; names inflate f
+accommodate	SET	5	2	4	formal; hotel/business text inflates
+accordance	KEEP	5	2	5	legal phrase 'in accordance'; children rarely meet
+accountability	SET	5	2	4	news/business prose inflates
+accountable	SET	6	2	4	civic/business prose inflates
+accountant	SET	5	2	3	job word, less common for children
+accreditation	KEEP	5	3	5	adult institutional vocabulary
+accumulate	FREQ	6	3	3	
+acetylcholine	KEEP	9	5	9	biochemistry term; science text inflates
+acetylene	KEEP	8	5	8	industrial chemistry term; children rarely meet
+achievable	FREQ	7	4	4	
+achieve	SET	4	1	2	school word; adult goal-talk inflates
+achievement	SET	4	1	2	school word; adult prose inflates
+acknowledge	KEEP	4	2	4	formal adult prose inflates f
+acquaint	SET	8	5	6	formal verb; children meet acquaintance more
+acquaintance	SET	8	3	4	common in older children's books
+acquiesce	SET	8	5	7	formal word; rare for children
+acquittal	SET	7	4	6	legal news term
+acquitted	SET	6	3	5	legal news inflates
+acrimonious	SET	9	5	7	adult formal word; divorce/news prose
+acronym	FREQ	5	3	3	
+activate	SET	4	2	3	tech prose inflates; common in cartoons
+additive	KEEP	5	3	5	food-label and technical adult prose
+adequate	SET	5	2	3	formal; adult prose inflates
+adhesive	SET	5	3	4	craft and label word kids see
+adieu	FREQ	8	5	5	
+adjective	SET	5	3	2	grammar term taught in early primary
+administrative	KEEP	4	1	4	bureaucratic prose inflates; rare for children
+admissible	KEEP	7	4	7	legal term; children rarely meet
+advantageous	SET	8	3	5	formal word; adult prose inflates
+advertisement	FREQ	4	2	2	
+aerator	FREQ	5	7	7	
+aerodynamics	FREQ	7	4	4	
+affectionate	FREQ	6	3	3	
+affiliate	KEEP	4	2	4	adult business vocabulary
+affirmative	SET	6	3	5	'affirmative action' inflates; rare as reply
+aggregate	KEEP	5	2	5	statistics/finance text inflates
+agreeable	FREQ	7	4	4	
+agriculture	SET	4	1	3	school social-studies word
+airframe	KEEP	7	5	7	aviation technical term
+airline	FREQ	4	2	2	
+airplane	SET	5	2	1	everyday word for children
+albino	FREQ	6	4	4	
+algebra	SET	5	2	3	school subject met from about 11
+allegation	KEEP	5	3	5	adult legal and news vocabulary
+allegiance	FREQ	6	3	3	
+alleviate	SET	6	3	5	formal word; adult prose inflates
+alliance	SET	5	1	3	politics/games inflate; children know it less
+allocate	SET	6	3	5	business/admin prose inflates
+allowable	SET	7	4	5	regulatory prose; children rarely meet
+allowance	FREQ	6	2	2	
+alphabetically	SET	7	4	3	classroom word children use
+alternative	KEEP	3	1	3	adult web prose inflates f
+altitude	KEEP	4	2	4	geography term; aviation prose inflates f
+alto	SET	5	3	4	choir word; Palo Alto, car names inflate
+alum	SET	2	4	6	alumni sense inflates; chemical rarely met
+amateur	KEEP	4	2	4	adult web content inflates f
+ambiguous	SET	8	3	5	academic word; adult prose inflates
+ambulance	SET	4	2	1	children know it very early
+ammonia	SET	6	3	4	chemistry/cleaning; less for children
+amorphous	SET	7	4	6	academic word; rare for children
+amphibious	FREQ	8	4	4	
+amygdala	KEEP	8	5	8	neuroscience term; pop-psych web inflates
+amyloid	SET	7	4	8	medical research term; children never meet
+anachronism	KEEP	7	5	7	adult literary vocabulary
+analogous	SET	6	3	5	academic word; adult prose inflates
+analyse	FREQ	6	3	3	
+analytically	SET	8	5	6	academic adverb; adult prose inflates
+analyze	SET	5	2	3	school word; adult prose inflates
+androgynous	SET	8	5	7	adult fashion/culture word
+anesthesia	SET	6	3	5	medical term; children rarely meet
+aneurysm	SET	7	4	6	medical term; TV/news inflates
+angler	FREQ	3	5	5	
+anion	SET	3	5	7	high-school chemistry term
+anna	SET	3	1	7	name Anna inflates; old coin rarely met
+annihilate	FREQ	7	4	4	
+annoyance	FREQ	6	3	3	
+anomalous	SET	7	4	6	science/academic word
+anonymous	SET	7	2	4	web/hacker-group usage inflates
+anonymously	SET	7	3	5	web usage inflates
+antenna	FREQ	5	2	2	
+antiaircraft	SET	8	5	6	military term; war history inflates
+antic	KEEP	4	6	4	kids know the plural antics well
+antidepressant	KEEP	6	4	6	adult medical vocabulary
+antique	SET	5	2	3	everyday word; card shows the elderly-man sense (fix card)
+anxious	SET	6	2	3	card shows 'eager' sense, less common
+anxiously	FREQ	7	4	4	
+aperture	KEEP	5	3	5	photography prose inflates f
+aphid	KEEP	4	6	4	kids meet in ladybird and garden books
+aplomb	SET	3	6	7	journalistic word; rare for children
+apocalypse	FREQ	6	3	3	
+apocalyptic	FREQ	6	3	3	
+apocrypha	KEEP	8	5	8	religious scholarship term; children rarely meet
+appellate	SET	6	3	7	legal term; children never meet
+applause	FREQ	5	2	2	
+appliance	FREQ	6	3	3	
+applicable	SET	5	2	4	legal/formal web text inflates
+appointee	SET	7	4	6	political news term
+appointment	SET	4	1	2	everyday word; card shows the office sense (fix card)
+apprehensive	FREQ	7	4	4	
+apprenticeship	KEEP	5	3	5	adult careers vocabulary
+appropriate	SET	4	1	2	everyday adjective; card shows the allocate verb (fix card)
+approximate	FREQ	6	3	3	
+apricity	FREQ	4	9	9	
+apsis	FREQ	6	8	8	
+aqua	FREQ	6	3	3	
+aquaculture	SET	7	4	6	technical farming term
+aqueous	SET	8	4	7	chemistry term; children rarely meet
+arachnophobia	SET	9	6	5	children know it; spider-fear word
+archaeological	SET	7	3	4	adult news/academic prose inflates
+archaeologist	SET	7	4	3	school and children's-book word
+archaeology	FREQ	7	3	3	
+archaeopteryx	SET	9	6	5	dinosaur-book word children know
+archaic	SET	6	3	5	academic word; adult prose inflates
+archangel	KEEP	6	4	6	games and names inflate f
+archbishop	KEEP	5	2	5	church/news text inflates
+archdiocese	KEEP	7	4	7	church administration term
+archetypal	KEEP	7	4	7	literary-criticism term
+archetype	SET	8	4	6	games/web prose inflates
+archipelago	SET	7	3	4	geography word; adult prose inflates
+architect	FREQ	4	2	2	
+architectural	SET	5	2	4	adult design prose inflates
+architecturally	SET	8	5	6	adult design prose
+architecture	SET	5	1	3	software 'architecture' inflates
+archive	SET	5	2	4	web 'archive' pages inflate
+arduous	SET	7	4	5	literary/formal word
+argentine	NAME	5	3	5	people of Argentina; fish sense obscure
+argue	FREQ	3	1	1	
+argumentative	FREQ	8	4	4	
+argyle	KEEP	7	4	7	place/name Argyle inflates; pattern rare
+argyll	KEEP	7	4	7	the gravy holder; the frequency counts Argyll
+aria	KEEP	5	3	5	girl's name Aria inflates f
+armadillo	SET	8	5	4	animal children meet in books
+armchair	SET	6	4	2	everyday household word kids know
+arouse	KEEP	6	4	6	adult content inflates f
+arrhythmia	KEEP	8	5	8	medical term; health web inflates
+arroyo	KEEP	6	4	6	Arroyo surname inflates f
+artichoke	FREQ	7	5	5	
+arugula	SET	8	5	6	recipe-web word; few children know it
+assemblyman	KEEP	7	4	7	US political news inflates
+assiduous	SET	9	6	8	formal literary word; rare for children
+assiduously	KEEP	8	5	8	formal adverb; journalism inflates
+assistance	SET	4	1	3	formal; adult service text inflates
+associate	KEEP	4	1	4	business noun sense; adult prose inflates
+assurance	KEEP	5	2	5	insurance/business text inflates
+aster	FREQ	3	5	5	
+asymmetrical	FREQ	7	4	4	
+asymmetry	FREQ	7	4	4	
+asymptomatic	SET	7	4	6	pandemic/medical text inflates
+asynchronous	SET	9	4	7	computing/teaching jargon
+athenaeum	KEEP	8	5	8	counts institution names (The Athenaeum)
+attache	SET	8	5	7	diplomatic term; rare for children
+attached	SET	4	1	2	email 'attached' inflates
+attachment	SET	6	2	4	card emotional sense; email attachments inflate
+attainable	SET	8	4	5	self-help/business prose inflates
+attainment	SET	7	4	6	education-policy prose inflates
+attendance	FREQ	5	2	2	
+attenuate	KEEP	8	6	8	technical adult word
+attire	SET	6	3	4	formal; wedding/dress-code text inflates
+attitude	SET	4	1	2	common, but adult prose inflates
+attractive	SET	5	1	2	common, but adult prose inflates
+attributable	SET	7	3	6	formal academic word
+attribution	SET	6	3	5	academic/web licensing text inflates
+audacious	SET	8	4	5	journalistic word; less for children
+auk	FREQ	4	6	6	
+auspicious	SET	8	4	6	ceremony/Indian English text inflates
+authoritative	SET	6	3	5	formal word; adult prose inflates
+auto	KEEP	3	1	3	web settings and game titles inflate f
+autoimmune	KEEP	7	4	7	medical term; health web inflates
+automatically	SET	4	1	2	tech/web text inflates slightly
+automobile	KEEP	4	2	4	kids say car; adult prose
+autonomous	SET	6	2	5	politics/self-driving text inflates
+avalanche	FREQ	6	3	3	
+avaricious	SET	9	6	8	literary word; rare for children
+aver	FREQ	4	6	6	
+avocado	FREQ	5	3	3	
+avoidable	FREQ	7	4	4	
+avoidance	SET	6	3	5	psychology/tax 'avoidance' inflates
+awl	FREQ	4	6	6	
+awn	FREQ	4	6	6	
+axon	SET	3	5	7	biology term for teens
+ayatollah	KEEP	6	4	6	adult news vocabulary
+azalea	KEEP	6	4	6	names like Iggy Azalea inflate f
+babysitter	SET	7	4	2	children know babysitters well
+babysitting	SET	7	4	3	children know babysitting
+baccalaureate	KEEP	7	4	7	school word met late; card shows the service sense
+baguette	SET	8	5	4	bread word children know
+ballerina	SET	7	4	2	children know ballerinas well
+ballista	FREQ	8	6	6	
+balm	KEEP	2	4	2	kids know lip balm
+bambino	KEEP	7	5	7	Babe Ruth nickname, brands inflate f
+bamboo	FREQ	5	3	3	
+banana	SET	4	2	1	children know it from toddlerhood
+baroque	SET	6	3	5	art-history term; rare for children
+basketball	FREQ	3	1	1	
+basso	KEEP	7	5	7	opera term; names inflate f
+bastille	KEEP	7	4	7	the fortress; names review left it FIXDEF
+batman	SET	1	2	7	an officer's orderly; the comic hero inflates it
+battalion	KEEP	4	2	4	military and game prose inflates f
+battle	FREQ	3	1	1	
+battlefield	SET	5	2	3	game title Battlefield inflates
+battleground	FREQ	7	4	4	
+beaker	KEEP	3	5	3	school science and toddler cups
+beau	KEEP	5	3	5	name Beau inflates f
+beauteous	SET	9	6	8	poetic archaism; rare for children
+beautifully	FREQ	6	2	2	
+beget	FREQ	4	6	6	
+behaviour	SET	5	1	2	school word children hear daily
+belladonna	KEEP	8	5	8	botanical/poison term; names inflate
+belle	KEEP	5	2	5	frequency counts Belle the name/princess
+bequeathed	SET	7	4	6	legal/historical prose; rare for children
+bezel	FREQ	3	5	5	
+bicycle	SET	5	2	1	everyday word for children
+billionaire	SET	7	2	3	news inflates; children know it
+biochemistry	KEEP	6	3	6	university subject; academic text inflates
+birder	FREQ	5	7	7	
+bleu	KEEP	7	4	7	French loan; names/brands inflate
+blintz	FREQ	6	8	8	
+blurb	KEEP	3	5	3	school book-blurb lessons
+bobcat	KEEP	3	5	3	common in children's animal books
+bodacious	SET	9	6	7	dated slang; children rarely meet it
+bodhisattva	KEEP	8	5	8	Buddhist term; scholarship text inflates
+bodyguard	FREQ	7	3	3	
+bondman	FREQ	6	8	8	
+bonfire	FREQ	5	3	3	
+bongo	FREQ	6	4	4	
+boo	SET	4	2	1	toddlers know it
+bookstore	FREQ	5	3	3	
+boson	SET	3	5	7	physics term; Higgs news inflates f
+bottle	FREQ	4	1	1	
+bougainvillea	SET	9	6	8	garden plant; rare in children's reading
+bouillon	SET	8	5	6	cooking word; rare for children
+bouquet	FREQ	5	3	3	
+bourgeois	KEEP	6	3	6	political/academic register; children rarely meet
+bourgeoisie	KEEP	8	4	8	Marxist/history term; academic text inflates
+boutique	SET	7	3	5	commercial web text inflates
+boycott	KEEP	4	2	4	adult news vocabulary
+bract	FREQ	5	7	7	
+bradycardia	KEEP	9	6	9	medical term; children never meet
+braille	FREQ	7	4	4	
+bravo	KEEP	4	2	4	Bravo TV channel inflates f
+breakthrough	SET	5	2	3	news/science prose inflates
+briar	KEEP	3	5	3	fairy tales: Briar Rose, briar patch
+brier	FREQ	4	6	6	
+brilliance	FREQ	7	3	3	
+brochure	SET	6	3	4	commercial text inflates
+bronco	KEEP	6	4	6	Broncos team, Ford Bronco inflate f
+brood	FREQ	2	4	4	
+brunette	SET	6	3	5	adult web text inflates
+bruschetta	SET	9	6	7	restaurant food word; few children know
+bruxism	SET	4	7	8	dental medical term; children never meet
+buffalo	FREQ	5	2	2	
+bulla	KEEP	8	6	8	medical term; names inflate f
+bulldog	FREQ	5	3	3	
+bullpen	KEEP	5	3	5	adult baseball vocabulary
+bumblebee	SET	6	4	2	picture-book insect kids know early
+bunt	FREQ	3	5	5	
+bur	FREQ	3	5	5	
+bureau	KEEP	3	1	3	agency names inflate f
+bureaucracy	KEEP	5	3	5	adult government vocabulary
+bureaucratic	KEEP	6	3	6	political/admin prose; children rarely meet
+burlesque	KEEP	7	4	7	adult theatre term; not children's reading
+burp	SET	3	5	1	toddlers know it
+burrito	FREQ	6	4	4	
+busman	FREQ	6	8	8	
+butte	KEEP	6	4	6	Butte, Montana inflates f
+butterfly	SET	4	2	1	children know it from toddlerhood
+butterscotch	SET	8	5	4	sweet children know
+byte	FREQ	6	4	4	
+byway	FREQ	4	6	6	
+byzantine	KEEP	7	3	7	history term; review said FIXDEF
+cabbage	FREQ	5	3	3	
+cabman	FREQ	6	8	8	
+cache	KEEP	5	3	5	computing prose inflates f
+caecum	FREQ	5	7	7	
+cafeteria	SET	6	3	2	school word children use daily
+cahoot	KEEP	6	8	6	kids meet the idiom in cahoots
+calamitous	SET	8	5	6	formal word; rare for children
+calculate	FREQ	4	2	2	
+callous	SET	7	4	5	adult word; rare in children's reading
+calx	FREQ	6	8	8	
+cambium	FREQ	5	7	7	
+camellia	KEEP	8	5	8	flower; name Camellia inflates
+cameo	KEEP	5	3	5	film-appearance sense inflates f
+camouflage	FREQ	6	3	3	
+cancellation	SET	5	2	4	business/travel text inflates
+cancerous	SET	7	4	5	medical news inflates
+candidate	KEEP	3	1	3	adult politics and jobs prose
+canid	FREQ	5	7	7	
+cannula	KEEP	7	5	7	adult medical term
+cantaloupe	FREQ	7	5	5	
+cantata	KEEP	7	5	7	classical music term
+capacious	SET	9	6	8	literary word; rare for children
+caper	FREQ	3	5	5	fix card: escapade or playful leap sense
+capillary	FREQ	6	4	4	
+cappuccino	FREQ	7	4	4	
+capricious	SET	8	5	6	literary word; rare for children
+capybara	SET	8	6	4	hugely popular animal with children
+carbohydrate	FREQ	6	4	4	
+carboniferous	SET	8	4	7	geology period; science text inflates
+carpel	FREQ	5	7	7	
+cartridge	SET	5	3	4	game and ink cartridges; gun prose inflates
+cassette	SET	6	3	4	obsolete tech; children rarely meet
+catalogue	SET	5	2	3	commerce/library text inflates
+caterpillar	SET	5	3	1	Very Hungry Caterpillar; toddlers know it
+caudex	FREQ	6	8	8	
+cautious	SET	7	2	3	adult prose inflates slightly
+cautiously	FREQ	6	3	3	
+cay	FREQ	3	5	5	
+celebrate	FREQ	3	1	1	
+cello	FREQ	6	3	3	
+cellulose	SET	7	4	6	chemistry term; children rarely meet
+centimetre	SET	7	5	2	taught in early primary maths
+certificate	FREQ	4	2	2	
+chairmanship	KEEP	7	4	7	committee/news prose; children rarely meet
+chaise	KEEP	7	5	7	adult furniture word, chaise longue
+chakra	KEEP	7	4	7	new-age/yoga web text inflates
+chalice	FREQ	7	4	4	
+challenge	FREQ	5	1	1	
+challenger	FREQ	6	3	3	
+chamberlain	KEEP	6	3	6	frequency counts surname Chamberlain
+champagne	SET	6	2	3	adult drink; children know it less
+championship	SET	4	1	2	sports news inflates
+chancellor	KEEP	5	2	5	UK/German political news inflates
+chanteuse	SET	9	6	8	French loanword; rare for children
+chapeau	KEEP	8	6	8	French loan; kids rarely meet it
+chaplain	SET	6	3	5	institutional term; children rarely meet
+chapman	SET	4	2	8	surname Chapman inflates; archaic trade word
+chara	KEEP	7	5	7	taxon; plural charas means cannabis resin
+characteristically	FREQ	8	5	5	
+characterize	SET	7	3	5	academic verb; adult prose inflates
+charade	FREQ	7	4	4	
+chariot	FREQ	5	3	3	
+charisma	SET	7	3	5	adult prose inflates
+charitable	SET	6	2	4	'charitable organisation' text inflates
+charlotte	KEEP	7	2	7	frequency counts Charlotte the name/city
+charterhouse	KEEP	9	6	9	counts Charterhouse school; rare word
+chartreuse	SET	9	5	6	the colour; card shows the liqueur (fix card)
+chateau	KEEP	7	3	7	wine/place names inflate
+chattel	KEEP	7	5	7	adult legal and history term
+chatter	FREQ	6	3	3	
+chauffeur	FREQ	8	4	4	
+chauffeured	FREQ	9	6	6	
+chautauqua	KEEP	9	5	9	counts Chautauqua place names; rare word
+checkmate	SET	7	4	3	chess word children know
+cheddar	FREQ	5	3	3	
+cheekbone	SET	8	6	4	simple compound kids meet in descriptions
+cheerfully	SET	7	4	3	common in children's books
+cheerleader	FREQ	6	3	3	
+cheese	FREQ	4	1	1	
+cheeseburger	SET	6	4	2	kids' menu staple
+cheesecake	SET	7	4	3	dessert children know
+chemically	FREQ	7	4	4	
+chenille	FREQ	9	6	6	
+cheque	SET	7	3	4	children rarely write cheques
+chestnut	FREQ	5	3	3	
+chi	KEEP	4	2	4	Greek letter, Chicago nickname inflate f
+chia	FREQ	7	4	4	
+chickpea	SET	8	5	4	food children eat
+Chihuahua	FREQ	7	4	4	served capitalised; breed named for Mexican state
+childhood	KEEP	3	1	3	adults write it more than kids
+childlike	FREQ	7	4	4	
+chile	NAME	4	2	4	country Chile; pepper usually spelt chilli
+chilled	SET	6	3	3	everyday word; card shows the discourage sense (fix card)
+chilli	FREQ	7	3	3	
+chilly	SET	6	3	2	everyday weather word for children
+chimera	FREQ	7	5	5	
+chimpanzee	SET	7	4	3	animal children know well
+china	NAME	3	1	3	card shows the country; porcelain sense instead
+chinchilla	SET	9	5	4	pet animal children know
+chine	KEEP	7	5	7	French Chine inflates f; rare cut
+chino	KEEP	7	4	7	counts Chino place/Spanish; trouser sense rare
+chipotle	KEEP	7	4	7	frequency counts Chipotle restaurant chain
+chiropractor	KEEP	7	5	7	adult health profession word
+chivalrous	FREQ	8	5	5	
+chlorella	KEEP	9	6	9	supplement web text inflates
+chloride	SET	6	3	5	chemistry term; children rarely meet
+chlorine	FREQ	6	3	3	
+chocolate	FREQ	5	1	1	
+choice	FREQ	4	1	1	
+choir	FREQ	4	2	2	
+cholera	SET	7	3	5	disease history; children rarely meet
+cholla	KEEP	9	6	9	rare cactus; place names inflate
+choose	FREQ	3	1	1	
+chorale	KEEP	7	5	7	church music term
+choreographer	FREQ	6	4	4	
+choreography	FREQ	6	3	3	
+chromatography	SET	7	4	6	lab technique; science text inflates
+chrome	SET	5	2	4	the shiny finish; the browser inflates the count
+chromosome	SET	6	3	5	biology term; science text inflates
+chronically	FREQ	7	4	4	
+chronicle	SET	6	3	4	newspaper/book titles inflate
+chronological	FREQ	6	3	3	
+chronologically	FREQ	8	4	4	
+chrysanthemum	FREQ	8	5	5	
+chuckle	SET	6	3	2	common in children's books
+chukka	KEEP	8	6	8	polo term; boot style inflates f
+chute	FREQ	6	4	4	fix card: sloping slide sense
+cilium	FREQ	5	7	7	
+circuitous	SET	8	5	7	formal word; rare for children
+clam	KEEP	2	4	2	kids meet in ocean and beach books
+classmate	SET	6	3	2	children use it daily
+clast	FREQ	5	7	7	
+claustrophobia	FREQ	8	5	5	
+cleat	KEEP	4	6	4	US kids' sports shoes
+clergyman	KEEP	6	4	6	older adult literature word
+clique	SET	6	4	5	middle-school word kids meet around twelve
+clot	FREQ	2	4	4	
+clubhouse	FREQ	6	3	3	
+Clydesdale	FREQ	8	5	5	served capitalised; breed named for Clyde valley
+clypeus	KEEP	9	7	9	specialist entomology term
+coastline	FREQ	5	3	3	
+cobblestone	SET	7	5	3	Minecraft block kids know well
+cobra	FREQ	5	3	3	
+cochlea	FREQ	8	6	6	
+cockatoo	FREQ	7	5	5	
+cocker	FREQ	3	5	5	
+coco	KEEP	5	3	5	names and Pixar's Coco inflate f
+coder	KEEP	3	5	3	school coding clubs use it
+codger	FREQ	5	7	7	
+coefficient	KEEP	5	3	5	technical maths prose inflates f
+coffeehouse	FREQ	8	5	5	
+coinage	KEEP	6	4	6	adult vocabulary
+coincide	SET	6	3	4	formal verb; adult prose inflates
+coincidence	SET	5	2	3	adult prose inflates slightly
+coincidentally	FREQ	7	4	4	
+collaborate	FREQ	7	3	3	
+collaboration	SET	5	2	3	business/music 'collab' text inflates
+collage	FREQ	6	3	3	
+collapsible	FREQ	8	5	5	
+colleague	SET	7	2	4	workplace word; children rarely use it
+collect	FREQ	3	1	1	fix card: use the verb, to gather
+collectible	FREQ	7	4	4	
+collective	SET	5	2	4	adult/political prose inflates
+college	FREQ	3	1	1	
+collegiate	SET	7	3	5	US college sports text inflates
+collide	FREQ	6	3	3	
+colloquial	SET	8	4	5	academic language term
+colloquium	KEEP	8	5	8	academic event term; children never meet
+collywobbles	SET	3	8	6	whimsical British word; some children's books
+combo	FREQ	4	2	2	fix card: combination or meal combo
+comer	FREQ	3	5	5	
+comeuppance	FREQ	9	6	6	
+commando	FREQ	6	3	3	
+commemorate	SET	6	3	4	formal verb; adult prose inflates
+commemoration	KEEP	5	3	5	formal adult vocabulary
+commemorative	FREQ	7	4	4	
+commercialization	SET	7	4	6	business/economics term
+commissioner	KEEP	3	1	3	government and news prose inflate f
+committee	SET	4	1	3	adult institutional text inflates
+commodious	SET	9	6	8	literary word; rare for children
+commonplace	FREQ	6	3	3	
+communicate	FREQ	5	2	2	
+communication	KEEP	3	1	3	adult prose inflates f
+communicative	FREQ	7	4	4	
+communique	KEEP	8	5	8	diplomatic term; news inflates
+comparative	SET	5	2	3	grammar term met in school
+compassionate	FREQ	6	3	3	card mislabels it as a verb
+compensate	SET	5	2	4	formal/legal prose inflates
+comprehensive	KEEP	4	1	4	formal/policy prose inflates
+compromise	FREQ	4	2	2	
+concerto	KEEP	6	4	6	classical music term adults write
+concessionaire	KEEP	9	6	9	business term; children never meet
+concha	KEEP	8	6	8	Spanish name, pastry inflate f
+conclude	FREQ	4	2	2	
+concourse	KEEP	7	4	7	station/place names inflate; card sense rare
+concrete	FREQ	3	1	1	
+condyle	KEEP	8	6	8	specialist anatomy term
+configuration	KEEP	5	2	5	software text inflates
+configure	KEEP	7	4	7	software instructions inflate
+conglomerate	KEEP	6	3	6	geology sense; business text inflates
+conic	FREQ	4	6	6	
+coniferous	SET	8	5	4	school geography/science word
+connoisseur	SET	8	4	6	adult word; children rarely meet
+conscientious	SET	8	4	5	formal word; school reports use it
+conscious	SET	7	2	3	adult prose inflates slightly
+consciously	FREQ	6	3	3	
+consequence	FREQ	6	2	2	
+consequently	SET	5	2	3	formal connector; adult prose inflates
+conservative	KEEP	3	1	3	adult politics vocabulary
+considerate	FREQ	6	3	3	
+conspicuous	SET	8	3	5	formal word; adult prose inflates
+conspicuously	SET	7	4	5	formal adverb; adult prose
+constable	KEEP	4	2	4	painter Constable, UK police prose inflate
+constellation	SET	6	3	3	stars, a school word; card shows the figurative sense (fix card)
+constitutionally	KEEP	7	4	7	legal/political prose inflates
+constructive	SET	5	2	4	'constructive criticism' prose inflates
+consulate	KEEP	5	3	5	adult diplomatic vocabulary
+contagious	FREQ	7	3	3	
+contemplative	SET	7	4	6	religious/literary register
+contemporaneous	KEEP	9	5	9	legal/academic register; children never meet
+contemporaneously	KEEP	9	6	9	legal/academic register
+contemptuous	SET	9	5	6	literary word; rare for children
+contentious	SET	8	3	6	news/political word
+contiguous	SET	9	4	7	geography/legal register; children rarely meet
+continually	SET	5	2	3	adult prose inflates slightly
+continuous	SET	7	2	3	technical/grammar text inflates
+continuously	SET	6	2	3	technical text inflates
+controllable	FREQ	7	4	4	
+conventionally	SET	7	4	5	academic adverb
+convertible	KEEP	5	3	5	car sales prose inflates f
+coo	FREQ	5	3	3	
+cooperative	KEEP	5	2	5	card shows business sense, adult text
+coordinate	FREQ	4	2	2	
+copepod	FREQ	5	7	7	
+copious	SET	7	4	5	formal word; rare in children's reading
+corbel	FREQ	5	7	7	
+cordillera	KEEP	8	5	8	place names inflate; rare for children
+corm	FREQ	5	7	7	
+cornea	SET	6	4	5	school eye lessons; medical prose inflates
+cornet	FREQ	3	5	5	
+corolla	KEEP	7	4	7	frequency counts Toyota Corolla
+corona	KEEP	5	3	5	coronavirus and beer brand inflate f
+corrective	SET	6	3	5	medical/formal register
+correspondence	SET	6	2	4	formal/business letters inflate
+corroborate	SET	7	4	6	legal/news word
+cortina	KEEP	7	5	7	Ford Cortina, ski resort inflate f
+corvette	KEEP	6	3	6	frequency counts Chevrolet Corvette
+cot	KEEP	2	4	2	kids know baby cots and camp cots
+cottage	FREQ	5	2	2	
+councilwoman	KEEP	7	5	7	adult local-government word
+counsellor	FREQ	6	3	3	
+countenance	SET	7	4	6	old-fashioned literary word
+counterattack	FREQ	7	4	4	
+counterclockwise	SET	8	5	4	school maths/instructions word
+counterintelligence	SET	9	5	7	espionage term; rare for children
+counteroffensive	KEEP	9	6	9	military history term; children rarely meet
+counterproductive	SET	8	4	5	adult management prose
+countess	KEEP	5	3	5	royal-news and history prose inflate f
+countryman	FREQ	7	4	4	
+countryside	FREQ	7	2	2	
+coupe	KEEP	5	3	5	car sales prose inflates f
+courageous	FREQ	7	3	3	
+courageously	SET	8	5	4	children's-book adverb
+courteous	FREQ	8	4	4	
+courthouse	FREQ	6	3	3	
+couture	KEEP	6	3	6	fashion-industry term; children rarely meet
+cowman	FREQ	5	7	7	
+crescendo	SET	7	5	4	taught in school music lessons
+critique	SET	5	2	4	academic/review prose inflates
+crocodile	SET	5	3	1	children know it from toddlerhood
+crony	FREQ	3	5	5	
+croon	FREQ	4	6	6	
+crouching	FREQ	7	4	4	
+crystal	SET	3	1	2	kids know crystals; name Crystal inflates
+crystalline	SET	8	4	5	science/literary register
+crystallize	FREQ	9	6	6	
+crystallography	KEEP	8	5	8	specialist science term
+cubist	FREQ	4	6	6	
+cuddle	SET	5	3	1	children know it from infancy
+cuisine	KEEP	4	2	4	adult food prose
+culm	FREQ	5	7	7	
+cupid	KEEP	2	4	2	Valentine's figure kids know; often capitalised
+curious	SET	6	1	2	children know it (Curious George)
+cutaneous	KEEP	8	5	8	medical term; children never meet
+cwm	SET	4	6	7	Welsh place names inflate; geography term
+cyanobacteria	KEEP	8	5	8	biology term; science text inflates
+cyclone	FREQ	6	3	3	
+cylindrical	FREQ	6	3	3	
+cynically	FREQ	8	5	5	
+daguerreotype	KEEP	9	6	9	historical photography term; rare for children
+dandy	FREQ	2	4	4	
+dangerous	FREQ	4	1	1	
+davit	FREQ	5	7	7	
+deb	SET	2	4	8	name Deb inflates; debutante slang
+deciduous	FREQ	8	4	4	
+decorate	SET	5	3	2	kids decorate cakes, trees, rooms early
+deductible	KEEP	5	3	5	adult insurance vocabulary
+deleterious	KEEP	8	5	8	scientific/formal register; children never meet
+delicious	SET	6	2	2	everyday word; card shows the apple variety (fix card)
+deliciously	FREQ	7	4	4	
+delirious	FREQ	8	4	4	
+demagogue	KEEP	7	5	7	adult political vocabulary
+dementia	KEEP	5	2	5	medical/health text inflates
+democratically	FREQ	7	4	4	
+depressive	KEEP	6	3	6	clinical term; children rarely meet
+derivative	KEEP	5	3	5	maths and finance prose inflate f
+destructive	SET	5	2	3	adult prose inflates slightly
+detachable	FREQ	7	4	4	
+detainee	KEEP	7	5	7	adult news vocabulary
+determine	KEEP	3	1	3	academic adult prose inflates f
+deuce	FREQ	7	4	4	
+devious	FREQ	8	4	4	
+dialogue	SET	5	2	3	software 'dialog' and academic text inflate
+diarrhea	FREQ	7	3	3	
+diarrhoea	FREQ	8	4	4	
+diatomaceous	KEEP	9	6	9	garden/science term; children never meet
+dichotomous	FREQ	9	6	6	
+difference	FREQ	3	1	1	
+differential	SET	4	2	6	advanced maths and mechanics term
+differentiate	SET	6	3	4	academic verb; adult prose inflates
+digraph	SET	5	7	3	phonics term taught in early primary
+dilemma	FREQ	5	3	3	
+dinghy	FREQ	3	5	5	
+diploma	SET	5	2	3	adult education text inflates
+disadvantage	FREQ	5	3	3	
+disadvantageous	FREQ	9	6	6	
+disappearance	FREQ	6	3	3	
+disappointed	FREQ	4	1	1	
+disappointment	FREQ	5	2	2	
+discharge	SET	8	2	5	medical/legal/electrical text inflates
+disciple	FREQ	5	3	3	
+discipline	FREQ	4	2	2	fix card: training or self-control sense
+disclaimer	KEEP	5	3	5	adult legal and web prose
+disclosure	KEEP	4	2	4	adult legal and web prose
+disco	FREQ	4	2	2	
+discotheque	KEEP	8	6	8	dated word; kids say disco
+discourage	FREQ	6	3	3	
+discourse	SET	5	2	6	academic word; rare for children
+disenfranchised	SET	7	4	6	political term
+disenfranchisement	KEEP	8	5	8	legal/political term
+disingenuous	SET	8	4	6	political/journalistic word
+dispatcher	KEEP	6	4	6	adult workplace vocabulary
+disport	FREQ	6	8	8	
+disproportionate	SET	7	3	5	news/academic prose inflates
+disproportionately	SET	6	3	5	news/academic prose inflates
+disqualification	FREQ	7	4	4	
+dissatisfaction	SET	6	3	4	formal; survey/business text inflates
+disseminate	SET	7	4	6	academic/policy verb
+distillate	KEEP	8	6	8	technical chemistry term
+distinguish	SET	5	2	3	formal; adult prose inflates
+distinguishable	FREQ	8	4	4	
+distinguished	SET	5	2	3	formal; adult prose inflates
+distribute	SET	5	2	3	business text inflates
+ditto	FREQ	6	3	3	
+diva	FREQ	5	3	3	
+divorce	KEEP	3	1	3	adult prose inflates f
+doctrine	KEEP	4	2	4	adult religious and political prose
+dodo	SET	6	4	3	extinct bird kids know from books
+dollhouse	SET	8	5	2	toy children know well
+dolmen	FREQ	5	7	7	
+dominate	KEEP	4	2	4	adult and sports prose inflate f
+donna	KEEP	5	2	5	frequency counts the name Donna
+drachma	FREQ	8	6	6	
+drier	KEEP	2	4	2	fix card: hair or clothes drier
+dubious	SET	7	3	4	adult prose inflates
+duplicate	FREQ	5	3	3	
+dynamically	SET	7	4	5	software/technical text inflates
+dynamite	FREQ	6	3	3	
+dynamo	FREQ	7	4	4	
+dynasty	KEEP	4	2	4	sports and TV usage inflate f
+dyslexia	FREQ	7	4	4	
+dysmorphia	SET	9	6	8	clinical term; rare for children
+dysphoria	KEEP	8	5	8	clinical term; adult web inflates
+dysplasia	KEEP	8	5	8	medical term; children never meet
+earthquake	FREQ	5	2	2	
+easel	KEEP	3	5	3	kids paint at easels in school
+echidna	SET	8	6	4	Sonic's Knuckles; Australian animal books
+echo	FREQ	5	2	2	
+eclipse	SET	4	2	3	science lessons; software, car names inflate
+economically	SET	5	2	4	economics prose inflates
+ecosystem	SET	5	2	3	tech 'ecosystem' inflates; school science word
+edger	FREQ	5	7	7	
+eel	KEEP	2	4	2	ocean picture-book animal kids know
+efficacious	SET	9	5	8	medical/formal register; rare for children
+egregious	SET	8	4	6	legal/journalistic word
+egret	SET	4	6	5	common wading bird in nature books
+eld	SET	4	6	8	archaic; abbreviations inflate f
+elective	KEEP	5	3	5	middle-school course word
+electorate	KEEP	5	3	5	adult politics vocabulary
+electrochemical	KEEP	7	4	7	technical science term
+electrode	KEEP	5	3	5	technical science prose inflates f
+electrolyte	FREQ	7	4	4	
+electromechanical	KEEP	8	5	8	engineering term; children never meet
+elegy	SET	3	5	7	high-school poetry term
+elver	FREQ	6	8	8	
+embarrassment	FREQ	4	2	2	
+embolus	FREQ	5	7	7	
+embouchure	FREQ	9	6	6	
+embryo	KEEP	5	3	5	fix card: animal embryo; biology term
+emend	FREQ	5	7	7	
+emit	FREQ	2	4	4	
+employee	KEEP	3	1	3	adult business prose inflates f
+enclosure	FREQ	5	3	3	
+encourage	SET	4	1	2	common; adult prose inflates slightly
+encouragement	FREQ	5	2	2	
+encyclical	KEEP	7	5	7	adult church vocabulary
+encyclopaedia	FREQ	8	5	5	
+encyclopedia	FREQ	7	3	3	
+endogenous	SET	7	4	8	biology/economics jargon; children never meet
+enormous	FREQ	5	2	2	
+entertain	FREQ	4	2	2	
+enthusiastically	FREQ	7	4	4	
+entrepreneur	SET	6	2	4	business web text inflates
+entrepreneurial	SET	7	3	6	business prose inflates
+entrepreneurship	SET	7	3	6	business prose inflates
+envious	FREQ	7	4	4	
+environmentalist	FREQ	6	4	4	
+environmentally	FREQ	6	3	3	
+enzyme	SET	5	2	4	science/health web text inflates
+eon	FREQ	3	5	5	
+epaulet	FREQ	6	8	8	
+ephemera	KEEP	7	5	7	adult collectors' word
+eponymous	SET	8	4	7	music journalism word; rare for children
+equally	SET	4	1	2	common; adult prose inflates slightly
+equilibrium	KEEP	5	3	5	science and economics prose inflate f
+equine	KEEP	6	4	6	adult horse-industry vocabulary
+equitable	KEEP	6	3	6	legal/policy word; children rarely meet
+ern	SET	4	6	8	obscure eagle; name fragments inflate f
+erroneous	SET	8	4	6	formal/technical prose inflates
+erythropoietin	KEEP	9	6	9	medical term; doping news inflates
+eschatological	KEEP	9	6	9	theology term; children never meet
+eschatology	KEEP	9	5	9	theology term; children never meet
+escherichia	KEEP	9	5	9	a genus; stays as the names review keeps genera
+eschew	SET	8	5	7	formal word; rare for children
+esophagus	FREQ	6	4	4	
+espresso	FREQ	6	3	3	
+esquire	KEEP	6	4	6	Esquire magazine and lawyers' title inflate
+essentially	SET	4	1	3	adult discourse marker
+etiquette	FREQ	7	3	3	
+eucalypt	FREQ	9	6	6	
+eucalyptus	FREQ	8	4	4	
+eugenia	KEEP	8	5	8	frequency counts the name Eugenia
+euphemism	FREQ	7	4	4	
+euphemistically	FREQ	9	6	6	
+euphorbia	KEEP	9	6	9	gardening term; children rarely meet
+euphoria	SET	8	4	6	TV show title inflates
+eureka	SET	7	3	4	the exclamation children know; card shows an alloy (fix card)
+euro	FREQ	6	2	2	
+euthanasia	SET	8	4	6	adult ethics/medical topic
+ewer	FREQ	5	7	7	
+excellence	SET	6	2	4	institutional prose inflates
+excellency	KEEP	5	3	5	formal title; diplomatic prose inflates f
+exchange	SET	4	1	2	everyday word; card shows the chemistry sense (fix card)
+exchequer	KEEP	7	4	7	UK government term; news inflates
+expeditious	SET	9	6	8	legal/formal register
+expel	SET	2	4	3	school-story word; kids meet expelled
+expenditure	KEEP	5	3	5	adult finance vocabulary
+experimentally	SET	7	4	5	academic adverb
+explode	FREQ	4	2	2	
+exploitation	SET	5	2	4	adult/news prose inflates
+explosive	FREQ	4	2	2	
+exponentially	SET	6	3	5	maths/business prose
+exposure	KEEP	3	1	3	photography and media prose inflate f
+expressive	FREQ	6	3	3	
+exquisite	FREQ	6	3	3	
+extemporaneous	SET	9	6	8	debate/formal register; rare for children
+extinguisher	SET	6	4	3	fire-safety lessons in early school
+extracellular	SET	7	4	8	cell-biology term; children never meet
+extraneous	SET	8	5	6	formal word; rare for children
+extravaganza	FREQ	7	4	4	
+fabricate	KEEP	6	4	6	adult vocabulary
+fabulous	FREQ	5	2	2	
+facetious	SET	8	5	7	adult word; rare for children
+fad	FREQ	2	4	4	
+fahrvergnugen	SET	4	9	9	a brand slogan, not an English word; for the names pass
+faker	KEEP	3	5	3	playground word derived from fake
+fakir	FREQ	4	6	6	
+fallacious	SET	9	5	8	logic/academic register
+falsetto	FREQ	8	5	5	
+fantasia	KEEP	6	4	6	Disney's Fantasia inflates f
+fantastically	FREQ	7	4	4	
+farmhouse	FREQ	6	3	3	
+fascia	KEEP	6	4	6	building and anatomy prose inflate f
+fastidious	SET	8	5	7	literary word; rare for children
+fatigue	SET	5	2	3	medical prose inflates
+faun	KEEP	4	6	4	Narnia's Mr Tumnus; fantasy books
+felonious	SET	9	6	8	legal term; rare for children
+fencer	FREQ	4	6	6	
+fern	KEEP	2	4	2	nature and dinosaur books for kids
+fernweh	FREQ	4	9	9	
+ferocious	SET	8	4	3	common in children's animal books
+ferociously	SET	8	5	4	children's-book adverb
+festschrift	KEEP	9	6	9	academic German loan; children never meet
+fibrous	FREQ	7	4	4	
+fictitious	FREQ	8	4	4	
+fief	FREQ	4	6	6	
+figurative	FREQ	7	4	4	
+filet	FREQ	3	5	5	
+financially	SET	5	2	4	finance prose inflates
+firehouse	SET	7	4	3	children's word (fire station)
+fiver	KEEP	3	5	3	UK pocket-money word; fix card: banknote
+fjord	KEEP	3	5	3	geography lessons and Frozen's setting
+flamen	FREQ	6	8	8	
+flamingo	SET	6	4	2	picture-book bird kids know early
+flask	KEEP	2	4	2	school lunch and science flasks
+flea	FREQ	5	3	3	
+fletcher	KEEP	4	2	4	surname inflates f; Minecraft villager job
+flibbertigibbet	SET	4	8	7	whimsical word; Sound of Music
+flirtatious	FREQ	8	5	5	
+floret	FREQ	5	7	7	
+florin	FREQ	4	6	6	fix card: not Suriname's currency
+flotilla	SET	7	4	5	naval/news word; less for children
+foal	KEEP	3	5	3	farm and pony books for kids
+fogy	FREQ	6	8	8	
+foreclosure	KEEP	5	3	5	adult finance vocabulary
+foreseeable	SET	7	3	5	'foreseeable future' adult prose
+forgettable	FREQ	7	4	4	
+forint	FREQ	5	7	7	
+formula	KEEP	3	1	3	Formula 1 and technical prose inflate f
+forsythia	SET	9	6	8	garden shrub; rare for children
+fossa	FREQ	7	5	5	fix card: Madagascar's cat-like animal
+foursquare	KEEP	8	5	8	the app inflates the count
+franchise	SET	5	2	4	business/film-franchise text inflates
+freestyle	SET	6	2	3	sports/music text inflates
+fret	FREQ	2	4	4	
+frivolous	FREQ	7	4	4	
+frond	FREQ	4	6	6	
+frown	KEEP	2	4	2	kids know frown from early reading
+fuchsia	FREQ	7	5	5	
+fucus	FREQ	5	7	7	rare seaweed; looks near-profane
+furan	FREQ	5	7	7	
+furious	FREQ	7	2	2	
+gamma	KEEP	5	3	5	science and technical prose inflate f
+gardenia	FREQ	7	5	5	
+gaseous	FREQ	8	4	4	
+gazelle	SET	7	4	3	animal children know well
+gazette	KEEP	6	3	6	frequency counts newspaper names
+gelatinous	FREQ	8	5	5	
+gemma	SET	5	3	8	name Gemma inflates; botany term
+generous	FREQ	5	2	2	
+genotype	KEEP	7	4	7	genetics term; science text inflates
+geographically	SET	6	3	4	adult prose inflates
+geosynchronous	SET	9	6	8	aerospace term; rare for children
+germ	KEEP	2	4	2	fix card: microbe sense kids know
+gerrymandering	KEEP	8	5	8	US political term; children rarely meet
+gesellschaft	KEEP	9	5	9	German company names inflate; sociology term
+gesundheit	SET	3	7	5	children hear it after sneezes
+geyser	KEEP	3	5	3	geography lessons; Indian homes' water heater
+ghat	KEEP	4	6	4	Indian kids know river ghats
+ghetto	KEEP	6	3	6	slang use inflates; historical sense rarer
+gigabyte	SET	7	5	4	kids know phone and game storage
+giraffe	SET	5	3	1	children know it from toddlerhood
+giver	SET	2	4	3	fix card: one who gives
+glamorous	FREQ	6	3	3	
+glint	KEEP	3	5	3	common in children's fiction descriptions
+glorious	SET	7	2	3	adult/hymn prose inflates slightly
+gluttonous	FREQ	9	6	6	
+gnocchi	FREQ	8	5	5	
+gnome	SET	6	4	2	garden gnomes; fairy-tale creature kids know
+gnu	KEEP	6	4	6	GNU software inflates f
+goad	FREQ	3	5	5	
+gob	FREQ	3	5	5	fix card: slang for mouth or lump
+godwit	FREQ	5	7	7	
+golem	KEEP	3	5	3	Minecraft iron golem kids know
+gonad	FREQ	5	7	7	
+gondola	FREQ	6	4	4	
+goober	KEEP	4	6	4	SpongeBob's Goofy Goober; US kid slang
+gorgeous	SET	6	1	2	common, but adult web inflates
+gorilla	SET	6	3	2	animal children know well
+goth	FREQ	2	4	4	fix card: goth subculture sense
+gracious	FREQ	7	3	3	
+graciously	FREQ	7	4	4	
+grandchild	SET	6	4	3	family word kids hear from grandparents
+grandma	SET	4	2	1	children know it from infancy
+grandpa	SET	5	2	1	everyday family word for children
+gratuitous	SET	7	4	6	critic's word ('gratuitous violence')
+greenhouse	FREQ	6	2	2	
+gregarious	FREQ	8	5	5	
+grotto	FREQ	7	4	4	
+groupie	KEEP	7	5	7	adult music-fan vocabulary
+guacamole	FREQ	7	4	4	
+guarantee	SET	5	1	3	commerce/warranty text inflates
+guava	SET	7	5	4	common fruit in Indian households
+guerilla	SET	8	4	6	variant spelling; war/marketing text
+guerrilla	SET	8	3	5	war/news text inflates
+guesthouse	FREQ	8	4	4	
+guide	FREQ	3	1	1	
+guillotine	FREQ	8	4	4	
+guinea	SET	5	2	4	guinea pig and the coin; card shows the coin
+gullible	FREQ	7	4	4	
+gunfire	FREQ	6	3	3	
+guru	FREQ	4	2	2	
+gusto	FREQ	7	4	4	
+gutter	FREQ	6	3	3	
+gyro	FREQ	7	4	4	
+gyroscope	FREQ	7	5	5	
+hallucination	FREQ	7	4	4	
+halter	FREQ	3	5	5	
+handkerchief	SET	6	4	3	everyday object in children's stories
+handshake	FREQ	5	3	3	
+hanky	KEEP	4	6	4	kids say hanky; adults rarely write it
+harangue	KEEP	8	6	8	adult literary word
+harmonious	FREQ	8	4	4	
+harmoniously	FREQ	8	5	5	
+hawker	KEEP	3	5	3	street hawkers everyday in Indian cities
+hazardous	SET	6	3	4	safety/regulatory text inflates
+headache	FREQ	5	2	2	
+headphone	SET	5	3	2	kids use headphones daily
+headquarters	SET	4	1	2	a word children hear often
+heartache	FREQ	7	4	4	
+helix	SET	2	4	6	DNA biology term; brand names inflate f
+hellfire	KEEP	7	4	7	missile name/religious text inflates
+hello	FREQ	4	1	1	
+helot	FREQ	6	8	8	
+hem	FREQ	2	4	4	
+hematoma	KEEP	7	5	7	adult medical term
+hemorrhage	SET	7	4	5	medical term; news inflates
+herbaceous	KEEP	8	5	8	botany/gardening term
+herm	SET	4	6	8	obscure statue pillar; names inflate f
+hermeneutics	SET	8	5	9	theology/philosophy term; children never meet
+hernia	KEEP	6	4	6	adult medical vocabulary
+heterogeneous	KEEP	8	4	8	academic/science register
+heterozygous	KEEP	9	6	9	genetics term; children rarely meet
+hick	FREQ	3	5	5	derogatory slang
+hiker	KEEP	3	5	3	simple derivative kids meet in stories
+hilariously	FREQ	7	4	4	
+hillside	FREQ	6	3	3	
+hin	SET	3	5	9	obscure Hebrew measure; f is fragments
+hippie	FREQ	5	3	3	
+hippo	SET	6	4	1	children know it from toddlerhood
+hiraeth	FREQ	4	8	8	
+historically	SET	5	2	3	academic/news prose inflates
+hitchhiker	FREQ	7	5	5	
+hoard	SET	2	4	3	dragon's hoard in children's fantasy
+hob	KEEP	3	5	3	fix card: cooker hob kids know
+homogeneous	KEEP	8	4	8	academic/science register
+homozygous	KEEP	9	5	9	genetics term; children rarely meet
+horizontally	FREQ	6	3	3	
+hormone	KEEP	4	2	4	health and science prose inflate f
+horrendous	FREQ	7	3	3	
+hotdog	KEEP	3	5	3	fix card: the food; often two words
+housekeeper	FREQ	5	3	3	
+housemate	FREQ	7	4	4	
+housewife	SET	6	3	4	TV titles inflate; children know it
+hullabaloo	SET	3	6	4	common in children's books
+humorous	FREQ	6	3	3	
+hurricane	FREQ	4	2	2	
+husk	KEEP	3	5	3	corn and coconut husks kids see
+hydra	KEEP	5	3	5	fix card: many-headed monster; Marvel inflates
+hydroxide	KEEP	6	4	6	secondary chemistry term
+hymnal	FREQ	4	6	6	
+hypochondria	FREQ	9	6	6	
+hypocrite	KEEP	5	3	5	adult web arguments inflate f
+hypoglycemia	KEEP	8	5	8	medical term; health web inflates
+hypothermia	FREQ	7	4	4	
+hypothetically	FREQ	7	4	4	
+hyrax	FREQ	5	7	7	
+iamb	FREQ	6	8	8	
+ibex	FREQ	4	6	6	
+ibis	FREQ	3	5	5	
+icecap	SET	5	7	4	polar ice caps in climate lessons
+identifiable	SET	6	3	4	formal/technical prose inflates
+ideologically	SET	7	4	6	political/academic register
+idiosyncratic	SET	7	4	6	academic word; rare for children
+idyll	KEEP	7	5	7	adult literary word
+idyllic	SET	7	4	5	travel-writing word
+igneous	SET	8	5	4	school rock-cycle word
+ignominious	SET	9	6	8	literary word; rare for children
+iguana	SET	7	5	3	ABC-book and pet lizard kids know
+ilium	SET	4	6	8	anatomy term; Ilium for Troy inflates
+illegitimate	SET	7	3	5	legal/political register
+illiterate	SET	7	3	4	adult prose inflates
+illness	SET	3	1	2	kids say sick; health prose inflates
+illuminati	NAME	7	4	7	the Illuminati, a named secret society
+illumination	FREQ	6	3	3	
+illustrate	FREQ	6	3	3	
+illustration	FREQ	5	2	2	
+illustrative	SET	7	4	5	academic word
+illustrious	SET	9	3	5	'illustrious career' news prose
+immaculate	SET	6	3	4	Immaculate Conception/church text inflates
+imp	SET	2	4	3	fantasy-book creature kids meet around ten
+imperative	FREQ	5	3	3	
+imperious	SET	8	5	6	literary word; rare for children
+impervious	SET	8	4	5	formal/technical register
+impetuous	SET	8	5	6	literary word; rare for children
+impressive	SET	4	1	2	common, but adult prose inflates
+inaccessible	FREQ	6	3	3	
+inadequate	SET	6	2	4	formal; adult prose inflates
+inappropriate	FREQ	5	2	2	
+inauspicious	SET	9	6	7	formal word; rare for children
+incentive	KEEP	4	2	4	adult business vocabulary
+incidentally	SET	6	3	4	adult discourse marker
+incompetence	SET	6	3	4	adult/news prose inflates
+incomprehensible	FREQ	7	4	4	
+incongruous	SET	8	5	6	literary word; rare for children
+inconspicuous	FREQ	9	5	5	
+inconspicuously	FREQ	9	6	6	
+incontrovertible	SET	8	5	7	formal/legal register
+incorporate	SET	5	2	4	business/legal text inflates
+incus	FREQ	5	7	7	
+independence	SET	4	1	2	history/news prose inflates slightly
+indescribable	FREQ	7	4	4	
+indicate	KEEP	3	1	3	academic adult prose inflates f
+indict	FREQ	3	5	5	
+indifference	SET	6	3	5	literary/formal register
+indigenous	SET	5	2	3	school/news word
+indispensable	SET	6	3	5	formal word; adult prose inflates
+individually	SET	5	2	3	instructions/business text inflates
+industrious	FREQ	8	5	5	
+infectious	SET	7	2	3	medical news inflates
+infrastructure	SET	4	1	5	policy/tech prose inflates
+ingenious	SET	8	3	4	adult prose inflates slightly
+ingot	KEEP	4	6	4	Minecraft iron and gold ingots
+inheritance	SET	5	2	4	legal/finance text inflates
+iniquitous	SET	9	6	8	biblical/literary word
+initiative	KEEP	3	1	3	adult policy prose inflates f
+injurious	KEEP	8	5	8	legal/formal register
+injustice	KEEP	4	2	4	adult and news prose inflate f
+inlay	FREQ	3	5	5	fix card: decorative inlay sense
+innocence	SET	5	2	3	adult/legal prose inflates
+innocuous	SET	8	4	6	formal word; rare for children
+innovative	SET	5	2	4	marketing/business text inflates
+innuendo	KEEP	7	4	7	adult word; sexual connotation
+innumerable	FREQ	7	4	4	
+inquisitive	FREQ	7	4	4	
+insecticide	FREQ	6	4	4	
+insidious	SET	8	4	6	adult/literary word
+instar	SET	4	6	8	specialist entomology term
+intelligence	SET	5	1	3	military/AI text inflates
+intelligently	FREQ	7	4	4	
+intelligentsia	SET	8	5	7	adult political prose inflates it
+intentionally	SET	5	2	3	adult prose inflates; children say on purpose
+interchange	SET	7	3	5	highway-junction sense meets children rarely
+interchangeable	SET	8	4	5	technical prose inflates it
+interchangeably	SET	7	4	5	technical prose inflates it
+intercollegiate	SET	8	5	6	US college sports prose inflates it
+interface	KEEP	4	2	4	tech prose inflates; fix card: computer sense
+interfere	FREQ	4	2	2	
+interference	SET	5	2	3	card is political sense; general sense common
+intermediate	SET	5	2	3	everyday adjective; card shows a chemistry noun (fix card)
+intermittent	SET	6	3	4	technical and weather prose inflates it
+intermittently	SET	7	4	5	technical prose inflates it
+internationally	SET	6	2	3	news and business prose inflates it
+interrogate	SET	7	4	5	card shows a telecom sense (fix card)
+interscholastic	SET	9	6	8	US school sports term, rare for children
+interstellar	SET	6	3	4	film title inflates count
+interviewee	KEEP	7	5	7	adult workplace vocabulary
+intracellular	SET	7	4	6	scientific literature inflates it
+intravenous	SET	7	4	6	medical prose inflates it
+intrigue	SET	6	3	4	literary word, plot sense
+intro	FREQ	4	2	2	
+introspective	SET	7	4	6	adult psychological register
+invertebrate	SET	7	5	4	taught in primary science animal groups
+investigate	FREQ	4	2	2	
+irregular	FREQ	5	3	3	fix card: adjective, e.g. irregular shapes
+irregularity	KEEP	7	5	7	adult formal vocabulary
+irreparable	SET	7	4	5	adult news register
+irresistible	FREQ	6	3	3	
+irrespective	SET	6	3	5	formal adult prose inflates it
+irresponsible	FREQ	6	3	3	
+irrigate	FREQ	7	5	5	
+ischemia	KEEP	9	5	9	medical literature only; children never meet
+ischemic	KEEP	8	4	8	medical literature only; children never meet
+ischium	KEEP	9	7	9	specialist anatomy term
+islet	FREQ	3	5	5	
+isopod	FREQ	5	7	7	
+jalapeno	SET	7	5	4	kids know it; tilde spelling splits f
+jawan	KEEP	5	7	5	Indian kids know Jai Jawan slogan
+jealous	FREQ	5	2	2	
+jellyfish	SET	7	4	2	children meet it often in books
+jib	FREQ	3	5	5	
+journalist	KEEP	3	1	3	adult news prose inflates f
+joyous	FREQ	6	3	3	
+judicious	SET	8	5	7	adult formal register
+julep	FREQ	4	6	6	alcoholic drink
+junta	KEEP	5	3	5	adult politics vocabulary
+juvenile	KEEP	4	2	4	legal and biology prose inflate f
+kabob	SET	5	7	4	food kids know; kebab spelling splits f
+kangaroo	SET	5	3	1	children know it from toddlerhood
+kappa	KEEP	5	3	5	Twitch emote, sportswear brand inflate f
+kayak	KEEP	2	4	2	summer-camp boat; famous palindrome
+kerfuffle	FREQ	3	6	6	
+kettle	SET	5	3	2	everyday kitchen object kids know
+keypad	KEEP	3	5	3	phones and door codes kids use
+kink	FREQ	2	4	4	adult sense dominates web text; review
+kirsch	KEEP	8	5	8	surname inflates; liquor children don't meet
+kitchenette	FREQ	9	6	6	
+kitsch	SET	8	5	7	adult art-criticism register
+knee	SET	5	2	1	body part children know very early
+knickerbocker	NAME	8	5	8	Irving's pen name; New York Dutch
+knife	FREQ	4	1	1	
+knighthood	FREQ	7	4	4	
+knitted	FREQ	7	4	4	
+knitter	SET	8	6	5	simple derivative of knit
+knitting	FREQ	7	3	3	
+knocking	FREQ	5	2	2	
+knockout	FREQ	6	3	3	
+knoll	SET	7	4	6	place and brand names inflate it
+knotted	FREQ	7	4	4	
+knowledge	FREQ	5	1	1	
+knowledgeable	FREQ	7	3	3	
+knuckle	SET	7	4	3	body part children know well
+kohl	SET	3	5	6	Kohl's store, Helmut Kohl inflate f
+kombucha	SET	8	5	6	adult health-drink trend
+kook	FREQ	3	5	5	
+kor	SET	3	5	9	obscure Hebrew measure; f is abbreviations
+kroon	FREQ	5	7	7	
+kummerspeck	FREQ	4	9	9	
+labial	FREQ	4	6	6	
+laborious	FREQ	8	5	5	
+labyrinthine	SET	8	5	7	like a maze; card shows inner-ear sense (fix card)
+laguna	KEEP	7	4	7	Laguna Beach and place names inflate
+lakh	FREQ	2	4	4	
+lama	KEEP	5	3	5	f inflated by Dalai Lama, llama misspellings
+lancer	FREQ	3	5	5	
+language	FREQ	3	1	1	
+lapel	FREQ	3	5	5	
+lattice	SET	6	3	5	scientific prose inflates it
+launcher	FREQ	5	3	3	
+legislature	KEEP	4	2	4	adult civic word; news text inflates f
+legume	FREQ	7	5	5	
+lemonade	SET	5	3	2	lemonade stands; children know it early
+leper	FREQ	3	5	5	
+lettuce	SET	6	3	2	everyday word; card shows money slang (fix card)
+leucine	KEEP	8	5	8	biochemistry literature only
+leukaemia	SET	8	5	6	medical prose inflates it
+leukemia	SET	7	3	5	medical news prose inflates it
+leukocyte	SET	9	6	8	biology and medical texts only
+libellous	SET	9	6	8	legal register, rare for children
+libretto	SET	8	5	7	opera term, adult arts prose
+lien	SET	2	4	7	legal term; French lien, finance inflate
+lieutenant	SET	6	1	4	military and news prose inflates it
+lighthouse	SET	6	3	2	children's books feature it often
+limbus	FREQ	5	7	7	
+limo	FREQ	5	3	3	
+limousine	FREQ	6	4	4	
+limpid	FREQ	3	6	6	
+limulus	KEEP	6	8	6	names review: TAXON
+lingua	KEEP	7	5	7	f mostly lingua franca, Latin phrases
+linguistically	SET	8	5	7	academic prose inflates it
+liqueur	SET	8	5	7	adult drinks, children rarely meet
+llama	SET	7	4	3	children's books and toys feature llamas
+llano	KEEP	8	6	8	f inflated by Texas place names
+loaner	FREQ	4	6	6	fix card: usually a thing lent
+locomotive	FREQ	5	3	3	
+loo	FREQ	5	3	3	
+loquacious	SET	9	6	7	adult literary register
+loudspeaker	FREQ	6	4	4	
+louvre	KEEP	6	4	6	f inflated by the Louvre museum
+ludicrous	SET	6	3	4	adult register, slightly inflated
+lugubrious	SET	9	6	8	adult literary register
+lunchtime	SET	6	3	2	children say it daily
+lupin	SET	3	5	7	f inflated by Remus Lupin, Arsene Lupin
+luscious	FREQ	8	4	4	
+lyceum	KEEP	8	5	8	theatre and school names inflate it
+lychee	FREQ	8	6	6	
+lymphocyte	KEEP	8	5	8	medical literature only
+lyre	FREQ	7	5	5	
+macaque	FREQ	7	5	5	
+macaw	KEEP	4	6	4	zoo and animal-book bird children know
+machete	FREQ	6	4	4	
+Machiavellian	KEEP	8	5	8	adult political register; capitalised eponym
+machine	FREQ	3	1	1	
+macho	KEEP	6	4	6	adult register; children meet it later
+mademoiselle	SET	8	4	6	French title; fiction inflates it
+mafia	KEEP	4	2	4	crime word; films and news inflate f
+magnanimous	SET	8	5	7	adult literary register
+magneto	KEEP	6	4	6	f inflated by Marvel's Magneto
+magnolia	SET	6	4	5	brands, film, place names inflate f
+maharaja	FREQ	7	5	5	
+maia	KEEP	7	4	7	names review: TAXON
+maintenance	SET	5	1	3	adult business prose inflates it
+maisonette	FREQ	9	6	6	
+malicious	FREQ	7	3	3	
+mamma	FREQ	5	3	3	
+maneuverability	SET	8	5	7	technical and military prose inflates it
+maneuverable	SET	9	6	7	technical prose inflates it
+mania	KEEP	5	3	5	abstract psychology sense; children meet later
+manikin	FREQ	5	7	7	fix card: model of the body
+mantra	FREQ	5	3	3	
+manumit	FREQ	6	8	8	
+maraschino	FREQ	9	6	6	
+margarita	KEEP	6	3	6	adult cocktail; given name inflates
+marguerite	KEEP	7	4	7	given name Marguerite inflates count
+marina	KEEP	4	2	4	f inflated by the name Marina
+marionette	FREQ	8	5	5	
+marmot	FREQ	4	6	6	
+marquee	SET	7	4	5	entertainment and sports prose inflates it
+marquise	KEEP	7	5	7	f inflated by first name Marquise
+marseille	NAME	7	4	7	city of Marseille; fabric sense obscure
+marvelous	FREQ	6	3	3	
+masker	FREQ	5	7	7	
+masque	KEEP	7	5	7	literary and archaic; children rarely meet
+masquerade	FREQ	7	4	4	
+massage	SET	4	2	3	children know it; web ads inflate f
+masseuse	SET	8	5	7	adult register; children rarely meet
+masterpiece	FREQ	5	2	2	
+matchmaking	SET	6	3	4	gaming sense inflates; card is marriage
+mathematically	FREQ	7	4	4	
+mausoleum	FREQ	7	4	4	
+maxilla	KEEP	8	5	8	anatomy texts only
+maxwell	SET	4	2	8	obscure unit; f is the surname Maxwell
+mayonnaise	SET	7	4	3	children meet it at meals
+meaningfully	SET	7	4	5	adult prose inflates it
+meatball	SET	6	4	2	children's food; Cloudy with a Chance
+mechanically	SET	7	3	4	technical prose inflates it
+medulla	KEEP	8	5	8	anatomy texts only
+megabyte	FREQ	8	6	6	
+melanoma	KEEP	6	4	6	medical term; health text inflates f
+melissa	KEEP	5	2	5	names review: TAXON
+mellifluous	SET	9	6	8	adult literary register
+melodious	FREQ	8	5	5	
+melodrama	KEEP	6	4	6	literary term; children meet it later
+membrane	KEEP	4	2	4	science text inflates; cell biology later
+memento	KEEP	6	4	6	film Memento inflates f; adult word
+memo	SET	4	2	3	voice memo; office text inflates f
+memorabilia	SET	6	3	5	collectors' sales prose inflates it
+mendacious	SET	9	6	8	adult literary register
+merchandise	SET	6	2	4	web sales prose inflates it
+meringue	FREQ	7	5	5	
+meritorious	SET	8	4	7	military and legal prose inflates it
+metallic	FREQ	4	2	2	
+metaphorically	SET	7	4	5	adult prose inflates it
+meticulous	FREQ	7	4	4	
+mezzo	FREQ	7	5	5	
+micron	FREQ	3	5	5	
+microphone	SET	5	3	2	karaoke, school shows; children know it early
+migraine	FREQ	6	3	3	
+milieu	SET	8	4	7	academic prose inflates it
+militia	KEEP	4	2	4	history and news text inflate f
+millennium	FREQ	5	3	3	
+millimeter	SET	6	4	3	rulers and maths class from age eight
+millimetre	SET	7	5	3	same as millimeter; spelling splits counts
+millionaire	FREQ	7	3	3	
+mina	SET	5	3	8	f is the name Mina; bird is myna
+minuet	SET	4	6	5	piano pieces; otherwise rare for children
+minyan	FREQ	5	7	7	
+miraculous	FREQ	7	3	3	
+miscarriage	SET	6	3	7	card shows rare failed-plan sense
+miscellaneous	SET	9	3	4	office and web labels inflate it
+mischief	FREQ	7	3	3	
+mischievous	SET	9	4	3	children's stories use it often
+mischievously	SET	9	6	5	adverb of familiar mischievous
+misdeed	SET	5	7	6	transparent mis+deed; storybook word
+missile	KEEP	4	2	4	war news inflates f
+miter	FREQ	4	6	6	
+mocha	SET	7	4	5	the coffee; card shows glove leather (fix card)
+moisture	SET	5	2	3	product and weather prose inflates it
+momma	FREQ	5	3	3	
+monad	SET	4	6	8	philosophy/programming term; children never meet
+moneybag	SET	6	8	4	transparent compound; often written as two words
+monochrome	FREQ	7	4	4	
+monocyte	KEEP	8	6	8	medical term; biology text inflates f
+monotonous	FREQ	7	4	4	
+monsieur	SET	7	3	5	French title; translated fiction inflates it
+moped	FREQ	3	5	5	
+moraine	FREQ	7	5	5	
+morgue	KEEP	6	4	6	crime-drama word; adult TV inflates f
+mortgage	SET	3	1	4	adult finance word; web text inflates f
+mosque	FREQ	5	2	2	
+mosquito	SET	6	3	2	children know it well
+motorcycle	FREQ	6	2	2	
+motorcyclist	FREQ	7	5	5	
+motto	FREQ	6	3	3	
+mountainous	FREQ	7	3	3	
+moustache	SET	7	4	3	familiar word; spelling variants split count
+mouthpiece	FREQ	7	4	4	
+mover	FREQ	2	4	4	
+mozzarella	SET	7	4	3	children meet it on pizza
+multifarious	SET	9	6	8	adult literary register
+multitude	KEEP	5	3	5	literary, biblical; adult text inflates f
+muon	SET	4	6	8	particle physics; children never meet
+murderous	SET	6	3	4	crime fiction inflates it
+museum	FREQ	3	1	1	
+musher	FREQ	5	7	7	
+mustache	FREQ	6	3	3	
+myrtle	KEEP	6	3	6	names Myrtle, Myrtle Beach inflate it
+mysterious	FREQ	8	2	2	
+mysteriously	SET	8	4	3	children's stories use it often
+mystique	SET	8	4	6	adult register; X-Men name inflates
+nacho	SET	7	4	3	children meet it as a snack
+nanotechnology	SET	7	4	6	technical science prose inflates it
+naris	FREQ	6	8	8	
+narrative	SET	4	1	3	academic and news prose inflates it
+nauseous	FREQ	8	4	4	
+neb	SET	3	5	9	archaic beak; f is abbreviations like Neb.
+necklace	FREQ	4	2	2	
+nectary	FREQ	6	8	8	
+nefarious	SET	8	4	5	adult register, slightly inflated
+nervous	FREQ	4	1	1	
+neural	SET	5	2	6	science and AI prose inflates it
+neuralgia	KEEP	9	6	9	medical term; children never meet
+neurofibromatosis	KEEP	9	6	9	medical literature only
+neurological	KEEP	6	3	6	medical and science prose inflates it
+neurologist	SET	7	4	6	medical prose inflates it
+neuroma	KEEP	9	6	9	medical literature only
+neuron	KEEP	6	4	6	science text inflates; biology at 12-13
+neuroscience	SET	8	3	6	academic science prose inflates it
+neuroscientist	SET	8	5	7	science journalism inflates it
+neurosis	KEEP	7	5	7	adult psychology term
+neurotransmitter	SET	9	5	8	science texts only
+neutral	SET	4	2	3	fix card: adjective sense; politics inflates f
+neutrality	SET	6	3	5	political news prose inflates it
+neutralize	SET	8	4	6	card shows political sense
+neutrino	SET	8	5	7	physics prose inflates it
+neutron	KEEP	5	3	5	science text inflates; atoms taught later
+newsletter	SET	5	2	3	web prose inflates it
+newt	SET	2	4	3	pond animal in children's books; names inflate
+nidus	FREQ	5	7	7	
+nightingale	SET	6	3	5	Florence Nightingale and names inflate
+nim	SET	3	5	7	game little known; f is names, Nim language
+nitroglycerine	SET	9	6	8	chemistry term children rarely meet
+nitrous	SET	7	4	6	chemistry and car prose inflates it
+nob	SET	3	5	7	British slang, vulgar sense; consider removing
+noise	FREQ	3	1	1	
+notoriously	SET	7	3	5	adult journalistic register
+nouveau	KEEP	7	4	7	Art Nouveau, French phrases inflate it
+nova	KEEP	4	2	4	f inflated by Nova Scotia, PBS, names
+novella	SET	7	4	6	literary criticism prose inflates it
+nucleotide	KEEP	6	4	6	biology term; science text inflates f
+numen	FREQ	5	7	7	
+numerous	SET	4	1	3	formal adult prose inflates it
+nyssa	KEEP	8	5	8	names review: TAXON
+objective	KEEP	3	1	3	academic and business text inflate f
+oblique	FREQ	6	4	4	fix card: slanting, as in oblique angle
+oblivious	FREQ	8	3	3	
+obsequious	SET	9	6	8	adult literary register
+obtainable	SET	7	4	5	formal adult prose inflates it
+obvious	FREQ	5	1	1	
+obviously	FREQ	4	1	1	
+occasionally	SET	4	1	2	adult prose slightly inflates it
+occurrence	SET	5	2	4	formal adult prose inflates it
+ocelot	KEEP	4	6	4	Minecraft and animal books; children know it
+octet	FREQ	4	6	6	fix card: a group of eight
+odyssey	KEEP	5	3	5	f inflated by Homer, Honda, Mario titles
+oeuvre	KEEP	8	5	8	art-criticism prose; children never meet
+offensive	KEEP	4	1	4	card shows military noun sense
+officious	SET	9	6	8	adult literary register
+omelette	SET	7	5	3	breakfast food; omelet spelling splits counts
+ominous	FREQ	6	3	3	
+onager	FREQ	6	8	8	
+onomatopoeia	SET	9	6	5	children learn it in literacy lessons
+opal	FREQ	2	4	4	
+opaque	FREQ	6	3	3	
+operative	KEEP	4	2	4	adult spy/legal word; adult text inflates f
+operetta	FREQ	8	6	6	
+opposite	FREQ	3	1	1	
+oppressive	SET	6	3	5	political prose inflates it
+oratorio	KEEP	7	5	7	classical music term; children rarely meet
+orb	SET	2	4	3	games and fantasy stories; children meet often
+orchestra	FREQ	6	2	2	
+orchestrate	SET	8	5	7	card shows score-writing sense
+ordinance	KEEP	5	3	5	legal/civic word; local news inflates f
+oscilloscope	KEEP	8	6	8	lab instrument; children rarely meet
+ostentatious	SET	9	5	7	adult literary register
+ounce	FREQ	4	2	2	
+outcome	SET	4	1	3	adult report prose inflates it
+outline	FREQ	5	2	2	
+outmaneuver	FREQ	9	6	6	
+outpatient	KEEP	5	3	5	hospital admin word; health text inflates f
+outrage	SET	5	2	3	news prose inflates it
+outrageous	FREQ	7	2	2	
+overtime	FREQ	4	2	2	
+pacer	FREQ	3	5	5	
+paddle	SET	5	3	2	boats and ping-pong; children know early
+painfully	FREQ	6	3	3	
+painkiller	FREQ	7	5	5	
+palette	FREQ	5	3	3	
+palliative	KEEP	7	4	7	medical prose; children rarely meet
+palmetto	KEEP	8	5	8	place names inflate it
+pansy	FREQ	3	5	5	
+pap	SET	2	4	8	f from Pap smear, paparazzi slang
+papa	FREQ	4	2	2	
+paparazzo	KEEP	8	6	8	singular rare; plural paparazzi much commoner
+papaya	FREQ	6	4	4	
+papilla	KEEP	8	6	8	anatomy/botany term; science text inflates f
+parachute	SET	6	3	2	children know it from play
+paradoxically	SET	7	4	6	academic prose inflates it
+paralysis	KEEP	5	3	5	medical text inflates f
+paranoia	SET	8	3	5	adult psychological register
+paraphernalia	SET	7	4	6	legal and drug prose inflates it
+parsimonious	SET	9	6	8	academic and adult register
+participate	SET	4	1	2	formal prose inflates it
+particle	KEEP	4	2	4	science text inflates f
+passionate	SET	5	2	3	adult prose inflates it
+pasta	FREQ	4	2	2	
+pastiche	KEEP	7	5	7	arts-criticism term; adult text inflates f
+patchouli	SET	8	5	7	adult perfume term
+patella	KEEP	8	5	8	anatomy texts only
+patio	FREQ	5	3	3	
+patriarch	KEEP	5	3	5	religious/social term; adult text inflates f
+patriarchate	KEEP	8	5	8	church-history prose only
+paycheck	KEEP	5	3	5	adult work word; children meet it later
+payer	FREQ	2	4	4	
+peal	FREQ	4	6	6	
+pebble	SET	5	3	2	beach pebbles; children know very early
+pectin	FREQ	4	6	6	
+pedlar	SET	5	7	6	storybook word; peddler spelling splits counts
+peninsula	SET	5	2	3	place names inflate it
+penthouse	KEEP	6	3	6	Penthouse magazine brand inflates it
+peon	FREQ	4	6	6	
+peptide	SET	5	3	7	biochemistry; supplement web text inflates f
+percentile	KEEP	6	4	6	statistics word; children meet it later
+percutaneous	KEEP	9	5	9	medical literature only
+periscope	FREQ	6	4	4	
+peritoneum	KEEP	8	6	8	anatomy term; medical text inflates f
+pernicious	SET	8	4	7	adult formal register
+perseverance	FREQ	6	3	3	
+persona	KEEP	5	3	5	game series and adult text inflate f
+perspective	KEEP	3	1	3	adult and academic prose inflate f
+pervious	KEEP	9	6	9	typos of previous inflate it
+petrichor	FREQ	4	7	7	
+petrochemical	SET	7	4	6	industry prose inflates it
+petroleum	SET	5	2	4	industry and news prose inflates it
+petunia	FREQ	7	5	5	
+pharmaceutical	SET	6	2	5	industry prose inflates it
+pharmacopoeia	SET	9	6	8	medical reference term
+phenotype	KEEP	7	4	7	biology literature only
+phosphate	KEEP	5	3	5	chemistry term; technical text inflates f
+phosphorous	KEEP	8	5	8	chemistry texts; misspelling of phosphorus
+phosphorylation	SET	7	4	9	biochemistry literature only
+photosynthesis	FREQ	7	4	4	
+phylloxera	KEEP	9	6	9	viticulture term; children never meet
+phylum	FREQ	4	6	6	fix card: biology rank below kingdom
+physique	SET	6	3	5	fitness web prose inflates it
+piccolo	FREQ	6	4	4	
+picturesque	SET	7	3	5	travel web prose inflates it
+piglet	SET	3	5	2	Pooh and farm books; children know early
+pilgrimage	FREQ	5	3	3	
+pincer	KEEP	4	6	4	crab claws; fix card: claw sense
+pineapple	SET	5	3	2	fruit children know very early
+pinetum	FREQ	6	8	8	
+pious	SET	7	3	5	religious and historical prose inflates it
+pipit	FREQ	5	7	7	
+pirouette	SET	9	6	5	children in dance know it
+pistachio	SET	8	5	4	children meet it as a flavour
+pistil	KEEP	5	7	5	flower parts taught in school science
+pitchfork	FREQ	6	4	4	
+pix	SET	3	5	8	card is the coin chest; pictures inflate it
+pizza	FREQ	3	1	1	
+pizzeria	SET	7	4	3	children know pizza places
+placebo	KEEP	5	3	5	medical word; health text inflates f
+placenta	KEEP	6	4	6	fix card: the organ in pregnancy
+placer	SET	3	5	8	mining term; f is Placer County, Spanish
+plague	FREQ	5	2	2	
+plaintiff	KEEP	5	3	5	legal term; news and legal text inflate
+planer	FREQ	4	6	6	
+plasma	KEEP	4	2	4	science/tech text inflates f
+plastid	FREQ	5	7	7	
+plateau	FREQ	5	3	3	
+playhouse	SET	6	4	3	children's word; transparent play+house
+plaza	KEEP	4	2	4	place names and Spanish text inflate f
+plea	KEEP	4	2	4	legal news inflates f
+pleat	FREQ	4	6	6	
+pleb	KEEP	4	6	4	Roman history lessons and playground slang
+pleura	FREQ	9	7	7	
+plow	SET	2	4	3	farms and snowplows; plough spelling splits counts
+ploy	FREQ	2	4	4	
+plump	SET	2	4	3	fix card: adjective, round and chubby
+pneumatic	SET	8	4	6	technical prose inflates it
+pneumatics	KEEP	9	6	9	engineering term children rarely meet
+pneumonia	SET	9	3	4	medical news prose inflates it
+pneumonic	KEEP	9	6	9	medical term; mnemonic misspelling inflates
+poinsettia	SET	9	6	5	children meet it at Christmas
+poisonous	SET	6	3	2	children's books use it often
+politico	KEEP	6	4	6	f inflated by Politico news site
+polo	KEEP	4	2	4	f inflated by Marco Polo, brands
+polychrome	SET	9	6	8	art-history term
+polygamous	SET	9	5	7	adult anthropological register
+polynomial	KEEP	6	4	6	maths term; technical text inflates f
+polypeptide	KEEP	8	5	8	biochemistry literature only
+polysaccharide	KEEP	9	6	9	biochemistry literature only
+polystyrene	FREQ	8	5	5	
+polytechnic	KEEP	7	4	7	institution names inflate it
+poncho	SET	7	5	4	rain ponchos; children know them
+ponytail	SET	6	4	2	hairstyle children name very early
+pood	FREQ	6	8	8	
+populous	SET	6	3	5	Wikipedia geography prose inflates it
+porcupine	SET	6	4	3	animal books; children know it early
+porker	FREQ	5	7	7	
+porous	SET	6	3	4	technical prose inflates it
+porpoise	SET	7	5	4	ocean-animal books; children meet it
+portfolio	KEEP	4	2	4	finance and web text inflate f
+poser	FREQ	3	5	5	
+posit	SET	3	5	7	academic verb; children rarely meet
+posthumous	SET	7	4	6	adult biographical register
+posy	KEEP	4	6	4	nursery rhyme posies; children meet early
+potato	FREQ	4	2	2	
+potentially	SET	4	1	3	adult prose inflates it
+powerhouse	FREQ	6	3	3	
+prairie	FREQ	5	3	3	
+pram	SET	3	5	4	everyday British word; US says stroller
+precarious	SET	8	4	5	adult news register
+precariously	FREQ	8	5	5	
+precious	FREQ	6	2	2	
+precocious	SET	8	5	6	adult register, slightly inflated
+predecessor	KEEP	4	2	4	adult formal word; news text inflates f
+predictable	FREQ	5	2	2	
+preference	KEEP	4	2	4	settings menus, web text inflate f
+prejudice	KEEP	4	2	4	adult and academic text inflate f
+preposterous	FREQ	7	4	4	
+prerequisite	SET	7	4	6	academic course prose inflates it
+preschool	SET	7	3	2	children attend preschool
+preschooler	SET	9	6	4	derived from familiar preschool
+prescribe	KEEP	5	3	5	medical/formal text inflates f
+preservative	FREQ	7	5	5	
+prestigious	SET	7	2	4	news and résumé prose inflates it
+presumptuous	SET	8	5	6	adult register, slightly inflated
+pretentious	SET	8	4	5	adult criticism register
+previous	SET	5	1	2	web navigation prose inflates it
+previously	SET	4	1	2	TV recaps and news inflate it
+prodigious	SET	8	4	7	adult literary register
+prologue	FREQ	6	4	4	
+prong	FREQ	3	5	5	
+pronounce	SET	5	3	2	reading and spelling lessons; children meet early
+pronouncement	KEEP	7	5	7	formal adult word; news text inflates f
+propaganda	SET	5	2	4	political prose inflates it
+propeller	FREQ	5	3	3	
+propitious	SET	9	6	8	adult literary register
+prosciutto	SET	8	5	6	adult food term
+prospective	KEEP	5	2	5	business and admissions prose inflates it
+prosperous	FREQ	6	3	3	
+prototype	SET	6	2	4	technology prose inflates it
+province	KEEP	3	1	3	geography word; news, Canadian text inflate
+pseudo	KEEP	8	3	8	counts prefix use; card noun is rare
+pseudomonas	KEEP	9	5	9	names review: FIXDEF
+pseudonym	SET	9	4	5	adult literary prose inflates it
+pseudonymous	SET	9	6	8	adult and web register
+pseudoscience	SET	9	5	7	adult debate prose inflates it
+pseudoscientific	SET	9	6	8	adult debate prose inflates it
+psi	SET	5	3	7	an abbreviation; fix card to Greek letter
+psych	KEEP	7	3	7	slang and TV title inflate it
+psyche	SET	8	3	6	adult psychology prose inflates it
+psychedelic	SET	8	3	6	adult drug and music prose
+psychiatric	SET	8	2	6	medical news prose inflates it
+psychiatrist	SET	8	3	5	adult TV and medical prose
+psychiatry	SET	8	3	6	medical prose inflates it
+psychic	SET	7	2	3	adult web prose inflates it
+psychical	KEEP	9	6	9	Victorian research prose only
+psychoanalysis	SET	9	4	8	academic psychology prose
+psychoanalyst	SET	9	5	8	academic psychology prose
+psychoanalytic	KEEP	9	5	9	academic psychology prose only
+psychogenic	KEEP	9	6	9	medical literature only
+psycholinguistics	KEEP	9	6	9	academic literature only
+psychological	SET	8	2	4	adult prose inflates it
+psychologically	SET	9	3	5	adult prose inflates it
+psychologist	SET	8	2	4	adult news prose inflates it
+psychology	SET	7	2	4	academic prose inflates it
+psychopath	SET	8	3	6	adult crime prose inflates it
+psychopathic	SET	9	4	7	adult crime prose inflates it
+psychopathology	KEEP	9	5	9	clinical literature only
+psychopathy	KEEP	9	5	9	clinical literature only
+psychopharmacology	KEEP	9	6	9	clinical literature only
+psychosis	SET	8	4	7	clinical prose inflates it
+psychosomatic	SET	9	5	8	clinical prose inflates it
+psychotherapist	SET	9	5	8	clinical prose inflates it
+psychotherapy	SET	9	4	8	clinical prose inflates it
+psychotic	SET	8	3	6	adult crime and clinical prose
+pugnacious	SET	9	6	8	adult literary register
+pul	SET	4	6	9	obscure Afghan coin; f is other languages
+purchase	SET	4	1	3	web commerce prose inflates it
+puzzle	FREQ	4	2	2	
+pyrite	FREQ	7	5	5	
+pyrotechnics	KEEP	8	5	8	card is the rare music sense
+python	KEEP	4	2	4	f inflated by Python language, Monty Python
+pyx	FREQ	5	7	7	
+pyxis	FREQ	5	7	7	
+quadrille	FREQ	9	6	6	
+quadruple	FREQ	7	4	4	
+quail	FREQ	7	4	4	
+qualification	SET	5	2	4	job and sports prose inflates it
+qualitative	KEEP	7	3	7	academic research prose only
+quantifiable	SET	8	5	7	academic prose inflates it
+quantitative	KEEP	6	3	6	academic research prose inflates it
+quarantine	FREQ	6	3	3	
+quarrel	FREQ	5	3	3	
+quesadilla	SET	9	6	4	children meet it as food
+questionnaire	FREQ	8	3	3	
+queue	SET	8	2	3	computing sense inflates it
+quiche	FREQ	8	5	5	
+quieter	SET	6	3	2	children hear it daily
+quietness	FREQ	8	5	5	
+quill	FREQ	6	4	4	
+quinoa	FREQ	7	4	4	
+quintessential	KEEP	7	4	7	adult journalistic register
+quota	SET	6	3	5	political and business prose inflates it
+racquetball	FREQ	8	5	5	
+radioactive	FREQ	6	3	3	
+radioactivity	FREQ	7	4	4	
+radioisotope	KEEP	9	6	9	nuclear science texts only
+radix	SET	4	6	8	maths/computing term; children rarely meet
+rainfall	FREQ	5	2	2	
+raja	KEEP	5	3	5	f inflated by the name Raja
+rajah	FREQ	3	5	5	
+rambunctious	SET	9	6	5	children hear it from adults
+ratatouille	FREQ	9	5	5	
+ratio	KEEP	3	1	3	maths word; finance and science inflate f
+rattle	SET	6	3	2	children know it from toys
+rattlesnake	SET	7	4	3	children's animal books feature it
+realistically	FREQ	6	3	3	
+rebellious	FREQ	9	3	3	
+rebelliousness	FREQ	9	6	6	
+recharge	FREQ	6	3	3	
+recognizable	FREQ	6	3	3	
+recognize	FREQ	3	1	1	fix card: know someone again
+reconnaissance	SET	7	3	6	military and game prose inflates it
+reconstruction	KEEP	4	2	4	fix card: rebuilding; the era is a name
+recourse	KEEP	6	3	6	legal and formal prose inflates it
+recycle	SET	6	3	2	children learn it at school
+redcoat	KEEP	5	7	5	American Revolution lessons; children meet it
+refit	FREQ	3	5	5	
+regatta	SET	7	4	6	event names inflate it
+regrettable	SET	7	4	5	formal adult register
+regulate	SET	5	2	4	government and science prose inflates it
+regulation	KEEP	3	1	3	legal and government text inflate f
+relative	SET	3	1	2	family sense; adjective uses inflate f
+religious	SET	6	1	2	news prose slightly inflates it
+religiously	FREQ	7	4	4	
+remittance	KEEP	7	5	7	adult finance word
+renaissance	SET	6	2	4	history-period sense; names inflate it
+rendezvous	SET	7	3	5	adult and military prose inflates it
+repel	SET	2	4	3	magnet lessons; children meet it early
+repellent	FREQ	6	4	4	
+repertoire	SET	6	3	5	adult arts prose inflates it
+repetitious	FREQ	9	6	6	
+replica	FREQ	5	3	3	
+reprehensible	KEEP	7	4	7	adult formal register
+representative	SET	4	1	3	government prose inflates it
+reproductive	KEEP	5	2	5	medical and policy prose inflates it
+requirement	KEEP	4	2	4	bureaucratic text inflates f
+reschedule	FREQ	9	4	4	
+researcher	KEEP	4	2	4	news and academic text inflate f
+residence	KEEP	3	1	3	formal word; legal, real-estate text inflate
+resource	SET	4	1	3	web and business prose inflates it
+respectfully	FREQ	6	3	3	
+retrospective	KEEP	6	3	6	card shows art-exhibition sense
+reunification	SET	7	4	6	political history prose inflates it
+reunite	FREQ	7	3	3	
+rhea	KEEP	7	4	7	names review: FIXDEF
+rhetorical	FREQ	6	3	3	
+rhetorically	FREQ	8	5	5	
+rheumatic	KEEP	8	5	8	medical term; children rarely meet
+rheumatism	SET	8	5	7	old medical term; children rarely meet
+rheumatologist	KEEP	9	6	9	medical specialist term
+rheumatology	KEEP	9	6	9	medical literature only
+rhinestone	FREQ	8	5	5	
+rhino	SET	7	3	2	children's animal word
+rhizome	KEEP	8	6	8	botany term; academic text inflates f
+rho	KEEP	7	5	7	Greek letter; maths and science inflate f
+rhyme	SET	6	3	2	children learn it in early reading
+rhythmically	FREQ	8	5	5	
+rial	FREQ	4	6	6	
+ridiculous	FREQ	5	1	1	
+righteous	SET	7	2	4	religious prose inflates it
+righteousness	SET	7	3	6	religious prose inflates it
+rigorous	SET	6	3	5	academic prose inflates it
+rigueur	KEEP	9	6	9	only in French phrase de rigueur
+rind	KEEP	3	5	3	watermelon and orange rind; children meet early
+ripple	FREQ	5	3	3	
+risotto	FREQ	7	4	4	
+rivet	FREQ	3	5	5	
+riyal	FREQ	5	7	7	
+roommate	SET	5	2	4	college and adult prose inflates it
+rosette	FREQ	7	5	5	
+roulette	SET	7	3	5	gambling web prose inflates it
+route	FREQ	3	1	1	
+routine	FREQ	4	1	1	
+rubella	SET	8	5	7	medical prose; children rarely meet
+rumen	SET	4	6	8	cow-stomach term; f includes the name Rumen
+rung	SET	2	4	5	f mostly past participle of ring
+rusk	SET	3	5	4	Indian chai rusk, British baby rusk
+saccharine	SET	8	5	7	adult literary register
+sacrilegious	SET	9	5	7	adult register, children rarely meet
+sacrum	SET	4	6	8	anatomy term; children rarely meet
+saga	KEEP	4	2	4	f inflated by game and film titles
+salmonella	SET	7	4	5	food-safety news inflates it
+salter	SET	3	5	8	f is surname Salter and scales brand
+salubrious	SET	9	6	8	adult literary register
+sanctimonious	SET	9	5	7	adult literary register
+sapphire	FREQ	5	3	3	
+sarcastically	FREQ	7	4	4	
+sarsaparilla	FREQ	9	6	6	
+sash	FREQ	2	4	4	fix card: band worn across the body
+satellite	FREQ	5	2	2	
+saudade	FREQ	4	7	7	
+sausage	FREQ	4	2	2	
+saver	FREQ	2	4	4	fix card: someone who saves money
+scandalous	FREQ	7	4	4	
+scarp	FREQ	4	6	6	
+scenario	KEEP	4	2	4	fix card: possible situation; adult text inflates
+schadenfreude	SET	9	5	8	German loan, adult register
+schedule	SET	7	1	2	business prose slightly inflates it
+schema	KEEP	9	4	9	computing and academic prose only
+schematic	SET	8	4	7	technical prose inflates it
+scheme	SET	7	1	3	UK policy and business prose inflates
+scherzo	KEEP	9	6	9	music-theory term; children rarely meet
+schilling	KEEP	9	5	9	surname Schilling inflates count
+schism	KEEP	7	4	7	church-history and academic prose
+schismatic	KEEP	9	6	9	church-history prose only
+schist	FREQ	8	6	6	
+schizophrenia	SET	9	3	7	clinical and news prose inflates it
+schizophrenic	SET	8	4	7	clinical prose inflates it
+schmooze	SET	9	6	8	adult business slang
+schnapps	SET	9	6	8	adult liquor; children never meet
+schnauzer	FREQ	9	6	6	
+scholar	SET	6	2	4	academic prose inflates it
+scholarly	SET	7	3	6	academic prose inflates it
+scholarship	SET	7	2	4	university prose inflates it
+scholastic	KEEP	8	4	8	Scholastic publisher brand inflates it
+school	FREQ	4	1	1	
+schoolboy	SET	8	4	3	transparent compound children know
+schooled	FREQ	8	4	4	
+schoolgirl	SET	8	4	3	transparent compound children know
+schoolhouse	SET	9	4	3	transparent compound children know
+schoolmaster	FREQ	8	5	5	
+schoolmate	SET	9	6	4	transparent compound children know
+schoolroom	SET	9	6	5	transparent but old-fashioned compound
+schoolteacher	SET	8	4	3	transparent compound children know
+schoolwork	SET	8	5	2	children meet it every day
+schoolyard	SET	8	5	3	children meet it every day
+schooner	FREQ	8	4	4	
+scientifically	FREQ	6	3	3	
+scripture	KEEP	4	2	4	religious web text inflates f
+scrum	SET	2	4	5	f inflated by Scrum software method
+seagull	SET	6	4	2	beach bird children know very early
+secretaire	FREQ	4	8	8	
+seditious	SET	8	5	7	legal and political register
+seep	FREQ	3	5	5	
+seneschal	SET	9	6	8	medieval term; games inflate it
+sensuous	SET	8	5	7	adult register
+sepal	KEEP	5	7	5	flower parts taught in school science
+sequence	SET	4	1	2	technical prose slightly inflates it
+sequestration	SET	7	4	8	legal and climate prose inflates it
+sequoia	SET	9	5	6	park and company names inflate it
+seraph	FREQ	4	6	6	
+serf	KEEP	4	6	4	medieval history lessons; children meet it
+serious	FREQ	5	1	1	
+seriousness	FREQ	7	3	3	
+settle	SET	4	1	2	everyday word; card shows the bench sense (fix card)
+Seychelles	NAME	7	4	7	island nation Seychelles
+shim	SET	3	5	7	carpentry term; f has surname, software sense
+shrew	SET	3	5	4	nature books and Redwall; children meet it
+shrub	FREQ	2	4	4	
+shun	FREQ	2	4	4	
+shuttle	SET	5	2	3	badminton sense known; other senses inflate
+sib	SET	4	6	8	clipped informal form; f is abbreviations
+sideline	FREQ	5	3	3	
+sierra	SET	4	2	7	f is Sierra Leone, Nevada, brands
+silhouette	FREQ	8	3	3	
+silhouetted	FREQ	9	6	6	
+silicone	KEEP	5	3	5	product listings inflate f
+silva	SET	4	2	9	obscure; f is surname Silva; consider removing
+simultaneous	SET	8	3	5	technical and news prose inflates it
+sinew	FREQ	4	6	6	
+sinuous	SET	8	5	7	adult literary register
+sinus	FREQ	2	4	4	
+skeet	SET	3	5	7	sport rare; f inflated by vulgar slang
+skier	SET	2	4	3	transparent ski+er; children meet it early
+skittle	SET	8	6	4	UK children's game; singular undercounted
+skyline	FREQ	6	3	3	
+skyscraper	SET	6	4	2	tall buildings; children know it early
+slag	SET	2	4	7	f inflated by British slur sense
+slanderous	SET	8	5	7	legal register
+slat	FREQ	4	6	6	
+slaughterhouse	FREQ	7	4	4	
+sled	KEEP	2	4	2	children's winter word; met early
+slob	KEEP	3	5	3	cartoon insult children meet early
+sloop	FREQ	3	5	5	
+slop	SET	3	5	4	pig slop, school dinners; children meet it
+smorgasbord	FREQ	3	6	6	
+socioeconomic	SET	6	3	8	academic and policy prose only
+sod	SET	2	4	6	f inflated by British swear sense
+sofa	FREQ	4	2	2	
+solitaire	SET	7	4	5	the card game; card shows a gem (fix card)
+solver	KEEP	3	5	3	problem solver: a school phrase children hear
+soprano	SET	5	3	4	choir word; TV's The Sopranos inflates f
+soulless	FREQ	7	4	4	
+spa	KEEP	4	2	4	spa ads, hotel listings inflate f
+spacious	SET	7	3	4	property listings inflate it
+spasm	FREQ	3	5	5	
+specious	KEEP	8	5	8	adult argument register
+speculate	KEEP	5	3	5	adult reasoning word; news text inflates f
+spelling	SET	4	2	1	spelling tests; children meet it daily
+spiritually	SET	6	3	5	adult religious prose inflates it
+spontaneously	SET	7	3	4	technical prose inflates it
+spool	FREQ	3	5	5	
+spouse	KEEP	4	2	4	legal and form text inflate f
+sprachgefuhl	FREQ	4	9	9	
+spurious	SET	8	4	7	academic and legal register
+spurt	SET	3	5	4	growth spurt; children hear it
+sputum	SET	4	6	8	medical term; children rarely meet
+square	FREQ	3	1	1	
+squatter	FREQ	7	5	5	
+squatting	FREQ	7	4	4	
+squeeze	FREQ	6	2	2	
+squire	FREQ	6	4	4	
+squirrel	SET	5	3	2	garden animal children know very early
+stag	SET	2	4	3	deer, stag beetles; stag party inflates f
+staircase	SET	6	3	2	children's stories use it often
+stanza	FREQ	6	4	4	
+statehouse	FREQ	7	5	5	
+statistically	SET	6	3	5	academic and news prose inflates it
+steeplechase	FREQ	8	5	5	
+stereotype	FREQ	7	3	3	
+stethoscope	SET	7	5	3	toy doctor's kit; children know it early
+stiletto	FREQ	8	5	5	
+stilt	KEEP	4	6	4	stilts: circus, stilt houses in geography
+stoker	SET	3	5	7	f inflated by Bram Stoker
+stomp	KEEP	2	4	2	stomp your feet; fix card: heavy stamping
+storyline	FREQ	6	3	3	
+storyteller	SET	7	4	3	children meet it in stories
+straightforward	SET	5	2	3	adult prose slightly inflates it
+strenuous	FREQ	8	4	4	
+strikeout	FREQ	7	5	5	
+strychnine	FREQ	9	6	6	
+studious	FREQ	8	5	5	
+subcommittee	SET	7	3	6	government prose inflates it
+subconscious	SET	8	3	4	adult psychology prose inflates it
+subconsciously	FREQ	8	4	4	
+subculture	KEEP	6	4	6	sociology word; adult text inflates f
+subcutaneous	KEEP	8	5	8	medical prose; children rarely meet
+subjective	SET	5	2	4	academic prose inflates it
+subpoena	SET	6	3	7	legal and news prose inflates it
+subscribe	FREQ	4	2	2	fix card: sign up to a channel
+substrate	SET	5	3	7	technical science term; children rarely meet
+successfully	SET	4	1	2	software messages inflate it
+successive	SET	5	2	4	formal adult prose inflates it
+suffragette	FREQ	8	5	5	
+sump	SET	3	5	7	engine/plumbing term; children rarely meet
+sumptuous	SET	8	4	6	adult food and travel prose
+supercilious	SET	9	6	8	adult literary register
+superficially	SET	7	4	5	adult prose inflates it
+superfluous	SET	8	4	6	adult formal register
+superstitious	FREQ	8	4	4	
+superstructure	KEEP	7	4	7	technical and academic prose
+supportive	SET	5	2	3	adult self-help prose inflates it
+surcharge	SET	7	4	6	billing prose inflates it
+surreptitious	SET	9	6	8	adult literary register
+surreptitiously	SET	8	5	7	adult literary register
+surrounded	FREQ	4	1	1	
+surrounding	FREQ	4	1	1	
+surroundings	SET	5	2	3	plural-only noun; met in reading from about 10
+surveillance	SET	6	2	5	news and security prose inflates it
+suspicious	FREQ	7	2	2	
+suspiciously	SET	7	4	3	children's stories use it often
+sustainable	SET	5	2	4	corporate and policy prose inflates it
+swab	KEEP	3	5	3	cotton swabs, COVID tests; children meet it
+swath	FREQ	3	5	5	
+swoop	KEEP	2	4	2	storybook word; birds and owls swoop
+sycamore	FREQ	7	4	4	
+syllable	SET	7	3	2	children learn it in phonics
+syllabus	FREQ	6	3	3	
+symbolize	FREQ	7	4	4	
+symmetrically	FREQ	8	5	5	
+sympathetic	SET	5	2	3	everyday word; card shows the nerve sense (fix card)
+sympathetically	SET	8	5	6	card shows the nerve sense (fix card)
+sympathize	FREQ	7	4	4	
+sympathizer	KEEP	7	5	7	political adult word; news inflates f
+symphony	KEEP	4	2	4	orchestra names inflate f
+synagogue	FREQ	7	3	3	
+synapse	KEEP	7	5	7	neuroscience term; software name inflates f
+synchro	KEEP	8	5	8	card shows engineering sense; children never meet
+synchronization	SET	8	4	6	technical computing prose inflates it
+synchronize	FREQ	8	5	5	
+synchronized	FREQ	7	4	4	
+synchronous	SET	9	4	8	technical prose inflates it
+synchrotron	KEEP	8	5	8	physics literature only
+syndicate	SET	6	3	5	business and crime prose inflates it
+syndrome	SET	5	2	4	medical prose inflates it
+synecdoche	KEEP	9	6	9	rhetoric term; children rarely meet
+synesthesia	KEEP	9	6	9	neuroscience term; children rarely meet
+synonymous	SET	8	3	5	formal adult prose inflates it
+synthesis	KEEP	4	2	4	academic text inflates f
+synthesize	SET	7	4	6	scientific prose inflates it
+synthetic	KEEP	4	2	4	adjective sense; technical text inflates f
+syringe	FREQ	6	4	4	
+systematic	KEEP	5	2	5	academic prose inflates it
+systematically	SET	7	3	6	academic prose inflates it
+tableau	KEEP	6	4	6	f inflated by Tableau software
+taboo	KEEP	5	3	5	adult concept; Taboo board game inflates f
+tachycardia	KEEP	8	5	8	medical prose only
+tael	FREQ	5	7	7	
+taker	FREQ	2	4	4	
+talus	SET	4	6	8	geology/anatomy term; children rarely meet
+tam	SET	2	4	7	f is names and other languages
+tamer	FREQ	3	5	5	
+tangerine	SET	6	4	3	fruit children know early
+taoiseach	NAME	8	5	8	Irish prime minister's title
+tapir	SET	4	6	5	zoo animal; children meet in animal books
+tarantula	SET	7	5	3	spider children know early
+tattoo	SET	5	2	3	everyday word; card shows the drumbeat sense (fix card)
+tattooed	FREQ	6	3	3	
+tattooing	FREQ	8	5	5	
+taw	SET	4	6	8	Hebrew letter, usually tav; children never meet
+taxman	FREQ	4	6	6	
+teammate	FREQ	4	2	2	
+technically	SET	6	2	3	technical prose slightly inflates it
+technician	FREQ	5	3	3	
+technique	SET	6	1	3	technical and sports prose inflates it
+technological	SET	5	2	4	tech and business prose inflates it
+technologist	KEEP	7	5	7	adult job title; tech text inflates f
+telecommunication	KEEP	6	4	6	adult technical word; industry text inflates f
+telephone	FREQ	3	1	1	
+telltale	FREQ	7	4	4	
+temperature	FREQ	3	1	1	
+tempestuous	SET	9	5	7	adult literary register
+tenacious	SET	8	4	6	adult register; band name inflates it
+tendentious	SET	9	6	8	academic register
+tenuous	SET	8	4	6	adult formal register
+tequila	KEEP	6	3	6	adult liquor; children rarely meet
+tern	FREQ	3	5	5	
+terrace	KEEP	4	2	4	real-estate text and place names inflate f
+terracotta	SET	8	5	4	children meet it in history and crafts
+tesla	SET	4	2	8	obscure unit; f is Tesla cars, Nikola Tesla
+thankfully	FREQ	5	2	2	
+theoretically	FREQ	6	3	3	
+therapeutic	KEEP	6	2	6	medical and wellness prose inflates it
+therapeutically	SET	9	6	8	medical prose only
+therapeutics	KEEP	7	4	7	medical term; adult prose inflates
+thermodynamic	KEEP	7	4	7	physics prose; children rarely meet
+thermodynamics	KEEP	7	4	7	physics term met late in school
+thoroughfare	FREQ	7	4	4	
+thoughtfully	SET	7	4	3	children's stories use it often
+thriller	KEEP	4	2	4	film and book marketing inflate f
+throttle	SET	6	3	5	car and tech prose inflates it
+tic	FREQ	2	4	4	
+timetable	FREQ	5	3	3	
+tint	FREQ	2	4	4	
+tolerance	KEEP	4	2	4	technical and adult text inflate f
+tomato	FREQ	4	2	2	
+tongue	FREQ	4	1	1	
+tonnage	KEEP	6	4	6	shipping/industry term; children rarely meet
+tonsil	KEEP	4	6	4	children's tonsils; met at the doctor's
+tornado	FREQ	5	2	2	
+torpedo	FREQ	5	3	3	fix card: an underwater missile
+torso	FREQ	5	3	3	plural is usually torsos, not torsi
+tortilla	SET	7	4	3	children meet it as food
+tortoise	SET	6	4	2	Tortoise and the Hare; children know early
+touchdown	SET	5	2	3	US sports reporting inflates it
+tournament	SET	3	1	2	sports and esports text inflate f
+traditionally	SET	5	2	3	adult prose inflates it
+trainee	KEEP	5	3	5	workplace word; job ads inflate f
+tranquillity	FREQ	8	5	5	
+transcendence	KEEP	7	4	7	philosophical and religious prose
+transgression	KEEP	6	4	6	formal moral word; adult text inflates f
+translate	FREQ	4	2	2	
+transmitted	SET	5	2	4	technical and medical prose inflates it
+transmitting	SET	6	3	4	technical prose inflates it
+trauma	KEEP	4	2	4	medical and psychology text inflate f
+travelogue	FREQ	8	5	5	
+treacherous	FREQ	8	3	3	
+treadmill	FREQ	5	3	3	
+treatise	SET	5	3	7	academic word; children rarely meet
+tremendous	FREQ	6	2	2	
+triad	SET	2	4	6	music theory term; f has Triad gangs
+triangle	SET	4	2	1	shape children learn in preschool
+triglyceride	KEEP	8	6	8	medical term; health text inflates f
+trio	SET	4	2	3	fix card: a group of three
+triptych	KEEP	7	5	7	art-history term; children rarely meet
+trot	KEEP	2	4	2	horses trot; storybook word children know
+tumultuous	SET	8	4	6	adult news register
+turnaround	KEEP	5	3	5	fix card; business text inflates f
+turnip	KEEP	3	5	3	The Enormous Turnip; children meet early
+turquoise	FREQ	8	3	3	
+tux	FREQ	3	5	5	
+tweed	SET	2	4	6	fabric word; f has Boss Tweed, River Tweed
+tweezer	KEEP	5	7	5	singular rare; plural tweezers is the common form
+typeface	KEEP	7	5	7	design term; children say font
+typesetting	SET	8	5	7	publishing trade term
+typewriter	FREQ	6	4	4	
+typically	SET	5	1	2	adult prose inflates it
+typo	SET	7	3	4	web prose inflates it
+tyrannical	FREQ	7	4	4	
+tyranny	KEEP	5	3	5	political/historical; adult text inflates f
+tyre	FREQ	5	3	3	
+ubiquitous	SET	7	3	6	adult and academic register
+umbel	FREQ	5	7	7	
+umber	FREQ	4	6	6	
+umbrella	SET	6	2	1	children know it very early
+unacceptable	FREQ	5	2	2	
+unaccountable	FREQ	8	5	5	
+unambiguous	SET	9	4	6	academic prose inflates it
+unanimous	SET	6	3	4	political news prose inflates it
+unattainable	FREQ	8	4	4	
+unattractive	FREQ	7	3	3	
+unavailable	FREQ	6	3	3	
+unbelievable	FREQ	5	2	2	
+unceremoniously	SET	8	5	6	adult literary register
+unchallenged	FREQ	8	4	4	
+uncharacteristically	FREQ	9	5	5	
+uncomfortable	FREQ	5	2	2	
+unconditionally	FREQ	7	4	4	
+unconscious	SET	7	2	6	card shows psychoanalytic noun sense
+unconsciously	FREQ	7	4	4	
+unconsciousness	FREQ	8	5	5	
+uncontrollable	FREQ	8	4	4	
+unctuous	SET	9	6	8	adult literary register
+uncus	FREQ	6	8	8	
+undergo	SET	5	2	4	medical and formal prose inflates it
+undergraduate	KEEP	5	2	5	university prose inflates it
+understandable	FREQ	6	3	3	
+unequivocally	KEEP	7	4	7	adult formal register
+unforgettable	FREQ	7	3	3	
+unintentionally	FREQ	7	4	4	
+unpretentious	SET	9	5	7	adult review prose
+unscrupulous	SET	7	4	6	adult register
+unstoppable	FREQ	6	3	3	
+untouchable	KEEP	8	4	8	card shows caste sense; flag for review
+untouched	FREQ	6	3	3	
+urn	FREQ	2	4	4	
+utopia	KEEP	5	3	5	fix card: an ideal perfect place
+vaccine	SET	4	2	3	children know shots; health news inflates f
+vacuous	SET	8	5	7	adult literary register
+valentine	FREQ	4	2	2	
+validate	KEEP	5	3	5	adult and software text inflate f
+valuable	SET	3	1	2	adjective known early; noun sense rarer
+vanilla	FREQ	6	2	2	
+various	SET	5	1	2	formal prose inflates it
+vega	SET	5	3	9	f is Las Vegas, star Vega, surname
+vegetable	SET	4	2	1	eat your vegetables: children hear it daily
+velleity	FREQ	4	9	9	
+vendetta	FREQ	7	4	4	
+venomous	SET	7	4	3	children's animal books use it
+veranda	FREQ	6	4	4	
+verity	SET	3	5	7	literary word; f has the name Verity
+vertebrate	FREQ	6	4	4	
+vexatious	SET	9	6	8	legal register; children never meet
+vicarious	SET	8	5	7	adult register
+vicious	FREQ	7	2	2	
+viciously	FREQ	7	4	4	
+victorious	FREQ	7	3	3	
+videocassette	KEEP	9	6	9	obsolete; children never meet
+vigil	FREQ	2	4	4	
+vignette	KEEP	7	5	7	literary/photo term; children rarely meet
+vigorous	SET	6	3	4	health and news prose inflates it
+village	FREQ	3	1	1	
+villager	SET	6	4	2	Minecraft and Animal Crossing villagers
+villain	FREQ	5	2	2	
+villainous	SET	8	5	4	children's stories use it
+vinaigrette	FREQ	8	5	5	
+viol	SET	4	6	8	early-music instrument; f includes French viol
+violoncello	KEEP	9	6	9	formal name; children say cello
+visagiste	FREQ	4	9	9	
+viscous	SET	7	4	6	scientific prose inflates it
+vitreous	KEEP	8	5	8	anatomy and ceramics prose only
+vivacious	SET	8	5	6	adult register
+vociferous	SET	8	5	7	adult journalistic register
+vodka	KEEP	4	2	4	adult drink word; adult text inflates f
+volcano	SET	5	2	1	children know it very early
+voracious	SET	8	5	6	adult register
+wader	FREQ	5	7	7	
+waffle	SET	5	3	2	breakfast food children know early
+warder	FREQ	4	6	6	
+wardrobe	FREQ	4	2	2	
+warehouse	SET	5	2	3	business and retail prose inflates it
+wart	KEEP	3	5	3	witches and toads; children meet warts early
+waterfall	SET	5	3	2	transparent water+fall; children know early
+wattle	FREQ	7	5	5	
+waw	SET	4	6	8	Hebrew letter; f has waw slang for wow
+whaler	FREQ	4	6	6	
+wheelchair	FREQ	5	2	2	
+wholesale	KEEP	4	2	4	business web text inflates f
+whoop	SET	2	4	3	cheering cry in children's stories
+widdershins	FREQ	4	7	7	
+widen	KEEP	2	4	2	eyes widened: a storybook staple
+wildfire	FREQ	5	3	3	
+willingness	SET	5	2	4	formal adult prose inflates it
+wilt	FREQ	2	4	4	
+wiper	KEEP	3	5	3	fix card: windscreen wiper, known early
+wisp	FREQ	3	5	5	
+wok	SET	3	5	4	kitchen pan; families cooking stir-fry
+wrangle	FREQ	7	5	5	
+wrapper	SET	6	4	3	sweet wrappers; children meet it early
+wrapping	SET	6	3	2	children meet it at presents
+wreath	FREQ	5	3	3	
+wreckage	FREQ	7	3	3	
+wrench	SET	6	3	3	the tool; card shows a muscle strain (fix card)
+wrestle	FREQ	6	3	3	
+wrestler	FREQ	5	3	3	
+wrinkle	SET	7	4	3	children know it well
+writ	KEEP	5	3	5	legal term; adult text inflates f
+write	FREQ	3	1	1	fix card: put words on paper
+written	FREQ	4	1	1	
+wrongdoer	FREQ	8	6	6	
+wrongdoing	SET	7	4	5	legal and news prose inflates it
+wrongfully	SET	8	4	6	legal prose inflates it
+wrought	KEEP	6	3	6	archaic verb; wrought iron inflates it
+yahoo	SET	4	2	7	f is Yahoo company; noun sense rare
+yokel	FREQ	5	7	7	
+zag	FREQ	3	5	5	
+zealous	SET	7	4	6	adult register
+zebra	SET	5	3	1	Z is for zebra; preschool animal
+zephyr	SET	3	5	7	literary word; f has brand and name uses
+zigzag	KEEP	3	5	3	zigzag lines; children meet it early
+zit	KEEP	4	6	4	slang children and teens use a lot
+zucchini	SET	7	4	3	children meet it at meals
