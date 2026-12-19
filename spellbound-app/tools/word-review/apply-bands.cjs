@@ -10,13 +10,15 @@
          (wordfreq 3.1.1, scaled to the served corpus's own band sizes; tools/word-review/BANDS.md) was READ, and
          tools/word-review/freq-bands.tsv holds the verdict: FREQ take the frequency band · SET a band the reader
          chose · KEEP the band is right (the frequency counts a name, a brand, another sense) · NAME a name;
-     R3  owner, 19 Dec: "Keep the plural but put plural with simple s one band above the base word" and "complex
-         plurals 2 levels above". tools/word-review/plural-bands.tsv holds every served word that is spelled as a
-         base word's -s form — the plural, or a verb's he/she/it form, which is the same spelling — and its verdict:
-         PLURAL (y = base's y + 1 for form `s`, + 2 for `es` / `ies` / `ves` / `irr`, at most 9) · OWN a word of its
-         own that only looks like that plural (news, species, physics, scissors, data) · NOT no inflection at all; an
-         OWN or NOT word keeps its own band (`was`), unless freq-bands.tsv gives it one.
-         A complex form's band is computed from its base AFTER R2, so a base that moved takes its plural with it.
+     R3  owner, 19 Dec: "Words should be in their bands irrespective of their status and singular or plural" — the
+         "+1 for a simple s, +2 for a complex plural" rule of earlier that day is WITHDRAWN: it counted the ending twice
+         (wordband/formula.cjs already adds a morphology term) and pushed children, teeth, feet and men out of band 1.
+         A floor ("never commoner than the base") was measured and not taken: it raised 979 plurals, and its big moves
+         were wrong wherever the plural is the commoner word (fumes, tonnes, shenanigans, throes) or the base is banded
+         for a rare sense (vega → vegas 9). tools/word-review/plural-bands.tsv records every served word spelled as a
+         base word's -s form — PLURAL (a plural, or a verb's he/she/it form) · OWN a word of its own that only looks
+         like one (news, species, scissors) · NOT no inflection — and its band from before that rule (`was`). Every row
+         takes its OWN band: freq-bands.tsv's where the frequency check read the word, else `was`.
 
    Ledgers: `#` lines are comments.
      plural-bands.tsv   word TAB base TAB form TAB verdict TAB was TAB note     (was = the band before 19 Dec)
@@ -37,7 +39,6 @@ const { open, APP } = require('../word-stores.cjs');
 
 const DRY = process.argv.includes('--dry');
 const HERE = __dirname;
-const STEP = { s: 1, es: 2, ies: 2, ves: 2, irr: 2 };
 
 function ledger(file, cols) {
   const p = path.join(HERE, file);
@@ -84,20 +85,13 @@ function apply(root, dry) {
     if (!(b >= 1 && b <= 9 && b === Math.floor(b))) { errs.push('freq-bands.tsv:' + r.line + ' band "' + r.band + '"'); continue; }
     const was = S.y(r.word); if (S.set(r.word, b)) { moved.freq++; rows.push(['R2', r.word, was, b]); }
   }
+  /* R3: every -s form takes its own band — its frequency row's, else the band it had before the withdrawn rule */
+  const fr = new Map(FREQ().map((r) => [r.word, r]));
   for (const r of PLURAL()) {
-    if (r.verdict !== 'PLURAL') continue;
-    if (!S.has(r.word) || !S.has(r.base)) { errs.push('plural-bands.tsv:' + r.line + ' ' + r.word + ' / ' + r.base + ' not served'); continue; }
-    if (!STEP[r.form]) { errs.push('plural-bands.tsv:' + r.line + ' form "' + r.form + '"'); continue; }
-    const want = Math.min(9, S.y(r.base) + STEP[r.form]), was = S.y(r.word);
-    if (S.set(r.word, want)) { moved.plural++; rows.push(['R3', r.word, was, want]); }
-  }
-  /* an OWN or NOT row is a word of its own: it keeps the band it had (its `was`), unless a frequency row moved it —
-     so a word read as a plural once and as its own word later goes back, rather than keeping the plural's band */
-  const fr = new Set(FREQ().map((r) => r.word));
-  for (const r of PLURAL()) {
-    if (r.verdict === 'PLURAL' || fr.has(r.word)) continue;
+    if (!S.has(r.word)) { errs.push('plural-bands.tsv:' + r.line + ' ' + r.word + ' is not served'); continue; }
+    const f = fr.get(r.word); if (f && f.verdict !== 'NAME') continue;   /* R2 has set it */
     const b = +r.was;
-    if (!S.has(r.word) || !(b >= 1 && b <= 9 && b === Math.floor(b))) { errs.push('plural-bands.tsv:' + r.line + ' ' + r.word + ' was "' + r.was + '"'); continue; }
+    if (!(b >= 1 && b <= 9 && b === Math.floor(b))) { errs.push('plural-bands.tsv:' + r.line + ' ' + r.word + ' was "' + r.was + '"'); continue; }
     const was = S.y(r.word); if (S.set(r.word, b)) { moved.plural++; rows.push(['R3', r.word, was, b]); }
   }
   if (errs.length) throw new Error('apply-bands refused:\n  ' + errs.slice(0, 30).join('\n  '));
@@ -105,7 +99,7 @@ function apply(root, dry) {
   return { moved, rows, files };
 }
 
-module.exports = { apply, PLURAL, FREQ, STEP };
+module.exports = { apply, PLURAL, FREQ };
 
 if (require.main === module) {
   const { moved, rows, files } = apply(null, DRY);

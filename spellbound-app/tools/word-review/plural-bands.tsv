@@ -1,12 +1,13 @@
 # plural-bands.tsv — every served word spelled as a served base word's -s form, READ (19 Dec 2026 word audit).
-# Owner: "Keep the plural but put plural with simple s one band above the base word" · "And complex plurals 2 levels above".
+# Owner, 19 Dec: "Words should be in their bands irrespective of their status and singular or plural" (the +1/+2 rule
+# of earlier that day is withdrawn). A plural is banded as every word is: its own band (`was`), or the band
+# freq-bands.tsv gives it where the frequency check read it. This ledger records what each -s form is.
 # word TAB base TAB form TAB verdict TAB was TAB note
 #   form: s (base + s) · es (base + es) · ies (y → ies) · ves (f/fe → ves) · irr (irregular, Latin, Greek)
-#   verdict: PLURAL the plural, or a verb's he/she/it form (same spelling) → band = base + 1 (s) or + 2 (the rest), at most 9
+#   verdict: PLURAL the plural, or a verb's he/she/it form (same spelling) → its own band, like every word
 #            OWN a word of its own that only looks like that plural (news, species, physics, scissors, data) → keeps its band
 #            NOT not an inflection of the base at all → keeps its band
 #   was: the band before 19 Dec. Applied by tools/word-review/apply-bands.cjs; held by tests/band-rules.cjs.
-#   A served -s form with no row fails the test: read it and write its row.
 aahs	aah	s	PLURAL	5	
 aals	aal	s	PLURAL	6	
 aardvarks	aardvark	s	PLURAL	6	

@@ -1241,7 +1241,11 @@
       : Array.from({ length: n }, (_, i) => botSpells(s.bot, g.words[i] || {}, R)).filter(Boolean).length }));
     board.forEach(r => { r.tb = rnd(); });
     board.sort((a, b) => a.score - b.score || a.tb - b.tb);
-    const cut = Math.max(0, Math.min(Math.floor(live.length / 3), live.length - 2));
+    let cut = Math.max(0, Math.min(Math.floor(live.length / 3), live.length - 2));
+    /* a tie is never split at the cut line: every paper with the same score as the first one kept stays
+       (as a bee's written round qualifies by score). The seeded tie-break alone decided it before, and a
+       perfect paper among other perfect ones could sit down (mockbee-sim's CAP, found by the band audit). */
+    while (cut > 0 && board[cut - 1].score === board[cut].score) cut--;
     g.phase = 'writtenDone'; g.wr = null;
     g.board = board.map(r => ({ name: nameOf(r.s), me: isProfile(r.s), score: r.score, of: n })).reverse();
     board.slice(0, cut).forEach(r => { r.s.hist.push(false); r.s.in = false; g.outSeq = (g.outSeq || []).concat([r.s]); });
