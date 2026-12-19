@@ -44,6 +44,10 @@
      · circuit.js delivering the first-try levelling beat whatever happened (`deliver(o, base + 'levelling')`) → phone
        REPORT fails (levelling where levellingMiss was owed);
      · mockbee.js's call buttons 30px tall → phone 44PX fails (every call).
+   19 Dec 2026: the phone walk taps a capitalised own word (January) in lower case — the keys carry no capitals and the
+   bee judges without case. Before, it pushed such a word through app.mbType and its own WORDS check failed on the nights
+   whose clock seed drew one. Checked on a scratch root whose own words are all capitalised: the old walk fails there
+   (2 had a letter the keys do not carry), this one passes and pays each word its answer coin.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/team-night-walk.cjs                                          */
 'use strict';
 const { chromium } = require('playwright');
@@ -214,8 +218,11 @@ function kidAt(upto) {
           }
           if (s.kind !== 'level' || !(s.lev && s.lev.second) || true) {
             if (phone) {
-              if (/^[a-z]+$/.test(typed)) { for (const ch of typed) await pg.tap(`.sg-keys .sg-key[data-k="${ch}"]`); await pg.tap('.sg-keys .sg-key.enter'); }
-              else { await pg.evaluate((t) => { app.mbType(t); app.mbSpell(); }, typed); out.typedByApp = (out.typedByApp || 0) + 1; }
+              /* the keys carry lower-case letters and the bee judges a spelling without case (spellKey), so a capitalised
+                 headword (January) is spelt on them as a child spells it; only a letter the keys do not carry falls back */
+              const keyed = typed.toLowerCase();
+              if (/^[a-z]+$/.test(keyed)) { for (const ch of keyed) await pg.tap(`.sg-keys .sg-key[data-k="${ch}"]`); await pg.tap('.sg-keys .sg-key.enter'); }
+              else { await pg.evaluate((t) => { app.mbType(t); app.mbSpell(); }, typed); (out.typedByApp = out.typedByApp || []).push(typed); }
             } else { await pg.focus('#mb-in'); await pg.keyboard.type(typed); await pg.keyboard.press('Enter'); }
           }
           if (s.kind !== 'level' || !(o.missLevel && !s.lev.second)) out.own++;
@@ -259,7 +266,7 @@ function kidAt(upto) {
     if (phone) {
       ok(!p.small.length, `${T0} 44PX: every control on a call and on the child's own turn is at least 44 × 44` + some(p.small));
       ok(p.levelSecond && p.help, `${T0} WORDS: the levelling word missed first opens the second try; a teammate's help, asked by a tap, shows on the card`);
-      ok(!p.typedByApp, `${T0} WORDS: every own word was spelt on the phone's letter keys` + (p.typedByApp ? ` — ${p.typedByApp} had a letter the keys do not carry` : ''));
+      ok(!p.typedByApp, `${T0} WORDS: every own word was spelt on the phone's letter keys` + (p.typedByApp ? ` — ${p.typedByApp.length} had a letter the keys do not carry: ${p.typedByApp.join(', ')}` : ''));
     }
     ok(g && g.won && g.margin >= 1 && /The Circuit wins/.test(g.card), `${T0} OUTCOME: the Circuit wins, ${g && g.score.c} to ${g && g.score.r}, and the card says so`);
     /* PAY */

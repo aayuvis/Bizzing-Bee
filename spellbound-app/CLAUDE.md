@@ -143,6 +143,13 @@ Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tie
   commit too. Resizes still wait for a frame (`kick`). A screen with no stage only loses the `sb-stage-on` class, as before.
 - **Keep the machine quiet during a full run**: arcade-honeycomb ("Out of lives") and home-continue's camera check
   (fixed sleeps) failed under my own parallel node jobs and passed alone, 3 of 3.
+- **team-night-walk spells a capitalised headword on the phone keys in lower case** (full run on 9895d4adc): Team Night's
+  `teamWord` takes `/^[a-z]{3,}$/i`, the served list still holds 104 capitalised headwords (January, Nepal…), and the bee
+  judges without case (`spellKey`) — so a child spells "january" on the lower-case keys and is right. The walk typed only an
+  all-lower-case word on the keys and pushed anything else through `app.mbType`, which its own check then counted as "a
+  letter the keys do not carry"; the night's seed is the clock, so it failed only on the nights that drew one. It taps
+  `typed.toLowerCase()` now, and a real fall-back names the word. Proved on a scratch root whose own words are all
+  capitalised: the old walk fails there, the new one passes, and the word is judged right.
 - **Left for the owner**: Home says "Level 1 · Egg" twice (the strip beside Continue and the rings card) — the family
   standard pins both (home-continue: the strip carries the level; one-level: the rings card carries one level meter).
 
