@@ -727,7 +727,7 @@ function coachFlashCard(){
       <div style="position:relative;z-index:2;pointer-events:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:44px 40px 42px">
         <div style="margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center">
         <div style="font-family:var(--display);font-weight:800;max-width:100%;${hwStyle(w.w,33)}">${esc(w.w)}</div>
-        ${w.sy&&w.sy.toLowerCase()!==(w.w||'').toLowerCase()?`<div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em;margin-top:4px;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.35">${esc(w.sy)}</div>`:''}
+        ${syShow(w.sy,w.w)?`<div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em;margin-top:4px;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.35">${esc(w.sy)}</div>`:''}
         <div style="display:flex;gap:10px;justify-content:center;margin:13px 0 4px;pointer-events:auto">
           <button data-act="cardSpeak" aria-label="Hear the word" title="Hear the word" style="width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:var(--edge)">${iconSVG('volume',21)}</button>
           <button data-act="cardSpeakSlow" aria-label="Hear it slowly" title="Hear it slowly" style="width:46px;height:46px;border-radius:50%;background:var(--surface2);color:var(--accent);border:1px solid var(--line);display:grid;place-items:center">${tortoiseSVG(23)}</button>
