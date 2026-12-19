@@ -23,11 +23,11 @@ function literal(src, re, what) {
   return vm.runInNewContext('(' + txt + ')', {});
 }
 
-function load() {
-  const win = { console };
+function load(root) {   /* root: another tree to load (a test's scratch root); the page's own by default */
+  const R = root || APP, win = { console };
   win.window = win; win.document = {};
   const ctx = vm.createContext(win);
-  for (const f of FILES) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f });
+  for (const f of FILES) vm.runInContext(fs.readFileSync(path.join(R, f), 'utf8'), ctx, { filename: f });
   /* the library's QC pass (removals, kid-safe sentences, definitions that leaked the word), run over
      both shards exactly as the page runs it when words-data-2.js lands */
   if (typeof win.SB_WORDS_PATCH === 'function') win.SB_WORDS_PATCH();
@@ -40,7 +40,7 @@ function load() {
   C.WORD = {};
   for (const r of C.DATA) if (r && r.w && !C.WORD[r.w]) C.WORD[r.w] = Object.assign({}, r, (!r.s && sent[r.w]) ? { s: sent[r.w] } : {});
   C.VOICED = new Set(String(win.SB_WVOICE || '').split('|'));
-  const app3 = fs.readFileSync(path.join(APP, 'app3.js'), 'utf8');
+  const app3 = fs.readFileSync(path.join(R, 'app3.js'), 'utf8');
   C.GAMES = literal(app3, /\nconst GAMES=\[/, 'GAMES');
   C.ARCADE = literal(app3, /\nconst SB_ARCADE_GAMES = \[/, 'SB_ARCADE_GAMES');
   /* the Atlas, as the page reads it: units by id, each with its region (1-based, the act order) */
