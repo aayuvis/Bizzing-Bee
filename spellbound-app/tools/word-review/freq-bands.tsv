@@ -98,8 +98,8 @@ antenna	FREQ	5	2	2
 antiaircraft	SET	8	5	6	military term; war history inflates
 antic	KEEP	4	6	4	kids know the plural antics well
 antidepressant	KEEP	6	4	6	adult medical vocabulary
-antique	SET	5	2	3	everyday word; card shows the elderly-man sense (fix card)
-anxious	SET	6	2	3	card shows 'eager' sense, less common
+antique	SET	5	2	3	everyday word; card showed the elderly-man sense (card rewritten: cards.tsv)
+anxious	SET	6	2	3	card showed 'eager' sense, less common
 anxiously	FREQ	7	4	4	
 aperture	KEEP	5	3	5	photography prose inflates f
 aphid	KEEP	4	6	4	kids meet in ladybird and garden books
@@ -112,10 +112,10 @@ applause	FREQ	5	2	2
 appliance	FREQ	6	3	3	
 applicable	SET	5	2	4	legal/formal web text inflates
 appointee	SET	7	4	6	political news term
-appointment	SET	4	1	2	everyday word; card shows the office sense (fix card)
+appointment	SET	4	1	2	everyday word; card showed the office sense (card rewritten: cards.tsv)
 apprehensive	FREQ	7	4	4	
 apprenticeship	KEEP	5	3	5	adult careers vocabulary
-appropriate	SET	4	1	2	everyday adjective; card shows the allocate verb (fix card)
+appropriate	SET	4	1	2	everyday adjective; card showed the allocate verb (card rewritten: cards.tsv)
 approximate	FREQ	6	3	3	
 apricity	FREQ	4	9	9	
 apsis	FREQ	6	8	8	
@@ -202,7 +202,7 @@ ayatollah	KEEP	6	4	6	adult news vocabulary
 azalea	KEEP	6	4	6	names like Iggy Azalea inflate f
 babysitter	SET	7	4	2	children know babysitters well
 babysitting	SET	7	4	3	children know babysitting
-baccalaureate	KEEP	7	4	7	school word met late; card shows the service sense
+baccalaureate	KEEP	7	4	7	school word met late; card showed the service sense
 baguette	SET	8	5	4	bread word children know
 ballerina	SET	7	4	2	children know ballerinas well
 ballista	FREQ	8	6	6	
@@ -311,7 +311,7 @@ cannula	KEEP	7	5	7	adult medical term
 cantaloupe	FREQ	7	5	5	
 cantata	KEEP	7	5	7	classical music term
 capacious	SET	9	6	8	literary word; rare for children
-caper	FREQ	3	5	5	fix card: escapade or playful leap sense
+caper	FREQ	3	5	5	card rewritten (cards.tsv): escapade or playful leap sense
 capillary	FREQ	6	4	4	
 cappuccino	FREQ	7	4	4	
 capricious	SET	8	5	6	literary word; rare for children
@@ -356,7 +356,7 @@ charisma	SET	7	3	5	adult prose inflates
 charitable	SET	6	2	4	'charitable organisation' text inflates
 charlotte	KEEP	7	2	7	frequency counts Charlotte the name/city
 charterhouse	KEEP	9	6	9	counts Charterhouse school; rare word
-chartreuse	SET	9	5	6	the colour; card shows the liqueur (fix card)
+chartreuse	SET	9	5	6	the colour; card showed the liqueur (card rewritten: cards.tsv)
 chateau	KEEP	7	3	7	wine/place names inflate
 chattel	KEEP	7	5	7	adult legal and history term
 chatter	FREQ	6	3	3	
@@ -383,12 +383,12 @@ Chihuahua	FREQ	7	4	4	served capitalised; breed named for Mexican state
 childhood	KEEP	3	1	3	adults write it more than kids
 childlike	FREQ	7	4	4	
 chile	NAME	4	2	4	country Chile; pepper usually spelt chilli
-chilled	SET	6	3	3	everyday word; card shows the discourage sense (fix card)
+chilled	SET	6	3	3	everyday word; card showed the discourage sense (card rewritten: cards.tsv)
 chilli	FREQ	7	3	3	
 chilly	SET	6	3	2	everyday weather word for children
 chimera	FREQ	7	5	5	
 chimpanzee	SET	7	4	3	animal children know well
-china	NAME	3	1	3	card shows the country; porcelain sense instead
+china	NAME	3	1	3	card showed the country; porcelain sense instead
 chinchilla	SET	9	5	4	pet animal children know
 chine	KEEP	7	5	7	French Chine inflates f; rare cut
 chino	KEEP	7	4	7	counts Chino place/Spanish; trouser sense rare
@@ -417,7 +417,7 @@ chronologically	FREQ	8	4	4
 chrysanthemum	FREQ	8	5	5	
 chuckle	SET	6	3	2	common in children's books
 chukka	KEEP	8	6	8	polo term; boot style inflates f
-chute	FREQ	6	4	4	fix card: sloping slide sense
+chute	FREQ	6	4	4	card rewritten (cards.tsv): sloping slide sense
 cilium	FREQ	5	7	7	
 circuitous	SET	8	5	7	formal word; rare for children
 clam	KEEP	2	4	2	kids meet in ocean and beach books
@@ -452,7 +452,7 @@ collage	FREQ	6	3	3
 collapsible	FREQ	8	5	5	
 colleague	SET	7	2	4	workplace word; children rarely use it
 colleagues	FREQ	5	2	2	
-collect	FREQ	3	1	1	fix card: use the verb, to gather
+collect	FREQ	3	1	1	card rewritten (cards.tsv): use the verb, to gather
 collectible	FREQ	7	4	4	
 collective	SET	5	2	4	adult/political prose inflates
 college	FREQ	3	1	1	
@@ -461,7 +461,7 @@ collide	FREQ	6	3	3
 colloquial	SET	8	4	5	academic language term
 colloquium	KEEP	8	5	8	academic event term; children never meet
 collywobbles	SET	3	8	6	whimsical British word; some children's books
-combo	FREQ	4	2	2	fix card: combination or meal combo
+combo	FREQ	4	2	2	card rewritten (cards.tsv): combination or meal combo
 comer	FREQ	3	5	5	
 comeuppance	FREQ	9	6	6	
 commando	FREQ	6	3	3	
@@ -505,7 +505,7 @@ considerate	FREQ	6	3	3
 conspicuous	SET	8	3	5	formal word; adult prose inflates
 conspicuously	SET	7	4	5	formal adverb; adult prose
 constable	KEEP	4	2	4	painter Constable, UK police prose inflate
-constellation	SET	6	3	3	stars, a school word; card shows the figurative sense (fix card)
+constellation	SET	6	3	3	stars, a school word; card showed the figurative sense (card rewritten: cards.tsv)
 constitutionally	KEEP	7	4	7	legal/political prose inflates
 constructive	SET	5	2	4	'constructive criticism' prose inflates
 consulate	KEEP	5	3	5	adult diplomatic vocabulary
@@ -523,7 +523,7 @@ controllable	FREQ	7	4	4
 conventionally	SET	7	4	5	academic adverb
 convertible	KEEP	5	3	5	car sales prose inflates f
 coo	FREQ	5	3	3	
-cooperative	KEEP	5	2	5	card shows business sense, adult text
+cooperative	KEEP	5	2	5	card showed business sense, adult text
 coordinate	FREQ	4	2	2	
 copepod	FREQ	5	7	7	
 copious	SET	7	4	5	formal word; rare in children's reading
@@ -591,7 +591,7 @@ deciduous	FREQ	8	4	4
 decorate	SET	5	3	2	kids decorate cakes, trees, rooms early
 deductible	KEEP	5	3	5	adult insurance vocabulary
 deleterious	KEEP	8	5	8	scientific/formal register; children never meet
-delicious	SET	6	2	2	everyday word; card shows the apple variety (fix card)
+delicious	SET	6	2	2	everyday word; card showed the apple variety (card rewritten: cards.tsv)
 deliciously	FREQ	7	4	4	
 delirious	FREQ	8	4	4	
 demagogue	KEEP	7	5	7	adult political vocabulary
@@ -624,7 +624,7 @@ disappointed	FREQ	4	1	1
 disappointment	FREQ	5	2	2	
 discharge	SET	8	2	5	medical/legal/electrical text inflates
 disciple	FREQ	5	3	3	
-discipline	FREQ	4	2	2	fix card: training or self-control sense
+discipline	FREQ	4	2	2	card rewritten (cards.tsv): training or self-control sense
 disclaimer	KEEP	5	3	5	adult legal and web prose
 disclosure	KEEP	4	2	4	adult legal and web prose
 disco	FREQ	4	2	2	
@@ -656,7 +656,7 @@ dolmen	FREQ	5	7	7
 dominate	KEEP	4	2	4	adult and sports prose inflate f
 donna	KEEP	5	2	5	frequency counts the name Donna
 drachma	FREQ	8	6	6	
-drier	KEEP	2	4	2	fix card: hair or clothes drier
+drier	KEEP	2	4	2	card rewritten (cards.tsv): hair or clothes drier
 dubious	SET	7	3	4	adult prose inflates
 duplicate	FREQ	5	3	3	
 dynamically	SET	7	4	5	software/technical text inflates
@@ -692,7 +692,7 @@ elver	FREQ	6	8	8
 embarrassment	FREQ	4	2	2	
 embolus	FREQ	5	7	7	
 embouchure	FREQ	9	6	6	
-embryo	KEEP	5	3	5	fix card: animal embryo; biology term
+embryo	SET	5	3	4	biology word met in school science; card rewritten (cards.tsv): an animal or plant embryo — reclassified 5 → 4
 emend	FREQ	5	7	7	
 emit	FREQ	2	4	4	
 employee	KEEP	3	1	3	adult business prose inflates f
@@ -740,13 +740,13 @@ euphemism	FREQ	7	4	4
 euphemistically	FREQ	9	6	6	
 euphorbia	KEEP	9	6	9	gardening term; children rarely meet
 euphoria	SET	8	4	6	TV show title inflates
-eureka	SET	7	3	4	the exclamation children know; card shows an alloy (fix card)
+eureka	SET	7	3	4	the exclamation children know; card showed an alloy (card rewritten: cards.tsv)
 euro	FREQ	6	2	2	
 euthanasia	SET	8	4	6	adult ethics/medical topic
 ewer	FREQ	5	7	7	
 excellence	SET	6	2	4	institutional prose inflates
 excellency	KEEP	5	3	5	formal title; diplomatic prose inflates f
-exchange	SET	4	1	2	everyday word; card shows the chemistry sense (fix card)
+exchange	SET	4	1	2	everyday word; card showed the chemistry sense (card rewritten: cards.tsv)
 exchequer	KEEP	7	4	7	UK government term; news inflates
 expeditious	SET	9	6	8	legal/formal register
 expel	SET	2	4	3	school-story word; kids meet expelled
@@ -794,7 +794,7 @@ figurative	FREQ	7	4	4
 filet	FREQ	3	5	5	
 financially	SET	5	2	4	finance prose inflates
 firehouse	SET	7	4	3	children's word (fire station)
-fiver	KEEP	3	5	3	UK pocket-money word; fix card: banknote
+fiver	KEEP	3	5	3	UK pocket-money word; card rewritten (cards.tsv): banknote
 fjord	KEEP	3	5	3	geography lessons and Frozen's setting
 flamen	FREQ	6	8	8	
 flamingo	SET	6	4	2	picture-book bird kids know early
@@ -804,7 +804,7 @@ fletcher	KEEP	4	2	4	surname inflates f; Minecraft villager job
 flibbertigibbet	SET	4	8	7	whimsical word; Sound of Music
 flirtatious	FREQ	8	5	5	
 floret	FREQ	5	7	7	
-florin	FREQ	4	6	6	fix card: not Suriname's currency
+florin	FREQ	4	6	6	card rewritten (cards.tsv): not Suriname's currency
 flotilla	SET	7	4	5	naval/news word; less for children
 foal	KEEP	3	5	3	farm and pony books for kids
 fogy	FREQ	6	8	8	
@@ -814,7 +814,7 @@ forgettable	FREQ	7	4	4
 forint	FREQ	5	7	7	
 formula	KEEP	3	1	3	Formula 1 and technical prose inflate f
 forsythia	SET	9	6	8	garden shrub; rare for children
-fossa	FREQ	7	5	5	fix card: Madagascar's cat-like animal
+fossa	FREQ	7	5	5	card rewritten (cards.tsv): Madagascar's cat-like animal
 foursquare	KEEP	8	5	8	the app inflates the count
 franchise	SET	5	2	4	business/film-franchise text inflates
 freestyle	SET	6	2	3	sports/music text inflates
@@ -837,7 +837,7 @@ generous	FREQ	5	2	2
 genotype	KEEP	7	4	7	genetics term; science text inflates
 geographically	SET	6	3	4	adult prose inflates
 geosynchronous	SET	9	6	8	aerospace term; rare for children
-germ	KEEP	2	4	2	fix card: microbe sense kids know
+germ	KEEP	2	4	2	card rewritten (cards.tsv): microbe sense kids know
 gerrymandering	KEEP	8	5	8	US political term; children rarely meet
 gesellschaft	KEEP	9	5	9	German company names inflate; sociology term
 gesundheit	SET	3	7	5	children hear it after sneezes
@@ -846,7 +846,7 @@ ghat	KEEP	4	6	4	Indian kids know river ghats
 ghetto	KEEP	6	3	6	slang use inflates; historical sense rarer
 gigabyte	SET	7	5	4	kids know phone and game storage
 giraffe	SET	5	3	1	children know it from toddlerhood
-giver	SET	2	4	3	fix card: one who gives
+giver	SET	2	4	3	card rewritten (cards.tsv): one who gives
 glamorous	FREQ	6	3	3	
 glint	KEEP	3	5	3	common in children's fiction descriptions
 glorious	SET	7	2	3	adult/hymn prose inflates slightly
@@ -855,7 +855,7 @@ gnocchi	FREQ	8	5	5
 gnome	SET	6	4	2	garden gnomes; fairy-tale creature kids know
 gnu	KEEP	6	4	6	GNU software inflates f
 goad	FREQ	3	5	5	
-gob	FREQ	3	5	5	fix card: slang for mouth or lump
+gob	FREQ	3	5	5	card rewritten (cards.tsv): slang for mouth or lump
 godwit	FREQ	5	7	7	
 golem	KEEP	3	5	3	Minecraft iron golem kids know
 gonad	FREQ	5	7	7	
@@ -863,7 +863,7 @@ gondola	FREQ	6	4	4
 goober	KEEP	4	6	4	SpongeBob's Goofy Goober; US kid slang
 gorgeous	SET	6	1	2	common, but adult web inflates
 gorilla	SET	6	3	2	animal children know well
-goth	FREQ	2	4	4	fix card: goth subculture sense
+goth	FREQ	2	4	4	card rewritten (cards.tsv): goth subculture sense
 gracious	FREQ	7	3	3	
 graciously	FREQ	7	4	4	
 grandchild	SET	6	4	3	family word kids hear from grandparents
@@ -884,7 +884,7 @@ guerrillas	FREQ	7	4	4
 guesthouse	FREQ	8	4	4	
 guide	FREQ	3	1	1	
 guillotine	FREQ	8	4	4	
-guinea	SET	5	2	4	guinea pig and the coin; card shows the coin
+guinea	SET	5	2	4	guinea pig and the coin; card showed the coin
 gullible	FREQ	7	4	4	
 gunfire	FREQ	6	3	3	
 guru	FREQ	4	2	2	
@@ -930,13 +930,13 @@ hiraeth	FREQ	4	8	8
 historically	SET	5	2	3	academic/news prose inflates
 hitchhiker	FREQ	7	5	5	
 hoard	SET	2	4	3	dragon's hoard in children's fantasy
-hob	KEEP	3	5	3	fix card: cooker hob kids know
+hob	KEEP	3	5	3	card rewritten (cards.tsv): cooker hob kids know
 homogeneous	KEEP	8	4	8	academic/science register
 homozygous	KEEP	9	5	9	genetics term; children rarely meet
 horizontally	FREQ	6	3	3	
 hormone	KEEP	4	2	4	health and science prose inflate f
 horrendous	FREQ	7	3	3	
-hotdog	KEEP	3	5	3	fix card: the food; often two words
+hotdog	KEEP	3	5	3	card rewritten (cards.tsv): the food; often two words
 housekeeper	FREQ	5	3	3	
 housemate	FREQ	7	4	4	
 housewife	SET	6	3	4	TV titles inflate; children know it
@@ -944,7 +944,7 @@ hullabaloo	SET	3	6	4	common in children's books
 humorous	FREQ	6	3	3	
 hurricane	FREQ	4	2	2	
 husk	KEEP	3	5	3	corn and coconut husks kids see
-hydra	KEEP	5	3	5	fix card: many-headed monster; Marvel inflates
+hydra	KEEP	5	3	5	card rewritten (cards.tsv): many-headed monster; Marvel inflates
 hydroxide	KEEP	6	4	6	secondary chemistry term
 hymnal	FREQ	4	6	6	
 hypochondria	FREQ	9	6	6	
@@ -1014,7 +1014,7 @@ iniquitous	SET	9	6	8	biblical/literary word
 initiative	KEEP	3	1	3	adult policy prose inflates f
 injurious	KEEP	8	5	8	legal/formal register
 injustice	KEEP	4	2	4	adult and news prose inflate f
-inlay	FREQ	3	5	5	fix card: decorative inlay sense
+inlay	FREQ	3	5	5	card rewritten (cards.tsv): decorative inlay sense
 innocence	SET	5	2	3	adult/legal prose inflates
 innocuous	SET	8	4	6	formal word; rare for children
 innovative	SET	5	2	4	marketing/business text inflates
@@ -1032,14 +1032,14 @@ interchange	SET	7	3	5	highway-junction sense meets children rarely
 interchangeable	SET	8	4	5	technical prose inflates it
 interchangeably	SET	7	4	5	technical prose inflates it
 intercollegiate	SET	8	5	6	US college sports prose inflates it
-interface	KEEP	4	2	4	tech prose inflates; fix card: computer sense
+interface	KEEP	4	2	4	tech prose inflates; card rewritten (cards.tsv): computer sense
 interfere	FREQ	4	2	2	
 interference	SET	5	2	3	card is political sense; general sense common
-intermediate	SET	5	2	3	everyday adjective; card shows a chemistry noun (fix card)
+intermediate	SET	5	2	3	everyday adjective; card showed a chemistry noun (card rewritten: cards.tsv)
 intermittent	SET	6	3	4	technical and weather prose inflates it
 intermittently	SET	7	4	5	technical prose inflates it
 internationally	SET	6	2	3	news and business prose inflates it
-interrogate	SET	7	4	5	card shows a telecom sense (fix card)
+interrogate	SET	7	4	5	card showed a telecom sense (card rewritten: cards.tsv)
 interscholastic	SET	9	6	8	US school sports term, rare for children
 interstellar	SET	6	3	4	film title inflates count
 interviewee	KEEP	7	5	7	adult workplace vocabulary
@@ -1050,7 +1050,7 @@ intro	FREQ	4	2	2
 introspective	SET	7	4	6	adult psychological register
 invertebrate	SET	7	5	4	taught in primary science animal groups
 investigate	FREQ	4	2	2	
-irregular	FREQ	5	3	3	fix card: adjective, e.g. irregular shapes
+irregular	FREQ	5	3	3	card rewritten (cards.tsv): adjective, e.g. irregular shapes
 irregularities	KEEP	7	3	7	audit prose inflates; card sense rare
 irregularity	KEEP	7	5	7	adult formal vocabulary
 irreparable	SET	7	4	5	adult news register
@@ -1109,7 +1109,7 @@ kroon	FREQ	5	7	7
 kummerspeck	FREQ	4	9	9	
 labial	FREQ	4	6	6	
 laborious	FREQ	8	5	5	
-labyrinthine	SET	8	5	7	like a maze; card shows inner-ear sense (fix card)
+labyrinthine	SET	8	5	7	like a maze; card showed inner-ear sense (card rewritten: cards.tsv)
 laguna	KEEP	7	4	7	Laguna Beach and place names inflate
 lakh	FREQ	2	4	4	
 lama	KEEP	5	3	5	f inflated by Dalai Lama, llama misspellings
@@ -1122,7 +1122,7 @@ legislature	KEEP	4	2	4	adult civic word; news text inflates f
 legume	FREQ	7	5	5	
 lemonade	SET	5	3	2	lemonade stands; children know it early
 leper	FREQ	3	5	5	
-lettuce	SET	6	3	2	everyday word; card shows money slang (fix card)
+lettuce	SET	6	3	2	everyday word; card showed money slang (card rewritten: cards.tsv)
 leucine	KEEP	8	5	8	biochemistry literature only
 leukaemia	SET	8	5	6	medical prose inflates it
 leukemia	SET	7	3	5	medical news prose inflates it
@@ -1143,7 +1143,7 @@ linguistically	SET	8	5	7	academic prose inflates it
 liqueur	SET	8	5	7	adult drinks, children rarely meet
 llama	SET	7	4	3	children's books and toys feature llamas
 llano	KEEP	8	6	8	f inflated by Texas place names
-loaner	FREQ	4	6	6	fix card: usually a thing lent
+loaner	FREQ	4	6	6	card rewritten (cards.tsv): usually a thing lent
 locomotive	FREQ	5	3	3	
 loo	FREQ	5	3	3	
 loquacious	SET	9	6	7	adult literary register
@@ -1178,7 +1178,7 @@ mamma	FREQ	5	3	3
 maneuverability	SET	8	5	7	technical and military prose inflates it
 maneuverable	SET	9	6	7	technical prose inflates it
 mania	KEEP	5	3	5	abstract psychology sense; children meet later
-manikin	FREQ	5	7	7	fix card: model of the body
+manikin	FREQ	5	7	7	card rewritten (cards.tsv): model of the body
 mantra	FREQ	5	3	3	
 manumit	FREQ	6	8	8	
 maraschino	FREQ	9	6	6	
@@ -1241,7 +1241,7 @@ mina	SET	5	3	8	f is the name Mina; bird is myna
 minuet	SET	4	6	5	piano pieces; otherwise rare for children
 minyan	FREQ	5	7	7	
 miraculous	FREQ	7	3	3	
-miscarriage	SET	6	3	7	card shows rare failed-plan sense
+miscarriage	SET	6	3	7	card showed rare failed-plan sense
 miscellaneous	SET	9	3	4	office and web labels inflate it
 mischief	FREQ	7	3	3	
 mischievous	SET	9	4	3	children's stories use it often
@@ -1250,7 +1250,7 @@ misdeed	SET	5	7	6	transparent mis+deed; storybook word
 missile	KEEP	4	2	4	war news inflates f
 miter	FREQ	4	6	6	
 mitochondria	FREQ	8	4	4	
-mocha	SET	7	4	5	the coffee; card shows glove leather (fix card)
+mocha	SET	7	4	5	the coffee; card showed glove leather (card rewritten: cards.tsv)
 moisture	SET	5	2	3	product and weather prose inflates it
 momma	FREQ	5	3	3	
 monad	SET	4	6	8	philosophy/programming term; children never meet
@@ -1307,9 +1307,9 @@ neuroscience	SET	8	3	6	academic science prose inflates it
 neuroscientist	SET	8	5	7	science journalism inflates it
 neurosis	KEEP	7	5	7	adult psychology term
 neurotransmitter	SET	9	5	8	science texts only
-neutral	SET	4	2	3	fix card: adjective sense; politics inflates f
+neutral	SET	4	2	3	card rewritten (cards.tsv): adjective sense; politics inflates f
 neutrality	SET	6	3	5	political news prose inflates it
-neutralize	SET	8	4	6	card shows political sense
+neutralize	SET	8	4	6	card showed political sense
 neutrino	SET	8	5	7	physics prose inflates it
 neutron	KEEP	5	3	5	science text inflates; atoms taught later
 newsletter	SET	5	2	3	web prose inflates it
@@ -1330,7 +1330,7 @@ numen	FREQ	5	7	7
 numerous	SET	4	1	3	formal adult prose inflates it
 nyssa	KEEP	8	5	8	names review: TAXON
 objective	KEEP	3	1	3	academic and business text inflate f
-oblique	FREQ	6	4	4	fix card: slanting, as in oblique angle
+oblique	FREQ	6	4	4	card rewritten (cards.tsv): slanting, as in oblique angle
 oblivious	FREQ	8	3	3	
 obsequious	SET	9	6	8	adult literary register
 obtainable	SET	7	4	5	formal adult prose inflates it
@@ -1339,10 +1339,10 @@ obviously	FREQ	4	1	1
 occasionally	SET	4	1	2	adult prose slightly inflates it
 occurrence	SET	5	2	4	formal adult prose inflates it
 ocelot	KEEP	4	6	4	Minecraft and animal books; children know it
-octet	FREQ	4	6	6	fix card: a group of eight
+octet	FREQ	4	6	6	card rewritten (cards.tsv): a group of eight
 odyssey	KEEP	5	3	5	f inflated by Homer, Honda, Mario titles
 oeuvre	KEEP	8	5	8	art-criticism prose; children never meet
-offensive	KEEP	4	1	4	card shows military noun sense
+offensive	KEEP	4	1	4	card showed military noun sense
 officious	SET	9	6	8	adult literary register
 omelette	SET	7	5	3	breakfast food; omelet spelling splits counts
 ominous	FREQ	6	3	3	
@@ -1357,7 +1357,7 @@ oppressive	SET	6	3	5	political prose inflates it
 oratorio	KEEP	7	5	7	classical music term; children rarely meet
 orb	SET	2	4	3	games and fantasy stories; children meet often
 orchestra	FREQ	6	2	2	
-orchestrate	SET	8	5	7	card shows score-writing sense
+orchestrate	SET	8	5	7	card showed score-writing sense
 ordinance	KEEP	5	3	5	legal/civic word; local news inflates f
 oscilloscope	KEEP	8	6	8	lab instrument; children rarely meet
 ostentatious	SET	9	5	7	adult literary register
@@ -1431,13 +1431,13 @@ phosphorous	KEEP	8	5	8	chemistry texts; misspelling of phosphorus
 phosphorylation	SET	7	4	9	biochemistry literature only
 photosynthesis	FREQ	7	4	4	
 phylloxera	KEEP	9	6	9	viticulture term; children never meet
-phylum	FREQ	4	6	6	fix card: biology rank below kingdom
+phylum	FREQ	4	6	6	card rewritten (cards.tsv): biology rank below kingdom
 physique	SET	6	3	5	fitness web prose inflates it
 piccolo	FREQ	6	4	4	
 picturesque	SET	7	3	5	travel web prose inflates it
 piglet	SET	3	5	2	Pooh and farm books; children know early
 pilgrimage	FREQ	5	3	3	
-pincer	KEEP	4	6	4	crab claws; fix card: claw sense
+pincer	KEEP	4	6	4	crab claws; card rewritten (cards.tsv): claw sense
 pineapple	SET	5	3	2	fruit children know very early
 pinetum	FREQ	6	8	8	
 pious	SET	7	3	5	religious and historical prose inflates it
@@ -1450,7 +1450,7 @@ pix	SET	3	5	8	card is the coin chest; pictures inflate it
 pizza	FREQ	3	1	1	
 pizzeria	SET	7	4	3	children know pizza places
 placebo	KEEP	5	3	5	medical word; health text inflates f
-placenta	KEEP	6	4	6	fix card: the organ in pregnancy
+placenta	KEEP	6	4	6	card rewritten (cards.tsv): the organ in pregnancy
 placer	SET	3	5	8	mining term; f is Placer County, Spanish
 plague	FREQ	5	2	2	
 plaintiff	KEEP	5	3	5	legal term; news and legal text inflate
@@ -1466,7 +1466,7 @@ pleb	KEEP	4	6	4	Roman history lessons and playground slang
 pleura	FREQ	9	7	7	
 plow	SET	2	4	3	farms and snowplows; plough spelling splits counts
 ploy	FREQ	2	4	4	
-plump	SET	2	4	3	fix card: adjective, round and chubby
+plump	SET	2	4	3	card rewritten (cards.tsv): adjective, round and chubby
 pneumatic	SET	8	4	6	technical prose inflates it
 pneumatics	KEEP	9	6	9	engineering term children rarely meet
 pneumonia	SET	9	3	4	medical news prose inflates it
@@ -1540,7 +1540,7 @@ pseudonymous	SET	9	6	8	adult and web register
 pseudonyms	FREQ	9	5	5	
 pseudoscience	SET	9	5	7	adult debate prose inflates it
 pseudoscientific	SET	9	6	8	adult debate prose inflates it
-psi	SET	5	3	7	an abbreviation; fix card to Greek letter
+psi	SET	5	3	7	an abbreviation; card rewritten (cards.tsv) to Greek letter
 psych	KEEP	7	3	7	slang and TV title inflate it
 psyche	SET	8	3	6	adult psychology prose inflates it
 psychedelic	SET	8	3	6	adult drug and music prose
@@ -1618,9 +1618,9 @@ rebellious	FREQ	9	3	3
 rebelliousness	FREQ	9	6	6	
 recharge	FREQ	6	3	3	
 recognizable	FREQ	6	3	3	
-recognize	FREQ	3	1	1	fix card: know someone again
+recognize	FREQ	3	1	1	card rewritten (cards.tsv): know someone again
 reconnaissance	SET	7	3	6	military and game prose inflates it
-reconstruction	KEEP	4	2	4	fix card: rebuilding; the era is a name
+reconstruction	KEEP	4	2	4	card rewritten (cards.tsv): rebuilding; the era is a name
 recourse	KEEP	6	3	6	legal and formal prose inflates it
 recycle	SET	6	3	2	children learn it at school
 redcoat	KEEP	5	7	5	American Revolution lessons; children meet it
@@ -1650,7 +1650,7 @@ researchers	KEEP	4	1	4	news prose inflates
 residence	KEEP	3	1	3	formal word; legal, real-estate text inflate
 resource	SET	4	1	3	web and business prose inflates it
 respectfully	FREQ	6	3	3	
-retrospective	KEEP	6	3	6	card shows art-exhibition sense
+retrospective	KEEP	6	3	6	card showed art-exhibition sense
 reunification	SET	7	4	6	political history prose inflates it
 reunite	FREQ	7	3	3	
 rhea	KEEP	7	4	7	names review: FIXDEF
@@ -1697,15 +1697,15 @@ sanctimonious	SET	9	5	7	adult literary register
 sapphire	FREQ	5	3	3	
 sarcastically	FREQ	7	4	4	
 sarsaparilla	FREQ	9	6	6	
-sash	FREQ	2	4	4	fix card: band worn across the body
+sash	FREQ	2	4	4	card rewritten (cards.tsv): band worn across the body
 satellite	FREQ	5	2	2	
 satellites	FREQ	5	2	2	
 saudade	FREQ	4	7	7	
 sausage	FREQ	4	2	2	
-saver	FREQ	2	4	4	fix card: someone who saves money
+saver	FREQ	2	4	4	card rewritten (cards.tsv): someone who saves money
 scandalous	FREQ	7	4	4	
 scarp	FREQ	4	6	6	
-scenario	KEEP	4	2	4	fix card: possible situation; adult text inflates
+scenario	KEEP	4	2	4	card rewritten (cards.tsv): possible situation; adult text inflates
 schadenfreude	SET	9	5	8	German loan, adult register
 schedule	SET	7	1	2	business prose slightly inflates it
 schema	KEEP	9	4	9	computing and academic prose only
@@ -1757,7 +1757,7 @@ seraph	FREQ	4	6	6
 serf	KEEP	4	6	4	medieval history lessons; children meet it
 serious	FREQ	5	1	1	
 seriousness	FREQ	7	3	3	
-settle	SET	4	1	2	everyday word; card shows the bench sense (fix card)
+settle	SET	4	1	2	everyday word; card showed the bench sense (card rewritten: cards.tsv)
 Seychelles	NAME	7	4	7	island nation Seychelles
 shim	SET	3	5	7	carpentry term; f has surname, software sense
 shrew	SET	3	5	4	nature books and Redwall; children meet it
@@ -1792,7 +1792,7 @@ smorgasbord	FREQ	3	6	6
 socioeconomic	SET	6	3	8	academic and policy prose only
 sod	SET	2	4	6	f inflated by British swear sense
 sofa	FREQ	4	2	2	
-solitaire	SET	7	4	5	the card game; card shows a gem (fix card)
+solitaire	SET	7	4	5	the card game; card showed a gem (card rewritten: cards.tsv)
 solver	KEEP	3	5	3	problem solver: a school phrase children hear
 soprano	SET	5	3	4	choir word; TV's The Sopranos inflates f
 soulless	FREQ	7	4	4	
@@ -1827,7 +1827,7 @@ stethoscope	SET	7	5	3	toy doctor's kit; children know it early
 stiletto	FREQ	8	5	5	
 stilt	KEEP	4	6	4	stilts: circus, stilt houses in geography
 stoker	SET	3	5	7	f inflated by Bram Stoker
-stomp	KEEP	2	4	2	stomp your feet; fix card: heavy stamping
+stomp	KEEP	2	4	2	stomp your feet; card rewritten (cards.tsv): heavy stamping
 storyline	FREQ	6	3	3	
 storyteller	SET	7	4	3	children meet it in stories
 storytellers	SET	8	5	3	children meet storytellers early
@@ -1844,7 +1844,7 @@ subculture	KEEP	6	4	6	sociology word; adult text inflates f
 subcutaneous	KEEP	8	5	8	medical prose; children rarely meet
 subjective	SET	5	2	4	academic prose inflates it
 subpoena	SET	6	3	7	legal and news prose inflates it
-subscribe	FREQ	4	2	2	fix card: sign up to a channel
+subscribe	FREQ	4	2	2	card rewritten (cards.tsv): sign up to a channel
 substrate	SET	5	3	7	technical science term; children rarely meet
 successfully	SET	4	1	2	software messages inflate it
 successive	SET	5	2	4	formal adult prose inflates it
@@ -1875,8 +1875,8 @@ syllable	SET	7	3	2	children learn it in phonics
 syllabus	FREQ	6	3	3	
 symbolize	FREQ	7	4	4	
 symmetrically	FREQ	8	5	5	
-sympathetic	SET	5	2	3	everyday word; card shows the nerve sense (fix card)
-sympathetically	SET	8	5	6	card shows the nerve sense (fix card)
+sympathetic	SET	5	2	3	everyday word; card showed the nerve sense (card rewritten: cards.tsv)
+sympathetically	SET	8	5	6	card showed the nerve sense (card rewritten: cards.tsv)
 sympathize	FREQ	7	4	4	
 sympathizer	KEEP	7	5	7	political adult word; news inflates f
 sympathizers	KEEP	7	4	7	adult political prose inflates
@@ -1884,7 +1884,7 @@ symphony	KEEP	4	2	4	orchestra names inflate f
 synagogue	FREQ	7	3	3	
 synagogues	FREQ	7	4	4	
 synapse	KEEP	7	5	7	neuroscience term; software name inflates f
-synchro	KEEP	8	5	8	card shows engineering sense; children never meet
+synchro	KEEP	8	5	8	card showed engineering sense; children never meet
 synchronization	SET	8	4	6	technical computing prose inflates it
 synchronize	FREQ	8	5	5	
 synchronized	FREQ	7	4	4	
@@ -1913,7 +1913,7 @@ tangerine	SET	6	4	3	fruit children know early
 taoiseach	NAME	8	5	8	Irish prime minister's title
 tapir	SET	4	6	5	zoo animal; children meet in animal books
 tarantula	SET	7	5	3	spider children know early
-tattoo	SET	5	2	3	everyday word; card shows the drumbeat sense (fix card)
+tattoo	SET	5	2	3	everyday word; card showed the drumbeat sense (card rewritten: cards.tsv)
 tattooed	FREQ	6	3	3	
 tattooing	FREQ	8	5	5	
 taw	SET	4	6	8	Hebrew letter, usually tav; children never meet
@@ -1958,7 +1958,7 @@ tongue	FREQ	4	1	1
 tonnage	KEEP	6	4	6	shipping/industry term; children rarely meet
 tonsil	KEEP	4	6	4	children's tonsils; met at the doctor's
 tornado	FREQ	5	2	2	
-torpedo	FREQ	5	3	3	fix card: an underwater missile
+torpedo	FREQ	5	3	3	card rewritten (cards.tsv): an underwater missile
 torso	FREQ	5	3	3	plural is usually torsos, not torsi
 tortilla	SET	7	4	3	children meet it as food
 tortoise	SET	6	4	2	Tortoise and the Hare; children know early
@@ -1982,11 +1982,11 @@ tremendous	FREQ	6	2	2
 triad	SET	2	4	6	music theory term; f has Triad gangs
 triangle	SET	4	2	1	shape children learn in preschool
 triglyceride	KEEP	8	6	8	medical term; health text inflates f
-trio	SET	4	2	3	fix card: a group of three
+trio	SET	4	2	3	card rewritten (cards.tsv): a group of three
 triptych	KEEP	7	5	7	art-history term; children rarely meet
 trot	KEEP	2	4	2	horses trot; storybook word children know
 tumultuous	SET	8	4	6	adult news register
-turnaround	KEEP	5	3	5	fix card; business text inflates f
+turnaround	KEEP	5	3	5	card rewritten (cards.tsv); business text inflates f
 turnip	KEEP	3	5	3	The Enormous Turnip; children meet early
 turquoise	FREQ	8	3	3	
 tux	FREQ	3	5	5	
@@ -2017,7 +2017,7 @@ unchallenged	FREQ	8	4	4
 uncharacteristically	FREQ	9	5	5	
 uncomfortable	FREQ	5	2	2	
 unconditionally	FREQ	7	4	4	
-unconscious	SET	7	2	6	card shows psychoanalytic noun sense
+unconscious	SET	7	2	6	card showed psychoanalytic noun sense
 unconsciously	FREQ	7	4	4	
 unconsciousness	FREQ	8	5	5	
 uncontrollable	FREQ	8	4	4	
@@ -2032,11 +2032,11 @@ unintentionally	FREQ	7	4	4
 unpretentious	SET	9	5	7	adult review prose
 unscrupulous	SET	7	4	6	adult register
 unstoppable	FREQ	6	3	3	
-untouchable	KEEP	8	4	8	card shows caste sense; flag for review
+untouchable	KEEP	8	4	8	card showed caste sense; flag for review
 untouchables	KEEP	8	5	8	caste sense; a person should read it
 untouched	FREQ	6	3	3	
 urn	FREQ	2	4	4	
-utopia	KEEP	5	3	5	fix card: an ideal perfect place
+utopia	KEEP	5	3	5	card rewritten (cards.tsv): an ideal perfect place
 vaccine	SET	4	2	3	children know shots; health news inflates f
 vacuous	SET	8	5	7	adult literary register
 valentine	FREQ	4	2	2	
@@ -2095,22 +2095,22 @@ widen	KEEP	2	4	2	eyes widened: a storybook staple
 wildfire	FREQ	5	3	3	
 willingness	SET	5	2	4	formal adult prose inflates it
 wilt	FREQ	2	4	4	
-wiper	KEEP	3	5	3	fix card: windscreen wiper, known early
+wiper	KEEP	3	5	3	card rewritten (cards.tsv): windscreen wiper, known early
 wisp	FREQ	3	5	5	
 wok	SET	3	5	4	kitchen pan; families cooking stir-fry
 wrangle	FREQ	7	5	5	
 wrapper	SET	6	4	3	sweet wrappers; children meet it early
-wrappers	FREQ	7	4	4	fix card: sweet or present wrapper
+wrappers	FREQ	7	4	4	card rewritten (cards.tsv): sweet or present wrapper
 wrapping	SET	6	3	2	children meet it at presents
 wreath	FREQ	5	3	3	
 wreckage	FREQ	7	3	3	
-wrench	SET	6	3	3	the tool; card shows a muscle strain (fix card)
+wrench	SET	6	3	3	the tool; card showed a muscle strain (card rewritten: cards.tsv)
 wrestle	FREQ	6	3	3	
 wrestler	FREQ	5	3	3	
 wrestlers	FREQ	6	3	3	
 wrinkle	SET	7	4	3	children know it well
 writ	KEEP	5	3	5	legal term; adult text inflates f
-write	FREQ	3	1	1	fix card: put words on paper
+write	FREQ	3	1	1	card rewritten (cards.tsv): put words on paper
 written	FREQ	4	1	1	
 wrongdoer	FREQ	8	6	6	
 wrongdoing	SET	7	4	5	legal and news prose inflates it
