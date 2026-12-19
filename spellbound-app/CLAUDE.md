@@ -131,6 +131,29 @@ step 3. Guard: **`tests/data-lint.cjs` §1c** (@check, node; four breaks in its 
   the bands carries stale ones (word-band fails "every card about a word carries its word's band"). wordband/build.cjs
   could not run as a script until this pass (it read `module.exports.stamp` before setting it).
 
+## Every word's band follows three rules (19 Dec 2026, the word audit) — READ FIRST
+Owner: "Keep the plural but put plural with simple s one band above the base word", "And complex plurals 2 levels above",
+"While at it check banding for all words". Rules: **`tools/word-review/BANDS.md`**. Guard: **`tests/band-rules.cjs`**
+(@check, node; six breaks in its header).
+- A record's `y` is its band (1 commonest … 9 rarest) — the frequency input of the age band (wordband/formula.cjs), and
+  placement, the curriculum and the feed read it. **R1** an integer 1–9 on every served record. **R2** within two bands
+  of its frequency band (wordfreq 3.1.1, CC BY-SA 4.0, scaled to the corpus's own band sizes): every word further off,
+  and every plural's base two off, was READ into **`tools/word-review/freq-bands.tsv`** (FREQ / SET / KEEP / NAME).
+  **R3** a plural — or a verb's he/she/it form, spelled the same way — sits at its base's band **+1 for a simple s,
+  +2 for -es / -ies / -ves / irregular**, at most 9; every served -s form of a served base is READ into
+  **`tools/word-review/plural-bands.tsv`** (PLURAL / OWN — news, species, the -ics fields, scissors, trousers, data — /
+  NOT). An OWN or NOT word keeps the band it had before 19 Dec (its row's `was`) unless a frequency row gives one.
+- **`node tools/word-review/apply-bands.cjs`** (`--dry` first; idempotent) writes both into words-data.js, words-data-2.js
+  (word-stores) and words-extra.js (literal), R2 before R3, so a base that moved takes its plurals with it. Then the
+  usual rebuild order (wordband → curriculum → feed → placement → theme-tags --check). **Never hand-edit a band in a
+  shard**: change the ledger row and re-run. A served -s form with no row fails band-rules: read it, write its row.
+- Not touched: the 130k library (its records keep their old `y`), past tenses and -ing forms (not plurals).
+- **For the owner**: the commonest irregular plurals now sit two above their base (children, teeth, feet, men at band 3:
+  age band 10–11, men 12–13 by the short-word term) — the rule as given; 63 cards show a rare sense of a common word
+  (settle "a bench", lettuce "money", collect, write …; every "fix card" note in freq-bands.tsv, REPORT.md §6.1) —
+  banded as the word children know, the cards left for the writing pass; argentine, chile and china (cards that define
+  the country) are NAME rows for the names pass.
+
 ## The 19 Dec 2026 review, Tier 1 — READ FIRST
 Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tier 1 fixes. What changed, and the rules:
 - **The first word owns the screen** (`firstword`): the phone tab bar is `hidden` there (`.sb-tabbar[hidden]`, index.html,
