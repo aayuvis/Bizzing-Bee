@@ -20,7 +20,8 @@
                child's band, and the six words never — then Medium, Hard and Champ for the record
      games     the Analogies clock and the Mock Analogy Bee (analogy.js run in a sandbox) at the same rule; Champ
                Dictation's hard list keeps nothing on Easy and falls back to the door
-     hour      the word of the hour (app3's own code) for 1,000 hours a band: in the child's band, never above
+     hour      the word of the hour (app3's own code) for 1,000 hours a band: in the child's band, never above; over
+               every pool: none of the six in band 1's, and no inflection (a plural with its singular's meaning) in any
      feed      My Feed (bee-feed.js run in a sandbox over the built cards): every word card carries its word's
                band, a child's pool holds nothing above their band, and the top band's sessions are mostly
                top-band words (P1.5); the feed's levels are the Atlas's regions read from the same source (P1.11)
@@ -38,6 +39,11 @@
      · bee-feed.js pool() without its band filter              → 2 fail [feed: sound-alike cards above band 1 ·
                                                                   wiring]
      · wohPool(b) by band ≤ b instead of == b                  → 2 fail [hour: 560/1000 in band at band 2 · wiring]
+     · (19 Dec 2026) wohInfl returning an empty set               → 1 fails [hour: no inflection — adults, agencies,
+                                                                  amazing … at band 1]
+     · (19 Dec 2026) wohBandPool(…, 1) given the six words         → 3 fail [hour: 998/1000 in band at band 1 · the six
+                                                                  in the band-1 pool · premiers and maggots are
+                                                                  inflections]
      · analogy.js startClock without bandIds()                 → 1 fail [the wiring check names the clock]
      · throes moved by hand from band 3 to band 1 in the file  → 3 fail [the stamp · "throes 1→3" · throes drawn
                                                                   on Easy]
@@ -240,11 +246,28 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
     cur = KIDS[band]; const got = [];
     for (let h = 0; h < 1000; h++) { T = (500000 + h) * 3600000; const e = H.__woh(); if (e) got.push(e); }
     const at = got.filter((e) => S.of(e) === band).length;
-    got.filter((e) => S.of(e) > band || SIX.includes(e.w)).forEach((e) => bad.push(band + ':' + e.w));
+    got.filter((e) => S.of(e) > band).forEach((e) => bad.push(band + ':' + e.w));
     if (got.length < 1000 || at < 1000) bad.push('band ' + band + ': ' + got.length + ' hours, ' + at + ' in band');
     rows.push('band ' + band + ' ' + at + '/1000 (pool ' + H.__pool(band).length + ')');
   }
   ok(!bad.length, 'the word of the hour, 1,000 hours a band, is always a word of the child\'s band, with the kid-gloss rule: ' + rows.join(' · ') + some(bad));
+  /* the six, over every word the hour CAN draw (not a sample of hours): none in the band-1 pool, the one Easy's child sees.
+     Until 19 Dec 2026 this asked that none of the six was ever DRAWN at any band in the 1,000 hours — but premiers is a
+     band-2 word and microbial a band-3 one by the band model this test holds, both sat in those bands' pools, and the
+     check passed only because the fixed hours missed them (measured on the tree before the band pass). Owner, 19 Dec:
+     hold the band rule, and keep inflections off the hour (below). */
+  const six1 = H.__pool(1).filter((e) => SIX.includes(e.w)).map((e) => e.w);
+  ok(!six1.length, 'none of the audit\'s six is in the band-1 hour\'s pool, over the whole pool (each sits in its own band: ' + SIX.map((w) => w + ' ' + S.of(C.WORD[w] || { w })).join(', ') + ')' + some(six1));
+  /* an inflection is never the word of the hour: a pool word whose meaning is its base word's own, or a "plural of …" gloss */
+  const D = Object.create(null); for (const r of C.DATA) if (r && r.w) { const k = r.w.toLowerCase(); if (!(k in D)) D[k] = String(r.d || '').trim(); }
+  const infl = (w) => { const k = w.toLowerCase(), g = D[k];
+    if (/^(an? )?(plural|past tense|past participle|present participle|third[- ]person|simple past|comparative|superlative)\b[^.;]*\bof\b/i.test(g || '')) return true;
+    return [k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, ''), k.replace(/ed$/, ''), k.replace(/ed$/, 'e'), k.replace(/ing$/, ''), k.replace(/ing$/, 'e')]
+      .some((b) => b !== k && b.length >= 3 && b in D && D[b] === g); };
+  const inPools = [1, 2, 3, 4].flatMap((b) => H.__pool(b).filter((e) => infl(e.w)).map((e) => b + ':' + e.w));
+  const allInfl = H.__pool().filter((e) => infl(e.w)).map((e) => e.w);
+  ok(!inPools.length && !allInfl.length && ![1, 2, 3, 4].some((b) => H.__pool(b).some((e) => e.w === 'premiers')),
+    'no inflection is ever the word of the hour — no plural, he/she form, past tense or -ing form whose card is its base\'s, in any band\'s pool or the unbanded one (premiers among them)' + some(inPools.concat(allInfl)));
   /* before the band file lands Home reads each record's ceiling: never above, still the band's */
   const H2 = Object.assign({}, H); delete H2.SB_WORDBAND; vm.createContext(H2); H2.window = H2;
   vm.runInContext('this.SB_WORDBAND=null;', H2);

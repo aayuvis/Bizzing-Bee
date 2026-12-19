@@ -2003,6 +2003,19 @@ function wohFit(e){ if(!e||!e.w||!e.d||!e.p) return false; const k=String(e.w).t
   return !(e.y>6); }
 const WOH_D_MAX=84;   /* the word of the hour's meaning is shown whole: wohFit takes none longer  (it sits inside the wohFit..wordOfHour slice tests/struck-words.cjs runs) */
 let _wohPool=null, _wohBand={};
+/* AN INFLECTION IS NEVER THE WORD OF THE HOUR (owner, 19 Dec 2026). A plural, a he/she form, a past tense or an -ing
+   form whose meaning is its base word's own ("premiers: the person who holds the position of head of the government")
+   is the base's card under another spelling — the tile would show a plural with a singular's meaning. The test is the
+   word door's (nwLemma, lemmaOnly), over the pool's own source; prototype-safe ("constructor" is a word). */
+const WOH_INFL_RE=/^(an? )?(plural|past tense|past participle|present participle|third[- ]person|simple past|comparative|superlative)\b[^.;]*\bof\b/i;
+let _wohInfl=null;
+function wohInfl(src){ if(_wohInfl&&_wohInfl.src===src&&_wohInfl.n===src.length) return _wohInfl.s;
+  const d=Object.create(null), s=new Set();
+  for(const e of src){ if(!e||!e.w) continue; const k=String(e.w).toLowerCase(); if(!(k in d)) d[k]=String(e.d||'').trim(); }
+  for(const k in d){ const g=d[k]; if(WOH_INFL_RE.test(g)){ s.add(k); continue; }
+    for(const b of [k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/ed$/,''),k.replace(/ed$/,'e'),k.replace(/ing$/,''),k.replace(/ing$/,'e')])
+      if(b!==k&&b.length>=3&&(b in d)&&d[b]===g){ s.add(k); break; } }
+  _wohInfl={src,n:src.length,s}; return s; }
 /* THE WORD OF THE HOUR IS THE CHILD'S BAND'S (the 4.5 brief, P1.6, P1.4): wohPool(b) is the band-b pool — every
    wohFit word (the kid-gloss rule above stays) of five to thirteen letters that kid-safe.js passes for an
    eight-year-old (Home is every child's), in band b exactly: by wordband-data.js once it has landed, and before
@@ -2011,8 +2024,9 @@ let _wohPool=null, _wohBand={};
    nothing loaded yet gives null and the tile holds its space (cardHold) until the library lands, never a word
    from another band. wohPool() with no band is the whole old pool (tests/struck-words.cjs reads it). */
 /* THE BAND POOL, over a word source (tools/build-curriculum.cjs runs it over the boot tier for the seed below) */
-function wohBandPool(src,b,B,on){ const p=[];
+function wohBandPool(src,b,B,on){ const p=[], inf=wohInfl(src);
   for(const e of src){ if(!e||!e.w||!e.d||!e.p||/[^a-zA-Z]/.test(e.w)) continue; const len=e.w.length; if(len<5||len>13||!wohFit(e)) continue;
+    if(inf.has(e.w.toLowerCase())) continue;
     if(window.SB_KID_SAFE&&!SB_KID_SAFE.check(e,8)) continue;
     if((on?B.of(e):B.bounds(e).hi)===b) p.push(e); }
   return p; }
@@ -2029,12 +2043,12 @@ function wohPool(b){ const src=(window.SB_DATA&&SB_DATA.nsf)||[];
     const B=window.SB_BAND, on=!!(B&&B.ready&&B.ready()), k=src.length+'|'+on; const m=_wohBand[b];
     if(m&&m.k===k) return m.p; const p=wohBandPool(src,b,B,on);
     _wohBand[b]={k,p}; return p; }
-  if(_wohPool) return _wohPool; const out=[];
-  for(const e of src){ if(!e||!e.w||!e.d||!e.p||!e.s) continue; if(/[^a-zA-Z]/.test(e.w)) continue;
+  if(_wohPool) return _wohPool; const out=[], inf=wohInfl(src);
+  for(const e of src){ if(!e||!e.w||!e.d||!e.p||!e.s) continue; if(/[^a-zA-Z]/.test(e.w)||inf.has(e.w.toLowerCase())) continue;
     const len=e.w.length; if(len<7||len>13) continue;
     // Prefer vetted bee words (bee-probability score) at a challenging-but-real level.
     const good=(e.bp&&e.bp>=60&&e.bp<=97)||(!e.bp&&e.y&&e.y>=3&&e.y<=4); if(good&&wohFit(e)) out.push(e); }
-  _wohPool=out.length?out:src.filter(e=>e&&e.w&&e.d&&e.p&&e.w.length>=7&&wohFit(e)); return _wohPool; }
+  _wohPool=out.length?out:src.filter(e=>e&&e.w&&e.d&&e.p&&e.w.length>=7&&wohFit(e)&&!inf.has(String(e.w).toLowerCase())); return _wohPool; }
 /* the band the hour is picked for: the child's (SB_BAND.child), once the Atlas is on the page — its region sets
    a floor, and a band read before it landed could change under the child's eyes */
 function wohBandNow(){ try{ if(window.SB_BAND&&(window.SB_TRAIL||window.SB_TRAIL_HOME)) return SB_BAND.child(active()).band; }catch(e){} return 0; }   /* the road (trail-home-data.js) is a boot script since P1.13 step 3: the floor is known at first paint */

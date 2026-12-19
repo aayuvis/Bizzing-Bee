@@ -13,6 +13,14 @@
         and a bot whose ability is on the LIBRARY's difficulty scale instead (it spells a word iff its band
         y ≤ θ) lands within one region of where θ puts it on the road. The rate for scattered noise (one
         answer in ten flipped by a hash of the word) is printed and held under a ceiling.
+        THE SAMPLE IS SIZED TO MEASURE ITS CEILING (19 Dec 2026, the band audit). It was 60 seeds (1,080 runs):
+        a standard error of ±0.29 points against a 1% ceiling the engine sits ~0.15 under, so it passed or failed
+        on which words the hash met. Re-banding words (no engine change) turned it red at 1.02%. Measured over
+        fifty 60-seed windows: the current engine FAILED 19 of 50 on the new bands and 14 of 50 on the old,
+        and an engine that is really worse (P_BELOW 0.87: 1.23% over 54,000 runs) PASSED 17 of 50. On 345,600
+        runs the new and old bands sit at 0.835% and 0.824%. Now 3,000 seeds (54,000 runs, ±0.04, ~5 s): the
+        ceiling is unchanged, and the worse engine fails it (1.23%) — proved in a scratch root with placement.js
+        replaced (P_BELOW 0.85 → 0.87, and → 0.95: 3.61%). Never shrink the sample to make it pass.
      4. THE CHOICE: one easier, the suggestion, one harder — never off the road.
    Run: node tests/placement.cjs                                                                       */
 'use strict';
@@ -81,7 +89,7 @@ for (const band of BANDS) for (let th = 0; th <= 9; th++) {
 ok(!ylad.length, 'a bot on the library\'s difficulty scale (spells a word iff its band ≤ θ, θ = 0…9) lands within one region of where θ puts it on the road' + (ylad.length ? ' — ' + ylad.join(', ') : ''));
 const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 let hn = 0, hoff = 0;
-for (let seed = 0; seed < 60; seed++) for (const band of BANDS) for (let K = 0; K < R; K++) {
+for (let seed = 0; seed < 3000; seed++) for (const band of BANDS) for (let K = 0; K < R; K++) {
   const r = P.run(D, band, (it, k) => { const t = it.r < K; return (fnv(seed + ':' + it.w + ':' + k) % 1000) < 100 ? !t : t; });
   hn++; if (Math.abs(r.rec - K) > 1) hoff++; }
 const rate = hoff / hn;

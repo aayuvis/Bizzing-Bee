@@ -1,4 +1,5 @@
-# freq-bands.tsv — every served word whose band sat 3+ bands from its frequency band, READ (19 Dec 2026 word audit).
+# freq-bands.tsv — every served word whose band sat 3+ bands from its frequency band, and every plural base 2 off, READ
+# (19 Dec 2026 word audit).
 # Owner: "While at it check banding for all words". Frequency: wordfreq 3.1.1 (R. Speer et al., data CC BY-SA 4.0), English,
 # its Zipf value scaled to the served corpus's own band sizes (tools/word-review/BANDS.md).
 # word TAB verdict TAB was TAB f TAB band TAB note
@@ -27,6 +28,7 @@ achievement	SET	4	1	2	school word; adult prose inflates
 acknowledge	KEEP	4	2	4	formal adult prose inflates f
 acquaint	SET	8	5	6	formal verb; children meet acquaintance more
 acquaintance	SET	8	3	4	common in older children's books
+acquaintances	FREQ	8	3	3	
 acquiesce	SET	8	5	7	formal word; rare for children
 acquittal	SET	7	4	6	legal news term
 acquitted	SET	6	3	5	legal news inflates
@@ -68,6 +70,7 @@ altitude	KEEP	4	2	4	geography term; aviation prose inflates f
 alto	SET	5	3	4	choir word; Palo Alto, car names inflate
 alum	SET	2	4	6	alumni sense inflates; chemical rarely met
 amateur	KEEP	4	2	4	adult web content inflates f
+amateurs	FREQ	6	3	3	
 ambiguous	SET	8	3	5	academic word; adult prose inflates
 ambulance	SET	4	2	1	children know it very early
 ammonia	SET	6	3	4	chemistry/cleaning; less for children
@@ -118,6 +121,7 @@ apricity	FREQ	4	9	9
 apsis	FREQ	6	8	8	
 aqua	FREQ	6	3	3	
 aquaculture	SET	7	4	6	technical farming term
+aquaria	KEEP	8	5	8	rare Latin plural; aquariums is usual
 aqueous	SET	8	4	7	chemistry term; children rarely meet
 arachnophobia	SET	9	6	5	children know it; spider-fear word
 archaeological	SET	7	3	4	adult news/academic prose inflates
@@ -164,7 +168,9 @@ asynchronous	SET	9	4	7	computing/teaching jargon
 athenaeum	KEEP	8	5	8	counts institution names (The Athenaeum)
 attache	SET	8	5	7	diplomatic term; rare for children
 attached	SET	4	1	2	email 'attached' inflates
+attaches	KEEP	7	4	7	f is the verb; card is a diplomat
 attachment	SET	6	2	4	card emotional sense; email attachments inflate
+attachments	FREQ	7	3	3	
 attainable	SET	8	4	5	self-help/business prose inflates
 attainment	SET	7	4	6	education-policy prose inflates
 attendance	FREQ	5	2	2	
@@ -225,6 +231,7 @@ bequeathed	SET	7	4	6	legal/historical prose; rare for children
 bezel	FREQ	3	5	5	
 bicycle	SET	5	2	1	everyday word for children
 billionaire	SET	7	2	3	news inflates; children know it
+billionaires	FREQ	7	3	3	
 biochemistry	KEEP	6	3	6	university subject; academic text inflates
 birder	FREQ	5	7	7	
 bleu	KEEP	7	4	7	French loan; names/brands inflate
@@ -335,6 +342,7 @@ chamberlain	KEEP	6	3	6	frequency counts surname Chamberlain
 champagne	SET	6	2	3	adult drink; children know it less
 championship	SET	4	1	2	sports news inflates
 chancellor	KEEP	5	2	5	UK/German political news inflates
+chancellors	FREQ	8	5	5	
 chanteuse	SET	9	6	8	French loanword; rare for children
 chapeau	KEEP	8	6	8	French loan; kids rarely meet it
 chaplain	SET	6	3	5	institutional term; children rarely meet
@@ -354,6 +362,7 @@ chattel	KEEP	7	5	7	adult legal and history term
 chatter	FREQ	6	3	3	
 chauffeur	FREQ	8	4	4	
 chauffeured	FREQ	9	6	6	
+chauffeurs	FREQ	9	6	6	
 chautauqua	KEEP	9	5	9	counts Chautauqua place names; rare word
 checkmate	SET	7	4	3	chess word children know
 cheddar	FREQ	5	3	3	
@@ -442,6 +451,7 @@ collaboration	SET	5	2	3	business/music 'collab' text inflates
 collage	FREQ	6	3	3	
 collapsible	FREQ	8	5	5	
 colleague	SET	7	2	4	workplace word; children rarely use it
+colleagues	FREQ	5	2	2	
 collect	FREQ	3	1	1	fix card: use the verb, to gather
 collectible	FREQ	7	4	4	
 collective	SET	5	2	4	adult/political prose inflates
@@ -565,6 +575,7 @@ cuisine	KEEP	4	2	4	adult food prose
 culm	FREQ	5	7	7	
 cupid	KEEP	2	4	2	Valentine's figure kids know; often capitalised
 curious	SET	6	1	2	children know it (Curious George)
+curricula	SET	7	4	6	Latin plural; curriculums also used
 cutaneous	KEEP	8	5	8	medical term; children never meet
 cwm	SET	4	6	7	Welsh place names inflate; geography term
 cyanobacteria	KEEP	8	5	8	biology term; science text inflates
@@ -674,6 +685,7 @@ electorate	KEEP	5	3	5	adult politics vocabulary
 electrochemical	KEEP	7	4	7	technical science term
 electrode	KEEP	5	3	5	technical science prose inflates f
 electrolyte	FREQ	7	4	4	
+electrolytes	FREQ	7	4	4	
 electromechanical	KEEP	8	5	8	engineering term; children never meet
 elegy	SET	3	5	7	high-school poetry term
 elver	FREQ	6	8	8	
@@ -855,6 +867,7 @@ goth	FREQ	2	4	4	fix card: goth subculture sense
 gracious	FREQ	7	3	3	
 graciously	FREQ	7	4	4	
 grandchild	SET	6	4	3	family word kids hear from grandparents
+grandchildren	FREQ	5	2	2	
 grandma	SET	4	2	1	children know it from infancy
 grandpa	SET	5	2	1	everyday family word for children
 gratuitous	SET	7	4	6	critic's word ('gratuitous violence')
@@ -867,6 +880,7 @@ guarantee	SET	5	1	3	commerce/warranty text inflates
 guava	SET	7	5	4	common fruit in Indian households
 guerilla	SET	8	4	6	variant spelling; war/marketing text
 guerrilla	SET	8	3	5	war/news text inflates
+guerrillas	FREQ	7	4	4	
 guesthouse	FREQ	8	4	4	
 guide	FREQ	3	1	1	
 guillotine	FREQ	8	4	4	
@@ -1037,6 +1051,7 @@ introspective	SET	7	4	6	adult psychological register
 invertebrate	SET	7	5	4	taught in primary science animal groups
 investigate	FREQ	4	2	2	
 irregular	FREQ	5	3	3	fix card: adjective, e.g. irregular shapes
+irregularities	KEEP	7	3	7	audit prose inflates; card sense rare
 irregularity	KEEP	7	5	7	adult formal vocabulary
 irreparable	SET	7	4	5	adult news register
 irresistible	FREQ	6	3	3	
@@ -1045,6 +1060,7 @@ irresponsible	FREQ	6	3	3
 irrigate	FREQ	7	5	5	
 ischemia	KEEP	9	5	9	medical literature only; children never meet
 ischemic	KEEP	8	4	8	medical literature only; children never meet
+ischia	KEEP	9	6	9	anatomy plural children never meet
 ischium	KEEP	9	7	9	specialist anatomy term
 islet	FREQ	3	5	5	
 isopod	FREQ	5	7	7	
@@ -1084,6 +1100,7 @@ knotted	FREQ	7	4	4
 knowledge	FREQ	5	1	1	
 knowledgeable	FREQ	7	3	3	
 knuckle	SET	7	4	3	body part children know well
+knuckles	FREQ	6	3	3	
 kohl	SET	3	5	6	Kohl's store, Helmut Kohl inflate f
 kombucha	SET	8	5	6	adult health-drink trend
 kook	FREQ	3	5	5	
@@ -1114,6 +1131,7 @@ libellous	SET	9	6	8	legal register, rare for children
 libretto	SET	8	5	7	opera term, adult arts prose
 lien	SET	2	4	7	legal term; French lien, finance inflate
 lieutenant	SET	6	1	4	military and news prose inflates it
+lieutenants	FREQ	8	4	4	
 lighthouse	SET	6	3	2	children's books feature it often
 limbus	FREQ	5	7	7	
 limo	FREQ	5	3	3	
@@ -1203,6 +1221,7 @@ mendacious	SET	9	6	8	adult literary register
 merchandise	SET	6	2	4	web sales prose inflates it
 meringue	FREQ	7	5	5	
 meritorious	SET	8	4	7	military and legal prose inflates it
+messieurs	KEEP	9	6	9	French plural; f is French text
 metallic	FREQ	4	2	2	
 metaphorically	SET	7	4	5	adult prose inflates it
 meticulous	FREQ	7	4	4	
@@ -1212,10 +1231,12 @@ microphone	SET	5	3	2	karaoke, school shows; children know it early
 migraine	FREQ	6	3	3	
 milieu	SET	8	4	7	academic prose inflates it
 militia	KEEP	4	2	4	history and news text inflate f
+millennia	FREQ	7	4	4	
 millennium	FREQ	5	3	3	
 millimeter	SET	6	4	3	rulers and maths class from age eight
 millimetre	SET	7	5	3	same as millimeter; spelling splits counts
 millionaire	FREQ	7	3	3	
+millionaires	FREQ	7	3	3	
 mina	SET	5	3	8	f is the name Mina; bird is myna
 minuet	SET	4	6	5	piano pieces; otherwise rare for children
 minyan	FREQ	5	7	7	
@@ -1228,6 +1249,7 @@ mischievously	SET	9	6	5	adverb of familiar mischievous
 misdeed	SET	5	7	6	transparent mis+deed; storybook word
 missile	KEEP	4	2	4	war news inflates f
 miter	FREQ	4	6	6	
+mitochondria	FREQ	8	4	4	
 mocha	SET	7	4	5	the coffee; card shows glove leather (fix card)
 moisture	SET	5	2	3	product and weather prose inflates it
 momma	FREQ	5	3	3	
@@ -1256,6 +1278,7 @@ multitude	KEEP	5	3	5	literary, biblical; adult text inflates f
 muon	SET	4	6	8	particle physics; children never meet
 murderous	SET	6	3	4	crime fiction inflates it
 museum	FREQ	3	1	1	
+museums	FREQ	5	2	2	
 musher	FREQ	5	7	7	
 mustache	FREQ	6	3	3	
 myrtle	KEEP	6	3	6	names Myrtle, Myrtle Beach inflate it
@@ -1277,6 +1300,7 @@ neuralgia	KEEP	9	6	9	medical term; children never meet
 neurofibromatosis	KEEP	9	6	9	medical literature only
 neurological	KEEP	6	3	6	medical and science prose inflates it
 neurologist	SET	7	4	6	medical prose inflates it
+neurologists	FREQ	8	5	5	
 neuroma	KEEP	9	6	9	medical literature only
 neuron	KEEP	6	4	6	science text inflates; biology at 12-13
 neuroscience	SET	8	3	6	academic science prose inflates it
@@ -1349,6 +1373,7 @@ pacer	FREQ	3	5	5
 paddle	SET	5	3	2	boats and ping-pong; children know early
 painfully	FREQ	6	3	3	
 painkiller	FREQ	7	5	5	
+painkillers	FREQ	7	4	4	
 palette	FREQ	5	3	3	
 palliative	KEEP	7	4	7	medical prose; children rarely meet
 palmetto	KEEP	8	5	8	place names inflate it
@@ -1398,6 +1423,7 @@ petrochemical	SET	7	4	6	industry prose inflates it
 petroleum	SET	5	2	4	industry and news prose inflates it
 petunia	FREQ	7	5	5	
 pharmaceutical	SET	6	2	5	industry prose inflates it
+pharmaceuticals	SET	7	3	5	drug-industry news inflates
 pharmacopoeia	SET	9	6	8	medical reference term
 phenotype	KEEP	7	4	7	biology literature only
 phosphate	KEEP	5	3	5	chemistry term; technical text inflates f
@@ -1486,6 +1512,7 @@ preposterous	FREQ	7	4	4
 prerequisite	SET	7	4	6	academic course prose inflates it
 preschool	SET	7	3	2	children attend preschool
 preschooler	SET	9	6	4	derived from familiar preschool
+preschoolers	FREQ	9	5	5	
 prescribe	KEEP	5	3	5	medical/formal text inflates f
 preservative	FREQ	7	5	5	
 prestigious	SET	7	2	4	news and résumé prose inflates it
@@ -1510,17 +1537,21 @@ pseudo	KEEP	8	3	8	counts prefix use; card noun is rare
 pseudomonas	KEEP	9	5	9	names review: FIXDEF
 pseudonym	SET	9	4	5	adult literary prose inflates it
 pseudonymous	SET	9	6	8	adult and web register
+pseudonyms	FREQ	9	5	5	
 pseudoscience	SET	9	5	7	adult debate prose inflates it
 pseudoscientific	SET	9	6	8	adult debate prose inflates it
 psi	SET	5	3	7	an abbreviation; fix card to Greek letter
 psych	KEEP	7	3	7	slang and TV title inflate it
 psyche	SET	8	3	6	adult psychology prose inflates it
 psychedelic	SET	8	3	6	adult drug and music prose
+psyches	FREQ	9	6	6	
 psychiatric	SET	8	2	6	medical news prose inflates it
 psychiatrist	SET	8	3	5	adult TV and medical prose
+psychiatrists	FREQ	9	4	4	
 psychiatry	SET	8	3	6	medical prose inflates it
 psychic	SET	7	2	3	adult web prose inflates it
 psychical	KEEP	9	6	9	Victorian research prose only
+psychics	FREQ	8	5	5	
 psychoanalysis	SET	9	4	8	academic psychology prose
 psychoanalyst	SET	9	5	8	academic psychology prose
 psychoanalytic	KEEP	9	5	9	academic psychology prose only
@@ -1538,6 +1569,7 @@ psychopharmacology	KEEP	9	6	9	clinical literature only
 psychosis	SET	8	4	7	clinical prose inflates it
 psychosomatic	SET	9	5	8	clinical prose inflates it
 psychotherapist	SET	9	5	8	clinical prose inflates it
+psychotherapists	FREQ	9	6	6	
 psychotherapy	SET	9	4	8	clinical prose inflates it
 psychotic	SET	8	3	6	adult crime and clinical prose
 pugnacious	SET	9	6	8	adult literary register
@@ -1614,6 +1646,7 @@ reproductive	KEEP	5	2	5	medical and policy prose inflates it
 requirement	KEEP	4	2	4	bureaucratic text inflates f
 reschedule	FREQ	9	4	4	
 researcher	KEEP	4	2	4	news and academic text inflate f
+researchers	KEEP	4	1	4	news prose inflates
 residence	KEEP	3	1	3	formal word; legal, real-estate text inflate
 resource	SET	4	1	3	web and business prose inflates it
 respectfully	FREQ	6	3	3	
@@ -1666,6 +1699,7 @@ sarcastically	FREQ	7	4	4
 sarsaparilla	FREQ	9	6	6	
 sash	FREQ	2	4	4	fix card: band worn across the body
 satellite	FREQ	5	2	2	
+satellites	FREQ	5	2	2	
 saudade	FREQ	4	7	7	
 sausage	FREQ	4	2	2	
 saver	FREQ	2	4	4	fix card: someone who saves money
@@ -1676,9 +1710,11 @@ schadenfreude	SET	9	5	8	German loan, adult register
 schedule	SET	7	1	2	business prose slightly inflates it
 schema	KEEP	9	4	9	computing and academic prose only
 schematic	SET	8	4	7	technical prose inflates it
+schematics	FREQ	8	5	5	
 scheme	SET	7	1	3	UK policy and business prose inflates
 scherzo	KEEP	9	6	9	music-theory term; children rarely meet
 schilling	KEEP	9	5	9	surname Schilling inflates count
+schillings	KEEP	9	6	9	obsolete Austrian money
 schism	KEEP	7	4	7	church-history and academic prose
 schismatic	KEEP	9	6	9	church-history prose only
 schist	FREQ	8	6	6	
@@ -1707,6 +1743,7 @@ scientifically	FREQ	6	3	3
 scripture	KEEP	4	2	4	religious web text inflates f
 scrum	SET	2	4	5	f inflated by Scrum software method
 seagull	SET	6	4	2	beach bird children know very early
+seagulls	SET	7	4	2	beach bird children know early
 secretaire	FREQ	4	8	8	
 seditious	SET	8	5	7	legal and political register
 seep	FREQ	3	5	5	
@@ -1793,9 +1830,11 @@ stoker	SET	3	5	7	f inflated by Bram Stoker
 stomp	KEEP	2	4	2	stomp your feet; fix card: heavy stamping
 storyline	FREQ	6	3	3	
 storyteller	SET	7	4	3	children meet it in stories
+storytellers	SET	8	5	3	children meet storytellers early
 straightforward	SET	5	2	3	adult prose slightly inflates it
 strenuous	FREQ	8	4	4	
 strikeout	FREQ	7	5	5	
+strikeouts	FREQ	7	4	4	
 strychnine	FREQ	9	6	6	
 studious	FREQ	8	5	5	
 subcommittee	SET	7	3	6	government prose inflates it
@@ -1840,8 +1879,10 @@ sympathetic	SET	5	2	3	everyday word; card shows the nerve sense (fix card)
 sympathetically	SET	8	5	6	card shows the nerve sense (fix card)
 sympathize	FREQ	7	4	4	
 sympathizer	KEEP	7	5	7	political adult word; news inflates f
+sympathizers	KEEP	7	4	7	adult political prose inflates
 symphony	KEEP	4	2	4	orchestra names inflate f
 synagogue	FREQ	7	3	3	
+synagogues	FREQ	7	4	4	
 synapse	KEEP	7	5	7	neuroscience term; software name inflates f
 synchro	KEEP	8	5	8	card shows engineering sense; children never meet
 synchronization	SET	8	4	6	technical computing prose inflates it
@@ -1884,6 +1925,7 @@ technique	SET	6	1	3	technical and sports prose inflates it
 technological	SET	5	2	4	tech and business prose inflates it
 technologist	KEEP	7	5	7	adult job title; tech text inflates f
 telecommunication	KEEP	6	4	6	adult technical word; industry text inflates f
+telecommunications	KEEP	5	2	5	industry prose inflates
 telephone	FREQ	3	1	1	
 telltale	FREQ	7	4	4	
 temperature	FREQ	3	1	1	
@@ -1921,6 +1963,7 @@ torso	FREQ	5	3	3	plural is usually torsos, not torsi
 tortilla	SET	7	4	3	children meet it as food
 tortoise	SET	6	4	2	Tortoise and the Hare; children know early
 touchdown	SET	5	2	3	US sports reporting inflates it
+touchdowns	FREQ	6	3	3	
 tournament	SET	3	1	2	sports and esports text inflate f
 traditionally	SET	5	2	3	adult prose inflates it
 trainee	KEEP	5	3	5	workplace word; job ads inflate f
@@ -1990,6 +2033,7 @@ unpretentious	SET	9	5	7	adult review prose
 unscrupulous	SET	7	4	6	adult register
 unstoppable	FREQ	6	3	3	
 untouchable	KEEP	8	4	8	card shows caste sense; flag for review
+untouchables	KEEP	8	5	8	caste sense; a person should read it
 untouched	FREQ	6	3	3	
 urn	FREQ	2	4	4	
 utopia	KEEP	5	3	5	fix card: an ideal perfect place
@@ -2043,6 +2087,7 @@ wattle	FREQ	7	5	5
 waw	SET	4	6	8	Hebrew letter; f has waw slang for wow
 whaler	FREQ	4	6	6	
 wheelchair	FREQ	5	2	2	
+wheelchairs	SET	7	4	2	children know wheelchairs early
 wholesale	KEEP	4	2	4	business web text inflates f
 whoop	SET	2	4	3	cheering cry in children's stories
 widdershins	FREQ	4	7	7	
@@ -2055,12 +2100,14 @@ wisp	FREQ	3	5	5
 wok	SET	3	5	4	kitchen pan; families cooking stir-fry
 wrangle	FREQ	7	5	5	
 wrapper	SET	6	4	3	sweet wrappers; children meet it early
+wrappers	FREQ	7	4	4	fix card: sweet or present wrapper
 wrapping	SET	6	3	2	children meet it at presents
 wreath	FREQ	5	3	3	
 wreckage	FREQ	7	3	3	
 wrench	SET	6	3	3	the tool; card shows a muscle strain (fix card)
 wrestle	FREQ	6	3	3	
 wrestler	FREQ	5	3	3	
+wrestlers	FREQ	6	3	3	
 wrinkle	SET	7	4	3	children know it well
 writ	KEEP	5	3	5	legal term; adult text inflates f
 write	FREQ	3	1	1	fix card: put words on paper

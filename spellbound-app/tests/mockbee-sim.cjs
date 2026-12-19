@@ -13,7 +13,13 @@
    What it holds:
      CAP      a perfect speller's bee ends inside 8 minutes — median AND worst, every band, both
               kinds of perfect, Bee and Champ (it ran past 704 s before) — and the perfect speller
-              takes first place (alone, or sharing it if time is called).
+              takes first place (alone, or sharing it if time is called). A written round never
+              splits a tie at its cut (19 Dec 2026): every marked board is read, and no paper cut may
+              score what a kept one did. Before, the seeded tie-break cut inside a tie, so a perfect
+              paper among perfect ones could sit down; "takes first place" caught it only on the draws
+              where that happened (the re-banded words, not the old ones). Broken twice in a scratch
+              root, mockbee.js without the tie rule: on today's data both checks fail (Suki 5 out, Rafi
+              5 kept); on the pre-audit data (b6be9df89) "first place" passes and the tie check fails.
      SIZE     the field and the rounds are the band's: 6–7 four rivals / three rounds, 8–10 six /
               four, 11–15 eight / five, then sudden death.
      CHAIR    the six requests in a fixed order; a request with no answer on file is never drawn;
@@ -177,6 +183,14 @@ function drive(W, kind, o) {
       else if (ph === 'outChoice') W.later(1500, () => (o.out === 'watch' ? A.mbWatch() : A.mbFinishNow()));
       else if (ph === 'vme') { const q = g.vq; W.later(3000, () => A.mbVocPick(String(kind.startsWith('perfect') ? q.choices.indexOf(q.answer) : (q.choices.indexOf(q.answer) + 1) % 4))); }
     }
+    /* the written round's cut, read off the marked board: no paper cut may score what a kept paper scored */
+    if (g.phase === 'writtenDone' && g.board && g.board !== W._wrBoard) { W._wrBoard = g.board; WR.cuts++;
+      const nm = s => s.kind === 'me' ? (g.name || 'You') : s.kind === 'player' ? s.name : s.bot.name;
+      const seat = n => (g.field || []).find(s => nm(s) === n);
+      const kept = g.board.filter(r => { const s = seat(r.name); return s && s.in; }), out = g.board.filter(r => { const s = seat(r.name); return s && !s.in; });
+      if (kept.length + out.length !== g.board.length) WR.unread++;
+      else if (out.length && kept.length && Math.max(...out.map(r => r.score)) >= Math.min(...kept.map(r => r.score)))
+        WR.split.push(out.map(r => r.name + ' ' + r.score).join(',') + ' out, ' + kept.map(r => r.name + ' ' + r.score).join(',') + ' kept'); }
     if (g.phase === 'written' && g.wr && !g.wr._b) { g.wr._b = 1; const step = () => { const gg = S.mb; if (!gg || gg.phase !== 'written' || !gg.wr) return;
       A.mbWrType(answer(gg.words[gg.wr.i].w)); A.mbWrGo(); W.later(3000, step); }; W.later(3000, step); }
     if (g.phase === 'bolt' && g.bolt && !g.bolt._b) { g.bolt._b = 1; const step = () => { const gg = S.mb; if (!gg || gg.phase !== 'bolt' || !gg.bolt) return;
@@ -197,6 +211,7 @@ function bee(o) {
   /* the length is the simulated clock's own reading, from the tap on Take the stage to the result */
   return { W, g: W.S.mb, g0, ms: W.now - start };
 }
+const WR = { cuts: 0, unread: 0, split: [] };
 const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 
 /* ================= CAP and SIZE ================= */
@@ -220,6 +235,9 @@ for (const ab of ['5-7', '8-10', '11-13']) for (const bot of ['perfect-keen', 'p
 }
 for (const c of capRows) console.log(`       ${c.mode.padEnd(5)} ${c.ab.padEnd(5)} ${c.bot.padEnd(15)} median ${(c.med / 1000).toFixed(0)}s  worst ${(c.max / 1000).toFixed(0)}s  first ${c.won}/9  co-champions ${c.co}/9`);
 ok(capRows.every(c => c.med <= CAP), 'CAP: a perfect speller\'s bee has a median under 8 minutes in every band, keen or passive, Bee and Champ');
+/* a tie is never split at the written round's cut (19 Dec 2026): the seeded tie-break alone decided it, and a perfect
+   paper among other perfect ones sat down — "finishes first" below caught it only on the draws where that happened */
+ok(WR.cuts > 0 && !WR.unread && !WR.split.length, `CAP: a written round never splits a tie at the cut — no paper cut scored what a kept one did (${WR.cuts} marked boards read)` + (WR.split.length ? ' — ' + WR.split.slice(0, 2).join(' | ') : '') + (WR.unread ? ` — ${WR.unread} boards unreadable` : ''));
 ok(capRows.every(c => c.max <= CAP), 'CAP: and no bee of the ' + capRows.length * 9 + ' runs past 8 minutes');
 ok(capRows.every(c => c.won === 9), 'CAP: the perfect speller finishes first every time (alone, or sharing it when time is called)');
 ok(capRows.filter(c => c.mode === 'bee').every(c => c.co <= 2), 'CAP: in Bee, time is rarely called — sudden death decides it (≤2 co-champion finishes in 9)');
