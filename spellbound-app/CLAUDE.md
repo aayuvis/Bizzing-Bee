@@ -109,6 +109,28 @@ classification". Guard: **`tests/theme-tags.cjs`** (@check, node, ~1 s; four bre
 - Open: recall — words that belong but were never candidates (asbestos, artichoke, kebab, sprain, tachycardia…) are not
   added yet; that is an additions pass, read the same way.
 
+## Names that look like words are out (19 Dec 2026, the word audit) — READ FIRST
+Owner: "check the 40k word list for all tags … thorough review". The audit is `tools/word-review/REPORT.md`; this is its
+step 3. Guard: **`tests/data-lint.cjs` §1c** (@check, node; four breaks in its comment).
+- **data-lint's capital check could not see a name stored in lower case** (`saturn`, `micronesia`, `weimaraner`,
+  `russia`). Every candidate (3,197) was READ into **`tools/word-review/names.tsv`** (`word TAB verdict TAB note TAB
+  signals`): NAME leaves · TAXON stays (the 5 Sep restore: a bee asks genus, family and order names) · CALENDAR stays
+  · WORD stays · FIXDEF stays for the writing pass (its meaning or sentence uses the name sense).
+- **`node tools/strike-names.cjs`** (`--dry` first; idempotent) applied the NAME rows: 1,382 records out of
+  words-data.js / words-data-2.js (word-stores) and words-extra.js, their boot sentences in words-data-s.js, their
+  Atlas stop-pool tokens in trail-map-data.js, their theme-ledger rows, and one `removed` row each in
+  qc-corpus-fixes.json (`proper noun: … (word audit, 19 Dec 2026 …)`) so a regeneration re-applies it. The 130k library
+  is untouched (the dictionary still defines a name). A NAME row on `restored` (gus, thos, harijan) waits for the owner.
+- **Two classes were kept because an earlier test pins them, not loosened around**: the days and months (`CALENDAR`,
+  19 rows): data-lint keeps "wednesday", and striking only the lower-case ones would have left January but not february;
+  and mongol / mongols (`WORD`): tests/stigma.cjs keeps the people's name as a word a game may ask, apart from the slur.
+- **qc-corpus-fixes.json has NO trailing newline**: it round-trips through `JSON.stringify(x, null, 1)` exactly, and a
+  tool that edits it must check that first and write it the same way (strike-names refuses otherwise).
+- **After a corpus change, rebuild in this order**: `tools/wordband/build.cjs` → `build-curriculum` → `build-feed` →
+  `build-placement`, then `theme-tags --check`. The feed and the curriculum read the word bands, so a feed built before
+  the bands carries stale ones (word-band fails "every card about a word carries its word's band"). wordband/build.cjs
+  could not run as a script until this pass (it read `module.exports.stamp` before setting it).
+
 ## The 19 Dec 2026 review, Tier 1 — READ FIRST
 Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tier 1 fixes. What changed, and the rules:
 - **The first word owns the screen** (`firstword`): the phone tab bar is `hidden` there (`.sb-tabbar[hidden]`, index.html,

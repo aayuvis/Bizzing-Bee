@@ -103,6 +103,13 @@ an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the infle
 3. Names out: the 1,403 NAME rows of names.tsv not on the ledger's `restored` list, into the `qc-corpus-fixes.json`
    ledger as the last proper-noun pass was, then data-lint learns names.tsv so a name cannot come back in lowercase. The
    TAXON rows stay (the 5 Sep restore); the 191 FIXDEF rows go to the writing pass.
+   **DONE 19 Dec 2026: 1,382 struck** (`tools/strike-names.cjs`; 128 from words-data.js, 1,254 from words-data-2.js,
+   their boot sentences, 113 Atlas stop-pool tokens, 1,339 theme-ledger rows). Two earlier decisions held 21 rows back,
+   because the earlier tests pin them: the **days and months** (19 rows, now `CALENDAR`): the 5 Sep sweep kept
+   Wednesday and data-lint pins it, and striking only the lower-case february while capitalised January stayed would
+   have taken half the calendar; and **mongol, mongols** (now `WORD`): the 10 Oct stigma audit keeps the people's
+   name as a word a game may ask, apart from the slur, and tests/stigma.cjs pins it. data-lint §1c now holds the
+   ledger both ways: no NAME row is served, and every TAXON / CALENDAR / WORD / FIXDEF row still is.
 4. Part of speech: the 55 adjectives labelled nouns, and the -ed/-ing forms used as adjectives.
 5. The 870 respellings split into single sounds, regrouped into syllables (stress kept on its syllable — stress is
    97% right).

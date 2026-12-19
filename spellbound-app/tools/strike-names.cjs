@@ -24,7 +24,8 @@
    NOT struck, whatever names.tsv says:
      TAXON rows — genus, family and order names stay (qc-corpus-fixes.json `restored`, 5 Sep: "a spelling bee
        does ask genus, family and order names. Do NOT re-strike these");
-     a NAME row whose word is on that `restored` list — the owner restored it; it waits for the owner.
+     a NAME row whose word is on that `restored` list — the owner restored it; it waits for the owner;
+     CALENDAR rows — the days and months stay as one class (the 5 Sep sweep kept Wednesday; data-lint pins it).
 
    Idempotent. --dry prints what it would do and changes nothing. Then: node tools/build-curriculum.cjs,
    node tools/build-feed.cjs, node tools/build-placement.cjs, node tools/theme-tags.cjs --check,
@@ -37,7 +38,7 @@ const lc = (w) => String(w == null ? '' : w).toLowerCase().trim();
 
 const FIX = path.join(APP, 'qc-corpus-fixes.json');
 const fixText = fs.readFileSync(FIX, 'utf8'), fix = JSON.parse(fixText);
-if (JSON.stringify(fix, null, 1) + '\n' !== fixText) throw new Error('qc-corpus-fixes.json does not round-trip through JSON.stringify(x, null, 1) — refusing to edit it');
+if (JSON.stringify(fix, null, 1) !== fixText) throw new Error('qc-corpus-fixes.json does not round-trip through JSON.stringify(x, null, 1) — refusing to edit it');
 const RESTORED = new Set(fix.restored.words.map(lc));
 
 /* the ledger's NAME rows, less the restored words */
@@ -92,7 +93,7 @@ if (!DRY) {
   fs.writeFileSync(path.join(APP, 'words-extra.js'), extra);
   if (mapN) fs.writeFileSync(path.join(APP, 'trail-map-data.js'), mapText);
   fs.writeFileSync(LEDGER, ledgerKept.join('\n'));
-  fs.writeFileSync(FIX, JSON.stringify(fix, null, 1) + '\n');
+  fs.writeFileSync(FIX, JSON.stringify(fix, null, 1));
 }
 console.log((DRY ? '[dry] ' : '') + 'strike-names: ' + WHY.size + ' NAME rows (' + held.length + ' held: on the restored list — ' + held.join(', ') + ')');
 for (const k of Object.keys(report)) console.log('  ' + k + ': ' + report[k]);

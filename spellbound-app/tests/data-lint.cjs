@@ -64,6 +64,24 @@ ok(shows >= 2 && shows === guarded, `every "Often misspelled" line on screen goe
   const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'qc-corpus-fixes.json'), 'utf8'));
   const rec = new Set(q.removed.filter(x => /^proper noun:/.test(x.why)).map(x => norm(x.w)));
   ok(rec.size > 1500 && !!q.properNouns, `every name taken out is recorded in qc-corpus-fixes.json, so a regeneration re-applies it (${rec.size})`);
+  /* 1c. THE NAMES THAT LOOK LIKE WORDS (19 Dec 2026 word audit). The patterns above cannot see a name stored in
+     lower case with an ordinary gloss (saturn, micronesia, weimaraner). tools/word-review/names.tsv READ every
+     candidate; tools/strike-names.cjs applied its NAME rows. Both ways: a NAME row is not served (unless the owner's
+     `restored` list holds the word), and every row the reading KEPT — TAXON (the 5 Sep restore), CALENDAR, WORD,
+     FIXDEF — is still served, so a strike that ran too wide fails here too.
+     Proved by breaking (scratch roots, one file each, the tree untouched): the served shards from before the strike
+     → 1,384 NAME words served; one TAXON record (abelmoschus) taken out of words-data-2.js → "1 gone"; a whole line
+     of the shard taken out → 715 gone; a verdict misspelt NAMES → the verdict check. */
+  const RS = new Set(((q.restored || {}).words || []).map(norm));
+  const rows = fs.readFileSync(path.join(ROOT, 'tools/word-review/names.tsv'), 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split('\t'));
+  const nameRows = rows.filter(r => r[1] === 'NAME' && !RS.has(norm(r[0])));
+  const back = nameRows.filter(r => W.has(norm(r[0]))).map(r => r[0]);
+  ok(nameRows.length > 1300 && back.length === 0, `no word the names reading called a NAME is served (${nameRows.length} rows) — ${back.length}` + (back.length ? ': ' + back.slice(0, 8).join(', ') : ''));
+  const keptRows = rows.filter(r => /^(TAXON|CALENDAR|WORD|FIXDEF)\b/.test(r[1]));
+  const lost = keptRows.filter(r => !W.has(norm(r[0]))).map(r => r[0]);
+  ok(keptRows.length > 1500 && lost.length === 0, `every word the names reading kept (taxa, the calendar, words) is still served (${keptRows.length} rows) — ${lost.length} gone` + (lost.length ? ': ' + lost.slice(0, 8).join(', ') : ''));
+  const unread = rows.filter(r => !/^(NAME|TAXON|CALENDAR|WORD|FIXDEF)(:restored)?$/.test(r[1] || '')).map(r => r[0] + '=' + r[1]);
+  ok(unread.length === 0, `every names.tsv row carries a verdict the strike knows — ${unread.length}` + (unread.length ? ': ' + unread.slice(0, 5).join(', ') : ''));
 }
 
 /* ---- 2 & 3. quotations ---- */
