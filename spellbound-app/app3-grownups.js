@@ -227,6 +227,8 @@ function kudosOpts(act,i){ return `<div class="sb-kudos-opts">${KUDOS.map((m,j)=
 function kudosCard(c){ const me=state.children.indexOf(c);
   const sibs=state.children.map((k,i)=>({k,i})).filter(x=>x.i!==me&&!x.k.sample);
   const got=((c.kudos)||[]).filter(k=>k&&KUDOS[k.m]).sort((a,b)=>b.t-a.t).slice(0,5);   /* newest first */
+  /* nothing sent and nobody to cheer on (a one-child family): no card, rather than an empty one at the top of My page */
+  if(!got.length && !sibs.length) return '';
   const recv=got.length?`<ul class="sb-kudos-list">${got.map(k=>`<li>${iconSVG('heart',15,2.4)}<span><b>${esc(k.f||'A grown-up')}</b>: “${esc(KUDOS[k.m])}”</span><i>${esc(fmtAgo(k.t))}</i></li>`).join('')}</ul>`
     :`<p class="bz-row-s" style="margin:0">Nothing yet. When someone at home sends you kudos, it lands here.</p>`;
   const send=sibs.map(({k,i})=>`<div class="sb-kudos-send"><span class="sb-cs">Cheer on ${esc(k.name||'Speller')}</span>${kudosToday(k,c.name||'')
@@ -237,6 +239,9 @@ function kudosParent(){ const K=state.children.filter(k=>!k.sample); if(!K.lengt
   return `<div class="sb-card sb-kudos" data-kudos-parent style="margin-bottom:16px"><h3>${iconSVG('heart',17,2.4)} Send a kind word</h3>
     <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page, with a quiet note on Home. The words are set, so nothing typed reaches a child.</p>
     ${K.map(k=>{ const i=state.children.indexOf(k); return `<details class="sb-kudos-send"><summary class="sb-cs" style="cursor:pointer;min-height:44px;display:flex;align-items:center">To ${esc(k.name||'Speller')}<span aria-hidden="true" style="margin-left:auto;font-size:13px">▾</span></summary>${kudosOpts('kudosGrown',i)}</details>`; }).join('')}</div>`; }
+/* a child's page never says how long the road is ("0 of 102 stops" — tests/no-big-totals.cjs): what is walked, or that the
+   walk has just begun (review, 19 Dec 2026). The report card behind the PIN keeps the totals. */
+function stopsWalked(n){ return n ? (n===1 ? '1 stop walked' : fmtN(n)+' stops walked') : 'just setting off'; }
 function viewProgress(){
   const c=active();
   /* the kudos on My page are seen once it has drawn: Home's chip goes quiet (P3.30) */
@@ -256,7 +261,7 @@ function viewProgress(){
     return `<div class="sb-card" style="margin-bottom:14px">
       <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap">
         <span style="width:60px;height:64px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;background:var(--surface2)">${rankArt(r.form)}</span>
-        <span style="min-width:0;flex:1">
+        <span style="min-width:0;flex:1 1 180px">
           <span class="sb-cs">Your level</span>
           <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12">Level ${r.level} · ${esc(r.name)}</span>
           <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">Words spelled right move it, and nothing else — it only ever climbs.</span>
@@ -264,8 +269,8 @@ function viewProgress(){
         <button data-act="setNav" data-arg="evolution" class="sb-cl" style="align-self:flex-start">the ladder →</button>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
-        ${cell(bnd.calibrating?'—':bnd.band, 'Word difficulty', bnd.calibrating?'take the placement test':esc(bnd.tier))}
-        ${cell(nx?('Tier '+nx.lap):'—', 'Word Atlas', nx?(nx.done+' of '+nx.total+' stops'):'not started')}
+        ${cell(bnd.calibrating?'—':bnd.band, 'Word difficulty', bnd.calibrating?'<button data-act="startLevelTest" class="sb-cl" style="margin-top:2px">find it in 3 minutes →</button>':esc(bnd.tier))}
+        ${cell(nx?('Tier '+nx.lap):'—', 'Word Atlas', nx?stopsWalked(nx.done):'not started')}
         ${cell(fmtN(journeyMastered(c)), 'Words mastered', 'across every list')}
       </div>
     </div>`; })();
@@ -307,10 +312,10 @@ function viewProgress(){
       return `<div class="sb-card" style="margin-bottom:14px">
         <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap">
           <span style="width:74px;height:52px;flex-shrink:0;border-radius:12px;overflow:hidden">${paintedTileArt(nx.world,52)}</span>
-          <span style="min-width:0;flex:1">
+          <span style="min-width:0;flex:1 1 180px">
             <span class="sb-cs">The Word Atlas · Tier ${nx.lap} of 3</span>
             <span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.15;margin-top:2px">${esc(nx.allDone?('Tier '+nx.lap+' complete'):nx.title)}</span>
-            <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">${esc(nx.act)} · ${nx.done} of ${nx.total} stops this tier</span>
+            <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">${esc(nx.act)} · ${stopsWalked(nx.done)}${nx.done?' this tier':''}</span>
           </span>
           <button data-act="openTrail" style="padding:10px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap">Open the map →</button>
         </div>

@@ -1367,7 +1367,10 @@ Object.assign(app, {
   fwCheck:()=>{ const f=state.fw; if(!f||f.done) return; const ok=sameSpelling(f.typed,f.w); f.tries++;
     if(ok){ f.done=true; f.miss=false; addCoins('answer'); if(!(firstWordDue(active())&&firstWordFx(active()))) sfx('correct'); try{ burstConfetti(200); }catch(e){} try{ SB_SHELL.milestone&&SB_SHELL.milestone('first-word'); }catch(e){} save(); render(); return; }
     /* a miss HOLDS: the letters and the why, and the child types it again */
-    f.miss=f.typed||' '; f.typed=''; sfx('wrong'); render(); },
+    f.miss=f.typed||' '; f.typed=''; sfx('wrong'); render();
+    /* the miss card grows the screen: bring the box back into view so the child can type it again (a phone at 390×844
+       left the box under the bottom of the screen — review, 19 Dec 2026) */
+    setTimeout(()=>{ try{ const el=document.querySelector('[data-fkey="fw"]'); if(el){ el.scrollIntoView({block:'center'}); el.focus({preventScroll:true}); } }catch(e){} },0); },
   fwDone:()=>{ state.fw=null; try{ app.goStep(); }catch(e){ app.setNav('home'); } },
   ltSay:()=>{ const lt=state.lt; if(lt&&lt.words[lt.i]) say(lt.words[lt.i].w); },
   ltType:(v)=>{ state.lt.typed=v; },
