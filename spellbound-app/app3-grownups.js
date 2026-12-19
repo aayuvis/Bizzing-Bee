@@ -132,7 +132,7 @@ function explorerTiles(c){
   try{ const lDone=lessonsDoneCount(); const lU=lessonUnits(); const lChap=lU.filter(u=>{ const ls=lessonsAll().filter(L=>L.unit===u.n); return ls.length&&ls.every(L=>lessonComplete(L)); }).length;
     if(lU.length) tiles.push({act:'openJourneys',ic:'book',col:'#E0922E',label:'Word Journeys',v:lChap+'/'+(lU.length),sub:lDone+' lessons studied'}); }catch(e){}
   try{ const cAll=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]); const cDone=cAll.filter(ch=>conceptStat(ch).done).length;
-    if(cAll.length) tiles.push({act:'setNav',arg:'concepts',ic:'grid',col:'#13A892',label:'Concepts',v:cDone+'/'+cAll.length,sub:'patterns & rules learned'}); }catch(e){}
+    if(cAll.length) tiles.push({act:'setNav',arg:'concepts',ic:'grid',col:'#13A892',label:'Concepts',v:fmtN(cDone),sub:'patterns & rules learned'}); }catch(e){}
   const ty=c.typing||{}; if(ty.tests) tiles.push({act:'openTyping',ic:'pencil',col:'#3D7DF0',label:'Typing',v:(ty.bestWpm||0)+' WPM',sub:'best · '+(ty.bestAcc||0)+'% accuracy'});
   const figN=Object.keys(c.figDone||{}).length; if(figN) tiles.push({act:'setNav',arg:'figurative',ic:'spark',col:'#E8458C',label:'Idioms & similes',v:figN+'',sub:'decks completed'});
   return tiles; }
@@ -210,7 +210,7 @@ function ttAnalyticsCard(c){
   const chapters=ttThemes().map(th=>{ const st=all.byTh[th.id]||{}; if(!st.touched) return '';
     return `<button data-act="ttChapterFrom" data-arg="${escA(th.id)}" style="display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px">
       <span style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span>${th.e}</span><span style="font-weight:800;font-size:13px">${esc(th.label)}</span>
-      <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700">${st.touched}/${fmtN(st.total)}</span></span>
+      <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700">${fmtN(st.touched)} met</span></span>
       ${ttBar(st,5)}</button>`; }).filter(Boolean).join('');
   return `<div class="sb-card" style="margin-bottom:18px">
     <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:3px">🃏 Study cards</div>
@@ -286,7 +286,7 @@ function viewProgress(){
       const pct=ws.length?Math.round(m/ws.length*100):0;
       const tiles=ws.slice(0,96).map(w=>{ const kk=nkey(w.w); const bg=state.luMastered[kk]?'var(--good)':((state.missedWords||[]).some(x=>nkey(x.w)===kk)?'var(--bad)':'var(--surface2)'); return `<span title="${escA(w.w)}" style="width:14px;height:14px;border-radius:6px;background:${bg};display:inline-block"></span>`; }).join('');
       return `<button data-act="progHeatPick" data-arg="${escA(k)}" style="display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:var(--surface)">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-family:var(--display);font-weight:800;font-size:15px">${esc(hLabel(k))}</span><span style="font-size:12px;color:var(--muted);font-weight:700">Stage ${listStageIdx(c,k)+1} · ${m}/${ws.length} mastered${miss?(' · '+miss+' to review'):''}</span><div style="flex:1;min-width:80px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;background:var(--accent);width:${pct}%"></div></div><span style="font-size:12px;color:var(--accent);font-weight:800">${pct}%</span></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-family:var(--display);font-weight:800;font-size:15px">${esc(hLabel(k))}</span><span style="font-size:12px;color:var(--muted);font-weight:700">Stage ${listStageIdx(c,k)+1} · ${m?fmtN(m)+' mastered':'none mastered yet'}${miss?(' · '+miss+' to review'):''}</span><div style="flex:1;min-width:80px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;background:var(--accent);width:${pct}%"></div></div><span style="font-size:12px;color:var(--accent);font-weight:800">${pct}%</span></div>
         <div style="display:flex;flex-wrap:wrap;gap:4px">${tiles}${ws.length>96?`<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">+${ws.length-96} more</span>`:''}</div>
       </button>`; }).join('');
     hBody=hBody||beeEmpty('think','Nothing to map yet — start practising and this lights up like a hive.');
@@ -296,7 +296,7 @@ function viewProgress(){
       const cells=shown.map(w=>{ const kk=nkey(w.w); const mstd=state.luMastered[kk]; const miss=!mstd&&(state.missedWords||[]).some(x=>nkey(x.w)===kk);
         return `<button data-act="say" data-arg="${escA(w.w)}" title="tap to hear" style="font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;color:${(mstd||miss)?'#fff':'var(--muted)'};background:${mstd?'var(--good)':(miss?'var(--bad)':'var(--surface2)')}">${esc(w.w)}</button>`; }).join('');
       const m=ws.filter(w=>state.luMastered[nkey(w.w)]).length;
-      return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px"><span style="font-size:12px;color:var(--muted);font-weight:700">${m}/${ws.length} mastered — words met so far on this list (through Stage ${listStageIdx(c,hSel)+1})</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${cells}</div>${ws.length>cap?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Showing the first ${cap} of ${ws.length}.</div>`:''}`; })())
+      return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px"><span style="font-size:12px;color:var(--muted);font-weight:700">${m?fmtN(m):'None'} mastered so far on this list (through Stage ${listStageIdx(c,hSel)+1})</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${cells}</div>${ws.length>cap?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Showing the first ${cap} of ${ws.length}.</div>`:''}`; })())
       :beeEmpty('happy','A fresh list! First practice fills this grid — clipboard ready.');
   }
   const legend=[['var(--good)','Mastered'],['var(--bad)','Needs work'],['var(--surface2)','Not yet mastered']].map(([cc,l])=>`<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600"><span style="width:12px;height:12px;border-radius:6px;background:${cc}"></span>${l}</span>`).join('');

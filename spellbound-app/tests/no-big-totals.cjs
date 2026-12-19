@@ -15,7 +15,7 @@ const root=process.env.SB_ROOT||require('path').resolve(__dirname,'..');
   await pg.goto('file://'+root+'/index.html'); await pg.waitForTimeout(3200);
   await pg.evaluate(()=>{ state.children=[{name:'T',avatar:'bee',coins:900,pow:{},lists:{default:{xp:30},journey:{xp:20}},
     activeList:'default',missed:[{w:'rhythm',n:2,ts:Date.now()}],unlockedThemes:['spellbound'],
-    unlockedConcepts:{},unlockedLists:{},questPath:'journey',trail:{done:{},lap:1}}];
+    unlockedConcepts:{},unlockedLists:{},questPath:'journey',trail:{lap:1,done:{},chk:{},seen:{},elap:1,edone:{},echk:{}}}];
     state.activeIdx=0; state.screen='app'; try{loadConcepts();}catch(e){} });
   await pg.waitForTimeout(2500);
   const screens=[['goHome','home'],['openTrail','atlas'],['openCoachDesk','coach'],
@@ -49,6 +49,9 @@ const root=process.env.SB_ROOT||require('path').resolve(__dirname,'..');
     const shown=await pg.evaluate(()=>state.nav);
     if(!/themes|progress/.test(shown)) hits[name+' (never opened: nav '+shown+')']=['—'];
     const mm=big(t); if(mm.length) hits[name]=[...new Set(mm)];
+    /* the sweep must SEE the line it guards: the fixture's child once had no trail.chk, SB_TRAIL_NEXT threw inside its
+       try and returned null, and Progress drew no Word Atlas line at all — "0 of 102 stops" put back passed */
+    if(name==='progress' && !/just setting off|stops? walked/.test(t)) hits['progress (no Word Atlas line drawn)']=['—'];
   }
   // collections keep their counts; everything else must not show a big total
   /* the collection totals are read from the app, not typed: the medal shelf changed size when

@@ -7,3 +7,6 @@ tests/build/
 
 # npm install for the test runner (package.json) — never committed, never deployed
 node_modules/
+
+# word audit report — regenerate with node tools/word-review/audit.cjs (about 3 s)
+tools/word-review/audit.tsv
