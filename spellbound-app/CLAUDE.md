@@ -89,6 +89,26 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
+## Theme Journeys hold words that were READ (19 Dec 2026) — READ FIRST
+Owner: "Human Body and Medicine … had words like Eric … and analogy in this theme … please check all words and their theme
+classification". Guard: **`tests/theme-tags.cjs`** (@check, node, ~1 s; four breaks in its header).
+- **The subject tags were a keyword tagger's guesses**: fewer than half of the 99,158 (word, subject theme) pairs even matched
+  the theme's own keyword. Every candidate pair over the served corpus — 44,851 words — was READ against
+  `tools/theme-review/GUIDE.md` (keep only when the word's MAIN meaning, as the card shows it, fits; gated themes hold the
+  disease/drug/weapon words; a living faith's figures are religion, never myth). 27,016 pairs kept (27%): Human Body
+  4,060 → 1,347, Time 7,735 → 391, Kinship 3,549 → 273, Colours 2,782 → 227. Then the easiest words of every theme (what
+  a theme page shows first) were audited by hand.
+- **The verdicts are `tools/theme-review/ledger.tsv`** (`word TAB dhash TAB kept`; dhash = the first 10 hex of the sha1 of
+  the definition the PAGE serves, after words-patch). **`node tools/theme-tags.cjs`** writes them into words-data.js,
+  words-data-2.js (word-stores, round-trip safe) and words-extra.js (a literal, one record a line); `--check` changes
+  nothing. Non-subject tags (origins, eponyms, championship) are untouched. **Never hand-edit a subject tag in a shard:
+  change the ledger row and re-run.** A served word with a subject tag the ledger never read, or a ledger row whose
+  definition changed, fails the test — read the word, write its row.
+- **A subject theme reads the served corpus only** (app3 `themeWords`): the 130k library's records still carry the old
+  tagger's guesses, so a theme never deepens into it once it loads. Origin and eponym themes (`ore` / `tag`) still do.
+- Open: recall — words that belong but were never candidates (asbestos, artichoke, kebab, sprain, tachycardia…) are not
+  added yet; that is an additions pass, read the same way.
+
 ## The Champ Analogy Bee is a championship (28 Nov 2026) — READ FIRST
 Owner: "the champ analogy bee is too easy". Guard: **`tests/analogy-champ.cjs`** (browser, ~1.5 min, date pinned, seeded
 bots; five breaks in its header). In the plain Mock Analogy Bee at Champ (`b.champ`, analogy.js `CHAMP`, `champP`,
