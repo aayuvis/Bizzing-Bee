@@ -1991,7 +1991,12 @@ function wohFit(e){ if(!e||!e.w||!e.d||!e.p) return false; const k=String(e.w).t
   if(/^[A-Z]/.test(e.w)||CORE_STRIKE.has(k)||CORE_CUT.has(k)) return false;
   if((window.SB_WORDS_HELD||[]).indexOf(k)>=0) return false;
   if(typeof window.SB_GLOSS_OK==='function'&&!SB_GLOSS_OK(e.d,e.w)) return false;
+  /* the tile shows the meaning WHOLE (trunc at 84) and plain: a dictionary gloss in clauses ("climber having dark red
+     berries (peppercorns) when fully ripe; southern India and…") is a grown-up's entry cut mid-sentence (review, 19 Dec
+     2026). About 7 in 10 candidates pass; every band keeps a deep pool. */
+  if(String(e.d).length>WOH_D_MAX||/[;(]/.test(e.d)) return false;
   return !(e.y>6); }
+const WOH_D_MAX=84;   /* the word of the hour's meaning is shown whole: wohFit takes none longer  (it sits inside the wohFit..wordOfHour slice tests/struck-words.cjs runs) */
 let _wohPool=null, _wohBand={};
 /* THE WORD OF THE HOUR IS THE CHILD'S BAND'S (the 4.5 brief, P1.6, P1.4): wohPool(b) is the band-b pool — every
    wohFit word (the kid-gloss rule above stays) of five to thirteen letters that kid-safe.js passes for an
@@ -4604,8 +4609,9 @@ function viewOnboarding(){
         <label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px">Big bee day <span style="font-weight:600">(optional)</span></label>
         <p style="margin:0 0 8px;font-size:12px;color:var(--muted)">A competition coming up? Add the date — the app counts down to it and paces practice. You can set or change it in Settings any time.</p>
         <input type="date" data-chg="onbBeeDate" value="${escA(S.draft.beeDate||'')}" style="width:100%;max-width:220px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:700;outline:none">
-      </div>
-      <div style="margin-top:14px">${voiceUpgradeTip()}</div>`);
+      </div>`);
+    /* the "nicer voice" tip lived here — a grown-up's device instruction on a child's step, pointing at "the list above",
+       which this step has never had. It sits under the voice list in Settings → Grown-ups now (review, 19 Dec 2026). */
     /* the dashed "Find my word difficulty first" card that sat here is gone (P1.7): placement is a step of its
        own for the 11+ bands, and the band-ladder test still lives on the word-difficulty page */
   }
@@ -5429,7 +5435,7 @@ function viewApp(){
     </div>
     ${viewDrawer()}
     <div class="sb-content" style="max-width:1080px;margin:0 auto;width:100%;padding:18px clamp(14px,3.5vw,32px) 60px">${content}</div>
-    <nav class="sb-tabbar" aria-label="Primary">
+    <nav class="sb-tabbar" aria-label="Primary"${S.nav==='firstword'?' hidden':''}>
       ${NAV_TABS(true).map(([k,l,ic])=>{ const on=(k==='explore')?!!EXPLORE_NAVS[S.nav]:(k==='trail')?atlasTabOn(S):(S.nav===k||(k==='home'&&S.nav==='today')||(k==='analogy'&&anlHallOn(S))||(k==='games'&&(S.nav==='daily'||S.nav==='dailybuzz'||S.nav==='forge'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')));
         const gl=`<span style="display:inline-flex;line-height:0">${navIcon(ic,23)}</span>`;
         return `<button data-act="setNav" data-arg="${k}" aria-current="${on?'page':'false'}" style="${on?'color:var(--accent)':'color:var(--muted)'}">${gl}<span>${l}</span></button>`; }).join('')}
@@ -5603,16 +5609,16 @@ function homeSecondCard(c){
    (Today's ten, today.js) and My Feed's status, one strip in row 2 — above the two journey cards from 640px, under
    Continue on a phone. Read from the child's own record (c.today, c.feed, the day log), so it costs Home's first
    screen no file. Every control in it is an OUTLINE: Continue stays Home's one filled button (family-check).
-   A NEW child (P1.18 — rubric B9) gets the FIRST-DAY CARD in its place instead: what a day here is, and ONE Start —
-   the same first stop Continue opens, so day one has one way in, not two. The ribbon (and Today's ten) from day two.
+   A NEW child (P1.18 — rubric B9) gets the FIRST-DAY CARD in its place instead: what a day here is, and NO button —
+   it had a Start of its own that opened the same stop as Continue beside it, two Starts for one door (review, 19 Dec
+   2026, owner "Go"): Continue is day one's one way in. The ribbon (and Today's ten) from day two.
    New = set up today (kid.fr), or, for a record with no set-up day, nothing on it yet. Guard: tests/today-session.cjs. */
 function firstDay(c){ try{ const t=todayKey(); if(c.fr) return c.fr===t;
     const tr=c.trail||{}; return !(c.daysPlayed||[]).some(d=>d!==t)&&!Object.keys(tr.done||{}).length&&!Object.keys(c.mast||{}).length&&!(c.activity||[]).length; }catch(e){ return false; } }
 function homeToday(c){ const m=todayMetrics(c), rings=[m.pApp,m.pPrac,m.pWords], shut=rings.filter(v=>v>=1).length;
   if(firstDay(c)) return `<div class="sb-today sb-first" role="group" aria-labelledby="sb-first-h"><span class="sb-first-ic" aria-hidden="true">${iconSVG('sun',30,2.2)}</span>
     <span class="sb-first-b"><b id="sb-first-h">Day one, ${esc(c.name||'speller')}!</b>
-    <span>Start with your first stop on the Word Atlas. From tomorrow, Today's ten waits here: ten words, about five minutes.</span></span>
-    <button class="sb-td-b sb-first-go" data-act="goNext">${iconSVG('steps',15)} Start</button></div>`;
+    <span>Start with your first stop on the Word Atlas. From tomorrow, Today's ten waits here: ten words, about five minutes.</span></span></div>`;
   const T=c.today&&c.today.d===todayKey()?c.today:null, n=T?(T.res||[]).length:0, N=T?(T.ws||[]).length||10:10, ok=T?(T.res||[]).filter(x=>x.ok).length:0;
   const s=!T||!n?['about 5 minutes','Start']:T.done?[ok+' of '+N+' right','See it']:[n+' of '+N+' done','Carry on'];
   const F=c.feed||{}, fd=Math.floor(Date.now()/864e5), paid=Object.keys(F.paid||{}).filter(k=>F.paid[k]===fd).length;
@@ -5649,7 +5655,7 @@ function viewHome(){
           <span class="sb-cn" style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00)">Word of the hour</span>
           <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12;overflow-wrap:anywhere;margin:2px 0 1px;color:var(--ink,var(--text))">${esc(woh.w)}</span>
           ${(wohPr&&wohPr.p)?`<span style="display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted)">/ ${esc(wohPr.p)} /</span>`:''}
-          ${woh.d?`<span style="display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px">${trunc(woh.d,84)}</span>`:''}
+          ${woh.d?`<span style="display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px">${trunc(woh.d,WOH_D_MAX)}</span>`:''}
           <span class="sb-cl" style="display:block;margin-top:6px">card →</span>
         </span>
       </button>`:cardHold('Word of the hour',132);
@@ -5711,7 +5717,7 @@ function viewHome(){
            a real hit area, and neither is nested inside the other. */
         const bb=beeBand(c); const st=bandStage(bb.band);
         return `<div class="sb-card sb-home-rings" style="display:flex;flex-direction:column;gap:0;min-height:178px;padding:0;overflow:hidden">
-          <button data-act="openCoachDesk" title="Coach speaks — what Bizzy makes of today" style="display:flex;align-items:center;gap:13px;flex:1;padding:14px;text-align:left;cursor:pointer;width:100%;background:none;border:0">
+          <button data-act="openCoachDesk" title="Bizzy’s tips — what Bizzy makes of today" style="display:flex;align-items:center;gap:13px;flex:1;padding:14px;text-align:left;cursor:pointer;width:100%;background:none;border:0">
             <span style="flex-shrink:0;width:104px;height:104px;display:grid;place-items:center">${ringsSVG(104,[m.pApp,m.pPrac,m.pWords])}</span>
             <span style="min-width:0;flex:1">
               <span class="sb-ct" style="display:block;margin-bottom:6px">Daily goal${allDone?' ✓':''}</span>
@@ -5720,7 +5726,7 @@ function viewHome(){
                 ${line('Practise time', RING_COL[1][0], fmtMins(m.prac), targets(c).prac+'m')}
                 ${line('Word count', RING_COL[2][0], m.words, m.tWords)}
               </span>
-              <span class="sb-cl" style="display:block;margin-top:8px;color:var(--accent);font-weight:800">${allDone?'All three rings closed — Coach speaks →':'Coach speaks →'}</span>
+              <span class="sb-cl" style="display:block;margin-top:8px;color:var(--accent);font-weight:800">${allDone?'All three rings closed — Bizzy’s tips →':'Bizzy’s tips →'}</span>
             </span></button>
           ${/* "Find your level" used to sit here as a sheening Start — the third call to action on
                Home (FIX-BEE B2). Placement lives in onboarding now (and on the level page); this
@@ -7148,7 +7154,7 @@ function viewSettings(){
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Add a child</span><span class="bz-row-s">Each child keeps their own words, coins and collection.</span></div>
         <button data-act="addChild" class="bz-btn">Add</button></div>
       <div class="bz-row bz-row-col"><label class="bz-row-l" for="bz-voice">Device voice for sentences</label><span class="bz-row-s">Words use the app's recorded voice. Sentences use a voice on this device.</span>
-        <select id="bz-voice" data-chg="voiceSetDevice" class="bz-input">${voiceOpts}</select></div>
+        <select id="bz-voice" data-chg="voiceSetDevice" class="bz-input">${voiceOpts}</select>${voiceUpgradeTip()}</div>
       ${_parent?'':`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Parent account</span><span class="bz-row-s">Optional, for cloud backup.</span></div><button data-act="openAuth" data-arg="signin" class="bz-btn">Sign in</button></div>`}
       <details class="bz-row bz-row-col bz-tools"><summary class="bz-row-l">Testing tools</summary>
         ${sw('toggleDevUnlock','Unlock everything',!!S.devUnlock,'Opens every gate for testing. It never changes a child’s coins or collection.')}

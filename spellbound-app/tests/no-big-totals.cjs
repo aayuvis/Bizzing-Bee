@@ -7,7 +7,7 @@
    Hive worse. Only progress-through-work counters are barred.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/no-big-totals.cjs */
 const { chromium } = require('playwright');
-const root=require('path').resolve(__dirname,'..');
+const root=process.env.SB_ROOT||require('path').resolve(__dirname,'..');
 (async()=>{
   const b=await chromium.launch({executablePath:process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => require('fs').existsSync(p))});
   const pg=await b.newPage({viewport:{width:1180,height:2400}});
@@ -36,6 +36,20 @@ const root=require('path').resolve(__dirname,'..');
   const t=await pg.evaluate(()=>document.body.innerText);
   const m=[...t.matchAll(/(\d[\d,]*)\s*(?:\/|of)\s*(\d[\d,]*)/g)].filter(x=>parseInt(x[2].replace(/,/g,''),10)>=40).map(x=>x[0]);
   if(m.length) hits['concepts']=[...new Set(m)];
+  /* 19 Dec 2026 (the review): the Theme Journeys' tiles said "0/1,347", a theme's banner "0/1,347 mastered" and the
+     Progress page "0 of 102 stops" — they say what is done now (app3-library.js, app3-grownups.js stopsWalked). Each
+     screen waits for its own lazy file, then for its text to settle. */
+  const big=(t)=>[...t.matchAll(/(\d[\d,]*)\s*(?:\/|of)\s*(\d[\d,]*)/g)].filter(x=>parseInt(x[2].replace(/,/g,''),10)>=40).map(x=>x[0]);
+  for(const [name,go,grp,sel] of [['themes',"app.setNav('themes')",'scrLib','[data-act="openTheme"]'],
+                                  ['theme',"app.openTheme('body')",'scrLib','.sb-content h1, .sb-content h2'],
+                                  ['progress',"app.setNav('progress')",'scrGrown','.sb-content']]){
+    await pg.evaluate(g=>new Promise(r=>{ setTimeout(()=>r(0),20000); try{ SB_LAZY.need(g,()=>r(1)); }catch(e){ r(0); } }), grp);
+    await pg.evaluate(go); await pg.waitForSelector(sel,{timeout:20000}).catch(()=>{});
+    let t='', n=0; for(;n<20;n++){ await pg.waitForTimeout(300); const u=await pg.evaluate(()=>document.body.innerText); if(u===t) break; t=u; }
+    const shown=await pg.evaluate(()=>state.nav);
+    if(!/themes|progress/.test(shown)) hits[name+' (never opened: nav '+shown+')']=['—'];
+    const mm=big(t); if(mm.length) hits[name]=[...new Set(mm)];
+  }
   // collections keep their counts; everything else must not show a big total
   /* the collection totals are read from the app, not typed: the medal shelf changed size when
      streak medals retired and evidence medals arrived (FIX-BEE I4) */

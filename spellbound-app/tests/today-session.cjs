@@ -12,13 +12,15 @@
        that word; it ENDS on a finish card listing the words right and the words to practise; the coins are exactly the
        right answers, all `answer`, and the card prints the ledger's change; misses are on the revision pile and rights
        on the mastery record; the ribbon then says the day is done, and the day's session is not built twice;
-     A NEW child — the first-day card in the ribbon's place, ONE button (Start), outlined, opening exactly where
-       Continue does; no Today ribbon on day one; one filled button still.
+     A NEW child — the first-day card in the ribbon's place, NO button (review, 19 Dec 2026: its own Start opened the
+       stop Continue opens, two Starts for one door) — Continue is day one's one way in, and it leaves Home; no Today
+       ribbon on day one; one filled button still.
    Proved by breaking (10 Oct 2026, all four at once, each put back after): today.js building the level words before
    the due ones → the due-first check fails ("chief, think, swedish" first); the ribbon's Start painted with the accent
    fill → the one-filled-button check fails on the phone (light and dusk) and the desktop; the first-day Start opening
    Today's ten instead of goNext → the one-button check fails (light and dusk); a finish that pays a `stop` coin → the
-   coins check and the card-equals-ledger check fail (13 against 8).
+   coins check and the card-equals-ledger check fail (13 against 8). 19 Dec 2026: the first-day card given its Start
+   back (app3 homeToday, a scratch root, ONE file replaced) → the no-button check fails (light and dusk).
    §1b (29 Nov 2026): full run 6 drew "ten" while "Today's ten" headed the page, and the leak check failed — on that
    day's draw only. today.js now never draws a word its screen prints round the word (`shownWords`: its own strings,
    the tab labels, the brand, the child's name, the shell's text); §1b offers the draw every word the asking screen
@@ -166,24 +168,21 @@ function ribbon() { const r2 = document.querySelector('.sb-content .sb-home-r2')
     ok(!!R && /6 of 10|about 5 minutes/.test(R.text) === true && prim.length === 1 && /^goNext:/.test(prim[0]), `desktop: "${R && R.text}" — and Continue is the only filled button`);
     await ctx.close(); }
 
-  /* ================= 3. a NEW child: the first-day card, one Start, where Continue goes ================= */
+  /* ================= 3. a NEW child: the first-day card, no button, Continue the one way in ================= */
   { const today = new Date(); const ymd = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     const { ctx, pg } = await open(KID({ name: 'Mira', fr: ymd, daysPlayed: [], missed: [], trail: { lap: 1, done: {}, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} } }), { n: 'phone', w: 390, h: 844, m: 1 });
     for (const mode of ['light', 'dusk']) {
       await pg.evaluate((m) => { state.mode = m; render(); }, mode); await until(pg, () => !!document.querySelector('.sb-today'), null, 5000);
       const R = await pg.evaluate(ribbon), prim = await pg.evaluate(filledPrimaries);
-      ok(!!R && R.first && R.idx === 2 && R.btns.length === 1 && R.btns[0].act === 'goNext' && /^Start$/.test(R.btns[0].t) && R.btns[0].h >= 44 && /Day one, Mira/.test(R.text),
-        `new child ${mode}: the first-day card, with ONE button — Start (${R && R.btns.map((x) => x.act + ':' + x.t).join(' | ')})`);
+      ok(!!R && R.first && R.idx === 2 && R.btns.length === 0 && /Day one, Mira/.test(R.text),
+        `new child ${mode}: the first-day card, with NO button — Continue is day one's one way in (${R && (R.btns.map((x) => x.act + ':' + x.t).join(' | ') || 'none')})`);
       ok(!!R && !/Today's ten · |Feed ·/.test(R.text) && !(await pg.evaluate(() => document.querySelector('.sb-content [data-act="openToday"]'))) && prim.length === 1 && /^goNext:/.test(prim[0]) && R.sw <= 390,
         `new child ${mode}: no Today ribbon on day one, Continue the only filled button, nothing past the edge (${prim.join(' | ')})`);
     }
     await pg.evaluate(() => { state.mode = 'light'; render(); });
     await pg.tap('.sb-content .sb-home-next'); await until(pg, () => state.nav !== 'home', null, 15000); await pg.waitForTimeout(600);
     const viaContinue = await pg.evaluate(() => location.hash);
-    await pg.evaluate(() => app.goHome()); await until(pg, () => !!document.querySelector('.sb-first'), null, 8000);
-    await pg.tap('.sb-first [data-act="goNext"]'); await until(pg, () => state.nav !== 'home', null, 15000); await pg.waitForTimeout(600);
-    const viaStart = await pg.evaluate(() => location.hash);
-    ok(viaStart === viaContinue && viaStart !== '#/home', `the first-day Start opens exactly where Continue does (${viaStart} = ${viaContinue})`);
+    ok(!!viaContinue && viaContinue !== '#/home' && viaContinue !== '#/', `day one: Continue leaves Home for the first step (${viaContinue})`);
     await ctx.close(); }
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

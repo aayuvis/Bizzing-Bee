@@ -1,6 +1,6 @@
 /* My Hive is reached by the COINS PILL and heads the drawer — not by a nav tab and not by
    the old round face in the top-right, which read as a profile menu. The Bee Band sits on
-   Home under "Coach speaks"; nothing flashes.
+   Home under "Bizzy’s tips" (was "Coach speaks" until 19 Dec 2026); nothing flashes.
    "Find your level" pulsed a shadow ring and hopped 1.5px twice every four seconds, then
    only sheened; since FIX-BEE B2 it is not on Home at all (placement is in onboarding).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/nav-hive-band.cjs */
@@ -55,7 +55,7 @@ const root = require('path').resolve(__dirname, '..');
     if (r.sameCard === false) errs.push(vp.n + ': the spelling level is outside the daily-goal card');
     if (r.nestedButton) errs.push(vp.n + ': a button is nested inside a button (invalid, and the inner one will not fire)');
     if (r.ow) errs.push(vp.n + ': H-OVERFLOW on Home');
-    if (!/Coach speaks/.test(r.txt)) errs.push(vp.n + ': the rings card does not say "Coach speaks"');
+    if (!/Bizzy’s tips/.test(r.txt)) errs.push(vp.n + ': the rings card does not say "Bizzy’s tips"');
     if (/what Bizzy makes of it/.test(r.txt)) errs.push(vp.n + ': the old vague wording survived');
     if (r.bandAnim && r.bandAnim !== 'none') errs.push(vp.n + ': the band tile still animates itself (' + r.bandAnim + ') — it should only sheen');
     /* FIX-BEE B2 (Oct 2026) reverses the sheen: "Find your level · Start" was the third call to
@@ -77,6 +77,6 @@ const root = require('path').resolve(__dirname, '..');
     await pg.close();
   }
   await b.close();
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — wallet on the coin chip, the drawer in the family order, band sits under Coach speaks on Home as a quiet link, no placement call to action');
+  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — wallet on the coin chip, the drawer in the family order, band sits under Bizzy’s tips on Home as a quiet link, no placement call to action');
   process.exit(errs.length ? 1 : 0);
 })();

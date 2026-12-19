@@ -109,6 +109,29 @@ classification". Guard: **`tests/theme-tags.cjs`** (@check, node, ~1 s; four bre
 - Open: recall — words that belong but were never candidates (asbestos, artichoke, kebab, sprain, tachycardia…) are not
   added yet; that is an additions pass, read the same way.
 
+## The 19 Dec 2026 review, Tier 1 — READ FIRST
+Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tier 1 fixes. What changed, and the rules:
+- **The first word owns the screen** (`firstword`): the phone tab bar is `hidden` there (`.sb-tabbar[hidden]`, index.html,
+  ≤639px) — five tabs under a child's very first word were five ways out of it. A miss there scrolls the box back into view
+  and focuses it (app3-gym.js `fwCheck`): the miss card pushed it under the bottom of a 390×844 phone.
+- **Setup asks one thing a step** (P1.7, again): the voice-upgrade tip left the goal step for Settings → Grown-ups, under
+  the voice picker it is about.
+- **The word of the hour's meaning is whole and plain**: `wohFit` takes only meanings of ≤ `WOH_D_MAX` (84) characters
+  with no `;` or `(` — dictionary glosses in clauses were cut mid-sentence on Home. About 7 in 10 candidates pass;
+  re-run `node tools/build-curriculum.cjs` after touching it (the seed is generated). The constant sits INSIDE the
+  `wohFit … wordOfHour` slice that `tests/struck-words.cjs` runs in a vm — above `wohFit` it is a ReferenceError there.
+- **"Bizzy's tips"**, not "Coach speaks" (there is no coach on screen; Bizzy is the guide). nav-hive-band pins it.
+- **Day one has ONE way in**: the first-day card carries no button (it had its own Start to the stop Continue opens —
+  two Starts for one door). today-session §3 pins it (no button; Continue leaves Home).
+- **Work counters say what is done, never how far there is to go** (no-big-totals now sweeps the Theme Journeys, a theme
+  page and Progress): a theme tile says "N mastered" (nothing at 0), a theme's banner "N mastered"; Progress's Word Atlas
+  cell and card say `stopsWalked(n)` ("just setting off" at 0). The report card behind the PIN keeps its totals.
+- Progress on a phone: the level and atlas cards' text spans take `flex:1 1 180px` so the button wraps under them; the kudos
+  card is not drawn when there is nothing sent and no sibling; "take the placement test" is a button
+  (`startLevelTest`, "find it in 3 minutes →").
+- **Left for the owner**: Home says "Level 1 · Egg" twice (the strip beside Continue and the rings card) — the family
+  standard pins both (home-continue: the strip carries the level; one-level: the rings card carries one level meter).
+
 ## The Champ Analogy Bee is a championship (28 Nov 2026) — READ FIRST
 Owner: "the champ analogy bee is too easy". Guard: **`tests/analogy-champ.cjs`** (browser, ~1.5 min, date pinned, seeded
 bots; five breaks in its header). In the plain Mock Analogy Bee at Champ (`b.champ`, analogy.js `CHAMP`, `champP`,
