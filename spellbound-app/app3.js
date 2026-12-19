@@ -102,12 +102,15 @@ function themeDefs(){ const all=(window.SB_THEMES&&SB_THEMES.themes)||[]; let c=
   return c?all.filter(t=>!t.minBand||bandAllows(t.minBand,c)):all; }
 function themeOf(id){ return ((window.SB_THEMES&&SB_THEMES.themes)||[]).find(t=>t.id===id); }   /* by id, ungated: the gate is the catalogue (themeDefs) and the picker (themeOpen) */
 let _themeCache={};
-// The pool themes classify over: the 40k core library normally, deepening to the full 130k
-// library automatically once it has been loaded (via "Entire library"). Cache keys on pool size.
+// The pool themes classify over: the served corpus normally, deepening to the full 130k
+// library once it has been loaded (via "Entire library") — for ORIGIN and eponym themes only.
+// A SUBJECT theme (no `ore`, no `tag`) reads the served corpus, always: its tags were READ word by word
+// (tools/theme-tags.cjs, 19 Dec 2026 — Human Body opened on "eric", "orb" and "analogy" before), and the
+// library-only records still carry the old keyword tagger's guesses. Cache keys on pool size.
 function themePool(){ const full=window.SB_FULL; return (full&&full.length)?full:((window.SB_DATA&&SB_DATA.nsf)||[]); }
-function themeWords(id){ const pool=themePool();
+function themeWords(id){ const t=themeOf(id); if(!t) return [];
+  const pool=(t.ore||t.tag)?themePool():((window.SB_DATA&&SB_DATA.nsf)||[]);
   const hit=_themeCache[id]; if(hit && hit._n===pool.length) return hit;
-  const t=themeOf(id); if(!t) return [];
   // Fast path: the base JSON is enriched with baked theme tags (w.t). The keyword classifier
   // remains as a fallback for any word without tags (e.g. custom/pasted words).
   let re=null; try{ if(t.re) re=new RegExp(t.re,'i'); }catch(e){}
