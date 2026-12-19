@@ -746,9 +746,14 @@
   SGUI.stageFit=stageFit;
   (function watch(){ try{
     const root=document.getElementById('root'); if(!root) return;
-    let raf=0; const kick=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0;
-      if(!document.querySelector('.sb-stage')) document.documentElement.classList.remove('sb-stage-on'); else stageFit(); }); };
-    new MutationObserver(kick).observe(root,{childList:true});
+    const fitNow=()=>{ if(!document.querySelector('.sb-stage')) document.documentElement.classList.remove('sb-stage-on'); else stageFit(); };
+    let raf=0; const kick=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; fitNow(); }); };
+    /* A render replaces #root's children, and the new stage is drawn at its CSS default (top 64px, bottom 0 — under
+       the phone's tab bar) until it is fitted. Fit it in the observer's own callback, the microtask right after the
+       render, not a frame later: anything that measures the stage between the render and the next frame (a test, a
+       game's own layout) saw it over the tab bar. Chrome 158 put mockbee-stage's pixel check in that gap every time
+       ("pure white 7.3%" was the tab bar). Resizes still wait for a frame. */
+    new MutationObserver(fitNow).observe(root,{childList:true});
     addEventListener('resize',kick); kick();
   }catch(e){} })();
 

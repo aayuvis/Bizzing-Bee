@@ -129,6 +129,20 @@ Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tie
 - Progress on a phone: the level and atlas cards' text spans take `flex:1 1 180px` so the button wraps under them; the kudos
   card is not drawn when there is nothing sent and no sibling; "take the placement test" is a button
   (`startLevelTest`, "find it in 3 minutes →").
+- **Progress's tiles say what is done too**: the Concepts tile said "0/165", the trivia chapter "N/total", the heatmap and
+  the one-list line "N/M mastered" — now `fmtN(done)` / "N met" / "N mastered" / "None mastered yet". no-big-totals found
+  the Concepts tile on its first run. **Its fixture child had no `trail.chk`**: `SB_TRAIL_NEXT` threw inside its try and
+  returned null, so Progress drew no Word Atlas line and "0 of 102 stops" put back PASSED. The fixture is a real trail
+  record now (as trail-home.js `tr` and onboarding write one), and the sweep fails if Progress draws no Atlas line.
+  Breaks (each one file in a scratch root): the first-day Start button (today-session, 2 fail), the theme tile's
+  "0/1,347" (no-big-totals), "0 of 102 stops" (fails only since the fixture fix), the Concepts tile's "0/165", and the old
+  fixture against the fixed tree (the presence check fails).
+- **A kit stage is fitted in the MutationObserver's own callback** (saga2.js `watch()`, `fitNow`): a render replaces
+  #root's children and the new `.sb-stage` stood unfitted until the next frame. On Chrome 158 mockbee-stage's pixel
+  check landed in that gap every time ("pure white 7.3%" was the phone tab bar under an unfitted stage), on the previous
+  commit too. Resizes still wait for a frame (`kick`). A screen with no stage only loses the `sb-stage-on` class, as before.
+- **Keep the machine quiet during a full run**: arcade-honeycomb ("Out of lives") and home-continue's camera check
+  (fixed sleeps) failed under my own parallel node jobs and passed alone, 3 of 3.
 - **Left for the owner**: Home says "Level 1 · Egg" twice (the strip beside Continue and the rings card) — the family
   standard pins both (home-continue: the strip carries the level; one-level: the rings card carries one level meter).
 
