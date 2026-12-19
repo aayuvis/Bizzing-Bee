@@ -1,8 +1,9 @@
 # Names and taxa among the served words, read word by word (19 Dec 2026). Candidates: WordNet has the word only
 # with a capital (W) or both ways (M), our sentence capitalises it (S), our meaning reads like a place/person (D).
 # NAME leaves the served list (the rule: proper nouns are out) unless qc-corpus-fixes.json `restored` holds it; TAXON
-# STAYS (the 5 Sep restore: a bee asks genus, family and order names); WORD stays; FIXDEF stays with its meaning or
-# sentence rewritten for the lowercase sense. Not applied yet. word TAB verdict TAB note TAB signals
+# STAYS (the 5 Sep restore: a bee asks genus, family and order names); CALENDAR stays (the days and months, one
+# class: the 5 Sep sweep kept Wednesday and data-lint pins it, so a lower-case february is kept beside it); WORD stays; FIXDEF stays with its meaning or
+# sentence rewritten for the lowercase sense. NAME rows applied 19 Dec 2026 by tools/strike-names.cjs. word TAB verdict TAB note TAB signals
 Aitutakian	NAME		D
 Icarian	NAME	proper adjective	D
 Keplerian	NAME		D
@@ -1012,7 +1013,7 @@ daviesia	TAXON		W
 debs	FIXDEF	sentence names Eugene Debs	W
 decalogue	FIXDEF	decalogue = set of rules; record means the Commandments	WS
 decapoda	TAXON		W
-december	NAME	month	W
+december	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 decumaria	TAXON		W
 degas	FIXDEF	sentence names the painter	MS
 deimos	NAME	moon	WS
@@ -1247,7 +1248,7 @@ faust	NAME		WS
 faustian	NAME		W
 fauve	WORD	lowercase in MW	W
 fcs	NAME	acronym	W
-february	NAME	month	W
+february	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 fed	WORD		W
 federals	NAME	Union soldiers, capitalised	D
 felidae	TAXON		WS
@@ -1286,8 +1287,8 @@ french	NAME		W
 frenchify	NAME		WS
 freon	NAME	trademark	W
 fresnel	NAME	Fresnel lens keeps the capital	W
-friday	NAME		W
-fridays	NAME		S
+friday	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
+fridays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 friesian	NAME	cattle breed, capitalised	WS
 frimaire	NAME	month	WS
 fringilla	TAXON		WS
@@ -1673,10 +1674,10 @@ jovian	NAME	of Jupiter, capitalised like Martian	W
 judaic	NAME		WS
 judges	FIXDEF	defined as the scripture book; common noun exists	W
 juglans	TAXON		W
-july	NAME	month	W
+july	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 juncaceae	TAXON		W
 juncus	TAXON		W
-june	NAME	month	W
+june	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 juneau	NAME		WD
 juniperus	TAXON		W
 junker	FIXDEF	defined as Prussian Junker; junker (old car) lowercase	WD
@@ -2154,13 +2155,13 @@ momotidae	TAXON		WS
 momotus	TAXON		WS
 mon	NAME	day abbreviation	W
 mona	NAME		WSD
-monday	NAME		W
-mondays	NAME		S
+monday	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
+mondays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 moneses	TAXON		W
-mongol	NAME		WS
+mongol	WORD	the people, kept: the 10 Oct stigma audit keeps it as a word a game may ask, apart from the slur (tests/stigma.cjs pins it)	WS
 mongolian	NAME		W
 mongolic	NAME		WS
-mongols	NAME		S
+mongols	WORD	the people, kept: the 10 Oct stigma audit keeps it as a word a game may ask, apart from the slur (tests/stigma.cjs pins it)	S
 monodon	TAXON		W
 monongahela	NAME		WSD
 monotropa	TAXON		W
@@ -2312,7 +2313,7 @@ normandy	NAME		WSD
 northerner	WORD		W
 notonecta	TAXON		W
 notropis	TAXON		W
-november	NAME	month	W
+november	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 novial	NAME		W
 novocain	NAME	trademark	W
 nubia	NAME		WS
@@ -2333,8 +2334,8 @@ ochnaceae	TAXON	family	WS
 ochotona	TAXON		WS
 ochroma	TAXON		WS
 ocimum	TAXON		WS
-october	NAME	month	W
-octobers	NAME	month	S
+october	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
+octobers	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 octopoda	TAXON		WS
 odessa	NAME		WSD
 odobenus	TAXON		WS
@@ -2841,8 +2842,8 @@ santee	NAME		WS
 saracens	NAME		S
 sardinia	NAME		WS
 sat	WORD		W
-saturday	NAME		W
-saturdays	NAME		S
+saturday	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
+saturdays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 saturn	NAME	planet	W
 satyagraha	WORD		W
 saudi	NAME		W
@@ -2876,7 +2877,7 @@ senor	WORD	loan word for a person, lowercase	W
 senora	WORD	loan word for a person, lowercase	W
 senorita	WORD	loan word for a person, lowercase	W
 sep	NAME	month abbreviation	W
-september	NAME	month	W
+september	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 serer	NAME		WS
 seseli	TAXON		W
 sessions	WORD		W
@@ -2970,7 +2971,7 @@ stygian	WORD	gloomy sense lowercase in MW	WSD
 suidae	TAXON		W
 sula	TAXON		W
 sunbelt	NAME		WS
-sunday	NAME		W
+sunday	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
 sung	WORD		W
 sunna	NAME		W
 sus	TAXON	genus; slang homograph sus is no bee word	WS
@@ -3025,7 +3026,7 @@ tho	NAME	language; informal 'tho' not worth keeping	WS
 thorpe	FIXDEF	sentence names Jim Thorpe	WS
 thos	NAME	language/people name	S
 thuja	FIXDEF	common garden word; d says genus	W
-thursdays	NAME		S
+thursdays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 tib	NAME	unit symbol TiB	W
 tiber	NAME		WS
 tibet	NAME		W
@@ -3068,8 +3069,8 @@ tsuga	TAXON		W
 tucana	NAME	constellation	WS
 tucson	NAME		WD
 tudor	NAME		W
-tuesday	NAME		W
-tuesdays	NAME		S
+tuesday	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	W
+tuesdays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 tulipa	TAXON		W
 tulsa	NAME		WSD
 tunga	TAXON		W
@@ -3146,7 +3147,7 @@ washingtonian	NAME		W
 watergate	NAME		WS
 watts	WORD		W
 wayland	NAME		WS
-wednesdays	NAME		S
+wednesdays	CALENDAR	a day or month: stays, as the 5 Sep sweep kept Wednesday (data-lint pins it)	S
 wei	NAME		WS
 weimaraner	NAME	breed from Weimar, capitalised in MW	W
 wells	WORD		W

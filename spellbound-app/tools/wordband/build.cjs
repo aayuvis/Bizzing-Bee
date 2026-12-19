@@ -40,6 +40,10 @@ function encode(out, app) {
   return { v: module.exports.stamp(lists, atlas), n: out.size, counts, atlas, b: lists };
 }
 
+/* exported before the main block: encode() reads module.exports.stamp, and a script run directly reaches its main
+   block before any line below it */
+module.exports = { compute, encode, fnv, stamp: (b, atlas) => fnv(b[1] + '#' + b[2] + '#' + b[3] + '#' + JSON.stringify(atlas)) };
+
 if (require.main === module) {
   const { out } = compute(APP);
   const D = encode(out, APP);
@@ -53,4 +57,3 @@ if (require.main === module) {
   console.log('wordband-data.js: ' + D.n + ' words — band 1 ' + D.counts[1] + ' · 2 ' + D.counts[2] + ' · 3 ' + D.counts[3] + ' · 4 ' + D.counts[4]
     + ' — ' + (sz / 1024).toFixed(0) + ' KB, v ' + D.v);
 }
-module.exports = { compute, encode, fnv, stamp: (b, atlas) => fnv(b[1] + '#' + b[2] + '#' + b[3] + '#' + JSON.stringify(atlas)) };
