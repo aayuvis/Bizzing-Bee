@@ -1,6 +1,7 @@
 # Names and taxa among the served words, read word by word (19 Dec 2026). Candidates: WordNet has the word only
 # with a capital (W) or both ways (M), our sentence capitalises it (S), our meaning reads like a place/person (D).
-# NAME / TAXON leave the served list (the rule: proper nouns are out); WORD stays; FIXDEF stays with its meaning or
+# NAME leaves the served list (the rule: proper nouns are out) unless qc-corpus-fixes.json `restored` holds it; TAXON
+# STAYS (the 5 Sep restore: a bee asks genus, family and order names); WORD stays; FIXDEF stays with its meaning or
 # sentence rewritten for the lowercase sense. Not applied yet. word TAB verdict TAB note TAB signals
 Aitutakian	NAME		D
 Icarian	NAME	proper adjective	D
