@@ -1,0 +1,116 @@
+# Word list audit — 19 Dec 2026
+
+The served list: **53,532 words** (`tools/feed-corpus.cjs` `load()`, exactly what the page serves). Rules:
+[RULES.md](RULES.md). Automatic checks: `node tools/word-review/audit.cjs` (about 3 s; writes `audit.tsv`, not
+committed). Benchmark: Merriam-Webster (the dictionary Scripps uses), on a **seeded sample of 450 words, 50 per
+difficulty band**, fetched politely (one page every ~3 s). **No MW text is stored here or anywhere in the repo.** This
+file records only the facts compared (entered or not, part of speech, syllable count, stress, divisions, origin
+language) and the verdicts. Rates are weighted to the whole list by band size; ± is a 95% interval.
+
+## 1. What the list is made of
+
+| | sample | whole list (est.) |
+|---|---:|---:|
+| MW enters the headword itself | 73.6% ± 4.1 | ~39,400 |
+| **an inflected form** (plural, -ed, -ing) MW gives only under its base | 21.6% | **11,860 counted** (base also served) |
+| **a name** MW has only with a capital (russia, arabian, judas, greeks) | 4.4% ± 1.9 | **2,720 read** (1,406 names + 1,314 genus names) |
+| not in MW's dictionary at all (aaronitic, slieveens, krasnozem…) | 2.6% (14 of 450; all in bands 7–9) | ~1,400 |
+| in MW's Kids dictionary | band 1: 38/50 · band 5: 17/50 · band 9: 1/50 | |
+
+Inflections by band: 826 · 1,576 · 2,284 · 2,736 · 2,033 · 1,561 · 707 · 119 · 18 (bands 1–9): a fifth of the
+easy bands are "zones", "eggs", "takes", "ironed" — words a child learns by spelling "zone", "egg", "take", "iron".
+Their meaning is the base's ("elected: select by a vote"), so they carry most of W4 (6,353 of 6,363) and a third of
+the "word in its own meaning" findings.
+
+Names in lowercase break a rule the list already has ("Proper nouns are out of the word corpus"): data-lint's
+capital-letter check cannot see a name stored as `russia`. **Read, not guessed — [names.tsv](names.tsv)**: 3,197
+candidates (WordNet has the word only with a capital: 2,955; or our own sentence capitalises it; or the meaning reads
+like a place or a person) were each read: **NAME 1,406** (saturn, micronesia, avestan, muscovy, cheviot, weimaraner,
+english, japan, zen) · **TAXON 1,314** (a genus or family: lilium, lepas, merops — WordNet's "type genus of …") ·
+WORD 286 (stays: bushido, fauve, brie, delphic, procrustean) · FIXDEF 191 (stays, but its meaning or sentence uses the
+name: "china" as the country, "hippo" sentence about the city, "asclepias" as a genus). Removals by band: 56 · 95 · 179 ·
+175 · 294 · 359 · 376 · 535 · 651. WordNet's capitals caught 15 of the 18 names the MW sample found; the readers
+decided what WordNet and MW disagree on by how a careful writer would set the word mid-sentence. Two the readers
+flagged for a child's app whatever happens: `harijan` (a caste term, widely considered offensive) and `baboo`.
+
+## 2. Field by field, against MW
+
+| field | rule | agrees with MW | the misses |
+|---|---|---:|---|
+| part of speech | PS3 | 90.4% ± 3.3 first entry · 94.9% any entry | (a) the label contradicts its own meaning — 55 words labelled noun with an adjective's meaning (dental, facial, federal, medical, free); (b) an -ed/-ing form labelled verb where its use is an adjective (burnt, established, hooked); (c) a minor sense chosen (generic = a wine blend) |
+| syllable count (`p`) | P | 84.9% ± 4.0 | 870 respellings (1.6%) are split into single SOUNDS, not syllables: `b-l-AH-k`, `m-uh-s-k-EE-t-oh`, `f-aw-r-m-A-l-d-uh-h-ay-d`. Part of the rest is MW printing a partial pronunciation for a run-on entry |
+| stress (`p`) | P4 | **97.2% ± 2.2** | good |
+| syllables (`sy`) | SY1 | 45.7% ± 5.7 count · 29.0% ± 5.1 MW's divisions | `sy` is a phonetic transcription for ~33,000 words (`aboard` → `ah.bao.rd`), not a division of the spelling. Regenerate from a hyphenation of the spelling |
+| origin (`o`) | O3 | 75.3% ± 6.0 | ours names a language MW's etymology does not (hymn "French", musical "Greek" where MW gives Latin), or a guess where MW says imitative / a shortening |
+| meaning (`d`) | D2 | see §3 | |
+| sentence (`s`) | S2 | see §3 | |
+
+## 3. Meaning and sentence (a reader, word by word, against MW's first entry)
+
+324 sampled words MW enters themselves (inflections and names are counted in §1), each read by a reader against
+MW's first entry, then spot-checked by hand. Weighted to the whole list:
+
+| | rate | the kind of miss |
+|---|---:|---|
+| meaning is not the MAIN sense | **11.5% ± 3.5** (wrong outright 2.7%) | capital = money (the sentence is about letters); can = a container; stole = a scarf; generic = a wine blend; quiche calls cheese a vegetable; circular: resonant "characterized by resonance", omission "the act of omitting" |
+| meaning not readable for a child of 8–12 | **41.8% ± 5.4** | WordNet style: "(usually …)" asides, semicolon chains, "of or relating to", "pleasing by delicacy or grace" — in every band (band 1: 17 of 41) |
+| sentence missing | 11.2% ± 3.4 | |
+| sentence in ANOTHER sense than the meaning | 6.9% ± 2.8 | feedback (a system's loop, the sentence is comments on work), definition (muscle tone), laver (a tennis player) |
+| sentence a fragment | 2.8% ± 1.8 | WordNet examples: "Fig. 7…", a line with no verb |
+| sentence unsafe or wrong | 0.8% ± 1.0 | limply: a body hanging from a tree; gave: a black eye; "a bacteria" |
+| **any of these** | **57.5% ± 5.4** | |
+
+The meaning and the sentence often come from different sources — the meaning a WordNet gloss of one sense, the sentence
+written later for another — which is how capital, generic and feedback disagree with themselves.
+
+## 4. Copyright (C1, C2)
+
+24 of 436 meanings (5.5%) share a run of five words with MW's definitions — whole list ~2,900. About half are
+generic phrases with no other wording ("the front part of the", "ability to read and write"). The rest are distinctive
+glosses our WordNet-sourced meanings share with MW ("pleasing by delicacy or grace", "granular preparation of cassava
+starch", "that neither slips nor jams"). WordNet's licence covers its own text, but the rule here is to be close to MW
+in FACT and never in wording, so every distinctive shared run is rewritten. Sentences: 1 of 436 (impartially, a WordNet
+example). A full check needs MW's text for every word: that is MW's licensed API (dictionaryapi.com), the owner's call.
+Nothing was bulk-fetched.
+
+## 5. The automatic checks (all 53,532 words)
+
+6,809 words have a BLOCK finding; 5,037 of them are not inflections. "The word in its own meaning": D1 (the word or
+an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the inflections**, by band 112 · 229 · 354 · 452 ·
+644 · 614 · 547 · 385 · 201. Full counts per rule: `node tools/word-review/audit.cjs`.
+
+## 6. The fixes, in order
+
+**Owner's calls first, because they change what is rewritten:**
+
+1. **The inflections (11,860).** Recommendation: take REGULAR inflections out of the served list (they stay in the
+   130k library, so search still finds them) and keep the IRREGULAR ones whose spelling the base does not give
+   (misled, seamen, slain, indices). A child learns "zones" by spelling "zone". This changes the curriculum (the
+   default stages, the Journey ladder, themes, the feed, placement — each regenerated by its own tool) and is ~22% of
+   the list, so it is a decision, not a fix. Keep them, and each needs its own meaning ("more than one zone"), its
+   own sentence and the base's part of speech.
+2. **MW's licensed API** (dictionaryapi.com) for a full comparison of all words, not a sample — the only way to run C1
+   on every rewrite. Without it, rewrites are written fresh in plain words (never a paraphrase of a gloss), which keeps
+   a five-word run with MW unlikely, and a fresh sample is checked after each pass.
+
+**Then, mechanical (rules the list already has):**
+
+3. Names and taxa out: the 2,720 NAME / TAXON rows of names.tsv, into the `qc-corpus-fixes.json` ledger as the last
+   proper-noun pass was, then data-lint learns names.tsv so a name cannot come back in lowercase; the 191 FIXDEF rows go
+   to the writing pass.
+4. Part of speech: the 55 adjectives labelled nouns, and the -ed/-ing forms used as adjectives.
+5. The 870 respellings split into single sounds, regrouped into syllables (stress kept on its syllable — stress is
+   97% right).
+6. `sy` regenerated from a hyphenation of the SPELLING, checked against MW's divisions on the sample. Until then the
+   word card and the drill card stop showing a `sy` that is not the word's own letters (app3-library.js, app3-gym.js).
+7. Unsafe sentences: the kid-safe sweep extended to what this sample found (a body, a hanging, a black eye).
+
+**Then the writing pass (our own words, kid level):**
+
+8. The word in its own meaning: 3,538 outside the inflections.
+9. Main sense, readability and the sentence: ~57% of the entered words have one of these (§3), ~22,000 by estimate.
+   Bands 1–4 first (~8,000 after inflections and names leave), because that is what children meet first. A reader
+   writes the meaning and the sentence TOGETHER for the main sense, so they can no longer disagree; every rewrite
+   passes audit.cjs (no D1, no unsafe word, a whole sentence) before it lands, and a new MW sample is read after each
+   band.
+10. A guard: the AUTO rules that reach zero become a data test (data-lint), so the list cannot drift back.

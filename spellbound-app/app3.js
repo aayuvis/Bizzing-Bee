@@ -433,6 +433,11 @@ function scheduleToast(ms){ clearTimeout(_toastTimer); _toastTimer = setTimeout(
   render(); }, ms||2200); }
 
 const nkey = (w) => (w||'').toLowerCase().trim();
+/* The syllable line shows the word's OWN letters divided ("ab.il.i.ty") or nothing (word audit, 19 Dec 2026): `sy` is a
+   phonetic transcription for ~33,000 words ("aboard" -> "ah.bao.rd"), and the word card and the study card printed it
+   under the word. Guard: tests/syllables-shown.cjs. */
+function syShow(sy, w){ const s = String(sy||''), k = nkey(w).replace(/[\s-]/g, '');
+  return k && /[.\u00b7]/.test(s) && s.replace(/[.\u00b7\s-]/g, '').toLowerCase() === k ? s : ''; }
 const sample = (arr,n) => { const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; } return n?a.slice(0,n):a; };
 /* Judging a TYPED spelling. Twenty-eight headwords carry diacritics — détente,
    protégé, consommé, soupçon — and a child on an ordinary keyboard cannot type
@@ -6851,7 +6856,7 @@ function wordFlash(words, idx, navAct, opts){
         <div style="font-family:var(--display);font-weight:800;min-width:0;max-width:100%;hyphens:auto;${hwStyle(w.w,36)}">${esc(w.w)}</div>
         <button data-act="say" data-arg="${escA(w.w)}" aria-label="Hear the word" title="Hear the word" style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:var(--edge)">${iconSVG('volume',20)}</button>
       </div>
-      ${w.sy?`<div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em;margin-top:3px">${esc(w.sy)}</div>`:''}
+      ${syShow(w.sy,w.w)?`<div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em;margin-top:3px">${esc(w.sy)}</div>`:''}
       <div style="font-size:15px;color:var(--text);line-height:1.5;margin-top:8px">${esc(w.d)}</div>
       ${w.s?`<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:9px"><b style="color:var(--text)">Sentence.</b> ${esc(w.s)}</div>`:''}
       ${w.h?`<div style="display:flex;align-items:flex-start;gap:7px;font-size:13px;color:var(--text);line-height:1.5;margin-top:10px;background:var(--chip);border-radius:10px;padding:9px 13px;max-width:42em"><span style="color:var(--accent);margin-top:1px;flex-shrink:0">${iconSVG('bulb',15)}</span><span>${esc(w.h)}</span></div>`:''}
