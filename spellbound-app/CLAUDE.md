@@ -162,9 +162,16 @@ Guard: **`tests/band-rules.cjs`** (@check, node; six breaks in its header).
   data too, where "first place" passed by the draw); and placement's scattered-noise check sampled 1,080 runs against a
   ceiling its own error was twice the margin of — 54,000 now, the same 1%, and a really worse engine fails it.
 - Not touched: the 130k library (its records keep their old `y`), past tenses and -ing forms.
-- **For the owner**: 64 cards show a rare sense of a common word (settle "a bench", lettuce "money", collect, write …;
-  every "fix card" note in freq-bands.tsv, REPORT.md §6.1) — banded as the word children know, the cards left for the
-  writing pass; argentine, chile and china (cards that define the country) are NAME rows for the names pass.
+- **The 64 cards that showed a rare sense show the word children know** (owner, 19 Dec: "add the common meaning and
+  reclassify in bands"): settle was "a bench", lettuce "money", collect a church prayer, torpedo a hired gunman.
+  **`tools/word-review/cards.tsv`** (word, ps, d, s, subject themes) → **`node tools/word-review/apply-cards.cjs`**
+  (`--dry` first; idempotent) writes the shards (word-stores), the boot sentence (words-data-s.js, inserted in boot
+  order — boot-lazy merges in order in a 64-record window), one `definitions` + `sentences` row each in
+  qc-corpus-fixes.json, and the theme ledger row; then theme-tags → apply-bands → the rebuild order. Guard:
+  **`tests/card-fixes.cjs`** (@check, node; six breaks in its header). Their bands were already the common word's;
+  embryo moved 5 → 4 with its card. **Never hand-edit one of these cards in a shard: change its cards.tsv row.**
+  `tools/feed-corpus.cjs` `load(root)` now takes a tree to load, so a data test can be broken in a scratch root.
+- **For the owner**: argentine, chile and china (cards that define the country) are NAME rows for the names pass.
 
 ## The 19 Dec 2026 review, Tier 1 — READ FIRST
 Owner asked for a detailed review (kid UI, appeal, issues), then "Go" on the Tier 1 fixes. What changed, and the rules:

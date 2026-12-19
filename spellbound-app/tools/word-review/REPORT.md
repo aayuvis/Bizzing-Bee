@@ -119,12 +119,18 @@ an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the infle
      form whose card is its base's ("premiers" with "premier"'s meaning) is out of every band's pool (app3 `wohInfl`).
      word-band's hour check now holds the band rule over the whole pool; its old "the audit's six are never drawn"
      clause passed only because the sampled hours missed premiers (band 2) and microbial (band 3).
-   - **Cards to fix in the writing pass** — 64 (the band follows the word children know; the card shows a rare sense;
-     every one is a "fix card" note in `freq-bands.tsv`): settle (a bench), lettuce (money), delicious (an apple),
-     collect, write, recognize, subscribe, scenario, discipline, germ, florin (its card names the wrong country), fossa,
-     phylum, placenta, embryo, torpedo, trio, utopia, wrappers, exchange, appropriate, appointment, antique, chilled,
-     constellation, tattoo, sympathetic, intermediate, wrench, mocha, solitaire, chartreuse, eureka … **untouchable**'s
-     card shows the caste sense — a person should read it. The base readers also flagged words to look at beyond the
+   - **The 64 cards that showed a rare sense are rewritten** (owner, 19 Dec: "For the words that show only rare meaning
+     add the common meaning and reclassify in bands"). Each now gives the word children know — settle "to make a new home
+     in a place and stay there" (was a bench), lettuce the leafy vegetable (was money), collect "to gather" (was a church
+     prayer), torpedo the underwater weapon (was a hired gunman), florin an old Italian gold coin (named the wrong
+     country), delicious, write, recognize, subscribe, germ, fossa, phylum, placenta, embryo, tattoo, wrench, mocha,
+     solitaire, chartreuse, eureka … — with a part of speech and a sentence for that sense, and its subject themes re-read
+     (lettuce Money → Fruits, Veg & Spices; fossa Human Body → Animals; torpedo Law → War). Written fresh, no MW text.
+     `cards.tsv` → `apply-cards.cjs` (shards, boot sentences, qc-corpus-fixes.json for a regeneration, the theme ledger);
+     guard `tests/card-fixes.cjs`. **Bands reclassified for the new sense**: 63 already sat at the common word's band
+     (lettuce 6 → 2, settle 4 → 2, collect 3 → 1, write 3 → 1, torpedo 5 → 3); embryo, kept at 5 while its card was the
+     botany sense, is now 4. Every meaning and sentence passes audit.cjs's D and S rules.
+     **untouchable**'s card shows the caste sense — a person should read it (not one of the 64). The base readers also flagged words to look at beyond the
      band: kink (adult sense), hick (a slur), julep (a drink), chara (its plural is the Indian word for cannabis resin),
      nob, psi; and silva, vega, maxwell, tesla, which are in practice names with an obscure common-noun card.
 2. **MW's licensed API** (dictionaryapi.com) for a full comparison of all words, not a sample — the only way to run C1

@@ -1,16 +1,16 @@
 {
- "total": 28275,
+ "total": 28281,
  "agnostic": 3824,
  "byKind": {
   "place": 9,
   "lesson": 760,
   "quiz": 208,
   "word": 1536,
-  "usage": 6644,
+  "usage": 6647,
   "hook": 1504,
   "origin": 3160,
   "play": 3464,
-  "spotlight": 5530,
+  "spotlight": 5533,
   "analogy": 1141,
   "sounds": 593,
   "saying": 1259,
@@ -23,7 +23,7 @@
   [
    1,
    "the Meadow",
-   2201
+   2202
   ],
   [
    2,
@@ -33,7 +33,7 @@
   [
    3,
    "the Roman Forum",
-   3469
+   3470
   ],
   [
    4,
@@ -48,17 +48,17 @@
   [
    6,
    "the Wide Strait",
-   2710
+   2711
   ],
   [
    7,
    "the Trickster Junkyard",
-   1984
+   1986
   ],
   [
    8,
    "the Subject Sprints",
-   2949
+   2950
   ],
   [
    9,
@@ -80,7 +80,7 @@
    1,
    [
     1153,
-    448,
+    449,
     385,
     124
    ]
@@ -98,7 +98,7 @@
    3,
    [
     277,
-    578,
+    579,
     835,
     1622
    ]
@@ -125,7 +125,7 @@
    6,
    [
     197,
-    295,
+    296,
     508,
     1595
    ]
@@ -135,7 +135,7 @@
    [
     824,
     317,
-    442,
+    444,
     364
    ]
   ],
@@ -144,7 +144,7 @@
    [
     390,
     501,
-    848,
+    849,
     1074
    ]
   ],
@@ -159,7 +159,7 @@
   ]
  ],
  "stigmaDropped": 4,
- "nearDuplicatesDropped": 1454,
+ "nearDuplicatesDropped": 1451,
  "nearDuplicateExamples": [
   [
    "uq-u1-1",
