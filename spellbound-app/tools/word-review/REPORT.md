@@ -26,10 +26,15 @@ Names in lowercase break a rule the list already has ("Proper nouns are out of t
 capital-letter check cannot see a name stored as `russia`. **Read, not guessed — [names.tsv](names.tsv)**: 3,197
 candidates (WordNet has the word only with a capital: 2,955; or our own sentence capitalises it; or the meaning reads
 like a place or a person) were each read: **NAME 1,406** (saturn, micronesia, avestan, muscovy, cheviot, weimaraner,
-english, japan, zen) · **TAXON 1,314** (a genus or family: lilium, lepas, merops — WordNet's "type genus of …") ·
+english, japan, zen) · **TAXON 1,314** (a genus or family: lilium, lepas, merops — WordNet's "type genus of …";
+**these STAY**: 1,007 of them are on the ledger's `restored` list — "a spelling bee does ask genus, family and order
+names. Do NOT re-strike these", 5 Sep — and the other 307 are the same kind of word) ·
 WORD 286 (stays: bushido, fauve, brie, delphic, procrustean) · FIXDEF 191 (stays, but its meaning or sentence uses the
-name: "china" as the country, "hippo" sentence about the city, "asclepias" as a genus). Removals by band: 56 · 95 · 179 ·
-175 · 294 · 359 · 376 · 535 · 651. WordNet's capitals caught 15 of the 18 names the MW sample found; the readers
+name: "china" as the country, "hippo" sentence about the city, "asclepias" as a genus). Only NAME leaves; the band
+counts 56 · 95 · 179 · 175 · 294 · 359 · 376 · 535 · 651 were NAME + TAXON and are re-counted when the removal is
+applied. Three NAME rows are on the `restored` list too (gus, thos, harijan) and are not struck without the owner —
+harijan is a caste term, which the proper-noun rule removes and the restore protects. WordNet's capitals caught 15
+of the 18 names the MW sample found; the readers
 decided what WordNet and MW disagree on by how a careful writer would set the word mid-sentence. Two the readers
 flagged for a child's app whatever happens: `harijan` (a caste term, widely considered offensive) and `baboo`.
 
@@ -95,9 +100,9 @@ an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the infle
 
 **Then, mechanical (rules the list already has):**
 
-3. Names and taxa out: the 2,720 NAME / TAXON rows of names.tsv, into the `qc-corpus-fixes.json` ledger as the last
-   proper-noun pass was, then data-lint learns names.tsv so a name cannot come back in lowercase; the 191 FIXDEF rows go
-   to the writing pass.
+3. Names out: the 1,403 NAME rows of names.tsv not on the ledger's `restored` list, into the `qc-corpus-fixes.json`
+   ledger as the last proper-noun pass was, then data-lint learns names.tsv so a name cannot come back in lowercase. The
+   TAXON rows stay (the 5 Sep restore); the 191 FIXDEF rows go to the writing pass.
 4. Part of speech: the 55 adjectives labelled nouns, and the -ed/-ing forms used as adjectives.
 5. The 870 respellings split into single sounds, regrouped into syllables (stress kept on its syllable — stress is
    97% right).
