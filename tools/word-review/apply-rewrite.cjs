@@ -67,6 +67,11 @@ function apply(root, dry) {
   const sRows = st.split('\n').filter(Boolean).map((l) => l.split('\t')), sBy = new Map(sRows.map((r, i) => [r[0], i]));
   const set = (r, k, v, where, w) => { if (r[k] !== v) { did.push([where, w, k]); r[k] = v; } };
   const seen = new Set(), done = [];
+  /* qc-corpus-fixes.json's sections indexed by word, once (a scan per card made 20,000 cards take minutes) */
+  const FIX_IX = new Map(), fixIx = (sec) => {
+    if (!FIX_IX.has(sec)) { const m = new Map(); fix[sec].forEach((x) => { if (!m.has(x.w)) m.set(x.w, []); m.get(x.w).push(x); }); FIX_IX.set(sec, m); }
+    return FIX_IX.get(sec);
+  };
 
   for (const c of rows) {
     const at = 'rewrite.tsv line ' + c.line + ': ';
@@ -100,10 +105,10 @@ function apply(root, dry) {
       }
     }
     const up = (sec, val, key) => {
-      const list = fix[sec], hit = list.filter((x) => x.w === c.word);
-      if (!hit.length) { list.push({ w: c.word, [key]: val }); did.push(['qc-corpus-fixes.json', c.word, key + ' (added)']); return; }
+      const ix = fixIx(sec), hit = ix.get(c.word) || [];
+      if (!hit.length) { const o = { w: c.word, [key]: val }; fix[sec].push(o); ix.set(c.word, [o]); did.push(['qc-corpus-fixes.json', c.word, key + ' (added)']); return; }
       if (hit[0][key] !== val) { hit[0][key] = val; did.push(['qc-corpus-fixes.json', c.word, key]); }
-      if (hit.length > 1) { fix[sec] = list.filter((x) => x.w !== c.word || x === hit[0]); did.push(['qc-corpus-fixes.json', c.word, key + ' (one row, not ' + hit.length + ')']); }
+      if (hit.length > 1) { fix[sec] = fix[sec].filter((x) => x.w !== c.word || x === hit[0]); ix.set(c.word, [hit[0]]); did.push(['qc-corpus-fixes.json', c.word, key + ' (one row, not ' + hit.length + ')']); }
     };
     up('definitions', c.d, 'd'); up('sentences', c.s, 's');
     const dl = fix.sentencesDeleted.length; fix.sentencesDeleted = fix.sentencesDeleted.filter((x) => x.w !== c.word);
@@ -141,20 +146,22 @@ function apply(root, dry) {
     if (!liveH.has(r.w)) liveH.set(r.w, new Set());
     liveH.get(r.w).add(T.dhash(S.live.get(i)));
   });
-  let rowsT = body.slice();
   const wOf = (l) => l.split('\t')[0], kOf = (l) => l.split('\t').slice(0, 2).join('\t');
+  /* the ledger's rows by word: a card touches only its own word's rows, and the file is written sorted */
+  const byWord = new Map(); body.forEach((l) => { const w = wOf(l); if (!byWord.has(w)) byWord.set(w, []); byWord.get(w).push(l); });
   done.forEach((c) => {
     const th = c.themes && c.themes !== '-' ? c.themes : '-';
-    const mine = rowsT.filter((l) => wOf(l) === c.word);
+    const mine = byWord.get(c.word) || [];
     if (!mine.length && th === '-') return;
     const row = c.word + '\t' + T.dhash(S ? live.get(c.word) : c.d) + '\t' + th, key = kOf(row);
     const lh = S ? liveH.get(c.word) || new Set() : null;
-    const next = rowsT.filter((l) => wOf(l) !== c.word || (kOf(l) !== key && (!lh || lh.has(l.split('\t')[1]))));
+    const next = mine.filter((l) => kOf(l) !== key && (!lh || lh.has(l.split('\t')[1])));
     next.push(row);
-    const before = mine.slice().sort().join('\n'), after = next.filter((l) => wOf(l) === c.word).sort().join('\n');
+    const before = mine.slice().sort().join('\n'), after = next.slice().sort().join('\n');
     if (before !== after) did.push(['theme ledger', c.word, 'row']);
-    rowsT = next;
+    byWord.set(c.word, next);
   });
+  const rowsT = []; byWord.forEach((ls) => ls.forEach((l) => rowsT.push(l)));
   const tNext = head.concat(rowsT.sort()).join('\n') + (tt.endsWith('\n') ? '\n' : '');
   if (tNext !== tt && !dry) fs.writeFileSync(tp, tNext);
   return { errs, refused, did, rows };
