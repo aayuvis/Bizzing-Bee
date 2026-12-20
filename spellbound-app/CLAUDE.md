@@ -89,6 +89,29 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
+## Every sentence a child hears was read (20 Dec 2026, the word audit) — READ FIRST
+Owner: the audit found unsafe example sentences (limply: a body hanging from a tree; gave: a black eye) and the sweep came
+first. Record: **`tools/word-review/SAFE.md`**; guide `SAFE-GUIDE.md`. Guard: **`tests/safe-sentences.cjs`** (@check, node;
+seven breaks in its header).
+- **A keyword screen is not a sweep**: `safe-screen.cjs` flagged 6,877 of 45,075, and of 1,500 it did NOT flag, 33 (2.2%)
+  still needed rewriting. So all 45,075 served sentences were read; the 1,482 rewrites and drops were read again; the 770
+  OK sentences naming a faith, a people or the supernatural were read a third time. 1,496 rewritten, 27 dropped (the card
+  keeps its meaning), 43,552 kept.
+- **`tools/word-review/safe-ledger.tsv`** has one row per served sentence (`word TAB shash TAB OK`; shash = first 10 hex of
+  the sha1 of the EXACT sentence). **A sentence added or changed by any tool, regeneration or hand edit fails the test
+  until a person reads it and writes its row** — never write a row for a sentence nobody read. The test names the
+  screen's groups beside an unread sentence to say where to look first.
+- **`tools/word-review/sentences.tsv`** (`word TAB sentence|- TAB why`) → **`node tools/word-review/apply-sentences.cjs`**
+  (`--dry` first; idempotent) writes words-data.js / words-data-2.js (word-stores), the boot sentence in words-data-s.js
+  (boot order), words-extra.js, and one `sentences` / `sentencesDeleted` row in qc-corpus-fixes.json. It refuses
+  cards.tsv words and words-patch's SENT table. Then `node tools/build-feed.cjs` (the feed carries sentences).
+  **Never hand-edit a sentence in a shard: change its sentences.tsv row, re-run, and write its ledger row.**
+- **For the owner**: harijan (sentence dropped; NAME row on `restored`), untouchable (card shows the caste sense; sentence
+  dropped), papoose, pharisee / pharisees / idolater (cards are the insult sense; sentences dropped), lover / lovers / jilt
+  (no sentence now). Meanings with a slur or a verdict in them (bahuvrihi, geophagy, chopstick, tussah, tribe, shaman,
+  voodoo, mosque "a Muslim temple" …) are listed in SAFE.md for the bands 1–4 rewrite, which rewrites meaning and
+  sentence together.
+
 ## Theme Journeys hold words that were READ (19 Dec 2026) — READ FIRST
 Owner: "Human Body and Medicine … had words like Eric … and analogy in this theme … please check all words and their theme
 classification". Guard: **`tests/theme-tags.cjs`** (@check, node, ~1 s; four breaks in its header).
