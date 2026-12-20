@@ -89,6 +89,31 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
+## The commonest cards are rewritten in our own words (20 Dec 2026, the word audit) — READ FIRST
+Owner: "yes" to rewriting bands 1–4's meanings and sentences after the sweep; "We cannot copy merriam Webster but can get
+as close as we can without triggering copyright claiming". Record **`tools/word-review/REWRITE.md`**; guide
+**`WRITE-GUIDE.md`**. Guard: **`tests/rewrite-cards.cjs`** (@check, node; ten breaks in its header).
+- **Band 1 is applied**: 3,070 cards (of 3,200 read; 112 kept, 18 held back) carry a fresh meaning and sentence for the
+  MAIN sense, written together, read by a second reader and a dominant-sense reader. Bands 2–4 follow the same path.
+- **`tools/word-review/rewrite.tsv`** (`word ps d s themes why`) → **`node tools/word-review/apply-rewrite.cjs`** (`--dry`
+  first; idempotent) writes the shards, the boot sentence, qc-corpus-fixes.json (`definitions` + `sentences`, for a
+  regeneration), the safe-ledger row and the theme-ledger row. Then `theme-tags` → wordband → curriculum → feed →
+  placement → **`tools/circuit/build-cases.cjs`** (the case data carries meanings; circuit-cases-data fails without it)
+  → `theme-tags --check`. **Never hand-edit a rewritten card in a shard.** It refuses cards.tsv and words-patch DEF/SENT
+  words.
+- **The theme ledger is keyed by (word, dhash), never by word**: a word may have one row per served definition (perch,
+  vale, gouache, numinous, bruxism, collywobbles). The first applier kept one row a word and theme-tags then found four
+  unreviewed tags; the applier and the guard both key by the pair now.
+- **A card's meaning has the shape of its part of speech** (D3: no verb, adjective or adverb opening "a/an/the", no noun
+  opening "to") **and never opens "is …"** (gloss-clean; SB_GLOSS_OK accepts it). The guard holds both.
+- **The word of the hour's inflection test reads the part of speech too** (app3 `wohInfl`, mirrored in word-band): a
+  rewritten plural has its own words ("leaders of governments"), so "same meaning as its base" no longer found it and
+  premiers came back into a pool. Now a noun/verb ending -s, or a verb ending -ed/-ing, whose base is a corpus word, is an
+  inflection (~10,700 words; news and politics are caught too — the hour only loses candidates). The old rule fails
+  word-band on the new data.
+- **For the owner**: the remove/name/faith lists, the RESPELLING LIST (a respelling naming a heteronym's rarer sense; no
+  new voice) and the misspelling-field faults (pub "pube", cox "cocks", pawn "porn") are in REWRITE.md.
+
 ## Every sentence a child hears was read (20 Dec 2026, the word audit) — READ FIRST
 Owner: the audit found unsafe example sentences (limply: a body hanging from a tree; gave: a black eye) and the sweep came
 first. Record: **`tools/word-review/SAFE.md`**; guide `SAFE-GUIDE.md`. Guard: **`tests/safe-sentences.cjs`** (@check, node;

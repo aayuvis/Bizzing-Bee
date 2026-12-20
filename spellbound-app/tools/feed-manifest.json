@@ -1,18 +1,18 @@
 {
- "total": 28281,
- "agnostic": 3824,
+ "total": 28457,
+ "agnostic": 3826,
  "byKind": {
   "place": 9,
   "lesson": 760,
-  "quiz": 208,
-  "word": 1536,
-  "usage": 6647,
+  "quiz": 209,
+  "word": 1537,
+  "usage": 6775,
   "hook": 1504,
-  "origin": 3160,
+  "origin": 3157,
   "play": 3464,
-  "spotlight": 5533,
+  "spotlight": 5567,
   "analogy": 1141,
-  "sounds": 593,
+  "sounds": 608,
   "saying": 1259,
   "game": 3,
   "story": 36,
@@ -23,55 +23,55 @@
   [
    1,
    "the Meadow",
-   2202
+   2237
   ],
   [
    2,
    "the Great Library",
-   2747
+   2769
   ],
   [
    3,
    "the Roman Forum",
-   3471
+   3488
   ],
   [
    4,
    "the Storm of Elements",
-   2738
+   2743
   ],
   [
    5,
    "the Root Kingdoms",
-   3035
+   3039
   ],
   [
    6,
    "the Wide Strait",
-   2711
+   2714
   ],
   [
    7,
    "the Trickster Junkyard",
-   1986
+   2053
   ],
   [
    8,
    "the Subject Sprints",
-   2950
+   2957
   ],
   [
    9,
    "the Big Stage",
-   2617
+   2631
   ]
  ],
  "wordCardsByBand": [
   [
    0,
    [
-    138,
-    148,
+    139,
+    149,
     224,
     272
    ]
@@ -79,44 +79,44 @@
   [
    1,
    [
-    1153,
+    1195,
     449,
-    385,
-    124
+    380,
+    122
    ]
   ],
   [
    2,
    [
-    548,
-    626,
+    570,
+    625,
     618,
-    857
+    858
    ]
   ],
   [
    3,
    [
-    277,
-    579,
-    836,
-    1622
+    296,
+    576,
+    835,
+    1624
    ]
   ],
   [
    4,
    [
-    96,
+    100,
     198,
-    556,
-    1811
+    555,
+    1813
    ]
   ],
   [
    5,
    [
-    255,
-    251,
+    258,
+    252,
     421,
     1959
    ]
@@ -124,26 +124,26 @@
   [
    6,
    [
-    197,
+    199,
     296,
     508,
-    1595
+    1596
    ]
   ],
   [
    7,
    [
-    824,
-    317,
-    444,
-    364
+    891,
+    313,
+    447,
+    365
    ]
   ],
   [
    8,
    [
-    390,
-    501,
+    395,
+    503,
     849,
     1074
    ]
@@ -151,15 +151,15 @@
   [
    9,
    [
-    265,
+    275,
     365,
-    560,
+    563,
     1310
    ]
   ]
  ],
  "stigmaDropped": 4,
- "nearDuplicatesDropped": 1451,
+ "nearDuplicatesDropped": 1408,
  "nearDuplicateExamples": [
   [
    "uq-u1-1",
@@ -202,26 +202,26 @@
    "wo-abandoning"
   ],
   [
-   "ws-sixteen",
-   "ws-five"
+   "ws-hundredth",
+   "ws-fifteenth"
   ],
   [
-   "ws-children",
-   "ws-child"
+   "ws-limbs",
+   "ws-limb"
   ]
  ],
  "libraryWordsHeldBackPerLevel": [
   [
    1,
-   40
+   45
   ],
   [
    2,
-   170
+   172
   ],
   [
    3,
-   1473
+   1478
   ],
   [
    4,
@@ -229,7 +229,7 @@
   ],
   [
    5,
-   946
+   948
   ],
   [
    6,
@@ -237,15 +237,15 @@
   ],
   [
    7,
-   431
+   437
   ],
   [
    8,
-   2906
+   2908
   ],
   [
    9,
-   2531
+   2535
   ]
  ]
 }

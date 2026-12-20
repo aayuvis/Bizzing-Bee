@@ -52,6 +52,10 @@ Anything else: REWRITE. Expect to rewrite most cards with an old dictionary-styl
 - A plural or other inflection is defined on its own terms and **never names its base word** (`zones` may not say
   "zone"; `elected` may not say "elect").
 - Keep it short: most good meanings are 4–12 words.
+- **Never open a meaning with "a", "an" or "the" for a verb, an adjective or an adverb** (that glosses it as a thing:
+  biggest is "bigger than all the others", not "the biggest of all"; are is "used with we, you, they …"), and never
+  open a noun with "to". **Never open with "is" or "are"**: an -s verb says what it does ("gives off flames and heat",
+  not "is on fire"). The guard fails all of these.
 - If the old meaning was a rare sense, write the main sense — and say so in the themes (below).
 - A capitalised headword (a month, a day, a language, a planet, a breed, a scale: `April`, `Arabic`, `Mars`,
   `Celsius`) keeps its capital in the sentence, and its meaning says plainly what it is ("the fourth month of the
@@ -87,3 +91,41 @@ The last input field lists the subject themes the card carries now (ids, comma-s
   religion · festivals · law · politics · economy · jobs · character · emotions · kinship · war · ancient · royalty ·
   seafaring · sports · vehicles · tools · logic · numbers · wordwords (words about words and language) · time ·
   colors
+
+  `flowers` is the "Trees & Flowers" theme: trees, shrubs, flowering plants and timber all belong in it (elm, fir and
+  cedar are right there).
+
+## Learned on band 1 (read before you start)
+
+- **Which sense.** The main sense is the one a child MEETS most, in school books and everyday talk, not a
+  dictionary's first entry. When the old card already shows one of the everyday senses (hard: firm OR difficult;
+  great: large OR very good), keep that sense and only rewrite the wording. Change the sense only when the old one
+  is rare, technical, old, a name, slang or unsafe — **or secondary**: when one sense clearly dominates in a child's
+  books and talk, the card shows that one even if the old card's sense is real (learned on band 2: instrument = a
+  musical instrument, not a tool; furious = very angry, not a furious storm; spoke = past of speak, not a wheel rod;
+  tablets = touch-screen computers, not clay slabs; friction = the rubbing force, not disagreement). Keep the old
+  sense only when it is about as common as any other (heel of a foot or a shoe; globe the earth or the map).
+- **Words spelled the same but SAID differently** (tear, lead, wind, close, closer, live, bow, read, minute, object,
+  present, record, content, desert, wound, row, sow, bass, dove, does, invalid, refuse, produce, project, conduct,
+  permit, subject, use, excuse, house…): the app plays ONE recording of the word and shows ONE respelling, and both
+  follow the old card's sense. **Keep the old card's sense for these** (rewrite its wording if it needs it). Never
+  move them to the sense that is pronounced the other way. If the old card's sense is rare or garbled, use the
+  everyday sense. **The respelling on file sometimes names the OTHER sense** (bass BAS, tear TEHR, wind WEYEND,
+  perfect per-FEHKT, subject suh-BJEHKT): the card shows both pronunciations with a second voice button, so keep the
+  everyday sense anyway — never move a card to a rarer sense to match a respelling — and list the word in your report
+  as "respelling names the other sense", so the respelling itself gets fixed.
+- **US words, not only US spellings**: Mom (not Mum), flashlight (torch), sidewalk (pavement), truck (lorry),
+  package (parcel), math (maths), vacation (holiday, for time off school), trash (rubbish), cookie (biscuit, the food), soccer (football, the game with a round ball; a soccer game, not a match), allowance (pocket money), apartment (flat), faucet (tap), cleats (football boots), line (queue).
+  A British HEADWORD (grey, labour, metres, mum) is spelled as given in its own sentence.
+- **A lowercase headword for a day, month, holiday, language or people** (monday, december, easter, welsh) may be
+  written with its capital in the sentence ("Every Monday…"); that is correct, not an error. But when the lowercase
+  spelling has a real EVERYDAY sense of its own, the card shows THAT sense, never the capitalised one (learned on
+  band 2: afghans = the blankets, not the people; trojan = the computer program; trinity = a group of three; march =
+  walk in step; may = be allowed to). A rare lowercase sense does not count: pacific stays the ocean, roman a person
+  of Rome, catholic the church — not "calm", "upright type" or "broad in taste".
+- **The misspelling check is by whole word.** Some misspellings are the start of the word itself (well/wel,
+  pick/pic); a sentence using the word is fine. Only a separate word equal to the misspelling is wrong.
+- **Faiths and peoples**: from the inside, as believers or members themselves would say it, never as a verdict.
+  Gods of a living faith are religion, never "myth".
+- **US spelling** in sentences (color, favorite, neighbor, gray), matching the headwords.
+- Do not look anything up, and do not model your wording on any dictionary you remember: your own words, always.
