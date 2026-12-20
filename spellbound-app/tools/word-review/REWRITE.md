@@ -81,7 +81,14 @@ fireworks, fiery. No new voice clips (owner).
 
 ## Misspelling-field faults (the `m` column; for a later pass)
 
-- **Crude**: pub "pube", cox "cocks", pawn "porn" — change first.
+- **Crude — DONE (20 Dec 2026)**: the misspelling is SHOWN ("Often misspelled …" on the word and drill cards; the
+  wrong spelling Spot the Error asks a child to find), and kid-safe screened only the word and its meaning. 122 (word,
+  misspelling) pairs were obscene, sexual or a slur, or became one by a letter — served: country, countryman, cox, pub,
+  pawn(s), prawns, spas, wonk, kicked, rapper(s), sexist, sects, cement, whop, carabiner, morone…; the library: come
+  "cum", dix, bangkok, poorness… Each now carries ANOTHER misspelling (`misspell-fixes.tsv` → `apply-misspell.cjs`, every
+  store that has `m`, then `library-chunks.cjs`); never empty, so trickiness and the curriculum do not move. Screen:
+  `miss-screen.cjs` (kid-safe on the misspelling as a word, plus crude stems the ERROR brings in — cockpit's "cockpitt"
+  is no new harm). Guard: `tests/misspell-safe.cjs` (@check; six breaks in its header).
 - **Not letters**: sent "sент", and two band 2 words with Cyrillic letters.
 - **A real word or a spelling variant, not a misspelling**: realised, recognise, colour, centre, favour, flavour,
   fibre, doughnut, foetus, and the homophones (deer/dear, steel/steal, site/sight …) — a homophone is a different word.

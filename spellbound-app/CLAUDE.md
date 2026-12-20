@@ -111,8 +111,17 @@ as close as we can without triggering copyright claiming". Record **`tools/word-
   premiers came back into a pool. Now a noun/verb ending -s, or a verb ending -ed/-ing, whose base is a corpus word, is an
   inflection (~10,700 words; news and politics are caught too — the hour only loses candidates). The old rule fails
   word-band on the new data.
-- **For the owner**: the remove/name/faith lists, the RESPELLING LIST (a respelling naming a heteronym's rarer sense; no
-  new voice) and the misspelling-field faults (pub "pube", cox "cocks", pawn "porn") are in REWRITE.md.
+- **A recorded misspelling is SHOWN to a child** ("Often misspelled …" on the word and drill cards; Spot the Error's wrong
+  word; the Word Doctor's patient) and kid-safe never screened it: country, pawn(s), spas, wonk, kicked, rapper, cox, pub
+  carried obscenities, slurs or sexual words, and the library 113 more. **`tools/word-review/misspell-fixes.tsv`** (`word
+  was now why`, 122 rows) → **`node tools/word-review/apply-misspell.cjs`** (`--dry` first; idempotent) writes every store
+  with `m` (both served shards, words-full.js, words-hard.js, nsf-vocab26-data.js; word-stores) → `node
+  tools/library-chunks.cjs`. A replacement is another misspelling, never empty, so trickAnal's +7 and the curriculum
+  stand. Screen: `tools/word-review/miss-screen.cjs`; guard **`tests/misspell-safe.cjs`** (@check, node; six breaks). **Never
+  hand-edit an `m`**: add a row. The other `m` faults (a real word or variant as the "misspelling", notes, Cyrillic) are
+  listed in REWRITE.md for a later pass.
+- **For the owner**: the remove/name/faith lists and the RESPELLING LIST (a respelling naming a heteronym's rarer sense;
+  no new voice) are in REWRITE.md.
 
 ## Every sentence a child hears was read (20 Dec 2026, the word audit) — READ FIRST
 Owner: the audit found unsafe example sentences (limply: a body hanging from a tree; gave: a black eye) and the sweep came
