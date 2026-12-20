@@ -48,6 +48,14 @@
    bee judges without case. Before, it pushed such a word through app.mbType and its own WORDS check failed on the nights
    whose clock seed drew one. Checked on a scratch root whose own words are all capitalised: the old walk fails there
    (2 had a letter the keys do not carry), this one passes and pays each word its answer coin.
+   21 Dec 2026: BAIT. circuit-halls-board failed once on a full run: the night drew "team" under "Team Night" (a probe of
+   500 nights also drew old beside the "Old English" call, steady beside "Steady beat", listen in the announcer's line).
+   This walk's LEAK had passed such a night, because it searched the stage's fixed copy only when the word was not one of
+   its words (full run 21's "send"). mockbee.js now never draws a word the night's screens print (`TN_COPY`, `tnShown`),
+   LEAK searches the whole stage, and BAIT offers a fresh night's draw every word the two walked nights printed, first.
+   Proved by breaking (scratch roots, ONE file — mockbee.js — replaced; ONLY=desktop): the old mockbee.js → BAIT fails
+   (drew leave, team, night, round, circuit, ravenmere, your, call, listen …); the announcer's "Your call. Listen, ask the
+   Pronouncer anything …" line left out of TN_COPY → BAIT fails (drew anything).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/team-night-walk.cjs                                          */
 'use strict';
 const { chromium } = require('playwright');
@@ -160,24 +168,26 @@ function kidAt(upto) {
         window.scrollTo(0, 0); return { out, detached }; });
       if (!r.detached) break; }
     return r.detached ? r.out.concat([r.detached + ' controls replaced while measured']) : r.out; };
-  /* the word printed anywhere on the stage (case-insensitive, as a whole word). The stage's own fixed copy — its buttons
-     ("Send it", "Again", "Leave", the calls, the Pronouncer's chair), the HUD and the announcer's line — is the same on
-     every turn; when the word IS one of those words (full run 21: the word was "send", and "Send it →" is the call's
-     button), only the rest of the stage is searched, or every such word would read as a leak. Any other word is searched
-     for everywhere, buttons included. */
+  /* the word printed anywhere on the stage (case-insensitive, as a whole word), its buttons, HUD and announcer's line
+     included. Until 21 Dec 2026 the stage's own fixed copy was searched only when the word was not one of its words (full
+     run 21 drew "send" under "Send it →"), so a night that drew "team" under "Team Night" passed here — and failed
+     circuit-halls-board, which never exempted it. The night now never draws a word its screens print (mockbee.js
+     `tnShown`; BAIT below), so nothing is exempt. */
   const leaks = (pg) => pg.evaluate(() => { const g = state.mb, w = g && g.st && g.st.w && g.st.w.w; if (!w) return null;
     const S = document.querySelector('.sb-stage'); if (!S) return null;
     const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp('(^|[^a-z])' + esc + '($|[^a-z])', 'i');
-    const CHROME = 'button, .sg-st-hud, .mb-ann';
-    const chrome = [...S.querySelectorAll(CHROME)].map(e => e.innerText || '').join(' ');
-    if (!re.test(chrome)) return re.test(S.innerText || '') ? w : null;
-    const k = S.cloneNode(true); k.querySelectorAll(CHROME).forEach(e => e.remove());
-    return re.test(k.textContent || '') ? w : null; });
+    return re.test(S.innerText || '') ? w : null; });
+  /* every word the stage prints round the word being asked (its Pronouncer's answers, which belong to that word, aside) —
+     BAIT offers them all to the next night's draw */
+  const printed = (pg) => pg.evaluate(() => { const S = document.querySelector('.sb-stage'); if (!S) return [];
+    const k = S.cloneNode(true); k.querySelectorAll('.mb-answers').forEach(e => e.remove());
+    document.body.appendChild(k); k.style.cssText = 'position:absolute;left:-9999px;top:0'; const t = k.innerText || ''; k.remove();
+    return [...new Set(t.toLowerCase().match(/[a-z]{3,}/g) || [])]; });
 
   /* one night, played the careful way; `missLevel` misses the levelling word first (the phone) */
   async function play(pg, phone, o) {
     o = o || {};
-    const out = { calls: 0, callsRight: 0, own: 0, leak: [], small: [], asked: 0, help: false, levelSecond: false, phases: new Set(), steps: 0 };
+    const out = { calls: 0, callsRight: 0, own: 0, leak: [], small: [], asked: 0, help: false, levelSecond: false, phases: new Set(), steps: 0, printed: new Set() };
     const ACT = () => { const g = state.mb; if (!g) return true; if (g.view === 'result') return true;
       return g.phase === 'tCall' || g.phase === 'me' || (g.phase === 'meDone' && !!g.hold); };
     for (let k = 0; k < 120; k++) {
@@ -192,6 +202,7 @@ function kidAt(upto) {
       if (s.phase === 'tCall') {
         out.calls++;
         const lk = await leaks(pg); if (lk) out.leak.push('call: ' + lk);
+        (await printed(pg)).forEach(t => out.printed.add(t));
         if (phone && out.calls === 1) { const sm = await small(pg); out.small.push(...sm.map(x => 'call: ' + x)); }
         /* ask the Pronouncer for the definition first, as a child is taught to */
         const ask = '.sb-stage [data-act="mbAsk"][data-arg="def"]';
@@ -206,6 +217,7 @@ function kidAt(upto) {
         if (s.lev && s.lev.shown) { await press(pg, phone, '[data-act="tnLevelOn"]'); }
         else {
           const lk = await leaks(pg); if (lk) out.leak.push((s.kind === 'level' ? (s.lev && s.lev.second ? 'second try' : 'levelling word') : 'own word') + ': ' + lk);
+          (await printed(pg)).forEach(t => out.printed.add(t));
           if (phone && !out.small.some(x => /^own:/.test(x)) && !(s.lev && s.lev.second)) { const sm = await small(pg); out.small.push(...sm.map(x => 'own: ' + x)); }
           let typed = s.w;
           if (s.kind === 'level' && o.missLevel && !s.lev.second) typed = 'qzxqzx';                 /* miss it first */
@@ -297,6 +309,21 @@ function kidAt(upto) {
         `REPLAY: "Play the second team" (Tab and Enter) is won, ${g2 && g2.score.c} to ${g2 && g2.score.r}, with no drama word and no tiebreaker`);
       ok(g2 && g2.report && g2.report.replay === true && beats1 === beats0 && bee2.indexOf('bee.team.2') >= 0,
         `REPLAY: it reports replay:true; the season's beats are not delivered again (${beats0} → ${beats1}); its bee file is ${bee2.join(', ')}`);
+
+      /* BAIT: the night never draws a word its own screens print round a word. Every word the two walked nights printed
+         while a word was asked (the calls, the seats, the Chair, the announcer, the HUD, the names) is offered to a fresh
+         night's draw FIRST — honouring the draw's own filter, as the real door does — and none may be drawn. */
+      const bait = [...new Set([...p.printed, ...p2.printed])];
+      await pg.evaluate((bait) => { const f = window.__nw0 = window.nextWords; window.nextWords = function (ch, n, o) { const real = f.apply(this, arguments) || [];
+        const fake = bait.map(w => ({ w, d: 'a thing to know', s: '', p: '', y: 3, o: 'Latin' })).filter(w => !(o && typeof o.filter === 'function') || o.filter(w));
+        return fake.concat(real.filter(w => !bait.includes(String(w.w).toLowerCase()))).slice(0, n); };
+        app.mbOpen({ team: true, seed: 7 }); }, bait);
+      const bl = await until(pg, () => state.mb && state.mb.mode === 'team' && !!document.querySelector('.sb-stage .tn-lobby'), null, 30000);
+      if (bl) await pg.evaluate(() => app.mbStart());
+      const planned = bl && await until(pg, () => state.mb && state.mb.view === 'stage' && state.mb.steps && state.mb.steps.length > 0, null, 15000);
+      const drawn = await pg.evaluate(() => { const w = ((state.mb && state.mb.steps) || []).map(st => String(st.w.w).toLowerCase()); window.nextWords = window.__nw0; try { app.mbQuit(); } catch (e) {} return w; });
+      const hit = drawn.filter(w => bait.includes(w));
+      ok(planned && drawn.length >= 12 && !hit.length, `BAIT: a night offered every word the walked nights printed first (${bait.length}: ${bait.slice(0, 8).join(', ')}…) draws none of them (${drawn.length} words drawn)` + (hit.length ? ' — drew ' + hit.join(', ') : ''));
     }
     await ctx.close();
   }

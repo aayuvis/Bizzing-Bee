@@ -1867,6 +1867,36 @@
   const TN_REG = 8;
   const lectOf = band => band === '11-15' ? '11-15' : '8-10';
   const callsAt = lect => CALLS.filter(x => x[lect]);
+  /* Team Night never draws a word its own screens print round it (today.js's rule, `shownWords`: "ten" under "Today's
+     ten"). circuit-halls-board failed once on a full run (21 Dec 2026) and a probe of 500 nights found why: the night drew
+     "team" under "Team Night", "old" beside the "Old English" call, "steady" beside "Steady beat", "listen" in the
+     announcer's line — the word the child must spell, printed on the stage. TN_COPY is every line the night's screens and
+     its announcer print; tnShown adds the calls, the seats, the Chair, the helpers, every name on either side and the
+     child's. A line added to the night goes in TN_COPY: team-night-walk offers the draw every word a walked night
+     printed, first, and fails if one is drawn. */
+  const TN_COPY = 'Team Night · Round of · Leave · the Circuit · Ravenmere · second team · vs Ravenmere · Start Team Night · ' +
+    'A point a word, Ravenmere first. You are the caller: ask the Pronouncer, then call who takes each word — it can change ' +
+    'until you send it. Every third word is yours. · Team Night against Ravenmere’s second team. Ravenmere spell first. · ' +
+    'Team Night. Ravenmere spell first; then the Circuit. · as a pair, for Ravenmere. · Correct. A point to Ravenmere. · ' +
+    'Not correct. No point to Ravenmere. · Your call. Listen, ask the Pronouncer anything, then call who takes it. · ' +
+    'spells it for the Circuit. · Correct. A point to the Circuit. · Not correct. The word was · The last word is yours. · ' +
+    'Your word. · that one is yours to spell. · Steady beat: this one is yours to spell. · Second try. Your teammates can ' +
+    'help. · Correct. The score is level. · Not this time. No point to the Circuit. · The captain takes this call himself: ' +
+    'Latin, to · The captain calls it. · The captain asks the Pronouncer the language of origin. · Changed call: · ' +
+    'The tiebreaker. The captain calls it to Vesper. · Correct. The Circuit wins. · The hall settles… · captain, from the ' +
+    'bench · the caller · Call: · Language of origin, please. · Origin. · none on file · Pronouncer. It sounds like another ' +
+    'word. · Your call · Who takes this word? · Again · Send it → · Continue → · Second try · Your word · Steady beat · your ' +
+    'word · Listen, ask, then spell it. · Correct · Not correct · The word was · The word is · Continue, and the score is ' +
+    'level. · Ravenmere spell · No part to split off: spell it sound by sound. · Said twice, slowly. · Breathe out. Then ' +
+    'spell it one sound at a time. · Home language: · spell it · Spell it →';
+  function tnShown(g) {
+    const t = [TN_COPY, (g && g.name) || ''];
+    CALLS.forEach(x => { t.push(x.call); ['8-10', '11-15'].forEach(l => { if (x[l]) t.push(seatName(x[l], g)); }); });
+    CHAIR.forEach(x => t.push(x[1])); for (const k in CHAIR_NAME) t.push(CHAIR_NAME[k]);
+    for (const k in HELP) t.push(HELP[k][0], HELP[k][1]);
+    BOTS.forEach(b => t.push(b.name)); RAVEN.forEach(r => t.push(r.name));
+    return new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []);
+  }
   const CALL_LANG = { greek: 'Greek', latin: 'Latin', french: 'French', 'old english': 'Old English' };
   function classify(w, lect) {
     if (lect === '11-15' && isHom(w)) return 'Needs questions';
@@ -1885,6 +1915,7 @@
   function teamWord(g, cls, o) {
     o = o || {};
     const fit = w => !!w && !!w.w && !!w.d && /^[a-z]{3,}$/i.test(w.w) && !g.used.has(nkey(w.w)) && !isFinals(w)
+      && !(g.shown && g.shown.has(String(w.w).toLowerCase()))
       && (!cls || (classify(w, g.lect) === cls && (!CALL_SIG[cls] || CALL_SIG[cls](w)))) && (!o.filter || o.filter(w));
     for (const level of o.levels || [g.lvl, 'auto', 'hard', 'medium', 'champ', 'easy']) {
       const r = nw(4, { purpose: 'contest', key: 'mockbee', level, needDef: true, filter: fit });
@@ -1907,7 +1938,7 @@
       field: [], round: 0, phase: 'tIn', word: null, typed: '', asked: {}, announce: '', bonus: 0, mine: [], calls: [],
       used: new Set(), score: { c: 0, r: 0 }, steps: [], i: -1, tlog: [], atMic: { kind: 'me', n: 0, in: true },
       avatar: (c && c.avatar) || 'bizzy', name: (c && c.name) || 'You' };
-    state.mb = g;
+    state.mb = g; g.shown = tnShown(g);
     /* the night, planned whole from its seed: Ravenmere's word, then the Circuit's, eight times; then the tiebreaker */
     const offered = callsAt(lect).map(x => x.call);
     const plan = shuffle(offered.slice(), g.rnd);

@@ -152,6 +152,17 @@ seven breaks in its header).
   `storageLinked` retry for what is left; 15 of 15 green, and a store that drops `levels` still fails it. Thirteen other
   tests reload over file:// (aurora-refund, backup-restore, daily-bee, drill-resume, family-topbar, first-run,
   hive-activity, homework, medals, pin-mandatory, store-seam, trust-v2, wallet-coins) — the same cure, when one flakes.
+- **Found by the misspelling fix's full runs (20–21 Dec 2026), both fixed at the cause, never a ceiling:**
+  - **mockbee-stage, desktop turn, flat 6.8%** (deterministic): band 1 gave "acts" a short meaning, and the dark answers box
+    under the blurred control row went one flat colour. The box wears the stage's own grain now (`--mb-grain` on
+    `.sb-stage.mb-stage`, used by its `::before` and `.mb-answers`); 4.7%, 2 of 2.
+  - **circuit-halls-board, desktop "a call fits"** (1 run in the suite, green alone): **Team Night drew a word its own
+    screen printed** — "team" under "Team Night", old beside "Old English", steady, listen (a probe: 5 in 2,000 calls, one a
+    FIRST call). The night's seed is the clock, so it was rare and real. mockbee.js `TN_COPY` (every line the night's
+    screens and announcer print) + `tnShown(g)` (that copy, the call names, chairs, help, bots, Ravenmere) → `g.shown`,
+    and `teamWord`'s `fit` refuses those words (0 in 2,000 after). team-night-walk's LEAK now searches the whole stage, and
+    **BAIT** offers a fresh night every word the walked nights printed, first (two breaks in its header). Today's ten's
+    rule again: **a drill whose screen has words owes the check.** A line added to the night's screens goes in `TN_COPY`.
 
 ## Theme Journeys hold words that were READ (19 Dec 2026) — READ FIRST
 Owner: "Human Body and Medicine … had words like Eric … and analogy in this theme … please check all words and their theme
