@@ -2010,9 +2010,13 @@ let _wohPool=null, _wohBand={};
 const WOH_INFL_RE=/^(an? )?(plural|past tense|past participle|present participle|third[- ]person|simple past|comparative|superlative)\b[^.;]*\bof\b/i;
 let _wohInfl=null;
 function wohInfl(src){ if(_wohInfl&&_wohInfl.src===src&&_wohInfl.n===src.length) return _wohInfl.s;
-  const d=Object.create(null), s=new Set();
-  for(const e of src){ if(!e||!e.w) continue; const k=String(e.w).toLowerCase(); if(!(k in d)) d[k]=String(e.d||'').trim(); }
-  for(const k in d){ const g=d[k]; if(WOH_INFL_RE.test(g)){ s.add(k); continue; }
+  const d=Object.create(null), ps=Object.create(null), s=new Set();
+  for(const e of src){ if(!e||!e.w) continue; const k=String(e.w).toLowerCase(); if(!(k in d)){ d[k]=String(e.d||'').trim(); ps[k]=String(e.ps||''); } }
+  const has=(k,bs)=>bs.some((b)=>b!==k&&b.length>=3&&(b in d));
+  for(const k in d){ const g=d[k], p=ps[k]; if(WOH_INFL_RE.test(g)){ s.add(k); continue; }
+    if(/s$/.test(k)&&/noun|verb/.test(p)&&has(k,[k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,'')])){ s.add(k); continue; }
+    if(/ed$/.test(k)&&/verb/.test(p)&&has(k,[k.replace(/ied$/,'y'),k.replace(/ed$/,''),k.replace(/ed$/,'e'),k.replace(/([b-df-hj-np-tv-z])\1ed$/,'$1')])){ s.add(k); continue; }
+    if(/ing$/.test(k)&&/verb/.test(p)&&has(k,[k.replace(/ing$/,''),k.replace(/ing$/,'e'),k.replace(/([b-df-hj-np-tv-z])\1ing$/,'$1')])){ s.add(k); continue; }
     for(const b of [k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/ed$/,''),k.replace(/ed$/,'e'),k.replace(/ing$/,''),k.replace(/ing$/,'e')])
       if(b!==k&&b.length>=3&&(b in d)&&d[b]===g){ s.add(k); break; } }
   _wohInfl={src,n:src.length,s}; return s; }

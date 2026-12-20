@@ -44,6 +44,9 @@
      · (19 Dec 2026) wohBandPool(…, 1) given the six words         → 3 fail [hour: 998/1000 in band at band 1 · the six
                                                                   in the band-1 pool · premiers and maggots are
                                                                   inflections]
+     · (20 Dec 2026) app3.js's wohInfl as it was before the rewrite  → 1 fails [hour: no inflection — according,
+       (inflection = same meaning as the base only)                  actions, added, adding … at band 1; premiers is
+                                                                  one again once its card has its own words]
      · analogy.js startClock without bandIds()                 → 1 fail [the wiring check names the clock]
      · throes moved by hand from band 3 to band 1 in the file  → 3 fail [the stamp · "throes 1→3" · throes drawn
                                                                   on Easy]
@@ -259,9 +262,16 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   const six1 = H.__pool(1).filter((e) => SIX.includes(e.w)).map((e) => e.w);
   ok(!six1.length, 'none of the audit\'s six is in the band-1 hour\'s pool, over the whole pool (each sits in its own band: ' + SIX.map((w) => w + ' ' + S.of(C.WORD[w] || { w })).join(', ') + ')' + some(six1));
   /* an inflection is never the word of the hour: a pool word whose meaning is its base word's own, or a "plural of …" gloss */
-  const D = Object.create(null); for (const r of C.DATA) if (r && r.w) { const k = r.w.toLowerCase(); if (!(k in D)) D[k] = String(r.d || '').trim(); }
-  const infl = (w) => { const k = w.toLowerCase(), g = D[k];
+  /* Since the bands 1–4 rewrite (20 Dec 2026) a plural's card has its own wording ("leaders of governments"), so "its
+     meaning is its base's" no longer finds it: an inflection is also a word whose base is in the corpus and whose card
+     is a noun or verb ending in -s, or a verb ending in -ed or -ing. */
+  const D = Object.create(null), PS = Object.create(null); for (const r of C.DATA) if (r && r.w) { const k = r.w.toLowerCase(); if (!(k in D)) { D[k] = String(r.d || '').trim(); PS[k] = String(r.ps || ''); } }
+  const hasB = (k, bs) => bs.some((b) => b !== k && b.length >= 3 && b in D);
+  const infl = (w) => { const k = w.toLowerCase(), g = D[k], p = PS[k] || '';
     if (/^(an? )?(plural|past tense|past participle|present participle|third[- ]person|simple past|comparative|superlative)\b[^.;]*\bof\b/i.test(g || '')) return true;
+    if (/s$/.test(k) && /noun|verb/.test(p) && hasB(k, [k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, '')])) return true;
+    if (/ed$/.test(k) && /verb/.test(p) && hasB(k, [k.replace(/ied$/, 'y'), k.replace(/ed$/, ''), k.replace(/ed$/, 'e'), k.replace(/([b-df-hj-np-tv-z])\1ed$/, '$1')])) return true;
+    if (/ing$/.test(k) && /verb/.test(p) && hasB(k, [k.replace(/ing$/, ''), k.replace(/ing$/, 'e'), k.replace(/([b-df-hj-np-tv-z])\1ing$/, '$1')])) return true;
     return [k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, ''), k.replace(/ed$/, ''), k.replace(/ed$/, 'e'), k.replace(/ing$/, ''), k.replace(/ing$/, 'e')]
       .some((b) => b !== k && b.length >= 3 && b in D && D[b] === g); };
   const inPools = [1, 2, 3, 4].flatMap((b) => H.__pool(b).filter((e) => infl(e.w)).map((e) => b + ':' + e.w));

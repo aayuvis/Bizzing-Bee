@@ -169,4 +169,8 @@ an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the infle
    writes the meaning and the sentence TOGETHER for the main sense, so they can no longer disagree; every rewrite
    passes audit.cjs (no D1, no unsafe word, a whole sentence) before it lands, and a new MW sample is read after each
    band.
+   **OWNER, 20 Dec 2026: yes. BAND 1 DONE** (`REWRITE.md`, guide `WRITE-GUIDE.md`, `apply-rewrite.cjs`, guard
+   `tests/rewrite-cards.cjs`): 3,200 cards read; 3,070 rewritten by a writer, read by a second reader and a
+   dominant-sense reader, and served; 112 kept; 18 held back (another ledger owns them, holocaust for a named reviewer,
+   naked). Band 2 (4,604) is written and read twice; bands 3–4 next.
 10. A guard: the AUTO rules that reach zero become a data test (data-lint), so the list cannot drift back.
