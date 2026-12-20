@@ -15,6 +15,11 @@
    Proved by breaking (4 Oct 2026): the base commit's shards → four checks fail; a "(law)" put back
    on one gloss → the label check fails; the base commit's concepts-data.js / trivia-words.js → the
    chapter and trivia checks fail.
+   21 Dec 2026: the bands 1–4 rewrite (tools/word-review/REWRITE.md) gave comfortable and verily meanings in plain words, so
+   the cleaner's curled quote and cut credit are held on anorak and stolid instead — words the cleaner changed and the
+   rewrite did not (found from the shards before c27a78331); the same two checks, never a weaker one. The test also loads
+   SB_ROOT's corpus now (`load(ROOT)`): it loaded the live tree, so a break in a scratch root passed. Proved by breaking:
+   anorak's backtick quote put back → 2 fail; stolid's "; - Nordhoff & Hall" put back → 2 fail.
    Run: node tests/gloss-clean.cjs                                                              */
 'use strict';
 const path = require('path');
@@ -23,7 +28,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const GLOSS_MAX = 6, LABEL_MAX = 1;   // the five "is …" below, and levantine — left for a person (tools/clean-glosses.cjs LEAVE)
 
-const C = require(path.join(ROOT, 'tools', 'feed-corpus.cjs')).load();
+const C = require(path.join(ROOT, 'tools', 'feed-corpus.cjs')).load(ROOT);
 const D = C.DATA.filter((r) => r && typeof r.d === 'string');
 const OK = C.win.SB_GLOSS_OK;
 ok(D.length > 50000 && typeof OK === 'function', `read ${D.length} served glosses, and words-patch.js's SB_GLOSS_OK`);
@@ -42,7 +47,7 @@ ok(!OK('(law) a gift of property') && !OK('is an outfit for a bride') && !OK("co
 /* what the fix wrote reads as it should: spot checks */
 const g = (w) => (C.WORD[w] || {}).d || '';
 ok(/^in law, /.test(g('bequest')) && /^in Judaism, /.test(g('mitsvah')) && /\(usually followed by ‘to’\)$/.test(g('averse')) && /^gruesome/.test(g('macabre')) &&
-   /‘comfy’ is informal/.test(g('comfortable')) && g('verily') === 'in truth; certainly',
+   /‘windcheater’ is a British term/.test(g('anorak')) && g('stolid') === 'having or revealing little emotion or sensibility; not easily aroused or excited',
    'the label became words, the note moved to the end, "is" went, the quotes curled, the credit was cut');
 
 /* the same four faults in the other two places a raw gloss reached a child: the free course's
