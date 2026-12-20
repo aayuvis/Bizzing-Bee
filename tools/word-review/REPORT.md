@@ -155,6 +155,11 @@ an inflection of it) 1,525 · D1s (its stem) 3,636 — **3,538 outside the infle
 6. `sy` regenerated from a hyphenation of the SPELLING, checked against MW's divisions on the sample. Until then the
    word card and the drill card stop showing a `sy` that is not the word's own letters (app3-library.js, app3-gym.js).
 7. Unsafe sentences: the kid-safe sweep extended to what this sample found (a body, a hanging, a black eye).
+   **DONE 20 Dec 2026: every served sentence was read** (`SAFE.md`, guide `SAFE-GUIDE.md`, guard
+   `tests/safe-sentences.cjs`). A keyword screen missed 2.2% of the unflagged sentences, so all 45,075 were read, the
+   rewrites and drops read again, and every sentence naming a faith or a people read a third time: 1,496 rewritten,
+   27 dropped, 43,552 kept. Each served sentence has a row in `safe-ledger.tsv` for its exact text; a changed or new
+   sentence fails the test until someone reads it.
 
 **Then the writing pass (our own words, kid level):**
 
