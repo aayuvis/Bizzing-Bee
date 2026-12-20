@@ -2541,7 +2541,7 @@
   .mb-hear:hover,.mb-ask:hover{background:rgba(255,255,255,.18)}
   .mb-ask.on{background:rgba(139,107,214,.28);border-color:rgba(160,130,230,.5)}
   .mb-answers{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:13px;
-    background:rgba(12,7,28,.45);border:1px solid var(--mb-line);font-size:13px;line-height:1.45;color:var(--mb-dim)}
+    background:var(--mb-grain,none),rgba(12,7,28,.45);border:1px solid var(--mb-line);font-size:13px;line-height:1.45;color:var(--mb-dim)}
   .mb-answers b{color:var(--mb-ink);font-weight:800}
   .mb-spellrow{display:flex;gap:8px;flex-wrap:wrap}
   .mb-input{flex:1;min-width:150px;min-height:48px;padding:11px 15px;border-radius:14px;
@@ -2678,11 +2678,13 @@
   .mb-st-ctrl:empty{display:none}
   /* the hall on the engine kit's stage (SGUI.stage → .sb-stage.mb-stage): its own dark ink in
      .mb-in, the HUD's two stats and the title in the kit's paper panels */
-  .sb-stage.mb-stage{background-color:#170E2C}
+  .sb-stage.mb-stage{background-color:#170E2C;--mb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
   /* the plate's darkest seats are near-flat in the JPEG: the kit's paper grain lies over the plate
      (under every panel) so no region of the stage is one flat colour (T14) */
+  /* …and the answers box wears it too: it sits in the control row, whose blur flattens the plate under it, so
+     a short answer left a flat block (6.8% on "acts", whose band 1 meaning is short — 20 Dec 2026) */
   .sb-stage.mb-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
+    background:var(--mb-grain)}
   /* avatar stickers carry pure-white rims; a shade under white keeps the stage's whites honest */
   .mb-in img{filter:brightness(.965)}
   .mb-st .sg-st-title{color:var(--text)}.mb-st .mb-ttl{display:flex;align-items:baseline;gap:8px}.mb-st .mb-ttl i{color:var(--muted)}
