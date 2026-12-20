@@ -112,6 +112,13 @@ seven breaks in its header).
   voodoo, mosque "a Muslim temple" …) are listed in SAFE.md for the bands 1–4 rewrite, which rewrites meaning and
   sentence together.
 
+- **Found by the sweep's full run: the broken storage link is a file:// thing.** levels.cjs failed "0 kept, sv 12" (1 run in
+  3 alone; nothing in the sweep touched it). Measured: a fresh persistent profile's first page broke its link 7 of 24
+  boots under file:// and 0 of 12 over http (tests/lib/serve.cjs). levels.cjs is served over http now, with hive-minutes'
+  `storageLinked` retry for what is left; 15 of 15 green, and a store that drops `levels` still fails it. Thirteen other
+  tests reload over file:// (aurora-refund, backup-restore, daily-bee, drill-resume, family-topbar, first-run,
+  hive-activity, homework, medals, pin-mandatory, store-seam, trust-v2, wallet-coins) — the same cure, when one flakes.
+
 ## Theme Journeys hold words that were READ (19 Dec 2026) — READ FIRST
 Owner: "Human Body and Medicine … had words like Eric … and analogy in this theme … please check all words and their theme
 classification". Guard: **`tests/theme-tags.cjs`** (@check, node, ~1 s; four breaks in its header).

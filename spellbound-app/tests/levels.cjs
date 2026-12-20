@@ -28,12 +28,29 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined) });
   /* a PERSISTENT profile (13 Oct 2026): this test reloads and reads the levels back — a 5 Oct suite run read "0 kept". An off-the-record context
      can start a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-levels-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1000, height: 800 },
-    executablePath: process.env.SB_CHROME || (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined) });
-  await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_lv')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_lv', '1'); } } catch (e) {} }, SEED);
-  const pg = ctx.pages()[0] || await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + ROOT + '/index.html');
+  /* A FRESH PROFILE WHOSE STORAGE LINK HOLDS (20 Dec 2026; the full run on 8952bebf0 read "0 kept, sv 12", and 1 run in 3
+     alone): about one boot in eight of a fresh profile breaks the page's storage link — every write stays in the renderer
+     and the reloaded page starts on the init script's seed (no levels; migrated to sv 12). That is the browser, not
+     SB_LEVEL (CLAUDE.md, "the broken storage link"; hive-minutes and trust-v2 do the same). So the walk checks the link
+     right after the first boot (wait.cjs storageLinked), before it sets a level; a broken one is discarded and the walk
+     starts again in a fresh profile — three attempts at most, the checks always judge the one that runs (said in the output).
+     And it is SERVED over http (tests/lib/serve.cjs), as the app is: measured the same evening, a fresh profile's first page
+     broke its link 7 of 24 boots under file:// and 0 of 12 over http — the retry is for what is left. */
+  const srv = await require('./lib/serve.cjs').serve(ROOT);
+  let dir, ctx, pg, errs;
+  for (let attempt = 1; ; attempt++) {
+    dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-levels-profile-'));
+    ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1000, height: 800 },
+      executablePath: process.env.SB_CHROME || (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined) });
+    await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_lv')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_lv', '1'); } } catch (e) {} }, SEED);
+    pg = ctx.pages()[0] || await ctx.newPage(); errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto(srv.url + 'index.html');
+    if (!(await booted(pg))) break;
+    if (await require('./lib/wait.cjs').storageLinked(pg)) break;
+    if (attempt >= 3) { console.log('  note the storage link broke at boot in three fresh profiles — judging this one anyway'); break; }
+    console.log(`  note attempt ${attempt}: the storage link broke at boot (a second page never saw the page's write) — a fresh profile`);
+    await ctx.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+  }
   ok(await booted(pg), 'the app booted');
   const r = await pg.evaluate(() => { const L = SB_LEVEL, o = {};
     o.api = ['get', 'set', 'after', 'chip'].every(k => typeof L[k] === 'function');
@@ -83,6 +100,6 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   ok(moved === 'medium', `and its next round's check moves it (${moved})`);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await ctx.close(); fs.rmSync(dir, { recursive: true, force: true });
-  await b.close();
+  await b.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);
 })();
