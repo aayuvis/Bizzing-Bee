@@ -93,8 +93,17 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 Owner: "yes" to rewriting bands 1–4's meanings and sentences after the sweep; "We cannot copy merriam Webster but can get
 as close as we can without triggering copyright claiming". Record **`tools/word-review/REWRITE.md`**; guide
 **`WRITE-GUIDE.md`**. Guard: **`tests/rewrite-cards.cjs`** (@check, node; ten breaks in its header).
-- **Band 1 is applied**: 3,070 cards (of 3,200 read; 112 kept, 18 held back) carry a fresh meaning and sentence for the
-  MAIN sense, written together, read by a second reader and a dominant-sense reader. Bands 2–4 follow the same path.
+- **Bands 1–4 are applied** (band 1 on 20 Dec, bands 2–4 on 21 Dec 2026): **20,413 cards** (of 21,483 read) carry a fresh
+  meaning and sentence for the MAIN sense, written together, read by a second reader and a dominant-sense reader, then
+  scanned against the old card (a meaning that kept the old gloss, a sentence that was a WordNet or stock dictionary
+  example → written fresh; band 1 got the same scan after). 962 kept (104 of them flagged) and 108 held back keep their
+  served card; the lists, by band, are in REWRITE.md. The band is the word's own `y`, never the batch it was written in.
+- **apply-rewrite.cjs indexes by word** (qc-corpus-fixes.json's sections, the theme ledger's rows): a scan per card took
+  9 minutes over 20,000 cards and now ~1 s; the change list was compared with the old applier's, identical.
+- **A word on the stigma list never gets a sentence back** (freaks, looney, crippling, handicapped …: stigma.cjs), and a
+  capitalised place keeps its card for the names pass (Nepal: data-lint §1b). The node suite caught both after the first
+  apply; they are held back, never a test changed. gloss-clean's pins moved from comfortable/verily (rewritten) to
+  anorak/stolid (still the cleaner's work), and it reads `SB_ROOT` now (it loaded the live tree, so a break could not fail it).
 - **`tools/word-review/rewrite.tsv`** (`word ps d s themes why`) → **`node tools/word-review/apply-rewrite.cjs`** (`--dry`
   first; idempotent) writes the shards, the boot sentence, qc-corpus-fixes.json (`definitions` + `sentences`, for a
   regeneration), the safe-ledger row and the theme-ledger row. Then `theme-tags` → wordband → curriculum → feed →

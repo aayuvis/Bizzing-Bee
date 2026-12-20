@@ -7,9 +7,13 @@ breaks in its header).
 
 | band | cards | status |
 |---|---:|---|
-| 1 | 3,200 read · 3,070 rewritten and served · 112 kept · 18 held back | **applied 20 Dec 2026** |
-| 2 | 4,604 written and read twice | merge, validate, apply next |
-| 3–4 | ~13,600 | writers next |
+| 1 | 3,204 read · 3,074 rewritten and served · 112 kept · 18 held back; then 130 changed again by the overlap scan | **applied 20 Dec 2026** (130 + 4 on 21 Dec) |
+| 2 | 4,666 read · 4,431 rewritten and served · 219 kept (32 of them flagged) · 16 held back | **applied 21 Dec 2026** |
+| 3–4 | 13,613 read · 12,908 rewritten and served · 631 kept (72 flagged, ufos) · 74 held back | **applied 21 Dec 2026** |
+
+20,413 cards in all carry a meaning and sentence written for this pass. The bands are each word's own band (`y`), not
+the batch it was written in: the first band 2 batch held four band 1 words (yield, young, zebra, zones) and the last
+about 110 band 3 words.
 
 ## How a card is rewritten
 
@@ -69,6 +73,77 @@ breaks in its header).
 - **Read by a person**: faith words written from the inside (sin, soul, sacred, holy, heaven, gospel, idol, god,
   worship), peoples (jews, indians — now people from India), beef (many Hindu-heritage families), alcohol / beer.
 
+## What bands 2–4 taught (in WRITE-GUIDE.md where it is a rule)
+
+- **A dominant-sense reader on every batch, not just the second reader.** Band 2's second readers let secondary senses
+  stand under the guide's old "keep the old card's everyday sense" (instrument = a tool, furious = a storm, spoke = a
+  wheel rod, tablets = clay, friction = a disagreement). The guide was tightened mid-band and a third reader asked only
+  *is this the sense a child meets first and most?* — band 2 44 changes (with the end of band 1), bands 3–4 81 (five overruled: spearhead
+  and sporty are about as common either way, "do not change to taste"; torments is a heteronym whose respelling is the
+  noun; smelt and spelt as past tenses are British — the fish and the grain stay).
+- **A writer copies more than it knows.** Second readers found old meanings kept word for word or lightly reworded (about
+  50 in one band 2 batch). So every new meaning was scanned against the old one (the same, a run of five or more shared
+  words, or Jaccard ≥ .6): 262 in band 2 and 554 in bands 3–4 went to a fixer — OK when the shared words are the plainest
+  possible, otherwise fresh (band 2: 80 OK, 182 fresh; bands 3–4: 144 OK, 410 fresh).
+- **The old sentences hold dictionary examples.** 736 band 2 and 3,108 band 3–4 sentences were carried over unchanged.
+  Nearly all are the app's own little scenes (named children, already safety-read), but common words carried WordNet's
+  own example sentences and a few stock dictionary examples ("Rain put a damper on our picnic plans", "a spanking new
+  car"): 18 + 38 replaced. **Band 1 got the same scan afterwards**: 117 meanings and 16 sentences changed (130 cards).
+- **US words, again**: a sports "match" is a game (defeated, rivalry, spirit, sung), sandpit → sandbox, telling-off,
+  raver's "disco", prelim's "sports day", slash's day/month date order, smelled/spelled.
+- **The lowercase rule needs an EVERYDAY lowercase sense**: afghans (blankets), danish (the pastry), lent (of lend) and
+  march moved; catholic, pacific and roman did not (their lowercase senses are rare).
+- **A new sentence is safety-read before it is served**: the sweep's screen flagged 1,683 of the new sentences and every
+  one was read; four were rewritten (centrist, champagne, incompetent, heartless) and exorcism's corrected.
+- **Facts get checked by the readers**: billion was "1 followed by 12 zeros" (the old British value), acre, crab's legs,
+  atom, texans, lambert, mil, guerrillas, semesters.
+
+## Held back from bands 2–4 (the served card stays)
+
+- **Flagged by a second reader** (104: 32 in band 2, 72 in bands 3–4) — a
+  name, a genus, a brand, slang or an adult word that needs the owner, not a better card: abby, bates, benjamin, benny,
+  blanc, brent, bum, butt, damned, dexter, dong, drunken, ems, fay, franklin, freaking, gilbert, hays, hicks, hoover,
+  ids, jihad, jonah, judas, nudes, panties, playboy, ritz, russ, sherlock, stoned, abbas, abbott; anas, apis, boobies,
+  bos, bums, cervix, chen, comps, costa, degas, deranged, doped, drunks, fuji, gan, grimes, monte, nils, nude, pacs,
+  pinus, pows, shag, smut, spank, sus, tammy, tipsy, topless, vas, wests, abies, airbus, alcoholics, bongs, chevy, cooter,
+  dongs, gayer, gayest, gib, goonies, heathens, hominem, jordans, lepers, magdalen, malus, manis, meles, midgets, montes,
+  moog, paps, pokies, poon, rebs, slags, strippers, strix, swinger, swingers, thorpe, ursus, uts, vitis, waring, welch.
+- **ufos** (an acronym; owner's remove list), **holocaust** (a named reviewer's word), and every band 1 exclusion.
+- **Refused by the applier** (80; an earlier fix owns the card): words-patch DEF (71) — autism, automatic, badger,
+  burgers, chilly, gamer, insane, kissing, naughty, newton, technical, tells, thrift, aboriginal, acumen, autistic,
+  crippled, cutest, drake, eddy, foil, heathen, hysterical, idle, knockout, lazar, loos, lunacy, lunatic, madman, maiden,
+  maniac, nag, paranoid, pragmatic, protagonist, roomy, sax, scopes, sexton, spicer, wiener, apprehensive, audible,
+  bondage, cartwright, committees, contradictory, cranberry, cuddling, doubtful, drakes, existential, forger, frightful,
+  genet, glide, halcyon, holdup, humus, idolatry, immaculate, infidel, infidels, landau, lunatics, madmen, maniacs,
+  marquis, slough, smuts; words-patch SENT — allegedly; cards.tsv — germ, constellation, wiper, eureka; the sweep
+  dropped the sentence — downer, fatty, amour, pharisees. Several of these are on the owner lists below: the words-patch
+  card is the one served, so a change to them is a words-patch row.
+- **caste, brahmin, brahmins**: a named reviewer's words (editorial policy), like holocaust.
+- **Caught by the node suite after the first apply, and held back** (the data was reset and re-applied without them):
+  freaks, looney, loony, crippling, handicapped, maniacal — words on the stigma list, whose sentences were removed on
+  purpose (tests/stigma.cjs: no served sentence carries one), and the rewrite had given each a sentence; **Nepal** — the
+  new meaning ("a small country in Asia …") is a place named as such (data-lint §1b), so it waits for the names pass
+  with argentine, chile and china. And two band 1 overlap-scan meanings held a part of their word (D1b): cover "goes
+  over" → "goes on top of", devil "a spirit of evil" → "a powerful, wicked spirit".
+
+## For the owner (bands 2–4)
+
+- **Consider removing from the list** (beyond the flags above): bum, brat, cad, cocky, thug(s) (a coded slur), stoned,
+  damned, deers, shag, skint, sods, spanked, thong(s), bondage, coked/cokes/coking, pukes, pushers, cognac, crotch, roms,
+  crippled, venter, hazing, handicapped, lunatics, gonads, hags; names and places — russ, mccoy, beth, benjamin,
+  spencer, timothy, toby, somerset, surrey, gilbert, franklin, reeves, weber, var, aam, clarence, daphne, britt, granger,
+  hotspur, tripoli, sputnik, swede, siemens, spiegel, snoopy, kali, macs, maria, martins, mavis, molly, milos, levant,
+  ironman, abigail, robles, rosa, salix, saran, shaolin, rutherford, macintosh, ceres, primus, thos.
+- **Faith words, for a person who reads from the inside**: purgatory, resurrection, pharisees, infidel(s), heathens,
+  ministerial, templars, kali, sacraments, exorcism, devil(s), jihad, trinity (now "a group of three", numbers),
+  spiritual, ark (now "the flood-story boat, as told in the Bible and the Quran").
+- **Peoples and politics**: aboriginal (the capitalised form is the respectful one), minorities, texans, tories,
+  republicans, democrat, feminism/feminist, fascism/fascist, leftist, liberals, genders (grammar sense kept).
+- **Diaspora readings**: mummy (now the Egyptian mummy; many Indian families say "Mummy"), innings (now baseball; cricket
+  is the diaspora's), beef, alcohol words (whiskey, wine, rum, gin, champagne, cocktails, vodka).
+- **Senses steered safe that a grown-up should glance at**: frisk, trauma(s), nukes, mace, groped (a flashlight),
+  clubbing, booty, coke, bong, cartel, breasts, consummation, consensual.
+
 ## RESPELLING LIST (for the respellings pass, REPORT.md §6 item 5)
 
 A respelling that names the rarer sense of a heteronym (the card keeps the everyday one): bass BAS → BAYS, perfect
@@ -78,6 +153,19 @@ stress "also heard"). Band 2 adds: accent, bows, convert, delegates, permits, pr
 suspects, sol, wound, addict(s), invalid, discount, escort, essays, faux (FAWKS → FOH), putting, recall, replay, refund,
 separate, increase, imports, insult; malformed: ambush, attorney, bazaar, benign, dictionary, devotion, elite,
 fireworks, fiery. No new voice clips (owner).
+
+**Bands 3–4 add** — heteronym respellings naming the other sense: combine, consoles, consort, decrease, decoy, bowing, buffet, contracted,
+duplicates, discounts, elaborate, egress, digested, deserter, incensed, interned, excise, forearm, hakim, misuse,
+overwork, overflow, overlook, overrun, overturn, outright, pasty, primers, perfume, purport, rebound, recount,
+recreate(d/ing), retake, rehash, rewrite, refunds, remake, replays, reprint, rerun(s), retort, router, transplant(s),
+upgrade, upturn, undercut, uplift, implant(s), imprint, inserts, basses, alums, affiliate, chi, maria, midi, mowing, mus,
+lima, junker, leaded, gyro, viola (veye-OH-luh → vee-OH-luh), expose, resume, dictate, bombard, mow. Wrong or malformed:
+skier, societal, dinged, creme, dauphin, hough, mots, matric, leant, lough, ironclad, sowed, winder, wiry, geyser, doer,
+cyan, dialogue, pinot, query, refuges, aluminium, actuary; letter by letter — apartheid, apocalypse, appreciation,
+aspirin, assassin, atrium, balloon, beret, cursor, dessert, disappear, delegation, abscess, accessible, accommodate,
+yacht, zucchini. **Raw ARPAbet a child can see** (exactly four): videophile, malware, quinoa ("K IY2 N OW1 AH0"), wiki
+("W IH1 K IY2") → VIH-dee-oh-feyel, MAL-wehr, KEEN-wah, WIH-kee; the p field needs its own applier (rewrite.tsv carries
+no respelling). No new voice clips (owner).
 
 ## Misspelling-field faults (the `m` column; for a later pass)
 
@@ -102,3 +190,11 @@ reason", "between Wednesday and Friday"). **One was too close and was rewritten*
 blows" with the modifiers swapped — now "to chop at something roughly, again and again". Three are light paraphrases of
 the plainest possible idea and were kept (babies, perfect, spelling). Repeat the sample after each band. MW's licensed
 API (REPORT.md §6 item 2) is still the only way to compare every card.
+
+## Copyright — bands 2–4
+
+
+A spread sample (25 cards, every 700th row of the merged bands 2–4) compared with Merriam-Webster's matching sense under a
+stricter standard than band 1's (a shared FRAME or ORDER counts, not only a shared run): **5 too close and replaced** —
+vaulted, plough, reload, sacraments, reel; 20 fine (stubby, dimes and squat are the plainest possible idea). The longest
+shared run in the sample was 5 words. A larger sample (~100) is the owner's call.
