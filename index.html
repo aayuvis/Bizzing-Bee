@@ -367,10 +367,10 @@
   }, 1200); });
 }catch(e){} })();
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261220a">
-<link rel="stylesheet" href="tokens.css?v=20261220a">
-<link rel="stylesheet" href="worlds4.css?v=20261220a">
-<link rel="stylesheet" href="bizzing-avatars.css?v=20261220a">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261221a">
+<link rel="stylesheet" href="tokens.css?v=20261221a">
+<link rel="stylesheet" href="worlds4.css?v=20261221a">
+<link rel="stylesheet" href="bizzing-avatars.css?v=20261221a">
 
 <style>
   *{box-sizing:border-box}
@@ -2541,7 +2541,7 @@
   .mb-hear:hover,.mb-ask:hover{background:rgba(255,255,255,.18)}
   .mb-ask.on{background:rgba(139,107,214,.28);border-color:rgba(160,130,230,.5)}
   .mb-answers{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:13px;
-    background:rgba(12,7,28,.45);border:1px solid var(--mb-line);font-size:13px;line-height:1.45;color:var(--mb-dim)}
+    background:var(--mb-grain,none),rgba(12,7,28,.45);border:1px solid var(--mb-line);font-size:13px;line-height:1.45;color:var(--mb-dim)}
   .mb-answers b{color:var(--mb-ink);font-weight:800}
   .mb-spellrow{display:flex;gap:8px;flex-wrap:wrap}
   .mb-input{flex:1;min-width:150px;min-height:48px;padding:11px 15px;border-radius:14px;
@@ -2678,11 +2678,13 @@
   .mb-st-ctrl:empty{display:none}
   /* the hall on the engine kit's stage (SGUI.stage → .sb-stage.mb-stage): its own dark ink in
      .mb-in, the HUD's two stats and the title in the kit's paper panels */
-  .sb-stage.mb-stage{background-color:#170E2C}
+  .sb-stage.mb-stage{background-color:#170E2C;--mb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
   /* the plate's darkest seats are near-flat in the JPEG: the kit's paper grain lies over the plate
      (under every panel) so no region of the stage is one flat colour (T14) */
+  /* …and the answers box wears it too: it sits in the control row, whose blur flattens the plate under it, so
+     a short answer left a flat block (6.8% on "acts", whose band 1 meaning is short — 20 Dec 2026) */
   .sb-stage.mb-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
+    background:var(--mb-grain)}
   /* avatar stickers carry pure-white rims; a shade under white keeps the stage's whites honest */
   .mb-in img{filter:brightness(.965)}
   .mb-st .sg-st-title{color:var(--text)}.mb-st .mb-ttl{display:flex;align-items:baseline;gap:8px}.mb-st .mb-ttl i{color:var(--muted)}
@@ -3072,8 +3074,8 @@
 @media (prefers-reduced-motion:reduce){.sb-wave-arm{animation:none}}
 :root[data-motion="off"] .sb-wave-arm{animation:none}
 </style>
-  <link rel="stylesheet" href="saga2.css?v=20261220a">
-  <link rel="stylesheet" href="a11y.css?v=20261220a">
+  <link rel="stylesheet" href="saga2.css?v=20261221a">
+  <link rel="stylesheet" href="a11y.css?v=20261221a">
 </head>
 <body>
 <script>
@@ -3548,10 +3550,10 @@
 </div>
 <!-- store.js is the storage seam and must be the FIRST deferred script: files that read storage
      while they load (auth.js, worlds4.js, telemetry.js) find it in place. -->
-<script defer src="store.js?v=20261220a"></script>
-<script defer src="icons.js?v=20261220a"></script>
-<script defer src="icons-art.js?v=20261220a"></script>
-<script defer src="cover-art.js?v=20261220a"></script>
+<script defer src="store.js?v=20261221a"></script>
+<script defer src="icons.js?v=20261221a"></script>
+<script defer src="icons-art.js?v=20261221a"></script>
+<script defer src="cover-art.js?v=20261221a"></script>
 <script>/* Deferred scripts run after parsing, so this call has to wait for them —
    inline script runs at parse time and would find SB_ICON_MOTION undefined. The old
    try/catch would have swallowed that silently and simply left icon motion off. */
@@ -3604,47 +3606,47 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 </script>
 <!-- Backend config + the real-accounts adapter. Both are inert until sb-config.js
      carries a project URL and anon key, so shipping them changes nothing yet. -->
-<script defer src="sb-config.js?v=20261220a"></script>
-<script defer src="voice-cdn.js?v=20261220a"></script>
-<script>window.SB_ASSET_V="?v=20261220a";</script>
+<script defer src="sb-config.js?v=20261221a"></script>
+<script defer src="voice-cdn.js?v=20261221a"></script>
+<script>window.SB_ASSET_V="?v=20261221a";</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
-<script defer src="boot-lazy.js?v=20261220a"></script>
-<script defer src="curriculum-data.js?v=20261220a"></script>
-<script defer src="kid-safe.js?v=20261220a"></script>
-<script defer src="wordband.js?v=20261220a"></script>
-<script defer src="themes-data.js?v=20261220a"></script>
-<script defer src="quotes.js?v=20261220a"></script>
-<script defer src="trivia-data.js?v=20261220a"></script>
-<script defer src="tips-data.js?v=20261220a"></script>
-<script defer src="voice-manifest.js?v=20261220a"></script>
-<script defer src="voice-adv-manifest.js?v=20261220a"></script>
-<script defer src="voice-review.js?v=20261220a"></script>
-<script defer src="app.js?v=20261220a"></script>
-<script defer src="avatar-png.js?v=20261220a"></script>
-<script defer src="game-art.js?v=20261220a"></script>
-<script defer src="avatars.js?v=20261220a"></script>
-<script defer src="avatar-greetings.js?v=20261220a"></script>
-<script defer src="avatar-cards.js?v=20261220a"></script>
-<script defer src="app2.js?v=20261220a"></script>
-<script defer src="pricing.js?v=20261220a"></script>
-<script defer src="auth.js?v=20261220a"></script>
-<script defer src="supabase-auth.js?v=20261220a"></script>
-<script defer src="telemetry.js?v=20261220a"></script>
-<script defer src="bizzing-wallet.js?v=20261220a"></script>
-<script defer src="bizzing-avatars.js?v=20261220a"></script>
-<script defer src="bizzing-activity.js?v=20261220a"></script>
-<script defer src="family-shell.js?v=20261220a"></script>
-<script defer src="trail-road.js?v=20261220a"></script>
+<script defer src="boot-lazy.js?v=20261221a"></script>
+<script defer src="curriculum-data.js?v=20261221a"></script>
+<script defer src="kid-safe.js?v=20261221a"></script>
+<script defer src="wordband.js?v=20261221a"></script>
+<script defer src="themes-data.js?v=20261221a"></script>
+<script defer src="quotes.js?v=20261221a"></script>
+<script defer src="trivia-data.js?v=20261221a"></script>
+<script defer src="tips-data.js?v=20261221a"></script>
+<script defer src="voice-manifest.js?v=20261221a"></script>
+<script defer src="voice-adv-manifest.js?v=20261221a"></script>
+<script defer src="voice-review.js?v=20261221a"></script>
+<script defer src="app.js?v=20261221a"></script>
+<script defer src="avatar-png.js?v=20261221a"></script>
+<script defer src="game-art.js?v=20261221a"></script>
+<script defer src="avatars.js?v=20261221a"></script>
+<script defer src="avatar-greetings.js?v=20261221a"></script>
+<script defer src="avatar-cards.js?v=20261221a"></script>
+<script defer src="app2.js?v=20261221a"></script>
+<script defer src="pricing.js?v=20261221a"></script>
+<script defer src="auth.js?v=20261221a"></script>
+<script defer src="supabase-auth.js?v=20261221a"></script>
+<script defer src="telemetry.js?v=20261221a"></script>
+<script defer src="bizzing-wallet.js?v=20261221a"></script>
+<script defer src="bizzing-avatars.js?v=20261221a"></script>
+<script defer src="bizzing-activity.js?v=20261221a"></script>
+<script defer src="family-shell.js?v=20261221a"></script>
+<script defer src="trail-road.js?v=20261221a"></script>
 <!-- the Word Atlas itself (trail.js, ~49 KB gz) and its curriculum (trail-data.js, ~75 KB gz) are lazy since the road to
      4.5, P1.13 step 3 (boot-lazy `atlas`): Home's "You are here" and Continue read the ROAD only — trail-home-data.js
      (generated by tools/build-trail-home.cjs) and trail-home.js (the frontier, one copy, which trail.js builds on).
      BEFORE app3.js, so its very first render already knows the child's next stop (the hello picks from it: trust-v2). -->
-<script defer src="trail-home-data.js?v=20261220a"></script>
-<script defer src="trail-home.js?v=20261220a"></script>
-<script defer src="app3.js?v=20261220a"></script>
-<script defer src="worlds4.js?v=20261220a"></script>
+<script defer src="trail-home-data.js?v=20261221a"></script>
+<script defer src="trail-home.js?v=20261221a"></script>
+<script defer src="app3.js?v=20261221a"></script>
+<script defer src="worlds4.js?v=20261221a"></script>
   <!-- saga-art/*.js, saga-art-dom.js and saga2.js (the arcade engines, ~110KB gzipped) are
        NOT boot scripts any more: boot-lazy.js loads them, in order, at the door of a game. -->
   <!-- trivia.js (Bee Trivia, unreachable since the games rebuild), trivia-icons.js (the chapter stickers of Trivia
