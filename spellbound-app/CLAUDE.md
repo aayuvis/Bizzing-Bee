@@ -696,6 +696,14 @@ Brief rows P3.1/P3.2, P3.7, P3.8, P3.10–P3.16 (bee-chat-brief-4.5 §4). The ru
   `testerOn()`; `modeOn` gates the tile AND `#/lore/build`). GAMES-LEDGER records it as an owner row — **the owner must
   name the Word Lore mode it replaces, or confirm the exception, before signing the forge table off.** Guard:
   **`tests/lore-build.cjs`**.
+  **Found by the MW sample's full run (22 Dec 2026): a word built only of roots got one look-alike at Medium.**
+  forge-core's `rack` borrows decoys only from fronts and ends, so tele + scope (22 rows: tele-, micro-, bio-, geo-,
+  photo-, thermo- words) got its family decoy alone where Medium promises four — 3 tiles, built by a random placer one
+  time in six. WF1's average (3.69%) hid it, and lore-build saw it only on the day its seed drew telescope first. Medium
+  now fills the shortfall from the table's other roots (own seed key `%`, so no other rack moved: 22,880 of 23,840
+  racks identical), never a root that starts like one of the word's own parts (graph / graphy). WF1's random placer: 2.47%.
+  forge-data checks every Medium row at every seed (the old rack fails it; a planted row whose twins are unlisted
+  fails it without the twin rule). This changes Word Forge's Medium too: same core, same table.
 - **New and changed guards** (each proved by breaking; how is in each header): `analogy-stage`, `hud-emoji`,
   `game-juice`, `lore-build` (new); `touch-targets` (every control, 19 screens), `live-prompts` (§6–8), `atlas-contrast`
   (reads `[data-glyph]`), `analogies` (its two answer-leak checks read the whole run screen, because the answers moved

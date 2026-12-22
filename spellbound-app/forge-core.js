@@ -78,6 +78,21 @@
     var want = level === 'hard' ? Math.max(4, 6 - row.parts.length + 2) : (row.parts.length <= 2 ? 4 : 2);
     var dec = shuffled(fam, hash(row.w + '*' + seed)).slice(0, want);
     for (var i = 0; dec.length < want && i < others.length; i++) dec.push(others[i]);
+    /* A word built only of roots (tele + scope) has no front or end to borrow, so Medium dealt it one
+       look-alike where it promises four, and a random placer built it one time in six. Its rack fills
+       from the table's other roots, the meaning deciding (micro + scope is a word, and not this one).
+       A root that starts like one of the word's own parts (graph / graphy, phon / phone) is never dealt:
+       it would be a second way to spell the same piece, not a look-alike. */
+    if (level === 'medium' && dec.length < want) {
+      var mine = row.parts.concat(Object.keys(row.confusable || {}).reduce(function (a, k) { return a.concat(row.confusable[k] || []); }, []));
+      var near = function (s) { return mine.some(function (p) { return p.indexOf(s) === 0 || s.indexOf(p) === 0; }); };
+      var roots = [];
+      (table || []).forEach(function (r) { if (r === row) return;
+        r.parts.forEach(function (s, j) { if (have[s] || r.kinds[j] !== 'root' || near(s)) return;
+          have[s] = 1; roots.push({ s: s, m: r.partMeanings[j], k: 'root', real: -1 }); }); });
+      roots = shuffled(roots, hash(row.w + '%' + seed));
+      for (var q = 0; dec.length < want && q < roots.length; q++) dec.push(roots[q]);
+    }
     var tiles = parts.concat(dec);
     if (level === 'hard') tiles = tiles.filter(function (t) { return t.k !== 'root'; });
     return shuffled(tiles, hash(row.w + '@' + seed));
