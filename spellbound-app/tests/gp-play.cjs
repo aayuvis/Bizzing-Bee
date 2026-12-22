@@ -9,7 +9,8 @@
      GP7   4× CPU throttle: race time keeps to the wall clock ± 3% (physics on a fixed step)
      GP13  #/play/grandprix opens the Grand Prix; Back returns to Play (from the menu and from
            a race)
-     §2.9  drawDist falls 100 → 70 under 50fps (headless draws in software, so it falls here);
+     §2.9  drawDist falls 100 → 70 under 50fps and comes back only above 58 — checked on every frame of
+           a 4× throttled leg (it must fall) and a free one (it climbs back through the band);
            a phone's canvas is capped at DPR 1.5; puffs never exceed 120
      §2.7  a best lap is kept per track + difficulty and races as a see-through ghost next time;
            the Cup is four races in one sitting, each track's words from its family, standings
@@ -25,6 +26,12 @@
    handing paint over without the wallet → §2.7. And (13 Oct 2026, P3.19): the garage selling again → "prints no
    price" fails (9 buy buttons); a painted kart pulling 5% harder → "skins never change handling" fails (56.03 s vs
    56.7 s).
+   And (22 Dec 2026) §2.9's draw range: the check read the LAST frame alone and wanted 100 at 50fps and up, but the rule
+   is a latch (back to 100 only above 58), so a correct race climbing back through 50–58 failed it — 1 run in 4 alone
+   ("ends 70 at 57fps"), and the MW sample's third full run ("at 51fps … 70"). It now reads every frame of a 4×
+   throttled leg and a free one at 800×500 (the free leg reaches 60fps here, so the climb back is exercised). Broken in
+   a scratch root, each watched to fail: never falling → both checks ("22fps, 100 bands"); back above 50, not 58 → the
+   latch ("50fps, 70 → 100"); never coming back → the latch ("59fps, 70 → 70").
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/gp-play.cjs                        */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -123,13 +130,37 @@ const CHROME = process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-
 
   /* ---------------- §2.9: draw range and puffs ---------------- */
   if (want('PERF')) {
-    const pg = await b.newPage({ viewport: { width: 1280, height: 800 } }); pg.on('pageerror', e => errs.push(e.message));
+    const pg = await b.newPage({ viewport: { width: 800, height: 500 } }); pg.on('pageerror', e => errs.push(e.message));
     await pg.addInitScript(SEED()); await pg.goto('file://' + ROOT + '/index.html'); await booted(pg); await lazy(pg, 'arcade');
     await launch(pg, {});
-    const p = await pg.evaluate(async () => { const R = window._race; R.clearBoxes(); R.toStraight(80); R.steerTo(0.97); R.setV(1);
-      let maxP = 0; const t0 = performance.now(); while (performance.now() - t0 < 4000) { await new Promise(r => requestAnimationFrame(r)); R.steerTo(0.97); R.setV(1); maxP = Math.max(maxP, R.state().puffs); }
-      const s = R.state(); return { dd: s.drawDist, fps: s.fps, maxP }; });
-    ok(p.fps < 50 ? p.dd === 70 : p.dd === 100, `§2.9: at ${p.fps}fps the draw range is ${p.dd} bands (100, or 70 under 50fps)`);
+    /* Two legs, so the latch is made to work rather than left to the machine's frame rate: 2.5 s under a 4× CPU
+       throttle (~21fps here: the range MUST fall), then 4 s free (the frame rate climbs back through 50–58, where the
+       range must hold, and past 58 on a quiet machine, where it must come back). */
+    const leg = ms => pg.evaluate(async ms => { const R = window._race; R.clearBoxes(); R.toStraight(80); R.steerTo(0.97); R.setV(1);
+      let maxP = 0; const tr = []; const t0 = performance.now(); while (performance.now() - t0 < ms) { await new Promise(r => requestAnimationFrame(r)); R.steerTo(0.97); R.setV(1); const s = R.state(); maxP = Math.max(maxP, s.puffs); tr.push([s.fps, s.drawDist]); }
+      const s = R.state(); return { dd: s.drawDist, fps: s.fps, maxP, tr }; }, ms);
+    const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const slow = await leg(2500);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const free = await leg(4000);
+    const p = { dd: free.dd, fps: free.fps, maxP: Math.max(slow.maxP, free.maxP), tr: slow.tr.concat(free.tr) };
+    ok(slow.fps < 50 && slow.dd === 70, `§2.9: a 4× CPU throttle takes the frame rate under 50 and the draw range to 70 (${slow.fps}fps, ${slow.dd} bands)`);
+    /* The rule is a LATCH (saga2.js §2.9): 100 → 70 when the frame rate falls under 50, back to 100 only above 58.
+       Between 50 and 58 either range is right, and which one is the history's. The first version of this check read
+       the last frame alone and wanted 100 at anything from 50 up, so it failed a correct race that had fallen under
+       50 and was climbing back (22 Dec 2026, the full run: "at 51fps the draw range is 70"). It reads EVERY frame
+       now, against the rule as written. The fps is the state's, rounded, so the borders take half a frame. */
+    const bad = []; let prev = null, falls = 0, rises = 0;
+    p.tr.forEach(([f, d], i) => {
+      let fine;
+      if (f <= 49) fine = d === 70;                       // under 50: the range must have fallen
+      else if (f >= 59) fine = d === 100;                 // over 58: it must have come back
+      else fine = prev === null || d === prev || (prev === 100 && d === 70 && f === 50) || (prev === 70 && d === 100 && f === 58);
+      if (prev === 100 && d === 70) falls++; if (prev === 70 && d === 100) rises++;
+      if (!fine && bad.length < 3) bad.push(`frame ${i}: ${f}fps, ${prev} → ${d}`);
+      prev = d; });
+    const lo = Math.min(...p.tr.map(t => t[0])), hi = Math.max(...p.tr.map(t => t[0]));
+    ok(p.tr.length > 30 && !bad.length, `§2.9: the draw range keeps the latch on every frame — 70 under 50fps, 100 over 58, held between (${p.tr.length} frames at ${lo}–${hi}fps, ${falls} fall(s), ${rises} rise(s), ends ${p.dd} at ${p.fps}fps${bad.length ? '; WRONG ' + bad.join('; ') : ''})`);
     ok(p.maxP > 10 && p.maxP <= 120, `§2.9: puffs stay at or under 120 (most at once: ${p.maxP}, on the verge flat out)`);
     await pg.close();
   }
