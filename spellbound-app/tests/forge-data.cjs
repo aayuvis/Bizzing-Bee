@@ -13,7 +13,8 @@
               that names the part placed AND the part needed — and a family decoy quotes the rule
               (-able/-ible, assimilation, -or after a Latin root, the root's other form, the Latin
               or Greek form of the word).
-     WF1      a random placer solves under 5% of Medium forges, and over 300 seeded rounds it earns
+     WF1      every Medium rack holds its promised look-alikes, row by row (four for a two-part word);
+              a random placer solves under 5% of Medium forges, and over 300 seeded rounds it earns
               0 coins (forge-core's roundPay: Medium pays only at half a round; Easy never — tiles
               alone); a random typist spells nothing at Hard/Champ. A perfect player does get paid,
               so the zero is the gate and not a dead pay path.
@@ -147,6 +148,18 @@ for (const r of rows) for (let s = 0; s < 40; s++) {
   else { const keep = p1.map((t, k) => g1.wrong.some(x => x.slot === k) ? null : t); if (C.grade(r, randomForge(r, rack, keep)).ok) solved2++; }
 }
 const rate = solved / trials, rate2 = (solved + solved2) / trials;
+/* WF1, row by row: the average above hid the words built only of roots. tele + scope had no front or end to
+   borrow, so Medium dealt it ONE look-alike where it promises four — a random placer built it one time in six, and
+   lore-build found it only on the day its seed drew telescope first (22 Dec 2026). Every Medium row, every seed. */
+const MEDIUM = rows.filter(r => r.parts.length >= 3 || Object.keys(r.confusable || {}).length);
+const shortRack = [];
+for (const r of MEDIUM) for (let s = 0; s < 40; s++) {
+  const rack = C.rack(r, 'medium', rows, s), want = r.parts.length + (r.parts.length <= 2 ? 4 : 2);
+  const holds = r.parts.every(p => rack.some(t => t.s === p)), extra = rack.filter(t => t.real === -1);
+  const twin = extra.filter(t => t.k === 'root' && r.parts.some(p => p !== t.s && (p.indexOf(t.s) === 0 || t.s.indexOf(p) === 0)) && !Object.values(r.confusable || {}).some(a => a.indexOf(t.s) >= 0));
+  if (!holds || rack.length < want || twin.length) { shortRack.push(`${r.w}@${s}: ${rack.length}/${want}${twin.length ? ' twin ' + twin.map(t => t.s).join(',') : ''}`); break; }
+}
+ok(!shortRack.length, `every Medium row's rack holds its parts and its promised look-alikes (four for two parts, two for more), no borrowed root a second spelling of a part, at every seed (${MEDIUM.length} rows × 40${shortRack.length ? ' — ' + shortRack.slice(0, 6).join('; ') : ''})`);
 ok(rate < 0.05, `random placement solves ${(rate * 100).toFixed(2)}% of Medium forges on the first try (< 5%; with the second try, ${(rate2 * 100).toFixed(2)}% — which never pays)`);
 let coins = 0, perfect = 0;
 for (let round = 0; round < 300; round++) {
