@@ -171,6 +171,11 @@ seven breaks in its header).
   checked after the first boot with up to three fresh profiles, the seed skipping the probe's page, and it reads
   `SB_ROOT`. 8 of 8 green after with no note; a snapshot never saved (a reload counts all four milestones again) fails it
   "4 → 8", a band milestone on every render fails three checks.
+  **gp-play's draw-range check took the third run's red (22 Dec 2026)**: "at 51fps the draw range is 70" — a CORRECT race.
+  saga2.js §2.9 is a latch (100 → 70 under 50fps, back only above 58) and the check read the last frame alone, wanting
+  100 from 50 up; alone it failed 1 run in 4. It reads every frame now, of a 4× throttled leg (the range must fall) and
+  a free leg at 800×500 (it climbs back through the band and past 58): never falling, rising at 50 and never rising each
+  fail it. **A check on an adaptive setting reads the rule's hysteresis, not one frame.**
 - **Found by the misspelling fix's full runs (20–21 Dec 2026), both fixed at the cause, never a ceiling:**
   - **mockbee-stage, desktop turn, flat 6.8%** (deterministic): band 1 gave "acts" a short meaning, and the dark answers box
     under the blurred control row went one flat colour. The box wears the stage's own grain now (`--mb-grain` on
