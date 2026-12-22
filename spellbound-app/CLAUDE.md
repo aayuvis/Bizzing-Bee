@@ -131,6 +131,11 @@ as close as we can without triggering copyright claiming". Record **`tools/word-
   listed in REWRITE.md for a later pass.
 - **For the owner**: the remove/name/faith lists and the RESPELLING LIST (a respelling naming a heteronym's rarer sense;
   no new voice) are in REWRITE.md.
+- **The Merriam-Webster sample (22 Dec 2026, owner: "Run MW sample")**: 100 live cards against every sense and example on
+  their MW pages (kept in the scratchpad only, never in the repo). Sentences clean (≤3 shared words, all collocations);
+  **26 meanings shared MW's frame and were rewritten** (slice had 7 words verbatim), each re-compared after (≤2 shared
+  words). About one plain card in five converges on a dictionary frame; only MW's licensed API can check every card. A
+  rewritten meaning is a `rewrite.tsv` row, never a shard edit; compare it with the page again before applying.
 
 ## Every sentence a child hears was read (20 Dec 2026, the word audit) — READ FIRST
 Owner: the audit found unsafe example sentences (limply: a body hanging from a tree; gave: a black eye) and the sweep came

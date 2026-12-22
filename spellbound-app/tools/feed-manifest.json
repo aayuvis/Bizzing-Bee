@@ -1,5 +1,5 @@
 {
- "total": 29044,
+ "total": 29045,
  "agnostic": 3828,
  "byKind": {
   "place": 9,
@@ -10,7 +10,7 @@
   "hook": 1504,
   "origin": 3154,
   "play": 3464,
-  "spotlight": 5684,
+  "spotlight": 5685,
   "analogy": 1141,
   "sounds": 618,
   "saying": 1259,
@@ -63,7 +63,7 @@
   [
    9,
    "the Big Stage",
-   2756
+   2757
   ]
  ],
  "wordCardsByBand": [
@@ -152,14 +152,14 @@
    9,
    [
     291,
-    413,
+    414,
     616,
     1318
    ]
   ]
  ],
  "stigmaDropped": 4,
- "nearDuplicatesDropped": 1278,
+ "nearDuplicatesDropped": 1277,
  "nearDuplicateExamples": [
   [
    "uq-u1-1",
