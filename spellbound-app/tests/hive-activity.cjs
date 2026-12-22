@@ -12,8 +12,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.resolve(__dirname, '..');
-const URL = 'file://' + ROOT + '/index.html';
+const ROOT = process.env.SB_ROOT ? path.resolve(process.env.SB_ROOT) : path.resolve(__dirname, '..');   // SB_ROOT: a scratch root, to break it
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 /* Ahana stands on the last Meadow stop (u11): u1–u10 and both checkpoints are behind her */
@@ -32,13 +31,32 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
      context holds localStorage in memory, and on a loaded machine a reload there can start the page on EMPTY
      storage — the P0 full run read "4 → 0" milestones, i.e. nothing survived, not something counted twice
      (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72). */
-  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-hive-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1100, height: 900 },
-    executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
-  await ctx.clock.install();
-  await ctx.addInitScript(s => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.removeItem('bizzing.activity'); localStorage.setItem('t_seed', '1'); } }, SEED);
-  const pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto(URL); await pg.waitForTimeout(3000);
+  /* A FRESH PROFILE WHOSE STORAGE LINK HOLDS, SERVED OVER HTTP (22 Dec 2026; the full run on 85360069b read "4 → 0" again,
+     with reloadSettled's note "the browser never held what the page wrote"): about one boot in eight of a fresh profile
+     under file:// breaks the page's storage link — the milestones stay in the renderer and the reloaded page starts on the
+     init script's seed, with no feed at all. That is the browser, not the drop-in (CLAUDE.md, "the broken storage link is
+     a file:// thing"). So, as levels.cjs does: the app is SERVED over http (tests/lib/serve.cjs; a fresh profile's first
+     page broke its link 7 of 24 boots under file://, 0 of 12 over http), and the link is checked right after the first
+     boot (wait.cjs storageLinked), before anything is counted — a broken one is discarded and the walk starts again in a
+     fresh profile, three attempts at most; the checks always judge the one that runs (said in the output). The seed skips
+     the storage probe's page, so a probe never writes the seed over what a page left. */
+  const srv = await require('./lib/serve.cjs').serve(ROOT);
+  const URL = srv.url + 'index.html';
+  let dir, ctx, pg;
+  for (let attempt = 1; ; attempt++) {
+    dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-hive-profile-'));
+    ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1100, height: 900 },
+      executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+    await ctx.clock.install();
+    await ctx.addInitScript(s => { if (/storage-probe\.html$/.test(location.pathname)) return;
+      if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.removeItem('bizzing.activity'); localStorage.setItem('t_seed', '1'); } }, SEED);
+    pg = ctx.pages()[0] || await ctx.newPage(); errs.length = 0; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto(URL); await pg.waitForTimeout(3000);
+    if (await require('./lib/wait.cjs').storageLinked(pg)) break;
+    if (attempt >= 3) { console.log('  note the storage link broke at boot in three fresh profiles — judging this one anyway'); break; }
+    console.log(`  note attempt ${attempt}: the storage link broke at boot (a second page never saw the page's write) — a fresh profile`);
+    await ctx.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+  }
   await pg.evaluate(() => new Promise(r => SB_LAZY.need('atlas', r)));
   const feed = () => pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('bizzing.activity') || 'null'); } catch (e) { return null; } });
   ok(await pg.evaluate(() => !!(window.BZ_ACTIVITY && BZ_ACTIVITY.trackActivity && BZ_ACTIVITY.trackMilestone)), 'the family drop-in is loaded as a classic script (window.BZ_ACTIVITY)');
@@ -99,6 +117,6 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await ctx.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
-  await b.close();
+  await b.close(); srv.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);
 })();

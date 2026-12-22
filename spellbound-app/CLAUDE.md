@@ -163,9 +163,14 @@ seven breaks in its header).
 - **Found by the sweep's full run: the broken storage link is a file:// thing.** levels.cjs failed "0 kept, sv 12" (1 run in
   3 alone; nothing in the sweep touched it). Measured: a fresh persistent profile's first page broke its link 7 of 24
   boots under file:// and 0 of 12 over http (tests/lib/serve.cjs). levels.cjs is served over http now, with hive-minutes'
-  `storageLinked` retry for what is left; 15 of 15 green, and a store that drops `levels` still fails it. Thirteen other
+  `storageLinked` retry for what is left; 15 of 15 green, and a store that drops `levels` still fails it. Twelve other
   tests reload over file:// (aurora-refund, backup-restore, daily-bee, drill-resume, family-topbar, first-run,
-  hive-activity, homework, medals, pin-mandatory, store-seam, trust-v2, wallet-coins) — the same cure, when one flakes.
+  homework, medals, pin-mandatory, store-seam, trust-v2, wallet-coins) — the same cure, when one flakes.
+  **hive-activity took it on 22 Dec 2026** (the MW sample's second full run read "4 → 0", reloadSettled's note naming the
+  broken link; 8 of 8 green alone on file:// before, so 1 boot in many under the suite's load): served over http, the link
+  checked after the first boot with up to three fresh profiles, the seed skipping the probe's page, and it reads
+  `SB_ROOT`. 8 of 8 green after with no note; a snapshot never saved (a reload counts all four milestones again) fails it
+  "4 → 8", a band milestone on every render fails three checks.
 - **Found by the misspelling fix's full runs (20–21 Dec 2026), both fixed at the cause, never a ceiling:**
   - **mockbee-stage, desktop turn, flat 6.8%** (deterministic): band 1 gave "acts" a short meaning, and the dark answers box
     under the blurred control row went one flat colour. The box wears the stage's own grain now (`--mb-grain` on
