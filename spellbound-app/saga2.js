@@ -3544,7 +3544,7 @@
         '<div class="gp-fin-row"><span>Best lap</span><b>'+fmt(best)+(newBest?' <em class="gp-fin-new">new ghost</em>':'')+'</b></div>'+
         '<div class="gp-fin-row"><span>Box words</span><b data-gp-words>'+right+' of '+met+' right'+(clean?' · '+clean+' Clean':'')+'</b></div>'+
         '<div class="gp-fin-row"><span>Power-ups</span><b>earned '+earned.length+' '+pw(earned)+' · used '+used.length+'</b></div>'+
-        '<div class="gp-fin-row"><span>Driving</span><b>'+cleanBends+' clean bends · '+drifts+' drifts · '+drivePts+' points</b></div>'+
+        '<div class="gp-fin-row"><span>Driving</span><b>'+cleanBends+' clean bend'+(cleanBends===1?'':'s')+' · '+drifts+' drift'+(drifts===1?'':'s')+' · '+drivePts+' points</b></div>'+
         '<div class="gp-fin-row"><span>Coins</span><b data-gp-coins="'+coins+'">'+coins+' coin'+(coins===1?'':'s')+(contest?' (a podium with 70% of the words right)':'')+'</b></div>'+
         (lvl&&lvl.dropped?'<div class="gp-fin-kind">'+esc2(lvl.line||('Let’s warm up on '+lvl.level+'. You can move back up any time.'))+'</div>':'')+
         (lvl&&lvl.offerUp?'<button class="sg-rbtn" id="gp-up">Ready for '+esc2((SB_LEVEL.LABEL&&SB_LEVEL.LABEL[lvl.offerUp])||lvl.offerUp)+'?</button>':'')+
@@ -3576,7 +3576,7 @@
       '<ol class="sg-howto-steps gp-how-l">'+
       how(SGUI.chev(-1)+SGUI.chev(1),'Steer','with '+(TCH?'the arrow buttons.':'← and →, or the arrow buttons.')+(LINE_ON?' The gold line on the road is the quick way round.':''))+
       how(GP_BRAKE(),'Brake','for the big bends'+(TCH?'':' (↓)')+'. Hold it into the bend and let go for a drift boost.')+
-      how('<img src="app-art/gart/item-box.webp" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
+      how('<img src="app-art/gart/item-box.webp" loading="lazy" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
       how(PWSVG.turbo,'Use it','with a tap on the round slot'+(TCH?'.':', or Space.'))+
       '</ol>'+
       '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">To the grid</button></div>';
