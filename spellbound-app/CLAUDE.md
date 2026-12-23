@@ -175,7 +175,8 @@ library … find where they fit" and "swipe must be there".
   23 breaks, `walk` names in its header).
   - **Learn is a painted road** (app3-simple.js `sbsLearn`): one region's stops as honey cells on its own map, a gold path as far as
     the child has walked, their avatar standing on the next stop with the one honey button (Start / Carry on). A locked cell opens
-    nothing. Names go through `stopName` (app3-shared.js: no bracketed note, hyphens that never end a line).
+    nothing. Names go through `stopName` (app3-shared.js: no bracketed note, hyphens that never end a line). The road shows a long one short
+    (`sbsRoadName`: "Medical Suffixes", "neuro- / cardio- / osteo- …"); the walk opens with all of it.
   - **One tap is INSIDE the stop: THE WALK** (app3-walk.js, boot-lazy `scrWalk`, nav `walk`, `#/walk`). No menu of steps. Ten words in
     about five minutes, one thing a screen: a scene of the stop's own explainer (its picture, its recorded narrator) · look at a word,
     hide it, BUILD it from pieces · pick its missing letters · tap the word you hear · hear it and TYPE it, never on the screen
