@@ -88,7 +88,9 @@
     pron: 'word-pron.js',
     alts: 'word-alternates.js',         // other senses on a word card
     syn: 'word-synonyms.js',            // 1-2 short meanings per word
+    quoteSeed: 'quotes.js',             // the first quotes; the library adds to them, so it runs after (DEPS)
     quotes: 'quotes-lib.js',
+    tips: 'tips-data.js',               // the grown-ups' coaching tips (Parent Zone; the original layout's Home)
     fig: 'figurative-data.js',          // similes + idioms
     lessons: 'lessons-data.js',
     vocab26: 'nsf-vocab26-data.js',
@@ -204,7 +206,7 @@
     scrGym: 'app3-gym.js',         // the Word Gym, the drill, revisions, traps, the coach desk, the first word
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
-    scrSimple: 'app3-simple.js',   // Bee Simple: the simpler layout over the same app (#/simple)
+    scrSimple: 'app3-simple.js',   // the five-tab layout every child opens (index.html preloads it for a returning speller)
     scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (or ten words of a child's own list): scenes, building, picking, spelling
     scrLists: 'app3-lists.js',     // Bee Simple's My lists: a child's own word lists (#/mylists)
     scrSwipe: 'app3-swipe.js',     // Bee Simple's swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
@@ -237,7 +239,7 @@
        whose chapter is an `ai` ref resolves through SB_ADV_CONCEPTS — without it chOf()
        is undefined and setsOf() throws. The idle queue used to hide that. */
     atlas: ['words1', 'trail', 'trailCode', 'concepts', 'cscript', 'southasia', 'advConcepts', 'objectives', 'adv'],   // adv: the Ultra road reads ADV.pool()
-    quotes: ['words1', 'quotes'],
+    quotes: ['words1', 'quoteSeed', 'quotes'],
     figurative: ['words1', 'fig'],
     audio: ['voiceWords', 'voiceFrench'],
     lists: ['words1', 'sents', 'words2', 'lessons', 'vocab26', 'finals500', 'scripps', 'adv'],   // adv: the Ultra list is ADV's
@@ -247,7 +249,7 @@
     cloud: ['sync'],
     arcade: ['words1', 'saga2', 'wordband'],
     /* everything any volume of the in-app reader can render */
-    reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quotes'],
+    reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
     forge: ['words1', 'saga2', 'forgeCore', 'forgeData', 'forgeUI'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
@@ -276,10 +278,11 @@
        comes from the lettered chunks): a child can type the moment its code is in (tests/dictionary.cjs times it) */
     scrFinder: ['scrShared', 'scrLib'],
     scrGym: ['words1', 'scrShared', 'scrGym', 'trail', 'trailCode'],
-    scrGrown: ['words1', 'scrShared', 'scrGrown', 'trail', 'trailCode'],
+    scrGrown: ['words1', 'scrShared', 'tips', 'scrGrown', 'trail', 'trailCode'],
     scrGames: ['words1', 'scrShared', 'scrGames'],
     scrMe: ['scrShared', 'scrMe'],
-    scrSimple: ['scrShared', 'scrSimple'],
+    /* the first screen a child sees, so it stands on app3.js alone: nothing it draws is in app3-shared.js (app3-split §4) */
+    scrSimple: ['scrSimple'],
     /* the walk reads the stop (trail, trailCode), its narrated chapter (concepts, cscript), the sentences it speaks and the
        rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's */
     scrWalk: ['words1', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
@@ -303,9 +306,9 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrSimple: ['scrShared'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
-  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
+  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'quoteSeed', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
     'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'forgeData', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 

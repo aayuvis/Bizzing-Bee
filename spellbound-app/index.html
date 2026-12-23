@@ -425,6 +425,8 @@
      starts; a screen that waits for its data was showing a bare line of text (or a blank
      flash), which reads as a different product. Same cells, same sb-boot-fill keyframes,
      sized for a card instead of a viewport. */
+  .sb-late{min-height:100dvh;display:grid;place-items:center;opacity:0;animation:sb-late .2s .5s forwards}
+  @keyframes sb-late{to{opacity:1}}
   .sb-hive{display:flex;flex-direction:column;align-items:center;gap:13px;padding:52px 20px;text-align:center}
   .sb-hive-comb{display:grid;grid-template-columns:repeat(5,17px);gap:3px 2px;width:max-content}
   .sb-hive-cell{width:17px;height:19px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
@@ -3107,14 +3109,18 @@
    preloaded at parse time instead of after ~1MB of script has run. Read-only; only those two folders;
    only when the address is Home's. A first visit has no note and loads exactly as before. */
 (function(){ try{
-  if(window.SB_DEMO) return;
-  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home') return;
+  /* THE LAYOUT THIS DEVICE OPENS (app3.js `simple`): the five-tab one unless a grown-up went back to the original ('0'). Its code is a
+     lazy file, so for a speller who has been here (and the sample) it is preloaded with the scripts, below (SB_PRE_SIMPLE). */
+  var lay=localStorage.getItem('sb_simple'), nu=lay==='1' || (lay!=='0' && window.SB_LAYOUT!=='original');
+  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=nu; return; }
   var st={}; try{ st=JSON.parse(localStorage.getItem('sb_saas_v2')||'{}')||{}; }catch(e){}
   if(!st.children || !st.children.length) return;
+  window.SB_PRE_SIMPLE=nu;
+  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && !(nu && h==='#/simple')) return;
   var art=[]; try{ art=JSON.parse(localStorage.getItem('sb_home_art')||'[]')||[]; }catch(e){}
   /* no note yet (a speller whose Home was never drawn on this device — the audit's desk-dusk first paint, P3.22): the
      journey plate Home's first screen always shows, the Atlas painting under "You are here", asked for now all the same */
-  if(!art.length) art=['app-art/atlas-map.webp'];
+  if(!art.length) art=[nu?'app-art/feed/word.webp':'app-art/atlas-map.webp'];
   for(var i=0;i<art.length && i<5;i++){ var u=String(art[i]||'');
     if(!/^(avatars|app-art)\/[a-z0-9\/._-]+\.(png|webp)$/i.test(u)) continue;   /* app-art is WebP since P1.14: a note naming an old .jpg is skipped, not preloaded */
     var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href=u; l.setAttribute('fetchpriority','high'); l.setAttribute('data-home-art','');
@@ -3610,6 +3616,7 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 <script defer src="sb-config.js?v=20261223e"></script>
 <script defer src="voice-cdn.js?v=20261223e"></script>
 <script>window.SB_ASSET_V="?v=20261223e";</script>
+<script>if(window.SB_PRE_SIMPLE){ var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='app3-simple.js'+SB_ASSET_V; document.head.appendChild(l); }</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
@@ -3618,9 +3625,7 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 <script defer src="kid-safe.js?v=20261223e"></script>
 <script defer src="wordband.js?v=20261223e"></script>
 <script defer src="themes-data.js?v=20261223e"></script>
-<script defer src="quotes.js?v=20261223e"></script>
 <script defer src="trivia-data.js?v=20261223e"></script>
-<script defer src="tips-data.js?v=20261223e"></script>
 <script defer src="voice-manifest.js?v=20261223e"></script>
 <script defer src="voice-adv-manifest.js?v=20261223e"></script>
 <script defer src="voice-review.js?v=20261223e"></script>

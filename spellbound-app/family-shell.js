@@ -256,7 +256,7 @@
     } catch (e) {}
   }
   /* Map a route back onto the openers the UI itself uses — the same gates apply. */
-  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', 'simple', ''];
+  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', 'simple', 'original', ''];
   function applyRoute(r, held) {
     var p = String(r || '').split('/'), head = p[0];
     var kids = !!(state.children && state.children.length);
@@ -332,6 +332,7 @@
     if (head === 'daily' && typeof app.openDailyBee === 'function') { app.openDailyBee('route'); return; }   // Daily Bee (games spec §5.2) replaces Daily Buzz here
     if (head === 'buzz' && typeof app.openDailyBuzz === 'function') { app.openDailyBuzz(); return; }   // Daily Buzz, back as it was (owner, 5 Oct 2026)
     if (head === 'simple' && typeof app.openSimple === 'function') { app.openSimple(p[1] || null); return; }   // Bee Simple, #/simple[/<tab>]
+    if (head === 'original' && typeof app.openOriginal === 'function') { app.openOriginal(); return; }   // the layout from before 23 Dec 2026, kept: this device opens it until #/simple
     if (head === 'walk') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} state.wkOwn = p[1] === 'due' ? 'due' : p[1] === 'mine'; app.setNav('walk'); return; }   // a walk (app3-walk.js) is Bee Simple's: it resumes where it stands, else opens the next stop (#/walk/mine: the child's own list)
     if (head === 'swipe') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openSwipe(); return; }   // the swipe cards (app3-swipe.js), off Bee Simple's Today
     if (head === 'mylists') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openMyLists(); return; }   // My lists (app3-lists.js), off Bee Simple's Learn
@@ -402,7 +403,8 @@
     /* a deep link (the Hive's #/continue, a shared #/atlas) is applied once the first
        screen has painted, through the same openers as a tap */
     if (incoming && incoming !== top && kids) R.pending = incoming;
-    /* #/simple on a device with no speller yet: setup comes first, and it ends in the layout that was asked for */
+    /* #/simple or #/original on a device with no speller yet: setup comes first, and it ends in the layout that was asked for */
+    if (!kids && incoming === 'original') { state.simple = false; try { SB_STORE.set('simple', '0'); } catch (e) {} }
     if (!kids && /^(simple|walk|swipe)(\/|$)/.test(incoming)) { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} }
     if (TESTER_Q && kids) R.tester = { on: TESTER_Q === '1', route: incoming && incoming !== top ? incoming : null };
   }

@@ -17,6 +17,10 @@ fs.mkdirSync(out, { recursive: true });
   const srv = await require('../tests/lib/serve.cjs').serve(ROOT), b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium' }); let bad = 0;
   for (const v of want) { const pg = await b.newPage(); await pg.goto(srv.url + 'books/' + v + '.html', { waitUntil: 'load', timeout: 120000 });
     const s = await pg.evaluate(async () => { document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); await document.fonts.ready; const I = [...document.images]; await Promise.all(I.map((i) => i.decode().catch(() => 0)));
+      /* a CSS filter on a full-page ground makes the printer store that whole page as a bitmap (Lines Worth Keeping: 140 MB): put the
+         filter into the picture itself, at the picture's own size, and drop it from the page */
+      const baked = {}; for (const i of I) { const f = getComputedStyle(i).filter; if (!f || f === 'none' || /drop-shadow/.test(f) || !i.naturalWidth) continue; const k = i.src + f;
+        if (!baked[k]) { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.filter = f; g.drawImage(i, 0, 0); baked[k] = c.toDataURL('image/jpeg', .93); } i.src = baked[k]; i.style.filter = 'none'; await i.decode().catch(() => 0); }
       return { title: document.title, pages: document.querySelectorAll('.page,.pg').length, lost: I.filter((i) => !i.naturalWidth).map((i) => i.getAttribute('src')) }; });
     const file = path.join(out, v + '.pdf'); await pg.pdf({ path: file, preferCSSPageSize: true, printBackground: true, timeout: 300000 }); await pg.close();
     const info = execFileSync('pdfinfo', [file]).toString(), n = +(/Pages:\s+(\d+)/.exec(info) || [])[1], size = (/Page size:\s+(.*)/.exec(info) || [])[1], ok = n === s.pages && !s.lost.length && /^612 x 792/.test(size); if (!ok) bad++;

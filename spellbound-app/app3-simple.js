@@ -63,6 +63,9 @@ const sbsSeek = () => `<button class="sbs-seek" data-act="simpleFind" aria-label
 const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>`;
 const sbsStat = (n, label) => `<div class="sbs-stat"><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`;
 const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
+/* the next stop's card on Today, a first screen: its region's banner (880 × 244, ~30 KB), not the whole map (~140 KB) */
+const sbsBand = (act) => { const D = window.SB_TRAIL_HOME || window.SB_TRAIL || {}, a = [].concat((D.honey || {}).acts || [], (D.expedition || {}).acts || []).find((x) => x.id === act);
+  return a && a.world ? `<img class="sbs-art" src="app-art/w-${escA(a.world)}-r2.webp" alt="" loading="lazy">` : sbsArt(act); };
 
 /* ------------------------------------------------------------------ Today */
 function sbsToday(c){
@@ -84,13 +87,14 @@ function sbsToday(c){
         <div class="sbs-bt"><b>Today's ten</b><span>${done ? 'spelled right today' : n ? 'words done' : 'words · about 5 min'}</span></div>
         ${done ? sbsBtn('See it', 'openToday') : (tenFirst ? sbsGo : sbsBtn)(n ? 'Carry on' : 'Start', 'openToday', null, tenFirst ? "Today's ten: " + (n ? 'carry on' : 'start') : null)}</section>`;
   const nextStop = nx && nx.ready && !nx.allDone ? `<section class="sbs-block sbs-learn${tenFirst || swipeFirst ? '' : ' sbs-now'}">
-      ${sbsArt(nx.actId)}
+      ${sbsBand(nx.actId)}
       <div class="sbs-learn-t"><span class="sbs-tag">${walk ? 'You are half way through' : 'Up next to learn'}</span><b>${esc(walk ? walk.title : nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
       ${tenFirst || swipeFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
   return `<div class="sbs-page">
     ${sbsSky()}
     <p class="sbs-tag">Hi, ${esc(c.name || 'speller')}</p>
     ${sbsHead('Today')}
+    ${window.SB_SHELL && SB_SHELL.fromHive ? `<section class="sbs-list">${sbsHive('Back to my day')}</section>` : ''}
     ${first ? nextStop + P.html : P.html}${ten}${sbsHomework(c)}${first ? '' : nextStop}
     ${sbsWeek(c)}
     <section class="sbs-stats">${sbsStat(week, 'mastered this week')}${sbsStat(due, due === 1 ? 'word to revise' : 'words to revise')}${sbsStat(lv.level, 'your level')}</section>
@@ -104,7 +108,7 @@ function sbsPile(c, first){ if(state.feedOff) return { first: false, html: '' };
   const lead = !first && !fin && !(S && S.r > 1), top = on ? C[S.at] : null, label = on ? 'Carry on' : fin ? '12 more' : 'Start';
   const edge = on ? `<span class="sbs-edge" aria-hidden="true">${C.map((x, i) => `<i class="${x.a != null ? (x.r ? 'ok' : 'no') : x.done ? 'seen' : i === S.at ? 'at' : ''}"></i>`).join('')}</span>` : '';
   return { first: lead, html: `<section class="sbs-block sbs-pile${lead ? ' sbs-now' : ''}">
-      <button class="sbs-deck3" data-act="openSwipe" tabindex="-1" aria-hidden="true"><i></i><i></i><img src="${escA((top && top.art) || 'app-art/feed/' + (fin ? 'story' : 'word') + '.webp')}" alt="" loading="lazy"></button>
+      <button class="sbs-deck3" data-act="openSwipe" tabindex="-1" aria-hidden="true"><i></i><i></i><img src="${escA((top && top.art) || 'app-art/feed/' + (fin ? 'story' : 'word') + '.webp')}" alt=""></button>
       <div class="sbs-pile-b"><div class="sbs-bt"><b>Swipe cards</b><span>${on ? `Card ${S.at + 1} of ${C.length}` : fin ? `${n} done today${last ? ' · more tomorrow' : ''}` : '12 cards · about 4 min'}</span>${edge}</div>
       ${last ? '' : lead ? sbsGo(label, 'openSwipe', null, 'Swipe cards: ' + label.toLowerCase()) : `<button class="sbs-btn" data-act="${fin ? 'swMore' : 'openSwipe'}" aria-label="${escA('Swipe cards: ' + label.toLowerCase())}"><span>${label}</span></button>`}</div></section>` }; }
 /* THE WEEK, AS BARS: right answers on each day, from the child's own activity (Today's ten, walks, cards, games). It says what was done;
@@ -116,6 +120,9 @@ function sbsWeek(c){ const t0 = weekStartTs(), D = [0, 0, 0, 0, 0, 0, 0], N = ['
     <div class="sbs-bars" role="img" aria-label="${escA(N.slice(0, now + 1).map((d, i) => d + ' ' + D[i]).join(', '))}">${D.map((v, i) => `<span class="${i === now ? 'on' : ''}"><i style="height:${v ? Math.max(8, Math.round(v / top * 64)) : 4}px"></i><em>${N[i][0]}</em></span>`).join('')}</div></section>`; }
 /* the child's world, over the top of Today (the painting its card in the Shop wears) */
 const sbsSky = () => { const id = state.theme || 'spellbound'; return id !== 'spellbound' && WORLD_PLATE[id] ? `<img class="sbs-sky${/^(aurora|science|avatar|godly)$/.test(id) ? ' low' : ''}" src="app-art/wt/${escA(id)}.webp" alt="">` : ''; };
+
+/* the way back to the family's Hive: a row on Me, and on Today for a child who came from their day there (?from=hive) */
+const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hex', 18)}<span>${esc(t)}</span></a>` : '';
 
 /* homework a grown-up set, while any of it is open: the top bar carries this door in the full app, and there is no top bar here */
 function sbsHomework(c){
@@ -260,7 +267,7 @@ function sbsMe(c){
       ${sbsBtn('Sound, look and comfort', 'openSettings', null, 'gear')}
       ${sbsBtn('Help', 'drawer', 'help', 'help')}
       ${sbsBtn('Grown-ups', 'setNav', 'parent', 'lock')}
-      ${sbsBtn('Use the full Bizzing Bee', 'simpleOff', null, 'home')}
+      ${sbsHive('Bizzing Hive')}
     </section>
   </div>`; }
 
@@ -556,7 +563,6 @@ Object.assign(app, {
   /* a tap outside the box empties the search first (app3's own rule), so this one carries what was typed */
   simpleAll: (q) => { state.hq = String(q || ''); app.hqGo(); },
   simpleWorld: (id) => { if(isThemeUnlocked(id)) app.pickTheme(id); else app.openShop('worlds'); },
-  simpleOff: () => { state.simple = false; try{ SB_STORE.set('simple', '0'); }catch(e){} state.sTab = null; app.setNav('home'); },
 });
 /* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
 window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple };
