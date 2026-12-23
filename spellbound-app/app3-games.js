@@ -184,13 +184,6 @@ function magicView(){ const g=state.game; const S=state;
       : `<button data-act="magicBoard" style="flex:1;padding:13px;border-radius:14px;background:${r.win?'var(--accent)':'var(--surface2)'};color:${r.win?'#fff':'var(--text)'};font-weight:800;font-size:15px;${r.win?'box-shadow:var(--edge)':'border:1px solid var(--line)'}">Back to the board</button>`}</div>
   </div>`; }
 const PLAY_DOORS = [['compete','Compete'],['train','Train'],['play','Play']];
-function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
-  if(A.img) return A.img+V;
-  if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;
-  if(A.plate){ try{ if(typeof window.SB_PLATE==='function'){ const u=SB_PLATE(A.plate); if(u) return u; } }catch(e){}
-    /* saga2 (and SB_PLATE) loads with the arcade, after this tab first draws: the same rule, here */
-    return 'app-art/stage/'+A.plate+'-'+(document.documentElement.getAttribute('data-mode')==='dusk'?'night':'day')+'.webp'; }
-  return ''; }
 function gamesHub(){ const c=active();
   const shown=playCardsShown();
   const card=(o,span)=>{ const A=PLAY_ART[o.k]||{}; const name=playCardName(o.k); const live=playCardLive(o);
@@ -199,8 +192,7 @@ function gamesHub(){ const c=active();
     const chip=o.nolevel?'':SB_LEVEL.chip(o.k,name);   // Daily Buzz has no level: a chip there would step nothing
     const go=live?(A.cta||'Play'):'Coming';
     if(span>1){   /* a flagship: the large painted tile */
-      let art=''; if(!pic&&(o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); art=SB_AVATAR(hid,116,{dark:true}); }catch(e){} }
-      if(!pic&&!art&&A.game) art=gameArtSVG(A.game,96);
+      const art=pic?'':playCardFace(o,116,96);
       return `<div class="pl-card pl-big" data-card="${o.k}" style="grid-column:${span>=4?'1 / -1':'span 2'}">
         <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-hero${live?'':' pl-coming'}">
           <span aria-hidden="true" style="position:absolute;inset:0;background:${A.grad||'var(--accent)'}"></span>

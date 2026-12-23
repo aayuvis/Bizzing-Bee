@@ -240,7 +240,9 @@
       const r = (tr(c).st || {})[uid + ':' + lapOf(c)] || {};
       return { p: r.p || 0, gate: PGATE }; } catch (e) { return null; }
   };
-  window.SB_TRAIL_PRACTICED = function (uid, right, done) {
+  /* `quiet` (the walk, app3-walk.js, which draws its own finish): the same record, coin and unlock, no toast; what happened is
+     returned — {p this try, best, open: the next stop is open, first: this try opened it, coins} */
+  window.SB_TRAIL_PRACTICED = function (uid, right, done, quiet) {
     try {
       const c = active(); if (!c) return;
       /* an Ultra stop reports here too — DONE is earned at 70%+ in a real session,
@@ -271,7 +273,9 @@
       const si = r.cur | 0; const ss = (r.ss = r.ss || {});
       if (pct > (ss[si] || 0)) ss[si] = pct;
       save();
-      if (!had && r.p >= PGATE) { const p2 = payStop(c, u.id); try { sfx('win'); burstConfetti(40); } catch (e) {} flash(`⭐ ${pct}% — the next stop is open!` + (p2 ? ' +' + p2 + ' 🪙' : '')); }
+      const first = !had && r.p >= PGATE, p2 = first ? payStop(c, u.id) : 0;
+      if (quiet) { save(); return { p: pct, best: r.p, open: r.p >= PGATE, first, coins: p2 }; }
+      if (first) { try { sfx('win'); burstConfetti(40); } catch (e) {} flash(`⭐ ${pct}% — the next stop is open!` + (p2 ? ' +' + p2 + ' 🪙' : '')); }
     } catch (e) {}
   };
   function availableIn(u, lap) { if (course() === 'exp') return lap === 1 || !!(doneMap(active())[u.id] || {})[lap - 1] === false ? lap === 1 : true; return (u.laps || [u.lap || 1]).includes(lap); }
@@ -665,6 +669,28 @@
     if (kind === 'quiz')   { state.trailReturn = null; set({ nav: 'trail', screen: 'app' }); app2.trailQuiz(); return; }
     state.trailReturn = null; set({ nav: 'trail', screen: 'app' }); app2.trailUnit(u.id);
   };
+  /* A GUIDED WALK OF ONE STOP (app3-walk.js): everything it reads of a stop, in one place — the chapter, the set this child
+     owes next (the same nextSet the stop's own Practice hands over), that set's words, the region's own verbs — and the lock,
+     read as trailUnit reads it. Nothing here writes; begin() marks the set as the one being played, as Practice does. */
+  window.SB_TRAIL_WALK = {
+    gate: PGATE,
+    stop(uid) { const was = state.trailCourse; state.trailCourse = courseOfId(uid);
+      try { const c = active(), u = unit(uid); if (!c || !u) return null;
+        const lap = lapOf(c), s = seq(c), i = s.findIndex(n => n.kind === 'unit' && n.u.id === uid), n = roundSize(u);
+        const r = (tr(c).st || {})[stKey(u, lap)] || {}, sets = setsOf(u), ss = r.ss || {};
+        let si = -1; for (let k = 0; k < sets && si < 0; k++) if (!(ss[k] > 0)) si = k;
+        if (si < 0) si = nextSet(c, u, lap);
+        const ch = chOf(u) || EMPTY_CH, raw = String(u.title || ''), cut = raw.indexOf(' — ');
+        return { id: u.id, act: u.act, gi: u.gi, ch, lap, set: si, sets, read: !!r.l, open: devOn() || (i >= 0 && i <= reachIn(c, s)),
+          title: cut > 0 ? raw.slice(0, cut) : raw, sub: cut > 0 ? raw.slice(cut + 3) : '',
+          words: (ch.words || []).map(x => ({ w: x.w, d: x.def || '', s: x.ex || '', p: x.say || '', h: x.hook || '' })),
+          pool: poolOf(u).slice(si * n, (si + 1) * n), all: poolOf(u), skin: KIT_SKIN[u.act] || KIT_SKIN.meadow };
+      } catch (e) { return null; } finally { state.trailCourse = was; } },
+    begin(uid, si) { const was = state.trailCourse; state.trailCourse = courseOfId(uid);
+      try { const c = active(), u = unit(uid); if (c && u) { stRec(c, u, lapOf(c)).cur = si | 0; save(); } } catch (e) {} finally { state.trailCourse = was; } },
+    read(uid) { const was = state.trailCourse; state.trailCourse = courseOfId(uid);
+      try { const c = active(), u = unit(uid); if (c && u) { stRec(c, u, lapOf(c)).l = 1; save(); } } catch (e) {} finally { state.trailCourse = was; } },
+  };
   /* does this stop have a chapter to go back and study? */
   window.SB_TRAIL_HASLESSON = uid => { try { const u = unit(uid); if (!u) return false;
       const ch = chOf(u); return !!(ch && (ch.title || (ch.cards && ch.cards.length))); } catch (e) { return false; } };
@@ -931,14 +957,14 @@
       <span style="width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;background:${done2 ? 'var(--good)' : 'var(--chip)'};color:${done2 ? '#fff' : 'var(--accent)'};font-family:var(--display);font-weight:800">${done2 ? '✓' : n}</span>
       <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:14.5px">${title}</span>
       <span style="font-size:12px;color:var(--muted);font-weight:600">${sub}</span></span>
-      <button data-act="${act2}" style="flex-shrink:0;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">${cta}</button></div>`;
+      <button data-act="${act2}" style="flex-shrink:0;min-height:44px;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">${cta}</button></div>`;
     return `<div style="${RISE()}max-width:640px;margin:0 auto">
       <div style="position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px;height:112px">${banner(world, 112, course() === 'exp' ? 3 : 2)}${scrim()}
-        <div style="position:absolute;left:14px;right:14px;top:10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px">
-          <span style="justify-self:start">${bpill('trailBack', 'Map')}</span>
-          <span style="justify-self:center;min-width:0;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center">${esc(u.title)}</span>
-          <span style="justify-self:end;flex-shrink:0;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 11px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px">Tier ${lap} ${starHTML(stars.n, 12)}</span>
+        <div style="position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <span>${bpill('trailBack', 'Map')}</span>
+          <span style="flex-shrink:0;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 11px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px">Tier ${lap} ${starHTML(stars.n, 12)}</span>
         </div></div>
+      <h2 class="tr-stop-h" style="margin:-4px 0 14px;font-family:var(--display);font-weight:800;font-size:clamp(19px,5vw,24px);line-height:1.2;text-align:center;color:var(--text)">${esc(u.title)}</h2>
       <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">${gsvg}
         <div style="position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.5;box-shadow:var(--sh-rest)">${esc(String(ch.concept || '').split(/(?<=[.!?])\s/).slice(0, 2).join(' '))}</div></div>
       <div style="display:grid;gap:10px">
@@ -959,7 +985,7 @@
           const bg = ok ? 'background:var(--good);border:1px solid var(--good);color:#fff'
             : played ? 'background:color-mix(in srgb,var(--treasure,#FFD24D) 26%,var(--bg2));border:1px solid color-mix(in srgb,var(--treasure,#FFD24D) 62%,var(--line));color:var(--text)'
             : 'background:var(--bg2);border:1px dashed var(--line);color:var(--muted);opacity:.6';
-          return `<button data-act="trailPractice" data-arg="${i}" title="${played ? `Set ${i + 1} — best ${v}%` : `Set ${i + 1} — not started`}" style="${bg};flex:1 1 auto;min-width:62px;padding:9px 10px;border-radius:11px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:6px">S${i + 1}${ok ? ' ✓' : played ? ` <span style="font-weight:700;font-size:11px;opacity:.8">${v}%</span>` : ''}</button>`; };
+          return `<button data-act="trailPractice" data-arg="${i}" title="${played ? `Set ${i + 1} — best ${v}%` : `Set ${i + 1} — not started`}" style="${bg};flex:1 1 auto;min-width:62px;min-height:44px;padding:9px 10px;border-radius:11px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:6px">S${i + 1}${ok ? ' ✓' : played ? ` <span style="font-weight:700;font-size:11px;opacity:.8">${v}%</span>` : ''}</button>`; };
         let chips = ''; for (let i = 0; i < n; i++) chips += chip(i);
         return `<div style="margin-top:12px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px">
@@ -1000,7 +1026,8 @@
   }
   function viewQuiz() {
     const c = active(); const q2 = state.tq; if (!q2) return viewMap();
-    const back = state.trailChk ? 'trailBack' : 'trailUnit';
+    /* the simple layout (app3-simple.js) goes back to its own road; the classes are what it dresses this quiz by */
+    const out = state.simple ? 'simpleBack' : 'trailBack';
     if (q2.over && q2.hero != null) {
       const h = lvCfg().heroes[q2.hero] || {};
       return `<div style="${RISE()}max-width:420px;margin:0 auto;text-align:center">
@@ -1026,16 +1053,16 @@
     }
     if (q2.over) {
       const pct = Math.round((q2.pct || 0) * 100);
-      return `<div style="${RISE()}max-width:460px;margin:0 auto;text-align:center">
-        <div style="background:var(--bg2);border-radius:20px;padding:28px;box-shadow:0 0 0 1px var(--line),var(--glow)">
+      return `<div class="tq tq-over" style="${RISE()}max-width:460px;margin:0 auto;text-align:center">
+        <div class="tq-card" style="background:var(--bg2);border-radius:20px;padding:28px;box-shadow:0 0 0 1px var(--line),var(--glow)">
           <div style="width:92px;height:92px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(${q2.pass ? 'var(--good)' : 'var(--bad)'} ${pct}%,var(--surface2) 0)"><div style="width:72px;height:72px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:21px">${pct}%</div></div>
           ${q2.lapUp ? `<h2 style="font-family:var(--display);font-size:21px;margin-bottom:6px">TIER ${lapOf(c)} UNLOCKED</h2><p style="font-size:13px;color:var(--muted);margin-bottom:14px">The whole route returns — tougher words, same ideas. That is how it sticks.</p>`
           : q2.pass ? `<h2 style="font-family:var(--display);font-size:21px;margin-bottom:6px">Stop cleared${q2.paid ? ' · +' + q2.paid + ' coins' : ''}${q2.bloom ? ' · the bloom stop' : ''}${q2.chest ? ' · the dared road' : ''}</h2><p style="font-size:13px;color:var(--muted);margin-bottom:14px">${q2.chest ? 'You took the dark mushroom knoll first — the chest at the reunion is yours.' : q2.revising ? 'Revenge complete.' : 'The idea is yours. The route rolls on.'}</p>`
           : `<h2 style="font-family:var(--display);font-size:21px;margin-bottom:6px">${pct}% — so close</h2><p style="font-size:13px;color:var(--muted);margin-bottom:14px">You need ${Math.round(gate() * 100)}%. Win back the ${q2.missed.length} you missed, then take it again.</p>`}
           <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
             ${!q2.pass && q2.missed.length ? `<button data-act="tqRevise" style="padding:12px 20px;border-radius:12px;background:var(--treasure);color:#3a2c00;font-weight:800;font-size:13.5px">⚑ Revise the missed ones</button>` : ''}
-            ${!q2.pass ? `<button data-act="${state.trailChk ? 'trailChk' : 'trailQuiz'}" ${state.trailChk ? `data-arg="${escA(state.trailChk)}"` : ''} style="padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">Take it again</button>` : ''}
-            <button data-act="trailBack" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? 'Back to the Map →' : 'Back'}</button></div>
+            ${!q2.pass ? `<button class="tq-go" data-act="${state.trailChk ? 'trailChk' : 'trailQuiz'}" ${state.trailChk ? `data-arg="${escA(state.trailChk)}"` : ''} style="padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">Take it again</button>` : ''}
+            <button${q2.pass ? ' class="tq-go"' : ''} data-act="${out}" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? (state.simple ? 'Back to the road →' : 'Back to the Map →') : 'Back'}</button></div>
         </div></div>`;
     }
     const it = q2.items[q2.i]; const picked = q2.picked;
@@ -1044,32 +1071,32 @@
       body = kitBody(it, q2, picked);
     } else if (it.ty === 'spell') {
       body = `<div style="text-align:center">
-        <button data-act="tqSay" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">${iconSVG('volume', 20)} Hear the word</button>
-        <p style="font-size:12.5px;color:var(--muted);font-weight:600;margin:10px 0 4px">${esc(maskTxt((it.d || '').slice(0, 120), it.w))}</p>
-        <input data-inp="tqInput" data-fkey="tqInput" value="${escA(state.tqTyped || '')}" ${picked != null ? 'disabled' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the spelling…" style="width:100%;max-width:330px;margin-top:8px;padding:13px 15px;border-radius:12px;border:1.5px solid ${picked == null ? 'var(--line)' : q2.right ? 'var(--good)' : 'var(--bad)'};background:var(--surface);font-size:17px;font-weight:800;text-align:center;letter-spacing:.06em;outline:none">
-        ${picked == null ? `<div style="margin-top:10px"><button data-act="tqSpell" style="padding:11px 26px;border-radius:12px;background:var(--good);color:#fff;font-weight:800;font-size:14px">Check ✓</button></div>`
+        <button class="tq-say" data-act="tqSay" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">${iconSVG('volume', 20)} Hear the word</button>
+        <p class="tq-d" style="font-size:12.5px;color:var(--muted);font-weight:600;margin:10px 0 4px">${esc(maskTxt((it.d || '').slice(0, 120), it.w))}</p>
+        <input class="tq-in" data-inp="tqInput" data-fkey="tqInput" value="${escA(state.tqTyped || '')}" ${picked != null ? 'disabled' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the spelling…" style="width:100%;max-width:330px;margin-top:8px;padding:13px 15px;border-radius:12px;border:1.5px solid ${picked == null ? 'var(--line)' : q2.right ? 'var(--good)' : 'var(--bad)'};background:var(--surface);font-size:17px;font-weight:800;text-align:center;letter-spacing:.06em;outline:none">
+        ${picked == null ? `<div style="margin-top:10px"><button class="tq-go" data-act="tqSpell" style="padding:11px 26px;border-radius:12px;background:var(--good);color:#fff;font-weight:800;font-size:14px">Check ✓</button></div>`
         : q2.right ? `<p style="margin-top:10px;font-weight:800;color:var(--good)">Nailed it!</p>`
         : `<div style="margin-top:12px">${missFeedbackHTML(it.w, q2.tryTyped || '')}</div>`}</div>`;
     } else {
-      body = `<p style="font-size:15px;font-weight:700;line-height:1.5;margin-bottom:12px">${esc(it.q)}</p>
+      body = `<p class="tq-q" style="font-size:15px;font-weight:700;line-height:1.5;margin-bottom:12px">${esc(it.q)}</p>
         <div style="display:grid;gap:8px">${it.opts.map((o, i) => { const st = picked == null ? 'background:var(--surface2);border:1px solid var(--line)'
           : i === it.ans ? 'background:color-mix(in srgb,var(--good) 18%,transparent);border:1.5px solid var(--good)'
           : i === picked ? 'background:color-mix(in srgb,var(--bad) 14%,transparent);border:1.5px solid var(--bad)' : 'background:var(--surface2);border:1px solid var(--line);opacity:.55';
-          return `<button data-act="tqPick" data-arg="${i}" ${picked != null ? 'disabled' : ''} style="display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;font-weight:700;font-size:13px;line-height:1.4;${st}"><span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-size:11.5px;font-weight:800">${i + 1}</span><span>${esc(String(o.c))}</span></button>`; }).join('')}</div>`;
+          return `<button class="tq-opt" data-act="tqPick" data-arg="${i}" ${picked != null ? 'disabled' : ''} style="display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;font-weight:700;font-size:13px;line-height:1.4;${st}"><span style="flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-size:11.5px;font-weight:800">${i + 1}</span><span>${esc(String(o.c))}</span></button>`; }).join('')}</div>`;
     }
-    return `<div style="${RISE(".3s")}max-width:560px;margin:0 auto">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        <button data-act="trailBack" style="color:var(--muted);font-weight:700;font-size:13px">✕ Quit</button>
+    return `<div class="tq" style="${RISE(".3s")}max-width:560px;margin:0 auto">
+      <div class="tq-top" style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <button class="tq-quit" data-act="${out}" style="color:var(--muted);font-weight:700;font-size:13px">✕ Quit</button>
         <div style="flex:1;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;background:var(--accent);width:${Math.round(q2.i / q2.items.length * 100)}%"></div></div>
         <span style="font-size:12px;font-weight:800;color:var(--muted)">${q2.i + 1}/${q2.items.length}</span></div>
-      <div style="background:var(--bg2);border-radius:18px;padding:clamp(16px,4vw,24px);box-shadow:0 0 0 1px var(--line),var(--glow)">
-        <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px">${it.ty === 'kit' ? (it.kit === 'butterfly' ? inIc('spark') + 'Butterfly catch' : it.kit === 'comb' ? inIc('hive') + 'Comb builder' : inIc('sprout') + 'Petal trail') : it.ty === 'spell' ? inIc('volume') + 'Spell it' : it.ty === 'mean' ? inIc('book') + 'Meaning' : inIc('bulb') + 'Concept'}${state.trailChk ? ' · checkpoint' : ''}${q2.sideName ? ' · ' + esc(q2.sideName) : ''}</div>
+      <div class="tq-card" style="background:var(--bg2);border-radius:18px;padding:clamp(16px,4vw,24px);box-shadow:0 0 0 1px var(--line),var(--glow)">
+        <div class="tq-kind" style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px">${it.ty === 'kit' ? (it.kit === 'butterfly' ? inIc('spark') + 'Butterfly catch' : it.kit === 'comb' ? inIc('hive') + 'Comb builder' : inIc('sprout') + 'Petal trail') : it.ty === 'spell' ? inIc('volume') + 'Spell it' : it.ty === 'mean' ? inIc('book') + 'Meaning' : inIc('bulb') + 'Concept'}${state.trailChk ? ' · checkpoint' : ''}${q2.sideName ? ' · ' + esc(q2.sideName) : ''}</div>
         ${q2.heroLine ? `<p style="font-size:13.5px;font-weight:700;color:var(--text);margin:0 0 12px;line-height:1.5">${esc(q2.heroLine)}</p>` : ''}
         ${body}
         ${picked != null && !q2.right && it.ty !== 'spell' && it.ty !== 'kit' ? `<p class="tq-miss" style="margin:12px 0 0;font-size:13.5px;font-weight:700;color:var(--text);text-align:center">Not this time — the one in green is right. Read it, then tap Next.</p>` : ''}
-        ${picked != null ? `<div style="text-align:center;margin-top:14px"><button data-act="tqNext" style="padding:11px 26px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">${q2.i + 1 >= q2.items.length ? 'Finish' : 'Next →'}</button></div>` : ''}
+        ${picked != null ? `<div style="text-align:center;margin-top:14px"><button class="tq-go" data-act="tqNext" style="padding:11px 26px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">${q2.i + 1 >= q2.items.length ? 'Finish' : 'Next →'}</button></div>` : ''}
       </div>
-      <p style="text-align:center;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px">Keys: 1–4 answer · Enter check/next · R hear it</p>
+      <p class="tq-keys" style="text-align:center;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px">Keys: 1–4 answer · Enter check/next · R hear it</p>
     </div>`;
   }
 /* ================= THE ATLAS MAP =================

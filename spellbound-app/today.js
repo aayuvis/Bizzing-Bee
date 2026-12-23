@@ -46,6 +46,7 @@
     let t = '', n; while ((n = tw.nextNode())) t += ' ' + n.nodeValue; return t; } catch (e) { return ''; } }
   function shownWords(c) { const t = Object.values(S).map((v) => (typeof v === 'function' ? v(1, N) : v));
     try { if (typeof NAV_TABS === 'function') [true, false].forEach((p) => NAV_TABS(p).forEach((x) => t.push(x[1]))); } catch (e) {}
+    try { if (typeof SIMPLE_TABS !== 'undefined') SIMPLE_TABS.forEach((x) => t.push(x[1])); } catch (e) {}   /* Bee Simple's tabs (app3-simple.js) */
     t.push('Bizzing Bee', (c && c.name) || '', shellText());
     return new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []); }
   const plain = (w) => /^[a-z]{3,}$/.test(String(w && w.w || ''));
@@ -62,6 +63,14 @@
     c.today = { d: day(), ws: rev.map((w) => slim(w, 1)).concat(fresh.map((w) => slim(w, 0))).slice(0, N), i: 0, res: [], coins: 0, done: 0, st: 'ask', typed: '' };
     persist(); return c.today; }
   const cur = (T) => T && !T.done ? T.ws[T.i] || null : null;
+  /* A due word can live in the second word file (words-data-2.js), and the day is built as soon as the first is in: it was
+     asked all day with no meaning and no sentence (23 Dec 2026). What is missing is filled from its record when that lands. */
+  let asked2 = 0;
+  function fill(T) { const bare = T.done ? [] : T.ws.filter((w, i) => i >= T.i && !w.d); if (!bare.length) return;
+    let a = null, b = null, got = 0; try { a = nwIndex(); } catch (e) {} try { b = wordIndex(); } catch (e) {}
+    bare.forEach((w) => { const r = (a && a[K(w)]) || (b && b[K(w)]); if (r && r.d) { const f = slim(r, w.due); ['d', 's', 'p', 'h'].forEach((k) => { if (!w[k]) w[k] = f[k]; }); got++; } });
+    if (got) persist();
+    if (got < bare.length && !asked2 && W.SB_LAZY && !SB_LAZY.ready('words2')) { asked2 = 1; SB_LAZY.need('words2', () => { if (state.nav === 'today') render(); }); } }
   function live() { const T = rec(); return !!(T && !T.done && T.st === 'ask' && state.nav === 'today' && state.screen === 'app'); }
 
   /* ------------------------------------------------------------------ the voice */
@@ -130,7 +139,7 @@
       ${no.length ? '<p class="td-fs">They are on your revision list, and they come back first on a later day.</p>' : ''}
       <div class="td-fbtns"><button class="bz-btn" data-act="goHome">Home</button>${no.length ? '<button class="bz-btn out" data-act="openRevisions">Revise these</button>' : ''}</div></div>`; }
   function view() { const c = kid(); if (!c) return ''; css();
-    const T = rec(c) || build(c);
+    const T = rec(c) || build(c); fill(T);
     if (!T.ws.length) return `<div class="td-page">${pageHead("Today's ten", '', '', null, 'goHome', 'Home', null, ic('sun', 20))}<div class="sb-card td-card"><p>Today's words are still arriving — try again in a moment.</p><button class="bz-btn out" data-act="goHome">Home</button></div></div>`;
     const sub = T.done ? S.over : S.sub;
     return `<div class="td-page">${pageHead(S.title, '', sub, null, 'goHome', S.back, null, ic('sun', 20))}${pips(T)}${T.done ? finView(T) : wordView(T)}</div>`; }
