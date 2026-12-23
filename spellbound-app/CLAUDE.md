@@ -114,6 +114,20 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
   them changes ("Not a mock-up. This is what your child opens").
 - Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
+- **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
+  - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
+    first tap on a cold phone stood behind the full-screen loader until the word file had landed;
+  - a nav or a tab goes in **music.js `want()`** (Review is silent, Explore plays the games' tune, Learn its world's, Today and Me Home's; `QUIET` holds the walk,
+    the swipe cards and My lists);
+  - a bar goes in **the Teacher's Corner's print rule** (app3-teach.js): the printed homework carried the X and the page's colour;
+  - a page that needs data **asks for it itself** (`lazyNeed` when `!scrReady`): `#/journeys` said "loading" until the first tap, because nobody had asked;
+  - a tab goes in **touch-targets** (it walks all five, then the original's own three pages). Daily Buzz's keys were 41px in the frame's 20px gutter (8px now), and
+    Magic Squares left a bare floor in a stage with no tab bar under it (a third `@container sgplay` step: the board fills the height).
+- **The font file's name is 'Hanken Grotesk'.** 41 rules of saga2.css asked for 'Hanken' and every game's small print was Arial, for months; a rule takes
+  `var(--body,'Hanken Grotesk',sans-serif)` (the easy-to-read setting then holds too). Guard: `tests/font-names.cjs` (@check, node; two breaks).
+- **"The original" in a test is a choice, never an absence**: a fixture that left `sb_simple` out to mean the original gets the five tabs now. Write '0', call
+  `app.openOriginal()`, or require lib/original.cjs. **A comparison of two pages needs a page**: circuit-halls-board compared Home with the Circuit on and off
+  through a selector only the original has, and two empty strings are the same.
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
 - **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
@@ -2308,6 +2322,25 @@ Mock Rounds (→ Mock Bee · Champ; `advGo('mock')` opens it).
   or lap lengths (laps are §2.6 × 1.2 so a Medium race is 3–4 min). Headless always drops draw distance to
   70 (`_race.pinDraw(100)` in scale tests). The Cup is `GP_CUP` (Meadow · Sunset · City · Bazaar).
   Ghost lap: device key `gpGhost`. A finish-card coin number carries `data-gp-coins`.
+- **THE GRAND PRIX WAS REBUILT INSIDE (23 Dec 2026)** — owner: "improve it 100x … it is not the best and it glitches". The rules,
+  power-ups, words, stars, coins and hooks are unchanged; the picture, the rivals, the grid and the finish are new. Guard:
+  **`tests/gp-smooth.cjs`** (browser, ~45 s; `GP_ONLY=<n>` for one part; its breaks are in its header). What it was, and the rule:
+  - **The camera rides `CAMZ` BEHIND the kart.** It used to sit ON the kart while the kart was drawn at the bottom of the screen, so a
+    rival level with you on screen was 21 bands (0.45 s) ahead in the race, and every box, slick and overtake landed after it had gone by.
+    Anything placed on the road is placed by `z` from the kart; never draw something at the kart's line by hand.
+  - **Every band read is `% N`** (`segs[floor((pos%trackLen)/segLen)%N]`): the unwrapped one gave lap 2 no bend push at all.
+  - **Physics steps at 1/120 s, the picture is drawn BETWEEN steps** (`keep()`, `render(alpha)`): pos, x, camera, yaw and rivals. A new moving
+    thing needs a kept value, or it judders. Bands are snapped to whole device pixels, and so is the shake: part of one opens a hairline between all of them.
+  - **`drawDist` decides only the FINE detail** (tufts, the worn line), and moves half a band a frame. Rivals, boxes and landmarks fade by their
+    own distance; tied to it they blinked out and back 16 times in 40 s.
+  - **The HUD is built once** (`HUD`, `put1`, `slide`): a race makes no nodes (it made 1,820 in 40 s). Messages are `ban(text, kind, ms, priority)`, never `flash()`.
+  - **A file landing never redraws under a running arcade game**: `render()` returns on a SOFT redraw while `_arcHandle` is set, and `arcadeClose` pays it.
+  - **Rivals drive** (`moveRivals`): accelerate, pick a lane, go round each other, a slick and you, and nudge side to side. Behind you they press by
+    1%, ahead they ease by 2%, and the tow does not stack on that, so an earned lead holds (GP3). Paces are `CFG.rival`: re-run gp-race.
+  - **A right word is not a stop**: the card goes, the race comes back through 1.1 s of slow motion, no second countdown. A miss still holds, then counts in.
+  - **The finish is seen**: `finish()` works everything out on the line, `coast()` rolls on 2.6 s, then the card. At once for a bot, reduced motion or a hidden tab.
+  - **A slow device gets fewer pixels, not fewer frames**: after five slow seconds the canvas drops to 70% once, behind a closing word card.
+  - Hills are to look at only (`HILL`); landmarks and tufts come from their own seeded stream, so a track's boxes and bends did not move.
 - **Spelling Gym** (`gym.js`, lazy `gym`; `#/gym[/<mode>]`) — the Word Gym TAB is `#/practice` only.
   Word Doctor discharges only on a later day (`c.gym.doc`). `spelling-gym.cjs`, `gym-clock.cjs`, `gym-source.cjs`.
 - **Word Lore / Hive Mind** (`lore.js`, lazy `quizhubs`, `SB_QHUB`): distractors share the part of speech

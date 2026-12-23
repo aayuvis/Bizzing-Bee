@@ -69,8 +69,9 @@ const root = require('path').resolve(__dirname, '..');
     /* TAB ROOTS (road to 4.5, P3.29 — the family's U6): the Library, Play, My Feed and the Shop open on the tab-root
        head — the title at the content's left edge, as the Word Atlas's is, and NO back pill ("‹ Home" on a tab root
        named a parent the tab has not got) */
-    for (const [act, arg, name] of [['setNav', 'explore', 'library'], ['openGames', null, 'play'], ['setNav', 'feed', 'feed'], ['openShop', 'avatars', 'shop']]) {
-      await pg.evaluate(([a, g]) => (g == null ? app[a]() : app[a](g)), [act, arg]); await pg.waitForTimeout(700);
+    /* the five-tab layout draws My Feed and the Shop in its own frame; the Library and Play pages are the ORIGINAL's own (23 Dec 2026), so all four are read there too */
+    for (const [act, arg, name] of [['setNav', 'feed', 'feed'], ['openShop', 'avatars', 'shop'], ['openOriginal', null, ''], ['setNav', 'explore', 'library'], ['openGames', null, 'play'], ['setNav', 'feed', 'feed (original)'], ['openShop', 'avatars', 'shop (original)']]) {
+      await pg.evaluate(([a, g]) => (g == null ? app[a]() : app[a](g)), [act, arg]); await pg.waitForTimeout(700); if (!name) continue;
       await pg.waitForFunction(() => !document.querySelector('#root .sb-content .sb-hive'), null, { timeout: 30000 }).catch(() => {});
       const r = await pg.evaluate(() => { const h = document.querySelector('.sb-content .sb-thead'), t = h && h.querySelector('.sb-thead-t');
         const pills = [...document.querySelectorAll('.sb-content button[aria-label^="Back to"]')].filter((e) => e.offsetParent);

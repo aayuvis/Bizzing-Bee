@@ -38,7 +38,8 @@ const REAL = {
       leave: bar && (bar.querySelector('a') || {}).getAttribute && bar.querySelector('a').getAttribute('href'),
       done: n.ready ? n.done : -1, mastered: Object.keys(state.luMastered || {}).length, days: (c.daysPlayed || []).length,
       span: (() => { const d = (c.daysPlayed || []).slice().sort(); return d.length ? Math.round((Date.parse(d[d.length - 1]) - Date.parse(d[0])) / 864e5) : 0; })(),
-      splash: !!document.querySelector('#sb-splash'), menuTag: (() => { app.famMenu(); const t = (document.querySelector('.sb-fam-menu') || {}).textContent || ''; app.famMenuClose(); return t; })() }; });
+      splash: !!document.querySelector('#sb-splash'), menuTag: (() => { app.openOriginal(); app.famMenu(); const t = (document.querySelector('.sb-fam-menu') || {}).textContent || ''; app.famMenuClose(); app.openSimple('today'); return t; })() }; });   /* the child menu is the original layout's own */
+  await pg.waitForTimeout(400);
   ok(s.demo && s.kids === 1 && s.name === 'Mira' && s.sample, '?demo opens one sample child (Mira), not the household on this device');
   ok(/Sample/.test(s.label || '') && s.barVis && /Sample/.test(s.menuTag), 'she is labelled "Sample" at the top of the screen and in the child menu');
   ok(s.leave === 'index.html', 'the label says how to leave the sample');
@@ -46,7 +47,7 @@ const REAL = {
   ok(!s.splash, 'no opening splash in front of the sample');
 
   /* ---- play it hard ---- */
-  await pg.click('.sb-content [data-act="goNext"]'); await pg.waitForTimeout(1500);
+  await pg.click('.sbs-main [data-act="simpleGo"]'); await pg.waitForTimeout(1500);
   await pg.evaluate(() => { state.trailCourse = 'honey'; const u = SB_NEXT_STEP().arg; SB_TRAIL_PRACTICED(u, 10, 10); active().coins += 50; save(); render(); });
   for (let i = 0; i < 6; i++) { await pg.mouse.click(200, 400); await pg.clock.runFor(15500); }
   await pg.evaluate(() => { try { BZ_ACTIVITY.trackMilestone('bee', 'Mira', 'stop', 'direct'); } catch (e) {}

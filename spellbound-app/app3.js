@@ -8373,6 +8373,7 @@ function callAct(act, arg, ev){ const fn=app[act]; if(typeof fn==='function') fn
 const WORDLESS=new Set(['noop','openDrawer','closeDrawer','muteAll','openWallet','closeWallet','cycleMode','pinKey','pinCancel',
   'openSettings','closeSettings','setGrownOpen','setSwitchChild','setOpenCollection','pinSetup','devTap','devBannerHide','goHome','celebrateClose',
   'famMenu','famMenuClose','famSwitch','famSettings','famMine','famAdd','hqClear','nextTip','openAvDeck','openTeacher',
+  'simpleTab','simpleSwipe','simpleBack','simpleRegion','simpleFind',   /* the five tabs read no word record (tests/simple-layout.cjs draws them without the tier) */
   'hivePost']);   /* the Hive Post reads no word record: a tap there never waits on the word tier (Bee Circuit core) */
 let _wordsHeld=null;
 function wordsHold(fn){ if(wordsIn()){ fn(); return true; }

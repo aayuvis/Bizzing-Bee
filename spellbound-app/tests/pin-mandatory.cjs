@@ -87,15 +87,17 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(k1.dlg && k1.dlg.make && k1.dlg.first && !k1.pin && !k2.dlg && SB_STORE_REC.test(k2.pin || '') && k2.nav === 'progress' && k2.tab === 'parent',
     'choosing a PIN by keyboard: top row and numpad type, Backspace takes one back, typed twice it is saved and the parent zone opens');
   await pg.evaluate(() => { state.progTab = 'me'; app.setNav('home'); });
-  await pg.evaluate(() => { const i = document.querySelector('.sb-hsearch input,input'); if (i) i.focus(); app.setNav('parent'); });
+  const HOME = await pg.evaluate(() => state.simple ? 'simple' : 'home');   // the five-tab layout's Home is its Today tab
+  await pg.evaluate(() => { if (state.simple) app.simpleFind(); });
+  await pg.evaluate(() => { const i = document.querySelector('.sb-hsearch input,input'); if (i) i.focus(); window.__box = !!i; app.setNav('parent'); });
   await press(['Digit7']);
   const under = await pg.evaluate(() => [...document.querySelectorAll('input')].map(i => i.value).join(''));
   await press(['Enter']); k1 = await where();
-  ok(k1.dlg && k1.dlg.typed === '7' && !/7/.test(under) && k1.nav === 'home', `entering it: a digit types into the PIN and nowhere else, and Enter outside the pad presses nothing (${JSON.stringify(k1.dlg)})`);
+  ok(k1.dlg && k1.dlg.typed === '7' && !/7/.test(under) && k1.nav === HOME && await pg.evaluate(() => window.__box), `entering it: a digit types into the PIN and nowhere else, and Enter outside the pad presses nothing (${JSON.stringify(k1.dlg)})`);
   await press(['Escape']); k1 = await where();
   await pg.evaluate(() => app.setNav('parent')); await press(['0', '0', '0', '0']); k2 = await where();
   await press(['Numpad4', 'Numpad3', 'Numpad2', 'Numpad1']); const k3 = await where();
-  ok(!k1.dlg && k1.nav === 'home' && k2.dlg && k2.dlg.wrong && !k3.dlg && k3.nav === 'progress' && k3.tab === 'parent',
+  ok(!k1.dlg && k1.nav === HOME && k2.dlg && k2.dlg.wrong && !k3.dlg && k3.nav === 'progress' && k3.tab === 'parent',
     'Escape cancels; a wrong PIN typed by keyboard opens nothing; the right one, on the numpad, opens the parent zone');
 
   /* ---- 6. (audit v4 Q1) a household that kept the four digits (before v9) is migrated once ----

@@ -437,6 +437,7 @@
       var grid = host && host.querySelector('.db-grid:not(.db-mini)'), play = grid && grid.parentElement;
       if (grid && play) {
         var n = +(grid.style.getPropertyValue('--n')) || 5, gap = 6;
+        grid.style.setProperty('--cell', '26px');   // the play column grows with its board: measured at the old size, a long word on a tall phone kept a board wider than the glass
         var cs = getComputedStyle(play), pw = play.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         var used = 0; [].forEach.call(play.children, function (ch) { if (ch !== grid) used += ch.offsetHeight + parseFloat(getComputedStyle(ch).marginTop) + parseFloat(getComputedStyle(ch).marginBottom); });
         var ph = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used;

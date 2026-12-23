@@ -32,7 +32,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
 
 /* [name, open (page JS), ready (page predicate)] — each opener is the screen's own door */
 const GAMES = [
-  ['Play tab', () => app.setNav('games'), () => !!document.querySelector('[data-card]')],
+  ['Explore tab', () => app.setNav('games'), () => state.nav === 'simple' && !!document.querySelector('[data-shelf="games"] .sbs-tile')],
   ['Spelling Gym hub', () => app.openGym(), () => !!document.querySelector('.sb-stage .sg-hub-tile')],
   ['Gym · Warm-up', () => app.openGym('warmup'), () => !!document.querySelector('.sb-stage') && !document.querySelector('.sg-hub-tile')],
   ['Gym · Sprint', () => app.openGym('sprint'), () => !!document.querySelector('.sb-stage') && !document.querySelector('.sg-hub-tile')],
@@ -107,7 +107,7 @@ async function scan(pg) {
     await pg.evaluate(() => new Promise(r => SB_LAZY.need(['arcade', 'scrGames', 'quizhubs'], r)));
     /* ONLY=<regex> walks just the screens it names (a debugging aid for proving a break; the suite runs them all) */
     const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
-    for (const [name, open, ready] of GAMES.concat(BOARDS).filter(([n]) => !only || only.test(n))) {
+    for (const [name, open, ready] of GAMES.concat(BOARDS, [["the original layout's Play tab", () => { app.openOriginal(); app.setNav('games'); }, () => !!document.querySelector('[data-card]')]]).filter(([n]) => !only || only.test(n))) {
       await pg.evaluate(`(${open.toString()})()`).catch(e => errs.push(vp.n + ' ' + name + ': ' + e.message));
       const drawn = await W.until(pg, ready, null, 40000);
       ok(drawn, `${vp.n} · ${name}: the screen opened`);

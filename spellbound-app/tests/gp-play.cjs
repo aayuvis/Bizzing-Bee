@@ -169,19 +169,19 @@ const CHROME = process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-
   if (want('GP13')) {
     const pg = await b.newPage({ viewport: { width: 1100, height: 760 } }); pg.on('pageerror', e => errs.push(e.message));
     await pg.addInitScript(SEED()); await pg.goto('file://' + ROOT + '/index.html'); await booted(pg);
-    await pg.evaluate(() => { location.hash = '#/play'; }); await until(pg, () => state.nav === 'games', null, 10000);
+    await pg.evaluate(() => { location.hash = '#/play'; }); await until(pg, () => state.nav === 'simple' && state.sTab === 'explore', null, 10000);   // Play is Explore in the five-tab layout
     await pg.evaluate(() => { location.hash = '#/play/grandprix'; });
     const opened = await until(pg, () => !!document.querySelector('.arc-play[data-route="play/grandprix"] #sg-cv') && location.hash === '#/play/grandprix', null, 20000);
     ok(opened, `GP13: #/play/grandprix opens the Grand Prix (${await pg.evaluate(() => !!document.querySelector('.arc-play #sg-cv') + ' at ' + location.hash)})`);
     await pg.goBack();
-    const back1 = await until(pg, () => !document.querySelector('.arc-play') && state.nav === 'games' && location.hash === '#/play', null, 10000);
+    const back1 = await until(pg, () => !document.querySelector('.arc-play') && state.nav === 'simple' && state.sTab === 'explore' && location.hash === '#/simple/explore', null, 10000);
     ok(back1, `GP13: Back returns to Play and the race is gone (${await pg.evaluate(() => state.nav + ' ' + location.hash + ' ' + !!document.querySelector('.arc-play'))})`);
     /* and opened by a tap from the start menu, Back still lands on Play */
     await pg.evaluate(() => arcadeMenu('beeGrandPrix')); await until(pg, () => !!document.querySelector('.arc-menu #arcm-go'), null, 15000);
     await pg.evaluate(() => document.querySelector('#arcm-go').click());
     const racing = await until(pg, () => !!document.querySelector('.arc-play') && location.hash === '#/play/grandprix', null, 15000);
     await pg.goBack();
-    const back2 = await until(pg, () => !document.querySelector('.arc-menu,.arc-play') && state.nav === 'games' && location.hash === '#/play', null, 10000);
+    const back2 = await until(pg, () => !document.querySelector('.arc-menu,.arc-play') && state.nav === 'simple' && state.sTab === 'explore' && location.hash === '#/simple/explore', null, 10000);
     ok(racing && back2, `GP13: a race started from the menu has the address too, and Back returns to Play (${await pg.evaluate(() => state.nav + ' ' + location.hash)})`);
     await pg.close();
   }

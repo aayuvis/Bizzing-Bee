@@ -36,6 +36,10 @@ const KID = { name: 'Wren', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'sp
     await pg.evaluate(() => { state.screen = 'app'; window.confirm = () => true; render(); });
     await pg.evaluate(() => new Promise((r) => SB_LAZY.need(['words1', 'scrMe', 'scrGrown'], r)));
     const press = async (sel) => { if (vp.touch) await pg.tap(sel); else { await pg.focus(sel); await pg.keyboard.press('Enter'); } await pg.waitForTimeout(300); };
+    /* the five-tab layout wears the looks on Me's card; the original's Home, menu and top bar follow after them */
+    const me = () => pg.evaluate(async () => { app.openSimple('me'); await new Promise((r) => setTimeout(r, 400)); const q = (s) => document.querySelector(s);
+      const o = { plate: (q('.sbs-main .bz-plate') || {}).className || '', bg: ((q('.sbs-main .sbs-av') || {}).className || '').match(/bz-bg-(\w+)/), price: [...document.querySelectorAll('.sbs-main .sbs-page > *:not(.sbs-stats)')].some((e) => /\d+\s*coins\b/i.test(e.innerText)) };   // the stats row holds the child's own coins
+      app.openOriginal(); await new Promise((r) => setTimeout(r, 400)); return o; });
     const looks = () => pg.evaluate(() => { const q = (s) => document.querySelector(s);
       return { homePlate: (q('.sb-content .sb-home-greet .bz-plate') || {}).className || '', homeBg: !!q('.sb-content .sb-home-greet .bz-bg'),
         homeBgId: ((q('.sb-content .sb-home-greet .bz-bg') || {}).className || '').match(/bz-bg-(\w+)/), price: /\d+\s*coins\b/i.test((q('.sb-content') || {}).innerText || '') }; });
@@ -50,6 +54,7 @@ const KID = { name: 'Wren', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'sp
 
     /* before: nothing bought, nothing worn */
     await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
+    const M0 = await me(); ok(!M0.plate && !M0.bg && !M0.price, `${vp.n}: before buying, Me's card wears no plate and no background, and prints no price`);
     const L0 = await looks();
     ok(!L0.homePlate && !L0.homeBg && !L0.price, `${vp.n}: before buying, Home wears no plate and no background, and prints no price`);
 
@@ -63,6 +68,7 @@ const KID = { name: 'Wren', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'sp
 
     /* where they apply: Home, the ☰ menu's head, My page */
     await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
+    const M1 = await me(); ok(/bz-plate-ribbon/.test(M1.plate) && M1.bg && M1.bg[1] === 'meadow' && !M1.price, `${vp.n}: Me's card shows them — the plate behind the name, the background behind the avatar — and no price`);
     const L1 = await looks();
     ok(/bz-plate-ribbon/.test(L1.homePlate) && L1.homeBgId && L1.homeBgId[1] === 'meadow' && !L1.price, `${vp.n}: Home shows them — the plate behind the name, the background behind the avatar — and still no price`);
     await pg.evaluate(() => { state.drawerOpen = true; render(); }); await pg.waitForTimeout(200);
@@ -77,12 +83,14 @@ const KID = { name: 'Wren', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'sp
     await pg.evaluate(() => app.openShop('extras')); await pg.waitForFunction(() => !!document.querySelector('[data-act="wearItem"][data-arg="plate:"]'), null, { timeout: 20000 });
     await press('[data-act="wearItem"][data-arg="plate:"]'); await press('[data-act="wearItem"][data-arg="bg:"]');
     await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
+    const M2 = await me(); ok(!M2.plate && !M2.bg, `${vp.n}: and Me's card once they are taken off`);
     const L2 = await looks();
     ok(!L2.homePlate && !L2.homeBg, `${vp.n}: "Wearing — take off" takes each off everywhere`);
 
     /* nothing not owned is ever worn: a worn id with no purchase draws nothing */
-    const forged = await pg.evaluate(() => { const c = active(); c.cos = { on: { plate: 'gilt', bg: 'aurora' } }; c.frame = 'rainbow'; render();
-      return { any: !!document.querySelector('.sb-content .bz-plate-gilt, .sb-content .bz-bg-aurora, .bz-frame-rainbow') }; });
+    const forged = await pg.evaluate(() => { const c = active(); c.cos = { on: { plate: 'gilt', bg: 'aurora' } }; c.frame = 'rainbow'; app.openSimple('me');
+      const five = !!document.querySelector('.sbs-main .bz-plate-gilt, .sbs-main .bz-bg-aurora, .bz-frame-rainbow'); app.openOriginal();
+      return { any: five || !!document.querySelector('.sb-content .bz-plate-gilt, .sb-content .bz-bg-aurora, .bz-frame-rainbow') }; });
     ok(!forged.any, `${vp.n}: a look the child does not own is never drawn on them, even when the record names it`);
     await ctx.close();
   }

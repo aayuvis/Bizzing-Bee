@@ -51,7 +51,10 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
   ok(await where(() => app.openTrail && app.openTrail()) === 'race', 'the Atlas plays the world\'s own loop (Race Zone)');
   ok(await where(() => app.openGames()) === 'games', 'the Arcade plays the games loop');
   ok(await where(() => app.openCoach()) === null, 'Practice stays quiet — the working screens are still');
-  await pg.evaluate(() => app.setNav('home')); await W(700);
+  /* the five tabs: Explore holds the games, Learn is the road, Review is a working screen, Today and Me are Home */
+  const tabs = {}; for (const t of ['explore', 'learn', 'review', 'me', 'today']) { await pg.evaluate(t => app.simpleTab(t), t); await W(900); tabs[t] = await pg.evaluate(() => SB_MUSIC.want()); }
+  ok(tabs.explore === 'games' && tabs.learn === 'race' && tabs.review === null && tabs.me === 'home' && tabs.today === 'home', 'each tab has its own: ' + Object.entries(tabs).map(x => x.join(' ')).join(' · '));
+  await W(700);
 
   const lv = await pg.evaluate(() => ({ pct: SB_VOL.pct(), on: SB_VOL.musicOn() }));
   ok(lv.pct === 40 && lv.on, 'music is on at the default 40% volume');

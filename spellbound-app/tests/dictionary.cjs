@@ -109,10 +109,10 @@ const lib = (u) => (u.match(/words-full\/([^/?]+)\.js/) || [])[1];
 
   /* the header search, from the third letter */
   await pg.evaluate(() => app.setNav('home'));
-  await pg.click('.sb-hsearch input');
+  await pg.click('[data-act="simpleFind"]'); await pg.click('.sb-hsearch input');
   await pg.keyboard.type(WORD2.slice(0, 5), { delay: 30 });
-  const sug = await until(pg, (w) => [...document.querySelectorAll('.sb-hsug-row .sb-hsug-w')].some((e) => e.textContent.trim().toLowerCase() === w), WORD2, 15000);
-  ok(sug, `the header search suggests "${WORD2}" (a library-only word) from "${WORD2.slice(0, 5)}"`);
+  const sug = await until(pg, (w) => [...document.querySelectorAll('.sbs-hit b')].some((e) => e.textContent.trim().toLowerCase() === w), WORD2, 15000);
+  ok(sug, `the search on Today suggests "${WORD2}" (a library-only word) from "${WORD2.slice(0, 5)}"`);
 
   /* ---- 4. the whole library, rebuilt as it always was ---- */
   await pg.cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

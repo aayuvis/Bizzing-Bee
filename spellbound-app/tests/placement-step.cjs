@@ -90,13 +90,13 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
   ok(k1 === 'buddy' && k2.key === 'world' && k3 === 'goal', 'buddy and world stay two separate steps');
   ok(k2.theme === 'spellbound', 'the first free world is preselected, so its step is one tap on Continue');
   await tap('.sb-onb-next');
-  await pg.waitForFunction(() => state.screen === 'app' && state.nav === 'concepts' && !!state.conceptSel, null, { timeout: 15000 }).catch(() => {});
+  await pg.waitForFunction(() => state.screen === 'app' && state.nav === 'walk' && !!document.querySelector('.wk-card'), null, { timeout: 15000 }).catch(() => {});
   await pg.waitForTimeout(400);
   const land = await pg.evaluate(() => { const c = state.children[0] || {}, t = c.trail || {};
-    return { nav: state.nav, ret: state.trailReturn, fw: !!state.fw, start: t.start || null, done: Object.keys(t.done || {}).length + Object.keys(t.st || {}).filter(k => (t.st[k] || {}).p >= 70).length,
+    return { nav: state.nav, ret: (c.walk || {}).uid, fw: !!state.fw, start: t.start || null, done: Object.keys(t.done || {}).length + Object.keys(t.st || {}).filter(k => (t.st[k] || {}).p >= 70).length,
       mast: Object.keys(c.mast || {}).length, kids: state.children.length }; });
   ok(taps - t0 === 4, `after the choice, four taps finish setup (Continue · Continue · Continue · Start spelling)`);
-  ok(land.nav === 'concepts' && land.ret === 'u24' && !land.fw, `"Start spelling" goes straight INTO the chosen stop's lesson (u24, the Forum's first) — no separate first word: the twelve were the first words (${land.nav} ${land.ret})`);
+  ok(land.nav === 'walk' && land.ret === 'u24' && !land.fw, `"Start spelling" goes straight INTO the chosen stop's lesson (u24, the Forum's first) — no separate first word: the twelve were the first words (${land.nav} ${land.ret})`);
   ok(land.start && land.start.u === 'u24' && land.start.act === 'forum' && land.start.pick === 2 && land.start.rec === 3 && land.start.n === 12 && land.start.ok >= 1,
     'the child carries a start line at the Forum, with the suggestion (the Storm) and the run beside it: ' + JSON.stringify(land.start));
   const wallet1 = await pg.evaluate(() => { try { return BZ_WALLET.balance(); } catch (e) { return null; } });
@@ -123,9 +123,9 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
 
   /* Home's Continue goes to the Forum */
   await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(500);
-  await pg.tap('.sb-content [data-act="goNext"]'); await pg.waitForTimeout(2000);
-  const hc = await pg.evaluate(() => ({ nav: state.nav, act: state.trailAct, view: state.trailView, pins: [...document.querySelectorAll('.atlas-stop.on')].map(x => x.getAttribute('aria-label')) }));
-  ok(hc.nav === 'trail' && hc.act === 'forum' && hc.view === 'act', `Home's Continue opens the Atlas on the Forum (${hc.act}, ${hc.pins.join()})`);
+  await pg.tap('.sbs-main [data-act="simpleGo"]'); await pg.waitForTimeout(2000);
+  const hc = await pg.evaluate(() => ({ nav: state.nav, uid: (active().walk || {}).uid, act: SB_NEXT_STEP().actId }));
+  ok(hc.nav === 'walk' && hc.uid === 'u25' && hc.act === 'forum', `Today's Start goes on along the Forum, into its next stop (${hc.act}, ${hc.uid})`);
 
   /* the report card (behind the PIN) says where placement started this child */
   await pg.evaluate(() => { state.progTab = 'parent'; set({ nav: 'progress', screen: 'app' }); }); await pg.waitForTimeout(400);

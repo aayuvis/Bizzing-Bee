@@ -28,15 +28,18 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
+  const errs = [];
+  for (const L of ['five tabs', 'original']) {   // the one mechanism, on both layouts' first screen
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  if (L === 'original') await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
   await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_fk')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_fk', '1'); } } catch (e) {} }, SEED);
-  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(L + ': ' + e.message));
   await pg.goto('file://' + ROOT + '/index.html'); await booted(pg);
-  await until(pg, () => state.screen === 'app' && state.nav === 'home' && !!document.querySelector('.sb-content [data-act="goNext"]'), null, 20000);
+  const NAV = L === 'original' ? 'home' : 'simple', ACT = L === 'original' ? 'goNext' : 'simpleGo', SEL = `.sb-content [data-act="${ACT}"]`;
+  await until(pg, ([n, q]) => state.screen === 'app' && state.nav === n && !!document.querySelector(q), [NAV, SEL], 20000);
   /* count redraws, and which were soft */
   await pg.evaluate(() => { const r0 = window.render; window.__soft = 0; window.__hard = 0;
     window.render = function () { if (window.SB_RENDER_SOFT) window.__soft++; else window.__hard++; return r0.apply(this, arguments); }; });
-  const SEL = '.sb-content [data-act="goNext"]';
   const on = () => pg.evaluate((q) => { const a = document.activeElement; return { act: a && a.getAttribute && a.getAttribute('data-act'), body: a === document.body, same: a === document.querySelector(q) }; }, SEL);
 
   /* 1. a real file landing while the focus is on Continue */
@@ -44,11 +47,13 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   await pg.focus(SEL);
   const y0 = await pg.evaluate(() => window.scrollY);
   const soft0 = await pg.evaluate(() => window.__soft);
-  await pg.evaluate((g) => { window.__landed = 0; SB_LAZY.need(g, () => { window.__landed = 1; }); }, group);
+  /* a soft redraw whose HTML is what is drawn already is skipped (tests/scroll-steady.cjs): the name on the page changes as the file lands, so this one draws */
+  await pg.evaluate((g) => { active().name = 'Ahana B'; const main = document.querySelector('.sb-content'); window.__main = main; window.__landed = 0; SB_LAZY.need(g, () => { window.__landed = 1; }); }, group);
   const redrew = await until(pg, (s0) => window.__landed && window.__soft > s0, soft0, 30000);
   await pg.waitForTimeout(100);
   const after = await on();
-  ok(redrew && after.act === 'goNext' && after.same, `a file landing (${group}) redraws Home softly, and the focus is still on Continue (${JSON.stringify(after)})`);
+  const drawn = await pg.evaluate(() => window.__main !== document.querySelector('.sb-content'));
+  ok(redrew && drawn && after.act === ACT && after.same, `a file landing (${group}) redraws ${L === 'original' ? 'Home' : 'Today'} softly, and the focus is still on Continue (${JSON.stringify(after)})`);
   /* 4. and the page did not move */
   ok(await pg.evaluate((y) => window.scrollY === y, y0), 'putting the focus back does not scroll the page');
   /* 2. Enter then does what Continue does */
@@ -59,11 +64,13 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
 
   /* 3. a redraw the child caused does not put the focus back */
   await pg.evaluate(() => { app.setNav('home'); });
-  await until(pg, () => !!document.querySelector('.sb-content [data-act="goNext"]'), null, 15000);
+  await until(pg, (q) => !!document.querySelector(q), SEL, 15000);
   await pg.focus(SEL);
   await pg.evaluate(() => { window.SB_RENDER_SOFT = 0; render(); });
   const hard = await on();
   ok(hard.body && !hard.same, `a redraw the child caused leaves the focus where render() leaves it (on <body>: ${hard.body})`);
+
+  await ctx.close(); }
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();

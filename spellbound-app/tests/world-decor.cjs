@@ -13,6 +13,7 @@
    mark that would paint over the card's content, and on any world layer outside #root
    that is not behind it.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/world-decor.cjs */
+require('./lib/original.cjs');   // the subject is the original Home's cards and the marks a world draws on them; the five tabs' worlds: tests/simple-worlds.cjs
 const { chromium } = require('playwright');
 const SRC = process.env.SRC || __dirname + '/..';
 let fails = 0;

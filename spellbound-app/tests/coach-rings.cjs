@@ -5,6 +5,7 @@
    Waits on state, not time (lib/wait.cjs): the Coach opens through a lazy door (its rulebook and
    the concept course), and 1.4s of a loaded machine was not always long enough for it.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/coach-rings.cjs */
+require('./lib/original.cjs');   // the original layout is the subject here (lib/original.cjs)
 const { chromium } = require('playwright');
 const { booted, until, frames } = require('./lib/wait.cjs');
 (async()=>{

@@ -1540,7 +1540,7 @@
         g.addColorStop(0,'#FFEFA8'); g.addColorStop(0.7,'#F5C33B'); g.addColorStop(1,'#C98F15');
         cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,11,0,7); cx.fill();
         cx.strokeStyle='#8F6407'; cx.lineWidth=2; cx.stroke();
-        cx.fillStyle='#8F6407'; cx.font='800 11px Hanken,sans-serif'; cx.textAlign='center'; cx.fillText('★',0,4); }
+        cx.fillStyle='#8F6407'; cx.font='800 11px "Hanken Grotesk",sans-serif'; cx.textAlign='center'; cx.fillText('★',0,4); }
       cx.restore(); }
     function drawHeart(h){ const p=1+0.1*Math.sin(h.ph*4);
       cx.save(); cx.translate(h.x,h.y); cx.scale(p,p);
@@ -1607,7 +1607,7 @@
           cx.fillStyle='#F5B32B'; cx.beginPath();
           cx.moveTo(-6,-8); cx.quadraticCurveTo(-4,0,-7,3); cx.quadraticCurveTo(-9,-1,-6,-8); cx.fill();
           cx.fillStyle='rgba(255,255,255,.45)'; cx.beginPath(); cx.ellipse(-6,2,2.4,6,0.25,0,7); cx.fill();
-          cx.fillStyle='#7A4A08'; cx.font='800 8px Hanken,sans-serif'; cx.textAlign='center'; cx.fillText('HONEY',0,8); }
+          cx.fillStyle='#7A4A08'; cx.font='800 8px "Hanken Grotesk",sans-serif'; cx.textAlign='center'; cx.fillText('HONEY',0,8); }
         cx.restore(); }
       drawGate();
       const blink=(t<inv)&&(Math.floor(t*10)%2===0);
@@ -3187,8 +3187,8 @@
     const bubble=(x,y,w,t)=>{ cx.strokeStyle='rgba(150,220,255,.9)'; cx.lineWidth=Math.max(1.5,w*0.02); cx.beginPath(); cx.ellipse(x,y-w*0.56,w*0.68,w*0.72,0,0,7); cx.fillStyle='rgba(150,215,255,.14)'; cx.fill(); cx.stroke();
       cx.strokeStyle='rgba(255,255,255,.7)'; cx.beginPath(); cx.ellipse(x,y-w*0.56,w*0.58,w*0.62,0,3.5+Math.sin(t)*0.2,4.4+Math.sin(t)*0.2); cx.stroke(); };
     const spinMark=(x,y,w)=>{ cx.strokeStyle='rgba(255,255,255,.9)'; cx.lineWidth=Math.max(1.5,w*0.05); const a0=bumpT*9; for(const k of [0,Math.PI]){ cx.beginPath(); cx.arc(x,y-w*1.2,w*0.28,a0+k,a0+k+1.9); cx.stroke(); } };   /* a spin is drawn (two arcs over the kart), never an emoji */
-    const TAGS=new Map(); const tagOf=r=>{ let c=TAGS.get(r); if(c) return c; c=document.createElement('canvas'); const g=c.getContext('2d'); g.font="800 26px 'Hanken',sans-serif"; const w=Math.ceil(g.measureText(r.name).width)+32; c.width=w; c.height=52; const q=c.getContext('2d');
-      q.fillStyle='rgba(26,18,48,.82)'; kRR(q,0,0,w,40,20); q.fill(); q.beginPath(); q.moveTo(w/2-9,39); q.lineTo(w/2+9,39); q.lineTo(w/2,51); q.closePath(); q.fill(); q.fillStyle=r.col; q.beginPath(); q.arc(15,20,6,0,7); q.fill(); q.font="800 26px 'Hanken',sans-serif"; q.fillStyle='#fff'; q.textBaseline='middle'; q.fillText(r.name,25,21.5); TAGS.set(r,c); return c; };
+    const TAGS=new Map(); const tagOf=r=>{ let c=TAGS.get(r); if(c) return c; c=document.createElement('canvas'); const g=c.getContext('2d'); g.font="800 26px 'Hanken Grotesk',sans-serif"; const w=Math.ceil(g.measureText(r.name).width)+32; c.width=w; c.height=52; const q=c.getContext('2d');
+      q.fillStyle='rgba(26,18,48,.82)'; kRR(q,0,0,w,40,20); q.fill(); q.beginPath(); q.moveTo(w/2-9,39); q.lineTo(w/2+9,39); q.lineTo(w/2,51); q.closePath(); q.fill(); q.fillStyle=r.col; q.beginPath(); q.arc(15,20,6,0,7); q.fill(); q.font="800 26px 'Hanken Grotesk',sans-serif"; q.fillStyle='#fff'; q.textBaseline='middle'; q.fillText(r.name,25,21.5); TAGS.set(r,c); return c; };
     function drawMover(o,HX,K,HZ){
       if(o.t==='me'){ drawMe(); return; }
       const hw=o.sc*roadW*Wd/2, w=hw*0.11, kw=w*(KART_W/0.11); if(o.sx+kw<0||o.sx-kw>Wd) return; cx.globalAlpha=o.a;
@@ -3561,7 +3561,7 @@
         '<div class="gp-fin-row"><span>Best lap</span><b>'+fmt(best)+(newBest?' <em class="gp-fin-new">new ghost</em>':'')+'</b></div>'+
         '<div class="gp-fin-row"><span>Box words</span><b data-gp-words>'+right+' of '+met+' right'+(clean?' · '+clean+' Clean':'')+'</b></div>'+
         '<div class="gp-fin-row"><span>Power-ups</span><b>earned '+earned.length+' '+pw(earned)+' · used '+used.length+'</b></div>'+
-        '<div class="gp-fin-row"><span>Driving</span><b>'+cleanBends+' clean bends · '+drifts+' drifts · '+drivePts+' points</b></div>'+
+        '<div class="gp-fin-row"><span>Driving</span><b>'+cleanBends+' clean bend'+(cleanBends===1?'':'s')+' · '+drifts+' drift'+(drifts===1?'':'s')+' · '+drivePts+' points</b></div>'+
         '<div class="gp-fin-row"><span>Coins</span><b data-gp-coins="'+coins+'">'+coins+' coin'+(coins===1?'':'s')+(contest?' (a podium with 70% of the words right)':'')+'</b></div>'+
         (lvl&&lvl.dropped?'<div class="gp-fin-kind">'+esc2(lvl.line||('Let’s warm up on '+lvl.level+'. You can move back up any time.'))+'</div>':'')+
         (lvl&&lvl.offerUp?'<button class="sg-rbtn" id="gp-up">Ready for '+esc2((SB_LEVEL.LABEL&&SB_LEVEL.LABEL[lvl.offerUp])||lvl.offerUp)+'?</button>':'')+
@@ -3593,7 +3593,7 @@
       '<ol class="sg-howto-steps gp-how-l">'+
       how(SGUI.chev(-1)+SGUI.chev(1),'Steer','with '+(TCH?'the arrow buttons.':'← and →, or the arrow buttons.')+(LINE_ON?' The gold line on the road is the quick way round.':''))+
       how(GP_BRAKE(),'Brake','for the big bends'+(TCH?'':' (↓)')+'. Hold it into the bend and let go for a drift boost.')+
-      how('<img src="app-art/gart/item-box.webp" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
+      how('<img src="app-art/gart/item-box.webp" loading="lazy" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
       how(PWSVG.turbo,'Use it','with a tap on the round slot'+(TCH?'.':', or Space.'))+
       '</ol>'+
       '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">To the grid</button></div>';

@@ -40,8 +40,9 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
   const srv = await serve(SRC, { minify: process.env.MINIFY !== '0' });
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
   const errs = [];
-  const cold = async (url, opts) => {
+  const cold = async (url, opts, layout) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }, opts || {}));
+    if (layout) await ctx.addInitScript((l) => { window.SB_LAYOUT = l; }, layout);
     /* testing unlock (Settings → Grown-ups → Testing tools): the plan locks a free child meets are the screens' own rule,
        not the door's — with them open every screen can be reached and drawn */
     await ctx.addInitScript(hh => { try { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(hh)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('sb_devunlock', '1'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, HH);
@@ -55,14 +56,18 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
   /* 1 — every lazy screen by its nav */
   const probe = await cold(srv.url + 'index.html');
   const SCR = await probe.pg.evaluate(() => ({ nav: SCR_NAV, cold: Object.keys(SB_LAZY.reg).filter(n => /^scr/.test(n) && SB_LAZY.state(n)) }));
-  ok(!SCR.cold.length && !probe.files.length, 'a cold Home has fetched no lazy app3 file' + (probe.files.length ? ' — ' + probe.files.join(', ') : ''));
+  ok(SCR.cold.join() === 'scrSimple' && [...new Set(probe.files)].join() === 'app3-simple.js', `a cold Today has fetched its own drawing and no other lazy app3 file (${probe.files.join(', ')})`);
   await probe.ctx.close();
+  { const o = await cold(srv.url + 'index.html', null, 'original'); const c = await o.pg.evaluate(() => Object.keys(SB_LAZY.reg).filter(n => /^scr/.test(n) && SB_LAZY.state(n)));
+    ok(!c.length && !o.files.length, "nor has the original layout's cold Home fetched any" + (o.files.length ? ' — ' + o.files.join(', ') : '')); await o.ctx.close(); }
+  /* the Library and Play pages are the original layout's own screens: in the five tabs both are Explore */
+  const OLD = { explore: 1, games: 1 };
   const SKIP = { parent: 'the PIN (§2)', sq: 'retired (draws the games)', trivia: 'retired (draws the games)', firstword: 'needs a child in setup (words-lazy §5)',
     leveltest: 'opened by startLevelTest', levelup: 'opened by a finished level', train: 'opened by a session (§3: coach)' };
   const bad1 = [], good1 = [];
   for (const [nav, grp] of Object.entries(SCR.nav)) {
     if (SKIP[nav]) continue;
-    const { ctx, pg, files } = await cold(srv.url + 'index.html');
+    const { ctx, pg, files } = await cold(srv.url + 'index.html', null, OLD[nav] && 'original');
     /* the games with an engine of their own open through their opener, which fetches it (setNav alone draws their shell) */
     const OPENER = { daily: 'openDailyBee', dailybuzz: 'openDailyBuzz', gym: 'openGym', forge: 'openForge' };
     /* a door that throws (a lazy view named before its file is in) is a named failure, not a crashed test */
@@ -78,7 +83,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
 
   /* 2 — by its address */
   const ROUTES = { '#/practice': ['coach', 'quest'], '#/vocab': ['vocab'], '#/quotes': ['quotes'], '#/typing': ['typing'], '#/ipatrain': ['ipatrain'], '#/trivtrain': ['trivtrain'],
-    '#/progress': ['progress'], '#/shop': ['shop'], '#/hive/avatars': ['collection'], '#/play': ['games'], '#/library': ['explore'], '#/homework/words': ['homework'] };
+    '#/progress': ['progress'], '#/shop': ['shop'], '#/hive/avatars': ['collection'], '#/play': ['simple'], '#/library': ['simple'], '#/homework/words': ['homework'] };
   const bad2 = [];
   for (const [hash, navs] of Object.entries(ROUTES)) {
     const { ctx, pg } = await cold(srv.url + 'index.html' + hash);
@@ -98,11 +103,12 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
     await pg.evaluate((id) => app.openTheme(id), tid);
     const theme = await until(pg, (id) => state.nav === 'themes' && state.themeSel === id && !document.querySelector('#root .sb-hive') && !app.openTheme._scr, tid, 30000);
     ok(stub && theme && files.includes('app3-library.js'), `a call on a stub (app.openTheme("${tid}")) fetches app3-library.js and then runs: the Theme Journey opens, the stub replaced`);
-    await pg.evaluate(() => app.setNav('home')); await until(pg, () => state.nav === 'home');
+    await pg.evaluate(() => app.setNav('home')); await until(pg, () => state.nav === (state.simple ? 'simple' : 'home'));
     await pg.click('#root [data-act="openWallet"]').catch(() => pg.evaluate(() => app.openWallet()));
     const wallet = await until(pg, () => !!document.querySelector('.bz-sheet-ov'), null, 30000);
     ok(wallet && files.includes('app3-me.js'), 'the coins chip opens the wallet sheet on the first tap — its drawing (app3-me.js) lands and draws');
     await pg.evaluate(() => app.closeWallet());
+    await pg.evaluate(() => app.openOriginal()); await until(pg, () => !!document.querySelector('#root .sb-home-woh'), null, 20000);   // the hour's tile is the original's Home's; the five tabs deal it as a swipe card
     await pg.click('#root .sb-home-woh');
     const card = await until(pg, () => !!state.wordCard && !!document.querySelector('[data-act="wordCardClose"]'), null, 30000);
     ok(card && files.includes('app3-library.js'), "the word of the hour's card opens (its pop-up is app3-library.js's)");
@@ -146,7 +152,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
   {
     const { ctx, pg } = await cold('file://' + SRC + '/index.html');
     await pg.evaluate(() => app.setNav('explore'));
-    const lib = await settled(pg, 'explore');
+    const lib = await settled(pg, 'simple') && await pg.evaluate(() => state.sTab === 'explore' && !!document.querySelector('[data-shelf="library"] .sbs-tile'));
     await pg.evaluate(() => app.openCoach());
     const gym = await until(pg, () => (state.nav === 'coach' || state.nav === 'quest') && !document.querySelector('#root .sb-hive'), null, 30000);
     await pg.evaluate(() => app.setNav('parent'));

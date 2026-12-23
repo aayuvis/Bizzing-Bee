@@ -24,7 +24,6 @@
    knowing about too.                                                              */
 const { chromium } = require('playwright');
 const SRC = process.env.SHELF_SRC || require('path').resolve(__dirname, '..');
-const RELEASED = require('./lib/analogy-release.cjs').readFlag(SRC).value === true;   // the owner's release line (app3.js; released 10 Oct 2026)
 let fails = 0;
 const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b) fails++; };
 
@@ -73,14 +72,19 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       if (nx) nx.click();
     });
     await pg.waitForTimeout(2200);
-    if (await pg.evaluate(() => [...document.querySelectorAll('button,a')].some(x => /^Library$/i.test((x.textContent || '').trim())))) break;
+    if (await pg.evaluate(() => [...document.querySelectorAll('button,a')].some(x => /^Explore$/i.test((x.textContent || '').trim())))) break;
   }
   await pg.waitForTimeout(3000);
 
+  /* setup ends on the first word, which owns the screen; the tabs are there once it is left for Today */
+  const first = await pg.evaluate(() => state.nav); await pg.evaluate(() => app.openSimple('today')); await pg.waitForTimeout(1500);
+  ok(first === 'firstword', `setup ends on the first word (${first})`);
   const home = await pg.evaluate(() => [...document.querySelectorAll('button,a')]
     .map(x => (x.textContent || '').trim())
-    .filter(t => /^(Home|Word Atlas|Analogies|Library|Play|My Feed)$/.test(t)));   // brief 4.5 decision 1 (10 Oct 2026): six tabs, the Word Gym under the Atlas; Analogies released by the owner the same day
-  ok(new Set(home).size === (RELEASED ? 6 : 5), `the ${RELEASED ? 'six' : 'five'} tabs are there after onboarding — ${[...new Set(home)].join(' · ') || 'NONE'}`);
+    .filter(t => /^(Today|Learn|Review|Explore|Me)$/.test(t)));   // brief 4.5 decision 1 (10 Oct 2026): six tabs, the Word Gym under the Atlas; Analogies released by the owner the same day
+  ok(new Set(home).size === 5, `the five tabs are there after onboarding — ${[...new Set(home)].join(' · ') || 'NONE'}`);
+  /* the painted shelf is the original layout's Library page */
+  await pg.evaluate(() => app.openOriginal()); await pg.waitForTimeout(1500);
 
   await pg.evaluate(() => {
     const l = [...document.querySelectorAll('button,a')].find(x => x.offsetParent && /^Library$/i.test((x.textContent || '').trim()));

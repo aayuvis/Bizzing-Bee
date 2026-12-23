@@ -18,6 +18,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     state.activeIdx = 0; state.screen = 'app'; state.devUnlock = true;
 
     // ---- Practice → Learn: Next exists and advances WITHOUT recording anything ----
+    await new Promise(res => SB_LAZY.need('scrGym', res));   // the Word Gym is a lazy file: its screen, not a fixed 200 ms
     state.nav = 'coach'; state.luTab = 'revise'; state.coachCardView = false; state.reviseIdx = 0; render(); await W(200);
     const nextBtn = document.querySelector('[data-act="reviseNav"][data-arg="next"]');
     out.hasNext = !!nextBtn && /Next/.test(nextBtn.textContent);

@@ -156,7 +156,9 @@ const vign = ['app-art/home/tip.webp', 'app-art/home/quote.webp'];
 ok(vign.every((v) => byOut[v] && app3.includes(`homeVign('${v}')`)) && /function homeVign\(src\)\{[^\n]*'data-lsrc'/.test(app3) && /landShots\('60px 0px'\)/.test(app3),
   'Home\'s tip and quote carry their painted vignettes, drawn data-lsrc and shown only near the screen (never in the first-load image bytes)');
 const idx = read('index.html');
-ok(/if\(!art\.length\) art=\['app-art\/atlas-map\.webp'\];/.test(idx), 'with no note yet, the parse-time preload asks for the journey plate Home\'s first screen shows');
+const pre = (idx.match(/if\(!art\.length\) art=\[nu\?'([^']+)':'([^']+)'\];/) || []).slice(1);   /* the five-tab layout's first picture, then the original's */
+ok(pre[0] === 'app-art/feed/word.webp' && pre[1] === 'app-art/atlas-map.webp' && pre.every((f) => fs.existsSync(path.join(ROOT, f))),
+  `with no note yet, the parse-time preload asks for the plate each layout's first screen shows: the swipe pile's on Today, the journey plate on the original Home (${pre.join(' · ') || 'none found'})`);
 
 console.log(fails ? `\n${fails} FAILED` : '\nthe P3 art ships at its size, every feed card, world, cover and medal group has its own, and the key stays in the environment');
 process.exit(fails ? 1 : 0);

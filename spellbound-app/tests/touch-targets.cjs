@@ -42,12 +42,14 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   missed: [{ w: 'necessary', n: 1, ts: Date.now() }] };
 /* [name, open, ready] — ready is what the screen draws once it is really there (a loader is not the screen) */
 const SCREENS = [
-  ['home', () => app.setNav('home'), () => !!document.querySelector('.sb-home')],
+  ['the today tab', () => app.openSimple('today'), () => state.nav === 'simple' && !!document.querySelector('.sbs-tab')],
+  ['the learn tab', () => app.openSimple('learn'), () => state.nav === 'simple' && !!document.querySelector('.sbs-main .sbs-road, .sbs-main [data-act="simpleStop"]')],
+  ['the review tab', () => app.openSimple('review'), () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-act="simpleRev"]')],
+  ['the explore tab', () => app.openSimple('explore'), () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile')],
+  ['the me tab', () => app.openSimple('me'), () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-shelf="worlds"]')],
   ['atlas', () => app.setNav('trail'), () => !!document.querySelector('.atlas-board')],
   ['a region', () => { location.hash = '#/atlas/honey/meadow'; }, () => !!document.querySelector('.act-board')],
   ['practice', () => app.setNav('coach'), () => (state.nav === 'coach' || state.nav === 'quest') && !document.querySelector('.sb-content .sb-hive')],
-  ['library', () => app.setNav('explore'), () => state.nav === 'explore' && !document.querySelector('.sb-content .sb-hive')],
-  ['play', () => app.setNav('games'), () => !!document.querySelector('[data-card]')],
   ['my feed', () => app.setNav('feed'), () => state.nav === 'feed' && !document.querySelector('.sb-content .sb-hive')],
   ['my hive', () => app.openCollection(), () => state.nav === 'collection' && !document.querySelector('.sb-content .sb-hive')],
   ['shop', () => app.openShop('avatars'), () => state.nav === 'shop' && !document.querySelector('.sb-content .sb-hive')],
@@ -73,7 +75,11 @@ const SCREENS = [
         words: nextWords.pool(c, { purpose: 'drill', level: 'easy', needDef: true }).slice(0, 4).map((w) => ({ w: w.w, d: w.d || '', s: w.s || '', p: w.p || '' })) });
       app.openHomework('words'); }); }, () => !!document.querySelector('.hw-page [data-act="hwSpell"]')],
   ['a homework word list being spelled', () => { const it = SB_HW.items(active())[0]; app.hwSpell(it.id); }, () => !!document.querySelector('.hw-card .hw-in')],
-  ["the teacher's corner", () => { state.nav = 'teacher'; state.screen = 'app'; state.teachOk = true; render(); }, () => !!document.querySelector('.tc-page [data-tc-list]')]];
+  ["the teacher's corner", () => { state.nav = 'teacher'; state.screen = 'app'; state.teachOk = true; render(); }, () => !!document.querySelector('.tc-page [data-tc-list]')],
+  /* the original layout's own pages, kept behind the grown-ups' switch */
+  ['the original home', () => app.openOriginal(), () => !!document.querySelector('.sb-home')],
+  ['the original library', () => app.setNav('explore'), () => state.nav === 'explore' && !document.querySelector('.sb-content .sb-hive')],
+  ['the original play page', () => app.setNav('games'), () => !!document.querySelector('[data-card]')],];
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });

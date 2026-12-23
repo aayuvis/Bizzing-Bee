@@ -1741,7 +1741,8 @@ function viewJourneys(){ const S=state; if(S.lessonSel) return viewLesson();
   const all=lessonsAll(); const units=lessonUnits(); const done=lessonsDoneCount();
   const chaptersDone=units.filter(u=>{ const ls=all.filter(L=>L.unit===u.n); return ls.length && ls.every(L=>lessonComplete(L)); }).length;
   const chaptersTotal=units.length||10;
-  if(!all.length) return `<div style="max-width:680px;margin:0 auto;padding:60px 0;text-align:center;color:var(--muted);font-weight:700">Lessons are loading…</div>`;
+  /* the page asks for its own lessons: a typed address had nobody else to ask, and said "loading" until the first tap */
+  if(!all.length){ if(!scrReady('lessons')) lazyNeed('lessons',()=>render()); return `<div style="max-width:760px;margin:0 auto">${hiveLoader('fetching the journeys…')}</div>`; }
   /* No paywall card here any more (T3, FIX2 #5): every child sees the shelf; the tales they have
      earned open, the rest wear a quiet plan lock (lessonCoverCard / lessonBigCard). */
   const planAll=journeyOpen(Infinity);

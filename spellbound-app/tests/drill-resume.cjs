@@ -46,10 +46,10 @@ const KID = (name, extra) => Object.assign({ name, age: 9, ageBand: '8-10', avat
   ok(mid.gi === 3 && mid.done === 3 && mid.right === 3, `three words spelled, on card four ("${mid.w}")`);
   ok(mid.rec && mid.rec.u === 'u2' && mid.rec.gi === 3 && mid.rec.ws.join() === words.join(), 'the unfinished drill is kept on the child: its stop, its words in order, its card');
   /* leave for Home, and reload */
-  await pg.tap('.sb-tabbar [data-act="setNav"][data-arg="home"]'); await pg.waitForTimeout(400);
+  await pg.tap('.sbs-x'); await pg.waitForTimeout(400);
   await require('./lib/wait.cjs').reloadSettled(pg); await pg.waitForTimeout(2600);
-  await pg.waitForFunction(() => !!document.querySelector('.sb-content [data-act="goNext"]'), null, { timeout: 10000 });
-  await pg.tap('.sb-content [data-act="goNext"]');
+  await pg.waitForFunction(() => !!document.querySelector('.sbs-main [data-act="simpleGo"]'), null, { timeout: 10000 });
+  await pg.tap('.sbs-main [data-act="simpleGo"]');
   await pg.waitForFunction(() => state.nav === 'train' && Array.isArray(state.sessionWords), null, { timeout: 15000 }).catch(() => {});
   await pg.waitForTimeout(400);
   const back = await pg.evaluate(() => ({ nav: state.nav, gi: state.gi, w: state.sessionWords && state.sessionWords[state.gi] && state.sessionWords[state.gi].w, list: (state.sessionWords || []).map(x => x.w).join(), done: state.sessionDone, right: state.sessionRight, ret: state.trailReturn,
@@ -79,13 +79,13 @@ const KID = (name, extra) => Object.assign({ name, age: 9, ageBand: '8-10', avat
   const fin = await pg.evaluate(() => ({ over: state.sessionOver, rec: !!active().resume }));
   ok(fin.over && !fin.rec, 'once the drill is finished, nothing is left to resume');
   await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
-  await pg.tap('.sb-content [data-act="goNext"]'); await pg.waitForTimeout(2000);
-  ok(await pg.evaluate(() => state.nav === 'trail' && state.trailView === 'act'), 'and Continue goes back to the map, on the child\'s stop');
+  await pg.tap('.sbs-main [data-act="simpleGo"]'); await pg.waitForTimeout(2000);
+  ok(await pg.evaluate(() => state.nav === 'walk' && (active().walk || {}).uid === SB_NEXT_STEP().arg), 'and Continue goes back to the road, into the child\'s next stop');
   /* a fortnight-old record is left alone */
   const old = await pg.evaluate(() => { const c = active(); c.resume = { u: 'u2', crs: 'honey', lbl: 'x', ws: ['cat', 'city', 'goat'], gi: 1, r: 1, d: 1, ok: ['cat'], no: [], at: Date.now() - 15 * 864e5 }; save(); return !!SB_RESUME(); });
   await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
-  await pg.tap('.sb-content [data-act="goNext"]'); await pg.waitForTimeout(2000);
-  ok(!old && await pg.evaluate(() => state.nav === 'trail'), 'a drill left more than a fortnight ago is not resumed — Continue goes to the map');
+  await pg.tap('.sbs-main [data-act="simpleGo"]'); await pg.waitForTimeout(2000);
+  ok(!old && await pg.evaluate(() => state.nav === 'walk'), 'a drill left more than a fortnight ago is not resumed — Continue goes to the next stop');
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await ctx.close(); try { require('fs').rmSync(dir, { recursive: true, force: true }); } catch (e) {}
   await b.close();

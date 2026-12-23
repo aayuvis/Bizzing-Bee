@@ -58,14 +58,14 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
 
   /* ---- 1. a stale arrival holds and reloads ---- */
   await pg.evaluate(() => { window.name = 'seal:'; });
-  await pg.goto(URL0 + '?bk=never-written#/play');
+  await pg.goto(URL0 + '?bk=never-written#/play');   // the five-tab layout keeps the games on Explore: that is where #/play lands
   const done1 = await settle(90000);
   const n1 = await log(), docs1 = (n1.match(/D\d+b?;/g) || []), held1 = (n1.match(/W[^;]+;/g) || []);
   const after1 = await pg.evaluate(() => ({ hh: localStorage.getItem('sb_saas_v2'), seal: localStorage.getItem('sb_bk_seal'), url: location.href }));
   ok(done1 && docs1.length >= 2 && docs1.filter(d => /b;$/.test(d)).length >= 2,
     `a page that arrives with ?bk= and cannot see the seal reloads again (${docs1.length} documents: ${docs1.join('')})`);
   ok(held1.length === 0, 'and writes nothing while it holds' + (held1.length ? ' — ' + held1.slice(0, 5).join('') : ''));
-  ok(done1 && !/[?&]bk/.test(after1.url) && /#\/play$/.test(after1.url), `after its last try it takes ?bk= and ?bkt= out of the address and keeps the route (${after1.url.replace(/^.*index\.html/, '')})`);
+  ok(done1 && !/[?&]bk/.test(after1.url) && /#\/simple\/explore$/.test(after1.url), `after its last try it takes ?bk= and ?bkt= out of the address and keeps the route (${after1.url.replace(/^.*index\.html/, '')})`);
   ok(after1.seal === null && JSON.parse(after1.hh).children.length === 1 && JSON.parse(after1.hh).children[0].name === JSON.parse(before).children[0].name,
     'the household is the one it was, and no seal is left');
 
@@ -76,7 +76,7 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   const after2 = await pg.evaluate(() => ({ seal: localStorage.getItem('sb_bk_seal'), url: location.href, nav: state.nav }));
   ok(done2 && docs2.length === 1, `a page that sees its seal is one document (${docs2.join('')})`);
   ok(after2.seal === null, 'it deletes the seal');
-  ok(!/[?&]bk/.test(after2.url) && /#\/play$/.test(after2.url) && after2.nav === 'games', `and takes ?bk= out of the address before the route is read (${after2.url.replace(/^.*index\.html/, '')}, nav ${after2.nav})`);
+  ok(!/[?&]bk/.test(after2.url) && /#\/simple\/explore$/.test(after2.url) && after2.nav === 'simple', `and takes ?bk= out of the address before the route is read (${after2.url.replace(/^.*index\.html/, '')}, nav ${after2.nav})`);
 
   /* ---- 3. the real door: Erase everything ---- */
   await pg.evaluate(() => { window.name = 'seal:'; });
