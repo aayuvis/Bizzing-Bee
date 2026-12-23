@@ -352,7 +352,7 @@ function wkSpellView(W, s, w){ const re = s[0] === 're';
      ${w.d ? `<p class="wk-mean">${esc(wkCap(maskTxt(w.d, w.w)))}</p>` : ''}
      <input class="td-in wk-in" data-inp="wkType" data-fkey="wkTyped" value="${escA(W.typed || '')}" placeholder="${WK_T.ph}" aria-label="${WK_T.aIn}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
      <div class="wk-foot">${re ? wkBtn(WK_T.peek, 'wkPeek') : ''}${wkGo(WK_T.check, 'wkCheck')}</div>` }; }
-function wkNextStop(){ try{ const n = window.SB_TRAIL_NEXT ? SB_TRAIL_NEXT() : null; return n && !n.allDone ? n : null; }catch(e){ return null; } }
+function wkNextStop(){ try{ const n = window.SB_NEXT_STEP ? SB_NEXT_STEP() : null; return n && n.ready && !n.allDone ? n : null; }catch(e){ return null; } }
 function wkFinView(W){ const kit = (wkStop(W) || {}).skin || {}, ok = W.res.filter((r) => r.ok), no = W.res.filter((r) => !r.ok), O = W.out || {}, nx = wkNextStop(), on = O.open && nx;
   const chip = (r) => `<button class="sbs-chip" data-act="say" data-arg="${escA(r.w)}" aria-label="${escA('Hear ' + r.w)}">${wkIc(r.ok ? 'check' : 'retry', 16, 2.4)}<span>${esc(r.w)}</span></button>`;
   const coins = (W.coins || 0) + (O.coins || 0), to = nx && (nx.kind === 'chk' ? 'Checkpoint' : stopName(nx.title));

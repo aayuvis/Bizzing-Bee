@@ -183,7 +183,8 @@ library … find where they fit" and "swipe must be there".
     after it was met · a missed word once more at the end. Then the comb is full and the next stop is one tap away.
   - **Only the first typed try is evidence**, scored as Today's ten scores one; building, picking and the second look write
     nothing and pay nothing. The end goes through `SB_TRAIL_PRACTICED(…, quiet)`, so a stop walked here is walked in the full app.
-    `window.SB_TRAIL_WALK` (trail.js) is the only way the walk reads or writes a stop.
+    `window.SB_TRAIL_WALK` (trail.js) is the only way the walk reads or writes a stop, and `SB_NEXT_STEP()` the only way the road or
+    the walk learns which stop is next (home-continue fails on a second reader).
   - **The record is `c.walk`** (per child, no store step): an unfinished walk is carried on for 14 days; a second go at a stop
     not yet opened is the same ten words, the slipped ones first, no scenes.
   - **`WK_T` holds every line the typing screen prints** (the comb's label too) and a word among them is never asked; the test offers

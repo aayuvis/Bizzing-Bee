@@ -427,10 +427,10 @@ Object.assign(app, {
     state.trailCourse = 'honey';
     if(n.kind === 'unit'){ state.wkAsk = n.id; set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} } else app.trailChk('honey|' + n.id); },
   /* the next step straight in: a walk left half way, then an Atlas drill left half way (as Continue does), else the next stop's walk */
-  simpleGo: () => { const W = sbsHalf(active()), nx = (() => { try{ return SB_TRAIL_NEXT(); }catch(e){ return null; } })();
+  simpleGo: () => { const W = sbsHalf(active()), nx = (() => { try{ return SB_NEXT_STEP(); }catch(e){ return null; } })();
     const walk = (id) => { state.wkAsk = id; set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} };
     if(W){ walk(W.uid); return; }
     try{ if(window.SB_RESUME && SB_RESUME() && app.resumeDrill){ app.resumeDrill(); return; } }catch(e){}
-    if(nx && !nx.allDone && nx.kind === 'unit' && nx.crs === 'honey') walk(nx.arg); else app.goStep(); },
+    if(nx && nx.ready && !nx.allDone && nx.kind === 'unit' && nx.crs === 'honey') walk(nx.arg); else app.goStep(); },
   simpleOff: () => { state.simple = false; try{ SB_STORE.set('simple', '0'); }catch(e){} state.sTab = null; app.setNav('home'); },
 });
