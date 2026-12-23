@@ -97,6 +97,7 @@
     var run = function () {
       var n = nextStep();
       if (!n.ready || n.allDone || !app[n.go]) { app.openTrail ? app.openTrail() : app.setNav('trail'); return; }
+      if (state.simple && n.kind === 'unit' && n.crs === 'honey') { state.wkAsk = n.arg; set({ nav: 'walk', screen: 'app' }); return; }   /* Bee Simple: straight into the stop's walk (app3-walk.js) */
       app[n.go](n.arg);
       if (n.lesson && state.trailView === 'unit' && state.trailUnit === n.arg && app.trailLesson) {
         /* the lesson reads the concept course, which is lazy too — the stop shows while it lands */
@@ -398,6 +399,8 @@
     /* a deep link (the Hive's #/continue, a shared #/atlas) is applied once the first
        screen has painted, through the same openers as a tap */
     if (incoming && incoming !== top && kids) R.pending = incoming;
+    /* #/simple on a device with no speller yet: setup comes first, and it ends in the layout that was asked for */
+    if (!kids && /^(simple|walk)(\/|$)/.test(incoming)) { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} }
     if (TESTER_Q && kids) R.tester = { on: TESTER_Q === '1', route: incoming && incoming !== top ? incoming : null };
   }
   /* the query, out of the address bar (the hash and the history entry stay as they are) */
@@ -620,7 +623,7 @@
   }
   function demoBar() {
     if (!DEMO) return '';
-    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span>A made-up speller with a few weeks of progress, to look around. Nothing here is saved, and nothing reaches the Hive.</span><a href="index.html">Leave the sample</a></div>';
+    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span><i class="sb-demo-x">A made-up speller with a few weeks of progress, to look around. </i>Nothing here is saved<i class="sb-demo-x">, and nothing reaches the Hive</i>.</span><a href="index.html' + (state.simple ? '#/simple' : '') + '">Leave<i class="sb-demo-x"> the sample</i></a></div>';
   }
 
   /* ------------------------------------------------------------------ 5. DEMO */
