@@ -449,6 +449,11 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}
+/* a painted board (the Analogy Atlas, a region of the Word Atlas) was laid out at the full app's 14px gutter on a phone: at 20 its pins,
+   which do not shrink with it, ran into the stops */
+@media (max-width:560px){.sbs .sbs-mainf:has(.anl-page,.act-pan){padding-left:14px;padding-right:14px}}
+/* the Atlas's name labels are measured in `ch` (16 of them): this layout's face has a narrower 0, so long names took a second line and pushed a top pin off its board */
+@media (min-width:641px){.sbs .atlas-chip{max-width:19ch}}
 /* #root is drawn at --rz (index.html: 1.09, more with Large text), so a window's height in here is --s-vh; a bare 100dvh made every short page
    scroll 75px into nothing. Under a game's stage the frame is only its close bar. */
 :root.sb-stage-on .sbs{min-height:0}

@@ -1162,6 +1162,9 @@
    (saga2.css .sb-stage); these rules only seat the analogy parts on it. Panels stay translucent over the painting —
    a solid card would be the flat white the audit saw (T14). */
 .anl-onstage{max-width:none}
+/* the bee's plate is a wide calm floor, and a tall phone enlarges it: its boards wear a stronger paper grain, or the bare floor
+   under a short card is one flat colour (T14; found in the five-tab layout, whose stage is taller for want of a tab bar) */
+.anl-kit::before{opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E")}
 .anl-kit .sg-st-region{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:2px}
 .anl-kit .anl-card{width:min(760px,100%);margin:0;border-radius:20px;padding:clamp(12px,2.6vw,22px);color:var(--text);position:relative;flex:none}
 .anl-kit .anl-card.sg-panel{background:var(--sg-grain),color-mix(in srgb,var(--paper,#fff) 84%,transparent)}
@@ -1205,6 +1208,8 @@
   .anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:30px;height:30px}
   .anl-kit .anl-field.run.res .anl-rival span{display:none}.anl-kit .anl-field.run.res .anl-rival svg,.anl-kit .anl-field.run.res .anl-rival img{width:28px;height:28px}
   .anl-kit .anl-lobby .anl-rival{width:56px}.anl-kit .anl-lobby .anl-rival svg,.anl-kit .anl-lobby .anl-rival img{width:40px;height:40px}}
+@container sgplay (max-aspect-ratio:5/7){.anl-kit .anl-card:has(.anl-lobby){padding-block:22px}.anl-kit .anl-lobby{gap:14px 6px}.anl-kit .anl-lobby .anl-rival{width:66px;font-size:14px}
+  .anl-kit .anl-lobby .anl-rival svg,.anl-kit .anl-lobby .anl-rival img{width:54px;height:54px}}
 /* THE REASONING ROUNDS: the hall pin on the board, the hall bar under it, the headliner's seat, Theo's notebook */
 .anl-hall{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;background:none;border:0;padding:0;cursor:pointer;z-index:2;color:inherit}
 .anl-hmed{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2B2350;color:#FFD98A;border:3px solid #FFD98A;box-shadow:0 3px 10px rgba(0,0,0,.32)}

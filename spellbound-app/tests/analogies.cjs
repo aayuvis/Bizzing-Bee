@@ -42,6 +42,7 @@ async function open(b, o) {
   o = o || {};
   const vp = o.vp || { width: 1180, height: 900 }, phone = vp.width < 500;
   const ctx = await b.newContext({ viewport: vp, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
+  if (o.orig) await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });   // the bars, Play's banners and the Library's band are the original layout's own
   await ctx.addInitScript(([k]) => { if (!localStorage.getItem('t_seed')) {
     localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] }));
     localStorage.setItem('sb_splash', '0'); localStorage.setItem('sb_tester', '1'); localStorage.setItem('t_seed', '1'); } }, [Object.assign({}, KID, o.kid || {})]);
@@ -77,6 +78,9 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     /* 1 — the tab, after Word Atlas, on both bars (owner, 10 Oct 2026: "Home · Word Atlas · Analogies · Library · Play ·
        My Feed" — it stood after Word Gym until the Word Gym became Word Atlas's sub-nav) */
     let { ctx, pg, errs: e1 } = await open(b);
+    /* the two bars are the original layout's (23 Dec 2026: the five-tab layout is what a child opens, and its door to the Analogies is
+       Explore's tile, simple-layout.cjs). So the bar is read there, and the rest of this walk runs in the layout a child has. */
+    await pg.evaluate(() => app.openOriginal()); await W.until(pg, () => !!document.querySelector('.sb-topnav'), null, 15000);
     const desk = await pg.evaluate(() => [...document.querySelectorAll('.sb-topnav [data-act="setNav"]')].map(x => x.getAttribute('data-arg')));
     ok(desk.join() === 'home,trail,analogy,explore,games,feed', `the desktop bar has Analogies right after Word Atlas (${desk.join(' · ')})`);
     await pg.click('.sb-topnav [data-arg="analogy"]'); await atlas(pg);
@@ -208,7 +212,7 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     e1.length && errs.push(...e1); await ctx.close();
 
     /* 8 — Mock Analogy Bee: the half banners, and a bee to its end */
-    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/play' }));
+    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/play', orig: true }));
     await W.until(pg, () => !!document.querySelector('[data-card="mockAnalogy"]'), null, 20000);
     const ban = await pg.evaluate(() => { const r = (k) => document.querySelector(`[data-card="${k}"]`).getBoundingClientRect(); const a = r('mockbee'), m = r('mockAnalogy'); return { a: [a.top, a.width, a.height], m: [m.top, m.width, m.height] }; });
     ok(Math.abs(ban.a[0] - ban.m[0]) < 2 && Math.abs(ban.a[1] - ban.m[1]) < 4 && Math.abs(ban.a[2] - ban.m[2]) < 4, `Mock Spelling Bee and Mock Analogy Bee stand side by side as two half banners (${ban.a.map(Math.round)} vs ${ban.m.map(Math.round)})`);
@@ -239,7 +243,7 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     /* 10 — the Library's Link Finder (owner, 10 Oct 2026: "analogy tool in the library … a full page stretch thin banner
        under the book series"): the banner sits under the shelf, spans it, stays thin, and opens #/links; typing suggests,
        a word shows its links by kind, a link builds an analogy that answers by key, and #/links/<word> opens straight in */
-    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/explore' }));
+    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/explore', orig: true }));
     await W.until(pg, () => !!document.querySelector('.lib-anlband'), null, 10000);
     const band = await pg.evaluate(() => { const bn = document.querySelector('.lib-anlband').getBoundingClientRect(), sh = document.querySelector('.lib-anlband').previousElementSibling.getBoundingClientRect();
       const grid = document.querySelector('.lib-grid').getBoundingClientRect(); return { h: bn.height, w: bn.width, shW: sh.width, under: bn.top >= sh.bottom - 1, aboveTiles: bn.bottom <= grid.top + 1 }; });
@@ -266,6 +270,7 @@ async function round(pg, rights) { const n = (await run(pg)).n;
 
     /* 1b — the phone bar carries the tab too, and nothing spills sideways */
     ({ ctx, pg, errs: e1 } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/analogies' })); await atlas(pg);
+    await pg.evaluate(() => { app.openOriginal(); app.openAnalogies(); }); await atlas(pg);
     const tabs = await pg.evaluate(() => [...document.querySelectorAll('.sb-tabbar button')].map(x => x.getAttribute('data-arg')));
     ok(tabs.join() === 'home,trail,analogy,explore,games,feed', `the phone bar has the tab after Word Atlas, six in all (${tabs.join(' · ')})`);
     ok(await pg.evaluate(() => document.documentElement.scrollWidth <= 391), 'at 390px nothing spills sideways');

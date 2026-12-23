@@ -31,6 +31,7 @@
    row, the stale tap and the search place: 4 fail.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/analogy-gate.cjs                                         */
 'use strict';
+require('./lib/original.cjs');   // the bars, Home's second card, Play's and the Library's own pages are the original layout's; its last section asks the five-tab layout
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');
@@ -47,6 +48,7 @@ async function open(b, o) {
   o = o || {};
   const phone = !!o.phone;
   const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
+  if (o.simple) await ctx.addInitScript(() => { window.SB_LAYOUT = 'simple'; });
   await ctx.addInitScript(([k, t]) => { if (!localStorage.getItem('t_seed')) {
     localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] }));
     localStorage.setItem('sb_splash', '0'); if (t) localStorage.setItem('sb_tester', '1'); localStorage.setItem('t_seed', '1'); } }, [KID, !!o.tester]);
@@ -203,6 +205,16 @@ const pressPin = async (pg, digits) => { for (const d of digits) await pg.keyboa
     await W.until(pg, () => !state.tester, null, 10000).catch(() => {});
     S = await seen(pg); B = await bars(pg);
     ok(!S.tester && S.stored === '0' && (released ? B.desk.includes('analogy') : !B.desk.includes('analogy')) && !/tester=/.test(S.search), '?tester=0 switches tester mode off, no PIN needed');
+    e1.length && errs.push(...e1); await ctx.close();
+    /* ================= THE FIVE-TAB LAYOUT (what a child opens since 23 Dec 2026): its Explore draws from the same lists ================= */
+    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/simple/explore', simple: true }));
+    const doors = async (open) => { await pg.evaluate((o) => { window.SB_ANL_RELEASED = o; state.tester = false; app.openSimple('explore'); }, open);
+      await W.until(pg, () => state.sTab === 'explore' && document.querySelectorAll('.sbs-tile').length > 8, null, 20000); await W.frames(pg, 3);
+      return pg.evaluate(() => ({ n: document.querySelectorAll('.sbs-tile').length, said: [...document.querySelectorAll('.sbs-tile')].map(t => t.textContent.trim()).filter(t => /analog|link finder/i.test(t)) })); };
+    const D1 = await doors(true), D0 = await doors(false);
+    ok(D1.said.length === 2 && D0.n === D1.n - 2 && !D0.said.length, `Explore: the gate open, ${D1.said.join(' and ')} have their tiles; shut, neither is drawn (${D1.n} tiles → ${D0.n})`);
+    const landed = []; for (const h of ['#/analogies/ponds', '#/anlbee', '#/links']) { S = await typed(pg, h); if (S.anlNav || S.screen || S.nav !== 'simple') landed.push(`${h} → ${S.nav}`); }
+    ok(!landed.length, 'and every analogy address typed there lands on a tab' + (landed.length ? ' — ' + landed.join(' | ') : ''));
     e1.length && errs.push(...e1); await ctx.close();
   } catch (e) { ok(false, 'the walk ran to its end — ' + (e && e.message)); }
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
