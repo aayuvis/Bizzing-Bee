@@ -9,6 +9,9 @@
 
 /* A Play card's picture, and the drawn face of a card with none (the two bees' avatars, a game's glyph): the Play tab and
    Bee Simple's Explore draw the same cards. */
+/* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
+   hyphen that never ends a line ("-tion") */
+function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }
 function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
   if(A.img) return A.img+V;
   if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;

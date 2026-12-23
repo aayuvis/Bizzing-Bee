@@ -105,9 +105,9 @@ library … find where they fit" and "swipe must be there".
 - **Five tabs** (`SIMPLE_TABS`, core: Today · Learn · Review · Explore · Me) — a bar on a phone, a rail from 900px. **Any other nav
   (a drill, a stop, Today's ten, revisions) is drawn full screen with ONE close button** (`simpleBack` → the tab it left)
   and no tabs — Bizzing Path's lesson frame. Today's ten's own head and back pill step aside there (CSS only).
-- **Every action is an existing opener**: `openToday` (today.js, scored exactly as Home's), `simpleGo` = `resumeDrill` if an
-  Atlas drill was left half way, else `goStep` (the next stop's lesson); `simpleStop` → the Atlas's own `trailUnit` /
-  `trailChk` (their locks hold; a locked row has no button); `openRevisions`; `openSettings`; `setNav('parent')`. The road is
+- **Every action is an existing opener**: `openToday` (today.js, scored exactly as Home's), `simpleGo` = the walk left half way, else
+  `resumeDrill` if an Atlas drill was, else the next stop's walk; `simpleStop` → the stop's walk, or the Atlas's own
+  `trailChk` (their locks hold; a locked cell opens nothing); `openRevisions`; `openSettings`; `setNav('parent')`. The road is
   read through `SB_TRAIL_FRONT` (honey course), never copied; the numbers are app3's (`weekProgress`, `homeDueWords`,
   `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today's ten until it is done, then the
   next stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
@@ -169,6 +169,33 @@ library … find where they fit" and "swipe must be there".
   grid column that grew to the whole title, so at 390 it ran off the banner and over the Map pill and the Tier chip (the
   title is an `h2.tr-stop-h` under the banner now — the scrim fades to the page at the bottom, so white text cannot move
   lower in it); and its step buttons (41px) and set buttons S1–S5 (43px) were under 44 (`min-height:44px`).
+- **THE LEARNING JOURNEY IS REWIRED, NOT RETIRED** (owner, 23 Dec: "ensure it's very intuitive for kids and easy to interact with
+  and interesting and sticky", then "Rewire not retire"). The Atlas's stops, order, words, locks, 70% gate and coins are
+  unchanged; what changed is how a child moves through one. Guard: **`tests/simple-walk.cjs`** (browser, ~3 min; `ONLY=<part>` for a proof;
+  23 breaks, `walk` names in its header).
+  - **Learn is a painted road** (app3-simple.js `sbsLearn`): one region's stops as honey cells on its own map, a gold path as far as
+    the child has walked, their avatar standing on the next stop with the one honey button (Start / Carry on). A locked cell opens
+    nothing. Names go through `stopName` (app3-shared.js: no bracketed note, hyphens that never end a line).
+  - **One tap is INSIDE the stop: THE WALK** (app3-walk.js, boot-lazy `scrWalk`, nav `walk`, `#/walk`). No menu of steps. Ten words in
+    about five minutes, one thing a screen: a scene of the stop's own explainer (its picture, its recorded narrator) · look at a word,
+    hide it, BUILD it from pieces · pick its missing letters · tap the word you hear · hear it and TYPE it, never on the screen
+    after it was met · a missed word once more at the end. Then the comb is full and the next stop is one tap away.
+  - **Only the first typed try is evidence**, scored as Today's ten scores one; building, picking and the second look write
+    nothing and pay nothing. The end goes through `SB_TRAIL_PRACTICED(…, quiet)`, so a stop walked here is walked in the full app.
+    `window.SB_TRAIL_WALK` (trail.js) is the only way the walk reads or writes a stop.
+  - **The record is `c.walk`** (per child, no store step): an unfinished walk is carried on for 14 days; a second go at a stop
+    not yet opened is the same ten words, the slipped ones first, no scenes.
+  - **`WK_T` holds every line the typing screen prints** (the comb's label too) and a word among them is never asked; the test offers
+    them all to the draw first. **`WK_RUDE` + `wkTileOk`**: a wrong choice or a lone tile is READ by a child. The test screens
+    all 17,335 (word, stop) pairs any set or tier can bring with miss-screen.cjs: hospice offered "hospiss", raccoon a "coon" tile.
+  - **A hash that is not stirred at the end is not a shuffle**: seeds differing in their last letter came out in order, and the
+    right choice sat in the middle half the time. `wkHash` has a finaliser; the test wants each place at 29% or more.
+  - **Pieces are syllables** (`wkBeats`: mis·take, won·der·ful; `WK_EX` for what no rule sees), at most five.
+  - **A checkpoint (and a stop's quiz) is trail.js `viewQuiz` in the walk's clothes**: classes `.tq-*` added there, dressed only under
+    `.sbs`; in the simple layout its way out is `simpleBack`. The full app's quiz looks as it did.
+  - "More at this stop" opens the Atlas's own stop page (chapter, cards, sets, quiz). The explainer's letters and part labels are
+    13px at least now (app3 `aTile`, `renderStage`), in the full app too.
+  - `tests/lib/fit.cjs` is the one text measure for both simple tests.
 - **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
   (the speller switch is on Me).
 

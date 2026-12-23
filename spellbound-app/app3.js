@@ -228,8 +228,8 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
-const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk' };
 /* Bee Simple (app3-simple.js): its five tabs, read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
 function scrReady(g){ try{ return !window.SB_LAZY||SB_LAZY.ready(g); }catch(e){ return true; } }
@@ -2248,7 +2248,7 @@ function realAcc(c){ c=c||active(); const at=(c.attempts||[]).slice(-120); const
    "Practice time" deliberately means words only — the clock stops in the Arcade, the saga,
    trivia and every other feature, so the number can't be inflated by playing games. */
 const TGT_DEF={app:30, prac:15};                       // minutes/day out of the box
-const PRACTICE_NAVS=['coach','train','levelup','revisions','today','homework'];
+const PRACTICE_NAVS=['coach','train','levelup','revisions','today','homework','walk'];
 /* A DRILL THAT CAME FROM A STOP BELONGS TO THE ATLAS, NOT TO PRACTICE.
    startTrain sets nav:'train', and both nav bars counted 'train' as the Practice
    tab — so walking a stop on the Word Atlas visibly threw the child into another
@@ -3729,7 +3729,8 @@ const SCR_ACTS = {
   scrTools: 'dbgSaga vtExport vtTab vtBad vtPlay vtOk evoExport evoSelect evoClearTile evoNote evoRate',
   scrTeach: 'teachBack tcKid tcSrc tcLv tcTheme tcSize tcNew tcDrop tcDue tcAssignWords tcStop tcAssignStops tcFam tcCh tcAssignChs tcRemove tcPrint tcPrintGo tcPrintBack',
   scrHw: 'hwTab hwConcept hwStop hwStudy hwDeckTog hwSpell hwType hwCheck hwNext hwHear hwSlow hwSent hwLeave',
-  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleOff'
+  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleOff',
+  scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore'
 };
 for (const g in SCR_ACTS) for (const k of SCR_ACTS[g].split(' ')) if (!(k in app)) app[k] = scrStub(g, k);
 /* THE WORD ATLAS'S ACTIONS (P1.13 step 3): trail.js is lazy (boot-lazy `atlas`, with its curriculum) and registers these
@@ -5300,6 +5301,7 @@ function viewApp(){
   if(_need&&!scrReady(_need)) content=(lazyNeed(_need,()=>render()), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
   else if(S.nav==='home') content=viewHome();
   else if(S.nav==='simple') content=viewSimple();
+  else if(S.nav==='walk') content=viewWalk();   /* one Atlas stop, walked in one go (app3-walk.js) */
   else if(S.nav==='concepts') content = S.conceptSel ? viewConceptDetail() : viewConceptList();
   else if(S.nav==='levelup') content=viewLevelUp();
   else if(S.nav==='train') content=viewTrain();
@@ -6433,6 +6435,7 @@ function drillLive(){ try{ const S=state; if(S.screen!=='app') return false;
     if(S.nav==='gym' && window.SB_GYM && SB_GYM.live()) return true;
     if(S.nav==='today' && window.SB_TODAY && SB_TODAY.live()) return true;   /* Today's ten: a word is open */
     if(S.nav==='homework' && window.SB_HW && SB_HW.live()) return true;   /* My Homework's word list: a word is open */
+    if(S.nav==='walk' && window.SB_WALK && SB_WALK.live()) return true;   /* a walk: a word is being typed */
     if(S.nav==='adv' && S.adv && /^(drill|scan|mock)$/.test(S.adv.mode||'') && !S.adv.done) return true;
     if(S.nav==='leveltest' && S.lt && S.lt.placed==null) return true;
     if(S.readerQuiz && !S.readerQuiz.over) return true;
@@ -6696,7 +6699,7 @@ function conceptAnim(ch){ if(ch._anim) return ch._anim;
 function tileFit(n,gap,extra){ return n>1?`calc((100cqw - ${(n-1)*(gap||5)+(extra||0)+2}px) / ${n})`:''; }
 function aTile(letter,kind,anim,sm,fit){ const bg=kind==='affix'?'var(--accent)':'var(--surface2)'; const col=kind==='affix'?'#fff':(kind==='dim'?'var(--muted)':'var(--text)'); const op=kind==='dim'?';opacity:.45':'';
   const w0=sm?'clamp(24px,5vw,34px)':'clamp(30px,7vw,48px)', h0=sm?'clamp(30px,6vw,42px)':'clamp(38px,9vw,58px)', fs0=sm?'clamp(15px,3.4vw,21px)':'clamp(20px,4.6vw,30px)';
-  const w=fit?`max(${sm?13:16}px,min(${w0},${fit}))`:w0, h=fit?`min(${h0},calc(${w} * 1.3))`:h0, fs=fit?`min(${fs0},calc(${w} * .68))`:fs0;
+  const w=fit?`max(${sm?13:16}px,min(${w0},${fit}))`:w0, h=fit?`min(${h0},calc(${w} * 1.3))`:h0, fs=fit?`max(13px,min(${fs0},calc(${w} * .68)))`:fs0;
   return `<span style="display:inline-grid;place-items:center;width:${w};height:${h};border-radius:${sm?9:11}px;background:${bg};color:${col};font-family:var(--display);font-weight:800;font-size:${fs};box-shadow:0 3px 8px rgba(43,27,94,.1)${op};${anim?('animation:'+anim):''}">${esc(letter)}</span>`; }
 function aRow(inner,gap){ return `<div style="display:flex;gap:${gap||5}px;justify-content:center;align-items:center;flex-wrap:wrap">${inner}</div>`; }
 function aTiles(str,kind,anim,sm,fit){ return String(str).split('').map((c,i)=>aTile(c,kind,anim?(anim+' .5s ease '+(i*0.05).toFixed(2)+'s both'):'',sm,fit)).join(''); }
@@ -6734,7 +6737,7 @@ function renderStage(s){ if(!s) return '';
   if(s.t==='build'){ const root=s.root||'',aff=s.affix||'', fit=tileFit(root.length+aff.length,5); return s.side==='pre'?aRow(aTiles(aff,'affix','ca-sl',false,fit)+aTiles(root,'root','',false,fit)):aRow(aTiles(root,'root','',false,fit)+aTiles(aff,'affix','ca-sr',false,fit)); }
   if(s.t==='breakdown'){ const word=s.word||''; const parts=s.parts||[];
     const top=aGlow(aRow(wTiles(word,s.hi,false,false,4),4));
-    const chips=parts.map((pp,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;animation:ca-up .45s ease ${(i*0.12).toFixed(2)}s both"><b style="color:var(--accent)">${esc(pp.txt)}</b><span style="color:var(--muted)">${pp.gloss?('= '+esc(pp.gloss)):''}</span></span>`).join('');
+    const chips=parts.map((pp,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;animation:ca-up .45s ease ${(i*0.12).toFixed(2)}s both"><b style="color:var(--accent)">${esc(pp.txt)}</b><span style="color:var(--muted)">${pp.gloss?('= '+esc(pp.gloss)):''}</span></span>`).join('');
     return `<div style="display:flex;flex-direction:column;gap:12px;align-items:center">${top}${parts.length?`<div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">${chips}</div>`:''}</div>`; }
   /* ---- Advanced Mode stages. The general chapters teach word parts, so tiles are
      enough. The advanced ones teach where the STRESS sits and which spelling an
@@ -8267,7 +8270,7 @@ function render(){
   if(state.nav==='forge'&&state.screen==='app'){ try{ const h=document.getElementById('fg-host'); if(h){ if(window.SB_FORGE_UI) SB_FORGE_UI.mount(h); else lazyNeed('forge', ()=>{ const h2=document.getElementById('fg-host'); if(h2&&window.SB_FORGE_UI) SB_FORGE_UI.mount(h2); }); } }catch(e){} }   /* Word Forge draws its own stage into the shell */
   if(state.nav==='gym'&&state.screen==='app'){ try{ const h=document.getElementById('gym-host'); if(h&&window.SB_GYM) SB_GYM.mount(h); }catch(e){} }   /* the Spelling Gym keeps its own DOM and is re-attached, so a render never wipes a half-typed word */
   if(state.nav==='home'&&state.screen==='app') homeArtHint();
-  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='dailybuzz'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||state.nav==='forge'||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
+  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='dailybuzz'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||state.nav==='forge'||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
   _toastVsMiss();   // a toast never sits on the letter-by-letter miss panel
   if(state.screen==='landing') landShots(); else if(state.screen==='app'&&state.nav==='home') landShots('60px 0px');   /* Home's tip and quote pictures wait until they are nearly on screen (P3.22: the first-load image ratchet) */
   /* First real paint — take the loading screen down. Called on every render; the

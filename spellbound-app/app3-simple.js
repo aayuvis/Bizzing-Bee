@@ -68,7 +68,7 @@ function sbsToday(c){
   const first = (() => { try{ return firstDay(c); }catch(e){ return false; } })();
   const nx = (() => { try{ return window.SB_NEXT_STEP ? SB_NEXT_STEP() : null; }catch(e){ return null; } })();
   const lv = oneLevel(c), due = homeDueWords(c).length, week = weekProgress(c).words;
-  const half = (() => { try{ return !!(window.SB_RESUME && SB_RESUME()); }catch(e){ return false; } })(), go = half ? 'Carry on' : 'Start';
+  const walk = sbsHalf(c), half = !!walk || (() => { try{ return !!(window.SB_RESUME && SB_RESUME()); }catch(e){ return false; } })(), go = half ? 'Carry on' : 'Start';
   /* THE ONE NEXT STEP: Today's ten until it is done (not on day one — Home's rule: day one starts on the Atlas), then
      the next stop on the road. Whichever it is wears the honey button; the other is a quiet one. */
   const tenFirst = !first && !done;
@@ -80,8 +80,8 @@ function sbsToday(c){
         ${done ? sbsBtn('See it', 'openToday') : tenFirst ? sbsGo(n ? 'Carry on' : 'Start', 'openToday', null, "Today's ten: " + (n ? 'carry on' : 'start')) : ''}</section>`;
   const nextStop = nx && nx.ready && !nx.allDone ? `<section class="sbs-block sbs-learn${tenFirst ? '' : ' sbs-now'}">
       ${sbsArt(nx.actId)}
-      <div class="sbs-learn-t"><span class="sbs-tag">Up next to learn</span><b>${esc(nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
-      ${tenFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + nx.title)}</section>` : '';
+      <div class="sbs-learn-t"><span class="sbs-tag">${walk ? 'You are half way through' : 'Up next to learn'}</span><b>${esc(walk ? walk.title : nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
+      ${tenFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
   return `<div class="sbs-page">
     <p class="sbs-tag">Hi, ${esc(c.name || 'speller')}</p>
     <h1 class="sbs-h">Today</h1>
@@ -94,34 +94,59 @@ function sbsHomework(c){
   const open = ((c.hw && c.hw.items) || []).filter((x) => x && !x.done).length; if(!open) return '';
   return `<section class="sbs-list">${sbsBtn('My homework', 'openHomework', null, 'pencil')}</section>`; }
 
-/* ------------------------------------------------------------------ Learn */
+/* the quiz's region and its progress: a bar in the frame's own row, in place of the quiz's second Quit and its counter */
+const sbsQuizAct = () => { const R = sbsRoad(active()), id = state.trailChk || state.trailUnit, n = R && R.nodes.find((x) => x.id === id); return (n && n.act) || 'meadow'; };
+const sbsQuizBar = () => { const q = state.tq, n = (q.items || []).length || 1, i = q.over ? n : q.i; return `<div class="sbs-qbar" role="progressbar" aria-label="How far you are" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}"><i style="width:${Math.round(i / n * 100)}%"></i></div>`; };
+
+/* ------------------------------------------------------------------ Learn: the road itself */
+/* THE ROAD IS A ROAD (owner, 23 Dec 2026: "very intuitive for kids and easy to interact with"; "rewire"). It was a numbered
+   list. Now the region's painting stands behind a path of honeycomb cells: gold and ticked where the child has walked, their
+   own avatar on the cell they stand at, locked ahead. ONE tap on a cell walks that stop (app3-walk.js) — no page of
+   choices between. Same nodes, same locks (sbsRoad). Names stand on solid cards, never on the painting. */
+const SBS_STEP = 124;
+const sbsHex = (cls, inner) => `<span class="sbs-hex ${cls}"><svg viewBox="0 0 76 86" aria-hidden="true"><path d="M38 6 70 24.5v37L38 80 6 61.5v-37z"/></svg><span class="sbs-hi">${inner}</span></span>`;
 function sbsLearn(c){
   const R = sbsRoad(c);
   if(!R) return `<div class="sbs-page"><h1 class="sbs-h">Learn</h1><section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
   const here = (R.nodes[Math.min(R.fr, R.nodes.length - 1)] || {}).act;
   const sel = R.acts.some((a) => a.id === state.sRegion) ? state.sRegion : here;
   const act = R.acts.find((a) => a.id === sel) || R.acts[0] || {};
-  const ns = R.nodes.filter((n) => n.act === act.id);
-  const rows = ns.map((n, i) => {
-    const mark = n.walked ? sbsIc('check', 20, 2.6) : !n.open ? sbsIc('lock', 18) : '';
-    const body = `<span class="sbs-sn">${i + 1}</span><span class="sbs-st"><b>${esc(n.title)}</b>${n.sub ? `<span>${esc(n.sub)}</span>` : ''}</span>`;
-    if(n.now) return `<div class="sbs-stop sbs-now">${body}${sbsGo('Start', 'simpleStop', n.k, 'Start: ' + n.title)}</div>`;
-    if(!n.open) return `<div class="sbs-stop locked" aria-disabled="true">${body}<span class="sbs-sm" aria-label="Opens when the stop before it is walked">${mark}</span></div>`;
-    return `<button class="sbs-stop" data-act="simpleStop" data-arg="${n.k}">${body}<span class="sbs-sm">${mark}</span></button>`; }).join('');
+  const ns = R.nodes.filter((n) => n.act === act.id), half = sbsHalf(c);
+  /* the path: from cell to cell, one on each side of the road, in the road's own 0–100 width */
+  const X = (i) => (i % 2 ? 80 : 20), Y = (i) => SBS_STEP * (i + .5), H = SBS_STEP * ns.length;
+  const line = (to) => ns.slice(0, to + 1).map((n, i) => i ? `C${X(i - 1)} ${Y(i - 1) + SBS_STEP * .62} ${X(i)} ${Y(i) - SBS_STEP * .62} ${X(i)} ${Y(i)}` : `M${X(0)} ${Y(0)}`).join(' ');
+  let done = -1; ns.forEach((n, i) => { if((n.walked || n.now) && done === i - 1) done = i; });
+  const rows = ns.map((n, i) => { const chk = n.kind === 'chk', name = stopName(n.title), side = i % 2 ? ' r' : '';
+    const hex = n.now ? sbsHex('now', `<span class="sbs-hav">${(() => { try{ return avatarSVG(c.avatar, 46); }catch(e){ return ''; } })()}</span>`)
+      : sbsHex(n.walked ? 'walked' : !n.open ? 'locked' : chk ? 'chk' : 'open', n.walked ? sbsIc('check', 30, 3) : !n.open ? sbsIc('lock', 24, 2.2) : chk ? sbsIc('flag', 26, 2.2) : `<b>${i + 1}</b>`);
+    if(n.now){ const on = half && half.uid === n.id; return `<div class="sbs-row sbs-now${side}" data-k="${n.k}">
+      <button class="sbs-cell" data-act="simpleStop" data-arg="${n.k}" tabindex="-1" aria-hidden="true">${hex}</button>
+      <div class="sbs-name"><b>${esc(name)}</b>${sbsGo(on ? 'Carry on' : 'Start', 'simpleStop', n.k, (on ? 'Carry on: ' : 'Start: ') + name)}</div></div>`; }
+    const say = name + (n.walked ? ' — walked. Walk it again' : !n.open ? ' — opens when the stop before it is walked' : '');
+    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b></span></button>`; }).join('');
   const regions = R.acts.map((a, i) => {
     const an = R.nodes.filter((n) => n.act === a.id), w = an.filter((n) => n.walked).length;
     const isHere = a.id === here, open = an.some((n) => n.open);
     const st = an.length && w === an.length ? 'Walked' : isHere ? 'You are here' : w ? w + (w === 1 ? ' stop walked' : ' stops walked') : open ? 'Open' : 'Ahead';
     return `<button class="sbs-region${a.id === sel ? ' on' : ''}" data-act="simpleRegion" data-arg="${escA(a.id)}" aria-pressed="${a.id === sel}">
       ${sbsArt(a.id, !open)}<span class="sbs-rt"><span class="sbs-rk">Region ${i + 1}</span><b>${esc(sbsActName(a))}</b><span>${esc(st)}</span></span></button>`; }).join('');
+  if(state.sSpot !== false){ state.sSpot = false; Promise.resolve().then(sbsSpot); }
   return `<div class="sbs-page">
     <h1 class="sbs-h">Learn</h1>
-    <p class="sbs-tag">${esc(sbsActName(act))}</p>
-    <section class="sbs-stops">${rows}</section>
+    <section class="sbs-road" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
+      <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy" decoding="async"></div>
+      <p class="sbs-place"><b>${esc(sbsActName(act))}</b></p>
+      <div class="sbs-path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(ns.length - 1)}"/>${done > 0 ? `<path class="gold" d="${line(done)}"/>` : ''}</svg>${rows}</div>
+    </section>
     <h2 class="sbs-h2">Every region</h2>
     <section class="sbs-regions">${regions}</section>
     <section class="sbs-list">${sbsBtn('See the painted map', 'openTrail', null, 'flag')}</section>
   </div>`; }
+/* a child who opens Learn sees the cell they stand on, wherever it is on the road */
+function sbsSpot(){ try{ const e = document.querySelector('.sbs-row.sbs-now'); if(!e || state.nav !== 'simple' || state.sTab !== 'learn') return;
+  const r = e.getBoundingClientRect(), h = window.innerHeight; if(r.top >= 0 && r.bottom <= h - 90) return; window.scrollTo(0, Math.max(0, window.scrollY + r.top - h * .38)); }catch(e){} }
+/* a walk left half way */
+const sbsHalf = (c) => { const w = c && c.walk; return w && !w.done && Array.isArray(w.steps) && w.i > 0 && Date.now() - (w.at || 0) < 14 * 864e5 ? w : null; };
 
 /* ------------------------------------------------------------------ Review */
 function sbsReview(c){
@@ -204,8 +229,9 @@ function viewSimpleShell(content, extra){
   const brand = `<span class="sbs-brand"><span class="sbs-logo">${(() => { try{ return mascotSVG('happy'); }catch(e){ return ''; } })()}</span><span><i>Bizzing</i> Bee</span></span>`;
   if(S.nav !== 'simple'){
     const back = (SIMPLE_TABS.find((x) => x[0] === tab) || SIMPLE_TABS[0])[1];
+    const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     return `<div class="sbs sbs-focus" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
-      <div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA('Close — back to ' + back)}">${sbsIc('close', 22, 2.4)}</button></div>
+      <div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA('Close — back to ' + back)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
       <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
@@ -236,7 +262,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-now .sbs-num{color:var(--s-ink)}
 .sbs-bt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.sbs-bt b{font-size:20px;line-height:1.2}.sbs-bt span{color:var(--s-muted);font-size:15px}
 .sbs-go{flex-shrink:0;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:var(--s-acc);color:var(--s-acc-ink);font:800 17px/1 var(--s-text);cursor:pointer}
-.sbs-go:focus-visible,.sbs-btn:focus-visible,.sbs-tab:focus-visible,.sbs-stop:focus-visible,.sbs-region:focus-visible,.sbs-chip:focus-visible,.sbs-tile:focus-visible,.sbs-x:focus-visible,.sbs .td-tool:focus-visible,.sbs .td-check:focus-visible,.sbs .td-next:focus-visible{outline:3px solid var(--s-acc);outline-offset:2px}
+.sbs-go:focus-visible,.sbs-btn:focus-visible,.sbs-tab:focus-visible,.sbs-region:focus-visible,.sbs-chip:focus-visible,.sbs-tile:focus-visible,.sbs-x:focus-visible,.sbs .td-tool:focus-visible,.sbs .td-check:focus-visible,.sbs .td-next:focus-visible{outline:3px solid var(--s-acc);outline-offset:2px}
 .sbs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--s-surf2);color:var(--s-ink);font:700 16px/1.1 var(--s-text);cursor:pointer}
 .sbs-learn{padding:0;overflow:hidden;align-items:stretch;min-height:132px}
 .sbs-learn .sbs-art{width:38%;max-width:260px;object-fit:cover;flex-shrink:0}
@@ -245,14 +271,28 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-stats{display:flex;flex-wrap:wrap;gap:10px}.sbs-stats>*{flex:1 1 86px}
 .sbs-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:var(--s-surf)}
 .sbs-stat b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:44px;line-height:1}.sbs-stat span{color:var(--s-muted);font-size:15px;line-height:1.3}
-.sbs-stops{display:flex;flex-direction:column;gap:8px}
-.sbs-stop{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:0;border-radius:16px;background:var(--s-surf);color:var(--s-ink);text-align:left;font:inherit;cursor:pointer}
-.sbs-stop.sbs-now{background:var(--s-tint);cursor:default;flex-wrap:wrap}.sbs-stop.sbs-now .sbs-st{flex:1000 1 124px}.sbs-stop.sbs-now .sbs-go{flex:1 0 auto;padding:0 20px}
-.sbs-stop.locked{cursor:default;color:var(--s-muted)}
-.sbs-sn{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:30px;line-height:1;min-width:1.4em;text-align:center;color:var(--s-muted)}
-.sbs-now .sbs-sn{color:var(--s-ink)}
-.sbs-st{display:flex;flex-direction:column;flex:1;min-width:0}.sbs-st b{font-size:17px;line-height:1.25}.sbs-st span{font-size:15px;color:var(--s-muted)}
-.sbs-sm{display:inline-flex;color:var(--s-good)}.locked .sbs-sm{color:var(--s-muted)}
+.sbs-road{position:relative;border-radius:26px;background:var(--s-surf2);overflow:clip}
+.sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100dvh);object-fit:cover}
+.sbs[data-sbs-look="dusk"] .sbs-paint img{filter:brightness(.55) saturate(.9)}
+.sbs-place{position:relative;display:flex;justify-content:center;margin:0;padding:18px 16px 4px}.sbs-place b{max-width:100%;padding:9px 18px;border-radius:14px;background:var(--s-surf);font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:21px;line-height:1.15;text-align:center}
+.sbs-path{position:relative;max-width:560px;margin:0 auto 14px}.sbs-path>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sbs-path path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.sbs-path .bed{stroke:#fff;stroke-opacity:.82;stroke-width:15}.sbs[data-sbs-look="dusk"] .sbs-path .bed{stroke:#2A2E37;stroke-opacity:.9}.sbs-path .gold{stroke:var(--s-acc);stroke-width:9}
+.sbs-row{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:124px;padding:0 10px 0 calc(20% - 42px);border:0;background:none;color:var(--s-ink);font:inherit;text-align:left;cursor:pointer}
+.sbs-row.r{flex-direction:row-reverse;padding:0 calc(20% - 42px) 0 10px;text-align:right}
+.sbs-cell{flex-shrink:0;display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.sbs-hex{position:relative;display:block;width:84px;height:95px}.sbs-hex svg{display:block;width:100%;height:100%}.sbs-hex>svg path{fill:var(--s-surf);stroke:var(--s-surf);stroke-width:9;stroke-linejoin:round;vector-effect:none}
+.sbs-hi{position:absolute;inset:0;display:grid;place-items:center;color:var(--s-ink)}.sbs-hi svg{width:auto;height:auto}.sbs-hi b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:30px;line-height:1}
+.sbs-hex.walked>svg path{fill:#F5B01A;stroke:#F5B01A}.sbs-hex.walked .sbs-hi{color:#3A2100}
+.sbs-hex.chk>svg path{fill:#4A35B8;stroke:#4A35B8}.sbs-hex.chk .sbs-hi{color:#fff}
+.sbs-hex.locked>svg path{fill:#D9DDE4;stroke:#D9DDE4}.sbs-hex.locked .sbs-hi{color:#5A6270}.sbs[data-sbs-look="dusk"] .sbs-hex.locked>svg path{fill:#2A2E37;stroke:#2A2E37}.sbs[data-sbs-look="dusk"] .sbs-hex.locked .sbs-hi{color:#A6ADB8}
+.sbs-hex.now{width:94px;height:106px;margin:0 -5px}.sbs-hex.now>svg path{fill:var(--s-surf);stroke:var(--s-acc)}.sbs-hav{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
+.sbs-name{display:block;min-width:0;padding:9px 14px;border-radius:14px;background:var(--s-surf)}.sbs-name b{display:block;text-wrap:balance;font-size:17px;line-height:1.2;font-weight:800}
+.sbs-row.locked{cursor:default}.sbs-row.locked .sbs-name{background:color-mix(in srgb,var(--s-surf) 88%,var(--s-surf2))}.sbs-row.locked .sbs-name b{color:var(--s-muted);font-weight:700}
+.sbs-row.sbs-now{cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
+.sbs-row.sbs-now .sbs-go{min-height:50px;padding:0 24px}
+.sbs-row:focus-visible{outline:none}.sbs-row:focus-visible .sbs-name{outline:3px solid var(--s-acc);outline-offset:3px}
+@media (min-width:700px){.sbs-name b{font-size:19px}.sbs-row.sbs-now .sbs-name b{font-size:22px}}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-hex.now{animation:sbs-hop 2.4s ease-in-out infinite}}@keyframes sbs-hop{50%{transform:translateY(-6px)}}
 .sbs-regions{display:grid;grid-template-columns:1fr;gap:10px}
 .sbs-region{position:relative;display:flex;align-items:center;gap:14px;min-height:92px;padding:0 16px 0 0;border:0;border-radius:18px;overflow:hidden;background:var(--s-surf);color:var(--s-ink);text-align:left;font:inherit;cursor:pointer}
 .sbs-region.on{box-shadow:inset 0 0 0 3px var(--s-acc)}
@@ -281,6 +321,19 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-tab[aria-current="page"]{color:var(--s-ink)}
 .sbs-tab[aria-current="page"] svg{color:var(--s-acc)}
 .sbs[data-sbs-look="light"] .sbs-tab[aria-current="page"] svg{color:#B57900}
+.sbs-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}.sbs[data-sbs-look="dusk"] .sbs-bg{filter:brightness(.55) saturate(.9)}
+.sbs-qbar{flex:1;height:14px;max-width:420px;margin:0 auto;border-radius:999px;background:color-mix(in srgb,var(--s-muted) 30%,transparent);overflow:hidden}.sbs-qbar i{display:block;height:100%;border-radius:999px;background:var(--s-acc);transition:width .3s}
+.sbs .tq{--bg2:var(--s-surf);--surface:var(--s-surf2);--surface2:var(--s-surf2);--text:var(--s-ink);--muted:var(--s-muted);--good:var(--s-good);--accent:#4A35B8;--chip:var(--s-surf);--line:transparent;--display:var(--s-display);position:relative;z-index:1;max-width:620px!important;padding-top:20px;color:var(--s-ink);font-family:var(--s-text)}
+.sbs[data-sbs-look="dusk"] .tq{--accent:#6B55DA}
+.sbs .tq .tq-top,.sbs .tq .tq-keys{display:none!important}
+.sbs .tq .tq-card{border-radius:26px!important;padding:26px 22px!important;box-shadow:none!important}
+.sbs .tq .tq-kind{font-family:var(--s-text)!important;font-size:21px!important;letter-spacing:0!important;text-transform:none!important;font-weight:800!important;color:var(--s-ink)!important;margin-bottom:16px!important}
+.sbs .tq .tq-say{min-height:64px;padding:0 28px!important;font-size:19px!important;box-shadow:none!important}.sbs .tq .tq-d{font-size:18px!important;line-height:1.4;font-weight:500!important;color:var(--s-ink)!important;margin:18px 0 6px!important}
+.sbs .tq .tq-in{max-width:none!important;min-height:72px;font-family:var(--s-word);font-size:30px!important;font-weight:700!important;border-radius:16px!important;border-color:transparent!important}.sbs .tq .tq-in:focus{box-shadow:0 0 0 3px var(--s-acc)}
+.sbs .tq .tq-in::placeholder{font-size:19px;letter-spacing:.02em}
+.sbs .tq .tq-q{font-size:20px!important;line-height:1.35!important;font-weight:700!important}.sbs .tq .tq-opt{min-height:60px;padding:14px 16px!important;border-radius:16px!important;align-items:center!important;font-size:17px!important}
+.sbs .tq .tq-go{width:100%;min-height:60px;border-radius:16px!important;background:var(--s-acc)!important;color:var(--s-acc-ink)!important;border:0!important;font-size:19px!important;font-weight:800!important;box-shadow:none!important}
+.sbs .tq-over button{min-height:56px;font-size:17px!important}.sbs .tq-over h2{font-size:28px!important}.sbs .tq-over p{font-size:17px!important;line-height:1.4}
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}
@@ -330,7 +383,7 @@ let _sbsCx = null;
 /* TEXT THAT WOULD OVERFLOW GETS SMALLER (owner, 23 Dec 2026: "if it overflows reduce font size") — the layout never gives way to
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
-const SBS_FIT = '.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
+const SBS_FIT = '.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
 function sbsFit(){ try{
   const over = [...document.querySelectorAll('.sbs')].flatMap((r) => [...r.querySelectorAll(SBS_FIT)]).filter((e) => { e.style.fontSize = ''; return true; })
     .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth);
@@ -358,19 +411,23 @@ window.addEventListener('keydown', (e) => { try{
   e.preventDefault(); app.simpleSwipe(e.key === 'ArrowRight' ? 1 : -1); }catch(_){} });
 
 Object.assign(app, {
-  simpleTab: (t) => { state.sTab = SIMPLE_TABS.some((x) => x[0] === t) ? t : 'today'; if(t !== 'learn') state.sRegion = null;
+  simpleTab: (t) => { state.sTab = SIMPLE_TABS.some((x) => x[0] === t) ? t : 'today'; if(t !== 'learn') state.sRegion = null; state.sSpot = true;
     set({ nav: 'simple', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} },
   /* a swipe on the tabs' screen, or ← → from the keyboard: the tab beside this one, none past either end */
   simpleSwipe: (d) => { const i = SIMPLE_TABS.findIndex((x) => x[0] === (state.sTab || 'today')), to = SIMPLE_TABS[i + (+d)]; if(!to) return;
     app.simpleTab(to[0]); const p = document.querySelector('.sbs-page'); if(p) p.classList.add(+d > 0 ? 'sbs-in-r' : 'sbs-in-l'); },
-  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} set({ nav: 'simple', screen: 'app', game: null }); },
+  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} try{ if(window.SB_WALK) SB_WALK.hush(); }catch(e){} state.sSpot = true; set({ nav: 'simple', screen: 'app', game: null }); },
   simpleRegion: (id) => { state.sRegion = String(id || ''); render(); },
   /* a stop on the list: re-read the road at the tap, so a stale list can never open a locked stop */
   simpleStop: (k) => { const R = sbsRoad(active()), n = R && R.nodes[+k];
     if(!n || !n.open){ try{ flash('That stop opens when the one before it is walked.'); }catch(e){} return; }
     state.trailCourse = 'honey';
-    if(n.kind === 'unit') app.trailUnit(n.id); else app.trailChk('honey|' + n.id); },
-  /* the next step straight in: an Atlas drill left half way first (as Continue does), else the stop's lesson */
-  simpleGo: () => { try{ if(window.SB_RESUME && SB_RESUME() && app.resumeDrill){ app.resumeDrill(); return; } }catch(e){} app.goStep(); },
+    if(n.kind === 'unit'){ state.wkAsk = n.id; set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} } else app.trailChk('honey|' + n.id); },
+  /* the next step straight in: a walk left half way, then an Atlas drill left half way (as Continue does), else the next stop's walk */
+  simpleGo: () => { const W = sbsHalf(active()), nx = (() => { try{ return SB_TRAIL_NEXT(); }catch(e){ return null; } })();
+    const walk = (id) => { state.wkAsk = id; set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} };
+    if(W){ walk(W.uid); return; }
+    try{ if(window.SB_RESUME && SB_RESUME() && app.resumeDrill){ app.resumeDrill(); return; } }catch(e){}
+    if(nx && !nx.allDone && nx.kind === 'unit' && nx.crs === 'honey') walk(nx.arg); else app.goStep(); },
   simpleOff: () => { state.simple = false; try{ SB_STORE.set('simple', '0'); }catch(e){} state.sTab = null; app.setNav('home'); },
 });
