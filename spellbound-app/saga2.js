@@ -737,7 +737,7 @@
   function stageFit(){ try{
     const st=document.querySelectorAll('.sb-stage'); if(!st.length) return;
     const root=document.getElementById('root'); const z=root?(parseFloat(getComputedStyle(root).zoom)||1):1;
-    const hdr=document.querySelector('.sb-header-sticky'); const top=hdr?Math.max(0,hdr.getBoundingClientRect().bottom):0;
+    const hdr=document.querySelector('.sb-header-sticky,.sbs-fbar'); const top=hdr?Math.max(0,hdr.getBoundingClientRect().bottom):0;
     const tb=document.querySelector('.sb-tabbar'); let bot=0;
     if(tb&&getComputedStyle(tb).display!=='none'){ const r=tb.getBoundingClientRect(); if(r.height) bot=Math.max(0,innerHeight-r.top); }
     st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom=(bot/z).toFixed(2)+'px'; });

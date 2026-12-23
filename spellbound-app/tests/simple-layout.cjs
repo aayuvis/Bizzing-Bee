@@ -1,0 +1,407 @@
+/* BEE SIMPLE (app3-simple.js, 23 Dec 2026): a simpler layout over the same app, under the same rules as the full one.
+
+   Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating
+   new"; then, while it was being built: "Check the UI and see if text fits in the boxes". Driven for real, over http:
+     THE FRAME — #/simple opens it and the address follows the tabs; the five tabs are a bar on a phone and a rail on a
+       desktop; the family top bar is not drawn; Settings → Look switches it on, Me switches it off and the full shell
+       comes back; the switch is there on the next visit (a device key, `simple`);
+     ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn;
+     THE SAME APP UNDERNEATH — Start on Today opens Today's ten (today.js) with NO tab on the page and one close button;
+       a right answer pays exactly one `answer` coin and writes the mastery record, a miss HOLDS on the miss panel until
+       Next (today.js's own scoring, unchanged); the X comes back to Today; the tab labels are in Today's ten's
+       shownWords (a word the page prints is never drawn); Learn's Start opens the stop the Atlas's own frontier names,
+       a locked stop has no button and refuses a stale tap; Review's number is Home's homeDueWords; every tab draws
+       with the boot word tier held back (the split guard names scrSimple as word-free — this is the proof);
+     A PLACE FOR EVERYTHING ("ensure there is a place to park assets that are critical, like the games and library") — every
+       tab of the full app has a door here and every card of Play and tool of the Library has a tile on Explore, read
+       from the app's own lists (a new one with no door fails); every tile opens by a real tap; "Family plan" is on
+       exactly the tiles whose tap asks for it; a game's painted stage starts under the close bar; the X and a game's
+       own way back both land on Explore, and no second back pill stands beside the X; homework shows while some is set;
+     SWIPE ("swipe must be there") — by real touches: left and right turn the five tabs and stop at both ends, a scroll, a
+       short drag and the browser's own edge swipe turn nothing, nothing turns inside Today's ten (a slide to the right there
+       is not the browser's Back either: it threw the child out of the word on a touch-screen laptop), a redraw under the
+       finger loses no swipe; a lesson's cards,
+       the sayings and the quotes turn the same way; ← → do the tabs from a keyboard;
+     TEXT FITS — at 360 · 390 · 768 · 1024 · 1280, light and dusk, and at 360/390 with the Large text size (the app
+       zooms 1.28×, so a 360 phone lays out at 281px): every tab and state, the nine regions of Learn, a long name, a
+       long revision list, two spellers, Today's ten asking / missed / finished, a stop opened from Learn. For every
+       piece of text: each line inside the box it sits in (a button, a block, a chip — anything with a fill, a border or
+       a clip); no word broken across two lines (a break at a hyphen or a dot is allowed); no two pieces of text on top
+       of each other. For every box: inside the box that holds it. No page wider than the screen. Every control at
+       least 44px both ways.
+     A LABEL THAT WOULD OVERFLOW GETS SMALLER ("if it overflows reduce font size"), never under 13px, and the layout stays.
+   Proved by breaking (a scratch root of symlinks, ONE file replaced, SB_ROOT), each watched to fail its own check:
+     fit — a region's number column back beside its name at Large text · the next-stop button 100% wide with margins · the stop
+       page's title back over its Map pill · words broken anywhere · a number over its label · sbsFit off · sbsFitWord off ·
+       the bees' pictures unconstrained;
+     frame — the tab labels out of shownWords · two honey buttons and Today's ten's own head shown;
+     fonts — the easy-font rule out · the miss panel's labels at their own row height; late meanings — today.js fill() off;
+     places — a Library tool left out · no plan label · stageFit blind to the close bar · Play and the Library not mapped to
+       Explore · the back pills beside the X · no homework row · no door to the painted map;
+     swipe — turned the wrong way · no edge guard · any short drag counts · decks unwired and reversed · tabs that wrap round ·
+       the browser's Back left on in a drill · the touch's end heard on root, not on the node it began on.
+   Run: node tests/simple-layout.cjs   (SKIP_FIT=1 leaves out the fit section, for such a proof, and never exits 0)        */
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const { until } = require('./lib/wait.cjs');
+const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
+let fails = 0;
+const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; return b; };
+const D = 864e5, NOW = Date.now();
+const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', coins: 40,
+  lists: { journey: { xp: 30 } }, activeList: 'journey', daysPlayed: ['2026-09-30'],
+  trail: { lap: 1, done: { u1: { 1: 90 }, u2: { 1: 88 } }, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} },
+  missed: [{ w: 'island', ts: NOW - 3 * D, n: 1 }, { w: 'friend', ts: NOW - 2 * D, n: 1 }, { w: 'castle', ts: NOW - 60e3, n: 1 }] }, extra || {});
+const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterrevolutionaries', 'electroencephalograph', 'uncharacteristically',
+  'interdisciplinary', 'acknowledgement', 'conscientiousness', 'onomatopoeia', 'mischievous', 'rhythm', 'necessary', 'separate', 'accommodate',
+  'bureaucracy', 'liaison', 'questionnaire', 'surveillance', 'entrepreneur', 'pharaoh'].map((w, i) => ({ w, ts: NOW - (2 + i) * D, n: 1 }));
+
+/* the easy-to-read font is Verdana, which a Linux machine does not carry; DejaVu Sans has the same widths to about 2% */
+const EASY = "@font-face{font-family:Verdana;font-weight:400;src:local('DejaVu Sans')}@font-face{font-family:Verdana;font-weight:700 900;src:local('DejaVu Sans Bold')}";
+/* every face and size the frame's own text is drawn in */
+function fontCheck() { const fam = new Set(), small = [], caps = [];
+  const tw = document.createTreeWalker(document.querySelector('.sbs'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/\S/.test(n.nodeValue) ? 1 : 2) }); let n;
+  while ((n = tw.nextNode())) { const e = n.parentElement; if (!e.getClientRects().length || e.closest('.sb-mdiff')) continue; const cs = getComputedStyle(e), t = n.nodeValue.trim().slice(0, 24);
+    fam.add(cs.fontFamily.split(',')[0].replace(/["']/g, '')); if (parseFloat(cs.fontSize) < 13) small.push(t + ' ' + cs.fontSize); if (cs.textTransform === 'uppercase') caps.push(t); }
+  const i = document.querySelector('.sbs .td-in'); if (i) fam.add(getComputedStyle(i).fontFamily.split(',')[0].replace(/["']/g, ''));
+  return { fam: [...fam], small, caps, loaded: [...document.fonts].some((f) => /Hanken/.test(f.family) && f.status === 'loaded') }; }
+/* the word in the box, against the box's own room */
+function wordFit() { const e = document.querySelector('.sbs .td-in'), cs = getComputedStyle(e); return { over: e.scrollWidth - e.clientWidth, size: parseFloat(cs.fontSize) }; }
+
+/* ------------------------------------------------------------------ the measure, run in the page */
+function fitCheck() {
+  const root = document.querySelector('.sbs'); if (!root) return { bad: ['no .sbs frame'], n: 0 };
+  const bad = [], T = 1.01;
+  const vw = document.documentElement.clientWidth;
+  const label = (e) => { const c = typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : e.tagName.toLowerCase();
+    return c + ' "' + (e.innerText || e.value || e.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 28) + '"'; };
+  const shown = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const cs = getComputedStyle(x);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const fixedish = (e) => { for (let x = e; x && x !== root; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+  const isBox = (e) => { if (e === root) return true; const cs = getComputedStyle(e);
+    if (/^(BUTTON|INPUT|SECTION|ASIDE|NAV|A)$/.test(e.tagName)) return true;
+    const bg = cs.backgroundColor, img = cs.backgroundImage;
+    return (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') || (img && img !== 'none') || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0
+      || cs.overflowX !== 'visible' || cs.overflowY !== 'visible'; };
+  const boxOf = (e) => { for (let x = e; x; x = x.parentElement) { if (isBox(x)) return x; if (x === root) return root; } return root; };
+  const inside = (r, b) => r.left >= b.left - T && r.right <= b.right + T && r.top >= b.top - T && r.bottom <= b.bottom + T;
+  const texts = [];
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /\S/.test(n.nodeValue) && n.parentElement && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) ? 1 : 2 });
+  let n;
+  while ((n = tw.nextNode())) {
+    const el = n.parentElement; if (!shown(el)) continue;
+    const box = boxOf(el), br = box.getBoundingClientRect();
+    /* a text range is as tall as the font's whole ascent and descent, which a display face set at line-height .9 runs well
+       past: the line it sits in is its nearest non-inline element, so each line is clipped to that VERTICALLY (horizontally a
+       range is exact). Text overflowing its own element vertically is caught below, by the element's scroll size. */
+    let blk = el; while (blk !== root && getComputedStyle(blk).display === 'inline') blk = blk.parentElement;
+    const lb = blk.getBoundingClientRect();
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const lines = [...rg.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5)
+      .map((r) => ({ left: r.left, right: r.right, top: Math.max(r.top, lb.top), bottom: Math.min(r.bottom, lb.bottom) })).filter((r) => r.bottom - r.top > 0.5);
+    for (const r of lines) {
+      if (!inside(r, br)) bad.push(`text "${n.nodeValue.trim().slice(0, 30)}" spills out of ${label(box)} (${Math.round(r.left)}–${Math.round(r.right)} × ${Math.round(r.top)}–${Math.round(r.bottom)} in ${Math.round(br.left)}–${Math.round(br.right)} × ${Math.round(br.top)}–${Math.round(br.bottom)})`);
+      if (r.right > vw + T || r.left < -T) bad.push(`text "${n.nodeValue.trim().slice(0, 30)}" runs off the screen`);
+      texts.push({ r, n, fixed: fixedish(el) });
+    }
+    const re = /\S+/g; let m;
+    while ((m = re.exec(n.nodeValue))) {
+      const wr = document.createRange(); wr.setStart(n, m.index); wr.setEnd(n, m.index + m[0].length);
+      const tops = [...new Set([...wr.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top)))];
+      if (tops.length > 1) { const word = m[0], at = word.replace(/[.,;:!?)]+$/, '');
+        if (!/[-·/—–]/.test(at)) bad.push(`"${word}" is broken across two lines (in ${label(el)})`); }
+    }
+  }
+  /* two pieces of text never sit on top of each other (a fixed bar over the page scrolled under it is not a clash) */
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j]; if (a.n === b.n || a.fixed !== b.fixed) continue;
+    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (w > 2 && h > 2) bad.push(`"${a.n.nodeValue.trim().slice(0, 20)}" and "${b.n.nodeValue.trim().slice(0, 20)}" overlap`);
+  }
+  /* no box clips its text, and no text box is taller or wider than what it was given */
+  for (const e of root.querySelectorAll('*')) {
+    if (!shown(e) || !/\S/.test(e.innerText || '')) continue; const cs = getComputedStyle(e);
+    if (e.tagName === 'INPUT' || cs.display === 'inline') continue;
+    const clips = cs.overflowX !== 'visible' || cs.overflowY !== 'visible';
+    if (clips && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && cs.overflowY !== 'auto' && cs.overflowY !== 'scroll' && cs.overflowX !== 'auto')
+      bad.push(`${label(e)} clips its text (${e.scrollWidth}×${e.scrollHeight} in ${e.clientWidth}×${e.clientHeight})`);
+    if (!clips && e.children.length === 0 && (e.scrollWidth > e.clientWidth + 1) && e.clientWidth > 0) bad.push(`${label(e)} is wider than its box (${e.scrollWidth} in ${e.clientWidth})`);
+  }
+  /* every box inside the box that holds it */
+  for (const e of root.querySelectorAll('*')) {
+    if (!isBox(e) || !shown(e) || fixedish(e)) continue;
+    const p = e.parentElement && boxOf(e.parentElement); if (!p) continue;
+    const r = e.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if (!inside(r, pr)) bad.push(`${label(e)} sticks out of ${label(p)} (${Math.round(r.left)}–${Math.round(r.right)} in ${Math.round(pr.left)}–${Math.round(pr.right)})`);
+  }
+  /* controls a finger can land on */
+  const z = parseFloat(getComputedStyle(document.getElementById('root')).zoom) || 1;
+  for (const c of root.querySelectorAll('button,input,a[href],[data-act]')) {
+    if (!shown(c) || c.parentElement.closest('button,a[href]')) continue; const r = c.getBoundingClientRect();
+    if (r.width * z < 43.5 || r.height * z < 43.5) bad.push(`${label(c)} is ${Math.round(r.width * z)}×${Math.round(r.height * z)}px, under 44`);
+  }
+  const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+  if (sw > vw + 1) bad.push(`the page is ${sw}px wide on a ${vw}px screen`);
+  return { bad: [...new Set(bad)], n: texts.length };
+}
+
+(async () => {
+  const srv = await require('./lib/serve.cjs').serve(ROOT);
+  const URL = srv.url + 'index.html';
+  const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium' });
+  const errs = [];
+  const open = async (kids, vp, opts) => {
+    opts = opts || {};
+    const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
+    await ctx.addInitScript(([ks, mode, simple, size, font]) => { try { if (!localStorage.getItem('t_seed')) {
+      localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode, pin: '1234', tz: size || 'normal', af: font || 'std', activeIdx: 0, children: ks }));
+      if (simple) localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
+    if (opts.hold) await ctx.route(/words-data\.js/, () => {});   /* the boot word tier never arrives */
+    let free = null; if (opts.late) { const gate = new Promise((r) => { free = r; }); await ctx.route(/words-data-2\.js/, async (r) => { await gate; r.continue(); }); }
+    const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(URL + (opts.hash || ''));
+    await until(pg, () => typeof app === 'object' && !!document.querySelector('#root > div'), null, 20000);
+    await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' + (opts.font === 'easy' ? EASY : '') });
+    return { ctx, pg, free };
+  };
+  const tab = async (pg, t) => { await pg.evaluate((t) => app.simpleTab(t), t); await until(pg, (t) => !!document.querySelector('.sbs .sbs-page') && state.sTab === t, t, 8000); };
+  const honey = (pg) => pg.evaluate(() => { const root = document.querySelector('.sbs'); if (!root) return -1;
+    const acc = getComputedStyle(root).getPropertyValue('--s-acc').trim(); const probe = document.createElement('i'); probe.style.background = acc; root.appendChild(probe);
+    const col = getComputedStyle(probe).backgroundColor; probe.remove();
+    return [...root.querySelectorAll('button,[data-act]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).backgroundColor === col; })
+      .map((e) => e.innerText.replace(/\s+/g, ' ').trim()); });
+
+  /* ================= 1. the frame, the one next step, the same app underneath (phone, then desktop) ================= */
+  for (const vp of [{ n: 'phone', w: 390, h: 844, m: 1 }, { n: 'desk', w: 1280, h: 800 }]) {
+    const { ctx, pg } = await open([KID()], vp, { simple: false, hash: '#/simple' });
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    const fr = await pg.evaluate(() => ({ fam: !!document.querySelector('.sb-fam-bar'), bar: getComputedStyle(document.querySelector('.sbs-bar')).display, rail: getComputedStyle(document.querySelector('.sbs-rail')).display,
+      tabs: [...document.querySelectorAll(innerWidth < 900 ? '.sbs-bar .sbs-tab' : '.sbs-rail .sbs-tab')].map((t) => t.innerText.trim().toLowerCase()), hash: location.hash, key: SB_STORE.get('simple') }));
+    ok(!fr.fam && fr.tabs.join() === 'today,learn,review,explore,me' && (vp.n === 'phone' ? fr.bar === 'flex' && fr.rail === 'none' : fr.rail === 'flex' && fr.bar === 'none'),
+      `${vp.n}: #/simple draws the simple frame — five tabs as a ${vp.n === 'phone' ? 'bottom bar' : 'left rail'}, no family top bar (${fr.tabs.join(' ')})`);
+    ok(fr.key === '1', `${vp.n}: the switch is kept on the device (sb_simple = ${fr.key})`);
+    for (const t of ['today', 'learn', 'review', 'explore', 'me']) {
+      await tab(pg, t); const h = await honey(pg), hash = await pg.evaluate(() => location.hash);
+      const want = t === 'today' || t === 'learn' || t === 'review' ? 1 : 0;
+      ok(h.length === want, `${vp.n} ${t}: ${want ? 'exactly one honey button' : 'no honey button'} (${h.join(' | ') || 'none'}) — address ${hash}`);
+    }
+    if (vp.n === 'phone') {
+      /* Review's number is Home's */
+      await tab(pg, 'review');
+      const rv = await pg.evaluate(() => ({ n: +document.querySelector('.sbs-num').textContent, due: homeDueWords(active()).length, chips: [...document.querySelectorAll('.sbs-chips')][0].querySelectorAll('.sbs-chip').length }));
+      ok(rv.n === rv.due && rv.chips === rv.due && rv.due === 2, `Review: the number and the chips are Home's homeDueWords (${rv.n} · ${rv.chips} chips · ${rv.due} due)`);
+      /* Learn: the next stop is the Atlas's frontier, a locked stop has no button and a stale tap is refused */
+      await tab(pg, 'learn');
+      const ln = await pg.evaluate(() => { const s = [...document.querySelectorAll('.sbs-stop')];
+        return { now: s.findIndex((e) => e.classList.contains('sbs-now')), locked: s.filter((e) => e.classList.contains('locked')).length,
+          lockedActs: s.filter((e) => e.classList.contains('locked')).map((e) => e.querySelector('[data-act]') || e.getAttribute('data-act')).filter(Boolean).length,
+          walked: s.filter((e) => e.querySelector('.sbs-sm svg') && !e.classList.contains('locked')).length }; });
+      ok(ln.now === 2 && ln.walked === 2 && ln.locked > 3 && ln.lockedActs === 0, `Learn: two stops walked, the third is "now", ${ln.locked} locked stops with no button`);
+      const lockedK = await pg.evaluate(() => { const st = [...document.querySelectorAll('.sbs-stop.locked')][0]; return [...document.querySelectorAll('.sbs-stop')].indexOf(st); });
+      await pg.evaluate((k) => app.simpleStop(k), lockedK); await pg.waitForTimeout(400);
+      ok(await pg.evaluate(() => state.nav === 'simple'), 'Learn: a locked stop asked for anyway (a stale tap) opens nothing');
+      await pg.click('.sbs-stop.sbs-now .sbs-go');
+      await until(pg, () => state.nav === 'trail' && !!state.trailUnit, null, 15000);
+      const st = await pg.evaluate(() => { const n = SB_NEXT_STEP(); return { unit: state.trailUnit, arg: n.arg, tabs: document.querySelectorAll('.sbs-tab').length, x: !!document.querySelector('.sbs-x') }; });
+      ok(st.unit === st.arg && st.tabs === 0 && st.x, `Learn: Start opens the stop the Atlas's own next step names (${st.unit}), full screen — no tab, one close button`);
+      if (vp.n === 'phone') { const f = await pg.evaluate(fitCheck); ok(!f.bad.length, `phone: the stop opened from Learn fits its frame (${f.n} lines) ${f.bad.slice(0, 4).join('; ')}`); }
+      await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple', null, 8000);
+      ok(await pg.evaluate(() => state.sTab === 'learn' && !!document.querySelector('.sbs-bar .sbs-tab[aria-current="page"]')), 'the X comes back to the tab it left (Learn)');
+    }
+    /* Today's ten from Today */
+    await tab(pg, 'today');
+    await pg.click('.sbs-block.sbs-now .sbs-go');
+    await until(pg, () => state.nav === 'today' && !!document.querySelector('.td-in'), null, 20000);
+    const t0 = await pg.evaluate(() => ({ tabs: document.querySelectorAll('.sbs-tab').length, x: !!document.querySelector('.sbs-x'), back: [...document.querySelectorAll('.sbs .td-page .sb-phead')].filter((e) => e.getBoundingClientRect().height).length,
+      shown: (() => { const s = SB_TODAY.shownWords(active()); return ['today', 'learn', 'review', 'explore', 'me'].filter((w) => w.length < 3 || s.has(w)).length; })(), coins: active().coins }));
+    ok(t0.tabs === 0 && t0.x && t0.back === 0, `${vp.n}: Start opens Today's ten full screen — no tab, one close button, its own back pill stepped aside`);
+    ok(t0.shown === 5, `${vp.n}: the tab labels are words Today's ten never draws (shownWords holds today, learn, review, explore)`);
+    if (vp.n === 'phone') { const f = await pg.evaluate(fitCheck); ok(!f.bad.length, `phone: Today's ten asking fits (${f.n} lines) ${f.bad.slice(0, 4).join('; ')}`); }
+    /* a right answer, typed and checked by key */
+    const w0 = await pg.evaluate(() => { const T = SB_TODAY.rec(); return T.ws[T.i].w; });
+    await pg.fill('.td-in', w0); await pg.press('.td-in', 'Enter');
+    await until(pg, () => SB_TODAY.rec().res.length === 1, null, 8000);
+    const r1 = await pg.evaluate((w) => { const c = active(), m = c.mast && c.mast[nkey(w)]; return { ok: SB_TODAY.rec().res[0].ok, coins: c.coins, mast: !!(m && m.ok) }; }, w0);
+    ok(r1.ok && r1.coins === t0.coins + 1 && r1.mast, `${vp.n}: a right answer is scored as Today's ten scores it — one coin (${t0.coins} → ${r1.coins}), a mastery record`);
+    await pg.keyboard.press('Enter'); await until(pg, () => SB_TODAY.rec().st === 'ask' && SB_TODAY.rec().i === 1, null, 8000);
+    /* a miss holds */
+    await pg.fill('.td-in', 'qqqq'); await pg.press('.td-in', 'Enter');
+    await until(pg, () => SB_TODAY.rec().res.length === 2, null, 8000); await pg.waitForTimeout(900);
+    const m1 = await pg.evaluate(() => ({ st: SB_TODAY.rec().st, i: SB_TODAY.rec().i, next: !!document.querySelector('.td-next'), coins: active().coins }));
+    ok(m1.st === 'miss' && m1.i === 1 && m1.next && m1.coins === r1.coins, `${vp.n}: a miss holds on the miss panel until Next, and pays nothing`);
+    if (vp.n === 'phone') { const f = await pg.evaluate(fitCheck); ok(!f.bad.length, `phone: Today's ten with a miss held fits (${f.n} lines) ${f.bad.slice(0, 4).join('; ')}`); }
+    await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-page'), null, 8000);
+    const back = await pg.evaluate(() => ({ tab: state.sTab, txt: document.querySelector('.sbs-block.sbs-now') && document.querySelector('.sbs-block.sbs-now').innerText.replace(/\s+/g, ' ') }));
+    ok(back.tab === 'today' && /Carry on/.test(back.txt || '') && /words done/.test(back.txt || ''), `${vp.n}: the X comes back to Today, which says the ten are under way (${back.txt})`);
+    if (vp.n === 'desk') {
+      /* Me switches it off; Settings → Look switches it on again; it survives a reload */
+      await tab(pg, 'me'); await pg.click('[data-act="simpleOff"]');
+      await until(pg, () => !!document.querySelector('.sb-fam-bar'), null, 8000);
+      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: Me → "Use the full Bizzing Bee" brings the full shell back, and remembers it');
+      await pg.evaluate(() => app.openSettings()); await until(pg, () => !!document.querySelector('[data-act="toggleSimple"]'), null, 8000);
+      await pg.click('[data-act="toggleSimple"]'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
+      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: Settings → Look → Simple layout switches it on');
+      /* the next visit: a fresh browser started from exactly what this one saved, at the plain address (never a same-tab reload here) */
+      const kept = await pg.evaluate(() => Object.assign({}, localStorage)), c2 = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
+      await c2.addInitScript((k) => { for (const x in k) localStorage.setItem(x, k[x]); }, kept);
+      const p2 = await c2.newPage(); p2.on('pageerror', (e) => errs.push(e.message)); await p2.goto(URL);
+      await until(p2, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
+      ok(await p2.evaluate(() => state.nav === 'simple' && !document.querySelector('.sb-fam-bar')), 'desk: the next visit opens in the simple layout'); await c2.close();
+      /* keyboard: Tab to Today's ten's Start, Enter opens it */
+      await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+      let hit = false; for (let i = 0; i < 20 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
+      if (hit) { await pg.keyboard.press('Enter'); await until(pg, () => state.nav === 'today', null, 8000).catch(() => {}); }
+      ok(hit && await pg.evaluate(() => state.nav === 'today'), 'desk: the keyboard reaches the one honey button and Enter opens it');
+    }
+    await ctx.close();
+  }
+
+  /* ================= 2. word-free: every tab draws with the boot word tier held back ================= */
+  { const { ctx, pg } = await open([KID()], { w: 390, h: 844, m: 1 }, { hold: true });
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    const got = [];
+    for (const t of ['today', 'learn', 'review', 'explore', 'me']) { await tab(pg, t); got.push(await pg.evaluate(() => !!document.querySelector('.sbs .sbs-h') && !document.querySelector('.sb-hive-loader,[class*="hive-load"]'))); }
+    ok(got.every(Boolean) && await pg.evaluate(() => !SB_LAZY.ready('words1')), `the five tabs draw while the boot word tier has not arrived (${got.join(',')})`);
+    await ctx.close(); }
+
+  /* ================= 2b. the fonts: one family, readable sizes, and the child's own font setting obeyed ================= */
+  for (const font of ['std', 'easy']) { const { ctx, pg } = await open([KID()], { w: 390, h: 844, m: 1 }, { font });
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000); const seen = new Set(), small = [], caps = []; let loaded = false;
+    const look = async () => { const f = await pg.evaluate(fontCheck); f.fam.forEach((x) => seen.add(x)); small.push(...f.small); caps.push(...f.caps); loaded = loaded || f.loaded; };
+    for (const t of ['today', 'learn', 'review', 'explore', 'me']) { await tab(pg, t); await look(); }
+    await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 20000); await look();
+    await pg.fill('.td-in', 'zzq'); await pg.press('.td-in', 'Enter'); await until(pg, () => !!document.querySelector('.sb-miss'), null, 8000); await look();
+    const rows = await pg.evaluate(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; }, col = document.querySelector('.sb-mdcol').children, lab = document.querySelectorAll('.sb-mdl'); return [...lab].map((l, i) => +Math.abs(mid(l) - mid(col[i])).toFixed(1)); });
+    ok(rows.length === 2 && rows.every((d) => d <= 2), `fonts (${font}): on a miss, "You" and "Word" sit level with their own row of letters (off by ${rows.join('px, ')}px)`);
+    const want = font === 'easy' ? 'Verdana' : 'Hanken Grotesk';
+    ok([...seen].join() === want && (font === 'easy' || loaded), `fonts (${font}): titles, text, numbers and the spelling box are all ${want}${font === 'std' ? ', loaded' : ' — the easy-to-read setting wins'} (${[...seen].join(', ')})`);
+    ok(!small.length && !caps.length, `fonts (${font}): nothing under 13px, nothing set in capitals ${[...new Set(small.concat(caps))].slice(0, 4).join('; ')}`);
+    await ctx.close(); }
+
+  /* ================= 2c. a due word from the second word file gets its meaning when the file lands ================= */
+  { const { ctx, pg, free } = await open([KID({ missed: [{ w: 'accommodate', ts: NOW - 3 * D, n: 1 }] })], { w: 390, h: 844, m: 1 }, { late: true });
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 20000);
+    const a = await pg.evaluate(() => ({ w: SB_TODAY.rec().ws[0].w, mean: !!document.querySelector('.td-mean') }));
+    await pg.fill('.td-in', 'acco'); free(); await until(pg, () => !!document.querySelector('.td-mean'), null, 30000).catch(() => {});
+    const z = await pg.evaluate(() => ({ mean: (document.querySelector('.td-mean') || {}).innerText || '', typed: document.querySelector('.td-in').value }));
+    ok(a.w === 'accommodate' && !a.mean && z.mean.length > 12 && !/accommodat/i.test(z.mean) && z.typed === 'acco', `a due word whose record arrives late gains its meaning, the typing kept ("${z.mean}", typed "${z.typed}")`);
+    await ctx.close(); }
+
+  /* ================= 2d. every part of the full app has a place here ================= */
+  for (const vp of [{ n: 'phone', w: 390, h: 844, m: 1 }, { n: 'desk', w: 1280, h: 800, m: 0 }]) { const { ctx, pg } = await open([KID()], vp);
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000); await pg.evaluate(() => new Promise((r) => SB_LAZY.need('scrGames', r)));
+    await tab(pg, 'explore');
+    const want = await pg.evaluate(() => playCardsShown().map((o) => o.k).concat(LIB_DOORS.map((d) => 'lib-' + d[3]), ['books'], anlOpen() ? ['analogy'] : []));
+    const got = await pg.evaluate(() => [...document.querySelectorAll('.sbs-tile')].map((t) => t.dataset.door));
+    ok(want.length > 17 && want.join() === got.join(), `${vp.n}: Explore holds every Play card and every Library tool (${got.length} tiles${want.filter((k) => !got.includes(k)).length ? '; missing ' + want.filter((k) => !got.includes(k)).join(' ') : ''})`);
+    if (vp.n === 'phone') { const DOOR = { home: ['today', '.sbs-now'], trail: ['learn', '[data-act="openTrail"]'], analogy: ['explore', '[data-door="analogy"]'], explore: ['explore', '[data-shelf="library"] .sbs-tile'], games: ['explore', '[data-shelf="games"] .sbs-tile'], feed: ['explore', '[data-act="setNav"][data-arg="feed"]'] };
+      const keys = await pg.evaluate(() => NAV_TABS().map((t) => t[0])), none = [];
+      for (const k of keys) { const d = DOOR[k]; if (!d) { none.push(k); continue; } await tab(pg, d[0]); if (!await pg.$('.sbs-page ' + d[1])) none.push(k); }
+      ok(keys.length >= 5 && !none.length, `every tab of the full app has a door in the simple one (${keys.join(' ')}${none.length ? ' — none for ' + none.join(' ') : ''})`);
+      for (const [t, sel, nav] of [['review', '[data-act="openCoach"]', /^(quest|coach)$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="drawer"][data-arg="collection"]', /^collection$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['me', '[data-arg="shop"]', /^shop$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
+        await tab(pg, t); await pg.click('.sbs-page ' + sel); await until(pg, () => state.nav !== 'simple', null, 20000).catch(() => {}); const n = await pg.evaluate(() => state.nav); await pg.waitForSelector('.sbs-x', { timeout: 15000 }); await pg.click('.sbs-x');
+        ok(nav.test(n) && await pg.evaluate((t) => state.nav === 'simple' && state.sTab === t, t), `${t}: ${sel.replace(/\[data-(act|arg)=|[\]"]/g, ' ').trim()} opens ${n}, and the X comes back to ${t}`); } }
+    const bad = [], locks = []; let stages = 0;
+    for (const k of got) { await tab(pg, 'explore'); const tile = pg.locator(`.sbs-tile[data-door="${k}"]`), lock = await tile.evaluate((e) => e.classList.contains('locked'));   /* a locator: a lazy file landing redraws the page under a held handle */
+      await pg.evaluate(() => { window._opened = 0; const o = window.open; window.open = () => { window._opened = 1; return {}; }; }); await tile.click();
+      const how = await pg.waitForFunction(() => state.pinDlg || state.showTiers ? 'gate' : window._opened ? 'site' : document.querySelector('.arc-menu,.arc-play') ? 'arcade' : state.nav !== 'simple' && document.querySelector('.sbs-x') && !document.querySelector('.sb-hive-loader,[class*="hive-load"]') ? 'frame' : '', null, { timeout: 30000, polling: 50 }).then((h) => h.jsonValue()).catch(() => 'nothing');
+      if ((how === 'gate') !== lock) bad.push(`${k}: ${how}${lock ? ' behind a plan label' : ''}`); if (lock) locks.push(k);
+      if (how === 'nothing') bad.push(k + ' opens nothing');
+      if (how === 'gate') { await pg.evaluate(() => { state.pinDlg = null; state.showTiers = false; render(); }); continue; }
+      if (how === 'arcade') { await pg.evaluate(() => arcadeClose()); if (!await pg.evaluate(() => state.nav === 'simple' && state.sTab === 'explore')) bad.push(k + ': closing the game leaves Explore'); continue; }
+      if (how !== 'frame') continue;
+      await pg.waitForTimeout(350);
+      const f = await pg.evaluate(() => { const x = document.querySelector('.sbs-x').getBoundingClientRect(), t = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2), st = document.querySelector('.sb-stage');
+        return { free: !!(t && t.closest('.sbs-x')), under: st ? Math.round(st.getBoundingClientRect().top - document.querySelector('.sbs-fbar').getBoundingClientRect().bottom) : null,
+          pills: [...document.querySelectorAll('.sbs-mainf [aria-label="Back to Home"],.sbs-mainf [aria-label="Back to Library"]')].filter((e) => e.getClientRects().length).length }; });
+      if (f.under != null) { stages++; if (f.under < -1) bad.push(`${k}: its stage starts ${-f.under}px under the close bar`); }
+      if (!f.free) bad.push(k + ': something covers the X'); if (f.pills) bad.push(k + ': a second way out beside the X');
+      await pg.click('.sbs-x'); if (!await pg.evaluate(() => state.nav === 'simple' && state.sTab === 'explore')) bad.push(k + ': the X does not come back to Explore'); }
+    ok(!bad.length && stages >= 4 && locks.length > 0, `${vp.n}: all ${got.length} open by a tap and come back to Explore; "Family plan" on exactly the ${locks.length} that ask for it; ${stages} painted stages start under the close bar${bad.length ? '\n         ' + bad.join('\n         ') : ''}`);
+    const back = await pg.evaluate(() => { const r = []; for (const f of [() => app.openGames(), () => app.setNav('explore')]) { app.simpleTab('today'); f(); r.push(state.nav + '/' + state.sTab); } return r.join(' '); });
+    ok(back === 'simple/explore simple/explore', `${vp.n}: a game's own "back to Play" and a tool's "back to the Library" land on Explore (${back})`);
+    await ctx.close(); }
+  for (const items of [[{ id: 'h1', kind: 'words', t: 'Words: The Meadow, 2', at: '2026-12-20', due: null, done: null, res: null, by: 'grown-up', words: [{ w: 'island' }, { w: 'friend' }], got: [], src: 'level' }], []]) {
+    const { ctx, pg } = await open([KID({ hw: { items, seq: 1 } })], { w: 390, h: 844, m: 1 }); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    const b = await pg.$('.sbs-page [data-act="openHomework"]'); let nav = ''; if (b) { await b.click(); await until(pg, () => state.nav === 'homework', null, 20000).catch(() => {}); nav = await pg.evaluate(() => state.nav); }
+    ok(items.length ? nav === 'homework' : !b, items.length ? 'homework a grown-up set stands on Today and opens My Homework' : 'no homework set: no homework row'); await ctx.close(); }
+
+  /* ================= 2e. swipe, by real touches ================= */
+  { const { ctx, pg } = await open([KID()], { w: 390, h: 844, m: 1 }); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    const cdp = await ctx.newCDPSession(pg);
+    const swipe = async (x0, y0, x1, y1) => { const at = (x, y) => [{ x, y }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(x0, y0) });
+      for (let i = 1; i <= 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(90); };
+    const L = () => swipe(300, 420, 110, 430), R = () => swipe(110, 420, 300, 430), now = () => pg.evaluate(() => state.nav + '/' + state.sTab);
+    await tab(pg, 'today'); const seen = [];
+    for (let i = 0; i < 5; i++) { await L(); seen.push(await pg.evaluate(() => state.sTab)); } for (let i = 0; i < 5; i++) { await R(); seen.push(await pg.evaluate(() => state.sTab)); }
+    ok(seen.join(' ') === 'learn review explore me me explore review learn today today', `a swipe turns the tabs both ways and stops at each end (${seen.join(' ')})`);
+    ok(await pg.evaluate(() => state.nav === 'simple' && !document.querySelector('.arc-menu,.arc-play')), 'a swipe across a card never opens the card');
+    /* a file lands and the page is redrawn while the finger is down: the node it began on has left the page, and its touchend never bubbles */
+    await tab(pg, 'today'); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y: 420 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 250, y: 421 }] });
+    const gone = await pg.evaluate(() => { const was = document.elementFromPoint(300, 420); render(); return !was.isConnected; });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 110, y: 424 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(90);
+    ok(gone && await now() === 'simple/learn', `a swipe still turns the tab when the page is redrawn under the finger (${await now()})`);
+    const still = []; for (const [w, a] of [['a scroll', [200, 600, 180, 300]], ['a short drag', [220, 420, 190, 420]], ["the browser's edge swipe", [6, 420, 220, 425]]]) { await tab(pg, 'learn'); await swipe(...a); if (await now() !== 'simple/learn') still.push(w); }
+    ok(!still.length, `a scroll, a short drag and the browser's edge swipe turn nothing ${still.join(', ')}`);
+    await tab(pg, 'today'); const keys = []; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft']) { await pg.keyboard.press(k); keys.push(await pg.evaluate(() => state.sTab)); }
+    ok(keys.join(' ') === 'learn review learn', `the arrow keys turn the tabs too (${keys.join(' ')})`);
+    await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 20000); await L(); await R();
+    const ten = await now() + ' ' + await pg.evaluate(() => SB_TODAY.rec() && SB_TODAY.rec().st);
+    ok(ten === 'today/learn ask', `a swipe inside Today's ten turns nothing: the word stays (${ten})`); await pg.click('.sbs-x');
+    const deck = async (name, openIt, sel, idx) => { await pg.evaluate(openIt); await pg.waitForSelector(sel, { timeout: 30000 }); await pg.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center' }), sel); await pg.waitForTimeout(150);
+      const box = await (await pg.$(sel)).boundingBox(), y = Math.min(780, Math.max(120, box.y + box.height / 2)), go = (l) => l ? swipe(300, y, 110, y + 4) : swipe(110, y, 300, y + 4);
+      const a = [await pg.evaluate(idx)]; for (const l of [1, 1, 0]) { await go(l); a.push(await pg.evaluate(idx)); }
+      ok(a.join() === '0,1,2,1', `${name}: left is the next card, right the one before (${a.join(' ')})`); };
+    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('concepts', () => SB_LAZY.need('scrLib', r))));
+    await deck('a lesson', () => { loadConcepts(); app.openConcept(0); }, '[data-swipe="lesson"]', () => state.conceptStep || 0);
+    await pg.evaluate(() => { const b = document.querySelector('[data-act="conceptStepGo"]:last-of-type'); app.conceptStepGo(b.dataset.arg); }); const end = await pg.evaluate(() => state.conceptStep); await swipe(300, 420, 110, 424);
+    ok(await pg.evaluate((e) => state.conceptStep === e, end), `a lesson's last card is the last (card ${end})`);
+    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('quotes', r)));
+    await deck('the quotes', () => set({ nav: 'quotes', conceptSel: null, qi: 0 }), '[data-swipe="quotes"]', () => state.qi || 0);
+    await ctx.close(); }
+
+  /* ================= 3. text fits, everywhere ================= */
+  const VPS = [{ w: 360, h: 760, m: 1 }, { w: 390, h: 844, m: 1 }, { w: 768, h: 1024, m: 1 }, { w: 1024, h: 768 }, { w: 1280, h: 800 }];
+  const runs = [];
+  for (const vp of VPS) for (const mode of ['light', 'dusk']) runs.push({ vp, mode });
+  runs.push({ vp: VPS[0], mode: 'light', size: 'large' }, { vp: VPS[1], mode: 'dusk', size: 'large' },
+    { vp: VPS[0], mode: 'light', font: 'easy' }, { vp: VPS[1], mode: 'light', font: 'easy' }, { vp: VPS[4], mode: 'light', font: 'easy' }, { vp: VPS[1], mode: 'light', font: 'easy', size: 'large' }, { vp: VPS[0], mode: 'light', font: 'easy', size: 'large' });
+  let shots = 0, shrunk = null; const fitBad = [];
+  if (process.env.SKIP_FIT) runs.length = 0;   /* the proofs of the other sections only: such a run can never pass (below) */
+  for (const R of runs) {
+    const tag = `${R.vp.w}${R.size ? ' large text' : ''}${R.font ? ' easy font' : ''} ${R.mode}`;
+    const kids = [KID({ name: 'Maximiliana', missed: LONG_MISSED.concat([{ w: 'castle', ts: NOW - 60e3, n: 1 }]) }), KID({ name: 'Ahana' })];
+    const { ctx, pg } = await open(kids, R.vp, { mode: R.mode, size: R.size, font: R.font });
+    await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
+    const check = async (what) => { await pg.waitForTimeout(60); const f = await pg.evaluate(fitCheck); shots++; if (f.bad.length) fitBad.push(`${tag} · ${what}: ${f.bad.slice(0, 3).join('; ')}`); };
+    for (const t of ['today', 'review', 'explore', 'me']) { await tab(pg, t); await check(t);
+      if (t === 'explore' && R.font && R.size && R.vp.w === 360) shrunk = await pg.evaluate(() => { const T = [...document.querySelectorAll('.sbs-tile')].slice(0, 2).map((e) => e.getBoundingClientRect()), F = [...document.querySelectorAll('.sbs-tt b')].map((e) => [e.textContent, parseFloat(getComputedStyle(e).fontSize)]);
+        return { two: Math.abs(T[0].top - T[1].top) < 1, small: F.filter((f) => f[1] < 16), least: Math.min(...F.map((f) => f[1])), whole: F.filter((f) => f[1] === 16).length }; }); }
+    await tab(pg, 'learn');
+    const regions = await pg.evaluate(() => [...document.querySelectorAll('.sbs-region')].map((e) => e.getAttribute('data-arg')));
+    for (const r of regions) { await pg.evaluate((r) => app.simpleRegion(r), r); await check('learn · ' + r); }
+    /* Today in its other states: day one, under way, done */
+    await pg.evaluate(() => { const c = active(); c.fr = todayKey(); state.sTab = 'today'; render(); }); await check('today · day one');
+    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('today', r)));
+    await pg.evaluate(() => { const c = active(); delete c.fr; SB_TODAY.build(c); const T = c.today; T.res = [{ w: T.ws[0].w, ok: true }, { w: T.ws[1].w, ok: false }]; T.i = 2; render(); }); await check('today · under way');
+    await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 15000);
+    for (const w of ['cat', 'incomprehensibilities']) { await pg.fill('.td-in', w); await pg.waitForTimeout(40); const f = await pg.evaluate(wordFit); if (f.over > 1 || f.size < (w === 'cat' ? 29 : 13)) fitBad.push(`${tag} · typing "${w}": ${f.over}px over at ${f.size}px`); }
+    await check("today's ten · a long word typed"); await pg.press('.td-in', 'Enter'); await until(pg, () => !!document.querySelector('.sb-miss'), null, 8000); await check("today's ten · a miss"); await pg.evaluate(() => app.simpleBack());
+    await pg.evaluate(() => { const T = active().today; T.res = T.ws.map((w, i) => ({ w: w.w, ok: i % 3 !== 0 })); T.i = T.ws.length; T.done = true; render(); }); await check('today · done');
+    /* Today's ten finished, full screen; and none due on Review */
+    await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-fin'), null, 15000); await check("today's ten · finished");
+    await pg.evaluate(() => { const c = active(); c.missed = []; c.mast = {}; state.nav = 'simple'; app.simpleTab('review'); }); await check('review · nothing due');
+    await ctx.close();
+  }
+  ok(!fitBad.length, `text fits in every box: ${shots} screens at ${VPS.map((v) => v.w).join(' · ')} (light, dusk; large text at 360 and 390; the easy font at 360, 390 and 1280), a 21-letter word whole in the spelling box` + (fitBad.length ? '\n         ' + fitBad.slice(0, 12).join('\n         ') + (fitBad.length > 12 ? `\n         … ${fitBad.length - 12} more` : '') : ''));
+
+  if (!process.env.SKIP_FIT) ok(shrunk && shrunk.two && shrunk.small.length > 0 && shrunk.whole > 0 && shrunk.least >= 13, `a word wider than its box gets smaller and the layout stays: two tiles across at 360 with the easy font at Large text (${shrunk && shrunk.small.map((f) => f[0] + ' ' + f[1] + 'px').join(', ')}; ${shrunk && shrunk.whole} names keep 16px)`);
+  ok(!errs.length, 'no page errors' + (errs.length ? ': ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''));
+  await b.close(); srv.close();
+  if (process.env.SKIP_FIT) { console.log(`\nPARTIAL RUN (SKIP_FIT): ${fails} failed, the fit section was not run`); process.exit(fails ? 1 : 2); }
+  console.log(fails ? `\n${fails} FAILED` : '\nBee Simple: one frame over the same app, one next step a screen, and every word fits its box');
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -82,7 +82,9 @@ ok(!noShared.length, 'every screen file runs after app3-shared.js (DEPS)' + some
 const scrGroups = Object.keys(SCR_GROUP);
 const badGroup = scrGroups.filter((g) => !(GROUP[g] || []).includes(g) && !(GROUP[g] || []).some((n) => fileOfReg[n]));
 ok(scrGroups.length >= 6 && !badGroup.length, 'every SCR_GROUP is a boot-lazy group that fetches its file' + some(badGroup));
-const wordless = ['scrMe'];
+/* a group whose screens read no word record: scrMe (the Collection, the Shop); scrSimple (Bee Simple's four tabs read the
+   child's record and the road — a due word is its key — and simple-layout.cjs draws all four with the word tier held back) */
+const wordless = ['scrMe', 'scrSimple'];
 const noWords = scrGroups.filter((g) => !wordless.includes(g) && !(GROUP[g] || []).includes('words1'));
 ok(!noWords.length, 'every screen group that reads words carries the boot word tier (all but ' + wordless.join(', ') + ')' + some(noWords));
 const idle = (/var IDLE = (\[[\s\S]*?\]);/.exec(lazyBoot) || [])[1] || '[]';

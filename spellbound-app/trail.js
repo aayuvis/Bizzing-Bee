@@ -931,14 +931,14 @@
       <span style="width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:11px;background:${done2 ? 'var(--good)' : 'var(--chip)'};color:${done2 ? '#fff' : 'var(--accent)'};font-family:var(--display);font-weight:800">${done2 ? '✓' : n}</span>
       <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:14.5px">${title}</span>
       <span style="font-size:12px;color:var(--muted);font-weight:600">${sub}</span></span>
-      <button data-act="${act2}" style="flex-shrink:0;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">${cta}</button></div>`;
+      <button data-act="${act2}" style="flex-shrink:0;min-height:44px;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">${cta}</button></div>`;
     return `<div style="${RISE()}max-width:640px;margin:0 auto">
       <div style="position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px;height:112px">${banner(world, 112, course() === 'exp' ? 3 : 2)}${scrim()}
-        <div style="position:absolute;left:14px;right:14px;top:10px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px">
-          <span style="justify-self:start">${bpill('trailBack', 'Map')}</span>
-          <span style="justify-self:center;min-width:0;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center">${esc(u.title)}</span>
-          <span style="justify-self:end;flex-shrink:0;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 11px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px">Tier ${lap} ${starHTML(stars.n, 12)}</span>
+        <div style="position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <span>${bpill('trailBack', 'Map')}</span>
+          <span style="flex-shrink:0;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 11px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px">Tier ${lap} ${starHTML(stars.n, 12)}</span>
         </div></div>
+      <h2 class="tr-stop-h" style="margin:-4px 0 14px;font-family:var(--display);font-weight:800;font-size:clamp(19px,5vw,24px);line-height:1.2;text-align:center;color:var(--text)">${esc(u.title)}</h2>
       <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px">${gsvg}
         <div style="position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:11px 14px;font-size:13.5px;line-height:1.5;box-shadow:var(--sh-rest)">${esc(String(ch.concept || '').split(/(?<=[.!?])\s/).slice(0, 2).join(' '))}</div></div>
       <div style="display:grid;gap:10px">
@@ -959,7 +959,7 @@
           const bg = ok ? 'background:var(--good);border:1px solid var(--good);color:#fff'
             : played ? 'background:color-mix(in srgb,var(--treasure,#FFD24D) 26%,var(--bg2));border:1px solid color-mix(in srgb,var(--treasure,#FFD24D) 62%,var(--line));color:var(--text)'
             : 'background:var(--bg2);border:1px dashed var(--line);color:var(--muted);opacity:.6';
-          return `<button data-act="trailPractice" data-arg="${i}" title="${played ? `Set ${i + 1} — best ${v}%` : `Set ${i + 1} — not started`}" style="${bg};flex:1 1 auto;min-width:62px;padding:9px 10px;border-radius:11px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:6px">S${i + 1}${ok ? ' ✓' : played ? ` <span style="font-weight:700;font-size:11px;opacity:.8">${v}%</span>` : ''}</button>`; };
+          return `<button data-act="trailPractice" data-arg="${i}" title="${played ? `Set ${i + 1} — best ${v}%` : `Set ${i + 1} — not started`}" style="${bg};flex:1 1 auto;min-width:62px;min-height:44px;padding:9px 10px;border-radius:11px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:6px">S${i + 1}${ok ? ' ✓' : played ? ` <span style="font-weight:700;font-size:11px;opacity:.8">${v}%</span>` : ''}</button>`; };
         let chips = ''; for (let i = 0; i < n; i++) chips += chip(i);
         return `<div style="margin-top:12px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px">

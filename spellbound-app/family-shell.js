@@ -195,6 +195,7 @@
     if (n === 'train') return 'practice/drill';
     if (n === 'games' && S.game) return 'play/game';
     if (n === 'gym') return 'gym' + (S.gymMode ? '/' + S.gymMode : '');   // the Spelling Gym hub, and each of its modes
+    if (n === 'simple') return 'simple' + (S.sTab && S.sTab !== 'today' ? '/' + S.sTab : '');   // Bee Simple and its tab (app3-simple.js)
     if (n === 'homework') return 'homework' + (S.hwTab ? '/' + S.hwTab : '');   // My Homework and its tab (TEACHER-HOMEWORK.md)
     if (n === 'analogy') return (window.SB_ANL && SB_ANL.route) ? SB_ANL.route() : 'analogies';   // the Analogies tab (9 Oct 2026)
     if (n === 'anltool') return (window.SB_ANL && SB_ANL.toolRoute) ? SB_ANL.toolRoute() : 'links';   // the Library's Link Finder (10 Oct 2026)
@@ -252,7 +253,7 @@
     } catch (e) {}
   }
   /* Map a route back onto the openers the UI itself uses — the same gates apply. */
-  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', ''];
+  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', 'simple', ''];
   function applyRoute(r, held) {
     var p = String(r || '').split('/'), head = p[0];
     var kids = !!(state.children && state.children.length);
@@ -327,6 +328,7 @@
     }
     if (head === 'daily' && typeof app.openDailyBee === 'function') { app.openDailyBee('route'); return; }   // Daily Bee (games spec §5.2) replaces Daily Buzz here
     if (head === 'buzz' && typeof app.openDailyBuzz === 'function') { app.openDailyBuzz(); return; }   // Daily Buzz, back as it was (owner, 5 Oct 2026)
+    if (head === 'simple' && typeof app.openSimple === 'function') { app.openSimple(p[1] || null); return; }   // Bee Simple, #/simple[/<tab>]
     if (head === 'today' && typeof app.openToday === 'function') { app.openToday(); return; }   // Today's ten (road to 4.5, P1.16): it resumes where the day's session stands
     if (head === 'homework' && typeof app.openHomework === 'function') { app.openHomework(p[1] || null); return; }   // My Homework, #/homework[/<tab>]
     /* Word Forge goes through its opener: the table's sign-off (or testing mode) is the lock */

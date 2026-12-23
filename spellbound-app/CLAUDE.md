@@ -89,6 +89,89 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
+## Bee Simple — a simpler layout over the same app (23 Dec 2026) — READ FIRST
+Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating new
+… it also simplifies the ui in terms of how kids learn spelling … then I can decide what to keep in current bizzing bee and
+what to change with the new layout learned from bizzingpath"; then "Check the UI and see if text fits in the boxes",
+"Ensure the fonts are good and well chosen", "Ensure there is a place to park assets that are critical, like the games and
+library … find where they fit" and "swipe must be there".
+**NOT DEPLOYED** — the owner decides what to keep first. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
+- **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, group `scrShared` + itself, on the idle
+  queue; nav `simple`; `#/simple[/learn|review|explore|me]`). Switched on by `#/simple` or Settings → Look → "Simple layout"
+  (`app.openSimple` / `toggleSimple`, core), off from its Me tab (`simpleOff`); kept per device (`SB_STORE` key
+  `simple` = `sb_simple`). While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
+  celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`, so the full shell draws once while the
+  file lands). Same household, child, words, clips, art, mastery, coins, Atlas — nothing was written for it.
+- **Five tabs** (`SIMPLE_TABS`, core: Today · Learn · Review · Explore · Me) — a bar on a phone, a rail from 900px. **Any other nav
+  (a drill, a stop, Today's ten, revisions) is drawn full screen with ONE close button** (`simpleBack` → the tab it left)
+  and no tabs — Bizzing Path's lesson frame. Today's ten's own head and back pill step aside there (CSS only).
+- **Every action is an existing opener**: `openToday` (today.js, scored exactly as Home's), `simpleGo` = `resumeDrill` if an
+  Atlas drill was left half way, else `goStep` (the next stop's lesson); `simpleStop` → the Atlas's own `trailUnit` /
+  `trailChk` (their locks hold; a locked row has no button); `openRevisions`; `openSettings`; `setNav('parent')`. The road is
+  read through `SB_TRAIL_FRONT` (honey course), never copied; the numbers are app3's (`weekProgress`, `homeDueWords`,
+  `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today's ten until it is done, then the
+  next stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
+- **Its tabs read no word record** (a due word is its key), so `scrSimple` is the second word-free group in app3-split's
+  `wordless` list; simple-layout proves it by drawing all five tabs with `words-data.js` held back. **Its tab labels are in
+  today.js `shownWords`** (`SIMPLE_TABS`) — a word the page prints is never drawn.
+- **The look** (scoped `.sbs`, `data-sbs-look` light/dusk): solid blocks, no borders or shadows, radii 14–20, honey
+  (`--s-acc`) for the one next step, labels in sentence case, nothing under 13px. Painted region art (`map-<act>.webp`) on the next-stop card and the regions.
+- **A PLACE FOR EVERYTHING.** Explore holds the word search, My Feed, a tile for every Play card and a tile for every
+  Library tool, the books and the Analogies; the painted map is on Learn, the Word Gym on Review, homework on Today while
+  some is set (the full app's door is its top bar), avatars, medals and the Shop on Me. **Explore is drawn from
+  `SB_PLAY_CARDS` and `LIB_DOORS`** (a row is now name, act, arg, its `app-art/lib-<x>.webp`, and 1 when its opener asks for
+  the plan's `trainTools`): add a game or a tool there and it is parked. A new full-app TAB has no list to come from — the
+  test walks `NAV_TABS()` and fails until it has a door. Every tap is the full app's own opener, so locks, gates and the
+  PIN stand; a plan tile says "Family plan" quietly and the test holds the label to exactly the tiles that ask.
+  `playCardPicture` / `playCardFace` moved to app3-shared.js (the Play tab draws the same cards).
+- **While the simple layout is on, `explore` and the bare `games` hub ARE its Explore tab** (viewApp, beside the `home`
+  mapping), so a game's own "‹ Play" lands there. Pills back to Home / Play / the Library are hidden inside the frame: the
+  X already goes there. **saga2's `stageFit` reads `.sb-header-sticky,.sbs-fbar`** — without it every painted game's title
+  and score sat under the close bar.
+- **SWIPE** (app3's one touch handler, `[data-swipe]`): `simple` turns the tabs (`simpleSwipe`; ← → from a keyboard), and
+  `SWIPE_DECK` turns a lesson's cards, the quotes (which carried `data-swipe` and never listened), sayings, vocabulary and
+  trivia cards — **by pressing the deck's own Next / Back button**, so a swipe never does what a button cannot, in the
+  full app too. Left = next. The flash cards keep their own four ways. A touch starting within 24px of the edge is the
+  browser's Back. Nothing in a drill listens. A new deck: `data-swipe="<k>"`, a `SWIPE_DECK` row, `touch-action:pan-y`.
+  **Two faults the test found in it.** (1) The end of a touch is heard on the NODE it began on (`e.target`), never on `root`: a
+  render under the finger replaces that node, and a touch on a node that has left the page does not bubble — every swipe in
+  the seconds after opening was lost while files landed (the flash cards had it too). (2) **A finger sliding right on a
+  page that cannot scroll sideways is Chromium's own BACK on a touch screen**: it threw a child out of a word in Today's ten,
+  3 of 3. `html:has(.sbs-focus){overscroll-behavior-x:none}` holds it inside the simple frame. **OPEN: the full app does the
+  same** (Today's ten → Home, 3 of 3); not changed there, the owner's call.
+- **THE FONTS: one family, three roles** (`--s-text`, `--s-display`, `--s-word`, all Hanken Grotesk): 900 set tight for
+  titles and numbers, 400–800 for text, 700 with open spacing for a spelled word. Compared on the real screens with
+  Baloo 2 and Fredoka: Hanken is the one variable file Bee ships (no fake bold), and a child meets one a, g and l
+  everywhere. Sono stays for the miss panel's letter-by-letter rows (equal widths line the letters up). **The first cut
+  hard-coded its faces and so ignored the easy-to-read font setting**; `:root[data-font="easy"] .sbs` wins now, and the
+  test reads every text's face. `sbsFitWord` shrinks a long typed word to the box (30px, never under
+  16 on the glass; below 20px it closes the letter gaps first).
+- **TEXT THAT WOULD OVERFLOW GETS SMALLER; THE LAYOUT NEVER GIVES WAY** (owner: "if it overflows reduce font size"). `sbsFit`
+  runs in the microtask after every render (before paint), when the font lands and on a resize: any label in `SBS_FIT`
+  whose longest word is wider than its box steps down half a pixel at a time, never under 13px. A pill that sizes to its
+  text (`.sbs-chip`, `.td-chip`) needs `max-width:100%` or it can never be seen to overflow. A new label class goes in
+  `SBS_FIT`. Never answer an overflow with fewer columns or a broken word.
+- **The shared miss panel's "You" / "Word" labels sit level with their letters** (app3 `missFeedbackHTML`, the full app
+  too): the label rows were 1.45em of 11px, the letter rows 1.45em of ~20px. **A due word from the second word file** was
+  asked all day with no meaning when the day was built before that file landed; today.js `fill` completes it.
+- **TEXT FITS, MEASURED** (`fitCheck` in the test, 340 screens: 360 · 390 · 768 · 1024 · 1280, light and dusk, the easy font,
+  and 360/390 with Large text, with both at once — `#root` zooms 1.28×, so a 360 phone lays out at 281px): each line inside the box it sits in (a fill, a
+  border or a clip), no word broken across lines (a break at a hyphen or a dot is allowed), no two texts on top of each
+  other, every box inside its box, no box clipping its text, no page wider than the screen, every control ≥44px. **A text
+  range is as tall as the font's whole ascent and descent**, which a display face at line-height .9 runs past — so each
+  line is clipped VERTICALLY to its nearest non-inline element (horizontally a range is exact); the unclipped measure flagged
+  every big number on a correct page.
+- **What the measure found** (all fixed at the cause): the next-stop card's button 100% wide plus margins, out of the card
+  on a phone; Today's ten's head not hidden (its pageHead's inline `display:grid` beat the rule — `!important`); region
+  names squeezed to 63px by a fixed 120px picture and a number column at Large text (the picture is a share of the card
+  now, the number a label); the "now" stop's title 48px beside Start at 281px (Start wraps under it below 150px). **And two
+  in the full app's Atlas stop page** (trail.js `unit` view), seen through the simple frame: its title sat in an `auto`
+  grid column that grew to the whole title, so at 390 it ran off the banner and over the Map pill and the Tier chip (the
+  title is an `h2.tr-stop-h` under the banner now — the scrim fades to the page at the bottom, so white text cannot move
+  lower in it); and its step buttons (41px) and set buttons S1–S5 (43px) were under 44 (`min-height:44px`).
+- **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
+  (the speller switch is on Me).
+
 ## The commonest cards are rewritten in our own words (20 Dec 2026, the word audit) — READ FIRST
 Owner: "yes" to rewriting bands 1–4's meanings and sentences after the sweep; "We cannot copy merriam Webster but can get
 as close as we can without triggering copyright claiming". Record **`tools/word-review/REWRITE.md`**; guide

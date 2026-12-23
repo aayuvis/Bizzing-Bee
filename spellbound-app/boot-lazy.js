@@ -204,6 +204,7 @@
     scrGym: 'app3-gym.js',         // the Word Gym, the drill, revisions, traps, the coach desk, the first word
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
+    scrSimple: 'app3-simple.js',   // Bee Simple: the simpler layout over the same app (#/simple)
     scrMe: 'app3-me.js',           // the Collection, the Shop, Evolution, the wallet sheet, Help
     scrTools: 'app3-tools.js',     // the grown-up's testing tools
     /* THE BEE CIRCUIT (circuit/BEE-CIRCUIT.md §3.2): the season's lines, GENERATED from circuit/script.json by
@@ -274,6 +275,7 @@
     scrGrown: ['words1', 'scrShared', 'scrGrown', 'trail', 'trailCode'],
     scrGames: ['words1', 'scrShared', 'scrGames'],
     scrMe: ['scrShared', 'scrMe'],
+    scrSimple: ['scrShared', 'scrSimple'],
     scrTools: ['words1', 'scrShared', 'scrTools'],
     circuit: ['circuitData', 'circuit'],
     circuitCases: ['words1', 'saga2', 'circuitCases'],   // the engine kit (SGUI) the cases play on
@@ -289,9 +291,9 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrSimple: ['scrShared'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
-  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
+  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
     'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'forgeData', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
