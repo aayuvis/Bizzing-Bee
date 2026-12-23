@@ -37,20 +37,20 @@ function chipType(w){ const L=String(w||'').length;
 /* A8: the first word. One spoken word, spelled right in the first minute, celebrated. */
 function viewFirstWord(){ const f=state.fw; if(!f) return '';
   const c=active();
-  if(f.done) return `<div style="max-width:520px;margin:30px auto;text-align:center;padding:26px 22px;border-radius:22px;background:var(--bg2);box-shadow:0 0 0 1px var(--line)">
+  if(f.done) return `<div class="fw-card" style="max-width:520px;margin:30px auto;text-align:center;padding:26px 22px;border-radius:22px;background:var(--bg2);box-shadow:0 0 0 1px var(--line)">
     <div style="width:150px;margin:0 auto 6px">${avatarSVG((c&&c.avatar)||'bizzy',150)}</div>
     <h1 style="font-family:var(--display);font-size:30px;margin:6px 0">Your first word — spelled right!</h1>
     <div style="font-size:16px;color:var(--muted);margin-bottom:18px"><b style="color:var(--text);letter-spacing:.06em">${esc(f.w)}</b> · that is how every champion starts.</div>
-    <button class="sb-btn-primary" data-act="fwDone" style="min-height:48px;padding:12px 26px;border-radius:14px;background:var(--action,var(--accent));color:#fff;font-weight:800;font-size:16px">Start your first lesson ${iconSVG('arrow',16)}</button></div>`;
-  return `<div style="max-width:520px;margin:30px auto;text-align:center;padding:26px 22px;border-radius:22px;background:var(--bg2);box-shadow:0 0 0 1px var(--line)">
+    <button class="sb-btn-primary fw-go" data-act="fwDone" style="min-height:48px;padding:12px 26px;border-radius:14px;background:var(--action,var(--accent));color:#fff;font-weight:800;font-size:16px">Start your first lesson ${iconSVG('arrow',16)}</button></div>`;
+  return `<div class="fw-card" style="max-width:520px;margin:30px auto;text-align:center;padding:26px 22px;border-radius:22px;background:var(--bg2);box-shadow:0 0 0 1px var(--line)">
     <div style="width:110px;margin:0 auto">${mascotSVG('happy')}</div>
     <h1 style="font-family:var(--display);font-size:26px;margin:6px 0 4px">Your first word</h1>
     <div style="font-size:15px;color:var(--muted);margin-bottom:14px">Listen, then spell it.</div>
-    <button data-act="fwSay" aria-label="Hear the word again" style="width:72px;height:72px;border-radius:50%;background:var(--chip);color:var(--accent);display:inline-grid;place-items:center;margin-bottom:14px">${iconSVG('volume',32)}</button>
+    <button class="fw-say" data-act="fwSay" aria-label="Hear the word again" style="width:72px;height:72px;border-radius:50%;background:var(--chip);color:var(--accent);display:inline-grid;place-items:center;margin-bottom:14px">${iconSVG('volume',32)}</button>
     ${f.miss?`<div style="text-align:left;margin-bottom:12px">${missFeedbackHTML({w:f.w},String(f.miss).trim(),{head:'Nearly — here are the letters. Type it once more.'})}</div>`:''}
-    <div style="display:flex;gap:8px;justify-content:center"><input data-inp="fwType" data-key="fwKey" data-fkey="fw" value="${escA(f.typed)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word" style="font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);width:220px;text-align:center;background:var(--paper,var(--bg));color:var(--text)">
-    <button data-act="fwCheck" style="min-height:48px;padding:0 20px;border-radius:12px;background:var(--action,var(--accent));color:#fff;font-weight:800">Check</button></div>
-    <button data-act="fwDone" style="margin-top:14px;min-height:44px;color:var(--muted);font-weight:700;font-size:13px">Go straight to the lesson</button></div>`; }
+    <div class="fw-row" style="display:flex;gap:8px;justify-content:center"><input class="fw-in" data-inp="fwType" data-key="fwKey" data-fkey="fw" value="${escA(f.typed)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word" placeholder="Type it here" style="font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);width:220px;text-align:center;background:var(--paper,var(--bg));color:var(--text)">
+    <button class="fw-go" data-act="fwCheck" style="min-height:48px;padding:0 20px;border-radius:12px;background:var(--action,var(--accent));color:#fff;font-weight:800">Check</button></div>
+    <button class="fw-skip" data-act="fwDone" style="margin-top:14px;min-height:44px;color:var(--muted);font-weight:700;font-size:13px">Go straight to the lesson</button></div>`; }
 /* Advanced Mode entry — a gated hero banner. Unlocks at Level 12, Bee Band 7, or by paying. */
 function advBanner(c){ if(!advModeOn(c)) return '';   /* T3: no offer on a child's screen — the pack is sold behind the PIN */
   /* Only ever an offer. Once the pack is active its five features live in Supercharge,

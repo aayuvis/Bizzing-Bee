@@ -231,9 +231,10 @@ function viewSimpleShell(content, extra){
   const brand = `<span class="sbs-brand"><span class="sbs-logo">${(() => { try{ return mascotSVG('happy'); }catch(e){ return ''; } })()}</span><span><i>Bizzing</i> Bee</span></span>`;
   if(S.nav !== 'simple'){
     const back = (SIMPLE_TABS.find((x) => x[0] === tab) || SIMPLE_TABS[0])[1];
+    const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     return `<div class="sbs sbs-focus" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
-      <div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA('Close — back to ' + back)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA('Close — back to ' + back)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
       <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
@@ -337,9 +338,20 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs .tq .tq-q{font-size:20px!important;line-height:1.35!important;font-weight:700!important}.sbs .tq .tq-opt{min-height:60px;padding:14px 16px!important;border-radius:16px!important;align-items:center!important;font-size:17px!important}
 .sbs .tq .tq-go{width:100%;min-height:60px;border-radius:16px!important;background:var(--s-acc)!important;color:var(--s-acc-ink)!important;border:0!important;font-size:19px!important;font-weight:800!important;box-shadow:none!important}
 .sbs .tq-over button{min-height:56px;font-size:17px!important}.sbs .tq-over h2{font-size:28px!important}.sbs .tq-over p{font-size:17px!important;line-height:1.4}
+.sbs .fw-card{margin:max(24px,9dvh) auto 0!important;padding:28px 22px!important;border-radius:26px!important;box-shadow:none!important;background:var(--s-surf)!important}
+.sbs .fw-card h1{font-family:var(--s-display)!important;font-weight:900;letter-spacing:-.03em;font-size:34px!important;line-height:1.05}
+.sbs .fw-say{background:var(--s-surf2)!important;color:var(--s-ink)!important}.sbs .fw-row{flex-direction:column;gap:12px!important}
+.sbs .fw-in{width:100%!important;min-height:72px;border:0!important;border-radius:16px!important;background:var(--s-surf2)!important;color:var(--s-ink)!important;font-family:var(--s-word);font-size:30px!important;font-weight:700;letter-spacing:.06em}
+.sbs .fw-in:focus,.sbs .fw-in:focus-visible{outline:3px solid var(--s-acc)!important;outline-offset:2px}
+.sbs .fw-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px!important;border-radius:16px!important;background:var(--s-acc)!important;color:var(--s-acc-ink)!important;font-size:19px!important;box-shadow:none!important}.sbs .fw-skip{font-size:16px!important;color:var(--s-muted)!important}
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}
+.sbs .fw-in::placeholder{font-size:19px;letter-spacing:.02em}
+/* ?demo's label (family-shell demoBar): one short line above everything. In the desktop grid it spans both columns — left to
+   itself it took the rail's column and squeezed the page into a strip */
+.sbs>.sb-demo-bar{position:relative;z-index:31;grid-column:1/-1;min-height:44px;padding:0 14px;gap:0 10px;background:var(--s-tint);color:var(--s-ink);font-size:13px}
+.sbs>.sb-demo-bar .sb-demo-x{display:none}.sbs>.sb-demo-bar b{letter-spacing:0;text-transform:none}.sbs>.sb-demo-bar a{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px}
 /* the X already closes to the tab: a pill back to a full-app front page (Home, Play, the Library) would be a second way to the same place */
 .sbs-mainf [data-act="goHome"][aria-label^="Back to"],.sbs-mainf [data-act="openGames"][aria-label^="Back to"],.sbs-mainf [data-act="setNav"][data-arg="explore"][aria-label^="Back to"]{display:none!important}
 .sbs-main[data-swipe]{touch-action:pan-y pinch-zoom;overflow-x:clip}

@@ -198,6 +198,12 @@ library … find where they fit" and "swipe must be there".
   - "More at this stop" opens the Atlas's own stop page (chapter, cards, sets, quiz). The explainer's letters and part labels are
     13px at least now (app3 `aTile`, `renderStage`), in the full app too.
   - `tests/lib/fit.cjs` is the one text measure for both simple tests.
+- **THE TWO WAYS IN** (found by opening the review link as the owner would): `?demo#/simple` opens the layout at once with the
+  sample speller — her label is one line across the whole width (`.sbs>.sb-demo-bar`, `grid-column:1/-1`: left to the desktop
+  grid it took the rail's column and squeezed the page). `#/simple` on a device with no speller is remembered (family-shell
+  `boot`), so setup, the first word (`fw-*` classes, no X: it owns the screen) and "Start your first lesson" (`goStep` → the
+  walk) all stay in this layout. Proof runs: `ONLY=ways node tests/simple-layout.cjs`. **Open the link as a new device before
+  handing it over**: every earlier check had a child already on the device.
 - **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
   (the speller switch is on Me).
 

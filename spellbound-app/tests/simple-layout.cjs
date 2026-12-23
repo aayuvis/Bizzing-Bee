@@ -29,6 +29,9 @@
        a clip); no word broken across two lines (a break at a hyphen or a dot is allowed); no two pieces of text on top
        of each other. For every box: inside the box that holds it. No page wider than the screen. Every control at
        least 44px both ways.
+     THE TWO WAYS IN — ?demo#/simple (the link a grown-up is handed) opens the layout with the sample speller, her label one line
+       across the whole width; #/simple on a device with no speller goes through setup, the first word and into the first
+       stop's walk, all in this layout.
      A LABEL THAT WOULD OVERFLOW GETS SMALLER ("if it overflows reduce font size"), never under 13px, and the layout stays.
    Proved by breaking (a scratch root of symlinks, ONE file replaced, SB_ROOT), each watched to fail its own check:
      fit — a region's number column back beside its name at Large text · the next-stop button 100% wide with margins · the stop
@@ -39,8 +42,11 @@
      places — a Library tool left out · no plan label · stageFit blind to the close bar · Play and the Library not mapped to
        Explore · the back pills beside the X · no homework row · no door to the painted map;
      swipe — turned the wrong way · no edge guard · any short drag counts · decks unwired and reversed · tabs that wrap round ·
-       the browser's Back left on in a drill · the touch's end heard on root, not on the node it began on.
-   Run: node tests/simple-layout.cjs   (SKIP_FIT=1 leaves out the fit section, for such a proof, and never exits 0)        */
+       the browser's Back left on in a drill · the touch's end heard on root, not on the node it began on;
+     ways in — the sample's label left to the desktop grid (it took the rail's column) · its whole text back on a phone · the
+       address not kept through setup · setup ending on the full app's stop page · an X beside the first word · the first
+       word's button its old colour.
+   Run: node tests/simple-layout.cjs   (SKIP_FIT=1 leaves out the fit section, ONLY=ways runs just the two ways in: for such a proof, and never exits 0)        */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -83,6 +89,39 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const col = getComputedStyle(probe).backgroundColor; probe.remove();
     return [...root.querySelectorAll('button,[data-act]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).backgroundColor === col; })
       .map((e) => e.innerText.replace(/\s+/g, ' ').trim()); });
+
+  /* ================= 0. the two ways in: the sample speller, and a device with no speller yet ================= */
+  for (const vp of [{ n: 'phone', w: 390, h: 844, m: 1 }, { n: 'small phone', w: 360, h: 740, m: 1 }, { n: 'desk', w: 1280, h: 800 }]) {
+    /* ?demo#/simple is the link a grown-up is handed: it opens the layout at once, with the sample's label above it */
+    const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(URL + '?demo#/simple'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
+    const bad = [], seen = async (what) => { await pg.waitForTimeout(250); const f = await pg.evaluate(fitCheck);
+      const g = await pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }; window.scrollTo(0, 0);
+        const B = q('.sb-demo-bar'), R = q('.sbs-rail'), M = q('.sbs-main'), a = q('.sb-demo-bar a'), vw = document.documentElement.clientWidth;
+        return { say: (document.querySelector('.sb-demo-bar') || {}).innerText || '', wide: !!B && B.left <= 0 && B.right >= vw - 1 && B.height <= 60, over: !!B && document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2).closest('.sb-demo-bar') !== null,
+          rail: !R || (R.width <= 300 && R.top >= B.bottom - 1 && M.left >= R.right - 1), main: M.width >= (R ? vw - 301 : Math.min(vw, 1000) - 1), href: document.querySelector('.sb-demo-bar a').getAttribute('href') }; });
+      if (f.bad.length) bad.push(what + ': ' + f.bad.slice(0, 2).join('; ')); if (!/Sample/.test(g.say) || !/Nothing here is saved/.test(g.say) || !g.wide || !g.over || !g.rail || !g.main || g.href !== 'index.html#/simple') bad.push(what + ': ' + JSON.stringify(g)); };
+    for (const t of ['today', 'learn', 'review', 'explore', 'me']) { await tab(pg, t); await seen(t); }
+    await tab(pg, 'learn'); await pg.click('.sbs-now .sbs-go'); await until(pg, () => !!document.querySelector('.wk-card .wk-next'), null, 30000); await seen('a stop\'s walk');
+    ok(!bad.length, `${vp.n}: ?demo#/simple opens the layout with the sample speller; her label is one line across the whole width, above the tabs and never over or under them, on five tabs and in a walk` + (bad.length ? '\n         ' + bad.slice(0, 4).join('\n         ') : ''));
+    await ctx.close();
+    if (vp.w === 360) continue;
+    /* #/simple with no speller on the device: setup, the first word and the first stop, and never the full layout */
+    const c2 = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m }), p2 = await c2.newPage(); p2.on('pageerror', (e) => errs.push(e.message));
+    await p2.goto(URL + '#/simple'); await until(p2, () => state.screen === 'landing' && !!document.querySelector('#root > div'), null, 20000);
+    await p2.getByText('Start free').first().click(); await until(p2, () => state.screen === 'onboarding', null, 8000); await p2.fill('input[type=text],input:not([type])', 'Sam');
+    for (let i = 0; i < 9 && await p2.evaluate(() => state.screen === 'onboarding'); i++) { await p2.locator('button:visible', { hasText: /^(Continue|Start spelling)/ }).last().click(); await p2.waitForTimeout(400); }
+    await until(p2, () => state.nav === 'firstword' && !!document.querySelector('.fw-in'), null, 30000);
+    const fw = await p2.evaluate(() => ({ sbs: !!document.querySelector('.sbs-focus .fw-card'), out: document.querySelectorAll('.sbs-tab,.sbs-x,.sb-fam-bar,.sb-tabbar').length })), ff = await p2.evaluate(fitCheck), h1 = [].concat(await honey(p2));
+    ok(fw.sbs && fw.out === 0 && !ff.bad.length && h1.join() === 'Check', `${vp.n}: #/simple with no speller yet: setup ends in this layout; the first word owns the screen — no tab, no X, one honey button (${h1.join(' | ')}) ${ff.bad.slice(0, 3).join('; ')}`);
+    await p2.fill('.fw-in', 'zz'); await p2.press('.fw-in', 'Enter'); await until(p2, () => !!document.querySelector('.fw-card .sb-miss'), null, 5000); const fm = await p2.evaluate(fitCheck);
+    await p2.fill('.fw-in', await p2.evaluate(() => state.fw.w)); await p2.press('.fw-in', 'Enter'); await until(p2, () => state.fw.done && !!document.querySelector('.fw-go'), null, 5000); const fd = await p2.evaluate(fitCheck);
+    ok(!fm.bad.length && !fd.bad.length, `${vp.n}: the first word missed, then right: the text fits ${fm.bad.concat(fd.bad).slice(0, 3).join('; ')}`);
+    await p2.click('.fw-go'); await until(p2, () => state.nav === 'walk' && !!document.querySelector('.wk-card .wk-next'), null, 30000);
+    ok(await p2.evaluate(() => (active().walk || {}).uid === SB_NEXT_STEP().arg && !document.querySelector('.sb-fam-bar')), `${vp.n}: and "Start your first lesson" is inside the first stop's walk`);
+    await c2.close();
+  }
+  if (process.env.ONLY === 'ways') { await b.close(); srv.close(); console.log(`\nPARTIAL RUN (ways in): ${fails} failed`); process.exit(fails ? 1 : 2); }
 
   /* ================= 1. the frame, the one next step, the same app underneath (phone, then desktop) ================= */
   for (const vp of [{ n: 'phone', w: 390, h: 844, m: 1 }, { n: 'desk', w: 1280, h: 800 }]) {
