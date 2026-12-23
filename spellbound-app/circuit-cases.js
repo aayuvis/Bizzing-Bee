@@ -205,7 +205,7 @@
     if (R && R.el) { try { R.el.remove(); } catch (e) {} }
     R = null;
   }
-  /* leave: Back, Esc and Done step back over the overlay's own history entry (as ← Arcade does); a route that moved
+  /* leave: Back, Esc and Done step back over the overlay's own history entry (as a game's X does); a route that moved
      on (Back pressed in the browser, a new address) only takes the overlay away */
   function close(how) {
     if (!R) return; const wasId = R.id;

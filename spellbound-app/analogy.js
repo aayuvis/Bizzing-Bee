@@ -533,10 +533,20 @@
       hud: o.hud, play: o.play, controls: o.controls || '' })}</div>`; }
   /* a HUD stat in the kit's shape (icon · number · label; the label is read, not drawn, on a phone) */
   const stat = (k, v, icn, id) => `<span class="sg-st-ic">${ic(icn || 'star', 16)}</span><span class="sg-st-n anl-sv${id === 'anl-time' ? ' anl-time' : ''}"${id ? ` id="${id}"` : ''}>${v}</span><span class="sg-st-t">${esc(k)}</span>`;
-  /* the way back sits in the left stat (so the HUD stays mirrored); the right stat carries an equal blank */
-  const backIn = (act, arg, label) => `<button type="button" class="anl-back" data-act="${act}"${arg ? ` data-arg="${escA(arg)}"` : ''} aria-label="${escA(label)}">${ic('arrowLeft', 18)}</button>`;
-  const pad = '<span class="anl-pad" aria-hidden="true"></span>';
-  const ttl = (t, short) => `<h1 class="sg-st-title anl-ttl"><span class="anl-tl">${esc(t)}</span>${short ? `<span class="anl-ts" aria-hidden="true">${esc(short)}</span>` : ''}</h1>`;
+  /* THE LOOK (24 Dec 2026, saga2.css "THE LOOK"): the way out on the left, the name and how far along in the middle, one number on the
+     right, on one solid colour with the fox. */
+  const backIn = (act, arg, label) => `<button type="button" class="sg-exit anl-back" data-act="${act}"${arg ? ` data-arg="${escA(arg)}"` : ''} aria-label="${escA(label)}">${ic('close', 22)}</button>`;
+  const ttl = (t, under) => `<div class="sg-mid"><h1 class="sg-st-title anl-ttl">${esc(t)}</h1>${under || ''}</div>`;
+  const under = (t) => `<div class="sg-under">${t}</div>`;
+  const fox = (cls) => `<div class="${cls || 'sg-pal'}" aria-hidden="true">${SGUI.hero('anl')}</div>`;
+  /* the analogy as two rows of tiles, the second pair under the first, so the eye runs down as well as across: A to B, then C to ? */
+  const pairs = (q, shown, said, one) => `<div class="anl-q" data-live-prompt="${escA(said)}"><div class="anl-pr"><span>${esc(q.a)}</span><i>is to</i><span>${esc(q.b)}</span></div>${one ? '' : `<div class="anl-pr two"><span>${esc(q.c)}</span><i>is to</i><span class="anl-blank${shown ? ' in' : ''}">${shown ? esc(q.d) : '?'}</span></div>`}</div>`;
+  const hearBtn = (act) => `<button type="button" class="anl-hear" data-act="${act}" data-arg="hear" aria-label="Hear it">${ic('volume', 24)}</button>`;
+  const optBtn = (act, arg, k, t, st, fx, off, line) => `<button type="button" class="sg-ans anl-opt${line ? ' line' : ''}${st}${fx}" data-act="${act}" data-arg="${arg}"${off ? ' disabled' : ''}><span class="sg-ans-k anl-k" aria-hidden="true">${k}</span><span class="anl-ow">${esc(t)}</span></button>`;
+  const goBtn = (act, arg, t) => `<button type="button" class="sg-btn anl-btn main" data-act="${act}" data-arg="${escA(arg)}">${t}</button>`;
+  const altBtn = (act, arg, t) => `<button type="button" class="sg-btn alt anl-btn" data-act="${act}"${arg ? ` data-arg="${escA(arg)}"` : ''}>${t}</button>`;
+  const logRow = (x) => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? ic('check', 18) : ic('close', 18)}<span>${esc(x.c)} is to <b>${esc(x.d)}</b>${x.ok ? '' : ` <span class="anl-was">(you chose ${esc(x.w)})</span>`}${x.again ? ' <span class="anl-was">came back, not scored</span>' : ''}</span></li>`;
+  const coinPill = (n) => n ? `<div class="sg-pay anl-pay">+${n} coin${n === 1 ? '' : 's'}</div>` : '';
   /* JUICE (P3.14): the classes are put on only in the render straight after the moment they mark, so a later
      redraw (a lazy file landing, a resize) never plays them again. One answer is celebrated, never a run. */
   const fresh = (t, ms) => !!t && Date.now() - t < (ms || 600);
@@ -547,64 +557,61 @@
   function fanfare(game, good) { try { if (good && W.SGUI && SGUI.sting && SGUI.sting(game, 'done')) return; sfx(good ? 'win' : 'level'); } catch (e) {} }
 
   const KIND_NAME = { practice: 'Practice', check: 'Check', level: 'Level check', clock: 'Against the Clock' };
-  const KIND_SHORT = { level: 'Level', clock: 'Clock' };
   const KEYS = 'ABCDE';
   function clockIntro() { if (!kit()) return needKit('analogy');
     let best = '–'; try { const b = W.SB_BESTS && SB_BESTS.get('anl/clock'); if (b) best = String(b.right); } catch (e) {}
     return stageAnl({ plate: PLATE.clock, label: 'Against the Clock',
-      hud: { left: backIn('anl', 'map', 'Back to the Analogy Atlas') + stat('best', best, 'trophy'), center: ttl('Against the Clock', 'Clock'), right: stat('seconds', '60', 'timer') + pad },
-      play: `<div class="anl-card sg-panel anl-center anl-intro"><span class="anl-cic big" aria-hidden="true">${ic('timer', 30)}</span>
-        <p class="anl-big">Sixty seconds. Name the link, pick the word. A wrong pick costs two seconds, and the clock waits while you read why.</p>
-        <p class="anl-note">Questions come from the regions you have reached.</p></div>`,
-      controls: `<div class="anl-btns center"><button class="anl-btn main" data-act="anl" data-arg="clockgo">${ic('timer', 16)} Start the clock <span class="anl-kb">Enter</span></button></div>` }); }
-  function hudRun(g) {
-    const left = backIn('anl', 'leave', g.kind === 'clock' ? 'Stop the clock' : 'Leave this round') +
-      (g.kind === 'clock' ? stat('seconds left', Math.max(0, Math.ceil(g.left / 1000)) + 's', 'timer', 'anl-time') : stat('question', Math.min(g.n, g.i + 1) + '/' + g.n, 'target'));
-    return { left, center: ttl(KIND_NAME[g.kind], KIND_SHORT[g.kind]), right: stat(g.kind === 'clock' ? 'right first try' : 'right', String(g.right), 'check') + pad }; }
+      hud: { left: backIn('anl', 'map', 'Back to the Analogy Atlas'), center: ttl('Analogies'), right: stat('best', best, 'trophy') },
+      play: `<div class="anl-door"><div class="sg-big">Against the Clock</div><p class="sg-lead">Sixty seconds. Name the link, pick the word.</p>${fox('sg-herobox')}
+        <div class="anl-card sg-panel anl-intro"><p class="anl-big">A wrong pick costs two seconds, and the clock waits while you read why. Questions come from the regions you have reached.</p></div></div>`,
+      controls: goBtn('anl', 'clockgo', 'Start the clock') }); }
+  function hudRun(g) { const clock = g.kind === 'clock';
+    return { left: backIn('anl', 'leave', clock ? 'Stop the clock' : 'Leave this round'),
+      center: ttl(KIND_NAME[g.kind], clock ? under(g.right + ' right first try') : SGUI.prog(g.i, g.n)),
+      right: clock ? stat('seconds left', Math.max(0, Math.ceil(g.left / 1000)) + 's', 'timer', 'anl-time') : stat('right', String(g.right), 'check') }; }
   function runView(g) { if (!kit()) return needKit('analogy');
     const kindName = KIND_NAME[g.kind];
     if (g.phase === 'done') return doneView(g, kindName);
-    const q = g.q; if (!q) return stageAnl({ plate: PLATE.run, hud: hudRun(g), play: `<div class="anl-card sg-panel">This round has no questions yet.</div>` }, true);
+    const q = g.q; if (!q) return stageAnl({ plate: PLATE.run, hud: hudRun(g), play: `<div class="anl-card sg-panel"><p class="anl-big">This round has no questions yet.</p></div>` }, true);
     const L = lesson(q.lesson);
-    const tag = g.kind === 'practice' && L ? `<span class="anl-tag">${lic(L.id, 13)} ${esc(L.title)}</span>` : '';
-    const hear = `<button type="button" class="anl-hear" data-act="anl" data-arg="hear" aria-label="Hear it">${ic('volume', 17)}<span class="anl-hlab">Hear it</span></button>`;
-    const stem = `<div class="anl-q" data-live-prompt="${escA(q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?')}"><span>${esc(q.a.toUpperCase())}</span><i>:</i><span>${esc(q.b.toUpperCase())}</span>${g.phase === 'bridge' ? '' : `<i>::</i><span>${esc(q.c.toUpperCase())}</span><i>:</i><span class="anl-blank">${g.picked != null ? esc(q.d.toUpperCase()) : '?'}</span>`}</div>`;
+    const tag = g.kind === 'practice' && L ? `<span class="anl-tag">${lic(L.id, 18)} ${esc(L.title)}</span>` : '';
+    const stem = pairs(q, g.picked != null, q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?', g.phase === 'bridge');
     /* a held miss makes room for its why: the ask line steps aside (the stem already shows the answer in its blank) */
     const held = (g.phase === 'bridge' ? g.bpick != null && g.bpick !== (g.bq || {}).ans : g.picked != null && g.picked !== q.ans);
-    const card = (ask, after) => `<div class="anl-card sg-panel anl-qcard${held ? ' anl-held' : ''}${fresh(g.qAt) ? ' sg-fx-in' : ''}">${tag}${q.again ? `<p class="anl-again">${ic('retry', 14)} Back again — practice, it does not score</p>` : ''}${stem}<div class="anl-askrow"><p class="anl-ask">${ask}</p>${hear}</div>${after}</div>`;
+    const card = (ask, after) => `<div class="anl-askrow${held ? ' held' : ''}"><p class="anl-ask">${ask}</p>${hearBtn('anl')}</div><div class="anl-card sg-panel anl-qcard${held ? ' anl-held' : ''}${fresh(g.qAt) ? ' sg-fx-in' : ''}">${held ? '' : tag}${q.again ? `<p class="anl-again">${ic('retry', 16)} Back again for practice. It does not score.</p>` : ''}${stem}${after}</div>${held ? '' : fox()}`;
     if (g.phase === 'bridge') { const B = g.bq;
-      const opts = B.lines.map((t, i) => { const st = g.bpick == null ? '' : i === B.ans ? ' ok' : i === g.bpick ? ' no' : ' dim';
-        return `<button type="button" class="anl-opt line${st}${fxOpt(g, i, B.ans, g.bpick)}" data-act="anl" data-arg="bridge:${i}"${g.bpick != null ? ' disabled' : ''}><span class="anl-k">${i + 1}</span>${esc(t)}</button>`; }).join('');
-      const miss = g.bpick != null && g.bpick !== B.ans ? `<div class="anl-miss"><p><b>The link:</b> ${esc(B.lines[B.ans])}</p><button class="anl-btn main" data-act="anl" data-arg="cont">Now the analogy <span class="anl-kb">Enter</span></button></div>` : '';
-      return stageAnl({ plate: PLATE.run, label: kindName, hud: hudRun(g), play: card('Step 1 · How are these two linked?', miss),
-        controls: `<div class="anl-opts lines" role="group" aria-label="Ways they could be linked">${opts}</div>` }, true); }
-    const opts = q.opts.map((o, i) => { const st = g.picked == null ? '' : i === q.ans ? ' ok' : i === g.picked ? ' no' : ' dim';
-      return `<button type="button" class="anl-opt${st}${fxOpt(g, i, q.ans, g.picked)}" data-act="anl" data-arg="pick:${i}"${g.picked != null ? ' disabled' : ''}><span class="anl-k">${KEYS[i]}</span><span class="anl-ow">${esc(o)}</span></button>`; }).join('');
+      const opts = B.lines.map((t, i) => { const st = g.bpick == null ? '' : i === B.ans ? ' ok right' : i === g.bpick ? ' no wrong' : ' dim';
+        return optBtn('anl', 'bridge:' + i, i + 1, t, st, fxOpt(g, i, B.ans, g.bpick), g.bpick != null, true); }).join('');
+      const miss = g.bpick != null && g.bpick !== B.ans ? `<div class="anl-miss"><p><b>The link:</b> ${esc(B.lines[B.ans])}</p>${goBtn('anl', 'cont', 'Now the analogy')}</div>` : '';
+      return stageAnl({ plate: PLATE.run, label: kindName, hud: hudRun(g), play: card('How are these two linked?', miss),
+        controls: `<div class="sg-anss anl-opts lines" role="group" aria-label="Ways they could be linked">${opts}</div>` }, true); }
+    const opts = q.opts.map((o, i) => { const st = g.picked == null ? '' : i === q.ans ? ' ok right' : i === g.picked ? ' no wrong' : ' dim';
+      return optBtn('anl', 'pick:' + i, KEYS[i], o, st, fxOpt(g, i, q.ans, g.picked), g.picked != null); }).join('');
     let after = '';
     if (g.picked != null) { const ok = g.picked === q.ans; const line = linkLine(q.rel, q.c, q.d);
       after = ok ? `<div class="anl-yes" role="status"><b>Yes.</b> ${esc(line)}</div>`
         : `<div class="anl-miss" role="status"><p><b>The answer is ${esc(q.d)}.</b> ${esc(line)}</p><p class="anl-why">${esc(tempted(q, q.opts[g.picked]))}</p><p class="anl-why">The first pair: ${esc(linkLine(q.rel, q.a, q.b))}</p>
-          <button class="anl-btn main" data-act="anl" data-arg="cont">Continue <span class="anl-kb">Enter</span></button></div>`; }
+          ${goBtn('anl', 'cont', 'Continue')}</div>`; }
     const tight = q.opts.length >= 5 && q.opts.every((o) => String(o).length <= 11) ? ' tight' : '';
     return stageAnl({ plate: g.kind === 'clock' ? PLATE.clock : PLATE.run, label: kindName, hud: hudRun(g),
-      play: card((g.kind === 'practice' ? 'Step 2 · ' : '') + 'Which word completes the analogy?', after),
-      controls: `<div class="anl-opts n${q.opts.length}${tight}" role="group" aria-label="Answers">${opts}</div>` }, true); }
+      play: card('Which word fits the same way?', after),
+      controls: `<div class="sg-anss anl-opts n${q.opts.length}${tight}" role="group" aria-label="Answers">${opts}</div>` }, true); }
   function doneView(g, kindName) {
-    const words = g.log.map((x) => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? ic('check', 13) : ic('close', 13)} ${esc(x.c)} → <b>${esc(x.d)}</b>${x.ok ? '' : ` <span class="anl-was">(you chose ${esc(x.w)})</span>`}${x.again ? ' <span class="anl-was">· back again, not scored</span>' : ''}</li>`).join('');
+    const words = g.log.map(logRow).join('');
     const big = g.kind === 'clock' ? g.right + ' right first try' : g.right + ' of ' + g.asked;
     let line = '';
-    if (g.kind === 'check') line = g.pass ? 'Passed — the next stop is open.' : 'Seven of eight passes. Practise, then check again.';
-    if (g.kind === 'level') line = g.masteredNow ? 'Mastered! You passed this level on two different days.' : g.walkedNow ? 'Level passed — the next region is open.' : g.pass ? 'Passed again. Pass on another day to master it.' : 'Eight of ten passes. Practise the stops, then try again.';
+    if (g.kind === 'check') line = g.pass ? 'The next stop is open.' : 'Seven of eight passes. Practise, then check again.';
+    if (g.kind === 'level') line = g.masteredNow ? 'Mastered! You passed this level on two different days.' : g.walkedNow ? 'The next region is open.' : g.pass ? 'Passed again. Pass on another day to master it.' : 'Eight of ten passes. Practise the stops, then try again.';
     if (g.kind === 'practice') line = 'Practice keeps nothing back: check when you are ready.';
     if (g.kind === 'clock') line = g.newBest ? 'A new best!' : 'Every miss you read is a link you will see next time.';
-    const head2 = g.newBest ? 'A new best' : g.pass ? 'Passed' : 'Round complete';
-    return stageAnl({ plate: g.kind === 'clock' ? PLATE.clock : PLATE.run, label: kindName,
-      hud: { left: backIn('anl', 'map', 'Back to the Analogy Atlas') + stat(g.kind === 'clock' ? 'right first try' : 'right', String(g.right), 'check'), center: ttl(kindName, KIND_SHORT[g.kind]),
-        right: stat('coins', String(g.coins || 0), 'coin') + pad },
-      play: `<div class="anl-card sg-panel anl-done${fresh(g.doneAt, 900) ? ' sg-fx-done' : ''}" data-live-prompt="${escA(kindName + ': ' + big + '. ' + line)}">
-        <div class="anl-dh">${esc(head2)}</div><div class="anl-db">${esc(big)}</div><p class="anl-big">${esc(line)}</p>${g.coins ? `<p class="anl-note anl-pay">${ic('coin', 14)} +${g.coins} coins</p>` : ''}
-        <ul class="anl-log">${words}</ul></div>`,
-      controls: `<div class="anl-btns center"><button class="anl-btn" data-act="anl" data-arg="map">${ic('arrowLeft', 16)} Back to the map</button><button class="anl-btn main" data-act="anl" data-arg="cont">${ic('retry', 16)} ${g.kind === 'clock' ? 'Play again' : 'Go again'} <span class="anl-kb">Enter</span></button></div>` }, true); }
+    const head2 = g.newBest ? 'A new best!' : g.pass ? 'Passed!' : 'Round done';
+    return stageAnl({ plate: g.kind === 'clock' ? PLATE.clock : PLATE.run, label: kindName, cls: 'sg-end',
+      hud: { left: backIn('anl', 'map', 'Back to the Analogy Atlas'), center: ttl(kindName), right: stat('coins', String(g.coins || 0), 'coin') },
+      play: endHTML(head2, g.right, g.kind === 'clock' ? 'right<br>first try' : 'of ' + g.asked + '<br>right', line, g.coins, words, fresh(g.doneAt, 900), kindName + ': ' + big + '. ' + line),
+      controls: goBtn('anl', 'cont', g.kind === 'clock' ? 'Play again' : 'Go again') + altBtn('anl', 'map', 'Back to the map') }, true); }
+  /* the end of any round: what happened, one huge number, the trophy bee, then what it paid and every link met */
+  const endHTML = (head, num, unit, line, coins, rows, fx, said) => `<div class="anl-done${fx ? ' sg-fx-done' : ''}" data-live-prompt="${escA(said)}"><div class="anl-dh">${esc(head)}</div><div class="sg-score" aria-hidden="true"><b>${num}</b><span>${unit}</span></div>
+      <div class="sg-pal anl-cup" aria-hidden="true">${SGUI.hero('trophy')}</div><p class="anl-line">${esc(line)}</p><div class="anl-card sg-panel">${coinPill(coins)}<ul class="anl-log">${rows}</ul></div></div>`;
   /* ------------------------------------------------------------------ actions */
   function act(arg) { const s = S(); arg = String(arg || ''); const [k, v] = [arg.split(':')[0], arg.slice(arg.indexOf(':') + 1)];
     if (k === 'region') { const i = regions().findIndex((r) => r.id === v); if (i < 0 || !regionOpen(i)) { try { flash('Pass the level check before it to open ' + regions()[i].name); } catch (e) {} return; }
@@ -758,43 +765,43 @@
     /* a hall is this same bee, seated and titled for its region, its way back the region's board (THE REASONING ROUNDS) */
     const H = hallsOn() ? regionById(hallIdOf(b)) : null;
     const back = H ? backIn('openAnalogies', H.id, 'Back to ' + H.name) : backIn('openAnalogies', '', 'Back to Analogies');
-    const title = H ? ttl(H.name + ' Hall', HALLS[H.id].short) : ttl('Mock Analogy Bee', 'Analogy Bee');
+    const name = H ? H.name + ' Hall' : 'Mock Analogy Bee', title = (u) => ttl(H ? HALLS[H.id].short : 'Analogy Bee', u);
     const stage = (o) => stageAnl(Object.assign({ plate: PLATE.bee, label: H ? H.name + ' Hall' : 'Mock Analogy Bee', cls: 'anl-beest' + (H ? ' anl-hallst' : '') }, o), b.phase !== 'lobby');
     if (b.phase === 'lobby') { const seats = H ? hallSeats(H.id) : castFor();
       if (!seats.length) { try { if (W.SB_LAZY) SB_LAZY.need('mockbee', () => { if (state.nav === 'anlbee') render(); }); } catch (e) {} }
       const cast = seats.map(([id, name, sk, rid]) => (H && rid === THEO) ? `<li class="anl-rival head">${face(id)}<span>${esc(name)}</span><small class="anl-headl">Headliner</small></li>` : `<li class="anl-rival">${face(id)}<span>${esc(name)}</span></li>`).join('');
       const p = rec().bee, hp = H ? hallGet(H.id) : null;
-      return stage({ hud: { left: back + stat('spellers', String(seats.length + 1), 'users'), center: title, right: stat('best finish', H ? (hp.best ? ordOf(hp.best) : '–') : p.played ? ordOf(p.best) : '–', 'trophy') + pad },
-        play: `<div class="anl-card sg-panel anl-center anl-lobby"><ul class="anl-field">${cast}<li class="anl-rival me">${me}<span>You</span></li></ul>
-        <p class="anl-big">Every speller gets one analogy a round. Round one is a warm-up: nobody sits down. After that, miss the link and you sit down. The last speller standing wins.</p>
-        <p class="anl-note">${!H && beeLevel() >= CHAMP ? 'Champ: the strongest spellers in the cast, and they rarely miss. Five answers every turn. ' : ''}The analogies climb a level every two rounds.${!H && p.played && p.wins ? ' ' + p.wins + ' won so far.' : ''}</p></div>`,
-        controls: `<div class="anl-btns center">${!H && W.SB_LEVEL && SB_LEVEL.chip ? SB_LEVEL.chip('mockAnalogy', 'Mock Analogy Bee') : ''}<button class="anl-btn main" data-act="anlBee" data-arg="start">${ic('trophy', 16)} Take the stage <span class="anl-kb">Enter</span></button></div>` }); }
+      return stage({ hud: { left: back, center: title(), right: stat('best finish', H ? (hp.best ? ordOf(hp.best) : '–') : p.played ? ordOf(p.best) : '–', 'trophy') },
+        play: `<div class="anl-door"><div class="sg-big">${esc(name)}</div><p class="sg-lead">Miss the link and you sit down. The last speller standing wins.</p>${fox('sg-herobox')}
+        <div class="anl-card sg-panel anl-lobby"><ul class="anl-field">${cast}<li class="anl-rival me">${me}<span>You</span></li></ul>
+        <p class="anl-note">Round one is a warm-up: nobody sits down. ${!H && beeLevel() >= CHAMP ? 'Champ: the strongest spellers in the cast, and they rarely miss. Five answers every turn. ' : ''}The analogies climb a level every two rounds.${!H && p.played && p.wins ? ' ' + p.wins + ' won so far.' : ''}</p></div></div>`,
+        controls: `${!H && W.SB_LEVEL && SB_LEVEL.chip ? `<div class="anl-lv">${SB_LEVEL.chip('mockAnalogy', 'Mock Analogy Bee')}</div>` : ''}${goBtn('anlBee', 'start', 'Take the stage')}` }); }
     const standing = b.field.filter((r) => !r.out || r.out >= b.round).length + (b.me.out && b.me.out < b.round ? 0 : 1);
     const field = `<ul class="anl-field run${b.phase === 'result' ? ' res' : ''}" aria-label="The field">${b.field.map((r) => { const call = (b.calls || []).find((x) => x.r === r); const st = r.out && r.out < b.round ? ' sat' : (b.phase === 'result' && call) ? (call.right ? ' right' : (b.round > 1 ? ' sat now' : ' miss')) : '';
       return `<li class="anl-rival${st}">${face(r.id)}<span>${esc(r.name)}</span></li>`; }).join('')}<li class="anl-rival me${b.me.out && b.me.out < b.round ? ' sat' : ''}">${me}<span>You</span></li></ul>`;
     if (b.phase === 'done') {
-      const words = b.log.map((x) => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? ic('check', 13) : ic('close', 13)} ${esc(x.c)} → <b>${esc(x.d)}</b>${x.ok ? '' : ` <span class="anl-was">(you chose ${esc(x.w)})</span>`}</li>`).join('');
+      const words = b.log.map(logRow).join('');
       const big = b.place === 1 ? 'Champion!' : 'You finished ' + ordOf(b.place);
       const line = b.place === 1 ? 'Last speller standing.' : b.place <= 3 ? 'On the podium.' : 'Every link you missed is one you will see coming next time.';
-      return stage({ hud: { left: back + stat('place', ordOf(b.place), 'trophy'), center: title, right: stat('coins', String(b.coins || 0), 'coin') + pad },
-        play: `<div class="anl-card sg-panel anl-center anl-done${fresh(b.doneAt, 900) ? ' sg-fx-done' : ''}" data-live-prompt="${escA(big + ' ' + line)}">${field}<div class="anl-db">${esc(big)}</div><p class="anl-big">${esc(line)}</p>${b.coins ? `<p class="anl-note anl-pay">${ic('coin', 14)} +${b.coins} coins</p>` : ''}
-        <ul class="anl-log">${words}</ul></div>`,
-        controls: H ? `<div class="anl-btns center"><button class="anl-btn" data-act="anlBee" data-arg="start">${ic('retry', 16)} Again</button><button class="anl-btn main" data-act="anl" data-arg="note:${escA(H.id)}">${nbIcon(16)} Theo's notebook <span class="anl-kb">Enter</span></button></div>`
-          : `<div class="anl-btns center"><button class="anl-btn" data-act="openAnalogies">${ic('arrowLeft', 16)} Analogies</button><button class="anl-btn main" data-act="anlBee" data-arg="start">${ic('retry', 16)} New bee <span class="anl-kb">Enter</span></button></div>` }); }
+      const right = b.log.filter((x) => x.ok).length;
+      return stage({ cls: 'anl-beest sg-end' + (H ? ' anl-hallst' : ''), hud: { left: back, center: title(), right: stat('coins', String(b.coins || 0), 'coin') },
+        play: endHTML(big, ordOf(b.place), 'of ' + (b.field.length + 1) + '<br>spellers', line, b.coins, words, fresh(b.doneAt, 900), big + ' ' + line + ' ' + right + ' links right.'),
+        controls: H ? goBtn('anl', 'note:' + H.id, "Theo's notebook") + altBtn('anlBee', 'start', 'Play again')
+          : goBtn('anlBee', 'start', 'New bee') + altBtn('openAnalogies', '', 'Back to Analogies') }); }
     const q = b.q; if (!q) return '';
-    const opts = q.opts.map((o, i) => { const st = b.picked == null ? '' : i === q.ans ? ' ok' : i === b.picked ? ' no' : ' dim';
-      return `<button type="button" class="anl-opt${st}${fxOpt(b, i, q.ans, b.picked)}" data-act="anlBee" data-arg="pick:${i}"${b.picked != null ? ' disabled' : ''}><span class="anl-k">${KEYS[i]}</span><span class="anl-ow">${esc(o)}</span></button>`; }).join('');
+    const opts = q.opts.map((o, i) => { const st = b.picked == null ? '' : i === q.ans ? ' ok right' : i === b.picked ? ' no wrong' : ' dim';
+      return optBtn('anlBee', 'pick:' + i, KEYS[i], o, st, fxOpt(b, i, q.ans, b.picked), b.picked != null); }).join('');
     let res = '';
     if (b.phase === 'result') { const ok = b.picked === q.ans; const sat = (b.calls || []).filter((x) => !x.right && b.round > 1).map((x) => x.r.name);
       res = `<div class="${ok ? 'anl-yes' : 'anl-miss'}" role="status"><p><b>${ok ? 'Right!' : 'The answer is ' + esc(q.d) + '.'}</b> ${esc(linkLine(q.rel, q.c, q.d))}</p>${ok ? '' : `<p class="anl-why">${esc(tempted(q, q.opts[b.picked]))}</p>`}
         <p class="anl-why">${b.again ? 'Everybody missed, so nobody sits down: the round runs again.' : b.round === 1 ? 'Warm-up round: nobody sits down.' : sat.length ? esc(sat.join(', ')) + (sat.length === 1 ? ' sits' : ' sit') + ' down.' : 'Every rival got theirs.'}</p>
-        <button class="anl-btn main" data-act="anlBee" data-arg="next">${b.me.out ? 'See how it ends' : 'Next round'} <span class="anl-kb">Enter</span></button></div>`; }
+        ${goBtn('anlBee', 'next', b.me.out ? 'See how it ends' : 'Next round')}</div>`; }
     const tight = q.opts.length >= 5 && q.opts.every((o) => String(o).length <= 11) ? ' tight' : '';
-    return stage({ hud: { left: back + stat('round', String(b.round), 'flag'), center: title, right: stat('standing', String(standing), 'users') + pad },
-      play: `${field}<div class="anl-card sg-panel anl-qcard${b.phase === 'result' ? ' anl-held' : ''}${fresh(b.qAt) ? ' sg-fx-in' : ''}">
-        <div class="anl-q" data-live-prompt="${escA('Round ' + b.round + '. ' + q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?')}"><span>${esc(q.a.toUpperCase())}</span><i>:</i><span>${esc(q.b.toUpperCase())}</span><i>::</i><span>${esc(q.c.toUpperCase())}</span><i>:</i><span class="anl-blank">${b.picked != null ? esc(q.d.toUpperCase()) : '?'}</span></div>
-        <div class="anl-askrow"><p class="anl-ask">Your turn. Which word completes the analogy?</p><button type="button" class="anl-hear" data-act="anlBee" data-arg="hear" aria-label="Hear it">${ic('volume', 17)}<span class="anl-hlab">Hear it</span></button></div>${res}</div>`,
-      controls: `<div class="anl-opts n${q.opts.length}${tight}" role="group" aria-label="Answers">${opts}</div>` }); }
+    const held = b.phase === 'result';
+    return stage({ hud: { left: back, center: title(under('Round ' + b.round)), right: stat('standing', String(standing), 'users') },
+      play: `${field}<div class="anl-askrow${held ? ' held' : ''}"><p class="anl-ask">Your turn. Which word fits the same way?</p>${hearBtn('anlBee')}</div><div class="anl-card sg-panel anl-qcard${held ? ' anl-held' : ''}${fresh(b.qAt) ? ' sg-fx-in' : ''}">
+        ${pairs(q, b.picked != null, 'Round ' + b.round + '. ' + q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?')}${res}</div>${held ? '' : fox()}`,
+      controls: `<div class="sg-anss anl-opts n${q.opts.length}${tight}" role="group" aria-label="Answers">${opts}</div>` }); }
   function beeAct(arg) { arg = String(arg || ''); const b = B();
     if (arg === 'start') { beeStart(); return; }
     if (arg.indexOf('pick:') === 0) { beePick(arg.slice(5)); return; }
@@ -1165,51 +1172,59 @@
 /* the bee's plate is a wide calm floor, and a tall phone enlarges it: its boards wear a stronger paper grain, or the bare floor
    under a short card is one flat colour (T14; found in the five-tab layout, whose stage is taller for want of a tab bar) */
 .anl-kit::before{opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E")}
-.anl-kit .sg-st-region{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:2px}
-.anl-kit .anl-card{width:min(760px,100%);margin:0;border-radius:20px;padding:clamp(12px,2.6vw,22px);color:var(--text);position:relative;flex:none}
-.anl-kit .anl-card.sg-panel{background:var(--sg-grain),color-mix(in srgb,var(--paper,#fff) 84%,transparent)}
-.anl-kit .anl-qcard,.anl-kit .anl-done,.anl-kit .anl-intro{text-align:center}
-.anl-kit .anl-q{margin:2px 0}
-.anl-askrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
-.anl-kit .anl-ask{margin:0}
-.anl-kit .anl-hear{margin:0;min-height:44px;min-width:44px;justify-content:center;background:color-mix(in srgb,var(--surface,#fff) 82%,transparent)}
-.anl-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:800;font-size:12px;margin-bottom:6px}
-.anl-kit .anl-yes,.anl-kit .anl-miss{text-align:left;margin-top:10px}
-.anl-kit .anl-held .anl-askrow,.anl-kit .anl-held .anl-tag{display:none}
-.anl-kit .anl-held{padding-top:12px}
-.anl-kit .sg-st-ctl>.anl-opts,.anl-kit .sg-st-ctl>.anl-btns{width:min(760px,100%)}
-.anl-kit .anl-opt{background:color-mix(in srgb,var(--surface2,var(--surface,#fff)) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.anl-kit .anl-opt.ok{background:color-mix(in srgb,#2E9E5B 22%,var(--surface,#fff))}.anl-kit .anl-opt.no{background:color-mix(in srgb,#D14343 18%,var(--surface,#fff))}
-.anl-kit .anl-btns{margin-top:0;align-items:center}
-.anl-kit .anl-btn:not(.main){background:color-mix(in srgb,var(--surface2,var(--surface,#fff)) 86%,transparent)}
-.anl-kit .anl-log{text-align:left;max-width:560px;margin:10px auto 0}
-.anl-kit .anl-intro .anl-cic{margin:0 auto 8px}
-.anl-dh{font-family:var(--display);font-weight:800;font-size:18px}
-.anl-db{font-family:var(--display);font-weight:900;font-size:clamp(28px,6vw,42px);color:var(--accent);line-height:1.1;margin:4px 0}
-.anl-pay{justify-content:center;font-weight:800}
-.anl-kit .anl-field{margin:0 0 8px}
-.anl-kit .anl-field.run{margin:0;padding:6px 10px;border-radius:16px;background:color-mix(in srgb,var(--paper,#fff) 76%,transparent);flex:none}
-.anl-kit .anl-field.run .anl-rival{width:54px;font-size:11px}
-.anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:36px;height:36px}
-.anl-back{flex:none;position:relative;width:36px;height:36px;margin-right:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface2,var(--surface,#fff));border:1px solid var(--line);color:var(--text)}
-.anl-back::after{content:"";position:absolute;inset:-5px}
-.anl-pad{display:none;flex:none;width:36px;height:1px}
-.anl-ttl{display:inline-flex;align-items:center;gap:8px}.anl-ttl .anl-ts{display:none}
-.anl-kit .anl-time.low{color:var(--bad,#D33)}
-@media (max-width:640px){.anl-kit .sg-st-side .sg-st-stat{width:112px;min-width:0;justify-content:space-between}.anl-kit.anl-beest .sg-st-side .sg-st-stat{width:92px}.anl-kit .sg-st-side .sg-st-ic{display:none}.anl-pad{display:block}
-  .anl-ttl:has(.anl-ts) .anl-tl{display:none}.anl-ttl .anl-ts{display:inline}.anl-hlab{display:none}.anl-kit .anl-hear{padding:0 10px}}
-@media (max-width:560px){.anl-kit .anl-opts{gap:6px}.anl-kit .anl-opt{min-height:44px;padding:6px 12px;font-size:15px}.anl-kit .anl-opt.line{font-size:14px}
-  .anl-kit .anl-opts.tight{grid-template-columns:repeat(2,minmax(0,1fr))}.anl-kit .anl-opts.tight .anl-opt:last-child{grid-column:1/-1}
-  .anl-kit .anl-q{gap:5px}.anl-kit .anl-q span{padding:5px 10px}.anl-kit .anl-big{font-size:15px}
-  .anl-kit .anl-held .anl-q{font-size:16px}.anl-kit .anl-held .anl-q span{padding:3px 8px}
-  .anl-kit .anl-miss,.anl-kit .anl-yes{padding:9px 12px;font-size:14px}.anl-kit .anl-miss .anl-why{font-size:13px}.anl-kit .anl-miss .anl-btn{min-height:44px;margin-top:4px}
-  .anl-kit .anl-field.run{flex-wrap:nowrap;gap:2px;padding:4px 6px}.anl-kit .anl-field.run .anl-rival{width:40px;font-size:10px}
-  .anl-kit .anl-field.run .anl-rival span{max-width:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:30px;height:30px}
-  .anl-kit .anl-field.run.res .anl-rival span{display:none}.anl-kit .anl-field.run.res .anl-rival svg,.anl-kit .anl-field.run.res .anl-rival img{width:28px;height:28px}
-  .anl-kit .anl-lobby .anl-rival{width:56px}.anl-kit .anl-lobby .anl-rival svg,.anl-kit .anl-lobby .anl-rival img{width:40px;height:40px}}
-@container sgplay (max-aspect-ratio:5/7){.anl-kit .anl-card:has(.anl-lobby){padding-block:22px}.anl-kit .anl-lobby{gap:14px 6px}.anl-kit .anl-lobby .anl-rival{width:66px;font-size:14px}
-  .anl-kit .anl-lobby .anl-rival svg,.anl-kit .anl-lobby .anl-rival img{width:54px;height:54px}}
+.anl-kit .sg-st-region{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:auto;padding:2px 2px 0}
+.anl-kit .anl-card{width:min(640px,100%);box-sizing:border-box;margin:0;border-radius:24px;padding:18px;color:var(--text);position:relative;flex:none;border:0}
+.anl-kit .anl-ask{margin:0;flex:1;text-align:left;font:900 clamp(22px,5.8cqw,32px)/1.06 var(--display);letter-spacing:-.035em;color:var(--gi);text-wrap:balance}
+.anl-askrow{display:flex;align-items:center;gap:12px;width:min(640px,100%);flex:none}.anl-askrow.held{display:none}
+.anl-kit .anl-hear{flex:none;width:52px;height:52px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--gi);cursor:pointer}
+.anl-tag{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;font-weight:800;font-size:15px;color:var(--muted)}
+.anl-kit .anl-again{justify-content:flex-start;font-size:15px;margin:0 0 10px}
+/* the two pairs: tiles of one colour each, the blank a hollow one until it is filled */
+.anl-kit .anl-q{display:grid;gap:10px;margin:0;font:900 clamp(18px,5.2cqw,30px)/1.05 var(--sans);letter-spacing:-.025em;text-align:center}
+.anl-pr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.anl-pr i{font:800 15px/1 var(--sans);letter-spacing:0;color:var(--muted)}
+.anl-kit .anl-q .anl-pr span{display:grid;place-items:center;min-height:64px;padding:8px 10px;border:0;border-radius:16px;background:var(--k3);color:#14161A;overflow-wrap:anywhere}
+.anl-kit .anl-q .anl-pr.two span{background:var(--k1)}
+.anl-kit .anl-q .anl-pr.two .anl-blank{min-width:0;border:3px dashed var(--muted)!important;background:none;color:var(--text)}.anl-kit .anl-q .anl-pr.two .anl-blank.in{border:0!important;background:var(--ok);color:#14161A}
+.anl-kit .anl-yes,.anl-kit .anl-miss{margin-top:14px;padding:0;background:none;text-align:left;font:600 17px/1.35 var(--sans);display:grid;gap:8px}
+.anl-kit .anl-yes p,.anl-kit .anl-miss p{line-height:1.35}.anl-kit .anl-why{color:var(--muted);font-size:16px}
+.anl-kit .anl-miss .anl-btn,.anl-kit .anl-yes .anl-btn{justify-self:stretch;width:100%;min-height:58px;margin-top:6px;font-size:21px}
+.anl-kit .anl-held .anl-pr span{min-height:48px}
+/* answers: the kit's blocks, two across when the words are short */
+.anl-kit .anl-opts{gap:12px 10px;width:min(100%,640px)}.anl-kit .anl-opts:not(.lines){grid-template-columns:repeat(2,minmax(0,1fr))}
+.anl-kit .anl-opts.n5 .anl-opt:last-child,.anl-kit .anl-opts.n3 .anl-opt:last-child{grid-column:1/-1}
+.anl-kit .anl-opt{min-height:56px;border:0;border-radius:18px;font:800 18px/1.15 var(--sans);backdrop-filter:none;-webkit-backdrop-filter:none}
+.anl-kit .anl-opt.line{font-weight:700;font-size:17px}.anl-kit .anl-opt.dim{opacity:.5}
+.anl-kit .anl-k{width:36px;height:36px;border-radius:12px;font-size:17px;background:var(--k1)}
+.anl-kit .anl-opt:nth-child(2) .anl-k{background:var(--k2)}.anl-kit .anl-opt:nth-child(3) .anl-k{background:var(--k3)}.anl-kit .anl-opt:nth-child(4) .anl-k{background:var(--k4)}.anl-kit .anl-opt:nth-child(5) .anl-k{background:var(--k5)}
+.anl-kit .anl-opt.ok{background:var(--ok);color:#14161A}.anl-kit .anl-opt.no{background:var(--fix-tint)}.anl-kit .anl-opt.ok .anl-k{background:#14161A;color:#fff}.anl-kit .anl-opt.no .anl-k{background:var(--bad);color:var(--block)}
+.anl-kit .anl-btn{border:0;font-family:var(--display)}.anl-kit .anl-btn.main{background:var(--btn);color:var(--btn-t)}
+.anl-kit .anl-ttl{margin:0}.anl-kit .anl-time{font:inherit;font-weight:900;color:inherit;min-width:0;text-align:center}.anl-kit .anl-time.low{color:var(--k1)}
+/* the doors: the name in the largest type, one line, the fox, and the field or the rule under it */
+.anl-door{width:min(640px,100%);height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.anl-door .sg-big{font-size:clamp(44px,13cqw,84px)}.anl-door .sg-herobox{min-height:90px;margin:4px 0 -10px}
+.anl-kit .anl-door .anl-big,.anl-kit .anl-door .anl-note{display:block;margin:0;text-align:left;font:600 16px/1.35 var(--sans);color:var(--text)}
+.anl-kit .anl-lobby .anl-field{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;margin:0 0 14px}
+.anl-kit .anl-lobby .anl-rival{width:auto;gap:4px;font-weight:800;font-size:14px;align-content:start}.anl-kit .anl-lobby .anl-rival svg,.anl-kit .anl-lobby .anl-rival img{width:52px;height:52px}
+.anl-kit .anl-rival.me span{color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.anl-lv{display:flex;justify-content:center}
+/* the field while a round is on: a row of faces on the colour; a speller who has sat down fades */
+.anl-kit .anl-field.run{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;width:min(640px,100%);margin:0;padding:0;background:none;flex:none}
+.anl-kit .anl-field.run .anl-rival{width:auto;font-weight:800;font-size:13px;color:var(--gi)}.anl-kit .anl-field.run .anl-rival span{max-width:100%;color:inherit;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:min(100%,46px);height:auto;aspect-ratio:1}
+.anl-kit .anl-field.run .anl-rival.right::after,.anl-kit .anl-field.run .anl-rival.now::after,.anl-kit .anl-field.run .anl-rival.miss::after{content:"";width:20px;height:6px;border-radius:3px;background:#14161A}
+.anl-kit .anl-field.run .anl-rival.right::after{background:#8BE04E;box-shadow:0 0 0 2px #14161A}.anl-kit .anl-field.run .anl-rival.miss::after{background:#FF9A8F;box-shadow:0 0 0 2px #14161A}
+/* the end */
+.anl-kit .anl-done{width:min(640px,100%);flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.anl-dh{font:900 clamp(26px,7cqw,40px)/1 var(--display);letter-spacing:-.04em;color:var(--gi)}.anl-kit .anl-line{margin:0;font:700 17px/1.3 var(--sans);color:var(--gi);max-width:34ch;text-wrap:balance}
+.anl-kit .anl-cup{flex:1 0 120px;max-height:230px;justify-content:center;margin:0}.anl-kit .anl-cup .sg-hero{display:block}
+.anl-kit .anl-pay{margin:0 0 14px}.anl-kit .anl-log{margin:0;max-width:none;gap:10px;text-align:left;font:600 17px/1.3 var(--sans)}.anl-kit .anl-log li{flex-wrap:nowrap;align-items:flex-start;gap:10px;color:var(--text)}
+.anl-kit .anl-log li svg{flex:none;margin-top:2px}.anl-kit .anl-log li.ok svg{color:var(--good)}.anl-kit .anl-log li.no svg{color:var(--bad)}
+.anl-kit.anl-beest .sg-score b{font-size:clamp(96px,30cqw,180px)}
+@container sgstage (min-width:900px){.anl-kit .anl-door{align-items:center;text-align:center}.anl-kit .anl-opts.n4,.anl-kit .anl-opts.lines{width:min(760px,100%)}.anl-kit .sg-pal{max-width:640px}
+  .anl-kit .anl-lobby .anl-field{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@container sgstage (max-width:600px){.anl-kit .anl-opts{gap:10px 8px}.anl-kit .anl-opt{min-height:50px;padding:6px 10px 6px 8px;gap:9px;font-size:16px}.anl-kit .anl-opt.line{font-size:15px;min-height:52px}.anl-kit .anl-k{width:32px;height:32px;font-size:16px}
+  .anl-kit .anl-card{padding:14px}.anl-kit .anl-q .anl-pr span{min-height:56px}.anl-pr{gap:7px}.anl-kit .anl-held .anl-q .anl-pr span{min-height:42px;font-size:18px}.anl-kit .anl-yes,.anl-kit .anl-miss{font-size:16px;margin-top:10px;gap:6px}.anl-kit .anl-why{font-size:15px}}
 /* THE REASONING ROUNDS: the hall pin on the board, the hall bar under it, the headliner's seat, Theo's notebook */
 .anl-hall{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;background:none;border:0;padding:0;cursor:pointer;z-index:2;color:inherit}
 .anl-hmed{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2B2350;color:#FFD98A;border:3px solid #FFD98A;box-shadow:0 3px 10px rgba(0,0,0,.32)}

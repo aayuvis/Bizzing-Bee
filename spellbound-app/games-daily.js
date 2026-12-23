@@ -39,67 +39,62 @@
      are translucent paper over the plate; a filled cell is a soft ramp, never a flat block (T14). */
   var css = ''
     + '.sb-content:has(>.db-host){max-width:none!important;padding:0!important}'
-    /* the play area holds one centred column: the prompt, the board, the shapes' key, and the buttons */
-    + '.db-play{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;box-sizing:border-box}'
+    /* THE LOOK (24 Dec 2026, saga2.css "THE LOOK"): the board stands on the game's own yellow, its cells are solid blocks, Bizzy keeps it
+       company where the window is wide enough. One centred column: the line, the board, what the shapes mean, the ways to hear it. */
+    + '.db-play{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;box-sizing:border-box}'
     + '.db-kb{width:100%}'
-    + '.db-mid{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}'
-    + '.db-title{font:800 18px/1.1 var(--display);color:var(--text);white-space:nowrap}'
-    + '.db-when{display:flex;align-items:center;gap:6px;font:700 12px/1.2 var(--ui);color:var(--muted);white-space:nowrap}'
-    + '.db-lv{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--paper) 80%,transparent);border:1px solid var(--line);color:var(--text);font:800 11.5px/1.4 var(--ui)}'
-    + '.sg-st-stat .db-ic{display:inline-grid;place-items:center;color:var(--treasure-deep,#8A5B00)}[data-mode="dusk"] .sg-st-stat .db-ic{color:var(--treasure,#F0B429)}'
-    /* the board */
-    + '.db-msg{min-height:22px;max-width:36em;margin:0 auto 8px;padding:3px 12px;border-radius:999px;font:700 13.5px/1.35 var(--ui);color:var(--text);text-align:center;background:color-mix(in srgb,var(--paper) 72%,transparent)}'
+    + '.db-lv{display:inline-flex;align-items:center;min-height:32px;padding:2px 14px;border-radius:16px;background:var(--block);color:var(--text);font:800 14px/1.4 var(--sans)}'
+    + '.db-msg{min-height:22px;max-width:30em;margin:0 auto 10px;padding:0 6px;font:800 17px/1.25 var(--sans);color:var(--gi,var(--text));text-align:center;text-wrap:balance}'
     + '.db-msg:empty{visibility:hidden}'
     + '.db-grid{--cell:52px;--gap:6px;display:grid;gap:var(--gap)}'
     + '.db-row{display:grid;grid-template-columns:repeat(var(--n),var(--cell));gap:var(--gap);justify-content:center}'
-    + '.db-cell{position:relative;width:var(--cell);height:var(--cell);box-sizing:border-box;display:grid;place-items:center;border-radius:calc(var(--cell)*.2);'
-    + 'font:800 calc(var(--cell)*.5)/1 var(--mono);text-transform:uppercase;color:var(--text);border:2px solid color-mix(in srgb,var(--line) 90%,var(--text) 10%);'
-    + 'background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 66%,transparent),color-mix(in srgb,var(--paper) 46%,transparent))}'
-    + '.db-cell.cur{border-color:color-mix(in srgb,var(--action) 55%,var(--line))}'
-    + '.db-cell.fill{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 94%,transparent),color-mix(in srgb,var(--paper) 78%,transparent))}'
-    + '.db-cell .db-sh{position:absolute;right:calc(var(--cell)*.07);top:calc(var(--cell)*.03);font:400 calc(var(--cell)*.24)/1 var(--ui);opacity:.95}'
-    + '.db-cell.hit{background:linear-gradient(180deg,color-mix(in srgb,var(--mastered) 80%,#fff),var(--mastered) 70%);border-color:var(--mastered);color:#fff}'
-    + '.db-cell.near{background:linear-gradient(180deg,color-mix(in srgb,var(--medium) 78%,#fff),var(--medium) 70%);border-color:var(--medium);color:#fff}'
-    + '.db-cell.miss{background:color-mix(in srgb,var(--paper) 40%,transparent);border-style:dashed;color:var(--muted)}'
-    + '.db-cell.hit,.db-cell.near{text-shadow:0 1px 1px rgb(0 0 0 / .25)}'
+    + '.db-cell{position:relative;width:var(--cell);height:var(--cell);box-sizing:border-box;display:grid;place-items:center;border-radius:calc(var(--cell)*.26);'
+    + 'font:900 calc(var(--cell)*.54)/1 var(--sans);text-transform:uppercase;color:var(--text);background:var(--soft)}'
+    + '.db-cell.cur{background:var(--sg-grain),var(--block);box-shadow:0 calc(var(--cell)*.08) 0 var(--edge)}'
+    + '.db-cell.fill{animation:db-in .14s ease-out}'
+    + '.db-cell .db-sh{position:absolute;right:calc(var(--cell)*.1);top:calc(var(--cell)*.07);font:400 max(11px,calc(var(--cell)*.22))/1 var(--sans);opacity:.95}'
+    + '.db-cell.hit{background:var(--sg-grain),#137A3C;color:#fff}'
+    + '.db-cell.near{background:var(--sg-grain),#6C3FD1;color:#fff}'
+    + '.db-cell.miss{background:var(--gi,#14161A);color:var(--g,#fff);opacity:.62}'
     + '.db-cell.flip{animation:db-flip .42s ease both}'
     + '.db-row.shake{animation:db-shake .38s}'
+    + '@keyframes db-in{0%{transform:scale(.86)}100%{transform:none}}'
     + '@keyframes db-flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}'
     + '@keyframes db-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'
-    + '.db-key{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:8px;font:700 12px/1.3 var(--ui);color:var(--muted)}'
-    + '.db-key span{display:inline-flex;align-items:center;gap:4px}'
-    /* three buttons mirrored about "Hear it again", at the foot of the play area, right above the keys */
-    + '.db-acts{display:grid;grid-template-columns:1fr minmax(0,1.5fr) 1fr;gap:8px;margin:10px auto 0;width:100%;max-width:560px;flex:none}'
-    + '.db-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:6px 10px;border-radius:999px;box-sizing:border-box;'
-    + 'font:800 14px/1.15 var(--ui);color:var(--text);background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 92%,transparent),color-mix(in srgb,var(--paper) 72%,transparent));border:1.5px solid var(--line);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}'
-    + '.db-b.go{background:var(--action);color:var(--action-ink,#fff);border-color:transparent;box-shadow:var(--edge)}'
-    + '.db-b[disabled]{opacity:.7;cursor:default}'
-    + '.db-b svg{flex:none}'
+    + '.db-key{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px;font:700 14px/1.3 var(--sans);color:var(--gi,var(--text))}'
+    + '.db-key span{display:inline-flex;align-items:center;gap:5px}'
+    /* the level, hear it (the big round one in the middle), slowly: at the foot of the play area, right above the keys */
+    + '.db-acts{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:12px auto 4px;width:100%;max-width:560px;flex:none}'
+    + '.db-acts>:first-child{justify-self:end}.db-acts>:last-child{justify-self:start}'
+    + '.db-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 18px;border:0;border-radius:24px;box-sizing:border-box;font:800 16px/1.15 var(--sans);color:var(--gi,var(--text));background:var(--soft);cursor:pointer}'
+    + '.db-b.go{width:68px;height:68px;padding:0;border-radius:50%;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge)}'
+    + '.db-b:active{transform:translateY(3px)}.db-b[disabled]{opacity:.7;cursor:default}.db-b svg{flex:none}'
+    + '.db-pal{position:absolute;right:0;bottom:4px;height:min(300px,46%);pointer-events:none;display:none}.db-pal .sg-hero{height:100%;width:auto}'
+    + '@container sgstage (min-width:1000px){.db-pal{display:block}}'
     /* the kit's keys learn the board's shapes (tintKit) */
     + '.sg-key{position:relative}'
-    + '.sg-key .db-sh{position:absolute;right:3px;top:2px;font:400 10px/1 var(--ui)}'
-    + '.sg-key.db-k-hit{background:linear-gradient(180deg,color-mix(in srgb,var(--mastered) 80%,#fff),var(--mastered));color:#fff;border-color:var(--mastered)}'
-    + '.sg-key.db-k-near{background:linear-gradient(180deg,color-mix(in srgb,var(--medium) 78%,#fff),var(--medium));color:#fff;border-color:var(--medium)}'
-    + '.sg-key.db-k-miss{background:color-mix(in srgb,var(--paper) 36%,transparent);color:var(--muted);border-style:dashed}'
-    /* the end: the word, always */
-    + '.db-end{width:min(100%,560px);max-height:100%;overflow:auto;box-sizing:border-box;padding:14px 16px;border-radius:20px;text-align:center;'
-    + 'background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--sh-raised)}'
-    + '.db-endh{font:800 15px/1.3 var(--ui);color:var(--muted);margin:0 0 8px}'
-    + '.db-word{display:flex;justify-content:center;gap:5px;margin:0 0 6px}'
-    + '.db-word .db-cell{--cell:40px}'
-    + '.db-pron{font:700 13px var(--ui);color:var(--muted);margin-bottom:8px}'
-    + '.db-facts{text-align:left;display:grid;gap:7px;margin:8px 0 2px}'
-    + '.db-fact{font:500 14px/1.45 var(--ui);color:var(--text)}'
-    + '.db-fact b{display:block;font:800 11px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}'
-    + '.db-mini{display:inline-grid;gap:3px;margin:2px auto 8px}'
+    + '.sg-key .db-sh{position:absolute;right:4px;top:3px;font:400 11px/1 var(--sans)}'
+    + '.db-host .sb-stage .sg-key.db-k-hit{background:#137A3C;color:#fff}'
+    + '.db-host .sb-stage .sg-key.db-k-near{background:#6C3FD1;color:#fff}'
+    + '.db-host .sb-stage .sg-key.db-k-miss{background:var(--soft);color:var(--gi);box-shadow:none;opacity:.62}'
+    /* the end: the word, always, and everything worth knowing about it */
+    + '.db-end{width:min(100%,620px);height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;overflow:auto}'
+    + '.db-endh{font:900 clamp(30px,8.4cqw,52px)/.96 var(--display);letter-spacing:-.045em;color:var(--gi);margin:4px 0 0;text-wrap:balance}'
+    + '.db-word{display:flex;justify-content:center;gap:5px;width:100%}'
+    + '.db-word .db-cell{--cell:min(56px,calc((100cqw - 2*var(--sg-gut,12px) - (var(--n) - 1)*5px)/var(--n)))}.db-word .db-cell:not(.hit){background:var(--sg-grain),var(--block)}'
+    + '.db-pron{font:800 17px/1.2 var(--sans);color:var(--gi)}'
+    + '.db-facts{text-align:left;display:grid;gap:12px;width:100%;box-sizing:border-box;padding:18px 20px;border-radius:24px;background:var(--sg-grain),var(--block);box-shadow:0 6px 0 var(--edge);color:var(--text)}'
+    + '.db-fact{font:600 17px/1.35 var(--sans)}'
+    + '.db-fact b{display:block;font:800 14px/1.3 var(--sans);color:var(--muted)}'
+    + '.db-mini{display:inline-grid;gap:3px}'
     + '.db-mini .db-row{--cell:18px;--gap:3px}'
-    + '.db-mini .db-cell{border-width:1px;font-size:0}.db-mini .db-cell .db-sh{position:static;font-size:11px;color:inherit}'
-    + '.db-coin{margin:10px 0 0;font:800 14px/1.3 var(--ui);color:var(--treasure-deep,#8A5B00)}[data-mode="dusk"] .db-coin{color:var(--treasure,#F0B429)}'
-    + '.db-kind{margin-top:8px;font:700 13px/1.4 var(--ui);color:var(--text);background:color-mix(in srgb,var(--treasure) 18%,transparent);border-radius:12px;padding:7px 10px}'
+    + '.db-mini .db-cell{border-radius:5px;font-size:0}.db-mini .db-cell .db-sh{position:static;font-size:11px;color:inherit}'
+    + '.db-coin{margin:0}'
+    + '.db-kind{font:700 16px/1.35 var(--sans);color:var(--gi)}'
     + '.db-wait{display:grid;place-items:center;min-height:50vh}'
-    + '@media (prefers-reduced-motion:reduce){.db-cell.flip,.db-row.shake{animation:none}}'
-    + '[data-a11y-motion] .db-cell.flip,[data-a11y-motion] .db-row.shake{animation:none}'
-    + '@media(max-width:560px){.db-title{font-size:16px}.db-acts{gap:6px;margin-top:8px}.db-b{font-size:13px;padding:6px 8px}.db-msg{font-size:12.5px;margin-bottom:6px}.db-key{display:none}}';
+    + '@media (prefers-reduced-motion:reduce){.db-cell.flip,.db-cell.fill,.db-row.shake{animation:none}}'
+    + ':root[data-motion="off"] .db-cell.flip,:root[data-motion="off"] .db-cell.fill,:root[data-motion="off"] .db-row.shake{animation:none}'
+    + '@media(max-width:560px){.db-key{display:none}.db-msg{font-size:16px}}';
 
   /* ------------------------------------------------------------------ the word */
   function fnv(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
@@ -214,7 +209,7 @@
   function kit() { return !!(window.SGUI && typeof SGUI.stage === 'function' && typeof SGUI.keys === 'function'); }
   function stage(o) {
     return SGUI.stage({ plate: 'daily', name: 'daily', label: 'Daily Bee',
-      hud: { left: statIn(o.hud.left), center: '<div class="db-mid">' + o.hud.center + '</div>', right: statIn(o.hud.right) }, play: o.play, controls: o.controls });
+      cls: o.cls || '', hud: { left: SGUI.exit('Close the Daily Bee'), center: '<div class="sg-mid">' + o.hud.center + '</div>', right: statIn(o.hud.right) }, play: o.play, controls: o.controls });
   }
 
   function cellHtml(ch, st, extra) {
@@ -242,22 +237,22 @@
     return ks;
   }
   function endHtml(D, w, n) {
-    var won = !!D.won, head = won ? 'Solved in ' + D.g.length + (D.g.length === 1 ? ' try' : ' tries') + '. Today’s word:' : 'Today’s word was:';
-    var h = '<div class="db-end' + (doneAt && Date.now() - doneAt < 900 ? ' sg-fx-done' : '') + '" id="db-end">' + boardHtml(D, n, true)
-      + '<p class="db-endh" data-live-prompt="' + esc(head + ' ' + w.w + '.') + '">' + esc(head) + '</p>'
-      + '<div class="db-word" aria-label="' + esc(w.w) + '">' + w.w.split('').map(function (ch) { return cellHtml(ch, won ? 'hit' : '', ''); }).join('') + '</div>'
+    var won = !!D.won, head = won ? 'Solved in ' + D.g.length + (D.g.length === 1 ? ' try!' : ' tries!') : 'Today’s word was';
+    var h = '<div class="db-end' + (doneAt && Date.now() - doneAt < 900 ? ' sg-fx-done' : '') + '" id="db-end">'
+      + '<p class="db-endh" data-live-prompt="' + esc((won ? head + ' Today’s word: ' : head + ' ') + w.w + '.') + '">' + esc(head) + '</p>'
+      + '<div class="db-word" style="--n:' + n + '" aria-label="' + esc(w.w) + '">' + w.w.split('').map(function (ch) { return cellHtml(ch, won ? 'hit' : '', ''); }).join('') + '</div>'
       + (w.p ? '<div class="db-pron">' + esc(w.p) + '</div>' : '')
+      /* the coin is the ledger's: what payG actually paid (0 at the day's cap prints nothing) */
+      + (won && D.coins > 0 ? '<p class="db-coin sg-pay">+' + D.coins + ' coin' + (D.coins === 1 ? '' : 's') + '</p>' : '')
       + '<div class="db-facts">'
       + (w.d ? '<div class="db-fact"><b>Meaning</b>' + esc(w.d) + '</div>' : '')
       + ((w.o || w.r) ? '<div class="db-fact"><b>Origin</b>' + esc(w.o || '') + (w.o && w.r ? '. ' : '') + esc(w.r || '') + '</div>' : '')
       + (w.s ? '<div class="db-fact"><b>In a sentence</b>' + esc(w.s) + '</div>' : '')
       + nextTime(D, w)
-      + '</div>'
-      /* the coin is the ledger's: what payG actually paid (0 at the day's cap prints nothing) */
-      + (won && D.coins > 0 ? '<p class="db-coin">+' + D.coins + ' coin' + (D.coins === 1 ? '' : 's') + ' for spelling it</p>' : '');
+      + '</div>' + boardHtml(D, n, true);
     var L = D.lvr;
     if (L && L.dropped) h += '<div class="db-kind">' + esc(L.line || ('Let’s warm up on ' + (LV_NAME[L.level] || 'an easier level') + '. You can move back up any time.')) + '</div>';
-    else if (L && L.up) h += '<div class="db-kind">Ready for ' + esc(LV_NAME[L.up] || L.up) + '? <button type="button" class="db-b" data-db="up" style="min-height:36px;margin-left:6px">Try it tomorrow</button></div>';
+    else if (L && L.up) h += '<div class="db-kind">Ready for ' + esc(LV_NAME[L.up] || L.up) + '? <button type="button" class="db-b" data-db="up" style="margin-left:6px">Try it tomorrow</button></div>';
     return h + '</div>';
   }
   /* a missed day says how to get it next time, from the kit's own reading of the closest try against
@@ -270,13 +265,15 @@
     if (!k || !k.line || k.k === 'letters') return '';
     return '<div class="db-fact"><b>Next time</b>' + esc((k.label ? k.label + ': ' : '') + k.line) + '</div>';
   }
+  /* while the word is being found: the level, hear it, slowly. When the day is over: hear it, keep it, and out */
   function actsHtml(D) {
-    var back = '<button type="button" class="db-b" data-db="back" aria-label="Back to Play">' + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>Play</button>';
-    var hear = '<button type="button" class="db-b go" data-db="hear">' + ico('volume', 17) + 'Hear it again</button>';
-    var right;
-    if (D.over && !D.won) right = D.rev ? '<button type="button" class="db-b" data-db="rev" disabled>Added to revision</button>' : '<button type="button" class="db-b" data-db="rev">Add to revision</button>';
-    else right = '<button type="button" class="db-b" data-db="slow" aria-label="Hear it slowly">' + (typeof tortoiseSVG === 'function' ? tortoiseSVG(18) : '') + 'Slowly</button>';
-    return '<div class="db-acts">' + back + hear + right + '</div>';
+    if (D.over) return '';
+    return '<div class="db-acts"><span>' + levelChip() + '</span><button type="button" class="db-b go" data-db="hear" aria-label="Hear it again">' + ico('volume', 30) + '</button>'
+      + '<button type="button" class="db-b" data-db="slow" aria-label="Hear it slowly">' + (typeof tortoiseSVG === 'function' ? tortoiseSVG(20) : '') + 'Slowly</button></div>';
+  }
+  function endCtl(D) {
+    var rev = D.won ? '' : D.rev ? '<button type="button" class="sg-btn alt" data-db="rev" disabled>Added to revision</button>' : '<button type="button" class="sg-btn alt" data-db="rev">Add to revision</button>';
+    return '<button type="button" class="sg-btn" data-db="hear">' + ico('volume', 24) + 'Hear it</button>' + rev;
   }
 
   function draw() {
@@ -302,11 +299,11 @@
     var play = '<div class="db-play">' + (D.over ? endHtml(D, w, n)
       : '<div class="db-msg" id="db-msg" data-live-prompt="' + esc(msg) + '">' + esc(msg) + '</div>' + boardHtml(D, n, false)
         + '<div class="db-key" aria-hidden="true"><span>' + SHAPE.hit + ' right place</span><span>' + SHAPE.near + ' in the word</span><span>' + SHAPE.miss + ' not in it</span></div>')
-      + actsHtml(D) + '</div>';
+      + actsHtml(D) + (D.over ? '' : '<div class="db-pal" aria-hidden="true">' + (SGUI.hero ? SGUI.hero('daily') : '') + '</div>') + '</div>';
     /* "Hear it again" sits right above the keys, at the foot of the play area, so on a phone the keys
        alone are the controls row and it stays in the bottom 38% of the stage */
-    var controls = D.over ? '' : '<div class="db-kb" id="db-kb"></div>';
-    host.innerHTML = '<div class="db-wrap">' + stage({ hud: hudFor(D), play: play, controls: controls }) + '</div>';
+    var controls = D.over ? endCtl(D) : '<div class="db-kb" id="db-kb"></div>';
+    host.innerHTML = '<div class="db-wrap">' + stage({ cls: D.over ? (D.won ? 'is-right' : 'sg-end') : '', hud: hudFor(D), play: play, controls: controls }) + '</div>';
     flipRow = -1; shakeRow = false;
     wire(); keyboard(D); fit(); requestAnimationFrame(function () { if (host && host.isConnected) fit(); });
     /* the word is said when the board first appears after a tap, and once more at the end */
@@ -321,9 +318,8 @@
   function hudFor(D) {
     var left = D ? Math.max(0, TRIES - D.g.length) : TRIES, good = D ? goodDays(D) : 0;
     return {
-      left: { n: left, t: left === 1 ? 'try left' : 'tries left', ic: IC_TRY },
-      center: '<div class="db-title">Daily Bee</div><div class="db-when">' + esc(dateLabel()) + ' · ' + levelChip() + '</div>',
-      right: { n: good, t: good === 1 ? 'good day this week' : 'good days this week', ic: IC_SUN }
+      center: '<div class="sg-st-title db-title">Daily Bee</div><div class="sg-under db-when">' + esc(dateLabel()) + '</div>',
+      right: D && D.over ? { n: good, t: good === 1 ? 'good day this week' : 'good days this week', ic: IC_SUN } : { n: left, t: left === 1 ? 'try left' : 'tries left', ic: IC_TRY }
     };
   }
 
@@ -439,7 +435,7 @@
         var n = +(grid.style.getPropertyValue('--n')) || 5, gap = 6;
         grid.style.setProperty('--cell', '26px');   // the play column grows with its board: measured at the old size, a long word on a tall phone kept a board wider than the glass
         var cs = getComputedStyle(play), pw = play.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        var used = 0; [].forEach.call(play.children, function (ch) { if (ch !== grid) used += ch.offsetHeight + parseFloat(getComputedStyle(ch).marginTop) + parseFloat(getComputedStyle(ch).marginBottom); });
+        var used = 0; [].forEach.call(play.children, function (ch) { if (ch !== grid && !ch.classList.contains('db-pal')) used += ch.offsetHeight + parseFloat(getComputedStyle(ch).marginTop) + parseFloat(getComputedStyle(ch).marginBottom); });
         var ph = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used;
         var cell = Math.floor(Math.min(84, (pw - (n - 1) * gap) / n, (ph - (TRIES - 1) * gap) / TRIES));
         grid.style.setProperty('--cell', Math.max(26, cell) + 'px');

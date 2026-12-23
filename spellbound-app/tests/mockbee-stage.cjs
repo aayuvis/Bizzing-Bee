@@ -2,7 +2,8 @@
 
    tests/mockbee-sim.cjs holds the rules on a simulated clock. This holds what only a browser
    can show, at a desktop and on a phone:
-     ROUTE   #/mockbee opens the lobby through its opener; its Back says Play and lands on #/play.
+     ROUTE   #/mockbee opens the lobby through its opener; its one way out is the X (24 Dec 2026; it was a
+             Back pill that said Play), named for a screen reader, and it lands on Explore.
      CHAIR   on the child's turn the requests are drawn in their fixed order and at ONE size;
              a word with no sentence and no alternate pronunciation draws neither button (never
              an empty one); asking a question takes 3 s off the clock on screen; with every
@@ -48,10 +49,10 @@ const seed = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0,
     const lobby = await until(pg, () => state.nav === 'mockbee' && state.mb && state.mb.view === 'lobby' && !!document.querySelector('.sb-stage .mb-mode') && (!SB_LAZY.ready || SB_LAZY.ready('mockbee')));
     /* …and the redraw its last file brings (boot-lazy softRender, 140 ms after a landing) has been and gone */
     if (lobby) { await quietRender(pg); await frames(pg, 2); const lg = await SC.geometry(pg); const lp = await SC.pixels(pg); SC.report(ok, tag + ' lobby', lg, lp, { play: true }); }
-    const backTxt = await pg.evaluate(() => (document.querySelector('.mb-st-hud .mb-back, .mb-back') || {}).innerText || '');
+    const xs = await pg.evaluate(() => [...document.querySelectorAll('.sb-stage .mb-back')].filter(e => e.getClientRects().length).map(e => ({ x: e.classList.contains('sg-exit'), t: e.getAttribute('aria-label') || '' })));
     if (lobby) await pg.click('.mb-back');
     const back = lobby && await until(pg, () => state.nav === 'simple' && state.sTab === 'explore' && /#\/simple\/explore/.test(location.hash));
-    ok(lobby && /Play/.test(backTxt) && back, `${tag} ROUTE: #/mockbee opens the lobby (modes drawn), its Back says "${backTxt.trim()}" and lands on Explore, where the games are`);
+    ok(lobby && xs.length === 1 && xs[0].x && /^Close the Mock/.test(xs[0].t) && back, `${tag} ROUTE: #/mockbee opens the lobby (modes drawn), its one X ("${xs.map(x => x.t).join('", "')}") lands on Explore, where the games are`);
     if (!lobby) { await ctx.close(); continue; }
 
     /* ---- a turn at the microphone ---- */

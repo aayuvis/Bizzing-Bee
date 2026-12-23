@@ -6,7 +6,7 @@
      - #/play/grandprix · #/play/blaster · #/play/honeycomb open the game through arcadePlay
        (the same door a tap uses), and the address reads that while it is up;
      - Back from the game lands on the Play door (Explore in the five-tab layout, #/simple/explore) with the overlay gone;
-     - a game opened by a tap pushes its address, and its own "← Arcade" button leaves it
+     - a game opened by a tap pushes its address, and its own X (#arc-back) leaves it
        without leaving an entry behind that Back would reopen.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/play-routes.cjs                    */
 'use strict';
@@ -40,16 +40,16 @@ const GAMES = [['grandprix', 'beeGrandPrix'], ['blaster', 'typeBlaster'], ['hone
     await pg.evaluate(() => history.back());
     const back = await until(pg, () => !document.querySelector('.arc-play') && state.nav === 'simple' && state.sTab === 'explore' && location.hash === '#/simple/explore', null, 10000);
     ok(back, `Back from ${slug} returns to Explore with the game closed (${await hash()})`);
-    /* a tap pushes the address; ← Arcade leaves it without an entry Back would reopen */
+    /* a tap pushes the address; the X leaves it without an entry Back would reopen */
     await pg.evaluate(k => app.arcadePlay(k), k);
     ok(await until(pg, ([s]) => location.hash === '#/play/' + s && !!document.querySelector('.arc-play'), [slug]), `a tap on ${k} puts #/play/${slug} in the address`);
     await pg.evaluate(() => document.querySelector('#arc-back').click());
     ok(await until(pg, () => !document.querySelector('.arc-play') && state.nav === 'simple' && state.sTab === 'explore' && location.hash === '#/simple/explore', null, 10000),
-      `${k}'s own ← Arcade lands on Explore (${await hash()})`);
+      `${k}'s own X lands on Explore (${await hash()})`);
     await pg.evaluate(() => history.back());
     await until(pg, () => location.hash !== '#/simple/explore', null, 3000);
     const reopened = await pg.evaluate(() => !!document.querySelector('.arc-play'));
-    ok(!reopened, `Back after ← Arcade does not reopen ${k}`);
+    ok(!reopened, `Back after the X does not reopen ${k}`);
     await pg.evaluate(() => { location.hash = '#/play'; });
     await until(pg, () => state.nav === 'simple' && state.sTab === 'explore' && location.hash === '#/simple/explore');
   }

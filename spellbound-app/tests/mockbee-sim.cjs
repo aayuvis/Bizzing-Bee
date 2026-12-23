@@ -31,6 +31,9 @@
      PAY      the random and silent bots earn 0 coins; finishing pays nothing; the perfect
               speller earns one coin per word right plus the contest event at a podium, and the
               finish card says exactly what the ledger took.
+     BAIT     a word the hall prints is never the word it asks (24 Dec 2026): whole bees are walked and every
+              word their screens print is offered to the same bee's draw FIRST; at the moment any word is
+              asked (a turn, a write-along, the written round, the lightning round) it is nowhere on the hall.
      FAMILY   only the profile child is paid and only the profile child's progress moves; the
               guests' names are never written to the household, a device key or a backup.
      OUT      Finish now ends the bee at once and calls no one else to the microphone for the
@@ -128,7 +131,7 @@ function world(opts) {
     escA: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     iconSVG: () => '<svg></svg>', SB_AVATAR: id => '<img src="avatars/' + id + '.webp">', fmtN: n => String(n),
     wordClip: t => 'voice/w/' + t + '.mp3', gameWordsD: () => [], vocBuildCheck: () => null,
-    nextWords: mkNextWords(4242 + (opts.t0 || 0)),
+    nextWords: opts.draw || mkNextWords(4242 + (opts.t0 || 0)),
     homPartners: w => { const g = (DATA.SB_HOM || []).find(x => x.indexOf(String(w).toLowerCase()) >= 0); return g ? g.filter(x => x !== String(w).toLowerCase()) : []; },
     altPron: w => { const o = DATA.SB_ALT_PRON || {}; const k = String(w).toLowerCase(); return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; },
     SB_STORE: { getJSON: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), setJSON: (k, v) => { mem[k] = JSON.stringify(v); stores.push(k + '=' + mem[k]); } },
@@ -170,6 +173,7 @@ function drive(W, kind, o) {
     if (key !== last) {
       last = key;
       const ph = g.phase;
+      if (o.watch) o.watch(g, textOf(W.ctx.MOCKBEE.view()));
       if (ph === 'me') {
         const human = g.atMic && g.atMic.kind === 'player' && !g.atMic.profile;
         const w = g.word.w;
@@ -332,6 +336,25 @@ if (on('CHAIR')) {
   for (let i = 0; i < 6; i++) W4.A.mbAsk('say');
   const t0 = W4.now; W4.run(() => g4.phase !== 'me', 60000);
   ok(g4.phase === 'meDone' && W4.now - t0 <= 30000 - 10 * 3000 + 400, `CHAIR: a turn spent asking runs out and is graded (${((W4.now - t0) / 1000).toFixed(1)}s after the tenth request)`);
+}
+
+/* ================= BAIT: a word the hall prints is never asked ================= */
+if (on('BAIT')) {
+  const REC = new Map(); for (const r of DATA.SB_DATA.nsf || []) if (r && r.w && r.d && /^[a-z]{3,}$/.test(r.w) && !REC.has(r.w)) REC.set(r.w, r);
+  const asked = g => g.phase === 'me' || g.phase === 'practice' ? g.word : g.phase === 'written' && g.wr ? g.words[g.wr.i] : g.phase === 'bolt' && g.bolt ? g.words[g.bolt.i % g.words.length] : null;
+  const NIGHTS = [{ level: 'easy', t0: 71 }, { level: 'medium', t0: 72 }, { level: 'hard', t0: 73, ageBand: '11-13' }, { mode: 'champ', t0: 74, ageBand: '11-13' },
+    { mode: 'family', family: [{}, { name: 'Rose', band: 'adult' }, { name: 'June', band: '6-7' }], t0: 75 }];
+  let printed = 0, asks = 0, took = 0; const leak = [], quiet = [];
+  for (const N of NIGHTS) {
+    const seen = new Set(); let n0 = 0;
+    bee(Object.assign({ bot: 'perfect-keen', watch: (g, t) => { n0++; (t.toLowerCase().match(/[a-z]+/g) || []).forEach(x => seen.add(x)); } }, N));
+    const bait = [...seen].filter(x => REC.has(x)).map(x => REC.get(x)); printed += bait.length; if (!n0 || bait.length < 20) quiet.push(JSON.stringify(N.mode || N.level) + ':' + bait.length);
+    const real = world({ t0: N.t0 }).ctx.nextWords, had = new Set(bait.map(r => r.w));
+    bee(Object.assign({ bot: 'perfect-keen', draw: (c, n, q) => bait.filter(r => !q || !q.filter || q.filter(r)).concat(real(c, n, q)),
+      watch: (g, t) => { const w = asked(g); if (!w) return; asks++; if (had.has(w.w)) took++; if (has(t, w.w)) leak.push((N.mode || N.level) + ' ' + g.phase + ': ' + w.w); } }, N));
+  }
+  ok(!quiet.length && asks >= 60 && took > 0, `BAIT: ${NIGHTS.length} bees walked, ${printed} printed words offered back first, ${asks} words asked (${took} of them bait the hall no longer printed)` + (quiet.length ? ' — too little read: ' + quiet.join(', ') : ''));
+  ok(!leak.length, 'BAIT: at the moment a word is asked it is nowhere on the hall' + (leak.length ? ` — ${leak.length}: ` + [...new Set(leak)].slice(0, 8).join(' · ') : ''));
 }
 
 /* ================= FAMILY BEE NIGHT ================= */

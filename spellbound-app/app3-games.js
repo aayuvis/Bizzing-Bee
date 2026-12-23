@@ -61,15 +61,10 @@ function diffSlice(pool){ const c=active(); const [lo,hi]=diffRange(c);
 function viewDaily(){
   return `<div id="db-host" class="db-host" role="region" aria-label="Today's Daily Bee">${window.SB_DAILY?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
 }
-/* DAILY BUZZ, IN THE SHELL, as it was before 4 Oct (restored 5 Oct 2026): the app's page head (back to Play) and
-   the board under it, daily-buzz.js's, mounted into #dz-host by render(). The loader stands until the lazy file lands.
-   Since 13 Oct (road to 4.5, P3.6) the host is drawn in the shell's art direction — a purple-and-honey stage, the
-   board's own rules in daily-buzz.js scoped to .dz-host — and it is still its own card and its own game. */
+/* DAILY BUZZ: the 4 Oct game (restored 5 Oct 2026), its own card and its own game, on the kit's stage in the games' look since
+   24 Dec 2026. The stage is daily-buzz.js's, mounted into #dz-host by render(); the loader stands until the lazy file lands. */
 function viewDailyBuzz(){
-  let when=''; try{ when=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}); }catch(e){}
-  return `<div class="sb-dailypage" style="max-width:560px;margin:0 auto">
-    ${pageHead('Daily Buzz', esc(when), '', null, 'openGames', 'Play')}
-    <div id="dz-host" class="dz-host" role="region" aria-label="Today's Daily Buzz" style="background:radial-gradient(130% 62% at 50% -8%,color-mix(in srgb,var(--accent,#6C4FE0) 20%,var(--paper,var(--bg2))),color-mix(in srgb,var(--treasure,#F0B429) 6%,var(--paper,var(--bg2))) 64%);border:1px solid color-mix(in srgb,var(--accent,#6C4FE0) 28%,var(--line));border-radius:20px;box-shadow:var(--sh-rest);overflow:hidden">${window.SB_DAILY_BUZZ?'':hiveLoader('getting today\u2019s word ready\u2026')}</div></div>`;
+  return `<div id="dz-host" class="dz-host" role="region" aria-label="Today's Daily Buzz">${window.SB_DAILY_BUZZ?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
 }
 /* WORD FORGE, IN THE SHELL: the stage is forge.js's, mounted into #fg-host by render(). */
 function viewForge(){ return `<div id="fg-host" class="fg-host" role="region" aria-label="Word Forge"></div>`; }

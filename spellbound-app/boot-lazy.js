@@ -260,7 +260,7 @@
     gym: ['words1', 'scrShared', 'scrGames', 'saga2', 'gym', 'sents', 'wordband', 'adv'],   // adv: Champ Dictation's hard list is ADV.pool()
     mockbee: ['words1', 'saga2', 'mockbee', 'wordband'],
     daily: ['words1', 'dailyBee', 'saga2', 'sents', 'words2', 'lore', 'wordband'],
-    buzz: ['dailyBuzz'],
+    buzz: ['dailyBuzz', 'saga2'],
     analogy: ['words1', 'anlData', 'anlUI', 'wordband'],   // saga2: the engine kit (SGUI.stage, SGUI.keys)
     placement: ['words1', 'placeData', 'placeUI'],
     curriculum: ['words1', 'trail', 'trailCode', 'concepts', 'objectives', 'gradeMap'],

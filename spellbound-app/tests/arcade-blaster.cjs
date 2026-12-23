@@ -12,6 +12,8 @@
      T3 a wrong commit holds: the word stays up, every glitch frozen, until Continue
      T1 a random bot earns 0 coins            T2 and scores < 25% of a perfect bot
         (the perfect bot is paid one coin a word, through the wallet's own ledger)
+     K  every fourth glitch is golden and its word mends a lost shield (never past three); a word is worth 50 + 10 a
+        letter however many came before it: no combo (24 Dec 2026)
      L  SB_LEVEL.after('typeBlaster', right÷met) once a round; sfx('wrong') on a miss
      T4 at 4× CPU throttle a glitch falls in real time ± 3% (the shared fixed-step clock)
      T11 a phone (390×844, touch): keys ≥ 40px tall, none below the fold or covered, and
@@ -128,6 +130,23 @@ async function stageCheck(pg, label) {
   ok(m.frozen, 'every glitch is frozen while the miss card is up');
   ok(m.shield[0] === 2 && m.gone, `a wrong commit costs one shield (${m.shield[0]}); Enter is Continue and the game resumes`);
   ok(m.wrongSfx, "the miss plays sfx('wrong')");
+
+  /* K · the golden glitch, and what a word is worth */
+  console.log('\n  K · a golden glitch mends a shield');
+  const k = await pg.evaluate(async () => { const key = x => window.dispatchEvent(new KeyboardEvent('keydown', { key: x, bubbles: true }));
+    const U = (f, ms) => new Promise(r => { const t0 = performance.now(); (function w() { if (f() || performance.now() - t0 > ms) r(f()); else setTimeout(w, 30); })(); });
+    const log = [], s0 = _tb.state().shield;
+    for (let n = 0; n < 6 && !_tb.state().over; n++) {
+      if (!await U(() => _tb.target() && !_tb.state().holding, 20000)) break;
+      const b = _tb.state(), f = b.foes.find(x => x.id === b.target), t = _tb.target(), drawn = !!document.querySelector('.tb-foe.gold[data-id="' + b.target + '"]');
+      for (const ch of t) key(ch); key('Enter'); await new Promise(r => setTimeout(r, 120));
+      const a = _tb.state(); log.push({ gold: f.gold, drawn, from: b.shield, to: a.shield, pts: a.score - b.score, want: 50 + 10 * t.length, said: [...document.querySelectorAll('.tb-burst b')].map(e => e.textContent).join() });
+      await U(() => _tb.state().over || _tb.target() !== t, 3000); }
+    return { s0, log }; });
+  const gold = k.log.filter(x => x.gold), plain = k.log.filter(x => !x.gold);
+  ok(k.s0 === 2 && gold.length >= 1 && gold[0].drawn && gold[0].from === 2 && gold[0].to === 3 && /mended/i.test(gold[0].said), `K · a shield down, the golden glitch's word mends it: ${gold.map(x => x.from + '→' + x.to).join(', ') || 'none came'} ("${gold.length ? gold[0].said : ''}")`);
+  ok(plain.length >= 2 && plain.every(x => x.to === x.from && !x.drawn) && k.log.every(x => x.to <= 3), `K · no other glitch does, and never past three (${k.log.map(x => x.to).join(' ')})`);
+  ok(k.log.length >= 4 && k.log.every(x => x.pts === x.want), `K · a word is worth the same however many came before it (${k.log.map(x => x.pts).join(' ')}; 50 + 10 a letter)`);
   await close(pg);
 
   /* T1 / T2 · bots (Easy: six words) */

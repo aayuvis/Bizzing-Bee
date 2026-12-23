@@ -13,6 +13,9 @@
      C  the clock is fixed per level (Easy 3:00 … Champ 2:00); lives 3; "Out of lives"; "+1"
      L  SB_LEVEL.after('honeycombRun', right÷met) once a round; sfx('wrong') on a miss
      T4 at 4× CPU throttle the round clock runs on the shared clock's real time ± 3%
+     W  the way (24 Dec 2026): on Easy arrows run from the bee to the next shut gate's flower, one open cell at a
+        time, and on to the next gate once it opens; on Champ there are none
+     E  a round ends on ONE card, with its best and what it paid (it was two in a row)
      T11 desktop: the D-pad's bottom row is on screen; phone: the D-pad is centred, and a spell
         card brings up on-screen keys ≥ 40px that spell the word
 
@@ -77,8 +80,12 @@ const wallet = pg => pg.evaluate(() => { try { return BZ_WALLET.balance(walletWh
       out.ateLast = _maze.state().dots === 0; _maze.want([0, 0]); }
     out.dotsWin = !out.ateLast || _maze.state().over || !!document.querySelector('#arc-host .sg-endcard');
     out.reach0 = _maze.reachHive();
+    const road = i => { const s = _maze.state(), g = s.gates[i], w = _maze.way(); let c = Math.round(s.px), r = Math.round(s.py);
+      for (const [x, y] of w) { if (Math.abs(x - c) + Math.abs(y - r) !== 1 || !_maze.openAt(x, y)) return 'a break at ' + x + ',' + y; c = x; r = y; }
+      return w.length && c === g.fc && r === g.fr ? 'ok' : 'ends at ' + c + ',' + r + ' (' + w.length + ' cells), the flower is at ' + g.fc + ',' + g.fr; };
+    out.way0 = road(0);
     const e0 = earnedSoFar();
-    for (let i = 0; i < 3; i++) { const r = await _gate(i); out['g' + i] = r.open; }
+    for (let i = 0; i < 3; i++) { const r = await _gate(i); out['g' + i] = r.open; if (i === 0) out.way1 = road(1); }
     out.reach3 = _maze.reachHive();
     /* three open: stand at the last gate's flower, decline the card, push into the shut gate */
     const g4 = _maze.state().gates[3]; _maze.warp(g4.fc, g4.fr); await _U(() => _maze.state().card === 'gate', 4000);
@@ -91,6 +98,10 @@ const wallet = pg => pg.evaluate(() => { try { return BZ_WALLET.balance(walletWh
     const end = document.querySelector('#arc-host .sg-endcard');
     out.won = !!end && /Home to the hive/.test(end.textContent); out.endTitle = end ? end.querySelector('.sg-end-h').textContent : '';
     out.lv = _lvCalls.slice(); out.met = _maze.state().met; out.right = _maze.state().right;
+    const vis = [...document.querySelectorAll('.arc-play .sg-endcard, .arc-play-result')].filter(e => e.getClientRects().length);
+    out.ends = vis.length; out.best = !!end && !!end.querySelector('.sg-end-best'); out.pay = end && end.querySelector('.sg-pay') ? end.querySelector('.sg-pay').textContent.trim() : '';
+    const cont = document.querySelector('#sg-cont'); if (cont) cont.click(); await _U(() => !document.querySelector('.arc-play'), 4000);
+    out.left = !document.querySelector('.arc-play') && !document.querySelector('.arc-play-result');
     return out; });
   const w1 = await wallet(pg);
   ok(g.t0 >= 179 && g.t0 <= 180, `C · Easy's clock starts at 3:00 (${g.t0.toFixed(1)} s)`);
@@ -100,6 +111,8 @@ const wallet = pg => pg.evaluate(() => { try { return BZ_WALLET.balance(walletWh
   ok(g.shutHolds, 'the fourth gate holds shut: pushing into it goes nowhere and wins nothing');
   ok(g.g3 && g.reach4, 'the fourth word opens the last gate, and only then can the hive be reached');
   ok(g.won, `flying into the hive through all four gates wins ("${g.endTitle}")`);
+  ok(g.way0 === 'ok' && g.way1 === 'ok', `W · on Easy the arrows lead, one open cell at a time, to the next shut gate's flower, and on to the next one (${g.way0} · ${g.way1})`);
+  ok(g.ends === 1 && g.best && /\+4\b/.test(g.pay) && g.left, `E · one end card, with the best and the pay on it ("${g.pay}"), and Done leaves the game — no second card (${g.ends} drawn, left ${g.left})`);
   ok(g.coins === 4 && w1 - w0 === 4, `one coin a flower word: ${g.coins} for 4 gates (wallet +${w1 - w0})`);
   ok(g.lv.length === 1 && g.lv[0][0] === 'honeycombRun' && g.lv[0][1] === 1, `L · SB_LEVEL.after once with right÷met: ${JSON.stringify(g.lv)} (${g.right}/${g.met})`);
   await close(pg);
@@ -144,15 +157,16 @@ const wallet = pg => pg.evaluate(() => { try { return BZ_WALLET.balance(walletWh
   /* C · Champ's clock, and Out of lives */
   console.log('\n  C · clocks and lives');
   await launch(pg, 'champ');
-  const c2 = await pg.evaluate(async () => { const t = _maze.state().t;
+  const c2 = await pg.evaluate(async () => { const t = _maze.state().t, way = _maze.way().length;
     /* fly straight into a moth, three times (two seconds of grace after each hit) */
     for (let k = 0; k < 8 && !_maze.state().over && _maze.state().lives > 0; k++) { const L = _maze.state().lives;
       await _U(() => { const mo = _maze.state().moths[0]; if (mo) _maze.warp(mo.px, mo.py); return _maze.state().lives < L || _maze.state().over; }, 3500);
       await new Promise(r => setTimeout(r, 2100)); }
     await _U(() => !!document.querySelector('#arc-host .sg-endcard'), 4000);
     const end = document.querySelector('#arc-host .sg-endcard');
-    return { t, lives: _maze.state().lives, title: end ? end.querySelector('.sg-end-h').textContent : '' }; });
+    return { t, way, lives: _maze.state().lives, title: end ? end.querySelector('.sg-end-h').textContent : '' }; });
   ok(c2.t >= 119 && c2.t <= 120, `C · Champ's clock starts at 2:00 (${c2.t.toFixed(1)} s)`);
+  ok(c2.way === 0, `W · on Champ no arrows lead the way (${c2.way} cells)`);
   ok(c2.lives === 0 && c2.title === 'Out of lives', `C · three hits and the round ends "Out of lives" ("${c2.title}")`);
   await close(pg);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs[0] : ''));

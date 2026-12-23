@@ -217,7 +217,7 @@
   var PLAY_SLUG = { grandprix: 'beeGrandPrix', blaster: 'typeBlaster', honeycomb: 'honeycombRun' };
   function playRoute(k) { for (var s in PLAY_SLUG) if (PLAY_SLUG[s] === k) return 'play/' + s; return k ? 'play/' + k : null; }
   function overlayRoute() { try { var el = document.querySelector('.arc-play[data-route]'); return el ? el.getAttribute('data-route') : null; } catch (e) { return null; } }
-  /* the overlay's own way out (← Arcade): step back over its entry so Back does not reopen it */
+  /* the overlay's own way out (its X): step back over its entry so Back does not reopen it */
   function leaveOverlay() {
     try { if (history.state && history.state.ov) { history.back(); return; } } catch (e) {}
     syncHash(); try { render(); } catch (e) {}

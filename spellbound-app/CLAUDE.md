@@ -133,6 +133,25 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
   `tools/books-pdf.cjs` makes them (it bakes the page's colour filter into the picture first: a CSS filter made one volume 140 MB).
 
+## The games' one look (24 Dec 2026) — READ FIRST before drawing anything in a game
+Owner: "The graphics and UI of other games is not the best either", "Make the design modern but kid friendly. I love the work of the uprooters club
+app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and routes did not change unless a line below says so.
+- **One solid bright colour and one character a game.** `LOOKS` (saga2.js) names the character; `[data-look="<look>"]` (saga2.css, "THE LOOK")
+  sets the colour and everything worked out from it, light and dusk. `SGUI.stage` reads the look from its `name` (`lookOf`) or `o.look`. The arcade's
+  overlay wears the same through `ARC_LOOK` (app3.js): `.arc-play[data-look]`, `.arc-menu[data-look]`. A new game is one `LOOKS` row, one colour row in
+  each mode and an `ARC_LOOK` row if it is an overlay. Never a second palette, border or shadow inside a game's own CSS.
+- **The parts are the kit's**: `SGUI.exit` (the one X, 48px), `SGUI.prog(i, n, label)` (segments; a bar past 20), `.sg-st-n` (the number pill, right),
+  `.sg-ans` (white answer blocks), `.sg-btn` (ONE dark button; `.alt` is the quieter one), `.sg-panel`, `.sg-key`, `SGUI.hero(look)`, `sg-end` +
+  `.sg-score` + `.sg-pay` (a round's end: the score is the biggest thing on it). Colours are variables (`--g --gi --soft --block --btn --ok --bad …`), never a hex.
+- **An arcade round ends on ONE card.** `SGUI.result` is it: it saves the best the moment it is drawn (`SB_ARC_ROUND.end`; Play again used to lose it), prints
+  what the round paid and offers the missed words for Review. app3's second card (`arcadeResult`) is deleted.
+- **Honeycomb Run**: the next gate's flower wears a ring and arrows show the way (`GUIDE`: always on Easy, after 6 s / 12 s without a gate on Medium /
+  Hard, never on Champ); gates carry their number; the bee flies about a third faster and the moths keep their share of it (`CFG`); the comb is
+  solid cells on a light floor by day.
+- **Type Blaster**: every fourth glitch is golden and mends a lost shield (`f.gold`); a right word goes off in chips (`burst`, still under Calm). Its
+  **combo is gone** (score = 50 + 10 a letter): the house has no run counters, and it had one.
+- **The plain Mock Bee never asks a word its own screen prints** (`MB_COPY` + `mbShown`, as Team Night's `TN_COPY`): a line added to its screens goes in there.
+
 ## Bee Simple — the five-tab layout's own notes (23 Dec 2026) — READ FIRST
 Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating new
 … it also simplifies the ui in terms of how kids learn spelling … then I can decide what to keep in current bizzing bee and

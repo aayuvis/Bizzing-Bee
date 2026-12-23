@@ -11,6 +11,9 @@
    Its own card on the Play tab (SB_PLAY_CARDS 'dailyBuzz', GAMES-LEDGER.md). No level: the word is
    the same for every child, as it was. One change: a day whose word the screen itself prints (DAILY,
    SPELL, MARCH in March) takes the next word instead (todaysWord). Guard: tests/daily-buzz.cjs.
+   24 Dec 2026: drawn in the games' look (saga2.css "THE LOOK"; owner: "Make the design modern but kid friendly"): the kit's
+   full-screen stage, one bright colour, Waggle beside the board, solid tiles. The game underneath is still the 4 Oct game: the same
+   words, tries, colours' meaning, keyboard, record and Share your grid.
    ---- the original header ----
    A Wordle-style daily spelling puzzle: one 5-letter word a day,
    six tries, green/amber/grey deduction, and a spoiler-free
@@ -28,64 +31,50 @@
 (function () {
   // Curated answer pool — common, age-8–15-friendly 5-letter words.
   var WORDS = ("apple beach bloom brave bread brick bring brush chair chalk charm chase cheer chess chief child clean clear climb cloud coach crane crawl cream crown crumb daily dance dizzy dodge dream dress drink drive eager eagle early earth feast fetch field fight flame float flock flood floor flour focus force frame fresh frost fruit ghost giant glade glare glass gleam globe glory grace grain grand grape grasp grass great green greet grind groan group growl guard guest guide happy heart honey hound house human ivory jelly jolly juice knack knead knife knock koala laugh learn ledge lemon light lodge lucky lunar magic march match merry mirth month mouse mount music never noble ocean olive onion order otter panda paint peace pearl pedal petal photo piano pilot pixel plaid plane plant plaza pluck point polar pound power press pride prize proud pulse quack quart queen query quest quick quiet quilt quote raise ranch reach react ready realm rhyme river roast robin round royal salad scale scarf scene scent scoop score scout scrub sense serve shade shake shape share sharp sheep shelf shine shore short shout shrub siren skate skill slate sleek sleep slice slime slope small smart smile smoke snack snail sneak solar solid sound south space spark speak spell spend spice spine spoke spoon sport spray sprig squad stack staff stage stair stalk stamp stand stare steam steel stern stick sting stone store storm story stove strap straw strip study sugar suite sunny swarm sweat sweep sweet swift swirl table taste teach thank theme thick thief thing think thorn three throw thumb tiger toast token torch tower track trade trail train tramp trash treat trend trial tribe trick troop trout truce truck trunk trust truth twist ulcer uncle under unite upper urban usher valid value vapor vault verse video vigor vivid vocal voice vowel wagon waltz waste watch water weave wheat wheel where which whisk white whole world worth wound woven wrist write yield young youth zebra zesty").split(/\s+/);
-  var GREET = "The morning word is greying — spell it back before the sixth try.";
+  var GREET = "Spell the word of the day. You have six tries.";
+  var KEYL = ['right place', 'in the word', 'not in it'];
 
-  var css = ''
-    + '.dz-ov{position:fixed;inset:0;z-index:80;background:var(--bg,#FBF7EC);overflow:auto;display:flex;flex-direction:column;font-family:var(--body,"Hanken Grotesk",system-ui,sans-serif);color:var(--text,#241E33)}'
-    + '.dz-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--honey,#F0B429)}'
-    + '.dz-top .dz-back{font:600 14px var(--body,sans-serif);border:1px solid var(--line,#EADFC8);background:var(--panel,#fff);border-radius:999px;padding:6px 14px;cursor:pointer;color:inherit}'
-    + '.dz-title{font:800 18px var(--display,"Fraunces",serif);letter-spacing:-.01em}'
-    + '.dz-sub{font:600 11px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--honey,#B8860B);margin-left:auto}'
-    + '.dz-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto;width:100%;padding:10px 14px 18px}'
-    + '.dz-msg{min-height:26px;font:600 14px var(--body,sans-serif);color:var(--muted,#7A6E5C);text-align:center;padding:6px 0}'
-    + '.dz-grid{display:grid;grid-template-rows:repeat(6,1fr);gap:7px;margin:4px 0}'
-    + '.dz-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}'
-    + '.dz-cell{width:56px;height:56px;display:grid;place-items:center;font:800 28px var(--mono,"Sono",monospace);text-transform:uppercase;'
-    + 'border:2px solid var(--line,#D7CDB6);border-radius:10px;color:var(--text,#241E33);background:transparent;transition:transform .12s ease}'
-    + '.dz-cell.pop{animation:dz-pop .12s ease}'
-    + '.dz-cell.flip{animation:dz-flip .5s ease forwards}'
-    + '.dz-cell.hit{background:#3AA55C;border-color:#3AA55C;color:#fff}'
-    + '.dz-cell.near{background:#E8A33D;border-color:#E8A33D;color:#fff}'
-    + '.dz-cell.miss{background:#8B857B;border-color:#8B857B;color:#fff}'
-    + '.dz-row.shake{animation:dz-shake .4s}'
-    + '@keyframes dz-pop{50%{transform:scale(1.12)}}'
-    + '@keyframes dz-flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}'
-    + '@keyframes dz-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'
-    + '.dz-keys{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}'
-    + '.dz-krow{display:flex;gap:5px;justify-content:center;width:100%}'
-    + '.dz-k{flex:1;max-width:38px;height:50px;border:none;border-radius:8px;background:var(--surface2,#EDE7D8);color:var(--text,#241E33);'
-    + 'font:700 15px var(--body,sans-serif);text-transform:uppercase;cursor:pointer;display:grid;place-items:center;transition:.1s}'
-    + '.dz-k.wide{max-width:64px;font-size:12px;font-weight:800}'
-    + '.dz-keys.abc .dz-k{max-width:62px;min-width:0}'
-    + '.dz-k.hit{background:#3AA55C;color:#fff}.dz-k.near{background:#E8A33D;color:#fff}.dz-k.miss{background:#8B857B;color:#fff}'
-    + '.dz-k:active{transform:translateY(1px)}'
-    + '.dz-done{text-align:center;padding:14px 0}'
-    + '.dz-done h3{font:800 24px var(--display,serif);margin:0 0 6px}'
-    + '.dz-stats{display:flex;gap:10px;justify-content:center;margin:12px 0}'
-    + '.dz-stat{background:var(--panel,#fff);border:1px solid var(--line,#EADFC8);border-radius:12px;padding:8px 14px;min-width:66px}'
-    + '.dz-stat b{display:block;font:800 22px var(--display,serif);line-height:1}'
-    + '.dz-stat span{font:600 10px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#7A6E5C)}'
-    + '.dz-share{font:700 15px var(--body,sans-serif);background:var(--honey,#F0B429);color:#2B2117;border:none;border-radius:999px;padding:12px 26px;cursor:pointer;box-shadow:0 4px 0 #C8891B}'
-    + '@media(max-width:400px){.dz-cell{width:48px;height:48px;font-size:24px}.dz-k{height:46px}}'
-    /* in the shell the top bar and the tab bar share a phone's height with the board: the whole
-       keyboard stays above the tab bar on a 390x844 phone (keys stay 44px targets) */
-    + '@media(max-width:479px){.sbs .sbs-mainf.sb-content:has(.dz-host){padding-left:8px;padding-right:8px}}'   // the five-tab frame's gutter left seven keys a row 41px each
-    + '@media(max-width:440px) and (max-height:900px){.dz-cell{width:44px;height:44px;font-size:22px}.dz-grid,.dz-row{gap:6px}.dz-k{height:44px}.dz-body{padding:6px 10px 12px}.dz-msg{font-size:13px;padding:4px 0}}'
-    /* P3.6 (road to 4.5, rubric N2): IN THE SHELL the board wears the family's art direction — purple and honey,
-       Fraunces, the shell's tokens — instead of the old cream sheet. Scoped to app3's host (.dz-host), so the game,
-       its rules, ids and sizes are the 4 Oct game's. The tile colours are fixed (white on green 4.6:1, ink on honey,
-       white on slate 5.5:1) so they read the same in every look; the empty board is honey on the paper. */
-    + '.dz-host .dz-msg{font:italic 700 15px/1.35 var(--display,"Fraunces",serif);color:var(--text,#241E33)}'
-    + '.dz-host .dz-cell{border-radius:12px;font-family:var(--display,"Fraunces",serif);color:var(--text,#241E33);'
-    + 'border-color:color-mix(in srgb,var(--treasure,#F0B429) 45%,var(--line,#D7CDB6));background:color-mix(in srgb,var(--treasure,#F0B429) 9%,var(--paper,#fff))}'
-    + '.dz-host .dz-cell:not(:empty){border-color:var(--accent,#6C4FE0)}'
-    + '.dz-host .dz-cell.hit,.dz-host .dz-k.hit{background:#2F8F57;border-color:#2F8F57;color:#fff}'
-    + '.dz-host .dz-cell.near,.dz-host .dz-k.near{background:#F0B429;border-color:#F0B429;color:#2B2117}'
-    + '.dz-host .dz-cell.miss,.dz-host .dz-k.miss{background:#6B6577;border-color:#6B6577;color:#fff}'
-    + '.dz-host .dz-k{border:1px solid var(--line,#EADFC8);font-family:var(--display,"Fraunces",serif);font-weight:800}'
-    + '.dz-host .dz-k.wide{background:color-mix(in srgb,var(--accent,#6C4FE0) 16%,var(--surface2,#EDE7D8));color:var(--accent,#6C4FE0)}'
-    + '.dz-host .dz-done h3{color:var(--text,#241E33)}.dz-host .dz-stat{background:var(--paper,#fff);border-color:color-mix(in srgb,var(--accent,#6C4FE0) 24%,var(--line,#EADFC8))}'
-    + '.dz-host .dz-stat b{color:var(--accent,#6C4FE0)}';
+  var css = [
+    '.sb-content:has(>.dz-host){max-width:none!important;padding:0!important}',
+    '.dz-play{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;min-height:0;box-sizing:border-box}',
+    '.dz-msg{max-width:26em;margin:0;font:900 clamp(19px,4.8cqw,26px)/1.12 var(--display);letter-spacing:-.03em;color:var(--gi);text-align:center;text-wrap:balance}',
+    '.dz-msg:empty{display:none}',
+    '.dz-grid{--cell:52px;display:grid;gap:6px}',
+    '.dz-row{display:grid;grid-template-columns:repeat(5,var(--cell));gap:6px;justify-content:center}',
+    '.dz-cell{width:var(--cell);height:var(--cell);box-sizing:border-box;display:grid;place-items:center;border-radius:calc(var(--cell)*.26);font:900 calc(var(--cell)*.56)/1 var(--sans);text-transform:uppercase;color:var(--text);background:var(--soft)}',
+    '.dz-row.on .dz-cell{background:var(--sg-grain),var(--block);box-shadow:0 calc(var(--cell)*.08) 0 var(--edge)}',
+    '.dz-cell.pop{animation:dz-pop .14s ease-out}.dz-cell.flip{animation:dz-flip .5s ease both}.dz-row.shake{animation:dz-shake .4s}',
+    '.dz-cell.hit{background:var(--sg-grain),#137A3C;color:#fff}',
+    '.dz-cell.near{background:var(--sg-grain),#FFC233;color:#14161A}',
+    '.dz-cell.miss{background:var(--gi);color:var(--g);opacity:.62}',
+    '@keyframes dz-pop{0%{transform:scale(.86)}100%{transform:none}}',
+    '@keyframes dz-flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}',
+    '@keyframes dz-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}',
+    '.dz-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:700 14px/1.3 var(--sans);color:var(--gi)}',
+    '.dz-key span{display:inline-flex;align-items:center;gap:7px}.dz-key i{width:16px;height:16px;border-radius:5px}',
+    '.dz-key .hit{background:#137A3C}.dz-key .near{background:#FFC233}.dz-key .miss{background:var(--gi);opacity:.62}',
+    '.dz-pal{position:absolute;right:0;bottom:4px;height:min(300px,46%);pointer-events:none;display:none}.dz-pal .sg-hero{height:100%;width:auto}',
+    '#dz-foot{width:100%}',
+    '.dz-keys{display:flex;flex-direction:column;gap:6px;align-items:center;width:min(100%,620px);margin:0 auto}',
+    '.dz-krow{display:flex;gap:5px;justify-content:center;width:100%}',
+    '.dz-k{flex:1;max-width:56px;min-width:0;height:50px;padding:0;border:0;border-radius:14px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 4px 0 var(--edge);font:900 19px/1 var(--sans);text-transform:uppercase;cursor:pointer;display:grid;place-items:center}',
+    '.dz-k.wide{max-width:88px;flex:1.5;font-size:15px;text-transform:none}',
+    '.dz-keys.abc .dz-k{max-width:62px}',
+    '.dz-k.go{background:var(--btn);color:var(--btn-t)}',
+    '.dz-k.hit{background:#137A3C;color:#fff}.dz-k.near{background:#FFC233;color:#14161A}.dz-k.miss{background:var(--soft);color:var(--gi);box-shadow:none;opacity:.62}',
+    '.dz-k:active{transform:translateY(3px)}.dz-k:focus-visible{outline:3px solid var(--gi);outline-offset:2px}',
+    '.dz-done{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,460px);text-align:center}',
+    '.dz-done h3{margin:0;font:900 clamp(30px,8.6cqw,48px)/.98 var(--display);letter-spacing:-.045em;color:var(--gi);text-wrap:balance}',
+    '.dz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}',
+    '.dz-stat{padding:12px 8px;border-radius:20px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 5px 0 var(--edge)}',
+    '.dz-stat b{display:block;font:900 30px/1 var(--sans);letter-spacing:-.04em}.dz-stat span{font:700 15px/1.3 var(--sans);color:var(--muted)}',
+    '.dz-note{min-height:20px;margin:0;font:700 15px/1.3 var(--sans);color:var(--gi);white-space:pre-line}',
+    '@container sgstage (min-width:1000px){.dz-pal{display:block}}',
+    '@container sgstage (max-width:560px){.dz-play{gap:9px}.dz-k{height:46px}}',
+    '@container sgstage (max-height:660px){.dz-key{display:none}}',
+    '@media (prefers-reduced-motion:reduce){.dz-cell.pop,.dz-cell.flip,.dz-row.shake{animation:none}}',
+    ':root[data-motion="off"] .dz-cell.pop,:root[data-motion="off"] .dz-cell.flip,:root[data-motion="off"] .dz-row.shake{animation:none}'
+  ].join('\n');
 
   function todayIndex() {
     var d = new Date();
@@ -99,14 +88,14 @@
      on the list is the day's word instead. Everything is read from the copy, so a new line of copy is
      covered without a list to keep in step. (tests/daily-buzz.cjs plays those days.) */
   var OWN = {};
-  (GREET + ' daily buzz ' + 'january february march april may june july august september october november december '
+  (GREET + ' ' + KEYL.join(' ') + ' daily buzz tries used solved played enter delete close share ' + 'january february march april may june july august september october november december '
     + 'monday tuesday wednesday thursday friday saturday sunday').toLowerCase().split(/[^a-z]+/).forEach(function (w) { if (w) OWN[w] = 1; });
   function todaysWord() { var i = todayIndex(); for (var n = 0; n < WORDS.length && OWN[WORDS[i]]; n++) i = (i + 1) % WORDS.length; return WORDS[i]; }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function load() { try { return SB_STORE.getJSON('daily', {}) || {}; } catch (e) { return {}; } }
   function save(s) { try { SB_STORE.setJSON('daily', s); } catch (e) {} }
 
-  var overlay = null, answer = '', guesses = [], cur = '', over = false, won = false, kbState = {}, day = '', flipRow = -1, keyOn = false;
+  var overlay = null, answer = '', guesses = [], cur = '', over = false, won = false, kbState = {}, day = '', flipRow = -1, keyOn = false, sizeOn = false;
 
   function evalGuess(g) {
     var res = ['miss', 'miss', 'miss', 'miss', 'miss'], pool = answer.split('');
@@ -116,12 +105,13 @@
   }
   function rank(a, b) { var o = { miss: 0, near: 1, hit: 2 }; return o[b] > o[a] ? b : a; }
 
+  /* the kit (the stage, the X, the character) is in this door's lazy group; until it has run, the hive loader */
+  function kit() { return !!(window.SGUI && typeof SGUI.stage === 'function' && typeof SGUI.exit === 'function'); }
   function render() {
-    var b = overlay.querySelector('#dz-body');
-    var rowsN = 6;
-    var html = '<div class="dz-msg" id="dz-msg" data-live-prompt="">' + GREET + '</div><div class="dz-grid" id="dz-grid">';
-    for (var r = 0; r < rowsN; r++) {
-      html += '<div class="dz-row" data-r="' + r + '">';
+    if (!kit()) { overlay.innerHTML = typeof hiveLoader === 'function' ? hiveLoader('getting today’s word ready…') : ''; try { SB_LAZY.need('buzz', function () { if (overlay && overlay.isConnected && kit()) render(); }); } catch (e) {} return; }
+    var html = '<div class="dz-grid" id="dz-grid">';
+    for (var r = 0; r < 6; r++) {
+      html += '<div class="dz-row' + (!over && r === guesses.length ? ' on' : '') + '" data-r="' + r + '">';
       var g = guesses[r], ev = g ? evalGuess(g) : null;
       for (var c = 0; c < 5; c++) {
         var ch = g ? g[c] : (r === guesses.length ? (cur[c] || '') : '');
@@ -132,10 +122,28 @@
       html += '</div>';
     }
     html += '</div>';
-    html += '<div id="dz-foot" style="width:100%">' + (over ? doneHtml() : keyboardHtml()) + '</div>';
-    b.innerHTML = html; flipRow = -1;
-    if (!over) wireKeys();
-    else wireShare();
+    var used = guesses.length, key = ['hit', 'near', 'miss'].map(function (k, i) { return '<span><i class="' + k + '"></i>' + KEYL[i] + '</span>'; }).join('');
+    var play = over ? doneHtml(html) : '<div class="dz-msg" id="dz-msg" data-live-prompt="">' + (used ? '' : GREET) + '</div>' + html + '<div class="dz-key" aria-hidden="true">' + key + '</div>';
+    overlay.innerHTML = '<div class="dz-wrap">' + SGUI.stage({ name: 'buzz', plate: 'daily', label: 'Daily Buzz', region: false, cls: over ? (won ? 'is-right' : 'sg-end') : '',
+      hud: { left: SGUI.exit('Close Daily Buzz'), center: '<div class="sg-mid"><h1 class="sg-st-title">Daily Buzz</h1>' + (over ? '' : SGUI.prog(used, 6, used + (used === 1 ? ' try' : ' tries') + ' used')) + '</div>', right: '<span class="sg-st-n">' + used + '</span><span class="sg-st-t">of 6 tries</span>' },
+      play: '<div class="dz-play" id="dz-body">' + play + (over ? '' : '<div class="dz-pal" aria-hidden="true">' + SGUI.hero('buzz') + '</div>') + '</div>',
+      controls: '<div id="dz-foot">' + (over ? '<button type="button" class="sg-btn dz-share" id="dz-share">Share your grid</button>' : keyboardHtml()) + '</div>' }) + '</div>';
+    flipRow = -1;
+    if (!over) wireKeys(); else wireShare();
+    fit(); requestAnimationFrame(function () { if (overlay && overlay.isConnected) fit(); });
+  }
+  /* the tiles are the largest that fit the play area both ways, 56px at most (the size this board always had) */
+  function fit() {
+    try { if (SGUI.stageFit) SGUI.stageFit(); } catch (e) {}
+    try {
+      var grid = overlay.querySelector('.dz-grid'), play = overlay.querySelector('.dz-play'); if (!grid || !play) return;
+      grid.style.setProperty('--cell', '30px');
+      var used = 0, box = grid.parentElement, gap = parseFloat(getComputedStyle(box).rowGap) || 0, n = 0;
+      [].forEach.call(box.children, function (ch) { if (ch.classList.contains('dz-pal') || !ch.offsetHeight) return; n++; if (ch !== grid) used += ch.offsetHeight; });
+      var ph = play.clientHeight - used - gap * Math.max(0, n - 1), pw = play.clientWidth;
+      grid.style.setProperty('--cell', Math.max(30, Math.floor(Math.min(56, (ph - 30) / 6, (pw - 24) / 5))) + 'px');
+    } catch (e) {}
+    if (!sizeOn) { sizeOn = true; window.addEventListener('resize', function () { if (overlay && overlay.isConnected) requestAnimationFrame(fit); }); }
   }
   /* ON A PHONE THE KEYS ARE 44px TARGETS (road to 4.5, P3.10): ten across a 390px phone left each key 29px wide, so
      below 480px the alphabet comes in rows of seven — the engine kit's own layout (SGUI.keys KB_ABC), which Daily Bee
@@ -146,24 +154,22 @@
     var h = '<div class="dz-keys' + (narrow ? ' abc' : '') + '">';
     rows.forEach(function (row, i) {
       h += '<div class="dz-krow">';
-      if (!narrow && i === 2) h += '<button class="dz-k wide" data-k="enter">Enter</button>';
+      if (!narrow && i === 2) h += '<button class="dz-k wide go" data-k="enter">Enter</button>';
       row.split('').forEach(function (ch) { h += '<button class="dz-k ' + (kbState[ch] || '') + '" data-k="' + ch + '">' + ch + '</button>'; });
       if (!narrow && i === 2) h += '<button class="dz-k wide" data-k="back" aria-label="Delete">⌫</button>';
-      if (narrow && i === 3) h += '<button class="dz-k" data-k="back" aria-label="Delete">⌫</button><button class="dz-k" data-k="enter" aria-label="Enter">⏎</button>';
+      if (narrow && i === 3) h += '<button class="dz-k" data-k="back" aria-label="Delete">⌫</button><button class="dz-k go" data-k="enter" aria-label="Enter">⏎</button>';
       h += '</div>';
     });
     return h + '</div>';
   }
-  function doneHtml() {
+  function doneHtml(board) {
     var st = load();
-    return '<div class="dz-done"><h3 data-live-prompt="">' + (won ? '✨ Solved it!' : 'The word was ' + answer.toUpperCase()) + '</h3>'
+    return '<div class="dz-done"><h3 data-live-prompt="">' + (won ? 'Solved it!' : 'The word was ' + answer.toUpperCase()) + '</h3>' + board
       + '<div class="dz-stats">'
       + '<div class="dz-stat"><b>' + (st.wins || 0) + '</b><span>solved</span></div>'
       + '<div class="dz-stat"><b>' + (st.played || 0) + '</b><span>played</span></div>'
       + '<div class="dz-stat"><b>' + Math.round(((st.wins || 0) / Math.max(1, st.played || 0)) * 100) + '%</b><span>won</span></div>'
-      + '</div>'
-      + '<button class="dz-share" id="dz-share">Share your grid</button>'
-      + '<div class="dz-msg" id="dz-share-note" style="min-height:18px"></div></div>';
+      + '</div><p class="dz-note" id="dz-share-note" aria-live="polite"></p></div>';
   }
 
   function paintKb() {
@@ -197,7 +203,7 @@
     return lines.join('\n');
   }
 
-  function msg(t) { var m = overlay && overlay.querySelector('#dz-msg'); if (m) m.textContent = t; try { if (t && window.SB_LIVE) SB_LIVE.say([t]); } catch (e) {} }
+  function msg(t) { var m = overlay && overlay.querySelector('#dz-msg'); if (m && m.textContent !== t) { m.textContent = t; fit(); } try { if (t && window.SB_LIVE) SB_LIVE.say([t]); } catch (e) {} }
   function flashRow() { var row = overlay.querySelector('.dz-row[data-r="' + guesses.length + '"]'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); } }
   function typeCh(ch) { if (over || cur.length >= 5) return; cur += ch; paintCur(); }
   function backCh() { if (over) return; cur = cur.slice(0, -1); paintCur(); }
@@ -248,7 +254,6 @@
     if (!document.getElementById('dz-css')) { var st = document.createElement('style'); st.id = 'dz-css'; st.textContent = css; document.head.appendChild(st); }
     if (day !== todayKey()) begin();
     overlay = el;
-    el.innerHTML = '<div class="dz-body" id="dz-body"></div>';
     render();
     if (!keyOn) { document.addEventListener('keydown', onKey); keyOn = true; }
   }
