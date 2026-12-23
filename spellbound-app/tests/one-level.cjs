@@ -33,7 +33,14 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   await pg.evaluate(() => { state.screen = 'app'; app.setNav('home'); });
   await pg.waitForTimeout(1200);
 
-  /* ---- one level on home and in the header ---- */
+  /* ---- the five-tab layout: Today, then Me, where the level lives ---- */
+  const five = await pg.evaluate(async () => { const out = { L: oneLevel().level, all: [], me: [], ladders: [] };
+    for (const t of ['today', 'learn', 'review', 'explore', 'me']) { app.simpleTab(t); await new Promise(r => setTimeout(r, 400)); const s = document.querySelector('.sbs-main').innerText;
+      const n = [...s.matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]); out.all.push(...n); if (t === 'me') out.me = n; out.ladders.push(...(s.match(/\b(Bee Band|Band \d|word difficulty \d|form \d+ of 10|spelling level|your rank|Rank \d)\b/gi) || [])); }
+    app.openOriginal(); await new Promise(r => setTimeout(r, 900)); return out; });
+  ok(five.me.length >= 1 && five.all.every(n => n === five.L) && !five.ladders.length, `the five tabs: Me says the one level, and no tab says another (${five.all.join(',')} — oneLevel says ${five.L}${five.ladders.length ? '; ' + five.ladders.join(', ') : ''})`);
+
+  /* ---- the original: one level on home and in the header ---- */
   const home = await pg.evaluate(() => {
     const parts = [...document.querySelectorAll('header, .sb-hdr, main, #app')].filter(e => e.offsetParent || e.tagName === 'HEADER');
     const t = (document.querySelector('#app') || document.body).innerText;

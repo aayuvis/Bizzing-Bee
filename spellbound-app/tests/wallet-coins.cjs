@@ -185,7 +185,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
       [Object.assign({}, seed, { children: [Object.assign({}, seed.children[0], { walletWho: 'ahana', coins, activity })] }), { v: 1, kids: { ahana: { coins, ledger: L } } }]);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + APP + '/index.html'); await pg.waitForTimeout(2500);
-    const rows = await pg.evaluate(async () => { state.walletOpen = true; render(); await new Promise(r => setTimeout(r, 200));
+    const rows = await pg.evaluate(async () => { state.walletOpen = true; render(); for (let i = 0; i < 100 && !document.querySelector('.bz-sheet .bz-ledger li'); i++) await new Promise(r => setTimeout(r, 100));   // the sheet's code arrives at its door
       return [...document.querySelectorAll('.bz-sheet .bz-ledger li')].map(li => (li.querySelector('b').textContent + ' ' + li.querySelector('.bz-ledger-w').textContent).replace(/\s+/g, ' ').trim()); });
     const want = ['+3 from 3 right answers · 10-Word Warm-Up', '+5 finished a round · 10-Word Warm-Up', '+2 from 2 right answers · 10-Word Warm-Up', '+13 from 13 right answers · Spelling Gym · Word Doctor', '+250 Bee coins moved into the family wallet'];
     ok(JSON.stringify(rows) === JSON.stringify(want), 'the wallet sheet folds a session\'s right answers into one line named by the session, and keeps two sessions and a round between runs apart:\n         ' + rows.join(' | '));

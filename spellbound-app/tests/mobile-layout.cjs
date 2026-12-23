@@ -28,7 +28,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
       localStorage.setItem('sb_splash', '0');
       localStorage.setItem('sb_daily', JSON.stringify({ day: 'x', streak: 7 }));
       state.children = [c]; state.activeIdx = 0; state.screen = 'app';
-      app.setNav('games'); await new Promise(r => setTimeout(r, 1500));
+      app.openOriginal(); app.setNav('games'); await new Promise(r => setTimeout(r, 1500));   // the Play page's cards are the original layout's own; the five tabs follow
     }, CHILD);
 
     // ---- every Play card: nothing may cross its own edge ----
@@ -83,6 +83,8 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
     ok(coins.games <= 1, W + 'px: Play shows the coin count once (' + coins.games + ')');
     ok(coins.hive <= 1, W + 'px: My Hive shows it once too (' + coins.hive + ')');
 
+    await pg.evaluate(async () => { app.openSimple('today'); await new Promise(r => setTimeout(r, 900)); });
+
     // ---- the bug tab keeps out of the reading band ----
     /* FIX-BEE v2: the bug tab exists only in testing mode — a child never sees it (trust-v2) — so
        switch testing on to measure where it sits for the grown-up who uses it. */
@@ -90,7 +92,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
       const t = document.querySelector('.sb-bug-tab');
       if (!t) return null;
       const r = t.getBoundingClientRect();
-      const bar = document.querySelector('.sb-tabbar');
+      const bar = document.querySelector('.sbs-bar');
       const barTop = bar ? bar.getBoundingClientRect().top : innerHeight;
       // does it sit over any card in the middle of the screen?
       return { top: Math.round(r.top), bottom: Math.round(r.bottom), barTop: Math.round(barTop),
@@ -112,6 +114,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
         app.setNav(nav); await new Promise(r => setTimeout(r, 900));
         out[nav] = document.documentElement.scrollWidth;
       }
+      for (const t of ['today', 'learn', 'review', 'explore', 'me']) { app.openSimple(t); await new Promise(r => setTimeout(r, 500)); out['tab ' + t] = document.documentElement.scrollWidth; }
       const U = async (fn, ms) => { const t0 = performance.now(); while (!fn() && performance.now() - t0 < (ms || 10000)) await new Promise(r => requestAnimationFrame(r));
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
       for (const [k, go, done] of [['vocab turned over', () => app.vocFlip(), () => state.vocFlip], ['vocab practise', () => app.vocSetTab('practice'), () => state.vocTab === 'practice'],
@@ -216,7 +219,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
     if (anl.drawn.length) p17.push(W + 'px analogy clock: ' + anl.drawn.join(', ') + ' run out of their buttons');
     if (anl.long && anl.long.length) p17.push(W + 'px analogy clock, the longest words (' + anl.longest.join(', ') + '): ' + anl.long.join(', ') + ' run out of their buttons');
     await pg.evaluate(() => { state.devUnlock = false; if (state.anl) state.anl.run = null; location.hash = '#/home'; });
-    await until(pg, () => state.nav === 'home', null, 15000);
+    await until(pg, () => state.nav === 'simple', null, 15000);
 
     /* 4. A DRILL OPENS AT ITS TOP. Started from low on a page, the practice drill opened with its progress
           bar already above the phone's edge: the window kept the old page's scroll. Three real doors, each

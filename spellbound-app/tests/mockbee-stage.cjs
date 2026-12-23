@@ -50,8 +50,8 @@ const seed = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0,
     if (lobby) { await quietRender(pg); await frames(pg, 2); const lg = await SC.geometry(pg); const lp = await SC.pixels(pg); SC.report(ok, tag + ' lobby', lg, lp, { play: true }); }
     const backTxt = await pg.evaluate(() => (document.querySelector('.mb-st-hud .mb-back, .mb-back') || {}).innerText || '');
     if (lobby) await pg.click('.mb-back');
-    const back = lobby && await until(pg, () => state.nav === 'games' && /#\/play/.test(location.hash));
-    ok(lobby && /Play/.test(backTxt) && back, `${tag} ROUTE: #/mockbee opens the lobby (modes drawn), its Back says "${backTxt.trim()}" and lands on #/play`);
+    const back = lobby && await until(pg, () => state.nav === 'simple' && state.sTab === 'explore' && /#\/simple\/explore/.test(location.hash));
+    ok(lobby && /Play/.test(backTxt) && back, `${tag} ROUTE: #/mockbee opens the lobby (modes drawn), its Back says "${backTxt.trim()}" and lands on Explore, where the games are`);
     if (!lobby) { await ctx.close(); continue; }
 
     /* ---- a turn at the microphone ---- */

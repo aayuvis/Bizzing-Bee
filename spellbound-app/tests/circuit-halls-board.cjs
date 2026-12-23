@@ -160,10 +160,10 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
     const atlas = async pg => { await pg.evaluate(() => app.trailToMap()); await until(pg, () => state.trailView === 'map' && document.querySelectorAll('.atlas-pin').length > 0);
       return pg.evaluate(() => [...document.querySelectorAll('.atlas-pin')].map(x => x.className + '|' + x.textContent.replace(/\s+/g, ''))); };
     const pa = await atlas(off.pg), pb = await atlas(on.pg);
-    const home = async pg => { await pg.evaluate(() => app.setNav('home')); await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-home-r2'));
-      return pg.evaluate(() => { const s = SB_NEXT_STEP(); return JSON.stringify({ go: s.go, arg: s.arg }) + '|' + ((document.querySelector('.sb-home-r2') || {}).innerText || '').replace(/\s+/g, ' '); }); };
+    const home = async pg => { await pg.evaluate(() => app.openSimple('today')); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-main .sbs-next, .sbs-main [data-act="simpleGo"]'));
+      return pg.evaluate(() => { const s = SB_NEXT_STEP(); return JSON.stringify({ go: s.go, arg: s.arg }) + '|' + ((document.querySelector('.sbs-main') || {}).innerText || 'no Today').replace(/\s+/g, ' '); }); };
     const ha = await home(off.pg), hb = await home(on.pg);
-    ok(!diff.length && JSON.stringify(pa) === JSON.stringify(pb) && ha === hb, `OVERLAY (t1): on all nine boards the stops, "n of N stops", the stop card, SB_TRAIL_NEXT and Continue are the same with the Circuit on as off; so are the Atlas's region pins and Home's journey row` + (diff.length ? ' — ' + diff.slice(0, 3).join(' · ') : '') + (ha !== hb ? ' — Home differs' : ''));
+    ok(!diff.length && JSON.stringify(pa) === JSON.stringify(pb) && ha === hb && !/no Today/.test(ha) && ha.length > 80, `OVERLAY (t1): on all nine boards the stops, "n of N stops", the stop card, SB_TRAIL_NEXT and Continue are the same with the Circuit on as off; so are the Atlas's region pins and Home's journey row` + (diff.length ? ' — ' + diff.slice(0, 3).join(' · ') : '') + (ha !== hb ? ' — Home differs' : ''));
     const withHall = ACTS.filter(a => pins[a].some(p => p.startsWith('hallOpen:')));
     ok(withHall.join() === ACTS.filter(a => REACH[a]).join() && inStop === 0, `OVERLAY: a hall pin stands on exactly the reached regions (${withHall.join(', ')}), none of them a stop or inside one`);
     ok(extras === 9, `OVERLAY: SB_CIRCUIT.boardExtras(act) is dropped into each region board's overlay (${extras} of 9)`);

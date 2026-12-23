@@ -35,7 +35,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.bugSave(); await W(200);
     const list = JSON.parse(localStorage.getItem('sb_bugs') || '[]');
     out.saved = list.length === 1 && list[0].cat === 'looks' && /shelf renders/.test(list[0].txt);
-    out.context = list[0].nav === 'home' && !!list[0].sz && 'v' in list[0];
+    out.context = list[0].nav === (state.simple ? 'simple' : 'home') && !!list[0].sz && 'v' in list[0];
     out.noChildData = !/SecretName|"age"/.test(localStorage.getItem('sb_bugs'));
     out.cleared = (state.bugTxt || '') === '';
     out.listed = /shelf renders one book/.test(document.querySelector('.sb-bug-panel').textContent);

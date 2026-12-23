@@ -69,6 +69,7 @@
     + '@media(max-width:400px){.dz-cell{width:48px;height:48px;font-size:24px}.dz-k{height:46px}}'
     /* in the shell the top bar and the tab bar share a phone's height with the board: the whole
        keyboard stays above the tab bar on a 390x844 phone (keys stay 44px targets) */
+    + '@media(max-width:479px){.sbs .sbs-mainf.sb-content:has(.dz-host){padding-left:8px;padding-right:8px}}'   // the five-tab frame's gutter left seven keys a row 41px each
     + '@media(max-width:440px) and (max-height:900px){.dz-cell{width:44px;height:44px;font-size:22px}.dz-grid,.dz-row{gap:6px}.dz-k{height:44px}.dz-body{padding:6px 10px 12px}.dz-msg{font-size:13px;padding:4px 0}}'
     /* P3.6 (road to 4.5, rubric N2): IN THE SHELL the board wears the family's art direction — purple and honey,
        Fraunces, the shell's tokens — instead of the old cream sheet. Scoped to app3's host (.dz-host), so the game,

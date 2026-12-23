@@ -197,7 +197,8 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       const c = state.children[0], keys = Object.keys(c.builtLists || {});
       o.saved = keys.length === 1 && (c.builtLists[keys[0]].ws || []).length === 15;
       o.savedLabel = keys.length ? c.builtLists[keys[0]].label : null;
-      o.becomesActive = c.activeList === keys[0];
+      /* the original goes to Practice with the new list active; the five-tab layout keeps a child's lists on My lists, the new one on it */
+      o.becomesActive = state.simple ? state.nav === 'mylists' && [...document.querySelectorAll('.sbs-main *')].some(e => !e.children.length && e.textContent.trim() === 'Guard list') : c.activeList === keys[0];
 
       /* CLICKING A RESULT OPENS THAT WORD. openWordCard serves two callers — the
          Word of the Hour tile, which passes nothing, and the builder, which passes
@@ -274,7 +275,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(d.rangeSane, 'the length sliders cannot invert into an impossible range');
   ok(d.saved, 'the builder saves a list of exactly the chosen size');
   ok(d.savedLabel === 'Guard list', 'under the name the child typed');
-  ok(d.becomesActive, 'and that list becomes the active one');
+  ok(d.becomesActive, 'and that list is ready to practise: the active one, or on My lists in the five-tab layout');
   ok(d.cards.length >= 4 && d.cards.every(c => c.got === c.clicked),
      'clicking a result opens THAT word\u2019s card, not the word of the hour ('
      + d.cards.map(c => c.clicked + '\u2192' + c.got).join(', ') + ')');

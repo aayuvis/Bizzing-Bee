@@ -205,9 +205,9 @@ function crafted(w) {
   /* ---- the route, and Back ---- */
   if (part('route')) {
     const { ctx, pg, errs: e1 } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/play', time: DAY0 }); errs.push(...e1);
-    const look = () => pg.evaluate(() => { const tab = document.querySelector('nav.sb-tabbar [data-arg="games"]');
-      return { h: location.hash, nav: state.nav, stage: !!document.querySelector('#root .db-wrap .db-grid, #root .db-wrap #db-end'), bar: !!document.querySelector('#root .sb-fam-bar'),
-        tabbar: !!document.querySelector('#root nav.sb-tabbar'), play: !!tab && tab.getAttribute('aria-current') === 'page',
+    /* the five-tab layout: a game is full screen with one X, and the way back is Explore (the original's own frame around it: hash-nav) */
+    const look = () => pg.evaluate(() => {
+      return { h: location.hash, nav: state.nav, stage: !!document.querySelector('#root .db-wrap .db-grid, #root .db-wrap #db-end'), x: !!document.querySelector('#root .sbs-focus .sbs-x'), ex: state.nav === 'simple' && state.sTab === 'explore',
         loose: [...document.body.children].filter(e => /(^|\s)db-/.test(e.className || '')).length }; });
     /* the Play tab's door to it: Daily Bee's card in the lineup (g-found), or the banner before that */
     const DOOR = '[data-act="playCard"][data-arg="dailyBee"], [data-act="openDailyBee"], [data-act="openDaily"]';
@@ -215,16 +215,16 @@ function crafted(w) {
     await pg.click(DOOR);
     await W.until(pg, () => !!document.querySelector('#root .db-wrap .db-grid'), null, 60000);
     let L = await look();
-    ok(L.h === '#/daily' && L.nav === 'daily' && L.stage && L.bar && L.tabbar && L.play && !L.loose, 'the Play tab opens Daily Bee at #/daily, inside the shell (top bar, tab bar, Play marked) (' + JSON.stringify(L) + ')');
-    await pg.goBack(); await W.until(pg, () => location.hash === '#/play' && state.nav === 'games', null, 8000);
+    ok(L.h === '#/daily' && L.nav === 'daily' && L.stage && L.x && !L.loose, 'its card on Explore opens Daily Bee at #/daily, full screen with one way out (' + JSON.stringify(L) + ')');
+    await pg.goBack(); await W.until(pg, () => state.nav === 'simple', null, 8000);
     L = await look();
-    ok(L.h === '#/play' && L.nav === 'games' && !L.stage && !L.loose, 'Back returns to #/play and leaves nothing of it on screen (' + L.h + ')');
+    ok(L.ex && !L.stage && !L.loose, 'Back returns to Explore and leaves nothing of it on screen (' + L.h + ')');
     await pg.evaluate(() => { location.hash = '#/daily'; });
     await W.until(pg, () => !!document.querySelector('#root .db-wrap .db-grid'), null, 30000);
     L = await look();
     ok(L.nav === 'daily' && L.stage, 'the typed address #/daily opens it');
-    await pg.click('[data-db="back"]'); await W.until(pg, () => state.nav === 'games', null, 8000);
-    ok((await look()).h === '#/play', 'its own "Play" button goes back to #/play');
+    await pg.click('[data-db="back"]'); await W.until(pg, () => state.nav === 'simple', null, 8000);
+    ok((await look()).ex, 'its own "Play" button goes back to Explore');
     await ctx.close();
   }
 

@@ -99,11 +99,11 @@ const pngSize = f => { const b = fs.readFileSync(f); return b.slice(1, 4).toStri
   await pg.reload({ waitUntil: 'load' }).catch(e => errs.push('reload: ' + e.message));
   await pg.waitForTimeout(3500);
   const home = await pg.evaluate(() => ({ screen: typeof state !== 'undefined' && state.screen, nav: typeof state !== 'undefined' && state.nav,
-    named: /Ahana/.test(document.body.innerText), nav5: document.querySelectorAll('[data-act="setNav"]').length }))
+    named: /Ahana/.test(document.body.innerText), nav5: document.querySelectorAll('.sbs-tab').length }))
     .catch(e => ({ err: e.message }));
   /* the tier is not a boot script: asked for (as the first tap would), it comes from the cache */
   home.words = await pg.evaluate(() => new Promise(r => { const t = setTimeout(() => r(-1), 10000); SB_LAZY.need('words1', () => { clearTimeout(t); r((window.SB_DATA && SB_DATA.nsf || []).length); }); })).catch(() => -2);
-  ok(home.screen === 'app' && home.nav === 'home' && home.named, `offline, a reload boots to Home with the speller's name on it (${JSON.stringify(home)})`);
+  ok(home.screen === 'app' && home.nav === 'simple' && home.named, `offline, a reload boots to Home with the speller's name on it (${JSON.stringify(home)})`);
   ok(home.nav5 >= 5 && home.words > 100, `and the app is all there — the nav, and the boot word tier from the cache when asked (${home.words} words)`);
   /* the returning speller's tab closes first: still open, it saves its household back (the tier landing above re-renders
      it), and a "visitor with no profile on this device" would then find one */

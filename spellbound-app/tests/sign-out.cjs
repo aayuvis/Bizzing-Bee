@@ -63,17 +63,22 @@ const root = require('path').resolve(__dirname, '..');
     state.screen='app'; state.children=[{name:'T',avatar:'bee',coins:9,pow:{},age:9,
       lists:{default:{xp:1}},activeList:'default',missed:[],unlockedThemes:['spellbound'],
       unlockedConcepts:{},unlockedLists:{},questPath:'journey'}];
-    state.activeIdx=0; app.setNav('home'); state.drawerOpen=true; render();
+    state.activeIdx=0; app.openSimple('me'); await new Promise(r => setTimeout(r, 600));
+    const rows=[...document.querySelectorAll('.sbs-main .sbs-list button, .sbs-main .sbs-list a')], end=rows[rows.length-1];
+    const me={ out: !!document.querySelector('.sbs [data-act="signOut"]'), hive: !!end && /Hive/.test(end.textContent), n: rows.length };   // the five-tab layout: the way back to the Hive is Me's last row
+    app.openOriginal(); state.drawerOpen=true; render();
     await new Promise(r => setTimeout(r, 400));
     const nav = document.querySelector('aside nav'); if (!nav) return 'no drawer';
     const btns = [...nav.querySelectorAll('button, a')];
     const last = btns[btns.length - 1];
-    return { hasOut: !!nav.querySelector('[data-act="signOut"]'),
+    return { me, hasOut: !!nav.querySelector('[data-act="signOut"]'),
              isLast: last && /Back to the Hive/.test(last.textContent),
              label: last ? last.textContent.trim().split('\n')[0] : null };
   });
   if (typeof drawer === 'string') errs.push('drawer: ' + drawer);
   else {
+    if (drawer.me.out) errs.push('Sign out is on Me — it belongs behind the PIN');
+    if (!drawer.me.hive) errs.push("Me does not end on the Hive (" + drawer.me.n + ' rows)');
     if (drawer.hasOut) errs.push('Sign out is in the hamburger — it belongs behind the PIN');
     if (!drawer.isLast) errs.push('the hamburger does not end on "Back to the Hive" (last is "' + drawer.label + '")');
   }

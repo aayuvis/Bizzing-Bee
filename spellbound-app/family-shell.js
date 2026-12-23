@@ -630,7 +630,7 @@
   }
   function demoBar() {
     if (!DEMO) return '';
-    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span><i class="sb-demo-x">A made-up speller with a few weeks of progress, to look around. </i>Nothing here is saved<i class="sb-demo-x">, and nothing reaches the Hive</i>.</span><a href="index.html' + (state.simple ? '#/simple' : '') + '">Leave<i class="sb-demo-x"> the sample</i></a></div>';
+    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span><i class="sb-demo-x">A made-up speller with a few weeks of progress, to look around. </i>Nothing here is saved<i class="sb-demo-x">, and nothing reaches the Hive</i>.</span><a href="index.html">Leave<i class="sb-demo-x"> the sample</i></a></div>';
   }
 
   /* ------------------------------------------------------------------ 5. DEMO */

@@ -55,8 +55,8 @@ async function mount(pg, html, plate) {
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(T + ': ' + e.message));
     await pg.goto('file://' + ROOT + '/index.html');
     ok(await booted(pg), `${T}: the app boots`); await lazy(pg, 'arcade');
-    await pg.evaluate(() => { state.screen = 'app'; app.setNav('games'); });
-    await until(pg, () => state.nav === 'games' && !!document.querySelector('.sb-content'));
+    await pg.evaluate(() => { state.screen = 'app'; app.setNav('help'); });   // any screen below a tab: a stage is always drawn full screen, under the close bar
+    await until(pg, () => state.nav === 'help' && !!document.querySelector('.sbs-fbar') && SB_LAZY.ready('scrMe'));
 
     /* ---- the hub ---- */
     const opened = [];
@@ -64,7 +64,7 @@ async function mount(pg, html, plate) {
     await pg.evaluate(() => { SB_HUB_OPEN.gymtest = id => window.__hubOpened(id); });
     await mount(pg, await pg.evaluate(M => SB_HUB({ key: 'gymtest', title: 'Spelling Gym', plate: 'gym', modes: M, last: 'spot' }), MODES), 'gym');
     const hub = await pg.evaluate(() => {
-      const st = document.querySelector('.sb-stage'), r = st.getBoundingClientRect(), hdr = document.querySelector('.sb-header-sticky').getBoundingClientRect();
+      const st = document.querySelector('.sb-stage'), r = st.getBoundingClientRect(), hdr = document.querySelector('.sb-header-sticky,.sbs-fbar').getBoundingClientRect();
       const tb = document.querySelector('.sb-tabbar'); const tbTop = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().top : innerHeight;
       const bg = getComputedStyle(st).backgroundImage;
       return { top: r.top - hdr.bottom, bot: tbTop - r.bottom, left: r.left, right: innerWidth - r.right, bg,

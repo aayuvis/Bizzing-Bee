@@ -208,7 +208,13 @@ function rig() {
   /* ---------------------------------------------------------------- 7. page transitions (P3.8) */
   console.log('\n7. A screen the child asks for fades in; one the app opens by itself does not; Reduce motion stills it');
   const tab = async (k) => { await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.waitForTimeout(100); await pg.click(`button[data-act="setNav"][data-arg="${k}"]:visible`); await W.until(pg, k => state.nav === k || (k === 'games' && state.nav === 'games'), k, 15000); await pg.waitForTimeout(250); };
-  await pg.evaluate(() => app.setNav('home')); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(800);
+  /* the five-tab layout: a door that opens a full screen */
+  await pg.evaluate(() => app.openSimple('explore')); await W.until(pg, () => !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile'), null, 20000); await pg.waitForTimeout(800);
+  await clearFx(); await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.click('.sbs-main .sbs-tile[data-arg="lore"]'); await W.until(pg, () => state.nav === 'lore', null, 20000); await pg.waitForTimeout(200);
+  const door = await fx('sb-enter', 'sb-content');
+  ok(door.length >= 1 && door[0].an === 'sb-enter', `a tile's full screen fades in (${door.length} seen, animation "${door[0] ? door[0].an : ''}")`);
+  /* the original layout's tabs */
+  await pg.evaluate(() => app.openOriginal()); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(800);
   await clearFx(); await tab('games');
   const enter = await fx('sb-enter', 'sb-content');
   ok(enter.length >= 1 && enter[0].an === 'sb-enter', `a tapped tab's screen fades in (${enter.length} seen, animation "${enter[0] ? enter[0].an : ''}")`);

@@ -82,7 +82,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   /* ---- 5. Esc closes the sheet and the drawer; Tab stays inside ---- */
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(() => state.settingsOpen)), 'Esc closes the Settings sheet');
-  await pg.evaluate(() => { app.openDrawer(); }); await pg.waitForTimeout(150);
+  await pg.evaluate(() => { app.openOriginal(); app.openDrawer(); }); await pg.waitForTimeout(400);   // the ☰ drawer is the original layout's; the five tabs have none
   const inside = [];
   for (let i = 0; i < 40; i++) { await pg.keyboard.press('Tab'); inside.push(await pg.evaluate(() => !!document.activeElement.closest('[data-trap="drawer"]'))); }
   ok(inside.every(Boolean), 'Tab cycles inside the ☰ drawer and never escapes behind the scrim');
@@ -116,7 +116,8 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(ms.midway === 0 && ms.once === 1 && ms.again === 1, `the coin fires once, when the last of ${ms.words} words is mastered on a second day — and never twice`);
 
   /* ---- 7. (B5) the buddy's hello comes from what the child did, and changes each visit ---- */
-  const gr = await pg.evaluate(async () => { const W = () => new Promise(r => setTimeout(r, 80)); const c = active();
+  /* the hello is on the original layout's Home (the five-tab Today opens on the day's work) */
+  const gr = await pg.evaluate(async () => { const W = () => new Promise(r => setTimeout(r, 80)); const c = active(); app.openOriginal();
     await new Promise(r => SB_LAZY.need('trail', r));   /* the hello waits for the trail (audit v4 B5) — wait on that, not on time */
     c.missed = [{ w: 'rhythm', n: 1 }]; c.trapsBeaten = { necessary: 1 };
     const seen = []; const txt = () => (document.querySelector('.sb-home-greet') || {}).textContent || '';
@@ -146,7 +147,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-hello-profile-'));
     const c2 = await chromium.launchPersistentContext(dir, { viewport: { width: 1100, height: 900 },
       executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
-    await c2.addInitScript(s => { try { window.__startKeys = localStorage.length; if (!localStorage.getItem('sb_t_q')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_q', '1'); localStorage.setItem('sb_splash', '0'); } } catch (e) {} },
+    await c2.addInitScript(s => { window.SB_LAYOUT = 'original'; try { window.__startKeys = localStorage.length; if (!localStorage.getItem('sb_t_q')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_q', '1'); localStorage.setItem('sb_splash', '0'); } } catch (e) {} },
       Object.assign({}, seed, { pin: '2468', children: [Object.assign({}, seed.children[0], { name: 'Quiet', missed: [] })] }));
     const p2 = c2.pages()[0] || await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
     visits = []; let linked = true;

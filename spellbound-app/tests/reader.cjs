@@ -100,7 +100,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
 
     // ---- back walks reader -> volume -> Library ----
     app.readerBack(); await W(150); out.backVol = state.readerCh == null && state.nav === 'reader';
-    app.readerBack(); await W(150); out.backLib = state.nav === 'explore';
+    app.readerBack(); await W(150); out.backLib = state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore';
     return out;
   });
   ok(r.inApp, 'a spine opens the reader IN the app');

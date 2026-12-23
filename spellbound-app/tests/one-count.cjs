@@ -161,6 +161,7 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   pg.on('pageerror', e => errs.push('app: ' + e.message));
   await pg.goto(URL + '?demo');
   await pg.waitForFunction(() => typeof state !== "undefined" && state.screen === 'app' && typeof SB_COUNT === 'object', null, { timeout: 30000 });
+  await pg.evaluate(() => app.openOriginal());   // the Library page's tiles and Home's "Stop n of N" are the original layout's: the five tabs print no count of what there is
   await pg.waitForTimeout(600);
   const tile = (re) => pg.evaluate(src => { const re = new RegExp(src, 'i'); const el = [...document.querySelectorAll('.lib-tile')].find(e => re.test(e.textContent)); return el ? el.textContent.replace(/\s+/g, ' ') : ''; }, re);
   const body = () => pg.evaluate(() => document.body.innerText);
