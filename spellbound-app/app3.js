@@ -8171,6 +8171,7 @@ function viewKey(){
   catch(e){ return ''; }
 }
 var _lastViewKey = null;
+let _drawn;
 function render(){
   try{
     var k = viewKey();
@@ -8226,7 +8227,13 @@ function render(){
     <button data-act="devBannerHide" aria-label="Hide this notice"
       style="flex-shrink:0;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
       background:rgba(58,42,0,.14);color:#3A2A00;font-weight:800;line-height:1">${iconSVG('close',12)}</button></div>`;
-  root.innerHTML = devBanner + `<div style="min-height:100dvh;position:relative;z-index:1">${view()}</div>` + overlays();
+  /* A FILE LANDING THAT CHANGES NOTHING TOUCHES NOTHING (23 Dec 2026, owner: "When I scroll the photos glitch"). Every
+     background file redraws the app, and each redraw threw away every picture on the page and drew it again: 19 times in
+     16 s of scrolling, with the same HTML every time. On such a redraw the page is left alone unless its HTML differs (the
+     mascot's clip-path number apart). A redraw the child caused is always drawn. Guard: tests/scroll-steady.cjs. */
+  const html = devBanner + `<div style="min-height:100dvh;position:relative;z-index:1">${view()}</div>` + overlays(), same = html.replace(/\bbc\d+/g,'');
+  if(!window.SB_RENDER_SOFT||same!==_drawn||!root.firstChild) root.innerHTML = html;
+  _drawn = same;
   _screenTop();
   if(state.nav==='daily'&&state.screen==='app'){ try{ const h=document.getElementById('db-host'); if(h&&window.SB_DAILY&&SB_DAILY.mount) SB_DAILY.mount(h); }catch(e){} }   /* Daily Bee draws its own stage into the shell */
   else if(window.SB_DAILY&&SB_DAILY.close){ try{ SB_DAILY.close(); }catch(e){} }   /* …and lets its keyboard go the moment it is not the screen */

@@ -198,6 +198,13 @@ library … find where they fit" and "swipe must be there".
   - "More at this stop" opens the Atlas's own stop page (chapter, cards, sets, quiz). The explainer's letters and part labels are
     13px at least now (app3 `aTile`, `renderStage`), in the full app too.
   - `tests/lib/fit.cjs` is the one text measure for both simple tests.
+- **PICTURES HOLD STILL WHILE A CHILD SCROLLS** (owner, 23 Dec: "When I scroll the photos glitch"). Two faults, both measured on
+  a phone: every background file that landed redrew the whole page with the SAME HTML (19 times in 16 s of scrolling, every
+  picture thrown away each time), and Learn's painting was sized in `dvh`, so it swelled 16% as the address bar slid away.
+  `render()` now skips a SOFT redraw (`SB_RENDER_SOFT`) whose HTML is what is already drawn (the mascot's `bcN` clip-path number
+  is left out of the comparison); a redraw the child caused always draws. boot-lazy counts page scrolling as "busy". A tab's
+  below-the-fold pictures are asked for 400 ms after it opens (`sbsWarm`; not on a data-saver line). In this layout: never size a
+  picture in dvh or svh, never put `decoding="async"` on one. The render guard helps the full app too. Guard: `tests/scroll-steady.cjs`.
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
   the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of

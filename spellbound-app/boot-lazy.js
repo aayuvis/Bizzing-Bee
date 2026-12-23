@@ -422,8 +422,8 @@
      a long run of script and a redraw, and in the middle of a lookup that is a word that takes seconds to show (the
      Finder, whose every lookup lands a chunk). Every landing redraws the app, and the idle queue resuming the moment a door's last file was in put a
      redraw right on top of the screen that had just appeared (mockbee-stage measured a lobby mid-redraw). */
-  ['keydown', 'input', 'pointerdown'].forEach(function (t) {
-    try { document.addEventListener(t, function () { lastBusy = Date.now(); }, true); } catch (e) {}
+  ['keydown', 'input', 'pointerdown', 'scroll'].forEach(function (t) {   // scroll: the PAGE's own (a board's camera moves by itself)
+    try { document.addEventListener(t, function (e) { if (t !== 'scroll' || e.target === document) lastBusy = Date.now(); }, { capture: true, passive: true }); } catch (e) {}
   });
   function isHeavy(name) { return !!HEAVY[name]; }
   function quiet(settle) {

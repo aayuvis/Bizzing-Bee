@@ -59,7 +59,7 @@ function sbsGo(label, act, arg, aria){
 function sbsBtn(label, act, arg, ic){
   return `<button class="sbs-btn" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic ? sbsIc(ic, 18) : ''}<span>${esc(label)}</span></button>`; }
 const sbsStat = (n, label) => `<div class="sbs-stat"><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`;
-const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy" decoding="async">`;
+const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
 
 /* ------------------------------------------------------------------ Today */
 function sbsToday(c){
@@ -138,7 +138,7 @@ function sbsLearn(c){
   return `<div class="sbs-page">
     ${sbsLearnHead()}
     <section class="sbs-road" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
-      <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy"></div>
       <p class="sbs-place"><b>${esc(sbsActName(act))}</b></p>
       <div class="sbs-path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(ns.length - 1)}"/>${done > 0 ? `<path class="gold" d="${line(done)}"/>` : ''}</svg>${rows}</div>
     </section>
@@ -173,7 +173,7 @@ function sbsReview(c){
    so quietly (never a price); the tap is the full app's own, so its lock, gate or PIN stands. */
 function sbsTile(o){
   const lock = !!o.lock, V = window.SB_ASSET_V ? '?v=' + window.SB_ASSET_V : '';
-  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy" decoding="async">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
+  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
   const sub = lock ? 'Family plan' : o.sub || '';
   return `<button class="sbs-tile${lock ? ' locked' : ''}" data-act="${o.act}"${o.arg ? ` data-arg="${escA(o.arg)}"` : ''} data-door="${escA(o.k)}"${lock ? ` aria-label="${escA(o.name + ' — comes with the family plan')}"` : ''}>
     <span class="sbs-tp" aria-hidden="true">${top}</span><span class="sbs-tt"><b>${esc(o.name)}</b>${sub ? `<span>${lock ? sbsIc('lock', 14) : ''}${esc(sub)}</span>` : ''}</span></button>`; }
@@ -231,6 +231,7 @@ function viewSimple(){ const c = active(); if(!c) return '';
 const sbsOwn = () => (state.nav === 'walk' && (state.wkAsk ? /^list:/.test(state.wkAsk) : !!state.wkOwn)) || (state.nav === 'builder' && !!state.mlBld);
 function viewSimpleShell(content, extra){
   sbsCss(); Promise.resolve().then(sbsFit);   /* after this render's HTML is in, before it is painted */
+  clearTimeout(_sbsWarm); if(state.nav === 'simple') _sbsWarm = setTimeout(sbsWarm, 400);
   const S = state, tab = S.sTab || 'today', look = SBS_LOOK[S.mode] || 'light';
   const brand = `<span class="sbs-brand"><span class="sbs-logo">${(() => { try{ return mascotSVG('happy'); }catch(e){ return ''; } })()}</span><span><i>Bizzing</i> Bee</span></span>`;
   if(S.nav !== 'simple'){
@@ -238,7 +239,7 @@ function viewSimpleShell(content, extra){
     const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     return `<div class="sbs sbs-focus" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
-      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
       <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
@@ -280,7 +281,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:var(--s-surf)}
 .sbs-stat b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:44px;line-height:1}.sbs-stat span{color:var(--s-muted);font-size:15px;line-height:1.3}
 .sbs-road{position:relative;border-radius:26px;background:var(--s-surf2);overflow:clip}
-.sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100dvh);object-fit:cover}
+.sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100vh);height:min(100%,100lvh);object-fit:cover}
 .sbs[data-sbs-look="dusk"] .sbs-paint img{filter:brightness(.55) saturate(.9)}
 .sbs-place{position:relative;display:flex;justify-content:center;margin:0;padding:18px 16px 4px}.sbs-place b{max-width:100%;padding:9px 18px;border-radius:14px;background:var(--s-surf);font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:21px;line-height:1.15;text-align:center}
 .sbs-path{container-type:inline-size;position:relative;max-width:560px;margin:0 auto 14px}.sbs-path>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -400,6 +401,13 @@ html:has(.sbs-focus){overscroll-behavior-x:none}
    glass: with Large text the page is drawn 1.28 times its size, so the floor is 16 / 1.28). Read from
    the box itself, so the easy font and Large text are measured too; after every key and every render. */
 let _sbsCx = null;
+/* PICTURES ARE IN BEFORE THE CHILD SCROLLS TO THEM (owner, 23 Dec 2026: "When I scroll the photos glitch"): a tab's pictures are asked
+   for lazily while it opens, then all of them, so none pops into a grey tile under the finger. Not on a data-saver connection.
+   They carry no decoding="async" (that lets a browser paint the page without them), and the road's painting is sized in lvh:
+   in dvh it swelled 16% as the phone's address bar slid away. Guard: tests/scroll-steady.cjs. */
+let _sbsWarm = 0;
+function sbsWarm(){ try{ if(navigator.connection && navigator.connection.saveData) return;
+  document.querySelectorAll('.sbs-page img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }); }catch(e){} }
 /* TEXT THAT WOULD OVERFLOW GETS SMALLER (owner, 23 Dec 2026: "if it overflows reduce font size") — the layout never gives way to
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
