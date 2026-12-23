@@ -24,7 +24,14 @@
        its own Quit;
      TEXT FITS (tests/lib/fit.cjs) — every kind of screen, the longest words of three stops, 360 · 390 · 768 · 1280, light and
        dusk, Large text, the easy font, and nothing under 13px.
-   Proved by breaking — see the list at the foot of this comment.
+   Proved by breaking (a scratch root of symlinks, ONE file replaced, SB_ROOT), each watched to fail its own check:
+     plans — the hash not stirred · pieces of three letters · a word typed straight after it was met · rude look-alikes let
+       through · real words let through as wrong choices · Math.random in the order · a stop not reached opened;
+     touch — the word in the ear button's label · the typing screen's own words not kept out · a miss that pays · a miss that
+       moves on · a second look that masters · two honey buttons after a second miss · no glow after two wrong pieces;
+     keys — 1 typed into the box · a second walk planned like the first;   gate — one right word too many reported · the stop paid
+       every time;   half — the unfinished walk forgotten;   chk — the way out to the Atlas map · the quiz's own Quit left on;
+     fit — the voice buttons' narrow rule out · the explainer's 13px floor out (app3.js).
    Run: node tests/simple-walk.cjs   (ONLY=plans|touch|keys|gate|half|chk|fit runs one part, for a proof; it never exits 0) */
 'use strict';
 const { chromium } = require('playwright');
@@ -140,7 +147,8 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
       const r = await pg.evaluate((w) => { const c = active(), m = c.mast && c.mast[nkey(w)], W = c.walk; return { ph: W.ph, coins: c.coins, ok: !!(m && m.ok), missed: (c.missed || []).some((x) => (x.w || x) === w) }; }, s.w);
       if (first && !wrong && !notes.right) notes.right = { paid: r.coins - s.coins, mast: r.ok };
       if (first && wrong) { await pg.waitForTimeout(1600); const m = await at(pg); (notes.miss = notes.miss || []).push(m.i === s.i && m.ph === 'miss' && r.coins === s.coins && !r.ok && r.missed); notes.coins = r.coins; }
-      if (!first) { (notes.rePaid = notes.rePaid || []).push(r.coins - s.coins); if (r.ok) notes.reMast = s.w; if (wrong && notes.re === 2) { notes.later = await pg.evaluate(() => { const b = document.querySelector('[data-act="wkLater"]'); return !!b && b.getClientRects().length > 0; }); await tap(pg, '[data-act="wkLater"]'); await moved(pg, { i: s.i, ph: 'miss' }); continue; } }
+      if (!first) { (notes.rePaid = notes.rePaid || []).push(r.coins - s.coins); if (r.ok) notes.reMast = s.w; if (wrong && notes.re === 2) { const go = await pg.evaluate(() => document.querySelectorAll('.sbs .sbs-go').length); if (go > 1) honey.push('second look ' + go); notes.later = await pg.evaluate(() => { const b = document.querySelector('[data-act="wkLater"]'); return !!b && b.getClientRects().length > 0; }); await tap(pg, '[data-act="wkLater"]'); await moved(pg, { i: s.i, ph: 'miss' }); continue; } }
+      { const go = await pg.evaluate(() => [...document.querySelectorAll('.sbs .sbs-go')].filter((e) => e.getClientRects().length).length); if (go > 1) honey.push('after a miss ' + go); }
       if (wrong) { const h = await at(pg); await tap(pg, '.wk-foot .wk-next'); await moved(pg, h); } else await moved(pg, { i: s.i, ph: 'right' }, 5000); }
     ok(['sc/ask', 'bu/look', 'bu/do', 'ga/ask', 'he/ask', 'sp/ask', 're/look', 're/ask'].every((k) => kinds.has(k)), `the walk asks in every way it knows (${[...kinds].join(' ')})`);
     ok(!missedTap.length, 'every control is what the finger lands on ' + missedTap.join(', ')); ok(!honey.length, 'one next step a screen: never two honey buttons ' + honey.slice(0, 3).join(', '));
@@ -177,13 +185,13 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
       if (s.k === 'he') { await pg.keyboard.press(String(q.o.indexOf(s.w) + 1)); await moved(pg, { i: s.i, ph: 'right' }, 5000); continue; }
       await until(pg, () => document.activeElement && document.activeElement.matches('.wk-in'), null, 4000); await pg.keyboard.press('1'); ones += await pg.evaluate(() => document.querySelector('.wk-in').value);
       const bad = s.k === 'sp' && s.res < wrong; await pg.keyboard.type(bad ? 'zz' : s.w); await pg.keyboard.press('Enter'); await moved(pg, s); } };
-    await walk(4); const a = await pg.evaluate(() => { const W = active().walk; return { done: !!W.done, open: W.out.open, ws: W.ws.map((w) => w.w), slip: W.res.filter((r) => !r.ok).map((r) => r.w), btn: document.querySelector('.wk-fin .wk-next').innerText, focus: document.activeElement === document.querySelector('.wk-fin .wk-next'), next: SB_TRAIL_NEXT().arg }; });
+    await walk(4); const a = await pg.evaluate(() => { const W = active().walk; return { done: !!W.done, open: !!(W.out && W.out.open), ws: W.ws.map((w) => w.w), slip: W.res.filter((r) => !r.ok).map((r) => r.w), btn: (document.querySelector('.wk-fin .wk-next') || {}).innerText || '', next: SB_TRAIL_NEXT().arg }; });
     ok(a.done && ones === '', 'a whole walk with the keyboard alone: Enter, letters, digits; 1 is the voice while typing, never a letter');
     ok(!a.open && a.next === 'u3' && /once more/i.test(a.btn), `six of ten does not open the next stop; the one button is "${a.btn}"`);
     await until(pg, () => document.activeElement === document.querySelector('.wk-fin .wk-next'), null, 3000); await pg.keyboard.press('Enter'); await until(pg, () => !active().walk.done, null, 8000);
     const b2 = await pg.evaluate(() => { const W = active().walk; return { ws: W.ws.map((w) => w.w), sc: W.steps.filter((s) => s[0] === 'sc').length, first: W.steps.slice(0, 1).map((s) => W.ws[s[1]].w)[0], built: W.steps.filter((s) => s[0] === 'bu').map((s) => W.ws[s[1]].w), typed: W.steps.filter((s) => s[0] === 'sp').length }; });
     ok(b2.ws.join() === a.ws.join() && !b2.sc && a.slip.includes(b2.first) && b2.built.sort().join() === a.slip.sort().join() && b2.typed === 10, `Enter walks it again: the same ten words, no scenes, the ${a.slip.length} that slipped built first, all ten typed`);
-    guard = 0; await walk(0); const c2 = await pg.evaluate(() => ({ open: active().walk.out.open, paid: active().walk.out.coins, next: SB_TRAIL_NEXT().arg }));
+    guard = 0; await walk(0); const c2 = await pg.evaluate(() => ({ open: !!(active().walk.out && active().walk.out.open), next: SB_TRAIL_NEXT().arg }));
     ok(c2.open && c2.next !== 'u3', 'and ten of ten opens the next stop'); await ctx.close(); }
 
   /* ================= 4. the gate and the stop's coins ================= */
@@ -216,7 +224,7 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
       if (s.ty === 'spell') { leak.push(...await pg.evaluate(LEAK, s.w)); await pg.fill('.tq-in', missed ? s.w : 'zz'); missed = 1; await tap(pg, '[data-act="tqSpell"]'); } else await tap(pg, `.tq-opt[data-arg="${s.ans}"]`); await pg.waitForTimeout(120); }
     { const f = await pg.evaluate(fitCheck); if (f.bad.length) fits.push('over: ' + f.bad.slice(0, 2).join('; ')); }
     ok(!fits.length, 'its screens fit ' + fits.slice(0, 4).join(' | ')); ok(!leak.length, 'and leak nothing ' + leak.slice(0, 3).join('; '));
-    await tap(pg, '.tq-go'); await until(pg, () => state.nav === 'simple', null, 8000); await pg.waitForTimeout(200); const aft = await pg.evaluate(() => [state.sTab, document.querySelector('.sbs-now b').textContent]); ok(aft[0] === 'learn' && aft[1] !== nm, `passed, it goes back to the road, one cell on (${aft[1]})`); await ctx.close();
+    await tap(pg, '.tq-go'); await until(pg, () => state.nav === 'simple', null, 8000); await pg.waitForTimeout(200); const aft = await pg.evaluate(() => [state.nav + '/' + state.sTab, (document.querySelector('.sbs-now b') || {}).textContent || '']); ok(aft[0] === 'simple/learn' && aft[1] && aft[1] !== nm, `passed, it goes back to the road, one cell on (${aft[1]})`); await ctx.close();
     const F = await open([KID(4)], { w: 1280, h: 800 }, { full: true }); await F.pg.evaluate(() => new Promise((r) => SB_LAZY.need('atlas', r))); await F.pg.evaluate(() => { const n = SB_TRAIL_NEXT(); app[n.go](n.arg); }); await until(F.pg, () => !!document.querySelector('.tq'), null, 30000);
     ok(await F.pg.evaluate(() => { const b = document.querySelector('.tq-quit'); return !document.querySelector('.sbs') && !!b && b.getClientRects().length > 0 && b.dataset.act === 'trailBack' && getComputedStyle(document.querySelector('.tq-keys')).display !== 'none'; }), 'the full app\'s own quiz keeps its Quit, its counter and its keys line'); await F.ctx.close(); }
 
