@@ -925,7 +925,6 @@
 .qz-cart{display:inline-flex;line-height:0}
 /* the level chip (SB_LEVEL.chip) is 94% white; seven of them on a phone hub are 2.5% pure white (T14) — on
    these two hubs it takes a warm paper tone instead */
-.sb-stage[data-sb-stage="lore"] .sb-lvchip,.sb-stage[data-sb-stage="hive"] .sb-lvchip{background:color-mix(in srgb,var(--paper,#fff) 86%,var(--treasure,#F0B429) 14%)}
 @media (max-width:640px){.qz-hear,.qz-up,.qz-th{min-height:44px}
   .qz-card{position:relative}.qz-card>.qz-hear:not(.big){position:absolute;top:6px;right:6px;min-width:44px;justify-content:center;padding:0 10px;margin:0}.qz-hlab{display:none}}
 /* THE LOOK (23 Dec 2026): the question stands on the ground in the largest type that fits; the answers are the blocks */

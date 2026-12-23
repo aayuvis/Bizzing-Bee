@@ -1059,3 +1059,4 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 :root[data-mode="dusk"] .sg-misswrap.fixed .sg-miss-go{background:#FFC233;color:#14161A}
 @media (min-width:700px){.sg-misswrap.fixed{place-items:center;padding:16px}.sg-misswrap.fixed .sg-misscard{border-radius:30px}}
 @media (prefers-reduced-motion:reduce){.sg-misswrap.fixed .sg-misscard{animation:none}}:root[data-motion="off"] .sg-misswrap.fixed .sg-misscard{animation:none}
+.sb-stage[data-look] .sb-lvchip{min-height:32px;padding:4px 14px;font-size:14px;color:#14161A;background:var(--sg-grain),#FFF6DF;box-shadow:none}
