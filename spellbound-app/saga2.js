@@ -2517,11 +2517,14 @@
     /* §2.6: two laps, a lap of len bands with `zones` box zones, `card` seconds on the spelling
        clock. The lengths are §2.6's ×1.2 (1600/2000/2300/2600 → 1900/2400/2750/3100): at §2.6's
        own numbers a Medium race took 2.7 minutes for a child-like driver, and GP12 asks 3–4. `rival` is the field's pace as a share of top speed (calibrated by the bots in
-       tests/gp-race.cjs — GP1/GP2); `pull` stays LAST on each line (arcade-geometry reads it). */
-    const CFG=calmCFG({easy:{len:1900,laps:2,zones:4,rivals:3,rival:0.89,haz:0.014,card:14,pull:0.33},
-               medium:{len:2400,laps:2,zones:5,rivals:4,rival:0.934,haz:0.026,card:12,pull:0.46},
-               hard:{len:2750,laps:2,zones:5,rivals:4,rival:0.905,haz:0.04,card:10,pull:0.52},
-               champ:{len:3100,laps:2,zones:6,rivals:4,rival:0.885,haz:0.055,card:9,pull:0.57}}[diff]);
+       tests/gp-race.cjs — GP1/GP2). Set again on 23 Dec 2026, when the rivals started from a standstill
+       and lap 2 began to push: the child-like driver at Medium now comes 3.9 on average with every word
+       missed, 2.9 at level and 2.3 with every word Clean (it was 4.6, 4.1, 4.0: spelling barely moved
+       a child's place). `pull` stays LAST on each line (arcade-geometry reads it). */
+    const CFG=calmCFG({easy:{len:1900,laps:2,zones:4,rivals:3,rival:0.91,haz:0.014,card:14,pull:0.33},
+               medium:{len:2400,laps:2,zones:5,rivals:4,rival:0.963,haz:0.026,card:12,pull:0.46},
+               hard:{len:2750,laps:2,zones:5,rivals:4,rival:0.92,haz:0.04,card:10,pull:0.52},
+               champ:{len:3100,laps:2,zones:6,rivals:4,rival:0.90,haz:0.055,card:9,pull:0.57}}[diff]);
     /* the whole track — zones, props, hazards, boxes — comes from ONE seeded stream: the same
        track every time you race it (a ghost lap needs that), and a test can race twenty */
     const SEED=opts.seed!=null?(opts.seed>>>0):GP_SEED(opts.scene+'|'+diff);
