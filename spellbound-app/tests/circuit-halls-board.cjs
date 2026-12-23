@@ -303,12 +303,13 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
   for (const phone of [false, true]) {
     if (!run('family')) continue;
     const on = await open({ phone, cfg: ALL }), off = await open({ phone, cfg: null });
-    const homeOf = async pg => { await pg.evaluate(() => app.setNav('home'));
+    /* the family's shell measurement is of the original's own bar and Home (kept behind the grown-ups' switch since 23 Dec 2026) */
+    const homeOf = async pg => { await pg.evaluate(() => app.openOriginal());
       await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-bar') && !!document.querySelector('.sb-content .sb-home-second')); await frames(pg, 2);
       return pg.evaluate(() => document.querySelector('.sb-content').innerText.replace(/\s+/g, ' ')); };
     const hOn = await homeOf(on.pg), hOff = await homeOf(off.pg);
     const f = await checkShell(on.pg, { phone, bee: true });
-    ok(!f.length && hOn === hOff, `FAMILY (t14) ${phone ? 'phone' : 'desktop'}: checkShell on Home with the Circuit on the page returns [] ${f.length ? JSON.stringify(f) : ''}, and Home says the same with it and without it`);
+    ok(!f.length && hOn === hOff, `FAMILY (t14) ${phone ? 'phone' : 'desktop'}: checkShell on Home with the Circuit on the page returns [] ${f.length ? JSON.stringify(f) : ''}, and Home says the same with it and without it${hOn === hOff ? '' : (() => { let k = 0; while (hOn[k] === hOff[k]) k++; return ` — with it "${hOn.slice(Math.max(0, k - 30), k + 60)}", without "${hOff.slice(Math.max(0, k - 30), k + 60)}"`; })()}`);
     await on.ctx.close(); await off.ctx.close();
   }
   /* ---------------- REAL: the real Circuit on the page, nothing stubbed (only once circuit.js is in the tree) ---------------- */
