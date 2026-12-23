@@ -3,8 +3,8 @@
    Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating
    new"; then, while it was being built: "Check the UI and see if text fits in the boxes". Driven for real, over http:
      THE FRAME — #/simple opens it and the address follows the tabs; the five tabs are a bar on a phone and a rail on a
-       desktop; the family top bar is not drawn; Settings → Look switches it on, Me switches it off and the full shell
-       comes back; the switch is there on the next visit (a device key, `simple`);
+       desktop; the family top bar is not drawn; openOriginal and toggleOriginal go to the original and back, kept on the device (`simple`; the
+       grown-ups' row and the default are new-default.cjs's); a page that fits does not scroll and the rail ends at the window's foot;
      ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn; Today opens on the swipe cards,
        then Today's ten, then the next stop, and the honey button is the first of them not done;
      THE SAME APP UNDERNEATH — Start beside Today's ten opens Today's ten (today.js) with NO tab on the page and one close button;
@@ -96,6 +96,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     /* ?demo#/simple is the link a grown-up is handed: it opens the layout at once, with the sample's label above it */
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(URL + '?demo#/simple'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
+    await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });   /* as open() does: the next stop's cell hops, and a box read mid-hop is out of its cell */
     const bad = [], seen = async (what) => { await pg.waitForTimeout(250); const f = await pg.evaluate(fitCheck);
       const g = await pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }; window.scrollTo(0, 0);
         const B = q('.sb-demo-bar'), R = q('.sbs-rail'), M = q('.sbs-main'), a = q('.sb-demo-bar a'), vw = document.documentElement.clientWidth;
@@ -145,6 +146,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       ok(rv.n === rv.due && rv.chips === rv.due && rv.due === 2, `Review: the number and the chips are Home's homeDueWords (${rv.n} · ${rv.chips} chips · ${rv.due} due)`);
       /* Learn is a road: the child stands on the Atlas's frontier; a locked cell under a real finger opens nothing and says why */
       await tab(pg, 'learn');
+      await until(pg, () => ((document.querySelector('.sbs-paint img') || {}).naturalWidth || 0) > 0, null, 8000);   /* the painting is a file on its way: under the suite's load it had not landed when it was read. One that never lands still fails below */
       const ln = await pg.evaluate(() => { const s = [...document.querySelectorAll('.sbs-row')];
         return { now: s.findIndex((e) => e.classList.contains('sbs-now')), locked: s.filter((e) => e.classList.contains('locked')).length, said: s.filter((e) => e.classList.contains('locked') && e.getAttribute('aria-disabled') === 'true' && /opens when/.test(e.getAttribute('aria-label'))).length,
           walked: s.filter((e) => e.querySelector('.sbs-hex.walked')).length, me: !!document.querySelector('.sbs-now .sbs-hav svg, .sbs-now .sbs-hav img'), art: (document.querySelector('.sbs-paint img') || {}).naturalWidth > 0 }; });
@@ -192,13 +194,19 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const back = await pg.evaluate(() => ({ tab: state.sTab, txt: (document.querySelector('.sbs-block [data-act="openToday"]') || document.body).closest('.sbs-block,body').innerText.replace(/\s+/g, ' ') }));
     ok(back.tab === 'today' && /Carry on/.test(back.txt || '') && /words done/.test(back.txt || ''), `${vp.n}: the X comes back to Today, which says the ten are under way (${back.txt})`);
     if (vp.n === 'desk') {
-      /* Me switches it off; Settings → Look switches it on again; it survives a reload */
-      await tab(pg, 'me'); await pg.click('[data-act="simpleOff"]');
+      /* the original and back (the grown-ups' switch itself, behind its PIN, is new-default.cjs's) */
+      await pg.evaluate(() => app.openOriginal());
       await until(pg, () => !!document.querySelector('.sb-fam-bar'), null, 8000);
-      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: Me → "Use the full Bizzing Bee" brings the full shell back, and remembers it');
-      await pg.evaluate(() => app.openSettings()); await until(pg, () => !!document.querySelector('[data-act="toggleSimple"]'), null, 8000);
-      await pg.click('[data-act="toggleSimple"]'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
-      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: Settings → Look → Simple layout switches it on');
+      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: the original layout comes back whole, and is remembered');
+      await pg.evaluate(() => app.toggleOriginal()); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
+      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: and the same switch brings this one back');
+      /* a page that fits does not scroll, and the rail ends where the window does: #root is drawn at 1.09, and a frame sized to a bare 100dvh
+         scrolled every short page 72px into nothing and hung the rail's foot below the glass */
+      { const out = []; for (const [n, go] of [['Review', () => app.simpleTab('review')], ['a tool', () => app.setNav('quotes')], ['a game on its stage', () => app.mbOpen()]]) { await pg.evaluate(go); await until(pg, () => state.nav !== 'mockbee' || !!document.querySelector('.sb-stage'), null, 20000); await pg.waitForTimeout(500);
+          const z = await pg.evaluate(() => { const m = document.querySelector('.sbs-main'), l = m && m.lastElementChild, r = document.querySelector('.sbs-rail'); return { over: document.scrollingElement.scrollHeight - innerHeight, fits: !!document.querySelector('.sb-stage') || !l || l.getBoundingClientRect().bottom + scrollY < innerHeight - 60, rail: r ? Math.round(r.getBoundingClientRect().bottom - innerHeight) : 0 }; });
+          if ((z.fits && z.over > 1) || z.rail > 1 || (n === 'Review' && !z.fits)) out.push(n + ' ' + JSON.stringify(z)); await pg.evaluate(() => app.simpleBack()); await until(pg, () => state.nav === 'simple', null, 8000); }
+        ok(!out.length, 'desk: a page that fits does not scroll, and the rail ends at the window’s foot ' + out.join('; ')); }
+      await pg.evaluate(() => app.simpleTab('today'));
       /* the next visit: a fresh browser started from exactly what this one saved, at the plain address (never a same-tab reload here) */
       const kept = await pg.evaluate(() => Object.assign({}, localStorage)), c2 = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
       await c2.addInitScript((k) => { for (const x in k) localStorage.setItem(x, k[x]); }, kept);

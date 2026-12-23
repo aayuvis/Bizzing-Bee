@@ -15,6 +15,7 @@
    → "a second kudos the same day" fails; kudosGrown without its Parent Zone check → "from a child's screen" fails.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/kudos.cjs                                                */
 'use strict';
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { quietRender } = require('./lib/wait.cjs');

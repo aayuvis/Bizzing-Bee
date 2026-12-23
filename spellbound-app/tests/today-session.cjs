@@ -27,6 +27,7 @@
    printed, first, and fails if one lands. Proved by breaking (a scratch root, ONE file — today.js — replaced): `fit` back
    to `plain` → fails (enter, home, today, ten, words…); the child's name left out of shownWords → fails (hope).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/today-session.cjs                                              */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const { booted, until } = require('./lib/wait.cjs');

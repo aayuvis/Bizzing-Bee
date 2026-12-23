@@ -42,6 +42,7 @@
    the feed's text inks left at the world's muted/accent → contrast fails in anime, science and avatar.
    Run: node tests/feed-screen.cjs        (FEED_ROUTES=n opens only the first n routes; FEED_DEBUG=1) */
 'use strict';
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const { serve } = require('./lib/serve.cjs');

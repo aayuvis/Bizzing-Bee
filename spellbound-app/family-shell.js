@@ -72,6 +72,8 @@
      is first (trail.js trailHere: the same lock a tap on the region meets). A new speller is at
      the first region's first stop. Every stop of the tier walked: the Atlas itself, saying so. */
   function goNext() {
+    /* in the five-tab layout the next step is the stop itself, or whatever was left half way (app3-simple.js simpleGo) */
+    if (state.simple && app.simpleGo) { leaveDrill(); app.simpleGo(); return; }
     /* P1.15 (road to 4.5): an Atlas drill left unfinished is where Continue goes first — back to the very card
        (app3 resumeOf / app.resumeDrill). Only when there is none does Continue open the map on the stop. */
     try {

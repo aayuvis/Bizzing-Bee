@@ -17,6 +17,7 @@
    opening Home → the Medals check fails (phone and desktop); the contents ranked with the places (no `sec`) → "places
    rank before" fails (that check FINDS its query — one a heading outmatches — after "meadow" was shown to hold nothing).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/header-places.cjs */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';

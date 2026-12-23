@@ -500,7 +500,7 @@
   .bz-tools .bz-row{padding-left:0;padding-right:0}
   .bz-set-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:6px 0 2px;font-size:12.5px;color:var(--muted);font-weight:700}
   .bz-set-foot a,.bz-set-about{color:var(--muted);font-weight:800;text-decoration:underline;background:none;border:0;min-height:44px;padding:0 4px;font-size:12.5px}
-  :root[data-size="small"] #root{zoom:.9}
+  :root[data-size="small"] #root{zoom:.9;--rz:.9}
   /* ---- The Shop, the wallet sheet, the family avatar card and frames (FIX-BEE v2, standard §1, §8) ---- */
   .bz-tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
   .bz-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-family:'Fraunces',var(--display);font-weight:800;font-size:14.5px}
@@ -954,8 +954,8 @@
   /* drawer rows that duplicate the desktop top nav — mobile only */
   @media(min-width:640px){ .sb-mob-only{display:none!important} }
   /* comfortable default type: the whole app runs ~9% larger; Large text steps up further */
-  #root{zoom:1.09}
-  :root[data-size="large"] #root{zoom:1.28}
+  #root{zoom:1.09;--rz:1.09}
+  :root[data-size="large"] #root{zoom:1.28;--rz:1.28}
 /* ============================ THE LOADING SCREEN ============================
    There was not one. The app booted straight onto the world background, so what a
    child saw while it loaded was the wallpaper — including, until now, six cartoon

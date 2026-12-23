@@ -14,15 +14,17 @@ function listProgress(c,key){ return levelFromXp(getList(c,key).xp||0); }
 /* HELP — one page, plain words, the family glossary (standard §21). */
 function viewHelp(){ const q=(h,b)=>`<details class="sb-card bz-help"><summary>${h}</summary><p>${b}</p></details>`;
   return `<div style="max-width:720px;margin:0 auto">${pageHead('Help','','',null,'goHome','Home',null,iconSVG('help',20,2.2))}
-    ${q('What is Continue?','The big button on Home. It always takes you to the next stop on your journey across the Word Atlas — the exact place you left off.')}
+    ${state.simple?q('What do I do first?','Open Today and tap the honey button. It is always your next step: the swipe cards, then Today\'s ten, then the next stop on your road.')
+      :q('What is Continue?','The big button on Home. It always takes you to the next stop on your journey across the Word Atlas — the exact place you left off.')}
+    ${state.simple?q('Where are the games and the books?','On Explore, with the Library, My Feed and the word finder. Your worlds, avatars, medals and the Shop are on Me.'):''}
     ${q('How do I earn Bizzing coins?','A right answer pays 1, a finished round 5, a contest 10, and a Stage you have mastered 20 — up to 100 a day in Bizzing Bee. Coins never come from time, logins or luck. The same wallet works in every Bizzing app.')}
     ${q('What can coins buy?','Looks, in the Shop: avatars, worlds, frames, name plates, backgrounds, and paint and trails for your Grand Prix kart, each at a fixed price that is printed on it. Coins never buy words, lessons, stops, games or levels, and they are never real money.')}
     ${q('What are worlds?','A world repaints the whole app and brings its own music and avatar packs. Bizzing Bee and Galaxy are open to everyone; the other six open for 240 coins each, or with the family plan.')}
     ${q('What do Common, Rare, Epic and Legendary mean?','Commons are free for everyone. Rares cost 120 coins and Epics 250 once their world is open. A Legendary costs 500 and first asks you to reach a learning milestone, which its card names.')}
     ${q('When is a word mastered?','When you spell it right on two different days. A word comes back for a check later, and if it slips it is simply practised again.')}
-    ${q('How do I look up a word?','Type it into the search bar at the top: find any of '+countTxt('library')+' words, hear it and read its card. While a word is being tested, search waits — it could give the spelling away.')}
+    ${q('How do I look up a word?',(state.simple?'Tap the search button at the top of any tab and type it':'Type it into the search bar at the top')+': find any of '+countTxt('library')+' words, hear it and read its card. While a word is being tested, search waits — it could give the spelling away.')}
     ${q('What are Medals?','Medals record what you did — stops finished, traps beaten, words mastered. Each one says exactly what earned it.')}
-    ${q('Who are the Grown-ups?','The lock at the top opens the grown-ups area behind a 4-digit PIN: the report card, the plan, backup and erase. The PIN keeps little hands out; it is not a bank lock.')}
+    ${q('Who are the Grown-ups?',(state.simple?'Grown-ups, on the Me tab, opens':'The lock at the top opens')+' the grown-ups area behind a 4-digit PIN: the report card, the plan, backup and erase. The PIN keeps little hands out; it is not a bank lock.')}
   </div>`; }
 /* The plan decides WHICH avatar packs exist for you; coins decide when you open them.
    Packs beyond your plan's allowance are not for sale at any price — they come with the
@@ -126,6 +128,8 @@ const SHOP_SEC={ frame:['Frames','A ring round your avatar: at the top of the sc
   bg:['Backgrounds','Behind your card: on Home, in the menu and here.'],
   kart:['Kart paint','Your Grand Prix kart wears it in every race. Paint is a look: every kart drives the same.'],
   trail:['Trails','The puffs behind your kart in every race.'] };
+/* the same three looks in the five-tab layout, which has no top bar and no menu */
+const SHOP_SIMPLE={ frame:'A ring round your avatar, on Me and on your card.', plate:'Your name sits on it, on Me and on your card.', bg:'Behind your avatar, on Me and on your card.' };
 function lookLabel(it,cap){ const n=it.name;
   const t=it.k==='frame'?'the '+n+' frame':it.k==='plate'?'the '+n+' name plate':it.k==='bg'?'the '+n+' background':it.k==='kart'?n+' kart paint':'the '+n+' trail';
   return cap?t.charAt(0).toUpperCase()+t.slice(1):t; }
@@ -146,7 +150,7 @@ function lookCard(it,c){ const own=shopOwns(c,it), w=shopWorn(c,it.k), on=own&&!
   else if(it.ms) act=lockChip('learn',it.ms.txt);
   else act=`<button data-act="${fr?'buyFrame':'buyItem'}" data-arg="${fr?it.id:key}" class="bz-btn buy">${coinIc(13)} ${it.price} coins</button>`;
   return `<div class="bz-fcard" data-look="${key}"${fr?` data-frame="${it.id}"`:''}>${lookPrev(it,c)}<b>${esc(it.name)}</b><span class="bz-row-s">${esc(it.about||'')}</span>${act}</div>`; }
-function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="bz-sub">${esc(SHOP_SEC[k][0])}</h3><p class="bz-row-s bz-looksec-p">${esc(SHOP_SEC[k][1])}</p>
+function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="bz-sub">${esc(SHOP_SEC[k][0])}</h3><p class="bz-row-s bz-looksec-p">${esc((state.simple&&SHOP_SIMPLE[k])||SHOP_SEC[k][1])}</p>
     <div class="bz-frames">${SHOP_ITEMS.filter(x=>x.k===k).map(it=>lookCard(it,c)).join('')}</div></section>`).join(''); }
 function extrasShopHTML(c){ c=c||active(); return meCardHTML(c)+lookSecs(c,['frame','plate','bg']); }
 function raceShopHTML(c){ c=c||active();

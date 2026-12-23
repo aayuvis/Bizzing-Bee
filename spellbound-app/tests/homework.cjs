@@ -45,6 +45,7 @@
      app3-homework.js History saying "Overdue" → 1 fails
      app3.js isConceptUnlocked ignoring the grant → 2 fail (the chapter does not open from homework; never read) */
 'use strict';
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { booted, until, reloadSettled } = require('./lib/wait.cjs');

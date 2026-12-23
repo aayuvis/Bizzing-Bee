@@ -4203,16 +4203,19 @@ const SB_FAQ = [
    The commercial point sits underneath: none of them can be bought. */
 /* REAL SCREENS, NOT SCENERY. This page used to show the painted backdrops the games
    are drawn ON — eight pictures of empty meadow. A child cannot tell what any of that
-   is. These are photographs of the running app, captured by qa/shots.cjs, which also
+   is. These are photographs of the running app, captured by qa/shots.cjs (the games)
+   and qa/app-shots.cjs (the app itself, in the layout every child opens), which also
    suppresses the build banner and the first-run tour so a screenshot shows the product
    rather than the scaffolding around it. */
 const SB_SHOTS = [
+  ['app-today', 'One clear next step',
+   'Swipe cards, ten words to spell, then the next stop on the road. About fifteen minutes in all, and the honey button always shows what to do next.'],
+  ['app-learn', 'The whole journey, painted',
+   '{regions:Word} painted regions, from the Meadow to the Big Stage. Every stop teaches something, and every one is a place on the road.'],
+  ['app-word', 'Every word, spoken properly',
+   'The word said aloud in a clear voice, with what it means. Its card adds a sentence, the language it came from, and a hint for the letters that catch people out.'],
   ['mockbee', 'A real bee, up to {mbSpellers:word} spellers',
    'Preliminaries, quarterfinals, semifinals, finals — the Scripps format, with up to {mbRivals:word} rivals who each have their own nerve, speciality and tell — the field grows with your child\u2019s age. Your child draws a number and waits their turn like everybody else.'],
-  ['atlas', 'The whole journey, mapped',
-   '{regions:Word} painted regions, from the Meadow to the Big Stage. Every stop teaches something and every one is a place, not a progress bar.'],
-  ['card', 'Every word, spoken properly',
-   'The word said aloud in a real recorded voice, its meaning, a sentence, the language it came from, and a hint for the letter that catches people out.'],
 ];
 /* THE LANDING'S SCREENSHOTS LOAD AS THE VISITOR SCROLLS TO THEM. `loading="lazy"` still fetches
    anything inside the browser's own margin — thousands of pixels on a phone — so a first visit
@@ -7149,7 +7152,7 @@ function viewSettings(){
     const voiceOpts=['<option value="">Auto · best available</option>'].concat(_voices.map(v=>`<option value="${escA(v.name)}"${VOICE.name===v.name?' selected':''}>${esc(v.name)}</option>`)).join('');
     grown=`<div class="bz-row bz-row-col"><span class="bz-row-l">Age range</span><span class="bz-row-s">Sets how hard the words start.</span>
         <div class="bz-seg" role="radiogroup" aria-label="Age range">${AGE_BANDS.map(b=>`<button data-act="setAgeBand" data-arg="${b.k}" role="radio" aria-checked="${b.k===_band.k?'true':'false'}" class="${b.k===_band.k?'on':''}">${b.n}</button>`).join('')}</div></div>
-      <div class="bz-row bz-row-col"><span class="bz-row-l">Daily targets</span><span class="bz-row-s">They draw the three rings on Home. Going past one is fine.</span>
+      <div class="bz-row bz-row-col"><span class="bz-row-l">Daily targets</span><span class="bz-row-s">${S.simple?'Progress and the report card show each day against them.':'They draw the three rings on Home.'} Going past one is fine.</span>
         <div class="bz-nums">${num('Time on the app','setTgtApp',t.app,'min')}${num('Time practising','setTgtPrac',t.prac,'min')}${num('Words practised','setTgtWords',t.words,'words')}</div></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Plan</span><span class="bz-row-s">${esc(_tier.name)}${_parent?(' · signed in as '+esc(_parent.email)):' · playing offline'}</span></div>
         <button data-act="openTiers" class="bz-btn">Manage plan</button></div>
@@ -7162,7 +7165,7 @@ function viewSettings(){
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Teacher's Corner</span><span class="bz-row-s">Set homework for the spellers on this device: word lists, Atlas stops and chapters.</span></div>
         <button data-act="openTeacher" class="bz-btn">Open</button></div>
       ${sw('toggleOriginal','Original layout',!S.simple,'The Bizzing Bee from before December 2026: the top menu and its pages. Words, coins and progress are the same in both.')}
-      ${sw('toggleFeed','My Feed',!state.feedOff,'A short feed of cards from across the app, picked from what your child is learning. Off removes the tab and the menu row.')}
+      ${sw('toggleFeed','My Feed',!state.feedOff,'A short feed of cards from across the app, picked from what your child is learning. '+(S.simple?'Off removes it from Explore, and the swipe cards from Today.':'Off removes the tab and the menu row.'))}
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Grown-up PIN</span><span class="bz-row-s">${pinSet()?'Set. Change it any time.':'Not set yet.'}</span></div>
         <button data-act="pinSetup" class="bz-btn">${pinSet()?'Change':'Set PIN'}</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Add a child</span><span class="bz-row-s">Each child keeps their own words, coins and collection.</span></div>

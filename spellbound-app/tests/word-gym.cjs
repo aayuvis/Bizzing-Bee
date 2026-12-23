@@ -18,6 +18,7 @@
    chip to press (the run stops); the Word Atlas tab lit only for nav 'trail' (atlasTabOn without gymNav) → the four
    "lights" checks (desktop chooser, gym, phone, #/practice): 4 fail.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/word-gym.cjs                        */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');

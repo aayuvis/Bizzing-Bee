@@ -330,8 +330,8 @@ const sbsWorld = (id, look) => { const P = sbsPalette(id, look); return P ? ` da
 
 function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
 .sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1B7C44;--s-accd:#B57900;--s-hi:#4A35B8;
-  --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);
-  position:relative;z-index:1;min-height:100dvh;background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
+  --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);--s-vh:calc(100dvh / var(--rz,1));
+  position:relative;z-index:1;min-height:var(--s-vh);background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
 .sbs[data-sbs-look="dusk"]{--s-bg:#0B0D10;--s-rail:#000000;--s-surf:#15181D;--s-surf2:#1F232A;--s-ink:#F4F5F6;--s-muted:#A6ADB8;--s-acc:#FFC233;--s-acc-ink:#0B0D10;--s-tint:#2A2310;--s-good:#5BD08A;--s-accd:#FFC233;--s-hi:#B5A6FF}
 /* THE FONTS: one family in three roles, so a child sees one a, one g and one l everywhere — titles and numbers (Hanken 900,
    set tight), text (400–800), spelled words (700, open spacing). Sono stays for the miss panel's letter-by-letter compare,
@@ -449,6 +449,10 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}
+/* #root is drawn at --rz (index.html: 1.09, more with Large text), so a window's height in here is --s-vh; a bare 100dvh made every short page
+   scroll 75px into nothing. Under a game's stage the frame is only its close bar. */
+:root.sb-stage-on .sbs{min-height:0}
+#root>div:has(.sbs){min-height:0!important}
 .sbs .fw-in::placeholder{font-size:19px;letter-spacing:.02em}
 /* ?demo's label (family-shell demoBar): one short line above everything. In the desktop grid it spans both columns — left to
    itself it took the rail's column and squeezed the page into a strip */
@@ -486,7 +490,8 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 @media (min-width:900px){
   .sbs{display:grid;grid-template-columns:240px 1fr}
   .sbs.sbs-focus{display:block}
-  .sbs-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100dvh;padding:24px 16px;background:var(--s-rail)}
+  .sbs-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:var(--s-vh);padding:24px 16px;background:var(--s-rail)}
+  .sbs:has(>.sb-demo-bar) .sbs-rail{height:calc(var(--s-vh) - 44px)}
   .sbs-tabs{display:flex;flex-direction:column;gap:4px}
   .sbs-rail .sbs-tab{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
   .sbs-rail .sbs-tab[aria-current="page"]{background:var(--s-surf2)}

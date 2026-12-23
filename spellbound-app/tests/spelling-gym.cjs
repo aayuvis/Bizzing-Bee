@@ -117,7 +117,7 @@ const MODES = ['warmup', 'sprint', 'dictation', 'spot', 'squares', 'doctor', 'ch
   /* ---------------- T9: routes, tiles and Back ---------------- */
   if (want('T9')) {
     const { ctx, pg } = await page(b);
-    await pg.evaluate(() => app.openGames()); await until(pg, () => location.hash === '#/play');
+    await pg.evaluate(() => app.openGames()); await until(pg, () => location.hash === '#/simple/explore' && !!document.querySelector('[data-act="playCard"][data-arg="gym"]'));   /* the games live on the Explore tab of the five-tab layout */
     await pg.click('[data-act="playCard"][data-arg="gym"]'); await until(pg, () => location.hash === '#/gym' && !!document.querySelector('.gym-root [data-act="hubMode"]'));
     const hub = await pg.evaluate(() => ({ h: location.hash, nav: state.nav, tiles: [...document.querySelectorAll('[data-act="hubMode"]')].map(t => t.getAttribute('data-arg')), title: ((document.querySelector('.gym-root .sg-st-title, .gym-root .gym-title') || {}).textContent || '').trim() }));
     ok(hub.nav === 'gym' && JSON.stringify(hub.tiles) === JSON.stringify(MODES.map(m => 'gym/' + m)), `T9: the Play tab's card opens the hub at #/gym, seven tiles in the fixed order (${hub.tiles.join(' ')})`);
@@ -126,8 +126,8 @@ const MODES = ['warmup', 'sprint', 'dictation', 'spot', 'squares', 'doctor', 'ch
     ok(true, 'T9: a tile opens its mode at #/gym/<mode>');
     await pg.goBack(); const b1 = await until(pg, () => location.hash === '#/gym' && SB_GYM.peek().view === 'hub' && state.gymMode == null);
     ok(b1, 'T9: Back from a mode returns to the hub');
-    await pg.goBack(); const b2 = await until(pg, () => location.hash === '#/play' && state.nav === 'games');
-    ok(b2, 'T9: Back from the hub returns to Play');
+    await pg.goBack(); const b2 = await until(pg, () => location.hash === '#/simple/explore' && state.nav === 'simple' && !!document.querySelector('[data-act="playCard"][data-arg="gym"]'));
+    ok(b2, 'T9: Back from the hub returns to Explore, where its card is');
     const seen = [];
     for (const m of MODES) { await pg.evaluate(h => { location.hash = h; }, '#/gym/' + m);
       const got = await until(pg, m => SB_GYM.peek().mode === m || (state.gymMode === m && SB_GYM.peek().view === 'locked'), m, 30000);

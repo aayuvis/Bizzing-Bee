@@ -89,20 +89,45 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
-## Bee Simple — a simpler layout over the same app (23 Dec 2026) — READ FIRST
+## THE FIVE-TAB LAYOUT IS THE APP; THE ORIGINAL IS KEPT (23 Dec 2026) — READ FIRST
+Owner: "then i would go ahead and replace originial with the new one and put original in archive somewhere", then "Wire the new app into
+bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<part>`; its breaks are in its header).
+- **Every device opens the five-tab layout** ("Bee Simple" below) unless it says otherwise: `state.simple = window.SB_LAYOUT !== 'original'`, then the
+  device's own choice (`SB_STORE` key `simple`, '1' or '0'). Same household, words, coins, stops: nothing was migrated.
+- **THE ORIGINAL IS KEPT TWO WAYS.** In the app: Settings → Grown-ups 🔒 → "Original layout" (`toggleOriginal`) or `#/original`
+  (`openOriginal`), kept on the device. In git: tag **`archive/original-2026-12-23`**, the exact code that was live on bizzingbee.com that day.
+  A build whose default is the original is one line before app3.js: `window.SB_LAYOUT='original'`.
+- **Work goes into the five-tab layout.** The original gets fixes, not features. Its screens below a tab (games, drills, lessons, the Shop, the Atlas,
+  the Parent Zone) ARE the new one's, drawn in `.sbs-focus`; only its top bar, Home, Library and Play pages are its own.
+- **No frame of the original is ever drawn on the way in**: index.html's parse-time peek (`SB_PRE_SIMPLE`) preloads `app3-simple.js` for a speller who
+  has been here, and until it is in, viewApp draws `.sb-late` (a wait that fades in after half a second), never the other shell.
+- **`app3-simple.js` stands on app3.js alone** (its group is itself; app3-split §FIRST holds it): it is on the first screen, so a name it needs from
+  app3-shared.js moves to app3.js (`stopName`, `playCardPicture`, `playCardFace` did). `quotes.js` and `tips-data.js` left the boot scripts to pay for
+  it (boot-lazy `quoteSeed`, `tips`). First load: new visitor 359 KB of JS (ceiling 366), returning speller 375 (377; the hard line is 400).
+- **A test of the original's own chrome starts with `require('./lib/original.cjs')`**; every other test runs in the layout a child has. Never add that
+  line to turn a red test green.
+- **Continue is the stop itself here**: family-shell `goNext` (`#/continue`, the Hive's link) calls `simpleGo` in this layout. It opened the Atlas's
+  old stop page until new-default asked.
+- **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
+  nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.
+- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
+  them changes ("Not a mock-up. This is what your child opens").
+- Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
+- **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
+  that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
+- **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
+  `tools/books-pdf.cjs` makes them (it bakes the page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+
+## Bee Simple — the five-tab layout's own notes (23 Dec 2026) — READ FIRST
 Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating new
 … it also simplifies the ui in terms of how kids learn spelling … then I can decide what to keep in current bizzing bee and
 what to change with the new layout learned from bizzingpath"; then "Check the UI and see if text fits in the boxes",
 "Ensure the fonts are good and well chosen", "Ensure there is a place to park assets that are critical, like the games and
 library … find where they fit" and "swipe must be there".
-**NOT ON bizzingbee.com** — it is on the review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-staging/). The owner's
-plan (23 Dec): once it is right, it REPLACES the original and the original goes to an archive; that needs their explicit go after
-they have seen it there. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
-- **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, group `scrShared` + itself, on the idle
-  queue; nav `simple`; `#/simple[/learn|review|explore|me]`). Switched on by `#/simple` or Settings → Look → "Simple layout"
-  (`app.openSimple` / `toggleSimple`, core), off from its Me tab (`simpleOff`); kept per device (`SB_STORE` key
-  `simple` = `sb_simple`). While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
-  celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`, so the full shell draws once while the
+The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-staging/) carries every build before bizzingbee.com does. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
+- **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, its group is itself; nav `simple`;
+  `#/simple[/learn|review|explore|me]`, `app.openSimple`); the switch is in the section above. While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
+  celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`; a wait while the
   file lands). Same household, child, words, clips, art, mastery, coins, Atlas — nothing was written for it.
 - **Five tabs** (`SIMPLE_TABS`, core: Today · Learn · Review · Explore · Me) — a bar on a phone, a rail from 900px. **Any other nav
   (a drill, a stop, Today's ten, revisions) is drawn full screen with ONE close button** (`simpleBack` → the tab it left)

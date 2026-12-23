@@ -70,7 +70,7 @@ const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', a
     const shop = await pg.evaluate(() => ({ nav: state.nav, theme: state.theme, coins: active().coins, hash: location.hash })); ok(/shop/.test(shop.nav + shop.hash) && shop.theme === 'science' && shop.coins === coins, `${tag}: a closed world opens the Shop and spends nothing (${shop.hash}, ${shop.coins} coins)`);
     await pg.evaluate(() => app.simpleBack()); const kept = await pg.evaluate(() => Object.assign({}, localStorage)); await ctx.close();
     const n = await open([], vp, { kept }); ok(await n.pg.evaluate(() => state.theme === 'science' && document.querySelector('.sbs').dataset.world === 'science'), `${tag}: and it is there at the next visit`);
-    await n.pg.evaluate(() => app.simpleOff()); await until(n.pg, () => !document.querySelector('.sbs'), null, 8000); ok(await n.pg.evaluate(() => state.theme === 'science'), `${tag}: the full app wears the same world`); await n.ctx.close(); }
+    await n.pg.evaluate(() => app.openOriginal()); await until(n.pg, () => !document.querySelector('.sbs'), null, 8000); ok(await n.pg.evaluate(() => state.theme === 'science'), `${tag}: the full app wears the same world`); await n.ctx.close(); }
 
   /* what was bought is worn on the child's card here too: the card's own drawing, read from the app's own rows */
   { const { ctx, pg } = await open([KID()], { w: 390, h: 844, m: 1 }); await pg.evaluate(() => app.simpleTab('me')); await pg.waitForTimeout(400);

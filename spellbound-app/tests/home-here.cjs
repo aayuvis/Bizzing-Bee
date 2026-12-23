@@ -26,6 +26,7 @@
      Proved by breaking (10 Oct 2026): the chip fed weekProgress().stops instead of .words → the "one this week" check
      fails; homeDueWords counting today's misses → the deck check fails (2 words, "rhythm" named).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/home-here.cjs                         */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';

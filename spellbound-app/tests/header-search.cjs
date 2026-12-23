@@ -4,6 +4,7 @@
    The dropdown must NOT close on blur — blur fires before the click that picks a
    suggestion, so closing there would kill the very tap the list exists for.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/header-search.cjs */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const root = require('path').resolve(__dirname, '..');
 (async () => {
