@@ -960,3 +960,5 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .gp-brk{font:800 14px 'Hanken',sans-serif;letter-spacing:0}
 .gp-how-pic .gp-brk{color:#A32E1E;font-size:14px}
 .gp-host .sg-pbflag-i path:first-child{stroke:#fff}
+/* the finish card stands in the middle of a phone, not under its top edge */
+.sg-port #sg-card:has(.sg-endcard){place-items:center;padding-top:0}

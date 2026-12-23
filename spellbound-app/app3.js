@@ -7646,12 +7646,13 @@ const SB_ARCADE_GAMES = [
 ];
 window.SB_ARCADE_GAMES = SB_ARCADE_GAMES;
 const _arcDiffLabel = {auto:'My level',easy:'Easy',medium:'Medium',hard:'Hard',champ:'Champ'};
-let _arcHandle=null, _arcEl=null;
+let _arcHandle=null, _arcEl=null, _arcOwed=false;   // _arcOwed: a file landed under a running game; the page behind it is drawn when the game closes
 function arcadeLeave(){ arcadeClose(); try{ if(window.SB_SHELL&&SB_SHELL.leaveOverlay){ SB_SHELL.leaveOverlay(); return; } }catch(e){} }
 function arcadeClose(){
   if(_arcHandle){ try{ _arcHandle.destroy(); }catch(e){} _arcHandle=null; }
   if(_arcEl){ try{ if(_arcEl._liveMo) _arcEl._liveMo.disconnect(); }catch(e){} _arcEl.remove(); _arcEl=null; }
   try{ if(window.SB_W4_MUSIC) SB_W4_MUSIC.sync(); }catch(e){}
+  if(_arcOwed){ _arcOwed=false; try{ render(); }catch(e){} }
 }
 /* ============================================================================
    ARCADE START MENU — a per-game launch screen: explains the game, lets you pick
@@ -8178,6 +8179,7 @@ function viewKey(){
 var _lastViewKey = null;
 let _drawn;
 function render(){
+  if(window.SB_RENDER_SOFT&&_arcHandle){ _arcOwed=true; return; }   // a file landing never costs a running arcade game a frame
   try{
     var k = viewKey();
     document.body.classList.toggle('sb-norise', k === _lastViewKey);

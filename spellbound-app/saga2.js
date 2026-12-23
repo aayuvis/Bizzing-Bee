@@ -3059,7 +3059,8 @@
     function quad(x1,w1,y1,x2,w2,y2,col){ cx.fillStyle=col; cx.beginPath(); cx.moveTo(x1-w1,y1); cx.lineTo(x2-w2,y2); cx.lineTo(x2+w2,y2); cx.lineTo(x1+w1,y1); cx.closePath(); cx.fill(); }
     function poly(x1,y1,x2,y2,x3,y3,x4,y4,col){ cx.fillStyle=col; cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.lineTo(x3,y3); cx.lineTo(x4,y4); cx.closePath(); cx.fill(); }
 
-    function draw(){ _frameN++; if(!SCN_G) gpPaint();
+    const DRAWN={pos:0,x:0};              // where the last frame put the kart: what tests/gp-smooth.cjs times
+    function draw(){ _frameN++; DRAWN.pos=pos; DRAWN.x=playerX; if(!SCN_G) gpPaint();
       const posm=((pos%trackLen)+trackLen)%trackLen, kb=Math.min(N-1,Math.floor(posm/segLen)), fk=(posm-kb*segLen)/segLen;
       const K=camDepth*Ht/2, HX=camDepth*Wd/2, mix=(A)=>A[kb]+(A[kb+1]-A[kb])*fk;
       /* the camera: CAMZ behind the kart, drawn back a little by a boost and in a little by the brake
@@ -3118,7 +3119,7 @@
             quad(x1-w1*0.46,w1*0.115,y1,x2-w2*0.46,w2*0.115,y2,wl); quad(x1+w1*0.46,w1*0.115,y1,x2+w2*0.46,w2*0.115,y2,wl);
             quad(x1-w1*0.93,w1*0.022,y1,x2-w2*0.93,w2*0.022,y2,e); quad(x1+w1*0.93,w1*0.022,y1,x2+w2*0.93,w2*0.022,y2,e); }
           if(T.lane&&one&&w1>7) quad(x1,w1*0.03,y1,x2,w2*0.03,y2,tn(T.lane,fb));
-          if(LINE_ON&&n<70&&n>-8&&w1>8){ cx.globalAlpha=0.34*Math.min(1,(70-n)/20); quad(x1+idealX(b)*w1,w1*0.05,y1,x2+idealX(b+1)*w2,w2*0.05,y2,'#FFFDF0'); cx.globalAlpha=1; }   /* EASY ONLY: the racing line (§2.3) */
+          if(LINE_ON&&n<70&&n>-8&&w1>8){ cx.globalAlpha=0.5*Math.min(1,(70-n)/20); quad(x1+idealX(b)*w1,w1*0.045,y1,x2+idealX(b+1)*w2,w2*0.045,y2,'#FFD34A'); cx.globalAlpha=1; }   /* EASY ONLY: the racing line (§2.3) */
           if(b>=LINE_AT&&b<LINE_AT+2&&w1>5){ for(let k=0;k<12;k++){ const u0=-1+k/6, u1=u0+1/6; poly(x1+u0*w1,y1,x2+u0*w2,y2,x2+u1*w2,y2,x1+u1*w1,y1,tn(CHQ[(k+b)&1],fb)); } }
           if(sg.grid!=null&&one&&w1>12){ quad(x1+sg.grid*w1,w1*0.24,y1,x2+sg.grid*w2,w2*0.24,y2,'rgba(255,255,255,.85)'); }
           else if(one&&w1>12){ const g2=segs[(b+N-1)%N].grid; if(g2!=null&&b<30) for(const k of [-1,1]) quad(x1+(g2+k*0.225)*w1,w1*0.015,y1,x2+(g2+k*0.225)*w2,w2*0.015,y2,'rgba(255,255,255,.7)'); }
@@ -3238,7 +3239,7 @@
     const put1=(k,el,s)=>{ if(HUD.last[k]!==s){ HUD.last[k]=s; if(el.firstChild&&el.firstChild.nodeType===3) el.firstChild.data=s; else el.textContent=s; } };
     const slide=(k,el,z)=>{ const s=(Math.max(0,Math.min(99,z/TOTAL*100))).toFixed(1); if(HUD.last[k]!==s){ HUD.last[k]=s; el.style.transform='translateX('+s+'%)'; } };
     function updateHud(){
-      put1('p',HUD.place,ORD1[placeNow()]); if(!held) renderHold();
+      put1('p',HUD.place,ORD1[result?result.place:placeNow()]); if(!held) renderHold();
       put1('l',HUD.lap,lap>=CFG.laps?'Last lap':'Lap '+Math.min(CFG.laps,lap)+'/'+CFG.laps);
       put1('s',HUD.spd,Math.round(v/maxV*180)+' km/h');
       for(let i=0;i<rivals.length;i++) slide(i,HUD.dots[i],rivals[i].z); slide('me',HUD.me,pos);
@@ -3276,7 +3277,7 @@
       if(Math.abs(P0-_pp)<segLen*3){ pos=_pp+(P0-_pp)*a; playerX=_px+(X0-_px)*a; camLag=_pc+(C0-_pc)*a; yawS=_py+(Y0-_py)*a; }
       for(let i=0;i<rivals.length;i++){ const r=rivals[i]; r.tz=r.z; r.tx=r.x; r.tyaw=r.yaw; if(Math.abs(r.z-r.pz)<segLen*3){ r.z=r.pz+(r.z-r.pz)*a; r.x=r.px+(r.x-r.px)*a; r.yaw=r.pyaw+(r.yaw-r.pyaw)*a; } }
       const sh=shakeT>0&&!STILL?shakeT/0.3:0;
-      try{ if(sh) cx.setTransform(dpr,0,0,dpr,Math.sin(raceClock*71)*2.4*sh*dpr,Math.cos(raceClock*59)*2.4*sh*dpr); draw(); }
+      try{ if(sh) cx.setTransform(dpr,0,0,dpr,Math.round(Math.sin(raceClock*71)*2.4*sh*dpr),Math.round(Math.cos(raceClock*59)*2.4*sh*dpr)); draw(); }   // whole pixels: a part of one opens a hairline between every two bands
       finally { if(sh) cx.setTransform(dpr,0,0,dpr,0,0); pos=P0; playerX=X0; camLag=C0; yawS=Y0; for(let i=0;i<rivals.length;i++){ const r=rivals[i]; r.z=r.tz; r.x=r.tx; r.yaw=r.tyaw; } }
       if(now-hudAt>=100){ hudAt=now; updateHud(); banOff(); raceTalk(now);
         if(mode==='race'||mode==='finish') SND.tick(v/maxV,offGrass,drifting,boostT>0); else if(mode==='count') SND.tick(0.1+0.09*_lit,false,false,false); } }
@@ -3453,16 +3454,16 @@
         r.spin=Math.max(0,r.spin-dt); r.slow=Math.max(0,r.slow-dt); r.shield=Math.max(0,r.shield-dt); r.boostT=Math.max(0,r.boostT-dt); if(!r.boostT) r.boostMul=1;
         const n=Math.floor((r.z%trackLen)/segLen)%N, cv=CV[n];
         let rs=r.spd*r.boostMul*(1+0.012*Math.sin(r.z/segLen/64+r.ph*6.283)-0.012*Math.min(1,Math.abs(cv)/5)); if(r.spin>0) rs*=0.28; else if(r.slow>0) rs*=0.55;
-        const gap=pos-r.z; rs+= gap>segLen*12?maxV*0.02: gap<-segLen*12?-maxV*0.02:0;
+        const gap=pos-r.z; rs+= gap>segLen*12?maxV*0.01: gap<-segLen*12?-maxV*0.02:0;   // far ahead of you they ease off by 2%, far behind they press by 1% — a lead you earned holds (GP3)
         let tx=Math.max(-0.72,Math.min(0.72,idealX(n+5)*0.95+r.lane)), dr=false;
         for(let k=0;k<FIELD.length;k++){ const o=FIELD[k]; if(o===r||o.fin) continue; const d=o.z-r.z; if(d>0&&d<segLen*3) dr=true;
           /* someone slower in front, in this lane: go round, on the side with more road, and stay there till past */
           if(d>0&&d<segLen*9&&r.v>=o.v-maxV*0.02&&Math.abs(o.x-r.x)<0.44&&r.passT<=0){ r.side=o.x>0.05?-1:o.x<-0.05?1:(i%2?1:-1); r.passT=0.9; r.over=o; } }
-        if(dr) rs+=maxV*0.02;
+        if(dr&&gap<=segLen*12) rs+=maxV*0.02;   // the tow is for the fight you are in, never a second push on top of the band
         if(r.passT>0){ r.passT-=dt; const o=r.over; if(o&&Math.abs(o.z-r.z)<segLen*12) tx=Math.max(-0.8,Math.min(0.8,o.x+r.side*0.52)); }
         const zm=r.z%trackLen; if(!noHaz) for(let k=0;k<hazards.length;k++){ let d=hazards[k].seg*segLen-zm; if(d<0) d+=trackLen; if(d<segLen*16){ const h=hazards[k].off; if(Math.abs(h-tx)<0.44) tx=h>tx?(h-0.5<-0.85?h+0.5:h-0.5):(h+0.5>0.85?h-0.5:h+0.5); } }
-        if(r.fin){ rs=Math.min(rs,maxV*0.5); tx=r.lane*2; } else if(r.shove){ r.x+=r.shove*dt*3; r.shove*=Math.pow(0.5,dt/0.12); if(Math.abs(r.shove)<0.01) r.shove=0; }
-        r.v=r.v<rs?Math.min(rs,r.v+accel*(r.boostT>0?2.4:1)*dt):Math.max(rs,r.v-maxV*1.4*dt);
+        if(r.fin){ rs=maxV*0.2; tx=r.lane*2; } else if(r.shove){ r.x+=r.shove*dt*3; r.shove*=Math.pow(0.5,dt/0.12); if(Math.abs(r.shove)<0.01) r.shove=0; }
+        r.v=r.v<rs?Math.min(rs,r.v+accel*(r.boostT>0?2.4:1)*dt):Math.max(rs,r.v-(r.fin?maxV/2.8:maxV*1.4)*dt);   // over the line everyone rolls on as you do
         const go=Math.min(1,r.v/(maxV*0.3)), want=Math.max(-1,Math.min(1,(tx-r.x)*2.6))*go; r.vx+=(want-r.vx)*(1-Math.pow(0.5,dt/0.07)); r.x=Math.max(-0.9,Math.min(0.9,r.x+r.vx*dt));
         r.yaw+=(Math.max(-0.75,Math.min(0.75,r.vx*0.75+cv*0.05*go))-r.yaw)*(1-Math.pow(0.5,dt/0.09));
         const pz=zm; r.z+=r.v*dt; const nz=r.z%trackLen, wr=nz<pz;
@@ -3568,7 +3569,7 @@
       '<div class="sg-howto-sub">'+(CUP?('The Cup, race '+(CUP.i+1)+' of '+GP_CUP.length+': '+GP_TRACK_NAME[opts.scene]+' · '+GP_CUP[CUP.i].label+'. '):'')+CFG.laps+' laps against '+rivals.map(r=>esc2(r.name)).join(', ').replace(/, ([^,]*)$/,' and $1')+'.</div>'+
       '<div class="gp-how-grid">'+rivals.map(r=>{ let s=''; try{ s=window.SB_AVATAR?SB_AVATAR(r.face,44):''; }catch(e){} return '<span class="gp-how-r" style="--c:'+r.col+'">'+s+'</span>'; }).join('')+'</div>'+
       '<ol class="sg-howto-steps gp-how-l">'+
-      how(SGUI.chev(-1)+SGUI.chev(1),'Steer','with '+(TCH?'the arrow buttons.':'← and →, or the arrow buttons.'))+
+      how(SGUI.chev(-1)+SGUI.chev(1),'Steer','with '+(TCH?'the arrow buttons.':'← and →, or the arrow buttons.')+(LINE_ON?' The gold line on the road is the quick way round.':''))+
       how(GP_BRAKE(),'Brake','for the big bends'+(TCH?'':' (↓)')+'. Hold it into the bend and let go for a drift boost.')+
       how('<img src="app-art/gart/item-box.webp" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
       how(PWSVG.turbo,'Use it','with a tap on the round slot'+(TCH?'.':', or Space.'))+
@@ -3581,7 +3582,7 @@
     if(opts.autoGo){ intro.remove(); startGrid(); }
     renderHold();
     if(window.SB_DEBUG) window._race={ state:()=>({pos,TOTAL,trackLen,lap,mode,held:held&&held.id,full:!!(held&&held.full),slot:holdBtn.dataset.p||'',met,right,clean,combo:gpCombo,earned:earned.slice(),used:used.slice(),
-      drivePts,cleanBends,drifts,driftT,raceT,lapT,lapTimes:lapTimes.slice(),hitsOnMe:hitsOnMe.slice(),blocked,diff,scene:opts.scene,seed:SEED,word:curW&&curW.w,drawDist,fps:Math.round(_fps),boost:[boostT,boostMul],shieldT,pSpinT,pSlowT,ghost:!!ghost,ghostDrawn:_ghostN,paint:PAINT,trail:TRAILC,cup:CUP?{i:CUP.i,pts:CUP.pts}:null,origin:ORG?ORG.origin:null,place:placeNow(),v,over,frame:_frameN,camz:CAMZ,finT,slowT,shake:shakeT,still:STILL,lineAt:OFF,cam:camLag,
+      drivePts,cleanBends,drifts,driftT,raceT,lapT,lapTimes:lapTimes.slice(),hitsOnMe:hitsOnMe.slice(),blocked,diff,scene:opts.scene,seed:SEED,word:curW&&curW.w,drawDist,fps:Math.round(_fps),boost:[boostT,boostMul],shieldT,pSpinT,pSlowT,ghost:!!ghost,ghostDrawn:_ghostN,paint:PAINT,trail:TRAILC,cup:CUP?{i:CUP.i,pts:CUP.pts}:null,origin:ORG?ORG.origin:null,place:placeNow(),v,over,frame:_frameN,drawn:[DRAWN.pos,DRAWN.x],ban:banEl.classList.contains('on')?banEl.textContent:'',camz:CAMZ,finT,slowT,shake:shakeT,still:STILL,lineAt:OFF,cam:camLag,
       riv:rivals.map(r=>[r.z,r.x,r.v]),land:LAND,port:PORT,size:[Wd,Ht],hz:horizonY,rivScr:rivals.map(r=>r._sy==null?null:[r._sx,r._sy,r.z]),x:playerX,push,drift:push,steer,camLag,yaw:yawS,puffs:puffN(),kart:{x:_kartPx,y:_kpy,w:_kpw},join:_join&&{x:_join.x,y:_join.y,w:_join.w},dpr,screenX:_kartPx,mid:Wd/2,braking,vf:v/maxV,
       curveAhead:(function(){ const i=Math.floor(pos/segLen); let c=0;
         for(let k=6;k<26;k++){ const g=segs[(i+k)%segs.length]; if(g) c+=g.curve||0; } return +(c/20).toFixed(2); })()}),
@@ -3631,7 +3632,7 @@
       steerLine:(on)=>{ if(on===false){ if(bot) bot.drive=null; steer=0; braking=false; return; } bot=bot||{}; bot.drive='line'; },
       line:n=>idealX(n==null?Math.floor(pos/segLen):n), zones:()=>zoneSegs.slice(), boxes:()=>items.map(it=>({seg:it.seg,off:it.off,line:it.line,zone:it.zone})),
       /* a bot for the whole race: drive 'line'|'random', spell(word,{par,power}) → {typed,secs} */
-      bot:(cfg)=>{ bot=cfg?{...cfg,rng:gpRng(cfg.seed||1)}:null; },
+      bot:(cfg)=>{ bot=cfg?{...cfg,rng:gpRng(cfg.seed||1)}:null; if(!cfg) letGo(); },
       /* run the race as fast as the machine allows: physics steps, no drawing, bots answer */
       fast:(secs)=>{ const lim=raceT+(secs||600); if(mode==='howto'){ intro.remove(); countT=countFrom=1.0; mode='count'; } introT=0; if(loop) loop.hold(true); _fast=true;
         let n=0; try{ while(!over&&raceT<lim&&n<2e6){ if(mode==='spell') break; step(1/120); n++; } } finally{ _fast=false; }
