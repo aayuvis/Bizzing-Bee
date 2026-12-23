@@ -12,6 +12,75 @@
 /* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
    hyphen that never ends a line ("-tion") */
 function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }
+/* ---- A CHILD'S OWN LIST (My lists, app3-lists.js; the Word Gym's paste box): read and kept in one place ----
+   Kept where the List Builder keeps its lists: c.builtLists[key] = { label, ws:[strings], own:1, at, t }. `t` is the list's
+   own record of practice (word → [times spelled, right last time, day]), written by app3-walk.js. */
+const own1 = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const OWN_MAX = 200, OWN_NAME = 40, OWN_LONG = 34;
+/* words the strike list takes out of BEE'S list (a name, an abbreviation, a sense no card should define) that a child's own
+   list may still hold: a class list has a Thomas and an Anthony, and "come" is a first-grade word */
+const OWN_OK = new Set(('abc abe abs acc ada adams allen alonso als alright alt amelia amex anderson anthony apr ascii asap atm atms ate audubon bart beatles beaumont beckett benedict bering berkeley bernard bessemer blake carlos christies cia collins come corp cos cst ' +
+  'davies dec der des dewey disney dos eds elias elvis epa ernst esq est eugene evans faq fbi fifo fillmore flory fourier frances frazer friedman galen gladstone glenn goddard gps hangman hans hassel hawthorne hayes hearst heinz hellman herbert homeless houghton howard hubble hughes hugo ' +
+  'info infos inc ins ios ira irs jai jan jared jem johns kat kats las leary les los lynch mao marys matricide min mins mips mit mon mph nov oct odds olds oswald pac para parricide patricide percy perry pos privates pst randy rem rep reps rom rpm russell salomon sam sanger schiller sec secs ' +
+  'sept seton seymour sitters soler starr sumner talbot tate taylor thomas thompson todd tom toms tracy ufo unesco unicef usa ussr vip vips vis yogi yogis yrs zulu zulus').split(' '));
+/* real words Bee's list leaves out because no bee asks them ("their", "because"): never called a misspelling */
+const OWN_REAL = new Set(('the to and of a in i is for that you it on with this be as at he by from my or we our an your so his they me if up what when more do no their her which would she them than him into could these us because go where should those something use since during without against until ' +
+  'anything everything everyone they oh others anyone else whether among yourself although former himself co themselves ok upon cannot itself website websites whose latter towards toward etc unless who whom everybody ex herself nor onto yours ah whenever world shift shifts opposed oppose opposing opposes swear swears sworn whoever whereas nope yep nah ought ' +
+  'amongst slave slaves slavery legitimate dealt email emails anytime beside ours thy podcast podcasts programme programmes smartphone smartphones switch switching switched thee hers theirs unto oath oaths username superhero superheroes whereby wherein criticise criticised criticising stats sustainability councillor councillors footballer footballers midfielder mindset prix rehab ' +
+  'hearted corpse kilometre kilometres demon demons curse curses cursed mom moms mum mums smoke smoked phd grande yourselves whichever everytime uni meme memes eco analytics um hmm wow ouch oops hey hi hooray ha haha ya yo yup lol whoa aye gamble gambles gambled gambling casino casinos google pi mr mrs ms').split(' '));
+/* the ways they are miswritten that no word of Bee's records */
+const OWN_FIX = { theres: "there's", todays: "today's", hes: "he's", shes: "she's", womans: "woman's", wifes: "wife's", hurted: 'hurt', payed: 'paid', tooths: 'teeth', worser: 'worse', alot: 'a lot', aswell: 'as well', wich: 'which', wen: 'when', thier: 'their', becuase: 'because', becase: 'because', becouse: 'because', thay: 'they', wat: 'what', whitch: 'which',
+  untill: 'until', camelia: 'camellia', bullrush: 'bulrush', alloted: 'allotted', descendents: 'descendants', aircrafts: 'aircraft', miniscule: 'minuscule', pollenate: 'pollinate', rachet: 'ratchet', casava: 'cassava', holibut: 'halibut', laniard: 'lanyard', dowery: 'dowry', propellor: 'propeller', theyre: "they're", youre: "you're", thats: "that's", whats: "what's" };
+/* a rude word Bee has never listed, so no list of ours can know it */
+const OWN_RUDE = /fuck|^(?:bull|dip|horse|ape)?shit(?:s|ty|ting|head|heads)?$|^cunts?$|^(?:dumb|bad|jack|smart|fat)?ass(?:es)?$|ass-?hole|^arse(?:s|holes?)?$|^bitch(?:es|y|ing)?$|^boob(?:s|ies)?$|^tit(?:s|ties|ty)?$|^cocks?$|^dicks?$|dickhead|^pricks?$|^puss(?:y|ies)$|^penis(?:es)?$|^vaginas?$|^vulvas?$|^anal$|^anus$|^sperms?$|^semen$|^cum(?:s|ming)?$|^wank|^twat|^slags?$|^sluts?$|^slutty$|^whores?$|^hookers?$|^sex(?:es|y|ier|iest|ting)?$|^porn|^nudes?$|^horny|^milfs?$|^dildo|^rap(?:e|es|ed|ist|ists|ing)$|^(?:god)?dam(?:n|mit)$|^damned$|^crap(?:py|s|ped)?$|bollock|^bugger|^(?:wtf|stfu|omfg|lmf?ao|xxx)$|^turds?$|^piss|^bastards?$|^retards?$|^fag(?:s|got|gots)?$|nigg(?:er|a)|^coons?$|^pakis?$|^chinks?$|^kikes?$|^spics?$|^tranny|^homos?$|^lesbos?$|^dykes?$|^gooks?$/;
+/* why a word is not practised, or null: kid-safe's own answer for this child, for the whole entry and for each word in it */
+function ownNo(w, c){ const age = childAge(c), why = (x) => { try{ const y = window.SB_KID_SAFE ? SB_KID_SAFE.why({ w: x, d: '' }, age) : (safeWord({ w: x, d: '' }) ? null : 'unsafe'); return y && !(y === 'held' || (y === 'struck' && (OWN_OK.has(x) || own1(OWN_FIX, x)))) ? y : OWN_RUDE.test(x) ? 'rude' : null; }catch(e){ return null; } };
+  const k = nkey(w), parts = k.split(/[\s-]+/).filter(Boolean); for(const x of [k].concat(parts.length > 1 ? parts : [])){ const y = why(x); if(y) return y; } return null; }
+const ownKnows = (w) => { const k = nkey(w); try{ return OWN_OK.has(k) ? { w: String(w), own: 1 } : OWN_REAL.has(k) ? { w: k === 'i' ? 'I' : k, own: 1 } : wordIndex()[k] || wordDB().get(k) || null; }catch(e){ return null; } };
+/* everyday words that sound the same and that no bee asks, so Bee's own table (SB_HOM) has no row for them */
+const OWN_TWIN = "there their they're|to too two|your you're|its it's|who's whose|by buy bye|for four fore|or oar ore|be bee|hi high|oh owe|in inn|so sew sow|him hymn|theirs there's|i eye|i'll aisle isle|he'll heel heal|we'll wheel|we've weave|you'll yule|let's lets|where wear ware|hear here".split('|').map((g) => g.split(' '));
+const ownTwins = (w) => { const k = nkey(w); let a = []; try{ a = homPartners(w); }catch(e){} OWN_TWIN.forEach((g) => { if(g.includes(k)) a = a.concat(g); }); return [...new Set(a)].filter((x) => nkey(x) !== k); };
+/* one entry, tidied: its number or bullet, brackets and edge marks off; the letters a word can have stay */
+function ownTidy(x){ x = String(x).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/^\s*(?:\(?\d{1,3}\s*[.):\]-]+\s*|\d{1,3}\s+(?=\p{L})|\(?[a-z][.)]\s+|[-–—*•·▪◦‣●○✓✔☐]+\s*)/iu, '').replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/\s+/g, ' ').trim();
+  return x; }
+/* THE WORDS IN WHAT A CHILD TYPED OR PASTED: a line each, commas, semicolons, a numbered or bulleted list, "word - meaning",
+   "word: meaning", a spreadsheet's columns, "Week 3: cat, dog, hen", or words in a row with spaces. → { ws, no, cut } */
+function ownRead(text, c){ const out = [], no = [], have = new Set(); let cut = false;
+  const raw = String(text || '').slice(0, 40000).normalize('NFC').replace(/[\u2018\u2019\u02BC\u0060\u00B4]/g, "'").replace(/[\u2010\u2011]/g, '-').replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/\u00A0/g, ' ').replace(/<\/?[a-z][^<>]{0,120}>/gi, ' ');
+  const lines = raw.split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean), few = lines.length === 1, loud = !/\p{Ll}/u.test(raw), n = (x) => x.split(/\s+/).filter(Boolean).length;
+  const served = (x) => { try{ return !!(wordIndex()[nkey(x)] || nwIndex()[nkey(x)]); }catch(e){ return true; } };
+  const put = (x, whole) => { if(/^\s*\d+\s*(?:st|nd|rd|th)\W*$/i.test(x)) return; x = ownTidy(x); if(!x) return; const t = n(x), rec = t > 1 && ownKnows(x);
+    if(!whole && !rec && (t > 3 || (t > 1 && few))){ x.split(' ').forEach((y) => put(y, true)); return; }
+    if(!/^[\p{L}\p{M}' -]+$/u.test(x) || /\s-|-\s|--|''/.test(x)) { x.split(/[^\p{L}\p{M}'-]+|--+/u).filter((y) => /\p{L}/u.test(y) && y !== x).forEach((y) => put(y, true)); return; }
+    /* a word Bee serves is written as Bee writes it; a list in capitals comes down; any other word (Paris) keeps the child's own */
+    const known = rec || ownKnows(x), name = /^\p{Lu}\p{Ll}/u.test(x) && known && !known.own && !served(x), w = known && !name ? String(known.w) : loud && x.length > 1 ? x.toLowerCase() : x;
+    const k = nkey(w); if(have.has(k)) return; have.add(k);
+    if(k.length > OWN_LONG || ownNo(w, c)){ no.push(w); return; }
+    if(out.length >= OWN_MAX){ cut = true; return; } out.push(w); };
+  const row = (l) => { l = l.trim(); if(!l) return;
+    if(l.includes('\t')){ const cells = l.split('\t').map((x) => x.trim()).filter(Boolean), at = cells.some((x) => n(ownTidy(x)) > 3) ? cells.filter((x) => /\p{L}/u.test(x)).slice(0, 1) : cells; at.forEach(row); return; }
+    /* "Week 3: cat, dog, hen" is a heading and its words; "bouquet: a bunch of flowers" is a word and its meaning */
+    let m = /^([^:=]{1,60}?)\s*[:=]\s*(.*)$/u.exec(l);
+    if(m && !/^\(?\d+\s*$/.test(m[1])){ const r = m[2].split(/[,;]/).map((x) => x.trim()).filter(Boolean); if(!m[2]) return; if(r.length > 2 && r.every((x) => n(x) < 3)){ r.forEach((x) => put(x)); return; } put(m[1]); return; }
+    const d = l.replace(/^\s*[-–—]+\s*/, '').split(/\s+[-–—]+\s+|\s*[–—]\s*/).filter(Boolean);
+    if(d.length > 1){ if(d.length > 2 && d.every((x) => n(x) < 3)) d.forEach((x) => put(x)); else put(d[0]); return; }
+    /* "1. cat 2. dog 3. hen" on one line */
+    if((l.match(/(?:^|\s)\d{1,3}\s*[.)]\s*\p{L}/gu) || []).length > 1){ l.split(/(?:^|\s+)\d{1,3}\s*[.)]\s*/).filter(Boolean).forEach((x) => put(x)); return; }
+    l.split(/[,;|\/•·]|\s{2,}/).forEach((x) => put(x)); };
+  /* "Week 1", "Spelling words": the title of the list, not a word of it */
+  const head = /^(?:[\p{L}'’]+\s+){0,3}(?:spelling|vocab|vocabulary|sight|word|words|week|unit|lesson|list|chapter|grade|term|group|set)\s+(?:#?\s*\d+|words?|list|lists|test|one|two|three|four|five|six|a|b|c)\W*(?:\d+\W*)?$/iu;
+  lines.filter((l, i) => !(lines.length > 1 && head.test(l) && !ownKnows(l))).forEach(row);
+  return { ws: out, no, cut }; }
+/* kept by name: a new list, or the same one with its words changed (what was practised stays with the words still in it) */
+function ownSave(c, key, name, ws){ if(!c.builtLists) c.builtLists = {}; const B = c.builtLists, was = key && B[key];
+  let label = String(name || '').replace(/[<>&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, OWN_NAME).split(' ').map((x) => (x.length > 22 ? x.slice(0, 21) + '…' : x)).join(' '); if(label && ownNo(label.replace(/[^\p{L}\s'-]/gu, ' ').trim() || 'a', c)) label = '';
+  const taken = (l) => Object.keys(B).some((k) => k !== key && nkey(B[k].label) === nkey(l));
+  if(!label) label = (was && was.label) || 'My list'; if(taken(label)){ let i = 2; while(taken(label + ' ' + i)) i++; label += ' ' + i; }
+  if(!was){ key = 'built_' + Date.now().toString(36); while(B[key]) key += 'x'; }
+  const t = {}, T = (was && was.t) || {}; ws.forEach((w) => { const k = nkey(w); if(Object.prototype.hasOwnProperty.call(T, k)) t[k] = T[k]; });
+  B[key] = Object.assign({}, was || {}, { label, ws: ws.slice(), own: 1, at: Date.now(), t });
+  if(c.lwalk && c.lwalk.list === key && !c.lwalk.done){ const in2 = new Set(ws.map(nkey)); if((c.lwalk.ws || []).some((w) => !in2.has(nkey(w.w)))) delete c.lwalk; }
+  save(); return key; }
 function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
   if(A.img) return A.img+V;
   if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;

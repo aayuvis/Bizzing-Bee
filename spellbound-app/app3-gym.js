@@ -1259,9 +1259,10 @@ function coachSetup(){
         </span>
         <span style="flex:0 0 auto;color:var(--action,var(--accent))">${iconSVG('arrowRight',18)}</span>
       </button>`}</div>
-    <div style="background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px"><div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px"><span style="color:var(--accent)">${iconSVG('upload',18)}</span> Bring your own words</div><p style="font-size:12px;color:var(--muted);margin:0 0 10px">Paste words (commas or new lines) — we enrich them from the database.</p>
-      <textarea data-inp="setCustomText" data-fkey="customText" placeholder="silhouette, bouquet, mnemonic" style="width:100%;min-height:74px;resize:vertical;padding:12px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:600;font-size:13px;margin-bottom:10px;font-family:var(--body)">${esc(S.customText)}</textarea>
-      <button data-act="enrichCustom" style="width:100%;padding:12px;border-radius:10px;background:var(--surface2);color:var(--text);font-weight:800;font-size:15px;border:1px solid var(--line)">Enrich &amp; train these →</button></div>
+    <div id="sb-own" style="background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px"><div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px"><span style="color:var(--accent)">${iconSVG('upload',18)}</span> Bring your own words</div><p style="font-size:13px;color:var(--muted);margin:0 0 10px">Type or paste them, a new line or a comma after each. Bee adds the meanings it knows and keeps the list.</p>
+      <input data-inp="setCustomName" data-fkey="customName" value="${escA(S.customName||'')}" maxlength="${OWN_NAME}" placeholder="Name it: this week's words" aria-label="Name of the list" autocomplete="off" style="width:100%;padding:12px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13px;margin-bottom:8px;font-family:var(--body)">
+      <textarea data-inp="setCustomText" data-fkey="customText" aria-label="Your words" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="silhouette, bouquet, mnemonic" style="width:100%;min-height:74px;resize:vertical;padding:12px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:600;font-size:13px;margin-bottom:10px;font-family:var(--body)">${esc(S.customText)}</textarea>
+      <button data-act="enrichCustom" style="width:100%;padding:12px;border-radius:10px;background:var(--surface2);color:var(--text);font-weight:800;font-size:15px;border:1px solid var(--line)">Save and train these →</button></div>
   </div>`;
 }
 function viewCoach(){
@@ -1449,7 +1450,8 @@ Object.assign(app, {
   questPick:(p)=>{ const c=active(); ensureLists(c); c.questPath=p; save(); sfx('coin');
     if(p==='journey'){ app.selectList('journey'); flash('⚔️ Quest set: the Bizzing Bee Journey — climb to Champ!'); }
     else if(p==='themes'){ set({nav:'themes'}); flash('⚔️ Quest set: Theme Journey — pick the worlds you love'); }
-    else { app.openBuilder(); flash('⚔️ Quest set: your own list — pick one or build one in five taps'); } },
+    else { app.coachSetupOpen(); setTimeout(()=>{ try{ document.getElementById('sb-own').scrollIntoView({block:'center'}); }catch(e){} },80);   /* the card promises pasting: the paste box, with the Builder just above it */
+      flash('⚔️ Quest set: your own list — paste your words, or build one'); } },
   dockMenu:(k)=>set({dockMenu:state.dockMenu===k?null:k}),
   pauseList:(k)=>{ const c=active(); ensureLists(c); if(!c.pausedLists) c.pausedLists={};
     if((c.activeList||'default')===k){ flash('Switch to another list first, then pause this one'); state.dockMenu=null; render(); return; }
@@ -1506,14 +1508,14 @@ Object.assign(app, {
   pickUltra:()=>{ const c=active(); if(!advModeOn(c)) { app.ultraUpsell(); return; }
     ensureLists(c); c.activeList='ultra'; c.pinnedLists={...(c.pinnedLists||{}),ultra:1}; save();
     set({nav:'coach', screen:'app', coachMode:null, luTab:'practice', conceptSel:null}); },
-  setCustomText:(v)=>{ state.customText=v; render(); },
-  enrichCustom:()=>{ const raw=state.customText||''; const words=raw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-    if(!words.length){ flash('Type or paste some words first'); return; }
-    const db=wordDB(); const found=[],missing=[]; const seen=new Set();
-    words.forEach(w=>{ const k=nkey(w); if(seen.has(k))return; seen.add(k); const hit=db.get(k); if(hit) found.push(hit); else missing.push({w:w.trim(),d:'',s:'',p:'',o:'',r:'',y:4}); });
-    state.customWords=found.concat(missing); state.coachTargetKey='custom'; state.coachTargetLabel='My custom list';
-    state.enrichResult='✓ '+found.length+' enriched from the database'+(missing.length?(' · '+missing.length+' kept as-is (not in database)'):'');
-    app.selectList('custom'); },
+  setCustomText:(v)=>{ state.customText=v; },
+  setCustomName:(v)=>{ state.customName=String(v||'').slice(0,OWN_NAME); },
+  /* a pasted list is KEPT, by name, where the List Builder keeps its lists (it used to live in memory and was gone the next day) */
+  enrichCustom:()=>{ const c=active(), r=ownRead(state.customText||'',c);
+    if(!r.ws.length){ flash(r.no.length?'Bee does not practise those words':'Type or paste some words first'); return; }
+    const key=ownSave(c,null,state.customName,r.ws), label=c.builtLists[key].label; state.customText=''; state.customName='';
+    state.coachTargetKey=key; state.coachTargetLabel=label; app.selectList(key);
+    flash('“'+label+'” is saved — '+r.ws.length+(r.ws.length===1?' word':' words')+(r.no.length?' · left out: '+r.no.slice(0,4).join(', '):'')); },
   exitCoachMode:()=>set({coachMode:'hub', wr:null, or:null, typed:'', orFeedback:''}),
   wrInfo:(kind)=>{ const key=state.wrInfoKey===kind?'':kind; if(key==='sent'){ const w=state.wr.list[state.wr.i]; if(w&&w.s) say(w.s); } set({wrInfoKey:key}); },
   wrSay:()=>{ const wr=state.wr; const w=wr&&wr.list[wr.i]; if(w) say(w.w); },

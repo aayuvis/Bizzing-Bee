@@ -306,7 +306,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const ten = await now() + ' ' + await pg.evaluate(() => SB_TODAY.rec() && SB_TODAY.rec().st);
     ok(ten === 'today/learn ask', `a swipe inside Today's ten turns nothing: the word stays (${ten})`); await pg.click('.sbs-x');
     const deck = async (name, openIt, sel, idx) => { await pg.evaluate(openIt); await pg.waitForSelector(sel, { timeout: 30000 }); await pg.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center' }), sel); await pg.waitForTimeout(150);
-      const box = await (await pg.$(sel)).boundingBox(), y = Math.min(780, Math.max(120, box.y + box.height / 2)), go = (l) => l ? swipe(300, y, 110, y + 4) : swipe(110, y, 300, y + 4);
+      const box = await pg.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { y: r.y, height: r.height }; }, sel), y = Math.min(780, Math.max(120, box.y + box.height / 2)), go = (l) => l ? swipe(300, y, 110, y + 4) : swipe(110, y, 300, y + 4);
       const a = [await pg.evaluate(idx)]; for (const l of [1, 1, 0]) { await go(l); a.push(await pg.evaluate(idx)); }
       ok(a.join() === '0,1,2,1', `${name}: left is the next card, right the one before (${a.join(' ')})`); };
     await pg.evaluate(() => new Promise((r) => SB_LAZY.need('concepts', () => SB_LAZY.need('scrLib', r))));

@@ -107,9 +107,11 @@ const SBS_STEP = 124;
 const sbsHex = (cls, inner) => `<span class="sbs-hex ${cls}"><svg viewBox="0 0 76 86" aria-hidden="true"><path d="M38 6 70 24.5v37L38 80 6 61.5v-37z"/></svg><span class="sbs-hi">${inner}</span></span>`;
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
 const sbsRoadName = (t) => { let s = String(t || ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); const L = s.split(' / '); return stopName(L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s); };
+/* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
+const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}</div>`;
 function sbsLearn(c){
   const R = sbsRoad(c);
-  if(!R) return `<div class="sbs-page"><h1 class="sbs-h">Learn</h1><section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
+  if(!R) return `<div class="sbs-page">${sbsLearnHead()}<section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
   const here = (R.nodes[Math.min(R.fr, R.nodes.length - 1)] || {}).act;
   const sel = R.acts.some((a) => a.id === state.sRegion) ? state.sRegion : here;
   const act = R.acts.find((a) => a.id === sel) || R.acts[0] || {};
@@ -134,7 +136,7 @@ function sbsLearn(c){
       ${sbsArt(a.id, !open)}<span class="sbs-rt"><span class="sbs-rk">Region ${i + 1}</span><b>${esc(sbsActName(a))}</b><span>${esc(st)}</span></span></button>`; }).join('');
   if(state.sSpot !== false){ state.sSpot = false; Promise.resolve().then(sbsSpot); }
   return `<div class="sbs-page">
-    <h1 class="sbs-h">Learn</h1>
+    ${sbsLearnHead()}
     <section class="sbs-road" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
       <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy" decoding="async"></div>
       <p class="sbs-place"><b>${esc(sbsActName(act))}</b></p>
@@ -146,7 +148,7 @@ function sbsLearn(c){
   </div>`; }
 /* a child who opens Learn sees the cell they stand on, wherever it is on the road */
 function sbsSpot(){ try{ const e = document.querySelector('.sbs-row.sbs-now'); if(!e || state.nav !== 'simple' || state.sTab !== 'learn') return;
-  const r = e.getBoundingClientRect(), h = window.innerHeight; if(r.top >= 0 && r.bottom <= h - 90) return; window.scrollTo(0, Math.max(0, window.scrollY + r.top - h * .38)); }catch(e){} }
+  const r = e.getBoundingClientRect(), h = window.innerHeight; if(r.top >= 80 && r.bottom <= h - 90) return; window.scrollTo(0, Math.max(0, window.scrollY + r.top - h * .38)); }catch(e){} }
 /* a walk left half way */
 const sbsHalf = (c) => { const w = c && c.walk; return w && !w.done && Array.isArray(w.steps) && w.i > 0 && Date.now() - (w.at || 0) < 14 * 864e5 ? w : null; };
 
@@ -225,16 +227,18 @@ function viewSimple(){ const c = active(); if(!c) return '';
    (desktop) and the bar (phone); ANY other screen — a drill, a lesson, the Atlas, revisions — fills the frame with
    one close button, as a Bizzing Path lesson does: no tab can be tapped by accident mid-word, and no tab label is on
    the page while a word is asked. */
+/* the walk of a child's own list, and the List Builder opened from My lists: their X goes back to My lists */
+const sbsOwn = () => (state.nav === 'walk' && (state.wkAsk ? /^list:/.test(state.wkAsk) : !!state.wkOwn)) || (state.nav === 'builder' && !!state.mlBld);
 function viewSimpleShell(content, extra){
   sbsCss(); Promise.resolve().then(sbsFit);   /* after this render's HTML is in, before it is painted */
   const S = state, tab = S.sTab || 'today', look = SBS_LOOK[S.mode] || 'light';
   const brand = `<span class="sbs-brand"><span class="sbs-logo">${(() => { try{ return mascotSVG('happy'); }catch(e){ return ''; } })()}</span><span><i>Bizzing</i> Bee</span></span>`;
   if(S.nav !== 'simple'){
-    const back = (SIMPLE_TABS.find((x) => x[0] === tab) || SIMPLE_TABS[0])[1];
+    const back = sbsOwn() ? 'My lists' : (SIMPLE_TABS.find((x) => x[0] === tab) || SIMPLE_TABS[0])[1], close = 'Close — back to ' + back;
     const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     return `<div class="sbs sbs-focus" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
-      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA('Close — back to ' + back)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
       <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
@@ -257,6 +261,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs .sbs-main{max-width:1000px;margin:0 auto;padding:20px 20px 110px}
 .sbs-page{display:flex;flex-direction:column;gap:14px}
 .sbs-h{margin:2px 0 6px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,10vw,60px);line-height:1;color:var(--s-ink)}
+.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0;background:var(--s-bg)}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:8px}.sbs-hrow .sbs-btn{padding:0 12px;gap:7px}}
 .sbs-h2{margin:18px 0 0;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:26px;line-height:1.05;color:var(--s-ink)}
 .sbs-tag{margin:0;font-size:15px;line-height:1.3;font-weight:700;color:var(--s-muted)}
 .sbs-block{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--s-surf);min-height:96px}
@@ -398,7 +403,7 @@ let _sbsCx = null;
 /* TEXT THAT WOULD OVERFLOW GETS SMALLER (owner, 23 Dec 2026: "if it overflows reduce font size") — the layout never gives way to
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
-const SBS_FIT = '.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
+const SBS_FIT = '.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.ml-w,.ml-ask,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
 function sbsFit(){ try{
   const over = [...document.querySelectorAll('.sbs')].flatMap((r) => [...r.querySelectorAll(SBS_FIT)]).filter((e) => { e.style.fontSize = ''; return true; })
     .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth);
@@ -431,7 +436,7 @@ Object.assign(app, {
   /* a swipe on the tabs' screen, or ← → from the keyboard: the tab beside this one, none past either end */
   simpleSwipe: (d) => { const i = SIMPLE_TABS.findIndex((x) => x[0] === (state.sTab || 'today')), to = SIMPLE_TABS[i + (+d)]; if(!to) return;
     app.simpleTab(to[0]); const p = document.querySelector('.sbs-page'); if(p) p.classList.add(+d > 0 ? 'sbs-in-r' : 'sbs-in-l'); },
-  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} try{ if(window.SB_WALK) SB_WALK.hush(); }catch(e){} state.sSpot = true; set({ nav: 'simple', screen: 'app', game: null }); },
+  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} try{ if(window.SB_WALK) SB_WALK.hush(); }catch(e){} if(sbsOwn()){ state.mlBld = 0; app.openMyLists(); return; } state.mlBld = 0; state.sSpot = true; set({ nav: 'simple', screen: 'app', game: null }); },
   simpleRegion: (id) => { state.sRegion = String(id || ''); render(); },
   /* a stop on the list: re-read the road at the tap, so a stale list can never open a locked stop */
   simpleStop: (k) => { const R = sbsRoad(active()), n = R && R.nodes[+k];

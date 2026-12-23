@@ -45,6 +45,9 @@ const ALLOW = {
     b2Idx: 'the List Builder’s index', viewFinder: 'the Word Finder', fullLooking: 'search says a lookup is still on its way (P1.12)',
     quoteWordIx: 'the Quotes tool looks up a quote’s own word in the boot tier, for its origin (P3.21) — a lookup, never a word served to spell' },
   'app3-shared.js': { vocDeckWords: 'the Vocabulary section’s decks', selectList: 'choosing a study list' },
+  /* a child's own list (My lists, 23 Dec 2026): a word THEY typed is looked up for its meaning, never one of ours served */
+  'app3-lists.js': { mlKnown: 'My lists says when a word a child typed is not in the library — a lookup' },
+  'app3-walk.js': { wkFind: 'the walk of a child’s own list looks up the meaning of a word they typed' },
   'boot-lazy.js': { '(top level)': 'registers the 130k library’s chunk index as a lazy file — a path, not a read (P1.12)' },
   'library.js': { reg: 'the 130k library’s chunk reader names a chunk file for boot-lazy (P1.12)' },
   'advanced.js': { advActivate: 'loads the library when the pack switches on', hardPool: 'the Advanced Pack’s Ultra road (a course, not a Play-tab game)' },
