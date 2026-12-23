@@ -95,7 +95,8 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **Every device opens the five-tab layout** ("Bee Simple" below) unless it says otherwise: `state.simple = window.SB_LAYOUT !== 'original'`, then the
   device's own choice (`SB_STORE` key `simple`, '1' or '0'). Same household, words, coins, stops: nothing was migrated.
 - **THE ORIGINAL IS KEPT TWO WAYS.** In the app: Settings → Grown-ups 🔒 → "Original layout" (`toggleOriginal`) or `#/original`
-  (`openOriginal`), kept on the device. In git: tag **`archive/original-2026-12-23`**, the exact code that was live on bizzingbee.com that day.
+  (`openOriginal`), kept on the device. In git: commit **`6f78e1bbe`** (stamp 20261222a), the exact code that was live on bizzingbee.com
+  that day; it is in this branch's pushed history (this session may not push tags, so there is none on GitHub: `git worktree add <dir> 6f78e1bbe`).
   A build whose default is the original is one line before app3.js: `window.SB_LAYOUT='original'`.
 - **Work goes into the five-tab layout.** The original gets fixes, not features. Its screens below a tab (games, drills, lessons, the Shop, the Atlas,
   the Parent Zone) ARE the new one's, drawn in `.sbs-focus`; only its top bar, Home, Library and Play pages are its own.

@@ -122,7 +122,7 @@ function sbsWeek(c){ const t0 = weekStartTs(), D = [0, 0, 0, 0, 0, 0, 0], N = ['
 const sbsSky = () => { const id = state.theme || 'spellbound'; return id !== 'spellbound' && WORLD_PLATE[id] ? `<img class="sbs-sky${/^(aurora|science|avatar|godly)$/.test(id) ? ' low' : ''}" src="app-art/wt/${escA(id)}.webp" alt="">` : ''; };
 
 /* the way back to the family's Hive: a row on Me, and on Today for a child who came from their day there (?from=hive) */
-const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hex', 18)}<span>${esc(t)}</span></a>` : '';
+const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hive', 18)}<span>${esc(t)}</span></a>` : '';
 
 /* homework a grown-up set, while any of it is open: the top bar carries this door in the full app, and there is no top bar here */
 function sbsHomework(c){

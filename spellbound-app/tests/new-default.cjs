@@ -9,6 +9,11 @@
      5. the addresses: #/original, #/simple, #/home, #/continue, and a game's and a tool's own, open in the layout the device has;
      6. the way back to the Hive (?from=hive) is on Today, and nowhere when the child did not come from it;
      7. the opening page shows the app as it is: its pictures load, and they are the ones qa/app-shots.cjs takes.
+   Proved by breaking (one file changed in a scratch root, SB_ROOT; the parts that fail in brackets): the default back to the original
+   [1, 2]; no wait frame, so the old shell stands in while the layout's file is on the wire [2: blank → ORIGINAL → new]; the parse-time
+   peek reading '1' whatever the device says [3: the next visit fetched the new layout]; openOriginal not keeping its choice [3, 4];
+   openOriginal adding a coin [4]; Continue opening the Atlas's own stop page [5]; the Hive's door drawn nowhere [6]; a picture named on
+   the opening page that qa/app-shots.cjs does not take [7]. Eight, all red.
    Served over http (tests/lib/serve.cjs). ONLY=<part number,…> runs some of it (never exits 0).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/new-default.cjs                                     */
 'use strict';
@@ -65,7 +70,7 @@ const PHONE = { n: 'phone', w: 390, h: 844, m: 1 }, DESK = { n: 'desk', w: 1280,
     await ctx.close(); }));
 
   /* 3 + 4. the grown-ups' switch */
-  if (part(3)) for (const vp of [PHONE, DESK]) { const { ctx, pg } = await open(vp); await drawn(pg);
+  if (part(3) || part(4)) for (const vp of [PHONE, DESK]) { const { ctx, pg } = await open(vp); await drawn(pg);
     const rec = () => pg.evaluate(() => { const c = active(); return JSON.stringify([c.name, c.coins, c.mast, c.missed, c.trail.done]); }), r0 = await rec();
     await pg.evaluate(() => app.openSettings()); await until(pg, () => !!document.querySelector('[data-act="setGrownOpen"]'), null, 8000);
     ok(await pg.evaluate(() => !document.querySelector('[data-act="toggleOriginal"]')), `${vp.n}: Settings offers a child no switch of layout`);
