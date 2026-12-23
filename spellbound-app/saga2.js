@@ -728,16 +728,33 @@
   function plateVars(plate){ if(!plate) return '';
     if(/[\/.]/.test(plate)) return "--sg-plate-d:url('"+esc2(plate)+"');--sg-plate-n:url('"+esc2(plate)+"')";
     return "--sg-plate-d:url('"+plateUrl(plate,'day')+"');--sg-plate-n:url('"+plateUrl(plate,'night')+"')"; }
+  /* ---- 4a. THE LOOK (23 Dec 2026). Owner: "Make the design modern but kid friendly. I love the work of the uprooters club app."
+     Every game is ONE solid colour and ONE character: big type on the colour, solid blocks, one button, a big score. The colours are
+     in saga2.css (`[data-look]`, light and dusk); the character is a painting the app already has (avatars/<id>.webp). A stage's
+     name picks its look; a new game gets a row here and a colour there, and nothing else. */
+  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', forge:'ember', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', trophy:'trophybee' };
+  function lookOf(name){ const n=String(name||''); if(LOOKS[n]&&n!=='trophy') return n; if(/^anl/.test(n)) return 'anl'; if(/^case/.test(n)) return 'case'; if(/^gym|clinic/.test(n)) return 'gym'; return ''; }
+  SGUI.look=lookOf;
+  SGUI.hero=function(look, cls){ const id=LOOKS[look]; return id?'<img class="sg-hero'+(cls?' '+cls:'')+'" src="avatars/'+id+'.webp'+AV()+'" alt="" width="384" height="384" decoding="async">':''; };
+  /* the ONE way out, on the stage itself: the left end of the HUD. In a mode it goes to the game's own menu, on a menu to where the
+     games are. The frame's close button steps aside while it is there (app3-simple.js), so a child never sees two. */
+  const XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  SGUI.exit=function(label, attrs){ return '<button type="button" class="sg-exit" '+(attrs||'data-act="gameOut"')+' aria-label="'+esc2(label||'Close')+'">'+XI+'</button>'; };
+  /* where the child is in a round: one block a question, filled as they go. Drawn, not written: the count is in its label. */
+  SGUI.prog=function(i, n, label){ i=Math.max(0,i|0); n=Math.max(1,n|0); if(n>20) return '<div class="sg-prog bar" role="img" aria-label="'+esc2(label||(i+' of '+n))+'"><i style="width:'+Math.round(100*Math.min(1,i/n))+'%"></i></div>';
+    return '<div class="sg-prog" role="img" aria-label="'+esc2(label||(Math.min(n,i+1)+' of '+n))+'">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?'d':k===i?'n':'')+'"></i>').join('')+'</div>'; };
+  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ try{ if(state.simple && app.simpleBack) return app.simpleBack(); }catch(e){} app.openGames(); };
   SGUI.stage=function(o){ o=o||{}; const hud=o.hud||{};
     const side=(x,cls)=>'<div class="sg-st-side '+cls+'">'+(x==null||x===''?'':'<div class="sg-st-stat sg-panel">'+x+'</div>')+'</div>';
-    return '<section class="sb-stage'+(o.cls?' '+o.cls:'')+(o.region===false?' free':'')+'" data-sb-stage="'+esc2(o.name||o.plate||'')+'" style="'+plateVars(o.plate)+'"'+(o.label?' aria-label="'+esc2(o.label)+'"':'')+'>'+
+    const look=o.look||lookOf(o.name||o.plate);
+    return '<section class="sb-stage'+(o.cls?' '+o.cls:'')+(o.region===false?' free':'')+'" data-sb-stage="'+esc2(o.name||o.plate||'')+'"'+(look?' data-look="'+look+'"':'')+' style="'+(look?'':plateVars(o.plate))+'"'+(o.label?' aria-label="'+esc2(o.label)+'"':'')+'>'+
       '<div class="sg-st-hud">'+side(hud.left,'l')+'<div class="sg-st-c">'+(hud.center||'')+'</div>'+side(hud.right,'r')+'</div>'+
       '<div class="sg-st-play"><div class="sg-st-region">'+(o.play||'')+'</div></div>'+
       '<div class="sg-st-ctl">'+(o.controls||'')+'</div></section>'; };
   function stageFit(){ try{
     const st=document.querySelectorAll('.sb-stage'); if(!st.length) return;
     const root=document.getElementById('root'); const z=root?(parseFloat(getComputedStyle(root).zoom)||1):1;
-    const hdr=document.querySelector('.sb-header-sticky,.sbs-fbar'); const top=hdr?Math.max(0,hdr.getBoundingClientRect().bottom):0;
+    const top=Math.max(0,...[...document.querySelectorAll('.sb-header-sticky,.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
     const tb=document.querySelector('.sb-tabbar'); let bot=0;
     if(tb&&getComputedStyle(tb).display!=='none'){ const r=tb.getBoundingClientRect(); if(r.height) bot=Math.max(0,innerHeight-r.top); }
     st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom=(bot/z).toFixed(2)+'px'; });
@@ -821,7 +838,7 @@
   const SUNI='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 2.4v2.2M10 15.4v2.2M2.4 10h2.2M15.4 10h2.2M4.6 4.6l1.5 1.5M13.9 13.9l1.5 1.5M15.4 4.6l-1.5 1.5M6.1 13.9l-1.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
   W().SB_HUB=function(def){ def=def||{}; const key=def.key||'hub', modes=def.modes||[], last=def.last!=null?def.last:hubLast(key);
     const gd=goodDays(), ct=coinsToday();
-    const left=(def.hud&&def.hud.left!=null)?def.hud.left:('<span class="sg-st-ic">'+SUNI+'</span><span class="sg-st-n">'+gd+'</span><span class="sg-st-t">good day'+(gd===1?'':'s')+' this week</span>');
+    const left=(def.hud&&def.hud.left!=null)?def.hud.left:lookOf(key)?SGUI.exit('Close '+(def.title||'the game')):('<span class="sg-st-ic">'+SUNI+'</span><span class="sg-st-n">'+gd+'</span><span class="sg-st-t">good day'+(gd===1?'':'s')+' this week</span>');
     const right=(def.hud&&def.hud.right!=null)?def.hud.right:('<span class="sg-st-ic">'+COINI+'</span><span class="sg-st-n">'+ct+'</span><span class="sg-st-t">coin'+(ct===1?'':'s')+' today</span>');
     const art=a=>!a?'<span class="sg-hub-art none" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 7l14.7 8.5v17L24 41 9.3 32.5v-17z" fill="color-mix(in srgb,var(--treasure,#F0B429) 55%,transparent)" stroke="var(--treasure-deep,#8A5B00)" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15.5l7.4 4.25v8.5L24 32.5l-7.4-4.25v-8.5z" fill="none" stroke="var(--treasure-deep,#8A5B00)" stroke-width="1.8" stroke-linejoin="round" opacity=".6"/></svg></span>':/^</.test(String(a).trim())?'<span class="sg-hub-art" aria-hidden="true">'+a+'</span>'
       :'<span class="sg-hub-art" aria-hidden="true"><img src="'+esc2(a)+'" alt="" loading="lazy"></span>';
@@ -831,11 +848,11 @@
         '<button type="button" class="sg-hub-go" data-act="hubMode" data-arg="'+esc2(k)+'" aria-label="'+esc2(m.title+(m.isNew?', new':'')+(m.promise?'. '+m.promise:'')+(isLast?'. Played last':''))+'">'+art(m.art)+
           '<span class="sg-hub-name">'+esc2(m.title)+(m.isNew?'<i class="sg-hub-new" title="Not played yet"><span class="sg-sr">new</span></i>':'')+'</span>'+
           '<span class="sg-hub-promise">'+esc2(m.promise||'')+'</span></button>'+
-        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'No best yet')+'</span></div></div>'; }).join('');
+        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
     const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>';
     const n=modes.length, rd=Math.max(1,Math.ceil(n/(n===4||n<=2?2:3)));
     return SGUI.stage({plate:def.plate||key, name:key, cls:'sg-hub', region:false, label:def.title||'',
-      hud:{left, center, right}, play:'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
+      hud:{left, center, right}, play:(lookOf(key)?'<div class="sg-hub-hero" aria-hidden="true">'+SGUI.hero(lookOf(key))+'</div>':'')+'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
   /* a tile → the hub's own opener for that mode, and the mode remembered as played last */
   if(typeof app!=='undefined' && app){ app.hubMode=function(arg){ const s=String(arg||''); const i=s.indexOf('/'); if(i<1) return;
     const key=s.slice(0,i), id=s.slice(i+1);

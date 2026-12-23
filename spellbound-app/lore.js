@@ -585,19 +585,18 @@
         (x ? `<b>${esc(x.s)}</b><i>${esc(x.m)}</i>` : `<span class="qzb-sk">${KIND_NAME[r.kinds[k]]}</span>`) + '</button>'; }).join('<span class="qzb-plus" aria-hidden="true">+</span>');
     const live = it.done ? (it.ok ? 'Right. ' + C.combine(r) + '.' : '') : 'Word ' + (g.i + 1) + ' of ' + g.n + '. Listen, then build the word from its parts.';
     const got = it.done && it.ok ? `<div class="qz-ok qzb-got" role="status">${ic('check', 16)} <b>${esc(r.w)}</b> <span class="qz-okf">${esc(C.mean ? C.mean(r) : r.partMeanings.join(' + '))}</span></div>` : '';
-    return `<div class="qz-card sg-panel qzb-card${flip}" data-live-prompt="${escA(live)}">
-      <div class="qz-tag">Build a word</div>
-      <button class="qz-hear" data-act="qzHear" aria-label="Hear the word">${ic('volume', 17)} <span class="qz-hlab">Hear it</span></button>
-      <div class="qz-sub qzb-mean"><b>It means:</b> ${esc(clip(maskOf(r.d, r.w), 140))}</div>
+    return `<div class="qz-card qz-ask l2 qzb-card${flip}" data-live-prompt="${escA(live)}">
+      <div class="qzb-top"><button class="qz-hear" data-act="qzHear" aria-label="Hear the word">${ic('volume', 24)} <span class="qz-hlab">Hear it</span></button><div class="qz-sub">Build the word that means</div></div>
+      <div class="qz-q qzb-mean">${esc(clip(maskOf(r.d, r.w), 140))}</div>
       <div class="qzb-slots${it.done && it.ok ? ' sg-fx-pop' : ''}" role="group" aria-label="The word's parts, in order">${slots}</div>
       ${got}${g.note ? `<div class="qzb-note" role="status">${esc(g.note)}</div>` : ''}</div>`; }
   function buildCtl(g) { const it = g.it; if (!it) return '';
-    if (it.done) return it.ok ? `<button class="qz-go" data-act="qzGo">Next <span class="qz-kb" aria-hidden="true">Enter</span></button>`
+    if (it.done) return it.ok ? `<button class="qz-go sg-btn" data-act="qzGo">Next</button>`
       : (W.SGUI && SGUI.miss) ? '' : `<div class="qz-miss"><div class="qz-mans">${ic('close', 16)} Not this time. The word: <b>${esc(it.r.w)}</b> — ${esc(FC().order(it.r))}</div>${it.why ? `<div class="qz-fact">${esc(it.why)}</div>` : ''}<button class="qz-go" data-act="qzGo">Continue <span class="qz-kb" aria-hidden="true">Enter</span></button></div>`;
     const tiles = it.rack.map((t, k) => `<button class="qzb-tile ${t.k}${t.used ? ' used' : ''}" data-act="qzbTile" data-arg="${t.id}" data-tile="${t.id}"${t.used ? ' disabled aria-hidden="true"' : ''} aria-label="${escA(t.s + ', ' + t.m + ' (key ' + (k + 1) + ')')}"><span class="qzb-k" aria-hidden="true">${k + 1}</span><b>${esc(t.s)}</b><i>${esc(t.m)}</i></button>`).join('');
     const full = it.slots.indexOf(null) < 0;
     return `<div class="qzb-ctl"><div class="qzb-rack" role="group" aria-label="Parts: drag one to a slot, or tap it">${tiles}</div>
-      <div class="qzb-acts"><button class="qz-ll" data-act="qzbClear"${it.slots.some(Boolean) ? '' : ' disabled'}>${ic('retry', 15)} Clear</button><button class="qz-go qzb-check" data-act="qzbCheck"${full ? '' : ' disabled'}>Check <span class="qz-kb" aria-hidden="true">Enter</span></button></div></div>`; }
+      <div class="qzb-acts"><button class="qz-ll" data-act="qzbClear"${it.slots.some(Boolean) ? '' : ' disabled'}>${ic('retry', 15)} Clear</button><button class="qz-go sg-btn qzb-check" data-act="qzbCheck"${full ? '' : ' disabled'}>Check</button></div></div>`; }
 
   /* ------------------------------------------------------------------ views */
   const ic = (n, s) => { try { return iconSVG(n, s || 18, 2.3); } catch (e) { return ''; } };
@@ -622,9 +621,12 @@
   /* a HUD stat in the kit's shape (icon · number · label; the label hides on a phone) */
   const stat = (k, v, id, icn) => `<span class="sg-st-ic">${ic(icn || 'star', 16)}</span><span class="sg-st-n qz-sv"${id ? ` id="${id}"` : ''}>${v}</span><span class="sg-st-t">${k}</span>`;
   /* the way back to the hub sits in the left stat, so the mirrored HUD stays mirrored */
-  const backIn = (h) => `<button class="qz-back" data-act="qzBack" aria-label="${escA('Back to ' + hubName(h))}">${ic('arrowLeft', 16)}</button>`;
-  const pad = '<span class="qz-pad" aria-hidden="true"></span>';
-  const title = (t, short, chipHtml) => `<h1 class="sg-st-title qz-ttl"><span class="qz-tl">${esc(t)}</span>${short ? `<span class="qz-ts">${esc(short)}</span>` : ''}${chipHtml || ''}</h1>`;
+  const backIn = (h) => `<button type="button" class="qz-back sg-exit" data-act="qzBack" aria-label="${escA('Back to ' + hubName(h))}">${ic('close', 22)}</button>`;
+  /* the middle of the row: what this is, and how far along it is (blocks, one a question). `under` is a line in its place */
+  const title = (t, short, under) => `<div class="sg-mid"><h1 class="sg-st-title qz-ttl"><span class="qz-tl">${esc(t)}</span>${short ? `<span class="qz-ts">${esc(short)}</span>` : ''}</h1>${under || ''}</div>`;
+  const prog = (i, n) => (W.SGUI && SGUI.prog ? SGUI.prog(i, n) : '');
+  const under = (t) => `<span class="sg-under">${t}</span>`;
+  const hero = (id) => (W.SGUI && SGUI.hero ? SGUI.hero(id) : '');
 
   function hubView(h) { const r = rec(h);
     const modes = MODES[h].filter((m) => !m.gate || m.gate()).map((m) => ({ id: m.id, title: m.title, promise: m.promise(), art: art(h, m, 64), best: bestTxt(h, m.id), isNew: !r.seen[m.id], last: r.last === m.id }));
@@ -642,11 +644,11 @@
       play: `<div class="qz-tiles qz-n${modes.length}">${tiles}</div>`, cls: 'qz-hubst' }); }
 
   const SHORT = { 'Idioms & Similes': 'Idioms', 'Against the Clock': 'Clock' };
-  function hudFor(g) { const m = modeOf(g.hub, g.mode); const center = title(m.title, SHORT[m.title], chip(g.hub, g.mode)); const bk = backIn(g.hub);
-    if (g.mode === 'clock') return { left: bk + stat('left', fmtT(g.left), 'qz-time', 'timer'), center, right: stat('right', String(g.right), '', 'check') + pad };
-    if (g.mode === 'ladder') return { left: bk + stat('rung', Math.min(RUNGS, g.rung + 1) + '/' + RUNGS, '', 'steps'), center, right: stat('climbed', String(g.rung), '', 'check') + pad };
-    if (g.mode === 'squares') return { left: bk + stat('claimed', g.cells.filter((x) => x.st === 1).length + '/9', '', 'grid'), center, right: stat('lines', String(g.lines), '', 'sparkle') + pad };
-    return { left: bk + stat('question', Math.min(g.n, g.i + 1) + '/' + g.n, '', 'target'), center, right: stat('right', String(g.right), '', 'check') + pad }; }
+  function hudFor(g) { const m = modeOf(g.hub, g.mode); const T = (u) => title(m.title, SHORT[m.title], u); const left = backIn(g.hub);
+    if (g.mode === 'clock') return { left, center: T(under(g.right + ' right')), right: stat('left', fmtT(g.left), 'qz-time', 'timer') };
+    if (g.mode === 'ladder') return { left, center: T(prog(g.rung, RUNGS)), right: stat('climbed', String(g.rung), '', 'steps') };
+    if (g.mode === 'squares') return { left, center: T(under(g.lines === 1 ? '1 line' : g.lines + ' lines')), right: stat('claimed', String(g.cells.filter((x) => x.st === 1).length), '', 'grid') };
+    return { left, center: T(prog(g.i, g.n)), right: stat('right', String(g.right), '', 'check') }; }
 
   function visual(q) { if (q.svg) return `<div class="qz-vis">${q.svg}</div>`;
     if (q.vis) return `<div class="qz-vis qz-emo"${q.sil ? ' style="filter:brightness(0) opacity(.82)"' : ''}>${esc(q.vis)}</div>`; return ''; }
@@ -656,7 +658,7 @@
       const st = done ? (i === q.ans ? ' right' : i === picked ? ' wrong' : ' dim') : '';
       const mark = done && i === q.ans ? ic('check', 16) : done && i === picked ? ic('close', 16) : '';
       const fx = done && i === picked && fresh(g.fx) ? (i === q.ans ? ' sg-fx-pop' : ' sg-fx-shake') : '';
-      return hid ? `<span class="qz-opt gone" aria-hidden="true"></span>` : `<button class="qz-opt${st}${fx}${String(o).length > 60 ? ' long' : ''}" data-act="qzPick" data-arg="${i}"${done ? ' disabled' : ''}><span class="qz-k" aria-hidden="true">${i + 1}</span><span class="qz-ot">${esc(o)}</span>${mark ? `<span class="qz-mk">${mark}</span>` : ''}</button>`; }).join('')}</div>`; }
+      return hid ? `<span class="qz-opt gone" aria-hidden="true"></span>` : `<button class="qz-opt sg-ans${st}${fx}${String(o).length > 60 ? ' long' : ''}" data-act="qzPick" data-arg="${i}"${done ? ' disabled' : ''}><span class="qz-k sg-ans-k" aria-hidden="true">${i + 1}</span><span class="qz-ot">${esc(o)}</span>${mark ? `<span class="qz-mk">${mark}</span>` : ''}</button>`; }).join('')}</div>`; }
   /* the miss card: the question, the right answer, and why — SGUI.missQ when the kit is in */
   function missHTML(g, q) {
     if (W.SGUI && SGUI.missQ) return optsHTML(g, q);   // the kit's card covers the window; the marked answers stay under it
@@ -665,16 +667,18 @@
       ${g.picked != null && q.opts[g.picked] != null ? `<div class="qz-mpick">You picked: ${esc(clip(q.opts[g.picked], 90))}</div>` : ''}
       ${q.fact ? `<div class="qz-fact"><b>${ic('bulb', 15)} Did you know?</b> ${esc(q.fact)}</div>` : ''}
       <button class="qz-go" data-act="qzGo">${g.mode === 'ladder' ? 'See my climb' : 'Continue'} <span class="qz-kb" aria-hidden="true">Enter</span></button></div>`; }
-  function rightHTML(q) { return `<div class="qz-ok" role="status"><span class="qz-okh">${ic('check', 16)} Right!</span>${q.fact ? ` <span class="qz-okf">${esc(clip(q.fact, 150))}</span>` : ''}</div>`; }
+  function rightHTML(q) { return `<div class="qz-ok" role="status"><span class="qz-okh">${esc(YES[hash(q.prompt || '') % YES.length])}</span>${q.fact ? ` <span class="qz-okf">${esc(clip(q.fact, 150))}</span>` : ''}</div>`; }
+  const YES = ['Got it!', 'Yes!', 'Spot on!', 'That\u2019s it!'];   // the same question always gets the same one: no run is counted
   const isHeld = (g, q) => g.held && g.picked != null && g.picked !== q.ans;
   function qCard(g, q, extra) { const qk = (g.mode === 'ladder' ? 'r' + g.rung : g.mode === 'squares' ? 's' + g.sel : 'q' + g.i) + '|' + (q.prompt || '');
     if (g._qk !== qk) { g._qk = qk; g.qAt = Date.now(); }
     const flip = fresh(g.qAt, 400) ? ' sg-fx-in' : '';
     const held = g.held && g.picked != null && g.picked !== q.ans; const right = g.picked != null && g.picked === q.ans;
     const num = g.mode === 'ladder' ? 'Rung ' + (g.rung + 1) + ' of ' + RUNGS + '. ' : g.mode === 'clock' || g.mode === 'squares' ? '' : 'Question ' + (g.i + 1) + ' of ' + g.n + '. ';
-    return `<div class="qz-card sg-panel${flip}" data-live-prompt="${escA(num + (q.big ? q.prompt + '. ' + (q.sub || '') : (q.sub ? q.sub + ' ' : '') + q.prompt))}">
-      <div class="qz-tag">${esc(q.label || '')}</div>${q.again ? `<div class="qz-again">${ic('retry', 13)} Back again — practice, it does not score</div>` : ''}${visual(q)}
-      ${q.aud || q.say ? `<button class="qz-hear" data-act="qzHear" aria-label="Hear it">${ic('volume', 17)} <span class="qz-hlab">Hear it</span></button>` : ''}
+    const len = String(q.prompt || '').length;
+    return `<div class="qz-card qz-ask${q.big ? ' big' : len > 150 ? ' l3' : len > 90 ? ' l2' : len > 45 ? ' l1' : ''}${flip}" data-live-prompt="${escA(num + (q.big ? q.prompt + '. ' + (q.sub || '') : (q.sub ? q.sub + ' ' : '') + q.prompt))}">
+      ${q.label && q.label !== modeOf(g.hub, g.mode).title ? `<div class="qz-tag">${esc(q.label)}</div>` : ''}${q.again ? `<div class="qz-again">${ic('retry', 13)} Back again — practice, it does not score</div>` : ''}${visual(q)}
+      ${q.aud || q.say ? `<button class="qz-hear" data-act="qzHear" aria-label="Hear it">${ic('volume', 24)} <span class="qz-hlab">Hear it</span></button>` : ''}
       ${q.big ? `<div class="qz-big">${esc(q.prompt)}</div><div class="qz-sub">${esc(q.sub || '')}</div>` : `${q.sub ? `<div class="qz-sub">${esc(q.sub)}</div>` : ''}<div class="qz-q">${esc(q.prompt)}</div>`}
       ${q.two ? '<div class="qz-two">True or false — just for fun: this one never counts toward your level.</div>' : ''}
       ${extra || ''}${right ? rightHTML(q) : ''}</div>`; }
@@ -684,7 +688,7 @@
       const cells = g.cells.map((c, i) => `<button class="qz-cell s${c.st}" data-act="qzCell" data-arg="${i}"${c.st ? ' disabled' : ''} aria-label="${escA(c.label + (c.st === 1 ? ', claimed' : c.st === 2 ? ', missed' : ''))}">
           <span class="qz-cn" aria-hidden="true">${i + 1}</span>${c.st === 1 ? ic('star', 26) : c.st === 2 ? ic('close', 24) : cellArt(c.th)}<span class="qz-cl">${esc(c.label)}</span></button>`).join('');
       const line = g.lineFlash ? `<div class="qz-line" role="status">${ic('sparkle', 16)} Line ${g.lineFlash}! ${g.lineFlash === 1 ? 'Your first line.' : 'Another line.'}</div>` : '';
-      return stage(h, { hud, play: `<div class="qz-board">${cells}</div>${line}`, controls: `<div class="qz-hint">Pick a square — keys 1–9 or tap</div>` }); }
+      return stage(h, { hud, play: `<div class="qz-board">${cells}</div>${line}`, controls: `<div class="qz-hint">Pick a square</div>` }); }
     const q = curQ(g); if (!q) return stage(h, { hud, play: W.hiveLoader ? hiveLoader('…') : '' });
     if (m === 'build') return stage(h, { hud, play: buildCard(g), controls: buildCtl(g) });
     if (q.kind === 'origin') return stage(h, { hud, play: originCard(g, q), controls: q.stage === 'pick' ? optsHTML(g, q) : q.stage === 'type' && kbd() ? '<div id="qz-keys" class="qz-keys"></div>' : '' });
@@ -693,8 +697,8 @@
       extra = (g.sentShown && q.sent ? `<div class="qz-sent">${ic('volume', 15)} ${esc(q.sent)}</div>` : '') + rv; }
     /* a held miss takes the answers' place: the question stays, the answer and why sit where the child was looking */
     const ctl = isHeld(g, q) ? missHTML(g, q) : optsHTML(g, q);
-    const play = m === 'ladder' ? `<div class="qz-ladcol"><div class="qz-ladwrap">${qCard(g, q, extra)}${comb(g)}</div>${ladderCtl(g)}</div>` : qCard(g, q, extra);
-    return stage(h, { hud, play, controls: ctl }); }
+    const play = m === 'ladder' ? `<div class="qz-ladcol"><div class="qz-ladwrap">${qCard(g, q, extra)}${comb(g)}</div>${ladderCtl(g)}</div>` : `<div class="qz-askcol">${qCard(g, q, extra)}<div class="sg-pal" aria-hidden="true">${hero(h)}</div></div>`;
+    return stage(h, { hud, play, controls: ctl, cls: g.picked != null && g.picked === q.ans ? 'is-right' : '' }); }
   const CELL_IC = { meanings: 'book', idioms: 'bulb', similes: 'sparkle' };
   function cellArt(th) { try { const A = (W.SB_TT_ICON_ART || {})[th];
       if (A) return '<span class="qz-cart" aria-hidden="true">' + A.replace('<svg ', '<svg width="44" height="44" ') + '</span>';
@@ -707,44 +711,49 @@
       out += `<span class="qz-rung${cls}${r % 4 === 3 ? ' mark' : ''}"><span>${r + 1}</span></span>`; }
     return `<div class="qz-comb" aria-label="Rung ${Math.min(RUNGS, g.rung + 1)} of ${RUNGS}">${out}</div>`; }
   function originCard(g, q) { const w = q.word;
-    let body = `<div class="qz-sub">Listen. Where does this word come from?</div><button class="qz-hear big" data-act="qzHear">${ic('volume', 20)} Hear the word</button>`;
-    if (q.stage !== 'pick') body += `<div class="qz-lang ${q.langOk ? 'ok' : 'no'}">${ic(q.langOk ? 'check' : 'close', 16)} ${q.langOk ? 'Yes — it came into English from' : 'It came into English from'} <b>${esc(q.lang)}</b>.</div>`;
-    if (q.stage === 'type') body += `<div class="qz-sub">Now spell it.</div>
-      <input class="qz-in" data-inp="qzType" data-key="qzKey" data-fkey="qzTyped"${kbd() ? ' readonly inputmode="none"' : ''} value="${escA(g.typed || '')}" placeholder="type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the word you heard">
-      <button class="qz-go" data-act="qzSubmit">Check <span class="qz-kb" aria-hidden="true">Enter</span></button>`;
+    const asking = q.stage === 'pick';
+    let body = `<div class="qz-q">${asking ? 'Where does this word come from?' : q.stage === 'type' ? 'Now spell it.' : ''}</div><button class="qz-hear big" data-act="qzHear">${ic('volume', 24)} Hear the word</button>`;
+    if (q.stage !== 'pick') body += `<div class="qz-lang ${q.langOk ? 'ok' : 'no'}">${ic(q.langOk ? 'check' : 'close', 18)} ${q.langOk ? 'Yes! It came into English from' : 'It came into English from'} <b>${esc(q.lang)}</b>.</div>`;
+    if (q.stage === 'type') body += `<input class="qz-in" data-inp="qzType" data-key="qzKey" data-fkey="qzTyped"${kbd() ? ' readonly inputmode="none"' : ''} value="${escA(g.typed || '')}" placeholder="type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the word you heard">
+      <button class="qz-go sg-btn" data-act="qzSubmit">Check</button>`;
     if (q.stage === 'done') { const note = [q.lang + (q.fact ? ' — ' + q.fact : '')];
-      if (q.ok) body += `<div class="qz-ok" role="status">${ic('check', 16)} <b>${esc(w.w)}</b> — spelled right. <span class="qz-okf">${esc(note[0])}</span></div><button class="qz-go" data-act="qzGo">Next <span class="qz-kb" aria-hidden="true">Enter</span></button>`;
+      if (q.ok) body += `<div class="qz-ok" role="status">${ic('check', 16)} <b>${esc(w.w)}</b> is right. <span class="qz-okf">${esc(note[0])}</span></div><button class="qz-go sg-btn" data-act="qzGo">Next</button>`;
       else { body += (W.SGUI && SGUI.miss) ? `<div class="qz-lang no">${ic('close', 16)} Not this time.</div>` : ((W.missFeedbackHTML ? missFeedbackHTML(w, q.typed, { head: 'Here is the word, letter by letter' }) : `<div class="qz-mans">The word: <b>${esc(w.w)}</b></div>`)
           + `<div class="qz-fact"><b>${ic('bulb', 15)} Where it comes from</b> ${esc(note[0])}</div><button class="qz-go" data-act="qzGo">Continue <span class="qz-kb" aria-hidden="true">Enter</span></button>`); } }
-    return `<div class="qz-card sg-panel" data-live-prompt="Listen, then pick the language the word came from.">${body}</div>`; }
+    const c = `<div class="qz-card qz-ask l1" data-live-prompt="Listen, then pick the language the word came from.">${body}</div>`;
+    return kbd() && q.stage === 'type' ? c : `<div class="qz-askcol">${c}<div class="sg-pal" aria-hidden="true">${hero(g.hub)}</div></div>`; }
 
   /* touch screens type on the kit's keyboard (§1.6: keys ≥ 40px, never under the tab bar); desktops on their own */
   function kbd() { try { return !!(W.SGUI && SGUI.keys && W.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
-  function introView(g) { const ths = generalThemes(); const sel = g.ths || [];
-    const chips = [['all', 'All themes']].concat(ths.map((id) => [id, themeLabel(id)])).map(([id, label]) => { const on = id === 'all' ? !sel.length : sel.indexOf(id) >= 0;
-      const A = (W.SB_TT_ICON_ART || {})[id]; const pic = A ? `<span class="qz-thic" aria-hidden="true">${A.replace('<svg ', '<svg width="22" height="22" ')}</span>` : '';
-      return `<button class="qz-th${on ? ' on' : ''}" data-act="qzTh" data-arg="${id}" aria-pressed="${on}">${pic}${esc(label)}</button>`; }).join('');
-    const m = modeOf(g.hub, g.mode);
-    return stage(g.hub, { hud: { left: backIn(g.hub) + stat('themes', sel.length ? String(sel.length) : 'All', '', 'grid'), center: title(m.title, SHORT[m.title], chip(g.hub, g.mode)), right: stat('best', esc(bestTxt(g.hub, g.mode).replace(/^Best: /, '') || '–'), '', 'trophy') + pad },
-      /* the bank's ONE count (SB_COUNT, from the index — never "0 questions" before a shard lands) */
-      play: `<div class="qz-card sg-panel qz-intro"><div class="qz-sub">${esc(m.promise())}</div><div class="qz-cnt">${esc([cnt('trivia') ? cnt('trivia') + ' questions' : '', ths.length + ' themes'].filter(Boolean).join(' · '))}</div><div class="qz-ths">${chips}</div></div>`,
-      controls: `<button class="qz-go big" data-act="qzBegin">Start <span class="qz-kb" aria-hidden="true">Enter</span></button>` }); }
+  function introView(g) { const ths = generalThemes(); const sel = g.ths || []; const m = modeOf(g.hub, g.mode);
+    const pick = g.pickTh || sel.length;
+    const chips = ths.map((id) => { const on = sel.indexOf(id) >= 0; const A = (W.SB_TT_ICON_ART || {})[id];
+      const pic = A ? `<span class="qz-thic" aria-hidden="true">${A.replace('<svg ', '<svg width="26" height="26" ')}</span>` : '';
+      return `<button class="qz-th${on ? ' on' : ''}" data-act="qzTh" data-arg="${id}" aria-pressed="${on}">${pic}<span>${esc(themeLabel(id))}</span></button>`; }).join('');
+    /* two choices, not twenty-seven: everything mixed, or your own topics (which open the list) */
+    const two = `<div class="qz-two2" role="group" aria-label="What to ask about"><button class="qz-c2${pick ? '' : ' on'}" data-act="qzTh" data-arg="all" aria-pressed="${!pick}">Everything</button><button class="qz-c2${pick ? ' on' : ''}" data-act="qzPickTh" aria-pressed="${!!pick}">${sel.length ? sel.length + (sel.length === 1 ? ' topic' : ' topics') : 'Pick topics'}</button></div>`;
+    const best = bestTxt(g.hub, g.mode);
+    return stage(g.hub, { cls: 'qz-start', hud: { left: backIn(g.hub), center: title(hubName(g.hub)), right: stat('coins today', coinsToday(), '', 'coin') },
+      play: `<div class="qz-card qz-intro${pick ? ' pick' : ''}"><div class="sg-big">${esc(m.title)}</div><p class="sg-lead">${esc(m.promise())}${best ? ' ' + esc(best) + '.' : ''}</p>${pick ? `<div class="qz-ths">${chips}</div>` : `<div class="sg-herobox">${hero(g.hub)}</div>`}</div>`,
+      controls: `${two}<div class="qz-lvrow">${chip(g.hub, g.mode)}</div><button class="qz-go sg-btn" data-act="qzBegin">Play</button>` }); }
 
-  function doneView(g) { const m = modeOf(g.hub, g.mode);
-    const big = g.mode === 'ladder' ? 'Rung ' + g.rung + ' of ' + RUNGS : g.mode === 'clock' ? g.right + ' right first try' : g.right + ' / ' + (g.n - g.two);
+  /* the end of a round: one huge number, then what it paid, then again or out */
+  function doneView(g) { const m = modeOf(g.hub, g.mode); const of = g.mode === 'ladder' ? RUNGS : g.mode === 'clock' ? 0 : g.n - g.two; const num = g.mode === 'ladder' ? g.rung : g.right;
+    const big = g.mode === 'ladder' ? 'Rung ' + g.rung + ' of ' + RUNGS : g.mode === 'clock' ? g.right + ' right first try' : g.right + ' of ' + of + ' right';
     const back = g.mode === 'clock' ? g.log.filter((x) => x.again).length : 0;
-    const sub = g.mode === 'ladder' ? (g.rung >= RUNGS ? 'The whole ladder — every rung.' : g.missed ? 'The climb ends on a miss — the answer is above it now.' : 'You stopped climbing.')
-      : g.mode === 'clock' ? (g.asked ? g.asked + ' new questions in 60 seconds' + (back ? ' · ' + back + ' came back for another look' : '') : 'No answers this time') : g.mode === 'squares' ? g.lines + (g.lines === 1 ? ' line' : ' lines') + ' scored' : 'right first try';
-    const pay = g.coins > 0 ? `<div class="qz-pay">${ic('star', 15)} +${g.coins} coin${g.coins === 1 ? '' : 's'} into your wallet</div>`
-      : `<div class="qz-nopay">${g.hub === 'hive' && !hivePays() ? 'Just for fun — no coins in this hub.' : g.mode === 'build' ? (g.rack === 'easy' ? 'Easy is practice — coins start at Medium.' : 'Build half the words and every word you built pays a coin.') : g.mode === 'ladder' ? 'Climb four rungs and every rung pays a coin.' : g.mode === 'clock' ? 'Six right, at least six in ten, and every right answer pays a coin.' : 'Six right and every right answer pays a coin.'}</div>`;
+    const sub = g.mode === 'ladder' ? (g.rung >= RUNGS ? 'The whole ladder, every rung.' : g.missed ? 'The climb ends on a miss.' : 'You stopped climbing.')
+      : g.mode === 'clock' ? (g.asked ? g.asked + ' new questions in 60 seconds' + (back ? ', and ' + back + ' came back for another look' : '') + '.' : 'No answers this time.') : g.mode === 'squares' ? g.lines + (g.lines === 1 ? ' line' : ' lines') + ' made.' : '';
+    const pay = g.coins > 0 ? `<div class="qz-pay sg-pay">+${g.coins} coin${g.coins === 1 ? '' : 's'}</div>`
+      : `<div class="qz-nopay">${g.hub === 'hive' && !hivePays() ? 'Just for fun: no coins in this hub.' : g.mode === 'build' ? (g.rack === 'easy' ? 'Easy is practice. Coins start at Medium.' : 'Build half the words and every word you built pays a coin.') : g.mode === 'ladder' ? 'Climb four rungs and every rung pays a coin.' : g.mode === 'clock' ? 'Six right, at least six in ten, and every right answer pays a coin.' : 'Half right pays a coin for every right answer.'}</div>`;
     const L = g.lvl || {}; const names = LVL_NAME;
     const up = L.offerUp ? (LV() && LV().upButton ? LV().upButton(lkey(g.hub, g.mode), L) : `<button class="qz-up" data-act="qzUp">Ready for ${esc(names[L.offerUp] || names[nextUp(L.level)] || 'the next level')}?</button>`) : '';
-    const lvl = L.dropped ? `<div class="qz-lvl">${esc(L.line || ('Let’s warm up on ' + (names[L.level] || L.level) + '. You can move back up any time.'))}</div>`
+    const lvl = L.dropped ? `<div class="qz-lvl">${esc(L.line || ('Let\u2019s warm up on ' + (names[L.level] || L.level) + '. You can move back up any time.'))}</div>`
       : up ? `<div class="qz-lvl">${up}</div>` : '';
-    const best = bestTxt(g.hub, g.mode);
-    return stage(g.hub, { hud: { left: backIn(g.hub) + stat('right', g.mode === 'ladder' ? g.rung : g.right, '', 'check'), center: title(m.title, SHORT[m.title], chip(g.hub, g.mode)), right: stat('best', esc(best.replace(/^Best: /, '') || '–'), '', 'trophy') + pad },
-      play: `<div class="qz-card sg-panel qz-done${fresh(g.doneAt, 900) ? ' sg-fx-done' : ''}" data-live-prompt="${escA(big + '. ' + sub)}"><div class="qz-dh">${g.newBest ? 'A new best' : 'Round complete'}</div><div class="qz-db">${esc(big)}</div><div class="qz-sub">${esc(sub)}</div>${pay}${lvl}</div>`,
-      controls: `<div class="qz-btns"><button class="qz-go alt" data-act="qzBack">${ic('grid', 15)} All modes</button><button class="qz-go" data-act="qzGo">Play again <span class="qz-kb" aria-hidden="true">Enter</span></button></div>` }); }
+    return stage(g.hub, { cls: 'sg-end', hud: { left: backIn(g.hub), center: title(m.title, SHORT[m.title]), right: stat('coins today', coinsToday(), '', 'coin') },
+      play: `<div class="qz-card qz-done${fresh(g.doneAt, 900) ? ' sg-fx-done' : ''}" data-live-prompt="${escA(big + '. ' + sub)}"><div class="qz-dh">${g.newBest ? 'A new best!' : 'Round done'}</div>
+        <div class="sg-score" role="img" aria-label="${escA(big)}"><b>${num}</b><span>${g.mode === 'clock' ? 'right<br>first try' : g.mode === 'ladder' ? 'of ' + of + '<br>rungs' : 'of ' + of + '<br>right'}</span></div>
+        <div class="sg-herobox">${hero('trophy')}</div>${sub ? `<div class="qz-sub">${esc(sub)}</div>` : ''}${pay}${lvl}</div>`,
+      controls: `<button class="qz-go sg-btn" data-act="qzGo">Play again</button><button class="qz-go alt sg-btn" data-act="qzBack">All games in ${esc(hubName(g.hub))}</button>` }); }
   const ORDER = ['easy', 'medium', 'hard', 'champ'];
   function nextUp(l) { const i = ORDER.indexOf(l); return ORDER[Math.min(ORDER.length - 1, i + 1)] || 'medium'; }
   function up() { const g = G(); if (!g || !g.lvl || !LV()) return; try { LV().set(lkey(g.hub, g.mode), g.lvl.offerUp || nextUp(g.lvl.level)); } catch (e) {} g.lvl = null; render(); }
@@ -755,10 +764,11 @@
     if (!g.mode) return hubView(h);
     const back = top('qzBack', hubName(h));
     const mt = modeOf(h, g.mode).title;
-    if (g.phase === 'loading') return back + stage(h, { hud: { left: backIn(h) + stat('getting ready', '…', '', 'timer'), center: title(mt, SHORT[mt]), right: stat('best', esc(bestTxt(h, g.mode).replace(/^Best: /, '') || '–'), '', 'trophy') + pad }, play: (W.hiveLoader ? hiveLoader('getting the questions ready…') : 'Loading…') });
-    if (g.phase === 'empty') return back + stage(h, { hud: { left: backIn(h) + stat('questions', '0', '', 'target'), center: title(mt, SHORT[mt], chip(h, g.mode)), right: stat('best', esc(bestTxt(h, g.mode).replace(/^Best: /, '') || '–'), '', 'trophy') + pad },
-      play: `<div class="qz-card sg-panel"><div class="qz-q">There are not enough questions at this level yet.</div><div class="qz-sub">Try another level on the chip above, or another mode.</div></div>`,
-      controls: `<button class="qz-go" data-act="qzBack">All modes</button>` });
+    const wait = { left: backIn(h), center: title(mt, SHORT[mt]), right: stat('coins today', coinsToday(), '', 'coin') };
+    if (g.phase === 'loading') return back + stage(h, { hud: wait, play: (W.hiveLoader ? hiveLoader('getting the questions ready…') : 'Loading…') });
+    if (g.phase === 'empty') return back + stage(h, { hud: wait,
+      play: `<div class="qz-card sg-panel"><div class="qz-q">There are not enough questions at this level yet.</div><div class="qz-sub">Try another level, or another game.</div><div class="qz-lvrow">${chip(h, g.mode)}</div></div>`,
+      controls: `<button class="qz-go sg-btn" data-act="qzBack">All games in ${esc(hubName(h))}</button>` });
     if (g.phase === 'intro') return back + introView(g);
     if (g.phase === 'done') return back + doneView(g);
     return back + playView(g); }
@@ -845,7 +855,7 @@
 .qz-opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--surface2) 92%,transparent);border:2px solid var(--line);color:var(--text);font-family:var(--display);font-weight:800;font-size:15px;line-height:1.3}
 .qz-opt.gone{visibility:hidden}.qz-opt.dim{opacity:.55}
 .qz-opt.right{border-color:#1f9d57;background:color-mix(in srgb,#1f9d57 20%,var(--bg2))}.qz-opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--bg2))}
-.qz-k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:13px}
+.qz-k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px}
 .qz-ot{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .qz-opt.long{font-family:var(--ui,inherit);font-weight:700;font-size:13.5px}.qz-mk{flex:none;display:inline-flex}
 .qz-miss,.qz-ok,.qz-lang,.qz-line,.qz-sent,.qz-rival{margin-top:12px;border-radius:14px;padding:11px 14px;text-align:left;font-size:14px;line-height:1.5}
@@ -905,8 +915,6 @@
 .qz-short{display:none}
 .qz-kit .sg-st-region{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;overflow:auto}
 .qz-ladcol{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
-.qz-back{flex:none;position:relative;width:34px;height:34px;margin-right:2px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--text)}
-.qz-back::after{content:"";position:absolute;inset:-6px}
 .qz-ttl{display:inline-flex;align-items:center;gap:8px}.qz-ttl .qz-ts{display:none}
 .qz-keys{width:100%}
 .qz-pad{display:none;flex:none;width:34px;height:1px}
@@ -920,6 +928,55 @@
 .sb-stage[data-sb-stage="lore"] .sb-lvchip,.sb-stage[data-sb-stage="hive"] .sb-lvchip{background:color-mix(in srgb,var(--paper,#fff) 86%,var(--treasure,#F0B429) 14%)}
 @media (max-width:640px){.qz-hear,.qz-up,.qz-th{min-height:44px}
   .qz-card{position:relative}.qz-card>.qz-hear:not(.big){position:absolute;top:6px;right:6px;min-width:44px;justify-content:center;padding:0 10px;margin:0}.qz-hlab{display:none}}
+/* THE LOOK (23 Dec 2026): the question stands on the ground in the largest type that fits; the answers are the blocks */
+.sb-stage.qz-kit .qz-card.qz-ask,.sb-stage.qz-kit .qz-card.qz-intro,.sb-stage.qz-kit .qz-card.qz-done{background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--gi);width:min(860px,100%);text-align:left}
+.sb-stage.qz-kit .qz-card.qz-intro,.sb-stage.qz-kit .qz-card.qz-done{height:100%;display:flex;flex-direction:column}
+.sb-stage.qz-kit .qz-card.qz-done{align-items:center;text-align:center;gap:8px}
+.sb-stage.qz-kit .qz-ask .qz-tag{background:none;color:var(--gi);opacity:.85;padding:0;font-size:17px;margin:0 0 6px;display:block}
+.sb-stage.qz-kit .qz-ask .qz-big{font-weight:900;letter-spacing:-.05em;font-size:clamp(48px,min(15cqw,24cqh),112px);line-height:.95;margin:0 0 10px;overflow-wrap:normal}
+.sb-stage.qz-kit .qz-ask .qz-q{font-family:var(--display);font-weight:900;letter-spacing:-.035em;line-height:1.08;font-size:clamp(28px,8.4cqw,54px);text-wrap:pretty}
+.sb-stage.qz-kit .qz-ask.l1 .qz-q{font-size:clamp(25px,6.8cqw,44px)}.sb-stage.qz-kit .qz-ask.l2 .qz-q{font-size:clamp(22px,5.8cqw,36px);line-height:1.14}.sb-stage.qz-kit .qz-ask.l3 .qz-q{font-size:clamp(19px,4.9cqw,28px);line-height:1.2;letter-spacing:-.02em}
+.sb-stage.qz-kit .qz-ask .qz-sub{color:var(--gi);font-size:17px;font-weight:700;margin:0 0 8px;opacity:.9}
+.sb-stage.qz-kit .qz-hear{background:var(--btn);color:var(--btn-t);min-height:56px;padding:0 22px;font:900 19px/1 var(--display);box-shadow:none;border:0;margin:8px 0 0}
+.sb-stage.qz-kit .qz-opts{width:min(860px,100%);gap:12px}.sb-stage.qz-kit .qz-opt{border:0;font-family:var(--sans);background:var(--sg-grain),var(--block)}.sb-stage.qz-kit .qz-opt.right{background:var(--sg-grain),var(--block)}.sb-stage.qz-kit .qz-opt.right .qz-k{background:var(--good);color:#fff}.sb-stage.qz-kit .qz-opt.wrong{background:var(--fix-tint)}.sb-stage.qz-kit .qz-k{width:40px;height:40px;border-radius:13px;font-size:19px}
+.sb-stage.qz-kit .qz-ok{background:none;border:0;padding:0;margin:14px 0 0;color:var(--gi);font-size:17px}.sb-stage.qz-kit .qz-okh{display:block;font:900 clamp(34px,9cqw,60px)/1 var(--display);letter-spacing:-.045em}.sb-stage.qz-kit .qz-okf{color:var(--gi);font-size:16px;font-weight:700;margin-top:8px}
+.qz-askcol{display:flex;flex-direction:column;width:min(860px,100%);height:100%;min-height:0;padding-top:8px}
+.sb-stage.qz-kit .sg-st-stat .qz-sv{color:inherit;font-size:22px;font-weight:900}.sb-stage.qz-kit .sg-st-stat .qz-sv.low{color:#FFC233}
+.sb-stage.qz-kit .qz-cell{border:0;border-radius:22px;color:#14161A;background:var(--sg-grain),var(--k1);box-shadow:0 5px 0 var(--edge)}.sb-stage.qz-kit .qz-cell:nth-child(5n+2){background:var(--sg-grain),var(--k3)}.sb-stage.qz-kit .qz-cell:nth-child(5n+3){background:var(--sg-grain),var(--k4)}.sb-stage.qz-kit .qz-cell:nth-child(5n+4){background:var(--sg-grain),var(--k2)}.sb-stage.qz-kit .qz-cell:nth-child(5n){background:var(--sg-grain),var(--k6)}
+.sb-stage.qz-kit .qz-cell.s1{background:#14161A;color:#FFC233;box-shadow:none}.sb-stage.qz-kit .qz-cell.s2{background:var(--soft);color:var(--gi);box-shadow:none}.sb-stage.qz-kit .qz-cl{color:inherit;font-size:14px;font-weight:800;line-height:1.1}.sb-stage.qz-kit .qz-cn{color:inherit;font-size:13px;opacity:.7;top:8px;left:11px}
+.sb-stage.qz-kit .qz-board{gap:12px}.sb-stage.qz-kit .qz-hint{color:var(--gi);font-size:18px;font-weight:800}.sb-stage.qz-kit .qz-line{background:var(--block);border:0;font-size:17px}
+.sb-stage.qz-kit .qz-ladcol{height:100%;align-items:stretch;gap:14px;padding-top:8px}.sb-stage.qz-kit .qz-ladwrap{flex:1 1 0;min-height:0;width:100%;align-items:flex-start}.sb-stage.qz-kit .qz-ll{border:0;background:var(--soft);color:var(--gi);font-size:15px;min-height:48px}
+.sb-stage.qz-kit .qz-comb{display:none}
+.sb-stage.qz-kit .qz-lang{color:var(--gi);font:900 clamp(20px,5.4cqw,30px)/1.15 var(--display);letter-spacing:-.03em;background:none;border:0;padding:0;margin:14px 0 0;text-align:left;display:block}
+.sb-stage.qz-kit .qz-in{margin:14px 0 0;width:min(460px,100%);min-height:64px;border:0;border-radius:22px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 5px 0 var(--edge);font-size:28px;font-weight:800;text-align:left;padding:10px 20px;letter-spacing:.06em}
+.sb-stage.qz-kit .qz-in:focus{outline:3px solid var(--gi);outline-offset:3px}.sb-stage.qz-kit .qz-ask .qz-go.sg-btn{margin-top:14px}
+.sb-stage.qz-kit .qz-hear.big{min-height:64px;padding:0 26px;font-size:22px;margin:16px 0 0}
+/* Build a Word in the look: the parts are blocks, a colour a kind (front, root, end), and the slots are the holes they fill */
+.sb-stage.qz-kit .qzb-card{display:flex;flex-direction:column;height:100%;padding-top:8px}.qzb-top{display:flex;align-items:center;gap:14px}.sb-stage.qz-kit .qzb-top .qz-hear,.sb-stage.qz-kit .qzb-top .qz-sub{margin:0}
+.sb-stage.qz-kit .qzb-mean{margin-top:12px;max-width:none;padding:0}
+.sb-stage.qz-kit .qzb-slots{flex:1 1 auto;justify-content:flex-start;align-content:center;gap:10px;margin:14px 0}.sb-stage.qz-kit .qzb-plus{display:none}
+.sb-stage.qz-kit .qzb-slot{flex:1 1 0;min-width:92px;max-width:220px;min-height:86px;border-radius:22px;border:3px dashed color-mix(in srgb,var(--gi) 38%,transparent);background:var(--soft);color:var(--gi);box-shadow:none}
+.sb-stage.qz-kit .qzb-sk{color:var(--gi);text-transform:none;font-size:17px;letter-spacing:0;opacity:.75}
+.sb-stage.qz-kit .qzb-tile{min-width:96px;min-height:64px;padding:8px 14px 8px 24px;border:0;border-radius:20px;color:#14161A;box-shadow:0 5px 0 var(--edge);font-family:var(--display)}
+.sb-stage.qz-kit :is(.qzb-slot.full,.qzb-tile).pre{background:var(--sg-grain),var(--k3)}.sb-stage.qz-kit :is(.qzb-slot.full,.qzb-tile).root{background:var(--sg-grain),var(--k1)}.sb-stage.qz-kit :is(.qzb-slot.full,.qzb-tile).suf{background:var(--sg-grain),var(--k2)}
+.sb-stage.qz-kit .qzb-slot.full{border:0;color:#14161A;box-shadow:0 5px 0 var(--edge)}.sb-stage.qz-kit .qzb-slot.over{border:3px solid var(--gi);box-shadow:none}
+.sb-stage.qz-kit .qzb-slot.ok{background:var(--sg-grain),var(--ok)}.sb-stage.qz-kit .qzb-slot.no{outline:4px solid var(--bad);outline-offset:-4px}
+.sb-stage.qz-kit :is(.qzb-slot,.qzb-tile) b{font-weight:900;font-size:22px;letter-spacing:-.03em}.sb-stage.qz-kit :is(.qzb-slot,.qzb-tile) i{color:#33373F;font-size:13px}.sb-stage.qz-kit .qzb-k{color:#33373F;font-size:13px;left:9px;top:7px}
+.sb-stage.qz-kit .qzb-tile.used{opacity:.22;box-shadow:none}.sb-stage.qz-kit .qzb-rack{gap:10px}.sb-stage.qz-kit .qzb-ctl{gap:12px}.sb-stage.qz-kit .qzb-acts{width:min(460px,100%)}.sb-stage.qz-kit .qzb-acts .qz-ll{border:0;background:var(--soft);color:var(--gi);min-height:64px;padding:0 18px;border-radius:24px;font-size:17px}
+.sb-stage.qz-kit .qzb-note{color:var(--gi);font-size:16px}.sb-stage.qz-kit .qzb-got b{font:900 clamp(34px,9cqw,60px)/1 var(--display);letter-spacing:-.045em;display:block}
+.qzb-ghost{color:#14161A;border:0;border-radius:20px;background:#FFC233}
+.sb-stage.qz-kit :is(.qz-lang,.qz-ok)>svg{display:none}
+.sb-stage.qz-kit .qz-opt.right,.sb-stage.qz-kit .qz-opt.right .qz-ot{color:var(--text)}
+.qz-two2{display:flex;gap:8px;width:min(460px,100%)}.qz-c2{flex:1;min-height:56px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:800 18px/1 var(--display)}.qz-c2.on{background:var(--block);color:var(--text)}
+.qz-lvrow{display:flex;justify-content:center}
+.sb-stage.qz-kit .qz-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:14px;overflow:auto;min-height:0;align-content:start;justify-content:stretch}
+.sb-stage.qz-kit .qz-th{border:0;border-radius:16px;min-height:52px;padding:8px 10px;background:var(--soft);color:var(--gi);font-size:15px;justify-content:flex-start;text-align:left;line-height:1.1}.sb-stage.qz-kit .qz-th.on{background:var(--block);color:var(--text)}
+.qz-intro.pick .sg-big{font-size:clamp(34px,9cqw,60px)}
+.sb-stage.qz-kit .qz-dh{font:900 clamp(26px,7cqw,40px)/1 var(--display);letter-spacing:-.04em}.sb-stage.qz-kit .qz-done .qz-sub,.sb-stage.qz-kit .qz-nopay,.sb-stage.qz-kit .qz-lvl{color:var(--gi);font-size:16px;font-weight:700;margin:0;max-width:36ch}
+.sb-stage.qz-kit .qz-go.sg-btn{box-shadow:none;margin:0;min-height:64px;font:900 24px/1.1 var(--display);border-radius:24px;background:var(--btn);color:var(--btn-t)}.sb-stage.qz-kit .qz-go.sg-btn.alt{background:var(--soft);color:var(--gi);min-height:56px;font-size:19px}
+@media (max-width:640px){.sb-stage.qz-kit .qz-back.sg-exit{display:grid}.sb-stage.qz-kit .sg-st-side .sg-st-stat{min-width:0;justify-content:center}.sb-stage.qz-kit .sg-st-side.l .sg-st-stat{justify-content:flex-start}
+  .sb-stage.qz-kit .sg-st-side .sg-st-ic{display:grid}.sb-stage.qz-kit .qz-ask .qz-tag{display:block}.sb-stage.qz-kit .qz-opt{min-height:56px;padding:7px 12px 7px 8px;font-size:16px;line-height:1.18}.sb-stage.qz-kit .qz-opt.long{font-size:14.5px}.sb-stage.qz-kit .qz-opts{gap:9px}
+  .sb-stage.qz-kit .qz-card>.qz-hear:not(.big){position:static;min-width:56px;margin:4px 0 0}}
 /* Build a Word (P3.16): slots side by side joined by +, a rack of part tiles you can drag or tap; every control 44px+ */
 .qzb-mean{max-width:640px}
 .qzb-slots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:12px 0 4px}
@@ -961,7 +1018,7 @@
       qzbTile: (a) => { if (Date.now() - _bDropAt > 300) bPlace(a); }, qzbSlot: (a) => { if (Date.now() - _bDropAt > 300) bTake(a); }, qzbCheck: () => bCheck(), qzbClear: () => bClear(),   /* a tap within 0.3 s of a drop is the drop's own click */
       qzPick: (a) => pick(a), qzGo: () => cont(), qzCell: (a) => cell(a), qzLife: (a) => life(a), qzHear: () => { const g = G(); if (g) speakCur(g); },
       qzStop: () => { const g = G(); if (g && g.mode === 'ladder' && g.phase === 'play' && g.picked == null) finish(g); },
-      qzBack: () => leave(), qzTh: (a) => toggleTh(a), qzBegin: () => begin(), qzUp: () => up(),
+      qzBack: () => leave(), qzTh: (a) => { const g = G(); if (g && a === 'all') g.pickTh = 0; toggleTh(a); }, qzPickTh: () => { const g = G(); if (g) { g.pickTh = 1; render(); } }, qzBegin: () => begin(), qzUp: () => up(),
       qzType: (v) => typeIn(v), qzKey: (e) => typeKey(e), qzSubmit: () => submitType() });
     if (typeof app.hubMode !== 'function') app.hubMode = (arg) => { const p = String(arg || '').split('/'); const f = (W.SB_HUB_OPEN || {})[p[0]]; if (f) f(p[1] || null); };
   } catch (e) {}
