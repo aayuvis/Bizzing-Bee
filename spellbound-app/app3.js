@@ -23,7 +23,7 @@ const state = {
   coachTab:'train', coachMode:'hub', coachDate:null, coachGoal:20,
   themeSel:null, themeTab:'learn',
   coachTargetLabel:'Tricky review', coachTargetKey:'review', coachSrs:{}, coachHistory:{}, coachBestRounds:0,
-  customText:'', customWords:[], enrichResult:'', aiPrompt:'', aiWords:[], aiLabel:'', aiLoading:false, aiError:'',
+  customText:'', customName:'', aiPrompt:'', aiWords:[], aiLabel:'', aiLoading:false, aiError:'',
   coachSession:false, trainBack:'home', wr:null, or:null, wrInfoKey:'', orInfoKey:'', orFeedback:'',
   drawerOpen:false,
   luTab:'revise', luWordsOpen:false, luMastered:{}, reviseIdx:0, conceptWordIdx:0, heatReveal:false,
@@ -228,8 +228,8 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
-const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists' };
 /* Bee Simple (app3-simple.js): its five tabs, read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
 function scrReady(g){ try{ return !window.SB_LAZY||SB_LAZY.ready(g); }catch(e){ return true; } }
@@ -352,8 +352,6 @@ function journeyStages(){ if(_journeyStages) return _journeyStages;
   stages.forEach(s=>{ s.words=clusterLevel(s.words); });   // concept-mates study together inside a Level
   stages._n=journeySorted().length; _journeyStages=stages; return _journeyStages; }
 function isChampDone(c){ c=c||active(); return (getList(c,'journey').stage||0) >= CHAMP_LEVELS; } // cleared all 20 champ levels
-// words contained in levels up to & including the current one = the "reached" frontier
-function journeyReached(c){ c=c||active(); const st=journeyStages(); const idx=listStageIdx(c,'journey'); let s=0; for(let i=0;i<=idx&&i<st.length;i++) s+=st[i].words.length; return s; }
 
 /* ---------------- helpers ---------------- */
 const esc = (s) => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -511,7 +509,7 @@ const FREE_LEVEL_CAP = 5; const WORK_MAX = 40;
 const XP_BASE = 5, XP_GROWTH = 1.6;
 function xpToNext(level){ return Math.max(1, Math.round(XP_BASE * Math.pow(XP_GROWTH, (level||1)-1))); }
 function levelFromXp(xp){ xp=Math.max(0, xp||0); let lvl=1, need=xpToNext(1); while(xp>=need){ xp-=need; lvl++; need=xpToNext(lvl); } return { level:lvl, into:xp, need:need }; }
-function ensureLists(c){ if(!c) return c; if(!c.lists){ c.lists = { default:{ xp: (c.xp||0) }, journey:{xp:0} }; } if(!c.activeList) c.activeList='journey'; if(!c.lists.journey) c.lists.journey={xp:0}; if(!c.lists[c.activeList]) c.lists[c.activeList]={xp:0};
+function ensureLists(c){ if(!c) return c; if(!c.lists){ c.lists = { default:{ xp: (c.xp||0) }, journey:{xp:0} }; } if(!c.activeList||c.activeList==='custom') c.activeList='journey'; if(!c.lists.journey) c.lists.journey={xp:0}; if(!c.lists[c.activeList]) c.lists[c.activeList]={xp:0};
   if(c.coins==null) c.coins=0; if(!c.unlockedThemes) c.unlockedThemes=[c.theme||'spellbound']; if(!c.unlockedLists) c.unlockedLists={}; if(!c.gameLog) c.gameLog=[]; if(!c.pinnedLists) c.pinnedLists={};
   if(!c.missed) c.missed=[]; if(!c.activity) c.activity=[]; if(!c.unlockedConcepts) c.unlockedConcepts={};
   if(!c.daysPlayed) c.daysPlayed=[]; if(!c.listNames) c.listNames={}; if(c.journeyDay==null) c.journeyDay=0; return c; }
@@ -2208,8 +2206,7 @@ function coachCatalog(){
   /* The Ultra Champions Journey is the Atlas's third continent, not a pile of words
      filed next to Latin Legends. It keeps its list — that is the training ground the
      map opens — but it is no longer offered in the catalogue as a peer of the others. */
-  if(S.customWords&&S.customWords.length) cats.push({ key:'custom', label:'My custom list', sub:'Words you pasted in', words:S.customWords });
-  try{ const bl=(active().builtLists)||{}; Object.keys(bl).forEach(k=>cats.push({ key:k, label:bl[k].label, sub:'Built with the List Builder', words:builtWords(k) })); }catch(e){}
+  try{ const bl=(active().builtLists)||{}; Object.keys(bl).forEach(k=>cats.push({ key:k, label:bl[k].label, sub:bl[k].own?'Words you typed or pasted':'Built with the List Builder', words:builtWords(k) })); }catch(e){}
   if(S.aiWords&&S.aiWords.length) cats.push({ key:'ai', label:(S.aiLabel||'AI smart list'), sub:'Generated by Coach AI', words:S.aiWords });
   return cats.map(c=>({ ...c, count: c.key==='all' ? (window.SB_FULL?window.SB_FULL.length:128040) : (c.words||[]).length }));
 }
@@ -2385,8 +2382,6 @@ function resumeOf(c){ try{ c=c||active(); const r=c&&c.resume;
 window.SB_RESUME=resumeOf;
 const coachDaysLeft = () => { const tg=state.coachDate; if(!tg) return null; return Math.ceil((new Date(tg+'T00:00:00') - new Date())/86400000); };
 function coachPhase(){ const d=coachDaysLeft(); if(d==null) return {key:'none'}; if(d<0) return {key:'past'}; if(d>28) return {key:'breadth',d}; if(d>14) return {key:'depth',d}; return {key:'sim',d}; }
-function coachConsistency(){ const h=state.coachHistory||{}; let days=0; const now=new Date(); for(let i=0;i<14;i++){ const dd=new Date(now); dd.setDate(dd.getDate()-i); if(h[dd.toISOString().slice(0,10)]) days++; } return days; }
-function coachTopProblems(n){ const pool=coachPool(); const srs=state.coachSrs||{}; return pool.map(r=>({w:r.w,x:srs[nkey(r.w)]})).filter(o=>o.x&&o.x.wrong>0).sort((a,b)=>b.x.wrong-a.x.wrong).slice(0,n||10); }
 function coachWeakList(n){ const srs=state.coachSrs||{}; const byKey={}; coachPool().forEach(r=>byKey[nkey(r.w)]=r);
   return Object.keys(srs).filter(k=>srs[k].wrong>0&&srs[k].box<=2).sort((a,b)=>srs[b].wrong-srs[a].wrong).map(k=>byKey[k]).filter(Boolean).slice(0,n||20); }
 
@@ -3712,7 +3707,7 @@ const SCR_ACTS = {
     'cardToRevise cardToPractice luToggleWords luSetTab deckOpen startJourney vocabNext vocabSay vocabPick ' +
     'goPaywall printGo printClose printSet startRename cancelRename saveRename renameInput newBatch pickUltra ' +
     'openAdvJourney coachSetupOpen resumeList dockRemove pauseList dockMenu chStart chExit chSet champAdvance ' +
-    'enrichCustom setCustomText setCoachGoal setCoachDate catGroup lockedList exitCoachMode orJudge orKey ' +
+    'enrichCustom setCustomText setCustomName setCoachGoal setCoachDate catGroup lockedList exitCoachMode orJudge orKey ' +
     'orInfoOrig orInfo orInfoSent orInfoDef orSaySlow orSay wrNext wrKey wrInfoOrig wrInfo wrInfoSent ' +
     'wrInfoDef wrSaySlow wrSay questPick fwCheck fwKey fwType fwSay fwDone ltSkip ltEnter _ltFinish ltKey ' +
     'ltType ltSay ltGo startLevelTest coachTipNext coachTrap openMetrics trapPick trapBack mastRecheck ' +
@@ -3730,7 +3725,8 @@ const SCR_ACTS = {
   scrTeach: 'teachBack tcKid tcSrc tcLv tcTheme tcSize tcNew tcDrop tcDue tcAssignWords tcStop tcAssignStops tcFam tcCh tcAssignChs tcRemove tcPrint tcPrintGo tcPrintBack',
   scrHw: 'hwTab hwConcept hwStop hwStudy hwDeckTog hwSpell hwType hwCheck hwNext hwHear hwSlow hwSent hwLeave',
   scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleOff',
-  scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore'
+  scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
+  scrLists: 'openMyLists mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPractise mlPick'
 };
 for (const g in SCR_ACTS) for (const k of SCR_ACTS[g].split(' ')) if (!(k in app)) app[k] = scrStub(g, k);
 /* THE WORD ATLAS'S ACTIONS (P1.13 step 3): trail.js is lazy (boot-lazy `atlas`, with its curriculum) and registers these
@@ -4755,14 +4751,6 @@ function trapWords(k){ const c=active(); const idx=wordIndex(); const def=TRAP_D
   const mine=(c.missed||[]).map(m=>idx[nkey(m.w)]||{w:m.w}).filter(hit);
   const extra=journeySorted().filter(w=>hit(w)&&!state.luMastered[nkey(w.w)]&&!mine.some(x=>nkey(x.w)===nkey(w.w))).slice(0,Math.max(0,12-mine.length));
   return mine.concat(extra).slice(0,12); }
-function trapRadar(){ const traps=topTraps(3); if(!traps.length) return '';
-  const rows=traps.map(t=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)">
-      <span style="min-width:0;flex:1"><span style="display:block;font-weight:800;font-size:15px">${t.label}</span><span style="font-size:12px;color:var(--muted);font-weight:650">${t.n} miss${t.n>1?'es':''} traced here</span></span>
-      <button data-act="drillTrap" data-arg="${t.k}" style="padding:8px 14px;border-radius:10px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:13px;box-shadow:var(--edge)">Drill →</button></div>`).join('');
-  return `<div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:18px">
-    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:3px"><div style="font-family:var(--display);font-weight:800;font-size:17px">Your traps</div><span style="font-size:12px;color:var(--muted);font-weight:650">where your misses cluster</span></div>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Fix the pattern, not just the word.</p>
-    <div style="display:flex;flex-direction:column;gap:8px">${rows}</div></div>`; }
 /* ---- Worlds are worlds, not recolors: each world's hero card carries its own display
    face, palette, tagline and hero imagery (photo-duotone for Spotlight; CSS/SVG
    illustration for the rest). Body face & semantics never move. ---- */
@@ -5301,6 +5289,7 @@ function viewApp(){
   if(_need&&!scrReady(_need)) content=(lazyNeed(_need,()=>render()), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
   else if(S.nav==='home') content=viewHome();
   else if(S.nav==='simple') content=viewSimple();
+  else if(S.nav==='mylists') content=viewMyLists();
   else if(S.nav==='walk') content=viewWalk();   /* one Atlas stop, walked in one go (app3-walk.js) */
   else if(S.nav==='concepts') content = S.conceptSel ? viewConceptDetail() : viewConceptList();
   else if(S.nav==='levelup') content=viewLevelUp();
@@ -5481,16 +5470,6 @@ function viewApp(){
 // Side drawer — NOT a copy of the top nav. Identity + jump-back-in + colored Explore
 // shortcuts + training tools + family corner. The top nav answers "where am I";
 // the drawer answers "what can I do from here".
-/* The drawer's subtitles read the real data rather than a number typed in 2026:
-   the Atlas reports where the speller actually is, and Concepts reports how many
-   chapters the merged library holds for this account. */
-function atlasSub(c){ try{ const T=window.SB_TRAIL||window.SB_TRAIL_HOME; if(!T) return 'the guided journey';
-    const tr=c.trail||{}; const n=Object.keys(tr.done||{}).length; const total=(T.honey.units||[]).length;
-    // "stop 4 of 102" is the same mountain as the tier bar. Where you are is the useful
-    // half; how far the whole road runs is not something a speller needs at a glance.
-    return n?('stop '+Math.min(n+1,total)+' · tier '+(tr.lap||1)):'nine acts · start at the Meadow'; }catch(e){ return 'the guided journey'; } }
-function conceptDrawerSub(){ try{ const n=(state.conceptData||[]).length; const sh=conceptChapters().length;
-    return n?(n+' chapters on '+sh+' shelves'):'every explanation in the app'; }catch(e){ return 'every explanation in the app'; } }
 /* THE ☰ DRAWER IN THE FAMILY ORDER (FIX-BEE v2, FAMILY-STANDARD §3): My page · Shop · Collection ·
    Medals · four of Bee's own areas · Settings · Grown-ups 🔒 · Help · Privacy · Back to the Hive.
    A left sheet, 300px, over a scrim; Esc, the scrim and × close it, and Tab stays inside it
@@ -6100,14 +6079,7 @@ function avOwned(c,id){ if(state.devUnlock) return true; const a=window.SB_AVATA
 function avGive(c,id,n){ c.avOwned=c.avOwned||{}; c.avOwned[id]=avCount(c,id)+(n||1); }
 /* Spare copies: everything above the one you keep. This is what the Sell button trades. */
 function avDupes(c,id){ return Math.max(0, avCount(c,id)-1); }
-function avDupeTotal(c){ let n=0; SB_AVATARS.list.forEach(a=>{ if(a.rarity!=='free') n+=avDupes(c,a.id); }); return n; }
-function avDupeValue(c){ let v=0; SB_AVATARS.list.forEach(a=>{ if(a.rarity!=='free') v+=avDupes(c,a.id)*(a.sell||0); }); return v; }
-function packPlanNeeded(pk){ try{ const idx=SB_AVATARS.packs.findIndex(p=>p.id===pk);
-  const b=SB_TIERS.beginner.ent.avatarPacks; return (b!=='all'&&idx>=b)?'regional':'beginner'; }catch(e){ return 'regional'; } }
-function themePlanNeeded(id){ try{ const idx=THEMES.findIndex(t=>t.id===id);
-  const b=SB_TIERS.beginner.ent.worlds; return (b!=='all'&&idx>=b)?'regional':'beginner'; }catch(e){ return 'regional'; } }
 function avOwnedCount(c){ return SB_AVATARS.list.filter(a=>avOwned(c,a.id)).length; }
-function evArt(theme,i){ try{ return evEmb(theme,i).replace('width="54" height="58"','width="100%" height="100%"'); }catch(e){ return ''; } }
 function badgeDefs(){ const c=active(); const bb=beeBand(c); const jl=listStageIdx(c,'journey')+1;
   let concepts=0; try{ if(state.conceptData || (window.SB_CONCEPTS&&SB_CONCEPTS.chapters&&SB_CONCEPTS.chapters.length)){ loadConcepts(); concepts=(state.conceptData||[]).filter(ch=>conceptStat(ch).done).length; } }catch(e){}   /* never trigger the file:// fetch fallback from the medal shelf */
   /* Streak medals are RETIRED, not re-locked: one already earned stays on the shelf under
@@ -6596,7 +6568,6 @@ function playScene(i){ const ch=state.conceptSel; if(!ch) return; const an=conce
     _animTimer=setTimeout(go, clip.ms+2500); /* safety net if 'ended' never fires */ }
   else if(state.sound!==false && canSpeak()){ narrate(txt, go); _animTimer=setTimeout(go, est); }
   else { _animTimer=setTimeout(advance, an.scenes[i].dur||2300); } }   // dur is now script-length aware
-function firstDef(ch,w){ const e=conceptWordsOf(ch).find(x=>nkey(x.w)===nkey(w)); return (e&&(e.def||e.d||''))||''; }
 function conceptMeaning(ch){ const p=(String(ch.title).match(/\(([^)]*)\)/)||[])[1]; return (p||conceptRoots(ch.title)||'').trim(); }
 function conceptWordList(ch){ return conceptWordsOf(ch).map(x=>x.w).filter(w=>w && /^[a-z]+$/i.test(w)); }
 function showcaseWord(ch){ const ws=conceptWordList(ch); if(!ws.length) return (conceptShort(ch.title).replace(/[^a-zA-Z]/g,'')||'spelling'); return ws.slice().sort((a,b)=>Math.abs(a.length-8)-Math.abs(b.length-8))[0]; }
@@ -6608,7 +6579,6 @@ function hiEnd(word,sub){ if(!sub) return null; const lw=word.toLowerCase(), ls=
 const SPELL=(s)=>String(s||'').replace(/[^a-zA-Z]/g,'').toUpperCase().split('').join(', ');
 const ORW=(m)=>String(m||'').replace(/\s*\/\s*/g,' or ').replace(/[“”"()]/g,'').trim();
 const LISTW=(arr)=>{ arr=(arr||[]).slice(0,3); if(!arr.length) return ''; if(arr.length===1) return arr[0]; if(arr.length===2) return arr[0]+' and '+arr[1]; return arr[0]+', '+arr[1]+', and '+arr[2]; };
-const capFirst=(s)=>String(s||'').replace(/^([a-z])/,(m,c)=>c.toUpperCase());
 // Each scene carries: stage (visual), cap (on-screen caption), say (the spoken NARRATION SCRIPT — speech-ready).
 function conceptAnim(ch){ if(ch._anim) return ch._anim;
   // Authored explanation script (the bee teaches the concept) takes priority over the pattern templates.
@@ -7031,7 +7001,7 @@ function reportCard(c){ c=c||active(); const out={ name:(c&&c.name)||'' };
 window.SB_REPORT_CARD=reportCard;
 function everPractised(c){ c=c||active(); try{ return bandEvidence(c)>0 || masteredCount()>0 || (c.missed||[]).length>0 || Object.keys(state.coachHistory||{}).length>0; }catch(e){ return false; } }
 /* ===================== List Builder (button-based custom lists) ===================== */
-function builtWords(key){ const bl=(active().builtLists||{})[key]; if(!bl) return []; const idx=wordIndex(); const db=wordDB(); return (bl.ws||[]).map(s=>idx[nkey(s)]||db.get(nkey(s))||{w:s}).filter(Boolean); }
+function builtWords(key){ const bl=(active().builtLists||{})[key]; if(!bl) return []; const idx=wordIndex(); const db=wordDB(); return (bl.ws||[]).map(s=>idx[nkey(s)]||db.get(nkey(s))||{w:s,d:'',s:'',p:'',o:'',r:'',y:4}).filter(Boolean); }
 /* ---------------------------------------------------------------------------
    THE LIST BUILDER — a faceted search over the whole served library.
 
@@ -7101,7 +7071,6 @@ function vtLoad(){ let f; try{ f=SB_STORE.getJSON('vflags',{})||{}; }catch(e){ f
   try{ (window.SB_VOICE_FLAGLOG||[]).forEach(x=>{ const k=nkey(x&&(x.w||x)); if(k && !f.ok[k] && !f.bad[k]) f.bad[k]={h:(x&&x.h)||'',at:(x&&x.at)||0,logged:1}; }); }catch(e){}
   return f; }
 function vtSave(f){ try{ SB_STORE.setJSON('vflags', {ok:f.ok||{},bad:f.bad||{}}); }catch(e){} }
-function voiceFlagCount(){ try{ return Object.keys(vtLoad().bad).length; }catch(e){ return 0; } }
 window.sbVTnote=function(k,val){ const f=vtLoad(); k=nkey(k); if(!f.bad[k]) f.bad[k]={h:'',at:Date.now()}; f.bad[k].h=String(val||'').slice(0,60); vtSave(f); };
 
 function viewSettings(){
@@ -7223,7 +7192,7 @@ window.sbDelList = function(e,key){ try{ e.preventDefault(); e.stopPropagation()
   const c=active(); const nm=(key==='journey'?'Bizzing Bee Journey':listLabel(key).split(' · ')[0]);
   if(!window.confirm('Remove “'+nm+'” from your lists?\n\n(Your progress is kept — you can add it again from Setup & lists.)')) return false;
   if(c.pinnedLists) delete c.pinnedLists[key];
-  if(key==='custom') state.customWords=[]; if(key==='ai') state.aiWords=[];
+  if(key==='ai') state.aiWords=[];
   if((c.activeList||'default')===key){ c.activeList='journey'; state.sessionListKey=null; }
   save(); flash('List removed ✓'); render(); return false;
 };
@@ -7257,8 +7226,6 @@ function magicNewBoard(){ clearGTimer();
 const GAMES=[
   { type:'wordquiz', ic:'book',   name:'Word Quiz',       blurb:'Meanings, spellings or word origins — choose your round, or go mixed.', tag:'Quiz', c:'#13A892',c2:'#0E8A78',tex:'rings' },
 ];
-function gameCoverBG(gm){ const t=CONCEPT_TEX[gm.tex]||CONCEPT_TEX.stripes;
-  return `background-color:${gm.c};background-image:${t[0]},linear-gradient(135deg,${gm.c},${gm.c2});background-size:${t[1]},100% 100%;background-position:center`; }
 /* Animated cover scene per game — each icon acts out its game (buzzer gets pressed, sword
    strikes shield, grid cells light up…). Parts share one timeline so the choreography syncs. */
 function gameArtSVG(type,size){ size=size||58;
@@ -7388,7 +7355,6 @@ function corpusSlice(lo,hi,cap){ const by=corpusBands(); let out=[];
   return out; }
 /* ---- arcade difficulty: personal words first (misses + this Level), then the corpus
    guarantees depth at the chosen difficulty — pools never collapse to a 10-word pot ---- */
-function wordDiffScore(w){ return (w.y||3)*2 + Math.min(3, Math.max(0, ((w.w||'').length-5)/2)); }
 /* gameWordsD is the door's old name (games spec §1.1): every caller now gets nextWords' pool —
    personal words in the window, then the corpus, kid-safe for this child. New code calls
    nextWords(child, n, {purpose}) and never this. */

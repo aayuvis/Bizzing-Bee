@@ -51,6 +51,8 @@ function iconSVG(name, size, sw){
     grid: () => w('<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'),
     target: () => w('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/>'),
     plus: () => w(p('M12 5.5v13M5.5 12h13')),
+    chevronDown: () => w(p('M6 9.5l6 6 6-6')),
+    sliders: () => w(p('M4 7.5h7M16 7.5h4M4 16.5h4M13 16.5h7')+'<circle cx="13.5" cy="7.5" r="2.4"/><circle cx="10.5" cy="16.5" r="2.4"/>'),
     crown: () => w(p('M4 18l-1.3-9.4 5.3 4.1L12 6l4 6.7 5.3-4.1L20 18z')+p('M4 21h16')),
     spark: () => w(p('M12 3l1.8 5.6L19.5 10l-5.7 1.4L12 17l-1.8-5.6L4.5 10l5.7-1.4z')),
     check: () => w(p('M5 12.5l4.4 4.4L19 7.2')),

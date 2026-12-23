@@ -198,12 +198,37 @@ library … find where they fit" and "swipe must be there".
   - "More at this stop" opens the Atlas's own stop page (chapter, cards, sets, quiz). The explainer's letters and part labels are
     13px at least now (app3 `aTile`, `renderStage`), in the full app too.
   - `tests/lib/fit.cjs` is the one text measure for both simple tests.
+- **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
+  the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
+  - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
+    the page would be scrolled away). The screen is app3-lists.js (boot-lazy `scrLists`, nav `mylists`, `#/mylists`): a form (name + words),
+    the shelf, and Pick from Bee's words (the List Builder; `state.mlBld` sends its X and its new list back here).
+  - **ONE reader and ONE saver, in app3-shared.js**: `ownRead(text, c)` → `{ws, no, cut}` and `ownSave(c, key, name, ws)`; the Word Gym's
+    paste box uses them too. **A pasted list used to live in memory only and was gone the next day**; it is kept where the Builder keeps its
+    lists, `c.builtLists[key] = {label, ws, own, at, t}` (`t` = the list's own practice, word → [times right, last right, day]). A child
+    whose record still names the old `custom` list goes back to the journey (`ensureLists`).
+  - **kid-safe's strike list is about what BEE may ask, not what a child may bring**: `OWN_OK` lets Thomas, Anthony, "come" and "won" in; `OWN_RUDE`
+    holds the rude words the corpus never had (kid-safe cannot know a word nobody listed). What is left out is NAMED on the form.
+  - **The corpus is not a dictionary of English**: it has no "their", "because", "would've" … so "not in Bee's words" is not "misspelled".
+    `OWN_REAL` (read off the 12,000 commonest words) is never flagged, `OWN_FIX` holds slips no `m` records, and a capitalised word is a name.
+    Bee's data even records "their" as a misspelling of "there": a slip is offered only for a word that is not itself a word.
+  - **Practising is THE WALK** (`state.wkAsk = 'list:<key>'`, record `c.lwalk` beside `c.walk`, `#/walk/mine`): ten at a time, never spelled →
+    slipped → longest ago; no scenes, gate or stop coin. A phrase or a capitalised word is looked at (`lo`), not cut up. A word Bee has a
+    card for is scored as anywhere; **one it has not (`x.n`) writes nothing to `mast` / `missed` (the cloud's keys) and pays once.**
+  - **The words cannot be chosen around the screen here, so the screen steps aside**: `wkT(k)` gives the other label (`WK_ALT`) when the
+    asked word is in the first, the X says "Exit". The test walks a list made of every word those screens print. **Found by it, in a stop's walk
+    too: the last word's toast ("Stage up in … Journey") was still up when its word was asked** — `viewWalk` clears it (`wkHas`).
+  - **`SB_HOM` has no row for "there / their", "to / too", "your / you're"** (no bee asks them): `OWN_TWIN` + `ownTwins()`. Without it "tap the word you hear"
+    offered both; a word with no meaning says "Sounds like there and they're, but spelled another way".
+  - Sixteen functions nothing called left app3.js to pay for the wiring (first-load JS had reached its 377 KB ceiling; 376 now).
 - **THE TWO WAYS IN** (found by opening the review link as the owner would): `?demo#/simple` opens the layout at once with the
   sample speller — her label is one line across the whole width (`.sbs>.sb-demo-bar`, `grid-column:1/-1`: left to the desktop
   grid it took the rail's column and squeezed the page). `#/simple` on a device with no speller is remembered (family-shell
   `boot`), so setup, the first word (`fw-*` classes, no X: it owns the screen) and "Start your first lesson" (`goStep` → the
   walk) all stay in this layout. Proof runs: `ONLY=ways node tests/simple-layout.cjs`. **Open the link as a new device before
   handing it over**: every earlier check had a child already on the device.
+- **OPEN: a world (theme) changes nothing on the simple layout's own screens** (measured 23 Dec with Galaxy worn: `.sbs` has its own light/dusk palette),
+  so the Shop sells one that this layout does not show. Avatars do show (Me, the road).
 - **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
   (the speller switch is on Me).
 

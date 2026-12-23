@@ -1611,7 +1611,7 @@ function viewBuilder(){
 
   return `<div class="sb-page">
     ${pageHead('List Builder','Any mix of fourteen filters','Every choice shows how many words it would leave',
-      '', 'setNav','Library','explore','sliders')}
+      '', 'setNav','Library','explore',iconSVG('sliders',20))}
     <div class="b2-wrap">${rail}${main}</div>
   </div>`;
 }
@@ -2327,10 +2327,11 @@ Object.assign(app, {
     if(!c.builtLists) c.builtLists={}; const key='built_'+Date.now().toString(36);
     // the child's own name wins; the suggestion is only a fallback for an empty box
     const label=(String(state.bldNameVal||'').trim() || bldSuggest()).slice(0,48);
-    c.builtLists[key]={ label:label, ws:words.map(w=>w.w) };
+    c.builtLists[key]={ label:label, ws:words.map(w=>w.w), at:Date.now() };
     state.bldNaming=false; state.bldNameVal='';
     save(); sfx('win'); burstConfetti(60);
-    app.selectList(key);                                  // lands on Practice with this list active
+    if(state.simple) app.openMyLists('shelf');            // Bee Simple keeps a child's lists on My lists (app3-lists.js), the new one on top
+    else app.selectList(key);                             // lands on Practice with this list active
     flash('“'+label+'” is ready — '+words.length+' words · '+bldLevels(words.length)
       +' Level'+(bldLevels(words.length)>1?'s':'')+' to mastery 🛠️'); },
   closeListView:()=>set({listView:null}),
