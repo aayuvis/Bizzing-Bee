@@ -5,8 +5,9 @@
      THE FRAME — #/simple opens it and the address follows the tabs; the five tabs are a bar on a phone and a rail on a
        desktop; the family top bar is not drawn; Settings → Look switches it on, Me switches it off and the full shell
        comes back; the switch is there on the next visit (a device key, `simple`);
-     ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn;
-     THE SAME APP UNDERNEATH — Start on Today opens Today's ten (today.js) with NO tab on the page and one close button;
+     ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn; Today opens on the swipe cards,
+       then Today's ten, then the next stop, and the honey button is the first of them not done;
+     THE SAME APP UNDERNEATH — Start beside Today's ten opens Today's ten (today.js) with NO tab on the page and one close button;
        a right answer pays exactly one `answer` coin and writes the mastery record, a miss HOLDS on the miss panel until
        Next (today.js's own scoring, unchanged); the X comes back to Today; the tab labels are in Today's ten's
        shownWords (a word the page prints is never drawn); Learn's Start opens the stop the Atlas's own frontier names,
@@ -163,9 +164,11 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple', null, 8000);
       ok(await pg.evaluate(() => state.sTab === 'learn' && !!document.querySelector('.sbs-bar .sbs-tab[aria-current="page"]')), 'the X comes back to the tab it left (Learn)');
     }
-    /* Today's ten from Today */
+    /* the honey button on Today is the pile of swipe cards; the ten stand right under it with a quiet Start */
     await tab(pg, 'today');
-    await pg.click('.sbs-block.sbs-now .sbs-go');
+    const td = await pg.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; }; return { go: document.querySelector('.sbs-block.sbs-now .sbs-go').dataset.act, a: y('.sbs-pile'), b: y('[data-act="openToday"]'), c: y('.sbs-learn') }; });
+    ok(td.go === 'openSwipe' && td.a > 0 && td.a < td.b && td.b < td.c, `${vp.n}: Today opens on the swipe cards, then Today's ten, then the next stop (tests/swipe-cards.cjs plays them)`);
+    await pg.click('.sbs-block [data-act="openToday"]');
     await until(pg, () => state.nav === 'today' && !!document.querySelector('.td-in'), null, 20000);
     const t0 = await pg.evaluate(() => ({ tabs: document.querySelectorAll('.sbs-tab').length, x: !!document.querySelector('.sbs-x'), back: [...document.querySelectorAll('.sbs .td-page .sb-phead')].filter((e) => e.getBoundingClientRect().height).length,
       shown: (() => { const s = SB_TODAY.shownWords(active()); return ['today', 'learn', 'review', 'explore', 'me'].filter((w) => w.length < 3 || s.has(w)).length; })(), coins: active().coins }));
@@ -186,7 +189,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     ok(m1.st === 'miss' && m1.i === 1 && m1.next && m1.coins === r1.coins, `${vp.n}: a miss holds on the miss panel until Next, and pays nothing`);
     if (vp.n === 'phone') { const f = await pg.evaluate(fitCheck); ok(!f.bad.length, `phone: Today's ten with a miss held fits (${f.n} lines) ${f.bad.slice(0, 4).join('; ')}`); }
     await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-page'), null, 8000);
-    const back = await pg.evaluate(() => ({ tab: state.sTab, txt: document.querySelector('.sbs-block.sbs-now') && document.querySelector('.sbs-block.sbs-now').innerText.replace(/\s+/g, ' ') }));
+    const back = await pg.evaluate(() => ({ tab: state.sTab, txt: (document.querySelector('.sbs-block [data-act="openToday"]') || document.body).closest('.sbs-block,body').innerText.replace(/\s+/g, ' ') }));
     ok(back.tab === 'today' && /Carry on/.test(back.txt || '') && /words done/.test(back.txt || ''), `${vp.n}: the X comes back to Today, which says the ten are under way (${back.txt})`);
     if (vp.n === 'desk') {
       /* Me switches it off; Settings → Look switches it on again; it survives a reload */
@@ -202,11 +205,11 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       const p2 = await c2.newPage(); p2.on('pageerror', (e) => errs.push(e.message)); await p2.goto(URL);
       await until(p2, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
       ok(await p2.evaluate(() => state.nav === 'simple' && !document.querySelector('.sb-fam-bar')), 'desk: the next visit opens in the simple layout'); await c2.close();
-      /* keyboard: Tab to Today's ten's Start, Enter opens it */
+      /* keyboard: Tab to the one honey button, Enter opens what it names */
       await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); });
-      let hit = false; for (let i = 0; i < 20 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
-      if (hit) { await pg.keyboard.press('Enter'); await until(pg, () => state.nav === 'today', null, 8000).catch(() => {}); }
-      ok(hit && await pg.evaluate(() => state.nav === 'today'), 'desk: the keyboard reaches the one honey button and Enter opens it');
+      let hit = false; for (let i = 0; i < 24 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
+      if (hit) { await pg.keyboard.press('Enter'); await until(pg, () => state.nav === 'swipe' && !!document.querySelector('.sw-top'), null, 15000).catch(() => {}); }
+      ok(hit && await pg.evaluate(() => state.nav === 'swipe'), 'desk: the keyboard reaches the one honey button and Enter opens it');
     }
     await ctx.close();
   }
@@ -344,6 +347,11 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 15000);
     for (const w of ['cat', 'incomprehensibilities']) { await pg.fill('.td-in', w); await pg.waitForTimeout(40); const f = await pg.evaluate(wordFit); if (f.over > 1 || f.size < (w === 'cat' ? 29 : 13)) fitBad.push(`${tag} · typing "${w}": ${f.over}px over at ${f.size}px`); }
     await check("today's ten · a long word typed"); await pg.press('.td-in', 'Enter'); await until(pg, () => !!document.querySelector('.sb-miss'), null, 8000); await check("today's ten · a miss"); await pg.evaluate(() => app.simpleBack());
+    /* the pile half way, the day's rounds done, and a week with bars */
+    await pg.evaluate(() => { const c = active(), C = Array.from({ length: 12 }, (_, i) => ({ k: 'word', art: 'app-art/feed/word.webp', w: 'x', done: i < 5 ? 1 : 0 })); c.swipe = { d: todayKey(), r: 1, at: 5, n: 5, cards: C, seen: {}, miss: {} };
+      c.activity = Array.from({ length: 7 }, (_, i) => ({ kind: 'swipe', label: 'Swipe cards', ts: Date.now() - i * 864e5, done: 12, right: 128 })); state.nav = 'simple'; app.simpleTab('today'); }); await check('today · cards half way');
+    await pg.evaluate(() => { const S = active().swipe; S.r = 4; S.at = 12; S.n = 48; render(); }); await check('today · cards all done');
+    await pg.evaluate(() => { app.simpleFind(); app.hqType('incomprehensib'); }); await check('search · a long word'); await pg.evaluate(() => { app.hqType('qzx'); }); await check('search · nothing'); await pg.evaluate(() => app.simpleTab('today'));
     await pg.evaluate(() => { const T = active().today; T.res = T.ws.map((w, i) => ({ w: w.w, ok: i % 3 !== 0 })); T.i = T.ws.length; T.done = true; render(); }); await check('today · done');
     /* Today's ten finished, full screen; and none due on Review */
     await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-fin'), null, 15000); await check("today's ten · finished");

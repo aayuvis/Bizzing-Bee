@@ -1545,3 +1545,5 @@ orInfoOrig:()=>app.orInfo('orig'),
   openMetrics:()=>{ set({nav:'progress', screen:'app', progTab:'me', conceptSel:null});
     setTimeout(()=>{ try{ const el=document.getElementById('sb-metrics'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },240); }
 });
+/* what the Coach pill of Bee Simple borrows (app3-simcoach.js; its group carries this file) */
+window.SB_COACH_KIT = { split: spellSplit, example: coachExample, lessons: coachConcepts, face: coachFace };

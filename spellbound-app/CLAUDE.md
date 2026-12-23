@@ -95,7 +95,9 @@ Owner: "create a sub app within bizzing bee that is more simplistic but uses all
 what to change with the new layout learned from bizzingpath"; then "Check the UI and see if text fits in the boxes",
 "Ensure the fonts are good and well chosen", "Ensure there is a place to park assets that are critical, like the games and
 library … find where they fit" and "swipe must be there".
-**NOT DEPLOYED** — the owner decides what to keep first. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
+**NOT ON bizzingbee.com** — it is on the review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-staging/). The owner's
+plan (23 Dec): once it is right, it REPLACES the original and the original goes to an archive; that needs their explicit go after
+they have seen it there. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
 - **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, group `scrShared` + itself, on the idle
   queue; nav `simple`; `#/simple[/learn|review|explore|me]`). Switched on by `#/simple` or Settings → Look → "Simple layout"
   (`app.openSimple` / `toggleSimple`, core), off from its Me tab (`simpleOff`); kept per device (`SB_STORE` key
@@ -109,8 +111,8 @@ library … find where they fit" and "swipe must be there".
   `resumeDrill` if an Atlas drill was, else the next stop's walk; `simpleStop` → the stop's walk, or the Atlas's own
   `trailChk` (their locks hold; a locked cell opens nothing); `openRevisions`; `openSettings`; `setNav('parent')`. The road is
   read through `SB_TRAIL_FRONT` (honey course), never copied; the numbers are app3's (`weekProgress`, `homeDueWords`,
-  `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today's ten until it is done, then the
-  next stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
+  `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today: the swipe cards, then
+  Today's ten, then the next stop, as each is done; on a first day the first stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
 - **Its tabs read no word record** (a due word is its key), so `scrSimple` is the second word-free group in app3-split's
   `wordless` list; simple-layout proves it by drawing all five tabs with `words-data.js` held back. **Its tab labels are in
   today.js `shownWords`** (`SIMPLE_TABS`) — a word the page prints is never drawn.
@@ -234,10 +236,36 @@ library … find where they fit" and "swipe must be there".
   `boot`), so setup, the first word (`fw-*` classes, no X: it owns the screen) and "Start your first lesson" (`goStep` → the
   walk) all stay in this layout. Proof runs: `ONLY=ways node tests/simple-layout.cjs`. **Open the link as a new device before
   handing it over**: every earlier check had a child already on the device.
-- **OPEN: a world (theme) changes nothing on the simple layout's own screens** (measured 23 Dec with Galaxy worn: `.sbs` has its own light/dusk palette),
-  so the Shop sells one that this layout does not show. Avatars do show (Me, the road).
-- **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
-  (the speller switch is on Me).
+- **SWIPE CARDS OPEN TODAY** (owner, 23 Dec: "Don't bring kudos and bee day countdown … swipe cards are needed as so are themes … I can add
+  the word of the hour in the swipes"). app3-swipe.js (boot-lazy `scrSwipe`, nav `swipe`, `#/swipe`). Guard: **`tests/swipe-cards.cjs`** (browser;
+  `ONLY=<part>`).
+  - **A round is twelve and then it ends**; four rounds a day; the pile on Today says "6 of 12" when left half way. A thing to read, a
+    word to spell, a question, in turn; the word of the hour opens the day's first round. Four ways to move, each with a button and a key.
+  - **Nothing was written for it.** Cards are My Feed's own (`SB_FEED.hand` ranks them for this child, `.shown` marks them seen, `.pay` pays
+    one); a spelling card's wrong letters are the walk's (`SB_WALK.gap`), so a wrong spelling is never a word or rude.
+  - **Choosing is not spelling**: no card writes `mast` or `missed`. A right answer pays one `answer` coin once a card; a missed word is dealt
+    again after 3 days (`c.swipe.miss`). A word asked on a card is printed on no other card of its round (`busy` in `swWords`).
+  - **A card never scrolls and never cuts**: `swFit` closes the gaps (`sw-tight`, `sw-snug`), drops the picture (`sw-noart`), then steps the
+    letters down (never under 14px; 13 on a source line).
+- **THE WORLDS COLOUR IT** (the picker on Me; `simpleWorld` wears an owned one, opens the Shop for the rest). `sbsPalette(world, look)` works
+  every colour out from the world's own two in `THEMES`: a new world needs nothing here. **Honey stays for the bee's own world.** Pictures of the
+  world (`app-art/wt/`) are a strip over Today and the picker, nowhere else. `--s-hi` / `--s-accd` are the colours that may be TEXT;
+  `--s-acc` is a surface. Guard: **`tests/simple-worlds.cjs`** (contrast of every pair, eight worlds × two looks, as the page resolves it). The honey
+  look's own green was 4.38 to 1 on a card and is darker now.
+- **REVIEW HAS TWO PILLS** (owner: "an advanced coach but that is a separate pill in revise"): **Words** and **Coach**. Guard: **`tests/simple-review.cjs`**
+  (`ONLY=<part>`).
+  - **Revise and Quick check start the words at once**, through the walk's own list door (`~due`, `~check` in app3-walk.js `wkDueList`; `#/walk/due`): there is
+    no list of words to open first. A quick check asks words that were right before and whose gap is over: right opens the next gap.
+  - **Coach is app3-simcoach.js** (`window.SB_SIMCOACH`): the child's own patterns (`missTraps`), their miss beside the word, the pattern's
+    trick (the Word Gym's, `SB_COACH_KIT`), its lesson, and "Beat it" (`~trap-<k>`). **`wkTrap` draws "Beat it" from the child's own band**: `trapWords` fills
+    up from the easiest word of the road, and offered "rev, art, cap" as Latin practice.
+- **SEARCH IS ON EVERY TAB** (`sbsFind`; the header search's own finders, `headerSuggest` / `openPlace`). It asks once for `words1`, `trail` and `concepts`.
+  **Never call `lazyNeed(x, render)` bare in a view**: it calls back at once when `x` is in, and the page redraws for ever (it hung so when
+  first written). "Words by theme" is a door on Learn; My page, My bee and Help are rows on Me; the bought frame, name plate and background are on
+  Me's card.
+- **A lazy screen may use another's only through its export**: `SB_SIMPLE`, `SB_COACH_KIT`, `SB_SIMCOACH`, `SB_WALK`, `SB_SWIPE` (app3-split holds it; add to an
+  export, never to the guard).
+- **Left out on purpose (owner)**: kudos and the bee-day countdown. Not carried over either: Home's tip and quote.
 
 ## The commonest cards are rewritten in our own words (20 Dec 2026, the word audit) — READ FIRST
 Owner: "yes" to rewriting bands 1–4's meanings and sentences after the sweep; "We cannot copy merriam Webster but can get

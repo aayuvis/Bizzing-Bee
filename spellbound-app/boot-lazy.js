@@ -207,6 +207,8 @@
     scrSimple: 'app3-simple.js',   // Bee Simple: the simpler layout over the same app (#/simple)
     scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (or ten words of a child's own list): scenes, building, picking, spelling
     scrLists: 'app3-lists.js',     // Bee Simple's My lists: a child's own word lists (#/mylists)
+    scrSwipe: 'app3-swipe.js',     // Bee Simple's swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
+    scrSimCoach: 'app3-simcoach.js',   // Bee Simple's Coach: the pill beside Revise
     scrMe: 'app3-me.js',           // the Collection, the Shop, Evolution, the wallet sheet, Help
     scrTools: 'app3-tools.js',     // the grown-up's testing tools
     /* THE BEE CIRCUIT (circuit/BEE-CIRCUIT.md §3.2): the season's lines, GENERATED from circuit/script.json by
@@ -282,6 +284,10 @@
        rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's */
     scrWalk: ['words1', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
     scrLists: ['words1', 'scrShared', 'scrSimple', 'scrLists'],
+    /* the swipe cards deal from My Feed (its engine and its list of card files), the walk's tricky letters and the next stop's words */
+    scrSwipe: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'scrWalk', 'feedEngine', 'feedMeta', 'feedView', 'wordband', 'scrSwipe'],
+    /* the Coach reads the child's misses (words1), the rulebook, the chapters that teach a pattern and the Word Gym's own coach helpers */
+    scrSimCoach: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'scrGym', 'coachRules', 'concepts', 'scrSimCoach'],
     scrTools: ['words1', 'scrShared', 'scrTools'],
     circuit: ['circuitData', 'circuit'],
     circuitCases: ['words1', 'saga2', 'circuitCases'],   // the engine kit (SGUI) the cases play on
@@ -297,9 +303,9 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrSimple: ['scrShared'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrSimple: ['scrShared'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
-  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
+  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
     'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'forgeData', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
