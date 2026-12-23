@@ -18,7 +18,15 @@
    Frame checks read the frame's own clock, never a guess at a frame rate, so a loaded machine can only make
    them slower. Run:  NODE_PATH=$(npm root -g) node tests/gp-smooth.cjs     (GP_ONLY=1,4 for one or two)
    Proved by breaking (SB_ROOT = a root of symlinks with one file changed), each watched to fail:
-     BREAKS_HERE */
+     1 rivals drawn 21 bands back, as they were → never on screen when level · 2 the band read without its wrap →
+     "-1.20 on lap 1, -0.01 on lap 2" · 3 no drawing between steps → 61 units out (at 60 Hz it PASSED: a frame there is
+     exactly two steps, hence __hz) · a 0.14 sideways kick every 40th frame → 3.96 px/ms · 4 rivals tied to the draw range →
+     gone at 70 · a rival blinked out one frame in nine → 35 missing of 371 · 5 the speed written with innerHTML → 93 nodes ·
+     6 render()'s guard out of app3.js → 1 redraw · the owed redraw never paid → 0 · 7 the wheel let go 0.4 s late · a
+     wheel that takes 0.9 s to turn (key and thumb) · 8 the road 20px taller than the window → all three windows ·
+     9 rivals leaving at full speed → 95% · a one-second count · 10 no going round, no nudge → 26 of 317 inside another ·
+     11 the second countdown back → 1,025 ms · 12 the card on the crossing frame · less movement ignored → 2.64 s ·
+     the HUD's place not held → "5th" */
 const { chromium } = require('playwright');
 const path = require('path');
 const { booted, until, lazy, raceTime } = require('./lib/wait.cjs');
@@ -28,7 +36,13 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
 const ONLY = process.env.GP_ONLY ? process.env.GP_ONLY.split(',') : null;
 const want = k => !ONLY || ONLY.includes(String(k));
 const CHROME = process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => require('fs').existsSync(p));
-const SEED = () => { window.SB_DEBUG = true; try { if (!localStorage.getItem('gps-seeded')) {
+/* A 60 Hz frame is exactly two physics steps, so on a 60 Hz test machine a race that forgets to draw between steps looks
+   perfect. window.__hz(k) stretches the frame clock the page is handed: the race then runs as on a 75 or 90 Hz screen. */
+const SEED = () => { window.SB_DEBUG = true;
+  { const raf = window.requestAnimationFrame.bind(window); let k = 1, real0 = 0, seen0 = 0, real = 0, seen = 0;
+    window.__hz = q => { real0 = real; seen0 = seen; k = q; };
+    window.requestAnimationFrame = cb => raf(t => { real = t; seen = seen0 + (t - real0) * k; cb(seen); }); }
+  try { if (!localStorage.getItem('gps-seeded')) {
   localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', activeIdx: 0,
     children: [{ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', coins: 0, unlockedThemes: ['spellbound'], xp: 40, level: 3 }] }));
   localStorage.setItem('gps-seeded', '1'); localStorage.setItem('sb_splash', '0'); } } catch (e) {} };
@@ -70,7 +84,7 @@ const SEED = () => { window.SB_DEBUG = true; try { if (!localStorage.getItem('gp
         for (let i = 0; i < 90; i++) { await wait(); R.setV(0.5); const s = R.state(), dz = s.riv[0][0] - s.pos, now = s.rivScr[0] ? [dz, s.rivScr[0][1] - s.kart.y] : null;
           if (was && now && was[0] < 0 && now[0] >= 0) { const f = -was[0] / (now[0] - was[0]); out.push(was[1] + (now[1] - was[1]) * f); break; } was = now; } }
       return { out, h: R.state().size[1] }; });
-    ok(c.out.length === 3 && c.out.every(y => Math.abs(y) < 5), `a rival draws level on the screen when it draws level in the race — ${c.out.map(y => y.toFixed(1)).join(', ')} px apart on a ${c.h}px road (it was 21 bands, 0.45 s, out)`);
+    ok(c.out.length === 3 && c.out.every(y => Math.abs(y) < 5), `a rival draws level on the screen when it draws level in the race — ${c.out.length < 3 ? 'it was not on the screen' : c.out.map(y => y.toFixed(1)).join(', ') + ' px'} apart on a ${c.h}px road (it was 21 bands, 0.45 s, out)`);
   }
 
   /* ---------------- 2: lap two ---------------- */
@@ -85,7 +99,7 @@ const SEED = () => { window.SB_DEBUG = true; try { if (!localStorage.getItem('gp
   /* ---------------- 3: steady steps · 4: no popping · 5: the HUD ---------------- */
   if (want(3) || want(4) || want(5)) {
     await pg.evaluate(() => { const R = window._race; R.jump(0); R.bot({ drive: 'line' }); R.setV(1); [0, 1, 2, 3].forEach(i => R.pace(i, 200 * (6 + 14 * i), 0.4 - 0.25 * i)); });
-    await raceTime(pg, 0.6);
+    await pg.evaluate(() => window.__hz(0.87)); await raceTime(pg, 0.6);
     const m = await pg.evaluate(async () => { const R = window._race, F = []; let made = 0; const hud = document.querySelector('.arc-play .sg-racehud');
       const mo = new MutationObserver(l => l.forEach(x => { made += x.addedNodes.length; })); mo.observe(hud, { childList: true, subtree: true });
       await new Promise(done => { const t0 = performance.now(); let f0 = -1; const tick = now => { const s = R.state(); if (s.frame !== f0) { f0 = s.frame; F.push({ t: now, d: s.drawn && s.drawn[0], x: s.drawn && s.drawn[1], kx: s.kart.x, v: s.v, pos: s.pos, dd: s.drawDist, riv: s.riv, scr: s.rivScr.map(q => q && q[0]) }); }
@@ -106,7 +120,7 @@ const SEED = () => { window.SB_DEBUG = true; try { if (!localStorage.getItem('gp
       ok(look > 200 && pop === 0, `a rival in front of you is on screen in every frame (${pop} missing of ${look} looked at)`);
       ok(pin[100] && pin[70], `and the frame rate's draw range does not decide it: 80 bands ahead it is drawn at range 100 (${pin[100]}) and at 70 (${pin[70]})`); }
     if (want(5)) ok(m.made === 0, `nine seconds of racing rebuilt nothing in the HUD (${m.made} nodes made; it was about 45 a second)`);
-    await pg.evaluate(() => window._race.bot(null));
+    await pg.evaluate(() => { window.__hz(1); window._race.bot(null); });
   }
 
   /* ---------------- 6: a file landing never redraws under the race ---------------- */

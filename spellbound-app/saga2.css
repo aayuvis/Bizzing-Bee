@@ -944,8 +944,8 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .gp-host .sg-steer .sg-brake:active{background:#E0553C;color:#fff;box-shadow:0 1px 0 #8E2A1A,0 3px 8px rgba(10,6,24,.3)}
 /* a word is asked OVER the race, not instead of it: the road stays in sight behind a light veil */
 .gp-host.gp-spelling #sg-card{background:rgba(20,12,40,.26)}
-.gp-host.gp-spelling .sg-cardbox{animation:gpCardIn .2s cubic-bezier(.2,1.2,.4,1)}
-@keyframes gpCardIn{0%{transform:translateY(16px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.gp-host.gp-spelling .sg-cardbox{transform-origin:50% 100%;animation:gpCardIn .16s ease-out}
+@keyframes gpCardIn{from{opacity:.4;transform:scale(.97)}}   /* it grows into its place, never up from under the edge: a key tapped in the first moment is where it is drawn */
 /* how to play: four pictures */
 .gp-how-grid{display:flex;justify-content:center;gap:10px;margin:0 0 12px}
 .gp-how-r{width:46px;height:46px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden;border:3px solid var(--c)}
