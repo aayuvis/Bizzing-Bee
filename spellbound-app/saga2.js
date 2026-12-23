@@ -1686,10 +1686,8 @@
      input was left/right, so a bend could only ever be a steering-hold test — there
      was no way to ANSWER a corner, and so no way to make one bite without making it
      unfair. Keyboard AND thumb, like every control in this app. */
-  const GP_BRAKE=()=>'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">'+
-    '<circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="2.6"/>'+
-    '<path d="M12 3.6v16.8M3.6 12h16.8" stroke="currentColor" stroke-width="2.2" '+
-    'stroke-linecap="round" transform="rotate(45 12 12)"/></svg>';
+  /* the brake says its name: the old mark, a cross in a ring, read as CLOSE */
+  const GP_BRAKE=()=>'<b class="gp-brk">Brake</b>';
   const GP_FLAG=()=>'<svg class="sg-pbflag-i" viewBox="0 0 20 22" width="17" height="19" aria-hidden="true">'+
     '<path d="M3 1v20" stroke="#4A4036" stroke-width="2" stroke-linecap="round"/>'+
     '<path d="M4.5 2h13v9h-13z" fill="#FDFBF5" stroke="#4A4036" stroke-width="1.1"/>'+
@@ -2193,8 +2191,79 @@
           for(const x of [-0.75,0,0.75]){ const cone=g.createLinearGradient(0,-1.16,0,-2.4); cone.addColorStop(0,'rgba(255,250,220,.22)'); cone.addColorStop(1,'rgba(255,250,220,0)');
             g.fillStyle=cone; g.beginPath(); g.moveTo(x-0.04,-1.16); g.lineTo(x-0.34,-2.38); g.lineTo(x+0.34,-2.38); g.lineTo(x+0.04,-1.16); g.closePath(); g.fill(); }
           g.restore();
-          for(const x of [-0.75,0,0.75]){ g.fillStyle='#3A4060'; g.fillRect(x-0.05,-1.2,0.1,0.06); g.fillStyle='#FFF6D8'; g.fillRect(x-0.04,-1.21,0.08,0.015); } }}; }
-    };
+          for(const x of [-0.75,0,0.75]){ g.fillStyle='#3A4060'; g.fillRect(x-0.05,-1.2,0.1,0.06); g.fillStyle='#FFF6D8'; g.fillRect(x-0.04,-1.21,0.08,0.015); } }}; },
+      /* ===== OVER AND BESIDE THE ROAD (23 Dec 2026) — the landmarks a lap is remembered by =====
+         `gate` is the start and finish: two towers and a chequered beam (the race draws its
+         lamps itself, where every screen can see them). `span` crosses the road once a zone or so:
+         a flower arch, a rock arch, a neon arch, a market gate. The camera rides 1.45 half-widths up,
+         so nothing over the road may hang lower than 2.1. `stand` is the crowd at the line; `turn` is
+         a chevron board on the outside of a big bend; `tuft` is the small ground detail that makes
+         speed visible; `floater` lives in the sky. None carries a letter. */
+      gate:()=>({bw:4.4,bh:3.4,foot:0.2,res:150,paint:g=>{
+          for(const k of [-1,1]){ const x=k*1.74; g.fillStyle='rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x,-0.01,0.34,0.05,0,0,7); g.fill();
+            const tg=g.createLinearGradient(x-0.15,0,x+0.15,0); tg.addColorStop(0,'#FFFFFF'); tg.addColorStop(0.55,'#E4E6EF'); tg.addColorStop(1,'#A4ABC0');
+            g.fillStyle=tg; g.fillRect(x-0.15,-2.7,0.3,2.7);
+            g.fillStyle='#E2452F'; for(let i=0;i<4;i++) g.fillRect(x-0.15,-0.62-i*0.62,0.3,0.31);
+            g.fillStyle='rgba(20,10,40,.18)'; g.fillRect(x+0.05,-2.7,0.1,2.7);
+            g.fillStyle='#3A3358'; kRR(g,x-0.22,-0.18,0.44,0.18,0.03); g.fill();
+            g.fillStyle='#5A5078'; g.fillRect(x-0.02,-3.38,0.04,0.42);
+            g.fillStyle=k<0?'#F0B429':'#36B7A8'; g.beginPath(); g.moveTo(x+0.02,-3.38); g.quadraticCurveTo(x+0.2,-3.42,x+0.36,-3.3); g.quadraticCurveTo(x+0.2,-3.24,x+0.02,-3.2); g.closePath(); g.fill(); }
+          const bt=-3.0; g.fillStyle='#2A2340'; kRR(g,-1.98,bt,3.96,0.62,0.07); g.fill();
+          for(let r=0;r<2;r++) for(let c=0;c<30;c++){ g.fillStyle=(r+c)%2?'#FFFFFF':'#17131F'; g.fillRect(-1.95+c*0.13,bt+0.02+r*0.075,0.13,0.075); g.fillRect(-1.95+c*0.13,bt+0.45+r*0.075,0.13,0.075); }
+          for(const x of [-1.5,-1.0,-0.5,0.5,1.0,1.5]){ g.fillStyle='#F0B429'; g.strokeStyle='#8A5B00'; g.lineWidth=0.02; g.beginPath(); for(let i=0;i<6;i++){ const a=Math.PI/6+i*Math.PI/3; g.lineTo(x+Math.cos(a)*0.115,bt+0.31+Math.sin(a)*0.115); } g.closePath(); g.fill(); g.stroke(); }
+          g.save(); g.translate(0,bt+0.34); g.scale(0.62,0.62); ICON.bee(g); g.restore();
+          for(const s of [-1,1]) for(let i=0;i<6;i++){ const t=(i+0.5)/6, x=s*(1.56-t*0.86), y=-2.38+Math.sin(t*Math.PI)*0.12; g.fillStyle=['#E2452F','#F0B429','#36B7A8','#6C8CFF'][i%4]; g.beginPath(); g.moveTo(x-0.065,y); g.lineTo(x+0.065,y); g.lineTo(x,y+0.15); g.closePath(); g.fill(); } }}),
+      stand:(v)=>{ const R=rng(v*91+17); return {bw:3.7,bh:2.0,foot:1.75,res:110,paint:g=>{ foot(g,1.8,0.2);
+          const skin=['#F2C9A0','#D9A066','#A86F42','#7A4B2C','#F6D7B8'], shirt=['#E2452F','#F0B429','#36B7A8','#6C8CFF','#C25BD0','#FFFFFF','#7BC169'];
+          g.fillStyle='#4A4270'; g.fillRect(-1.7,-1.5,3.4,1.5);
+          for(let r=4;r>=0;r--){ const y=-0.36-r*0.24; g.fillStyle=r%2?'#6A60A0':'#5C5290'; g.fillRect(-1.68,y,3.36,0.24);
+            for(let i=0;i<15;i++){ if(R()<0.1) continue; const x=-1.56+i*0.223+(r%2)*0.1+(R()-0.5)*0.05, up=R()<0.3;
+              g.fillStyle=shirt[Math.floor(R()*7)]; kRR(g,x-0.07,y-0.13,0.14,0.17,0.05); g.fill();
+              if(up){ g.fillRect(x-0.1,y-0.3,0.035,0.2); g.fillRect(x+0.065,y-0.3,0.035,0.2); }
+              dot(g,x,y-0.19,0.062,skin[Math.floor(R()*5)]); g.fillStyle=['#2B1D14','#4A2F1B','#151018','#8A5A2B'][Math.floor(R()*4)]; g.beginPath(); g.arc(x,y-0.2,0.064,Math.PI,0); g.fill(); } }
+          g.fillStyle='#2A2340'; g.fillRect(-1.74,-0.36,3.48,0.36); for(let i=0;i<12;i++){ g.fillStyle=i%2?'#F0B429':'#FFF3D6'; g.beginPath(); for(let q=0;q<6;q++){ const a=Math.PI/6+q*Math.PI/3; g.lineTo(-1.58+i*0.288+Math.cos(a)*0.1,-0.18+Math.sin(a)*0.1); } g.closePath(); g.fill(); }
+          g.fillStyle='#8C86A8'; for(const x of [-1.7,-0.57,0.53,1.64]) g.fillRect(x,-1.8,0.06,1.4);
+          for(let i=0;i<14;i++){ g.fillStyle=i%2?'#FFFFFF':'#E2452F'; g.beginPath(); g.moveTo(-1.75+i*0.25,-1.98); g.lineTo(-1.5+i*0.25,-1.98); g.lineTo(-1.5+i*0.25,-1.74); g.arc(-1.625+i*0.25,-1.74,0.125,0,Math.PI); g.closePath(); g.fill(); } }}; },
+      span:(v,world)=>({bw:4.7,bh:3.6,foot:0.35,res:130,paint:g=>{ const R=rng(v*57+23);
+          const arch=(lw)=>{ g.lineWidth=lw; g.beginPath(); g.moveTo(-1.88,0); g.lineTo(-1.88,-1.75); g.bezierCurveTo(-1.88,-3.35,1.88,-3.35,1.88,-1.75); g.lineTo(1.88,0); g.stroke(); };
+          const at=t=>{ if(t<0.25) return [-1.88,-1.75*t/0.25]; if(t>0.75) return [1.88,-1.75*(1-t)/0.25]; const q=(t-0.25)/0.5, m=1-q; return [m*m*m*-1.88+3*m*m*q*-1.88+3*m*q*q*1.88+q*q*q*1.88, m*m*m*-1.75+3*m*m*q*-3.35+3*m*q*q*-3.35+q*q*q*-1.75]; };
+          for(const k of [-1,1]){ g.fillStyle='rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(k*1.88,-0.01,0.42,0.06,0,0,7); g.fill(); }
+          if(world==='tree'){ g.strokeStyle='#6E4526'; arch(0.2); g.strokeStyle='#8E5E36'; arch(0.12);
+            for(let i=0;i<150;i++){ const t=R(), p=at(t), r=0.09+R()*0.13; dot(g,p[0]+(R()-0.5)*0.28,p[1]+(R()-0.5)*0.28,r,['#3E8E46','#57A94F','#74C05E','#2F7A3E'][Math.floor(R()*4)]); }
+            for(let i=0;i<90;i++){ const p=at(R()), x=p[0]+(R()-0.5)*0.42, y=p[1]+(R()-0.5)*0.42, c=['#FF8FB3','#FFD34A','#FFFFFF','#C08BFF'][Math.floor(R()*4)]; for(let q=0;q<5;q++){ const a=q*1.2566; dot(g,x+Math.cos(a)*0.032,y+Math.sin(a)*0.032,0.026,c); } dot(g,x,y,0.02,'#F0A020'); } }
+          else if(world==='cactus'){ const o=[], N=26; for(let i=0;i<=N;i++){ const t=i/N, p=at(t), nx=p[0]*1.0, out=0.34+R()*0.16; const a=t<0.25?Math.PI:t>0.75?0:Math.atan2(p[1]+1.2,p[0]); o.push([nx+Math.cos(a)*out,p[1]+Math.sin(a)*out]); }
+            g.beginPath(); g.moveTo(-2.32,0); o.forEach(p=>g.lineTo(p[0],Math.min(0,p[1]))); g.lineTo(2.32,0); g.lineTo(1.62,0); g.lineTo(1.6,-1.5); g.bezierCurveTo(1.5,-2.62,-1.5,-2.7,-1.6,-1.5); g.lineTo(-1.64,0); g.closePath();
+            const gr=g.createLinearGradient(-2.2,-3.3,2.2,0); gr.addColorStop(0,'#E08A57'); gr.addColorStop(0.5,'#BE5F3C'); gr.addColorStop(1,'#7E3826'); g.fillStyle=gr; g.fill();
+            g.save(); g.clip(); for(let y=-0.2;y>-3.5;y-=0.24){ g.strokeStyle='rgba(90,30,20,.28)'; g.lineWidth=0.05; g.beginPath(); g.moveTo(-2.4,y+R()*0.08); g.quadraticCurveTo(0,y-0.12+R()*0.1,2.4,y+R()*0.08); g.stroke(); g.strokeStyle='rgba(255,214,160,.22)'; g.lineWidth=0.025; g.beginPath(); g.moveTo(-2.4,y-0.05); g.quadraticCurveTo(0,y-0.18,2.4,y-0.05); g.stroke(); } g.restore();
+            g.strokeStyle='rgba(70,24,16,.5)'; g.lineWidth=0.03; g.stroke(); }
+          else if(world==='building'){ g.strokeStyle='#20253C'; arch(0.34); g.strokeStyle='#39415F'; arch(0.24);
+            g.save(); g.shadowColor='#FF5BD0'; g.shadowBlur=22; g.strokeStyle='#FF7ADB'; arch(0.055); g.restore();
+            g.save(); g.shadowColor='#49E6FF'; g.shadowBlur=16; for(let i=0;i<=30;i++){ const p=at(i/30); dot(g,p[0]*0.955,p[1]*0.965+0.02,0.035,i%2?'#BDF6FF':'#49E6FF'); } g.restore();
+            g.save(); g.translate(0,-3.05); g.shadowColor='#FFD34A'; g.shadowBlur=24; g.fillStyle='#FFE27A'; g.scale(1.1,1.1); ICON.star(g); g.restore(); }
+          else { const sg=g.createLinearGradient(0,-3.3,0,0); sg.addColorStop(0,'#F0CF9A'); sg.addColorStop(1,'#C08F55');
+            g.beginPath(); g.moveTo(-2.24,0); g.lineTo(-2.24,-2.98); g.lineTo(2.24,-2.98); g.lineTo(2.24,0); g.lineTo(1.6,0); g.lineTo(1.6,-1.45); g.quadraticCurveTo(1.5,-2.35,0,-2.72); g.quadraticCurveTo(-1.5,-2.35,-1.6,-1.45); g.lineTo(-1.6,0); g.closePath(); g.fillStyle=sg; g.fill();
+            g.strokeStyle='#A8743C'; g.lineWidth=0.03; g.stroke();
+            for(let i=0;i<22;i++){ g.fillStyle=i%2?'#2E8E8A':'#E8B23A'; g.beginPath(); g.moveTo(-2.2+i*0.2,-2.92); g.lineTo(-2.0+i*0.2,-2.92); g.lineTo(-2.1+i*0.2,-2.78); g.closePath(); g.fill(); }
+            for(const x of [-1.92,1.92]){ g.fillStyle='#2E8E8A'; g.beginPath(); g.moveTo(x-0.26,-2.98); g.quadraticCurveTo(x-0.34,-3.3,x,-3.52); g.quadraticCurveTo(x+0.34,-3.3,x+0.26,-2.98); g.closePath(); g.fill(); g.fillStyle='rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x-0.1,-3.2,0.05,0.12,0.4,0,7); g.fill(); dot(g,x,-3.54,0.035,'#E8B23A');
+              for(let y=-0.35;y>-2.6;y-=0.55){ g.fillStyle='rgba(120,74,30,.55)'; kRR(g,x-0.1,y-0.3,0.2,0.3,0.1); g.fill(); } }
+            for(let i=0;i<7;i++){ const x=-1.2+i*0.4, y=-2.3+Math.abs(x)*0.42-0.1, c=['#E2522F','#F2B630','#2FA39A','#C94F6D'][i%4]; g.strokeStyle='#6B4426'; g.lineWidth=0.012; g.beginPath(); g.moveTo(x,y-0.12); g.lineTo(x,y); g.stroke();
+              const gl=g.createRadialGradient(x,y+0.09,0.01,x,y+0.09,0.17); gl.addColorStop(0,'rgba(255,226,140,.6)'); gl.addColorStop(1,'rgba(255,226,140,0)'); g.fillStyle=gl; g.beginPath(); g.arc(x,y+0.09,0.17,0,7); g.fill(); g.fillStyle=c; g.beginPath(); g.ellipse(x,y+0.09,0.07,0.095,0,0,7); g.fill(); } } }}),
+      turn:(v)=>({bw:1.0,bh:0.86,foot:0.3,res:110,paint:g=>{ foot(g,0.34,0.2); g.scale(v?1:-1,1);
+          g.fillStyle='#6A6478'; g.fillRect(-0.32,-0.5,0.05,0.5); g.fillRect(0.27,-0.5,0.05,0.5);
+          g.fillStyle='#FFFFFF'; kRR(g,-0.48,-0.84,0.96,0.46,0.05); g.fill(); g.fillStyle='#D93A2B'; kRR(g,-0.45,-0.81,0.9,0.4,0.035); g.fill();
+          g.fillStyle='#FFFFFF'; for(const x of [-0.3,0,0.3]){ g.beginPath(); g.moveTo(x-0.12,-0.77); g.lineTo(x-0.02,-0.77); g.lineTo(x+0.12,-0.61); g.lineTo(x-0.02,-0.45); g.lineTo(x-0.12,-0.45); g.lineTo(x+0.02,-0.61); g.closePath(); g.fill(); }
+          g.fillStyle='rgba(255,255,255,.16)'; g.fillRect(-0.45,-0.81,0.9,0.1); }}),
+      tuft:(v,world)=>{ const R=rng(v*13+3); return {bw:0.42,bh:0.2,foot:0.1,res:110,paint:g=>{
+          if(world==='tree'){ for(let i=0;i<9;i++){ const x=-0.14+i*0.035, h=0.08+R()*0.09, b=(R()-0.5)*0.08; g.strokeStyle=['#4E9A45','#5FAE50','#8CCB6E'][i%3]; g.lineWidth=0.016; g.beginPath(); g.moveTo(x,0); g.quadraticCurveTo(x+b*0.3,-h*0.6,x+b,-h); g.stroke(); } if(v%2) for(let i=0;i<3;i++) dot(g,-0.1+i*0.1,-0.1-R()*0.05,0.022,['#FFFFFF','#FFD34A','#FF9DBB'][i]); }
+          else if(world==='building'){ g.fillStyle='rgba(120,150,230,.35)'; g.beginPath(); g.ellipse(0,-0.03,0.18,0.03,0,0,7); g.fill(); dot(g,0,-0.045,0.03,v%2?'#7FE7FF':'#FF9BE2'); }
+          else { for(let i=0;i<4;i++){ const x=-0.13+i*0.085, r=0.022+R()*0.03; g.fillStyle=world==='bazaar'?['#B08A58','#C9A470'][i%2]:['#8E4F31','#A9623C'][i%2]; g.beginPath(); g.ellipse(x,-r*0.6,r,r*0.7,0,0,7); g.fill(); g.fillStyle='rgba(255,235,200,.35)'; g.beginPath(); g.ellipse(x-r*0.3,-r,r*0.4,r*0.2,0,0,7); g.fill(); } if(v%2){ g.strokeStyle='#B7954A'; g.lineWidth=0.014; for(let i=0;i<5;i++){ g.beginPath(); g.moveTo(0.1+i*0.012,0); g.lineTo(0.06+i*0.03,-0.1-R()*0.05); g.stroke(); } } } }}; },
+      floater:(v,world)=>({bw:1.1,bh:1.5,foot:0,res:110,paint:g=>{
+          if(world==='building'){ g.fillStyle='#39406A'; g.beginPath(); g.ellipse(0,-0.75,0.5,0.2,0,0,7); g.fill(); g.fillStyle='#FF7ADB'; g.fillRect(-0.4,-0.78,0.8,0.05); g.fillStyle='#2A3052'; kRR(g,-0.14,-0.57,0.28,0.1,0.04); g.fill(); g.beginPath(); g.moveTo(0.4,-0.8); g.lineTo(0.55,-0.98); g.lineTo(0.55,-0.54); g.lineTo(0.4,-0.7); g.closePath(); g.fill(); for(let i=0;i<4;i++) dot(g,-0.09+i*0.06,-0.52,0.016,'#FFE9A8'); }
+          else if(world==='bazaar'){ const c=v%2?['#E2522F','#F2B630']:['#2FA39A','#FFF3DC']; g.fillStyle=c[0]; g.beginPath(); g.moveTo(0,-1.4); g.lineTo(0.3,-1.02); g.lineTo(0,-0.55); g.lineTo(-0.3,-1.02); g.closePath(); g.fill(); g.fillStyle=c[1]; g.beginPath(); g.moveTo(0,-1.4); g.lineTo(0.3,-1.02); g.lineTo(0,-1.02); g.closePath(); g.fill(); g.beginPath(); g.moveTo(0,-0.55); g.lineTo(-0.3,-1.02); g.lineTo(0,-1.02); g.closePath(); g.fill(); g.strokeStyle=c[0]; g.lineWidth=0.02; g.beginPath(); g.moveTo(0,-0.55); g.bezierCurveTo(0.16,-0.4,-0.16,-0.25,0.04,-0.05); g.stroke(); }
+          else if(world==='cactus'){ g.strokeStyle='rgba(70,30,40,.75)'; g.lineWidth=0.05; g.beginPath(); g.moveTo(-0.45,-0.9); g.quadraticCurveTo(-0.2,-1.12,0,-0.86); g.quadraticCurveTo(0.2,-1.12,0.45,-0.9); g.stroke(); }
+          else { const c=v%2?['#FF8A5C','#FFE08A']:['#6C8CFF','#FFFFFF']; g.save(); g.beginPath(); g.moveTo(-0.1,-0.42); g.bezierCurveTo(-0.62,-0.85,-0.5,-1.46,0,-1.46); g.bezierCurveTo(0.5,-1.46,0.62,-0.85,0.1,-0.42); g.closePath(); g.clip(); for(let i=0;i<7;i++){ g.fillStyle=c[i%2]; g.fillRect(-0.56+i*0.16,-1.5,0.16,1.2); } const hl=g.createRadialGradient(-0.18,-1.15,0.05,0,-0.95,0.6); hl.addColorStop(0,'rgba(255,255,255,.55)'); hl.addColorStop(0.5,'rgba(255,255,255,0)'); hl.addColorStop(1,'rgba(40,20,60,.25)'); g.fillStyle=hl; g.fillRect(-0.7,-1.5,1.4,1.2); g.restore();
+            g.strokeStyle='#7A5536'; g.lineWidth=0.014; g.beginPath(); g.moveTo(-0.09,-0.42); g.lineTo(-0.07,-0.2); g.moveTo(0.09,-0.42); g.lineTo(0.07,-0.2); g.stroke(); g.fillStyle='#A06A3C'; kRR(g,-0.09,-0.2,0.18,0.15,0.03); g.fill(); } }}),
+      };
     const _tex=new Map();
     function tex(kind,v,world){ const key=kind+'|'+v+'|'+world; let t=_tex.get(key); if(t) return t;
       const d=P[kind](v,world), res=d.res||RES, c=document.createElement('canvas');
@@ -2398,11 +2467,13 @@
     function gpMeasure(){
       const ph=gpPhone(); LAND=ph&&!gpUpright(); PORT=ph&&gpUpright(); GUT=LAND?96:0;
       host.classList.toggle('sg-land',LAND); host.classList.toggle('sg-port',PORT);   // the arcade bar's height depends on it
-      const top0=(LAND||PORT)?(()=>{ try{ return Math.max(0,host.getBoundingClientRect().top); }catch(e){ return 0; } })():0;
+      const top0=(()=>{ try{ return Math.max(0,host.getBoundingClientRect().top); }catch(e){ return 0; } })();
       if(LAND){ Ht=Math.max(200,Math.round(innerHeight-top0-4)); Wd=Math.max(320,Math.min(innerWidth-2*GUT,Math.round(Ht*2.05))); CTL=0; }
       else if(PORT){ const avail=Math.max(CTL_MIN+260,Math.round(innerHeight-top0)); Wd=Math.min(innerWidth,host.clientWidth||innerWidth);
         Ht=Math.max(260,Math.min(avail-CTL_MIN,Math.round(avail*PORT_FR))); CTL=avail-Ht; }
-      else { Wd=Math.min(innerWidth-8,1600); Ht=Math.max(340,Math.min(innerHeight-96,Math.round(Wd*0.92))); CTL=0; }
+      /* a desktop or a tablet: whatever is left UNDER the arcade bar. It was innerHeight-96, a guess that
+         put the road's last 10px and the bottoms of the steer and brake buttons off a 1280×800 window. */
+      else { const room=Math.max(340,Math.round(innerHeight-top0-6)); Wd=Math.min(innerWidth-8,1600); Ht=Math.max(340,Math.min(room,Math.round(Wd*0.92))); CTL=0; }
       /* The horizon stays at 0.30 upright too. 0.36 and 0.42 were tried at 390x844: more
          painted sky, but the near road narrows and the kart shrinks to ~50px, and the bend
          ahead arrives later on screen. At 0.30 the road fills the width at the bumper and
@@ -2446,21 +2517,27 @@
     /* §2.6: two laps, a lap of len bands with `zones` box zones, `card` seconds on the spelling
        clock. The lengths are §2.6's ×1.2 (1600/2000/2300/2600 → 1900/2400/2750/3100): at §2.6's
        own numbers a Medium race took 2.7 minutes for a child-like driver, and GP12 asks 3–4. `rival` is the field's pace as a share of top speed (calibrated by the bots in
-       tests/gp-race.cjs — GP1/GP2); `pull` stays LAST on each line (arcade-geometry reads it). */
-    const CFG=calmCFG({easy:{len:1900,laps:2,zones:4,rivals:3,rival:0.89,haz:0.014,card:14,pull:0.33},
-               medium:{len:2400,laps:2,zones:5,rivals:4,rival:0.934,haz:0.026,card:12,pull:0.46},
-               hard:{len:2750,laps:2,zones:5,rivals:4,rival:0.905,haz:0.04,card:10,pull:0.52},
-               champ:{len:3100,laps:2,zones:6,rivals:4,rival:0.885,haz:0.055,card:9,pull:0.57}}[diff]);
+       tests/gp-race.cjs — GP1/GP2). Set again on 23 Dec 2026, when the rivals started from a standstill
+       and lap 2 began to push: the child-like driver at Medium now comes 3.9 on average with every word
+       missed, 2.9 at level and 2.3 with every word Clean (it was 4.6, 4.1, 4.0: spelling barely moved
+       a child's place). `pull` stays LAST on each line (arcade-geometry reads it). */
+    const CFG=calmCFG({easy:{len:1900,laps:2,zones:4,rivals:3,rival:0.91,haz:0.014,card:14,pull:0.33},
+               medium:{len:2400,laps:2,zones:5,rivals:4,rival:0.963,haz:0.026,card:12,pull:0.46},
+               hard:{len:2750,laps:2,zones:5,rivals:4,rival:0.92,haz:0.04,card:10,pull:0.52},
+               champ:{len:3100,laps:2,zones:6,rivals:4,rival:0.90,haz:0.055,card:9,pull:0.57}}[diff]);
     /* the whole track — zones, props, hazards, boxes — comes from ONE seeded stream: the same
        track every time you race it (a ghost lap needs that), and a test can race twenty */
     const SEED=opts.seed!=null?(opts.seed>>>0):GP_SEED(opts.scene+'|'+diff);
     const R=gpRng(SEED);
     host.innerHTML=
       '<div class="sg-racehud"><div class="sg-rh-row">'+
-        '<span class="sg-rh-place" id="sg-pos">1st <i>/ '+(CFG.rivals+1)+'</i></span>'+
+        '<span class="sg-rh-place" id="sg-pos"><b>1st</b> <i>/ '+(CFG.rivals+1)+'</i></span>'+
         '<span class="sg-rh-lap" id="sg-lap">Lap 1/'+CFG.laps+'</span>'+
         '<div class="sg-posbar" id="sg-pb"><i class="sg-pb-road"></i><b class="sg-pb-flag">'+GP_FLAG()+'</b></div>'+
         '<span class="sg-rh-spd" id="sg-spd"></span></div></div>'+
+      /* the race's own voice: one line under the HUD (a pass, the last lap, a drift). It never takes a tap,
+         and it replaced the app's toast, which sat on the brake button on a phone */
+      '<div class="gp-ban" id="gp-ban"></div>'+
       /* P3.12: the race is drawn on a canvas, so the canvas says what is on it and how to play it */
       '<div class="sg-race3d"><canvas id="sg-cv" role="img" aria-label="The race: your kart on the road with '+CFG.rivals+' rivals, '+CFG.laps+' laps. Steer with the left and right arrow keys or the Steer buttons, brake with the down arrow or the Brake button. Drive through an item box and a word opens to spell."></canvas>'+
       '<button class="sg-hold" id="sg-hold" aria-label="Use power-up"><span class="sg-hold-empty">?</span></button>'+
@@ -2468,24 +2545,30 @@
       '<div class="sg-steer-r"><button class="sg-sbtn sg-brake" id="sg-brk" aria-label="Brake">'+GP_BRAKE()+'</button>'+
       '<button class="sg-sbtn" data-s="1" aria-label="Steer right">'+SGUI.chev(1)+'</button></div></div></div>'+
       '<div id="sg-card"></div>';
+    host.classList.add('gp-host');
     const cv=host.querySelector('#sg-cv');
-    const dpr=Math.min(gpPhone()?1.5:2,window.devicePixelRatio||1);   // §2.9: 1.5 on a phone
-    const cx=cv.getContext('2d');
+    const cx=cv.getContext('2d',{alpha:false});
+    let dpr=1, resK=1, slowFor=0, SCN_G=null;               // SCN_G: every gradient and backdrop this layout needs, built once (gpPaint)
     function gpLayout(){ gpMeasure();
+      dpr=Math.min(gpPhone()?1.5:2,window.devicePixelRatio||1);   // §2.9: 1.5 on a phone
+      if(!gpPhone()) dpr=Math.min(dpr,Math.max(1,Math.sqrt(2.9e6/(Wd*Ht))));   // a big retina window: never more than ~2.9 megapixels a frame
+      dpr=Math.max(1,dpr*resK);          // a device that cannot keep up gets fewer pixels, not fewer frames (resume)
       cv.width=Math.round(Wd*dpr); cv.height=Math.round(Ht*dpr);   // a new size clears the canvas and its transform
       cv.style.width=Wd+'px'; cv.style.height=Ht+'px';
-      cx.setTransform(dpr,0,0,dpr,0,0); }
-    gpLayout();
+      camH=Wd>Ht*1.25?3300:3000;         // a wide road sits a little lower on screen: the kart must not fill it
+      SCN_G=null; cx.setTransform(dpr,0,0,dpr,0,0); }
 
-    /* ---- pseudo-3D track ---- */
-    // drawDist is the count of road segments projected AND drawn every frame — the
-    // dominant per-frame cost. 130 segments is 2.8s of road at top speed; 100 is 2.2s and
-    // still well past the horizon haze, for 23% less work on every frame.
-    const segLen=200, roadW=2200, rumbleLen=3, camH=3600, fov=62; let drawDist=100;   // drawDist adapts to the frame rate (render)   // zoomed-in, high camera — the race world sits close and large, looking down onto the track
-    // Elevated chase-cam: taller camera + a horizon lifted above mid-screen so you
-    // look DOWN onto more of the track ahead instead of skimming it at ground level.
-    // horizonY is Ht*0.30, set by gpMeasure because Ht changes when a phone turns.
+    /* ---- pseudo-3D track ----
+       THE CAMERA RIDES BEHIND THE KART, AND EVERYTHING IS MEASURED FROM THE KART (23 Dec 2026).
+       The projection used to start AT the kart's place in the race while the kart was drawn at the
+       bottom of the screen — 21 bands further back. So a rival you were level with on screen was 21
+       bands ahead in the race: boxes, oil and overtakes all landed about half a second after you had
+       driven through them. The camera now sits CAMZ behind the kart (the depth of the line the kart
+       is drawn on), so what touches on screen touches in the race. tests/gp-smooth.cjs measures it. */
+    const segLen=200, roadW=2200, rumbleLen=3, fov=62; let camH=3000, drawDist=100;   // drawDist: how far the fine detail reaches; it follows the frame rate (render)
     const camDepth=1/Math.tan((fov/2)*Math.PI/180);
+    const KART_LINE=0.93;                // where the kart's wheels meet the picture, as a share of its height
+    gpLayout();
     sgTexPreload(['oil','cop','item-box',SKY].concat(SCN.prop!=='cactus'?['tree']:[]));   // every other prop is painted (GPS), never fetched   // hazard/scene art, decoded before first frame (karts are drawn: SB_KART_ART)
     const LIGHT=SCN.light;
     const DARK =SCN.dark;
@@ -2493,14 +2576,17 @@
     const lastY=()=>segs.length?segs[segs.length-1].p2.world.y:0;
     function addSeg(curve,y){ const n=segs.length;
       segs.push({index:n, curve:curve,
-        p1:{world:{y:lastY(),z:n*segLen},camera:{},screen:{}},
-        p2:{world:{y:y,z:(n+1)*segLen},camera:{},screen:{}},
-        color:(Math.floor(n/rumbleLen)%2)?DARK:LIGHT, sprites:[]}); }
+        p1:{world:{y:lastY(),z:n*segLen},camera:{x:0,y:0,z:0},screen:{}},
+        p2:{world:{y:y,z:(n+1)*segLen},camera:{x:0,y:0,z:0},screen:{}},
+        color:(Math.floor(n/rumbleLen)%2)?DARK:LIGHT, sprites:[], haz:null, box:null, grid:null}); }
     const eI=(a,b,p)=>a+(b-a)*Math.pow(p,2), eIO=(a,b,p)=>a+(b-a)*(-Math.cos(p*Math.PI)/2+0.5);
-    // CURVED but FLAT: the authored curves at full strength — the kart holds a WORLD-straight
-    // line, so on a bend the road slides away from under it and the player must steer into the
-    // curve (no auto-tracking). Hills stay flattened: crest culling made rivals flicker/slice.
-    function road(enter,hold,leave,curve,hill){ hill=0; const sY=lastY(), eY=sY+hill*segLen, tot=enter+hold+leave; let i;
+    /* CURVED AND ROLLING. The authored curves at full strength: the kart holds a WORLD-straight line,
+       so on a bend the road slides away from under it and the player must steer into it. The authored
+       HILLS were switched off for a year ("crest culling made rivals flicker/slice"); the picture is
+       painted far to near now, so a crest covers what is behind it and nothing is culled. Hills are
+       for the eye only: they never change a speed, so no race got harder or easier for them. */
+    const HILL=segLen*({meadow:3.4,sunset:3.8,city:1.9,bazaar:2.3}[opts.scene]||3);
+    function road(enter,hold,leave,curve,hill){ const sY=lastY(), eY=sY+hill*HILL, tot=enter+hold+leave; let i;
       for(i=0;i<enter;i++) addSeg(eI(0,curve,i/enter), eIO(sY,eY,i/tot));
       for(i=0;i<hold;i++)  addSeg(curve,              eIO(sY,eY,(enter+i)/tot));
       for(i=0;i<leave;i++) addSeg(eIO(curve,0,i/leave),eIO(sY,eY,(enter+hold+i)/tot)); }
@@ -2515,7 +2601,24 @@
     let si=0; const sectors=[]; while(segs.length<CFG.len){ const a=segs.length; SECTORS[si%SECTORS.length](); sectors.push([a,segs.length]); si++; }
     while(segs.length%rumbleLen!==0) addSeg(0,lastY());
     sectors[sectors.length-1][1]=segs.length;
-    const trackLen=segs.length*segLen, TOTAL=trackLen*CFG.laps, FINVIS=trackLen-segLen*8;
+    const N=segs.length, trackLen=N*segLen;
+    /* THE LINE IS AHEAD OF THE GRID. The karts line up behind the gantry and every lap is counted as
+       they pass under it, so the start, the lap and the finish happen where a child can see them. */
+    const LINE_AT=36, OFF=LINE_AT*segLen, TOTAL=trackLen*CFG.laps+OFF;
+    const lapStart=l=>l<=1?0:OFF+(l-1)*trackLen;      // where lap l begins; the first begins on the grid
+    /* the road's shape as flat arrays, read every frame: heights (closed into a loop, with a long swell
+       under the authored hills), slopes, bends, and what the view leans on */
+    const YH=new Float32Array(N+1), SL=new Float32Array(N+1), HD=new Float32Array(N+1), LA=new Float32Array(N+1), CV=new Float32Array(N);
+    { const raw=segs.map(s=>s.p1.world.y), drift=segs[N-1].p2.world.y, sw=HILL*0.32;
+      const y=n=>raw[n]-drift*n/N+sw*(Math.sin(n/N*Math.PI*2*Math.round(N/190))*0.6+Math.sin(n/N*Math.PI*2*Math.round(N/330)+1.3));
+      for(let n=0;n<N;n++){ YH[n]=y(n); CV[n]=segs[n].curve||0; } YH[N]=YH[0];
+      for(let n=0;n<N;n++){ segs[n].p1.world.y=YH[n]; segs[n].p2.world.y=YH[n+1]; }
+      for(let n=0;n<=N;n++){ let s=0; for(let k=-4;k<4;k++) s+=YH[(n+k+1+N)%N]-YH[(n+k+N)%N]; SL[n]=s/(8*segLen); }
+      /* HD: which way the road points, a lap's own turning taken out so it closes — the backdrop pans by it.
+         LA: how far to the side the road has gone thirty bands on — the view turns part of the way there. */
+      let h=0; const T=CV.reduce((a,b)=>a+b,0); for(let n=0;n<N;n++){ HD[n]=h-T*n/N; h+=CV[n]; } HD[N]=HD[0];
+      for(let n=0;n<N;n++){ let x=0; for(let k=0;k<30;k++) x+=(29.5-k)*CV[(n+k)%N]; LA[n]=0.42*x/30; } LA[N]=LA[0]; }
+    let HDlo=1e9, HDhi=-1e9; for(let n=0;n<N;n++){ const v0=HD[n]+LA[n]; if(v0<HDlo) HDlo=v0; if(v0>HDhi) HDhi=v0; }
     /* THE WORLD IS TO THE KART'S SCALE, AND IT CHANGES AS YOU DRIVE.
        Everything beside the road is in road half-widths, the unit the kart is drawn in
        (KART_W = 0.38). When the kart grew to that size the world did not: trees were 0.19
@@ -2546,7 +2649,7 @@
       segs[n].sprites.push({kind:'prop',p:kind,v:vv,off,k:R(),far:far||GP_FAR[kind]}); };
     runs.forEach(run=>{ const z=ZONES.z[run.name], len=run.b-run.a;
       run.water=z.water==='one'?(R()<0.5?-1:1):z.water==='both'?2:0;
-      for(let n=run.a;n<run.b;n++){ const sg=segs[n]; sg.water=run.water; sg.strip=z.strip||null;
+      for(let n=run.a;n<run.b;n++){ const sg=segs[n]; sg.water=run.water; { const e=Math.min(1,Math.min(n-run.a,run.b-1-n)/22); sg.wk=5*(1-e)*(1-e); } sg.strip=z.strip||null;
         }
       (z.props||[]).forEach(rule=>{
         const side=()=>{ if(rule.side==='water') return run.water===2?(R()<0.5?-1:1):(run.water||1);
@@ -2558,15 +2661,26 @@
           for(let q=0;q<g;q++) put(Math.min(run.b-1,n+q*Math.round(rnd(2,5))),rule.k,sd*(rnd(rule.off[0],rule.off[1])+q*0.55)); } });
       if(z.lamps) for(let n=run.a+3;n<run.b-1;n+=14){ put(n,'lamp',-1.62,0,0); put(n,'lamp',1.62,0,1); }
       if(z.lanterns) for(let n=run.a+5,i=0;n<run.b-1;n+=26,i++){ put(n,'lantern',-1.75,0,2*(i%3)); put(n,'lantern',1.75,0,2*(i%3)+1); } });   // each arm reaches toward the road   // each lamp's arm reaches over the road
-    /* MARKER POSTS, BOTH VERGES, EVERY 5 SEGMENTS. This is the oldest trick in pseudo-3D
+    /* MARKER POSTS, BOTH VERGES, EVERY 6 SEGMENTS. This is the oldest trick in pseudo-3D
        racing and the one thing this track had nothing of: at 46 segments a second a post
-       every five is nine a second flicking past your shoulder, and THAT is what speed
+       every six is eight a second flicking past your shoulder, and THAT is what speed
        looks like. Trees at random offsets cannot do it — they are too sparse and too
        irregular to read as a rate. Regular spacing is the whole point: the eye counts
        them without being asked, so lifting off is visible before the speedo confirms it. */
     for(let n=0;n<segs.length;n+=6){ if(segs[n].strip==='rail') continue;   // a bridge has its railing instead
                                      segs[n].sprites.push({kind:'post',off:-1.06,k:n});
                                      segs[n].sprites.push({kind:'post',off:1.06,k:n}); }
+    /* WHAT A LAP IS REMEMBERED BY: the gantry with its crowd at the line, an arch of this world over the
+       road where one zone gives way to the next, and arrow boards on the outside of every big bend. Small
+       ground detail (tufts, stones) goes by underneath, and that is what speed looks like on the grass.
+       Their own seeded stream, so the props, boxes and oil are where they always were. */
+    { const R2=gpRng(SEED^0x51ED270B), add=(n,o)=>segs[((n%N)+N)%N].sprites.push(o);
+      add(LINE_AT+1,{kind:'land',p:'gate',v:0,off:0,far:900});
+      for(const [d,sd] of [[4,-1],[4,1],[13,-1],[13,1]]) add(LINE_AT+d,{kind:'land',p:'stand',v:(sd>0?1:0)+(d>8?2:0),off:sd*3.45,far:700});
+      const near=(n,list,d)=>list.some(m=>{ const q=Math.abs(m-n); return Math.min(q,N-q)<d; });
+      let last=-999; runs.forEach((r,i)=>{ if(i&&r.a-last>230&&!near(r.a,[LINE_AT],110)){ last=r.a; add(r.a,{kind:'land',p:'span',v:i%3,off:0,far:900}); } });
+      let inB=0; for(let n=0;n<N;n++){ const c=CV[n]; if(Math.abs(c)>=2.9){ if(inB%9===0&&inB<40&&segs[n].strip!=='rail') add(n,{kind:'land',p:'turn',v:c>0?1:0,off:-Math.sign(c)*1.78,far:260}); inB++; } else if(Math.abs(c)<1) inB=0; }
+      for(let n=0;n<N;n++) for(const sd of [-1,1]){ if(R2()<0.35||segs[n].water===2||segs[n].water===sd) continue; add(n,{kind:'tuft',p:'tuft',v:Math.floor(R2()*4),off:sd*(1.52+Math.pow(R2(),1.5)*3.4),k:R2()}); } }
     // mixed hazards + crazy distractions: oil slicks and patrol cops
     const HKINDS=['oil','oil','oil','cop'];
     /* THE RACING LINE: lean into the bend coming up — the average curve over the next thirty
@@ -2603,14 +2717,16 @@
        was for (the kart visibly moves before the world does, and a kart on the grass is
        drawn on the grass) without the glide. */
     const CAM_FOLLOW=0.85, CAM_HALF=0.08;
-    let pos=0, playerX=0, push=0, v=0, over=false, mode='howto', lap=1, hudT=1; // howto -> count -> race -> spell -> done
+    /* less movement: the device's own setting, the app's switch, or Calm. The race itself never changes;
+       the camera swoop, the shake, the streaks and the confetti step aside. */
+    const STILL=(()=>{ try{ return !!window.SB_CALM||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.getAttribute('data-motion')==='off'; }catch(e){ return false; } })();
+    let pos=0, playerX=0, push=0, v=0, over=false, mode='howto', lap=1, hudT=1; // howto -> count -> race -> spell -> finish -> done
     let camLag=0;                     // where the camera actually is, in road half-widths
     let _kartPx=0;                    // the kart's drawn screen x, read by the feel probe
-    let _join=null;                   // where the near road hands over to the far ribbon, read by the seam probe
+    let _join=null;                   // where the fine detail hands over to the far road, read by the seam probe
     /* what the kart LOOKS like it is doing — never read by the physics */
-    let yawS=0, wheelPh=0, bumpT=0;
+    let yawS=0, wheelPh=0, bumpT=0, surge=0, hopY=0, hopV=0, shakeT=0, introT=0, flashT=0, bendYaw=0;
     const KART_W=0.38;                // a kart is 38% of the road's half-width: ~19% of the road, as a kart game's are
-    const parts=[];                   // screen-space puffs behind the kart: exhaust, dust, tyre smoke
     const DUST={meadow:'150,128,88', sunset:'214,168,108', city:'150,160,190', bazaar:'206,170,120'}[opts.scene]||'150,128,88';
     let boostT=0, boostMul=1, shieldT=0, spinFlashT=0, countT=0, gpCombo=0, offGrass=false;
     /* a rival's power-up on YOU: a spin (oil) or a slow (gust, honey); your Shield stops both */
@@ -2620,6 +2736,7 @@
        next drift half as fast again). Both score driving points. */
     let driftT=0, drifting=false, cleanBoost=0, drivePts=0, cleanBends=0, drifts=0, bendIn=null;
     let raceT=0, lapT=0, lapTimes=[], countFrom=0;
+    let slowT=0;                      // the race comes back from a box in slow motion, never through a second countdown
     const heroKart=HERO;
     /* the garage: your paint and your exhaust trail (bought or earned, never random) */
     const GAR=(()=>{ try{ return gpGar(); }catch(e){ return {}; } })();
@@ -2628,17 +2745,23 @@
     const RAINBOW=['255,120,120','255,200,90','150,220,120','120,200,255','190,150,255'];
     const trailCol=()=>TRAILC==='rainbow'?RAINBOW[Math.floor(bumpT*6)%RAINBOW.length]:TRAILC;
     const GP_NAME={shield:'Shield',oil:'Oil slick',gust:'Gust',turbo:'Turbo',rocket:'Rocket',honey:'Sticky honey'};
+    const ORD1=['','1st','2nd','3rd','4th','5th','6th'];
     /* THE FIELD: the Mock Bee's spellers (GP_GRID by difficulty), each in the face the hall gives
        them — never the child's own (alt stands in) */
     const myAv=(()=>{ try{ return (gpKid()||{}).avatar||'bizzy'; }catch(e){ return 'bizzy'; } })();
     const facesMB=(()=>{ try{ return window.MOCKBEE&&MOCKBEE.faces?MOCKBEE.faces():null; }catch(e){ return null; } })();
     const faceFor=id=>{ const f=facesMB&&facesMB.find(x=>x.id===id); if(f&&f.face) return f.face; return id===myAv?GP_CAST[id].alt:id; };
+    /* THE GRID: two columns, six bands a row, everyone in sight ahead of you when the lamps come on */
+    const LANES=[-0.32,0.34,-0.12,0.18], GRID_X=0.46;
     const rivals=[];
     (GP_GRID[diff]||GP_GRID.medium).slice(0,CFG.rivals).forEach((id,i)=>{ const P=GP_CAST[id];
       /* the field is SPREAD (1, .975, .95, .925 of the difficulty's pace, in grid order): bunched
          within 3.5% the draft welded them into one pack, and a race was either won or lost to it */
-      rivals.push({id, z:segLen*6*(i+1), x:(i-1.2)*0.5, spd:maxV*CFG.rival*(1-0.025*i)*(window.SB_CALM?0.92:1), pw:P.pw, name:P.name, col:P.col, face:faceFor(id), kart:P.kart,
-        spin:0, slow:0, shield:0, boostT:0, boostMul:1, fin:false, finT:0, ph:(i*0.37)%1, zk:0, lastPm:0, v:0}); });
+      const r={id, z:segLen*6*(i+1), x:i%2?GRID_X:-GRID_X, spd:maxV*CFG.rival*(1-0.025*i)*(window.SB_CALM?0.92:1), pw:P.pw, name:P.name, col:P.col, face:faceFor(id), kart:P.kart,
+        spin:0, slow:0, shield:0, boostT:0, boostMul:1, fin:false, finT:0, ph:(i*0.37)%1, zk:0, lastPm:0, v:0,
+        i, lane:LANES[i%4], vx:0, yaw:0, side:0, passT:0, shove:0, pz:0, px:0, pyaw:0, _sx:0, _sy:null, _w:0, _a:0, _n:0, _ahead:true};
+      r.pz=r.z; r.px=r.x; segs[6*(i+1)].grid=r.x; rivals.push(r); });
+    segs[0].grid=0;
 
     /* ---- power-ups: spell a box to EARN one, tap the slot (or Space) to FIRE it ---- */
     const PWSVG={
@@ -2648,25 +2771,59 @@
       gust:'<svg viewBox="0 0 40 40"><path d="M33 12c0 7-8 8-17 8m19 2c-2 6-11 7-18 5m14-19c-4-3-12-3-16 2" fill="none" stroke="#39C6A5" stroke-width="3.4" stroke-linecap="round"/><circle cx="9" cy="11" r="2" fill="#39C6A5"/><circle cx="12" cy="29" r="2" fill="#8FE8D2"/><circle cx="30" cy="33" r="2" fill="#8FE8D2"/></svg>',
       honey:'<svg viewBox="0 0 40 40"><path d="M11 14c-3 3-3 12 1 16h16c4-4 4-13 1-16Z" fill="#F5B32B" stroke="#8A5A10" stroke-width="1.4"/><ellipse cx="20" cy="13" rx="10" ry="3.4" fill="#FFCF5C" stroke="#8A5A10" stroke-width="1.2"/><path d="M15 17c-1 3 0 7 1 9" stroke="#FFE49B" stroke-width="2.6" stroke-linecap="round"/><path d="M24 30c0 3 2 4 2 6 0 1.8-2.6 1.8-2.6 0 0-2 .6-3 .6-6Z" fill="#D89614"/></svg>',
       shield:'<svg viewBox="0 0 40 40"><path d="M20 4l12 5v9c0 8-5 14-12 18-7-4-12-10-12-18V9Z" fill="#5AB5F7" opacity=".35" stroke="#2E86D1" stroke-width="2"/><path d="M20 9l8 3.4v6c0 5.4-3.4 9.6-8 12.4-4.6-2.8-8-7-8-12.4v-6Z" fill="none" stroke="#BFE3FF" stroke-width="1.8"/><path d="M15 19l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-    const placeOf=z=>1+rivals.filter(r=>r.z>z).length;
+    const placeOf=z=>{ let p=1; for(let i=0;i<rivals.length;i++) if(rivals[i].z>z) p++; return p; };
     const placeNow=()=>placeOf(pos);
-    const leadZ=()=>Math.max(pos,...rivals.map(r=>r.z));
+    const leadZ=()=>{ let m=pos; for(let i=0;i<rivals.length;i++) if(rivals[i].z>m) m=rivals[i].z; return m; };
     const behindLap=z=>(leadZ()-z)/trackLen;
-    /* the racers as one list, so a power-up treats you and a rival alike */
-    const ME={me:true}; Object.defineProperty(ME,'z',{get:()=>pos});
-    const field=()=>[ME].concat(rivals);
+    /* the racers as one list, so a power-up (and a bump) treats you and a rival alike */
+    const ME={me:true,fin:false}; Object.defineProperty(ME,'z',{get:()=>pos}); Object.defineProperty(ME,'x',{get:()=>playerX}); Object.defineProperty(ME,'v',{get:()=>v});
+    const FIELD=[ME].concat(rivals), field=()=>FIELD;
     function nearest(z0,dir,who){ let best=null,bd=1e18; field().forEach(t=>{ if(t===who||t.fin) return; const d=(t.z-z0)*dir; if(d>0&&d<bd){ bd=d; best=t; } }); return best; }
+
+    /* ---- the race's voice: one line under the HUD ----
+       `pri` keeps a big moment (the last lap, the finish) from being talked over by a small one. */
+    const banEl=host.querySelector('#gp-ban'); let banTill=0, banPri=0, banFlip=false, _fast=false;
+    function ban(txt,kind,ms,pri){ if(_fast) return; const now=performance.now(); pri=pri||0; if(now<banTill&&pri<banPri) return;
+      banPri=pri; banTill=now+(ms||1300); banFlip=!banFlip; banEl.textContent=txt; banEl.className='gp-ban on '+(banFlip?'a ':'b ')+(kind||''); }
+    const banOff=()=>{ if(banTill&&performance.now()>banTill){ banTill=0; banPri=0; banEl.className='gp-ban'; } };
+
+    /* ---- the race's sounds, made in code (no clips): an engine that follows the speed, tyres in a drift,
+       the wind of a boost, a bump, the lamps. The app's one volume; silent when sound effects are off, in
+       Calm, while a word is being spelled, while the page is hidden and when the race is over. */
+    const SND=(()=>{ let ac=null, n=null, lastG=-1;
+      const on=()=>{ try{ return !(typeof state!=='undefined'&&(state.sound===false||state.calmMode))&&!window.SB_CALM&&!!window.SB_VOL&&SB_VOL.fx()>0; }catch(e){ return false; } };
+      const make=()=>{ if(n||!on()) return !!n; ac=typeof audioCtx==='function'?audioCtx():null; if(!ac) return false;
+        try{ const out=ac.createGain(), lp=ac.createBiquadFilter(), a=ac.createOscillator(), b=ac.createOscillator(), bg=ac.createGain();
+          out.gain.value=0; lp.type='lowpass'; lp.frequency.value=500; a.type='sawtooth'; b.type='square'; bg.gain.value=0.4; a.connect(lp); b.connect(bg); bg.connect(lp); lp.connect(out); out.connect(ac.destination); a.start(); b.start();
+          const len=ac.sampleRate|0, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0); let s=1; for(let i=0;i<len;i++){ s=(s*16807)%2147483647; d[i]=s/1073741823.5-1; }
+          const ns=ac.createBufferSource(), nf=ac.createBiquadFilter(), ng=ac.createGain(); ns.buffer=buf; ns.loop=true; nf.type='bandpass'; nf.frequency.value=900; nf.Q.value=0.8; ng.gain.value=0; ns.connect(nf); nf.connect(ng); ng.connect(ac.destination); ns.start();
+          n={out,lp,a,b,ns,nf,ng}; }catch(e){ n=null; } return !!n; };
+      const quiet=()=>{ if(!n) return; const t=ac.currentTime; n.out.gain.setTargetAtTime(0,t,0.05); n.ng.gain.setTargetAtTime(0,t,0.05); lastG=-1; };
+      return { quiet,
+        /* vf: speed 0..1.7 · off: on the grass · dr: drifting · bo: boosting. Called ten times a second, never per frame */
+        tick(vf,off,dr,bo){ if(_fast) return; if(!on()){ quiet(); return; } if(!make()) return; const fx=SB_VOL.fx(), t=ac.currentTime, g=Math.min(4,Math.floor(vf*4.2)), f=58+vf*62+(vf*4.2-g)*34;
+          n.a.frequency.setTargetAtTime(f,t,g!==lastG?0.03:0.07); n.b.frequency.setTargetAtTime(f/2,t,0.07); lastG=g; n.lp.frequency.setTargetAtTime(320+vf*900,t,0.1);
+          n.out.gain.setTargetAtTime((0.012+Math.min(1,vf)*0.016)*fx,t,0.08);
+          n.nf.frequency.setTargetAtTime(dr?1500:off?380:700+vf*500,t,0.06); n.ng.gain.setTargetAtTime((dr?0.05:off&&vf>0.05?0.05:bo?0.045:0)*fx,t,0.06); },
+        tone(f,at,d,type,g){ if(_fast||!on()) return; try{ _tone(f,at,d,type,g); }catch(e){} },
+        beep(go){ this.tone(go?880:440,0,go?0.42:0.16,'square',go?0.09:0.07); if(go) this.tone(1320,0.02,0.36,'triangle',0.06); },
+        thud(){ this.tone(92,0,0.16,'triangle',0.2); this.tone(150,0,0.07,'square',0.05); },
+        up(){ this.tone(520,0,0.08,'triangle',0.1); this.tone(780,0.07,0.13,'triangle',0.1); }, down(){ this.tone(360,0,0.09,'triangle',0.06); this.tone(270,0.08,0.13,'triangle',0.06); },
+        whoosh(){ [220,330,494,740].forEach((f,i)=>this.tone(f,i*0.045,0.16,'sawtooth',0.035)); }, lap(){ [659,880,1175].forEach((f,i)=>this.tone(f,i*0.1,0.2,'triangle',0.11)); },
+        end(){ quiet(); if(n){ try{ n.a.stop(ac.currentTime+0.4); n.b.stop(ac.currentTime+0.4); n.ns.stop(ac.currentTime+0.4); }catch(e){} n=null; } } }; })();
+
     function hitWith(t,kind,secs,from){
-      if(t===ME){ if(shieldT>0){ blocked++; try{ flash('Your Shield held!'); }catch(_){} return; }
+      if(t===ME){ if(shieldT>0){ blocked++; ban('Your Shield held!','good',1300,1); return; }
         hitsOnMe.push(kind);
-        if(kind==='spin'){ pSpinT=Math.max(pSpinT,secs); spinFlashT=0.5; } else pSlowT=Math.max(pSlowT,secs);
-        try{ flash(from&&from.name?(from.name+(kind==='spin'?' oiled the road — you spun!':' slowed you down!')):'Slowed!'); }catch(_){} return; }
+        if(kind==='spin'){ pSpinT=Math.max(pSpinT,secs); spinFlashT=0.35; } else pSlowT=Math.max(pSlowT,secs);
+        shakeT=0.3; SND.thud(); ban(from&&from.name?(from.name+(kind==='spin'?' oiled the road':' slowed you down')):'Slowed!','bad',1400,1); return; }
       if(t.shield>0) return;
-      if(kind==='spin') t.spin=Math.max(t.spin,secs); else { t.slow=Math.max(t.slow,secs); if(from===ME&&kind==='gust') t.x+=(t.x>=0?1:-1)*0.6; } }
+      if(kind==='spin') t.spin=Math.max(t.spin,secs); else { t.slow=Math.max(t.slow,secs); if(from===ME&&kind==='gust') t.shove+=(t.x>=0?1:-1)*0.6; }
+      if(from===ME) ban(kind==='spin'?t.name+' spins!':kind==='gust'?t.name+' is blown aside!':'Everyone ahead is stuck!','good',1300,1); }
     /* one function fires every power-up, yours or a rival's, by the §2.4 strengths */
     function usePower(id,full,who){ const S=GP_STR[id][full?'full':'std'], z0=who.z;
       if(id==='shield'){ if(who===ME) shieldT=S.t; else who.shield=S.t; }
-      else if(id==='turbo'||id==='rocket'){ if(who===ME){ boostT=S.t; boostMul=S.mul; } else { who.boostT=S.t; who.boostMul=S.mul; } }
+      else if(id==='turbo'||id==='rocket'){ if(who===ME){ boostT=S.t; boostMul=S.mul; SND.whoosh(); } else { who.boostT=S.t; who.boostMul=S.mul; } }
       else if(id==='oil'){ const t=nearest(z0,-1,who); if(t) hitWith(t,'spin',S.t,who); }
       else if(id==='gust'){ const t=nearest(z0,1,who); if(t) hitWith(t,'gust',S.t,who); }
       else if(id==='honey'){ field().forEach(t=>{ if(t!==who&&!t.fin&&t.z>z0) hitWith(t,'honey',S.t,who); }); } }
@@ -2683,7 +2840,7 @@
       holdBtn.innerHTML='<span class="gp-ghost">'+PWSVG[g]+'</span>'; holdBtn.classList.remove('ready'); holdBtn.classList.add('ghost');
       holdBtn.setAttribute('aria-label','Next box gives: '+GP_NAME[g]); holdBtn.dataset.p='ghost:'+g; }
     function fireHeld(){ if(!held||mode!=='race') return; const p=held; held=null; used.push(p.id);
-      usePower(p.id,p.full,ME); try{ flash(GP_NAME[p.id]+(p.full?' — full strength!':'!')); }catch(_){ } renderHold(); }
+      ban(GP_NAME[p.id]+(p.full?' — full strength!':'!'),'good',1200,1); usePower(p.id,p.full,ME); renderHold(); }
     holdBtn.onclick=fireHeld;
 
     /* ---- the words: drawn up front, so none repeats inside a race (§2.6) ---- */
@@ -2703,7 +2860,7 @@
     function cardOff(el){ if(_cardKeys){ try{ _cardKeys.destroy(); }catch(e){} _cardKeys=null; } el.style.display='none'; el.innerHTML=''; host.classList.remove('gp-spelling'); }
     /* ---- the box: the race stops, the word is said, and the clock that grades it starts ---- */
     function spellGate(){
-      mode='spell'; letGo();
+      mode='spell'; letGo(); SND.quiet();
       const w=nextWord(), L=String(w.w).length, field_n=CFG.rivals+1; curW=w;
       const power=gpPowerFor(placeNow(),field_n,behindLap(pos));
       const el=host.querySelector('#sg-card');
@@ -2735,11 +2892,12 @@
           held={id:power,full:g==='clean'}; earned.push(power); renderHold();
           let combo=false; if(gpCombo>=GP_COMBO){ gpCombo=0; combo=true; usePower('turbo',false,ME); }
           if(bot&&bot.spell) return resume();
-          const uc=host.querySelector('#sg-card');
-          uc.innerHTML='<div class="sg-cardbox sg-unlock"><span class="sg-unlock-ic">'+PWSVG[power]+'</span><b>'+GP_NAME[power]+(g==='clean'?' · full strength':'')+'</b>'+
-            '<i>'+(g==='clean'?'Clean — spelled inside the clock':'Right — a little slower than Clean')+(combo?' · three Clean in a row: a free Turbo!':'')+'</i><i>Tap the slot (or Space) to use it</i></div>';
-          uc.style.display='grid';
-          setTimeout(()=>{ if(mode!=='spell') return; uc.style.display='none'; uc.innerHTML=''; resume(); },1100);
+          /* A RIGHT WORD NEVER STOPS THE RACE TWICE. It used to cost 2.1 s: a card that named the power-up,
+             then a second countdown. The power-up flies to its slot, the line under the HUD says what it is,
+             and the race comes back at once, in slow motion for a breath (slowT). */
+          flyToSlot(power); SND.up();
+          ban(combo?'Three Clean words: a free Turbo!':GP_NAME[power]+(g==='clean'?' — Clean, full strength!':'!'),'good',1700,2);
+          resume(true);
         } else { gpCombo=0;
           if(bot&&bot.spell) return resume();
           /* A MISS HOLDS (§2.4, GP8): no power-up, the word on screen with the letters marked,
@@ -2747,7 +2905,14 @@
           host.classList.add('gp-spelling');   // the miss card sits where the spell card was, over the thumb band
           gpMiss(host.querySelector('#sg-card'),w,typed||'',()=>{ host.classList.remove('gp-spelling'); resume(); }); } }
     }
-    function resume(){ curW=null; try{ loop&&loop.hold(false); }catch(e){} countT=1.0; countFrom=1.0; mode='count'; if(_rotWait){ _rotWait=false; onRot(); } }
+    function resume(soft){ curW=null; try{ loop&&loop.hold(false); }catch(e){} if(soft){ mode='race'; slowT=1.1; } else { countT=1.0; countFrom=1.0; mode='count'; } if(_rotWait){ _rotWait=false; onRot(); }
+      if(slowFor>5&&resK===1&&dpr>1){ resK=0.7; gpLayout(); } }   // five slow seconds so far: a sharper picture is given up for a smoother one, once, behind the closing card where nobody sees it change
+    /* the power-up leaves the card and lands in the slot: one element, moved by transform, gone when it lands */
+    function flyToSlot(id){ if(STILL) return; try{ const h=host.getBoundingClientRect(), s=holdBtn.getBoundingClientRect(), z=78, f=document.createElement('div'); f.className='gp-fly'; f.innerHTML=PWSVG[id];
+        const x0=h.width/2-z/2, y0=(PORT?Ht*0.62:Ht*0.44), x1=s.left-h.left+s.width/2-z/2, y1=s.top-h.top+s.height/2-z/2; host.appendChild(f);
+        const a=f.animate([{transform:'translate('+x0+'px,'+(y0+20)+'px) scale(.3)',opacity:0},{transform:'translate('+x0+'px,'+(y0-24)+'px) scale(1.25)',opacity:1,offset:0.32},{transform:'translate('+x1+'px,'+y1+'px) scale(.62)',opacity:1}],{duration:620,easing:'cubic-bezier(.4,.1,.3,1)'});
+        a.onfinish=a.oncancel=()=>f.remove(); }catch(e){} }
+
 
     /* ---- steering ----
        WHAT IS HELD, NOT WHAT HAPPENED LAST. The old handlers set steer on a press and zeroed
@@ -2777,16 +2942,16 @@
     host.querySelectorAll('.sg-sbtn[data-s]').forEach(b=>{ const s=+b.dataset.s;
       hold(b, e=>press('p'+e.pointerId,s), e=>lift('p'+e.pointerId)); });
     const kd=e=>{ if(e.target&&e.target.tagName==='INPUT') return; const k=e.key;
-      if(k==='ArrowLeft'||k==='a'){ e.preventDefault(); if(!e.repeat) press('kL',-1); }
-      else if(k==='ArrowRight'||k==='d'){ e.preventDefault(); if(!e.repeat) press('kR',1); }
+      if(k==='ArrowLeft'||k==='a'){ e.preventDefault(); if(!wheel.has('kL')) press('kL',-1); }
+      else if(k==='ArrowRight'||k==='d'){ e.preventDefault(); if(!wheel.has('kR')) press('kR',1); }
       else if(k==='ArrowDown'||k==='s'){ e.preventDefault(); brakeOn('k'); }
-      else if(k===' '){ fireHeld(); e.preventDefault(); } };
+      else if(k===' '){ e.preventDefault(); if(!e.repeat) fireHeld(); } };
     const ku=e=>{ const k=e.key;
       if(k==='ArrowLeft'||k==='a') lift('kL');
       if(k==='ArrowRight'||k==='d') lift('kR');
       if(k==='ArrowDown'||k==='s') brakeOff('k'); };
     /* a window that loses focus never hears the keyup — so let go of everything */
-    const onVis=()=>{ if(document.visibilityState==='hidden') letGo(); };
+    const onVis=()=>{ if(document.visibilityState==='hidden'){ letGo(); SND.quiet(); } };
     addEventListener('keydown',kd); addEventListener('keyup',ku);
     addEventListener('blur',letGo); document.addEventListener('visibilitychange',onVis);
     hold(cv, e=>{ if(mode!=='race'&&mode!=='count') return false; const r=cv.getBoundingClientRect();
@@ -2801,494 +2966,338 @@
       const wasLand=LAND, was=[LAND,PORT,Wd,Ht].join(); gpMeasure(); if([LAND,PORT,Wd,Ht].join()===was) return;
       if(LAND!==wasLand) letGo();   // a turn, not just the browser bar moving
       gpLayout(); },150); };
-    if(gpPhone()){ addEventListener('resize',onRot); try{ screen.orientation.addEventListener('change',onRot); }catch(e){} }
+    /* a desktop window is resized too: the race kept the canvas it started with, half off a smaller window */
+    addEventListener('resize',onRot); try{ screen.orientation.addEventListener('change',onRot); }catch(e){}
     const unbind=()=>{ removeEventListener('keydown',kd); removeEventListener('keyup',ku);
       removeEventListener('resize',onRot); try{ screen.orientation.removeEventListener('change',onRot); }catch(e){}
       removeEventListener('blur',letGo); document.removeEventListener('visibilitychange',onVis); };
 
-    /* ---- projection + drawing ---- */
-    function project(p,camX,camY,camZ){ p.camera.x=(p.world.x||0)-camX; p.camera.y=(p.world.y||0)-camY; p.camera.z=(p.world.z||0)-camZ;
-      p.screen.scale=camDepth/p.camera.z;
-      p.screen.x=Wd/2 + p.screen.scale*p.camera.x*Wd/2;
-      p.screen.y=horizonY - p.screen.scale*p.camera.y*Ht/2;
-      p.screen.w=p.screen.scale*roadW*Wd/2; }
-    function poly(x1,y1,x2,y2,x3,y3,x4,y4,col){ cx.fillStyle=col; cx.beginPath();
-      cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.lineTo(x3,y3); cx.lineTo(x4,y4); cx.closePath(); cx.fill(); }
+    /* ---- the picture ----
+       PAINTED FAR TO NEAR. Every frame the road is laid out once (positions into flat arrays, no
+       objects made), then painted from the horizon toward the camera with whatever stands on each
+       band, so a hill or a bend hides what is behind it and a kart in front covers a kart behind.
+       Band edges land on whole screen pixels: neighbours share an edge exactly and no hairline of
+       sky shows through. */
+    const VERGE=0.24, FOGRGB=FOG_RGB.split(',').map(Number), FOG_MAX=0.78, FOG_K=180;
+    /* AERIAL PERSPECTIVE, BY DISTANCE — ONE CURVE FOR THE WHOLE WORLD. 1-e^(-n/K) of the distance in
+       bands, in 32 steps. A "tone" is one colour at all 32 of them, filled in as it is first needed. */
+    const FOGB=new Uint8Array(6200); for(let n=0;n<6200;n++) FOGB[n]=Math.round((1-Math.exp(-n/FOG_K))*31);
+    const _tones=new Map(), toneOf=hex=>{ let t=_tones.get(hex); if(!t){ t={c:parseInt(hex.slice(1),16),a:new Array(32).fill(null)}; _tones.set(hex,t); } return t; };
+    function tn(t,b){ let s=t.a[b]; if(s) return s; const f=b/31*FOG_MAX, c=t.c, m=(ch,k)=>Math.round(ch*(1-f)+FOGRGB[k]*f);
+      s='#'+((1<<24)+(m((c>>16)&255,0)<<16)+(m((c>>8)&255,1)<<8)+m(c&255,2)).toString(16).slice(1); t.a[b]=s; return s; }
+    const fogAt=n=>(1-Math.exp(-Math.max(0,n)/FOG_K))*FOG_MAX;
+    /* THE STRIPES CALM DOWN WITH DISTANCE. Light and dark bands are the speed cue near the kart; forty
+       bands on, each is a sliver a pixel or two high and forty-six of them a second read as flicker. So a
+       band's colours close on the average of the pair in five steps, and the far road is one colour. */
+    const TIERS=5; { const K=['grass','verge','rumble','road','roadWear'], memo=new Map();
+      const other=(n,k)=>{ const m=(Math.floor(n/rumbleLen)%2)?n-rumbleLen:n+rumbleLen; return segs[((m%N)+N)%N].color[k]; };
+      segs.forEach((sg,n)=>{ const c=sg.color, key=K.map(k=>c[k]+other(n,k)).join()+(c.lane||'')+(c.water||''); let T=memo.get(key);
+        if(!T){ T=[]; for(let q=0;q<TIERS;q++){ const f=q/(TIERS-1)/2, o={}; K.forEach(k=>{ o[k]=toneOf(lerpHex(c[k],other(n,k),f)); });
+            o.lane=c.lane?toneOf(lerpHex(c.lane,c.road,Math.min(1,f*2))):null; o.water=c.water?toneOf(c.water):null; T.push(o); } memo.set(key,T); }
+        sg.T=T; }); }
+    const EDGE=toneOf('#F4F2EA'), SHORE=toneOf(NIGHT?'#5E74A8':'#EFE4BC'), POST_W=toneOf('#F7F5EE'), POST_R=toneOf('#D8452F'), RAILC=toneOf('#A9B2C6'), FENCEC=toneOf('#F2EFE8'), CHQ=[toneOf('#17131F'),toneOf('#F6F4EE')];
     function hx(c,f){ const n=parseInt(c.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
       r=Math.max(0,Math.min(255,Math.round(r*f))); g=Math.max(0,Math.min(255,Math.round(g*f))); b=Math.max(0,Math.min(255,Math.round(b*f)));
       return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
-    function rrp(x,y,w,h,rad){ cx.beginPath(); if(cx.roundRect){ cx.roundRect(x,y,w,h,rad); } else { cx.rect(x,y,w,h); } }
-    /* AERIAL PERSPECTIVE, BY DISTANCE — ONE FUNCTION FOR THE WHOLE ROAD.
-       Everything mixes toward the scene's own FOG_RGB with distance, the colour the sky and
-       the haze band already use. The first version faded the near road by n/drawDist — 82%
-       sky by the hundredth segment — and never fogged the far ribbon at all, so the road
-       went nearly white and then snapped back to bare tarmac: a hard seam straight across
-       the screen, the "two tone road". Fog is now 1-e^(-n/K) of the SEGMENT DISTANCE, used
-       by both loops, so the two halves meet at one colour and it keeps thickening all the
-       way to the horizon. 32 buckets, cached. */
-    const FOGRGB=FOG_RGB.split(',').map(Number), FOG_MAX=0.78, FOG_K=180;
-    const _fogCache=new Map();
-    function fogged(col,n){
-      const b=Math.round((1-Math.exp(-Math.max(0,n)/FOG_K))*31);
-      const key=col+'|'+b; let v=_fogCache.get(key); if(v) return v;
-      const c=parseInt(col.slice(1),16), f=b/31*FOG_MAX;
-      const r=Math.round(((c>>16)&255)*(1-f)+FOGRGB[0]*f);
-      const g=Math.round(((c>>8)&255)*(1-f)+FOGRGB[1]*f);
-      const bl=Math.round((c&255)*(1-f)+FOGRGB[2]*f);
-      v='#'+((1<<24)+(r<<16)+(g<<8)+bl).toString(16).slice(1);
-      _fogCache.set(key,v); return v; }
-    /* the average of two palette colours — what alternating bands look like from far off */
-    const mixHex=(a,b)=>{ const x=parseInt(a.slice(1),16), y=parseInt(b.slice(1),16);
-      const m=sh=>Math.round((((x>>sh)&255)+((y>>sh)&255))/2);
-      return '#'+((1<<24)+(m(16)<<16)+(m(8)<<8)+m(0)).toString(16).slice(1); };
-    const VERGE=0.24;
-    const FAR={road:mixHex(LIGHT.road,DARK.road), rumble:mixHex(LIGHT.rumble,DARK.rumble),
-               verge:mixHex(LIGHT.verge,DARK.verge), wear:mixHex(LIGHT.roadWear,DARK.roadWear)};
-    /* ===== ROADSIDE PROPS — one drawing, at every distance =====
-       Props used to stop at drawDist (100 bands, a third of the way to the horizon) and
-       fade in there by ALPHA — fine for a 0.19-wide tree, a field of see-through ghosts
-       once trees were the size of trees. Now a prop is drawn the same way near and far:
-       near ones inside the band loop (with its clip), far ones collected by the far-road
-       loop out to their kind's range, and every one takes the ROAD'S OWN fog by distance
-       (fogAt is fogged()'s curve), so it arrives out of the haze instead of out of nothing. */
-    const fogAt=n=>(1-Math.exp(-Math.max(0,n)/FOG_K))*FOG_MAX;
     let _treeFlip=null;
     const treeFlip=tr=>{ if(_treeFlip&&_treeFlip.w===tr.width) return _treeFlip.c;
       const c=document.createElement('canvas'); c.width=tr.width; c.height=tr.height; const g=c.getContext('2d');
       g.translate(c.width,0); g.scale(-1,1); g.drawImage(tr,0,0); _treeFlip={c,w:tr.width}; return c; };
+    /* one drawing at every distance, in the road's own fog; nothing off the screen is asked for */
     function drawPropSp(sx,sy,hw,sp,n){ const fog=fogAt(n);
       if(sp.p==='tree'||sp.p==='parktree'){ const tr=sgTex('tree'); if(!tr) return;
-        const dw=hw*(sp.p==='tree'?1.1:0.78)*(0.85+sp.k*0.35), dh=dw*(tr.height/tr.width);
+        const dw=hw*(sp.p==='tree'?1.1:0.78)*(0.85+sp.k*0.35), dh=dw*(tr.height/tr.width); if(sx+dw/2<0||sx-dw/2>Wd) return;
         if(dw>8){ cx.fillStyle='rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(sx,sy,dw*0.3,dw*0.08,0,0,7); cx.fill(); }
         GPS.blit(cx,sp.v?treeFlip(tr):tr,sx-dw/2,sy-dh,dw,dh,fog,FOG_RGB); return; }
-      const t=GPS.tex(sp.p,sp.v,WORLD), dw=t.bw*hw, dh=t.bh*hw;
+      const t=sp.t||(sp.t=GPS.tex(sp.p,sp.v,WORLD)), dw=t.bw*hw, dh=t.bh*hw; if(sx+dw/2<0||sx-dw/2>Wd||sy-dh>Ht) return;
       GPS.blit(cx,t.cv,sx-dw/2,sy-dh,dw,dh,fog,FOG_RGB); }
-    /* STRIPS run along the road instead of standing at a point — a farm fence, a bridge
-       railing — drawn band by band between each band's near and far edge, so they bend with
-       the road, and faded out by the end of drawDist, where they are a pixel thick. (A
-       canyon WALL was a strip once: flat bands with seams and a hard end; the canyon is
-       painted sandstone formations now.) */
-    function drawStrip(kind,x1,y1,w1,x2,y2,w2,n,si){
-      const fade=n>60?Math.max(0,(100-n)/40):1; if(fade<=0.02) return;
-      const isF=kind==='fence', o=isF?1.62:1.36, col=fogged(isF?'#F2EFE8':'#A9B2C6',n), a0=cx.globalAlpha; cx.globalAlpha=a0*fade;
-      for(const sd of [-1,1]){ const ax=x1+sd*o*w1, bx=x2+sd*o*w2;
-        for(const h of (isF?[0.13,0.25]:[0.16,0.3])) poly(ax,y1-h*w1, bx,y2-h*w2, bx,y2-(h+0.028)*w2, ax,y1-(h+0.028)*w1, col);
-        if(si%(isF?2:3)===0){ const pw=0.035*w1, ph=(isF?0.3:0.34)*w1; cx.fillStyle=col; cx.fillRect(ax-pw/2,y1-ph,pw,ph); } }
-      cx.globalAlpha=a0; }
-    const farItems=[];                       // far props, collected near-to-far, drawn far-to-near
-    let _skyCv=null;                         // the backdrop, pre-scaled for this layout
-    function drawBG(){
-      const hz=horizonY;
-      const sky=sgTex(SKY);
-      if(sky){
-        // A backdrop belongs BEHIND and ABOVE the horizon. The painting's own sky band
-        // (its top ~68%, i.e. sky + skyline/hills) is cropped and mapped onto the area
-        // above the horizon; the ground below is OUR gradient. Drawing the whole painting
-        // full-height put its bottom edge mid-screen — a hard seam straight across the road.
-        /* THE PAINTING OWNS THE SKY; THE GROUND IS LEVEL AND OURS.
-           An earlier pass let the painting run 42% of the way down the ground under a
-           see-through gradient, hoping the far field could BE the picture. It cannot:
-           every painting's own ground-line sits at a different height (and moves with
-           the canvas aspect), so the road ribbon converging on OUR projection horizon
-           rode up over the painted hills and read as floating into the air. Now the
-           painting is cropped to strictly ABOVE the horizon and the ground below it is
-           opaque and level — and because the road genuinely converges to a point AT
-           that line (the projected far ribbon in draw()), there is no cut for a lid
-           to cause: road tip, ground edge and painting base all meet on one line. */
-        const par=Math.sin(pos/2600)*16 - playerX*26;         // gentle parallax
-        const groundH=Ht-hz;
-        const srcH=sky.height*0.68, iw=Wd*1.12;
-        /* the painting is scaled ONCE into an offscreen canvas at this layout's size (§2.9), then
-           one unscaled blit a frame — a 1280px image resampled every frame was the dearest draw */
-        const sk=Math.round(iw)+'|'+Math.round(hz)+'|'+dpr;
-        if(!_skyCv||_skyCv.k!==sk){ try{ const c2=document.createElement('canvas'); c2.width=Math.ceil(iw*dpr); c2.height=Math.ceil((hz+2)*dpr);
-          c2.getContext('2d').drawImage(sky,0,0,sky.width,srcH,0,0,c2.width,c2.height); c2.k=sk; _skyCv=c2; }catch(e){ _skyCv=null; } }
-        try{ if(_skyCv) cx.drawImage(_skyCv, -(iw-Wd)/2 + par*0.35, 0, iw, hz+2); else cx.drawImage(sky, 0,0, sky.width,srcH, -(iw-Wd)/2 + par*0.35, 0, iw, hz+2); }catch(e){}
-        const gg=cx.createLinearGradient(0,hz,0,Ht);
-        gg.addColorStop(0,  hx(LIGHT.grass,1.14));            // lit at the horizon
-        gg.addColorStop(0.5,hx(LIGHT.grass,1.0));
-        gg.addColorStop(1,  hx(LIGHT.grass,0.86));            // shaded at the bumper
-        cx.fillStyle=gg; cx.fillRect(0,hz,Wd,groundH);
-        if(NIGHT){   // neon city: let the skyline bleed a glow onto the ground
-          const ng=cx.createLinearGradient(0,hz-30,0,hz+120);
-          ng.addColorStop(0,'rgba(150,220,255,.30)'); ng.addColorStop(1,'rgba(150,220,255,0)');
-          cx.fillStyle=ng; cx.fillRect(0,hz-30,Wd,150);
-        }
-        // atmospheric haze across the join, so the painting and our ground read as one distance
-        /* A whisper of haze at the join and nothing more — the painting is meant to be
-           SEEN, not washed out. The road reaching a true vanishing point (the wedge in
-           draw()) is what removes the cut; haze was never the right tool for it. */
-        const hb=cx.createLinearGradient(0,hz-14,0,hz+26);
-        hb.addColorStop(0,'rgba('+FOG_RGB+',0)');
-        hb.addColorStop(.5,'rgba('+FOG_RGB+',.22)');
-        hb.addColorStop(1,'rgba('+FOG_RGB+',0)');
-        cx.fillStyle=hb; cx.fillRect(0,hz-14,Wd,40);
-        return;
-      }
-      const sway=Math.sin(pos/2600)*34 - playerX*26;
-      const g=cx.createLinearGradient(0,0,0,hz); g.addColorStop(0,'#3E7FD6'); g.addColorStop(.6,'#7FB8EC'); g.addColorStop(1,'#DEEFFB');
-      cx.fillStyle=g; cx.fillRect(0,0,Wd,hz);
-      const sx=Wd*0.72, sy=hz*0.42;
-      const sg=cx.createRadialGradient(sx,sy,3,sx,sy,95); sg.addColorStop(0,'rgba(255,251,224,.95)'); sg.addColorStop(.5,'rgba(255,238,170,.4)'); sg.addColorStop(1,'rgba(255,238,170,0)');
-      cx.fillStyle=sg; cx.fillRect(0,0,Wd,hz);
-      cx.fillStyle='rgba(255,252,236,.96)'; cx.beginPath(); cx.arc(sx,sy,20,0,7); cx.fill();
-      function ridge(baseY,amp,col,seed){ cx.fillStyle=col; cx.beginPath(); cx.moveTo(-40,hz);
-        for(let i=-1;i<=13;i++){ const xx=Wd*i/12+sway*(amp/46); cx.lineTo(xx, baseY-amp*Math.abs(Math.sin(i*0.8+seed))); }
-        cx.lineTo(Wd+40,hz); cx.closePath(); cx.fill(); }
-      ridge(hz-10,60,'#B9D2DE',0.2); ridge(hz-4,48,'#93B9CB',0.5); ridge(hz,34,'#6FA487',1.7);
-      cx.fillStyle='rgba(255,255,255,.88)';
-      for(let i=0;i<5;i++){ const cxp=((i*Wd/4 + pos/48) % (Wd+140))-70, cyp=hz*0.26+(i%3)*17;
-        cx.beginPath(); cx.ellipse(cxp,cyp,28,12,0,0,7); cx.ellipse(cxp+24,cyp+4,21,10,0,0,7); cx.ellipse(cxp-22,cyp+5,18,9,0,0,7); cx.fill(); }
-      cx.fillStyle='#5FAE55'; cx.fillRect(0,hz,Wd,Ht-hz);
-      const hg=cx.createLinearGradient(0,hz-18,0,hz+18); hg.addColorStop(0,'rgba(233,246,255,0)'); hg.addColorStop(.5,'rgba(233,246,255,.6)'); hg.addColorStop(1,'rgba(233,246,255,0)');
-      cx.fillStyle=hg; cx.fillRect(0,hz-18,Wd,36);
-    }
-    const hzY=()=>horizonY;
-    /* _vis is written only for bands inside this frame's draw range, so a band the camera
-       jumped past keeps last time's true. Anything placed by band (rivals, hazards, boxes)
-       checks the band was visited THIS frame, or a jump leaves ghosts drawn at old positions. */
-    let _frameN=0, _ghostN=0;
+
+    /* ---- the backdrop: a painting that TURNS with the road, hills that turn faster, something in the air ----
+       The painting is cropped at its own painted horizon and is wider than the road, and the window on it
+       slides as the road bends (HD), so a bend reads as a turn and not as the tarmac sliding sideways. */
+    const SKY_HZ={'gp-sky':0.52,'gp-sunset':0.63,'gp-city':0.44,'gp-bazaar':0.685}[SKY]||0.55, HILL_UP=0.10;
+    function gpPaint(){ const g={ kH:Math.round(horizonY+camDepth*Ht/2*HILL_UP+6), sky:null, skyW:Math.round(Wd*(Wd>Ht*1.25?1.4:1.75)) };
+      const lg=(y0,y1,st)=>{ const q=cx.createLinearGradient(0,y0,0,y1); st.forEach(s=>q.addColorStop(s[0],s[1])); return q; };
+      g.haze=lg(-Ht*0.05,Ht*0.075,[[0,'rgba('+FOG_RGB+',0)'],[0.42,'rgba('+FOG_RGB+','+(NIGHT?'.34':'.5')+')'],[1,'rgba('+FOG_RGB+',0)']]);
+      g.near=lg(Ht*0.72,Ht,[[0,'rgba(24,26,16,0)'],[1,'rgba(24,26,16,.20)']]);
+      const vg=cx.createRadialGradient(Wd/2,Ht*0.52,Wd*0.32,Wd/2,Ht*0.52,Wd*0.78); vg.addColorStop(0,'rgba(12,10,26,0)'); vg.addColorStop(1,'rgba(12,10,26,.34)'); g.vig=vg;
+      const bg=cx.createRadialGradient(Wd/2,Ht*0.5,Wd*0.3,Wd/2,Ht*0.5,Wd*0.75); bg.addColorStop(0,'rgba(255,196,80,0)'); bg.addColorStop(1,'rgba(255,176,60,.30)'); g.hot=bg;
+      g.plain=lg(0,g.kH,[[0,'#3E7FD6'],[0.6,'#7FB8EC'],[1,'rgb('+FOG_RGB+')']]);
+      /* the middle distance: one strip as wide as it repeats, in this world's own shapes */
+      const rw=Math.round(Math.max(700,Wd*1.3)), rh=Math.round(Ht*0.15), rs=Math.min(1.5,dpr), rc=document.createElement('canvas'); rc.width=Math.round((rw+4)*rs);   // four columns past the repeat: the next copy's soft edge falls on hills, not on a hairline of sky
+       rc.height=Math.round(rh*rs); const q=rc.getContext('2d'); q.scale(rs,rs);
+      const mixF=(hex,f)=>lerpHex(hex,'#'+FOGRGB.map(z=>z.toString(16).padStart(2,'0')).join(''),f), R3=gpRng(GP_SEED(opts.scene||'meadow')^77), TAU=Math.PI*2;
+      const wave=(base,amps,col)=>{ q.fillStyle=col; q.beginPath(); q.moveTo(0,rh); for(let x=0;x<=rw+12;x+=6){ let y=base; amps.forEach(([a,k,p])=>{ y+=a*Math.sin(x/rw*TAU*k+p); }); q.lineTo(x,rh*(1-y)); } q.lineTo(rw+12,rh); q.closePath(); q.fill(); };
+      const wrap=(x,w,fn)=>{ fn(x); if(x+w>rw) fn(x-rw); if(x-w<5) fn(x+rw); };
+      if(WORLD==='tree'){ wave(0.52,[[0.2,2,0.4],[0.12,5,1.9],[0.05,9,0.2]],mixF('#5E9E62',0.45)); for(let i=0;i<34;i++){ const x=R3()*rw, s=rh*(0.05+R3()*0.06), y=rh*(0.62+R3()*0.2); wrap(x,s,z=>{ q.fillStyle=mixF('#3E7E48',0.3); q.beginPath(); q.arc(z,y,s,0,7); q.arc(z+s*0.9,y+s*0.25,s*0.8,0,7); q.fill(); }); }
+        wave(0.26,[[0.12,3,2.2],[0.07,7,0.7]],mixF('#6FB465',0.2)); }
+      else if(WORLD==='cactus'){ wave(0.2,[[0.06,3,0.3],[0.04,7,1.1]],mixF('#B4663F',0.35)); for(let i=0;i<9;i++){ const x=(i+R3()*0.7)*rw/9, w=rw*(0.03+R3()*0.05), h=rh*(0.35+R3()*0.5); wrap(x,w,z=>{ q.fillStyle=mixF('#A4552F',0.42); q.beginPath(); q.moveTo(z-w*1.25,rh); q.lineTo(z-w*0.86,rh-h*0.8); q.lineTo(z-w*0.8,rh-h); q.lineTo(z+w*0.72,rh-h); q.lineTo(z+w*0.82,rh-h*0.76); q.lineTo(z+w*1.3,rh); q.closePath(); q.fill(); q.fillStyle='rgba(255,214,160,.28)'; q.fillRect(z-w*0.78,rh-h,w*1.5,h*0.07); }); } }
+      else if(WORLD==='building'){ for(let L0=0;L0<2;L0++) for(let i=0;i<30;i++){ const w=rw/30*(0.8+R3()*0.5), x=i*rw/30, h=rh*(L0?0.2+R3()*0.38:0.35+R3()*0.6); wrap(x,w,z=>{ q.fillStyle=L0?'#1C2140':mixF('#2A3060',0.2); q.fillRect(z,rh-h,w,h); }); if(L0) for(let k=0;k<9;k++){ if(R3()<0.45) continue; q.fillStyle=['#FFE29A','#8FE9FF','#FF9BE2'][Math.floor(R3()*3)]; q.globalAlpha=0.75; q.fillRect(x+w*(0.15+0.28*(k%3)),rh-h+h*(0.12+0.24*Math.floor(k/3)),w*0.12,h*0.09); q.globalAlpha=1; } } }
+      else { for(let i=0;i<22;i++){ const w=rw/22*(0.7+R3()*0.6), x=i*rw/22, h=rh*(0.18+R3()*0.34), dome=R3()<0.34, col=mixF(['#D3A067','#C48E58','#DDB27A'][i%3],0.28); wrap(x,w,z=>{ q.fillStyle=col; q.fillRect(z,rh-h,w,h); if(dome){ q.fillStyle=mixF('#2E8E8A',0.25); q.beginPath(); q.ellipse(z+w/2,rh-h,w*0.4,h*0.55,0,Math.PI,0); q.fill(); q.fillRect(z+w/2-0.8,rh-h*1.75,1.6,h*0.25); } q.fillStyle='rgba(90,50,20,.35)'; q.fillRect(z+w*0.3,rh-h*0.6,w*0.13,h*0.3); q.fillRect(z+w*0.6,rh-h*0.6,w*0.13,h*0.3); }); } }
+      g.ridge=rc; g.rw=rw; g.rh=rh; SCN_G=g; }
+    /* one unscaled blit a frame: the painting is cut to this layout's size once, when it is in */
+    function skyCut(sky,g){ try{ const c2=document.createElement('canvas'), s=Math.min(1.5,dpr); c2.width=Math.round(g.skyW*s); c2.height=Math.round(g.kH*s);
+        const src=Math.min(sky.height*SKY_HZ, g.kH*1.3*sky.width/g.skyW), g2=c2.getContext('2d'); g2.imageSmoothingQuality='high';
+        g2.drawImage(sky,0,sky.height*SKY_HZ-src,sky.width,src,0,0,c2.width,c2.height); g.sky=c2; }catch(e){ g.sky=null; } }
+    function drawBG(HZ,head,ground){ const g=SCN_G, sky=sgTex(SKY); if(sky&&!g.sky) skyCut(sky,g);
+      const fr=(head-HDlo)/Math.max(1,HDhi-HDlo), par=camLag*Wd*0.012;
+      if(g.sky) cx.drawImage(g.sky,-(g.skyW-Wd)*(0.05+0.9*fr)-par,HZ-g.kH,g.skyW,g.kH+1);
+      else { cx.fillStyle=g.plain; cx.fillRect(0,0,Wd,HZ+1); }
+      const pan=head*camDepth*Wd/2/segLen*0.42+par*3;
+      for(let i=0;i<3;i++){ const t=FLOAT[i]||(FLOAT[i]=GPS.tex('floater',i,WORLD)), W3=Wd+260, x=((i*W3*0.41+90+raceClock*(4+i*2.3)-pan*0.75)%W3+W3)%W3-130, h=Ht*(0.105-i*0.022), w=h*t.bw/t.bh;
+        cx.drawImage(t.cv,x-w/2,HZ-Ht*(0.17+0.035*((i*2)%3))-h/2+Math.sin(raceClock*0.8+i*2)*2,w,h); }
+      let x0=-((pan%g.rw)+g.rw)%g.rw; for(;x0<Wd;x0+=g.rw) cx.drawImage(g.ridge,x0,HZ-g.rh+2,g.rw+4,g.rh);
+      cx.fillStyle=ground; cx.fillRect(0,HZ,Wd,Ht-HZ+1);
+      cx.translate(0,HZ); cx.fillStyle=g.haze; cx.fillRect(0,-Ht*0.05,Wd,Ht*0.125); cx.translate(0,-HZ); }
+    const FLOAT=[]; let raceClock=0;
+
+    /* ---- the road, laid out ---- */
+    const BK=52, NMAX=6100;              // BK: bands laid out behind the kart (the camera is ~20 back, ~40 in the opening swoop)
+    const RX=new Float32Array(NMAX+BK+4);                                       // the road's centre, sideways of the kart's own heading, at each band's near edge
+    const SI=new Int32Array(700), SX=new Float32Array(700), SY=new Float32Array(700), SW=new Float32Array(700);   // the slices painted this frame
+    let _frameN=0, _ghostN=0, ddE=100, CAMZ=4000, _kpy=0, _kpw=0, _near=0;
     const LINE_ON=diff==='easy';
-    function draw(){ _frameN++;
-      drawBG();
-      const posm=pos%trackLen;
-      const base=segs[Math.floor(posm/segLen)%segs.length]; const basePct=(posm%segLen)/segLen;
-      let x=0, dx=-(base.curve*basePct), maxy=Ht;
-      let _lastSeg=null;                  // the furthest road band actually drawn
-      _join=null;
-      /* camLag, not playerX — see CAM_FOLLOW. Welding the camera to the kart drew it
-         dead centre no matter where it was, which is what "it drives itself" was. */
-      const camX=camLag*roadW;
-      for(let n=0;n<drawDist;n++){ const seg=segs[(base.index+n)%segs.length];
-        const looped=seg.index<base.index; const cz=posm-(looped?trackLen:0);
-        project(seg.p1, camX - x,        camH, cz);
-        project(seg.p2, camX - x - dx,   camH, cz);
-        x+=dx; dx+=seg.curve;
-        seg._vis=false; seg._clip=maxy; seg._far=n; seg._vf=_frameN;   // _vis is only true for bands THIS frame visited — see _frameN
-        if(seg.p1.camera.z<=camDepth || seg.p2.screen.y>=seg.p1.screen.y || seg.p2.screen.y>=maxy) continue;
-        seg._vis=true; maxy=seg.p2.screen.y;
-        const s1=seg.p1.screen, s2=seg.p2.screen, c=seg.color;
-        /* AERIAL PERSPECTIVE ON THE GRASS. The alternating bands are the speed cue and
-           they have to stay, but painted at a flat 0.62 all the way to the vanishing
-           point they read as corduroy laid over the picture — hard-edged stripes from
-           the bumper to the hills, which is most of what "the graphics look flat" is.
-           Fade the band out with distance and the ground gradient underneath takes
-           over: stripes where they sell speed, a painted field where they would only
-           sell stripes. The untextured branch stays opaque — there it IS the ground. */
-        if(sgTex(SKY)){
-          const gA=Math.max(0,Math.min(1,(s1.y-horizonY)/((Ht-horizonY)*0.52)));
-          if(gA>0.01){ cx.globalAlpha=0.62*gA; poly(0,s1.y, 0,s2.y, Wd,s2.y, Wd,s1.y, c.grass); cx.globalAlpha=1; }
-        }
-        else poly(0,s1.y, 0,s2.y, Wd,s2.y, Wd,s1.y, c.grass);
-        /* WATER where the zone has it — one side for a lakeshore, both for a bridge. Opaque,
-           and faded with distance the way the grass is, so it gives way to the ground. */
-        if(seg.water && c.water){ const gW=Math.max(0,Math.min(1,(s1.y-horizonY)/((Ht-horizonY)*0.45)));
-          if(gW>0.01){ const wc=fogged(c.water,n), a=seg.water===2?1.42:1.62, b=40; cx.globalAlpha=gW;
-            for(const sd of (seg.water===2?[-1,1]:[seg.water])) poly(s1.x+sd*a*s1.w,s1.y, s2.x+sd*a*s2.w,s2.y, s2.x+sd*b*s2.w,s2.y, s1.x+sd*b*s1.w,s1.y, wc);
-            cx.globalAlpha=1; } }
-        /* A VERGE. Outside the rumble a real circuit has a strip of worn ground before
-           the grass proper — run-off, dust, the bit everyone puts two wheels on. Without
-           it the tarmac met an unbroken green plane in one hard line, and a flat field is
-           the largest area of flat colour in the frame. Two small opaque polys a segment,
-           right where the eye already is. It was 0.46 of a road-width and olive-grey, which
-           on a phone read as a second, paler ground beside the road; it is a shoulder now. */
-        if(s1.w>6){ const v1=s1.w*VERGE, v2=s2.w*VERGE, R1=s1.w*1.18, R2=s2.w*1.18, vc=fogged(c.verge,n);
-          poly(s1.x-R1-v1,s1.y, s2.x-R2-v2,s2.y, s2.x-R2,s2.y, s1.x-R1,s1.y, vc);
-          poly(s1.x+R1+v1,s1.y, s2.x+R2+v2,s2.y, s2.x+R2,s2.y, s1.x+R1,s1.y, vc); }
-        const r1=s1.w*0.18, r2=s2.w*0.18;
-        poly(s1.x-s1.w-r1,s1.y, s2.x-s2.w-r2,s2.y, s2.x-s2.w,s2.y, s1.x-s1.w,s1.y, fogged(c.rumble,n));
-        poly(s1.x+s1.w+r1,s1.y, s2.x+s2.w+r2,s2.y, s2.x+s2.w,s2.y, s1.x+s1.w,s1.y, fogged(c.rumble,n));
-        poly(s1.x-s1.w,s1.y, s2.x-s2.w,s2.y, s2.x+s2.w,s2.y, s1.x+s1.w,s1.y, fogged(c.road,n));
-        /* THE RACING LINE. Two strips of tarmac worn darker where every kart has been,
-           which is the detail that stops a road reading as a painted grey ribbon: it
-           gives the surface a history and the eye something to track through a bend.
-           Drawn only while the band is wide enough to be more than a smear, and only ~6
-           levels darker than the tarmac: at 14 it read as a second colour of road. */
-        if(s1.w>14){ const RL=0.46, rw1=s1.w*0.115, rw2=s2.w*0.115, wl=fogged(c.roadWear,n);
-          poly(s1.x-s1.w*RL-rw1,s1.y, s2.x-s2.w*RL-rw2,s2.y, s2.x-s2.w*RL+rw2,s2.y, s1.x-s1.w*RL+rw1,s1.y, wl);
-          poly(s1.x+s1.w*RL-rw1,s1.y, s2.x+s2.w*RL-rw2,s2.y, s2.x+s2.w*RL+rw2,s2.y, s1.x+s1.w*RL+rw1,s1.y, wl); }
-        /* a solid white edge line inside each rumble — real tracks have one, and it is
-           what makes the road's WIDTH readable at speed instead of a grey mass */
-        if(s1.w>10){ const el=fogged('#F4F2EA',n), e1=s1.w*0.022, e2=s2.w*0.022, EO=0.93;
-          poly(s1.x-s1.w*EO-e1,s1.y, s2.x-s2.w*EO-e2,s2.y, s2.x-s2.w*EO+e2,s2.y, s1.x-s1.w*EO+e1,s1.y, el);
-          poly(s1.x+s1.w*EO-e1,s1.y, s2.x+s2.w*EO-e2,s2.y, s2.x+s2.w*EO+e2,s2.y, s1.x+s1.w*EO+e1,s1.y, el); }
-        if(c.lane){ const lw1=s1.w*0.03, lw2=s2.w*0.03; poly(s1.x-lw1,s1.y, s2.x-lw2,s2.y, s2.x+lw2,s2.y, s1.x+lw1,s1.y, fogged(c.lane,n)); }
-        /* EASY ONLY: the racing line, a pale ribbon on the tarmac (§2.3) */
-        if(LINE_ON && n<70 && s1.w>8){ const q1=idealX(seg.index), q2=idealX(seg.index+1), lw1=s1.w*0.05, lw2=s2.w*0.05, a1=s1.x+q1*s1.w, a2=s2.x+q2*s2.w;
-          cx.globalAlpha=0.30*Math.min(1,(70-n)/20); poly(a1-lw1,s1.y, a2-lw2,s2.y, a2+lw2,s2.y, a1+lw1,s1.y, '#FFFDF0'); cx.globalAlpha=1; }
-        // checkered finish strip
-        if(Math.abs(seg.index*segLen-FINVIS)<segLen*2){ const cw=(s1.w*2)/10;
-          for(let k=0;k<10;k++){ cx.fillStyle=(k%2)?'#111':'#EEE'; cx.fillRect(s1.x-s1.w+k*cw,s1.y-3,cw,6); } }
-        _lastSeg={x:s2.x,y:s2.y,w:s2.w,c:c}; _join=_lastSeg;
-      }
-      /* THE ROAD MEETS THE HORIZON AT A POINT — BY PROJECTION, NOT BY A WEDGE.
-         drawDist segments end ~108px short of the horizon and still ~165px wide; that
-         stump against the backdrop was the cut. The first fix closed it with one
-         STRAIGHT wedge to a vanishing point, which reads as a grey pyramid the moment
-         the road curves — the wedge ignored the bend the segments had been drawing.
-         This carries on the real projection instead: keep accumulating the track's own
-         curve past drawDist (six additions a segment — the expensive part of a segment
-         is drawing it, not projecting it) and emit a band only when it advances a whole
-         screen pixel. ~110 polygons for a road that genuinely bends with the track all
-         the way down to a sub-pixel sliver at the horizon. */
-      if(_lastSeg){
-        /* ONE colour set for the whole far ribbon, and it is the AVERAGE of the light and
-           dark bands: out here a band is a sliver covering several segments, so inheriting
-           the alternation strobed the distant road ~15x a second — but plain LIGHT is not
-           what the eye sees either (red-and-white kerb far off reads pink, not white). Fogged
-           by the same fogged(col,n) as the near road, and it carries the same verge, edge
-           lines and racing line while they are wide enough to see, so nothing stops at the
-           join. */
-        const c=FAR;
-        let pxD=_lastSeg.x, pwD=_lastSeg.w, pyD=_lastSeg.y;
-        let n=drawDist; farItems.length=0;
-        while(pyD>horizonY+1 && n<6000){
-          const seg=segs[(base.index+n)%segs.length];
-          if(n<1800 && seg.sprites.length){ const z1=(n-basePct)*segLen, s1=camDepth/z1, hw1=s1*roadW*Wd/2;
-            for(let q=0;q<seg.sprites.length;q++){ const sp=seg.sprites[q]; if(sp.kind!=='prop'||n>=sp.far) continue;
-              farItems.push({t:0,sx:Wd/2+s1*(x-camX)*Wd/2+hw1*sp.off,sy:horizonY+s1*camH*Ht/2,hw:hw1,sp,n}); } }
-          const xf=x+dx;
-          x+=dx; dx+=seg.curve; n++;
-          const z=(n-basePct)*segLen;            // far edge of the band just entered
-          const sc=camDepth/z;
-          const y=horizonY + sc*camH*Ht/2;       // camera.y is -camH: the road rises TOWARD the horizon from below
-          if(pyD-y<1) continue;                  // sub-pixel step: accumulate, draw later
-          const xs=Wd/2 + sc*(xf-camX)*Wd/2, w=sc*roadW*Wd/2;
-          /* no grass band out here — the ground gradient (and the painting through it)
-             already owns the far field, and ~110 alpha-blended full-width polys a frame
-             is what pushed p99 from 17ms to 33. Rumble stops once it is a sliver. */
-          if(w>3){ const r1=pwD*0.18, r2=w*0.18, rc=fogged(c.rumble,n);
-            const V1=pwD*1.18, V2=w*1.18, g1=pwD*VERGE, g2=w*VERGE, vc=fogged(c.verge,n);
-            poly(pxD-V1-g1,pyD, xs-V2-g2,y, xs-V2,y, pxD-V1,pyD, vc);
-            poly(pxD+V1+g1,pyD, xs+V2+g2,y, xs+V2,y, pxD+V1,pyD, vc);
-            poly(pxD-pwD-r1,pyD, xs-w-r2,y, xs-w,y, pxD-pwD,pyD, rc);
-            poly(pxD+pwD+r1,pyD, xs+w+r2,y, xs+w,y, pxD+pwD,pyD, rc); }
-          poly(pxD-pwD,pyD, xs-w,y, xs+w,y, pxD+pwD,pyD, fogged(c.road,n));
-          if(w>14){ const RL=0.46, a1=pwD*0.115, a2=w*0.115, wl=fogged(c.wear,n);
-            poly(pxD-pwD*RL-a1,pyD, xs-w*RL-a2,y, xs-w*RL+a2,y, pxD-pwD*RL+a1,pyD, wl);
-            poly(pxD+pwD*RL-a1,pyD, xs+w*RL-a2,y, xs+w*RL+a2,y, pxD+pwD*RL+a1,pyD, wl); }
-          if(w>10){ const el=fogged('#F4F2EA',n), e1=pwD*0.022, e2=w*0.022, EO=0.93;
-            poly(pxD-pwD*EO-e1,pyD, xs-w*EO-e2,y, xs-w*EO+e2,y, pxD-pwD*EO+e1,pyD, el);
-            poly(pxD+pwD*EO-e1,pyD, xs+w*EO-e2,y, xs+w*EO+e2,y, pxD+pwD*EO+e1,pyD, el); }
-          pxD=xs; pwD=w; pyD=y;
-        }
-        // whatever sub-pixel sliver remains, closed to its own point
-        if(pyD>hzY()) poly(pxD-pwD,pyD, pxD,hzY(), pxD,hzY(), pxD+pwD,pyD, fogged(c.road,n));
-        /* the far props, far to near; only the last stretch fades, where they are a few
-           pixels of near-fog colour anyway */
-        for(let i=farItems.length-1;i>=0;i--){ const it=farItems[i];
-          cx.globalAlpha=Math.max(0,Math.min(1,(it.sp.far-it.n)/(it.sp.far*0.15)));
-          drawPropSp(it.sx,it.sy,it.hw,it.sp,it.n); }
-        cx.globalAlpha=1;
-      }
-      const order=[];
-      for(let n=drawDist-1;n>=0;n--){ const seg=segs[(base.index+n)%segs.length];
-        if(!seg._vis) continue;
-        const sc=seg.p1.screen;
-        seg.sprites.forEach(sp=>{ order.push({y:sc.y,scale:sc.scale,sx:sc.x+sc.w*(sp.off||0),sy:sc.y,t:sp.kind,sp:sp,w2:sc.w,k:sp.k||0,clip:seg._clip,far:seg._far}); });
-        if(seg.strip){ const s2=seg.p2.screen;
-          order.push({y:sc.y,t:'strip',kind:seg.strip,x1:sc.x,y1:sc.y,w1:sc.w,x2:s2.x,y2:s2.y,w2:s2.w,si:seg.index,clip:seg._clip,far:seg._far}); } }
-      hazards.forEach(hh=>{ const seg=segs[hh.seg]; if(seg&&seg._vis&&seg._vf===_frameN){ const sc=seg.p1.screen; order.push({y:sc.y,scale:sc.scale,sx:sc.x+sc.w*hh.off,sy:sc.y,t:hh.kind||'oil',hw:sc.w,clip:seg._clip,far:seg._far}); } });
-      items.forEach(it=>{ if(it.gone) return; const seg=segs[it.seg]; if(seg&&seg._vis&&seg._vf===_frameN){ const sc=seg.p1.screen; order.push({y:sc.y,scale:sc.scale,sx:sc.x+sc.w*it.off,sy:sc.y,t:'item',it:it,clip:seg._clip,far:seg._far}); } });
-      /* A RIVAL IS DRAWN WHERE IT IS, NOT AT THE NEAR EDGE OF ITS BAND. Snapped to p1, a
-         rival hopped one band (200 units) at a time — at the speeds rivals pass you that
-         is a visible jump several times a second. Depth is linear in camera space inside
-         a band, so interpolate there and project, which is exact. */
-      rivals.forEach(r=>{ const zm=r.z%trackLen, si=Math.floor(zm/segLen)%segs.length, seg=segs[si]; r._sy=null;
-        if(!seg||!seg._vis||seg._vf!==_frameN) return;
-        const f=(zm-si*segLen)/segLen, a=seg.p1.camera, b=seg.p2.camera, cz2=a.z+(b.z-a.z)*f; if(cz2<=camDepth) return;
-        const sc=camDepth/cz2, sx=Wd/2+sc*(a.x+(b.x-a.x)*f)*Wd/2+sc*roadW*Wd/2*r.x, sy=horizonY-sc*(a.y+(b.y-a.y)*f)*Ht/2;
-        r._sx=sx; r._sy=sy;
-        order.push({y:sy,scale:sc,sx:sx,sy:sy,t:'rival',r:r,clip:seg._clip,far:seg._far}); });
-      /* THE GHOST of your best lap on this track at this difficulty: where you were at this lap time */
-      if(ghost&&ghost.s&&mode==='race'&&lap<=CFG.laps){ const gi=lapT/0.1, i0=Math.floor(gi), A=ghost.s[i0], B=ghost.s[i0+1]||A;
-        if(A&&B[0]>=A[0]){ const f2=gi-i0, gz=(A[0]+(B[0]-A[0])*f2)*segLen, gx=A[1]+(B[1]-A[1])*f2, si=Math.floor(gz/segLen)%segs.length, seg=segs[si];
-          if(seg&&seg._vis&&seg._vf===_frameN){ const f=(gz-si*segLen)/segLen, a=seg.p1.camera, b=seg.p2.camera, cz2=a.z+(b.z-a.z)*f;
-            if(cz2>camDepth){ const sc=camDepth/cz2, sx=Wd/2+sc*(a.x+(b.x-a.x)*f)*Wd/2+sc*roadW*Wd/2*gx, sy=horizonY-sc*(a.y+(b.y-a.y)*f)*Ht/2;
-              order.push({y:sy,scale:sc,sx,sy,t:'ghost',clip:seg._clip,far:seg._far}); _ghostN++; } } } }
-      order.sort((a,b)=>a.y-b.y);
-      order.forEach(o=>{ if(o.t!=='prop' && o.t!=='strip' && (o.far||0)>95) return;   // beyond this they are sub-pixel; props carry on in the far loop
-        const hw=o.scale*roadW*Wd/2;            // the road's half-width at this depth, px
-        const w=Math.max(6,hw*0.11);
-        /* A POST NEEDS NO CLIP PATH. It is a few pixels wide and sits on the verge, so it
-           can never spill over nearer road the way a tree can — and there are forty of
-           them a frame. save + rect + clip + restore forty times was most of what the
-           marker posts cost: p99 27.1ms with, 18.9 without, for an identical picture. */
-        if(o.t==='post'){
-          if((o.far||0)>66) return;              // sub-pixel and shimmering out here anyway
-          cx.globalAlpha=Math.max(0,Math.min(1,(66-(o.far||0))/22));
-          /* a slim white post with a red reflector band, and a shadow thrown along the
-             ground so it is planted rather than floating */
-          const ph=hw*POST_H, pw2=Math.max(1,hw*POST_H*0.086), bx=o.sx, by=o.sy;
-          cx.fillStyle='rgba(30,40,25,.20)';
-          cx.beginPath(); cx.ellipse(bx+pw2*0.7,by,pw2*1.9,pw2*0.7,0,0,7); cx.fill();
-          cx.fillStyle=fogged('#F7F5EE',o.far||0);
-          cx.fillRect(bx-pw2/2,by-ph,pw2,ph);
-          cx.fillStyle=fogged('#D8452F',o.far||0);
-          cx.fillRect(bx-pw2/2,by-ph*0.86,pw2,Math.max(1,ph*0.17));
-          cx.globalAlpha=1; return; }
-        cx.save(); cx.beginPath(); cx.rect(0,0,Wd,o.clip||Ht); cx.clip();
-        cx.globalAlpha=(o.t==='prop'||o.t==='strip')?1:Math.max(0,Math.min(1,(95-(o.far||0))/25));
-        if(o.t==='prop'){ drawPropSp(o.sx,o.sy,hw,o.sp,o.far||0); }
-        else if(o.t==='strip'){ drawStrip(o.kind,o.x1,o.y1,o.w1,o.x2,o.y2,o.w2,o.far||0,o.si); }
-        else if(o.t==='oil'){ const oil=sgTex('oil');
-          if(oil){ const ow=hw*OIL_W, oh=ow*(oil.height/oil.width); try{ cx.drawImage(oil,o.sx-ow/2,o.sy-oh*0.62,ow,oh); }catch(e){} }
-          else { cx.fillStyle='rgba(18,16,24,.78)'; cx.beginPath(); cx.ellipse(o.sx,o.sy-w*0.1,w*0.95,w*0.32,0,0,7); cx.fill();
-            cx.fillStyle='rgba(150,110,210,.55)'; cx.beginPath(); cx.ellipse(o.sx-w*0.22,o.sy-w*0.16,w*0.34,w*0.11,0,0,7); cx.fill();
-            cx.fillStyle='rgba(90,200,255,.35)'; cx.beginPath(); cx.ellipse(o.sx+w*0.25,o.sy-w*0.06,w*0.22,w*0.07,0,0,7); cx.fill(); } }
-        else if(o.t==='cop'){ const cop=sgTex('cop');
-          if(cop){ const cw=hw*COP_W, ch2=cw*(cop.height/cop.width); try{ cx.drawImage(cop,o.sx-cw/2,o.sy-ch2*0.9,cw,ch2); }catch(e){}
-            // flashing roof light-bar
-            const on=(Math.floor(pos/90)%2)===0; cx.globalAlpha*=0.9;
-            cx.fillStyle=on?'#FF3B4D':'#3B7BFF'; cx.beginPath(); cx.ellipse(o.sx,o.sy-ch2*0.86,cw*0.105,cw*0.047,0,0,7); cx.fill(); cx.globalAlpha=Math.max(0,Math.min(1,(95-(o.far||0))/25)); }
-          else { cx.fillStyle='#20222B'; rrp(o.sx-w*0.5,o.sy-w*0.8,w,w*0.8,w*0.16); cx.fill();
-            cx.fillStyle='#EDEDED'; cx.fillRect(o.sx-w*0.5,o.sy-w*0.5,w,w*0.22);
-            const on=(Math.floor(pos/90)%2)===0; cx.fillStyle=on?'#FF3B4D':'#3B7BFF'; cx.fillRect(o.sx-w*0.22,o.sy-w*0.92,w*0.44,w*0.12); } }
-        else if(o.t==='item'){ const s=Math.max(14,hw*BOX_W/1.9), yy=o.sy-w*1.25-Math.sin(pos/180+o.it.k)*4;
-          cx.save(); cx.translate(o.sx,yy); cx.rotate(Math.sin(pos/300+o.it.k)*0.12);
-          const halo=cx.createRadialGradient(0,0,s*0.2,0,0,s*1.5);
-          halo.addColorStop(0,'rgba(140,230,255,.5)'); halo.addColorStop(1,'rgba(140,230,255,0)');
-          cx.fillStyle=halo; cx.beginPath(); cx.arc(0,0,s*1.5,0,7); cx.fill();
-          cx.fillStyle='rgba(0,0,0,.16)'; cx.beginPath(); cx.ellipse(0,w*1.15,s*0.5,s*0.16,0,0,7); cx.fill();
-          const box=sgTex('item-box');
-          if(box){ const bw=s*1.9, bh=bw*(box.height/box.width); try{ cx.drawImage(box,-bw/2,-bh/2,bw,bh); }catch(e){} }
-          else {
-            const ig=cx.createLinearGradient(0,-s,0,s); ig.addColorStop(0,'#8BE7FF'); ig.addColorStop(1,'#2E9BD6');
-            cx.fillStyle=ig; rrp(-s/2,-s/2,s,s,s*0.22); cx.fill();
-            cx.strokeStyle='#fff'; cx.lineWidth=Math.max(1.5,s*0.06); cx.stroke();
-            cx.fillStyle='rgba(255,255,255,.35)'; rrp(-s/2+2,-s/2+2,s-4,s*0.3,s*0.16); cx.fill();
-            cx.fillStyle='#fff'; cx.font='800 '+Math.round(s*0.78)+'px Fraunces,serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('?',0,s*0.04);
-            cx.textAlign='left'; cx.textBaseline='alphabetic'; }
-          cx.restore(); }
-        else if(o.t==='ghost'){ const kw=w*(KART_W/0.11); cx.globalAlpha*=0.42;
-          kartDraw(cx,o.sx,o.sy,kw,{style:KART,body:'#E8F4FF',driver:avImg(heroKart),yaw:0,wheel:wheelPh,t:bumpT,lift:0}); }
-        else { const r=o.r, kw=w*(KART_W/0.11), sp=r.spin>0;
-          kartDraw(cx,o.sx,o.sy,kw,{style:r.kart,body:r.col,driver:avImg(r.face),glyph:null,
-            yaw:sp?Math.sin(bumpT*14)*0.9:Math.sin(bumpT*0.9+r.ph*6)*0.12, wheel:(wheelPh+r.ph)%1, t:bumpT+r.ph*9,
-            lift:-Math.sin(bumpT*8.5+r.ph*7)*0.25});
-          /* a spin is drawn (two arcs over the kart), never an emoji */
-          if(sp){ cx.strokeStyle='rgba(255,255,255,.9)'; cx.lineWidth=Math.max(1.5,kw*0.05); const a0=bumpT*9;
-            for(const k of [0,Math.PI]){ cx.beginPath(); cx.arc(o.sx,o.sy-kw*1.2,kw*0.28,a0+k,a0+k+1.9); cx.stroke(); } }
-          if(r.shield>0){ cx.strokeStyle='rgba(120,205,255,.85)'; cx.lineWidth=2; cx.beginPath(); cx.ellipse(o.sx,o.sy-kw*0.6,kw*0.66,kw*0.72,0,0,7); cx.stroke(); } }
-        cx.globalAlpha=1; cx.restore();
-      });
+    /* the things that move, sorted far to near once a frame (a handful, so an insertion sort) */
+    const DYN=rivals.map(r=>({t:'rival',r,n:0,sx:0,sy:0,sc:0,a:1})).concat([{t:'ghost',n:0,sx:0,sy:0,sc:0,a:1},{t:'me',n:0,sx:0,sy:0,sc:0,a:1}]), LIVE=new Array(DYN.length).fill(null);
+    function quad(x1,w1,y1,x2,w2,y2,col){ cx.fillStyle=col; cx.beginPath(); cx.moveTo(x1-w1,y1); cx.lineTo(x2-w2,y2); cx.lineTo(x2+w2,y2); cx.lineTo(x1+w1,y1); cx.closePath(); cx.fill(); }
+    function poly(x1,y1,x2,y2,x3,y3,x4,y4,col){ cx.fillStyle=col; cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.lineTo(x3,y3); cx.lineTo(x4,y4); cx.closePath(); cx.fill(); }
+
+    const DRAWN={pos:0,x:0};              // where the last frame put the kart: what tests/gp-smooth.cjs times
+    function draw(){ _frameN++; DRAWN.pos=pos; DRAWN.x=playerX; if(!SCN_G) gpPaint();
+      const posm=((pos%trackLen)+trackLen)%trackLen, kb=Math.min(N-1,Math.floor(posm/segLen)), fk=(posm-kb*segLen)/segLen;
+      const K=camDepth*Ht/2, HX=camDepth*Wd/2, mix=(A)=>A[kb]+(A[kb+1]-A[kb])*fk;
+      /* the camera: CAMZ behind the kart, drawn back a little by a boost and in a little by the brake
+         (surge), and far back for the swoop that opens the race (introT) */
+      const io=introT>0?introT*introT*(3-2*introT):0;
+      CAMZ=K*camH/(Ht*KART_LINE-horizonY)*(1+0.13*surge+1.05*io);
+      const q=0.45*Math.max(-0.22,Math.min(0.22,mix(SL))), HZ=horizonY+K*q, camHe=camH-q*CAMZ, Yk=mix(YH), look=mix(LA);
+      /* lay the road out from the kart: forward, then the few bands behind it down to the camera */
+      { let x=CV[kb]*fk*fk/2, d=-CV[kb]*fk, b=kb; const Lm=NMAX+BK;
+        for(let i=BK;i<=Lm;i++){ RX[i]=x-look*(i-BK-fk); const c=CV[b]; x+=d+c/2; d+=c; if(++b===N) b=0; }
+        x=CV[kb]*fk*fk/2; d=-CV[kb]*fk; b=kb; for(let i=BK-1;i>=0;i--){ if(--b<0) b=N-1; const c=CV[b]; d-=c; x-=d+c/2; RX[i]=x-look*(i-BK-fk); } }
+      const camX=camLag*roadW, zOf=i=>CAMZ+(i-BK-fk)*segLen, zNear=K*camH/(Ht-horizonY)*0.6;
+      const i0=Math.max(0,Math.ceil((zNear-CAMZ)/segLen+BK+fk)), b0=kb-BK;
+      const at=i=>{ let b=(b0+i)%N; return b<0?b+N:b; }, snap=y=>Math.round(y*dpr)/dpr;
+      let ns=0, i=i0;
+      /* near: every band. seg.p1 / p2 keep its two ends in camera space, which is where a rival is placed */
+      const nearEnd=i0+Math.max(100,Math.ceil((Math.sqrt(3*K*camH*segLen/dpr)-zNear)/segLen));
+      for(;i<=nearEnd;i++){ const b=at(i), z=zOf(i), sg=segs[b], y=YH[b]-Yk;
+        SI[ns]=i; SX[ns]=Wd/2+HX*(RX[i]-camX)/z; SY[ns]=snap(HZ+K*(camHe-y)/z); SW[ns]=HX*roadW/z; ns++;
+        const p=sg.p1.camera, r=segs[b?b-1:N-1].p2.camera; p.x=r.x=RX[i]-camX; p.y=r.y=y-camHe; p.z=r.z=z; sg._vf=_frameN; }
+      /* THE ROAD MEETS THE HORIZON AT A POINT — BY PROJECTION, NOT BY A WEDGE. Past the near bands the same
+         layout carries on, in slices of a pixel or so, until the flat road would be one pixel from the line. */
+      { let n=i-BK, pyD=horizonY+K*camH/zOf(i);
+        while(pyD>horizonY+1 && n<6000){ const b=at(i), z=zOf(i);
+          SI[ns]=i; SX[ns]=Wd/2+HX*(RX[i]-camX)/z; SY[ns]=snap(HZ+K*(camHe-YH[b]+Yk)/z); SW[ns]=HX*roadW/z; ns++;
+          const st=Math.max(1,Math.floor(1.5/dpr*z*z/(K*camH*segLen))); i+=st; n+=st; if(ns>690) break; pyD=horizonY+K*camH/zOf(i); } }
+      const far=SI[ns-1]-BK, head=mix(HD)+look;
+      drawBG(HZ,head,tn(segs[at(Math.min(i-1,BK+240))].T[TIERS-1].grass,FOGB[Math.min(6100,400)]));
+
+      /* the movers: where each one is, on the same road */
+      let nd=0; for(let k=0;k<DYN.length;k++){ const o=DYN[k]; let z=0, x=0; o.a=1;
+        if(o.t==='rival'){ const r=o.r, rel=r.z-pos; r._sy=null; r._ahead=rel>0; z=CAMZ+rel; const an=rel/segLen; if(an>98||z<zNear*0.8) continue; o.a=an>84?(98-an)/14:1;
+          const zm=((r.z%trackLen)+trackLen)%trackLen, si=Math.floor(zm/segLen)%N, seg=segs[si]; if(seg._vf!==_frameN) continue;
+          const f=(zm-si*segLen)/segLen, a=seg.p1.camera, b=seg.p2.camera; o.sc=camDepth/z;
+          o.sx=Wd/2+HX*(a.x+(b.x-a.x)*f+r.x*roadW)/z; o.sy=HZ-K*(a.y+(b.y-a.y)*f)/z; r._sx=o.sx; r._sy=o.sy; r._w=HX*roadW/z*KART_W; r._a=o.a; }
+        else if(o.t==='ghost'){ /* THE GHOST of your best lap on this track at this difficulty: where you were at this lap time */
+          if(!ghost||!ghost.s||mode!=='race'||lap>CFG.laps) continue; const gi=lapT/0.1, g0=Math.floor(gi), A=ghost.s[g0], B=ghost.s[g0+1]||A; if(!A||B[0]<A[0]) continue;
+          const f2=gi-g0, gz=lapStart(lap)+(A[0]+(B[0]-A[0])*f2)*segLen, gx=A[1]+(B[1]-A[1])*f2, rel=gz-pos; z=CAMZ+rel; if(rel>98*segLen||z<zNear*0.8) continue;
+          const zm=gz%trackLen, si=Math.floor(zm/segLen)%N, seg=segs[si]; if(seg._vf!==_frameN) continue; const f=(zm-si*segLen)/segLen, a=seg.p1.camera, b=seg.p2.camera;
+          o.sc=camDepth/z; o.sx=Wd/2+HX*(a.x+(b.x-a.x)*f+gx*roadW)/z; o.sy=HZ-K*(a.y+(b.y-a.y)*f)/z; o.a=0.42; _ghostN++; }
+        else z=CAMZ;
+        o.n=z/segLen; let j=nd++; while(j>0&&LIVE[j-1].n<o.n){ LIVE[j]=LIVE[j-1]; j--; } LIVE[j]=o; }
+
+      /* far to near: a slice of ground, then what stands on the bands it covers. What stands is held back a
+         few bands, so its foot and its shadow are not painted over by the ground just in front of it. */
+      const camN=CAMZ/segLen, DD=ddE, kN=camN; let sp=Math.min(1800,far)+BK, di=0; _join=null;
+      for(let s=ns-2;s>=0;s--){ const i1=SI[s], y1=SY[s], y2=SY[s+1], b=at(i1), n=i1-BK, sg=segs[b];
+        if(y1>y2&&y2<Ht){ const x1=SX[s], x2=SX[s+1], w1=SW[s], w2=SW[s+1], fb=FOGB[n<0?0:n], one=SI[s+1]-i1===1;
+          const tier=one?Math.max(0,Math.min(TIERS-1,Math.round((n-24)/12))):TIERS-1, T=sg.T[tier];
+          cx.fillStyle=tn(T.grass,fb); cx.fillRect(0,y2,Wd,y1-y2);
+          if(sg.water&&T.water){ const a=sg.water===2?1.42:1.62, sN=segs[(b+(SI[s+1]-i1))%N], a1=a+sg.wk, a2=a+(sN.water===sg.water?sN.wk:5), wc=tn(T.water,fb), sh=w1>16?tn(SHORE,fb):null;   // the shore curves in from the side: a lake that began at one band drew a ruled line across the whole field
+            if(sg.water!==1){ poly(0,y1,0,y2,x2-a2*w2,y2,x1-a1*w1,y1,wc); if(sh) poly(x1-a1*w1,y1,x2-a2*w2,y2,x2-(a2-0.07)*w2,y2,x1-(a1-0.07)*w1,y1,sh); }
+            if(sg.water!==-1){ poly(Wd,y1,Wd,y2,x2+a2*w2,y2,x1+a1*w1,y1,wc); if(sh) poly(x1+a1*w1,y1,x2+a2*w2,y2,x2+(a2-0.07)*w2,y2,x1+(a1-0.07)*w1,y1,sh); } }
+          /* verge, kerb and road are one inside the other, so each is one shape and no seam can open between them */
+          if(w1>3){ quad(x1,w1*(1.18+VERGE),y1,x2,w2*(1.18+VERGE),y2,tn(T.verge,fb)); quad(x1,w1*1.18,y1,x2,w2*1.18,y2,tn(T.rumble,fb)); }
+          quad(x1,w1,y1,x2,w2,y2,tn(T.road,fb));
+          if(n<DD&&w1>14){ const wl=tn(T.roadWear,fb), e=tn(EDGE,fb);   /* the worn line every kart takes, and a solid white edge inside each kerb: the road's width, readable at speed */
+            quad(x1-w1*0.46,w1*0.115,y1,x2-w2*0.46,w2*0.115,y2,wl); quad(x1+w1*0.46,w1*0.115,y1,x2+w2*0.46,w2*0.115,y2,wl);
+            quad(x1-w1*0.93,w1*0.022,y1,x2-w2*0.93,w2*0.022,y2,e); quad(x1+w1*0.93,w1*0.022,y1,x2+w2*0.93,w2*0.022,y2,e); }
+          if(T.lane&&one&&w1>7) quad(x1,w1*0.03,y1,x2,w2*0.03,y2,tn(T.lane,fb));
+          if(LINE_ON&&n<70&&n>-8&&w1>8){ cx.globalAlpha=0.5*Math.min(1,(70-n)/20); quad(x1+idealX(b)*w1,w1*0.045,y1,x2+idealX(b+1)*w2,w2*0.045,y2,'#FFD34A'); cx.globalAlpha=1; }   /* EASY ONLY: the racing line (§2.3) */
+          if(b>=LINE_AT&&b<LINE_AT+2&&w1>5){ for(let k=0;k<12;k++){ const u0=-1+k/6, u1=u0+1/6; poly(x1+u0*w1,y1,x2+u0*w2,y2,x2+u1*w2,y2,x1+u1*w1,y1,tn(CHQ[(k+b)&1],fb)); } }
+          if(sg.grid!=null&&one&&w1>12){ quad(x1+sg.grid*w1,w1*0.24,y1,x2+sg.grid*w2,w2*0.24,y2,'rgba(255,255,255,.85)'); }
+          else if(one&&w1>12){ const g2=segs[(b+N-1)%N].grid; if(g2!=null&&b<30) for(const k of [-1,1]) quad(x1+(g2+k*0.225)*w1,w1*0.015,y1,x2+(g2+k*0.225)*w2,w2*0.015,y2,'rgba(255,255,255,.7)'); }
+          if(!_join&&n<=DD) _join={x:x1,y:y1,w:w1}; }
+        while(sp>=0){ const n2=sp-BK, lag=Math.max(1,Math.round((n2+kN)*0.06)); if(sp-lag<i1&&s>0) break;
+          while(di<nd&&LIVE[di].n>=n2-fk+camN) drawMover(LIVE[di++],HX,K,HZ);
+          if(sp>=i0) drawBand(sp,n2,at(sp),HX,K,HZ,camHe,Yk,camX,zOf(sp),DD); sp--; } }
+      while(di<nd) drawMover(LIVE[di++],HX,K,HZ);
+      drawAir(HZ);
+    }
+    /* what stands on one band: props, posts, landmarks, a railing, a hazard, the boxes */
+    function drawBand(i,n,b,HX,K,HZ,camHe,Yk,camX,z,DD){ const sg=segs[b], L=sg.sprites; if(!L.length&&!sg.strip&&!sg.haz&&!sg.box) return;
+      const x=Wd/2+HX*(RX[i]-camX)/z, y=HZ+K*(camHe-YH[b]+Yk)/z, hw=HX*roadW/z, nf=n<0?0:n;
+      for(let q=0;q<L.length;q++){ const sp=L[q], sx=x+hw*sp.off;
+        if(sp.kind==='post'){ if(n>66||sx<-9||sx>Wd+9) continue; cx.globalAlpha=Math.max(0,Math.min(1,(66-n)/22));
+          /* a slim white post with a red reflector band, and a shadow thrown along the ground so it is planted */
+          const ph=hw*POST_H, pw2=Math.max(1,ph*0.086), fb=FOGB[nf];
+          cx.fillStyle='rgba(30,40,25,.20)'; cx.fillRect(sx-pw2*0.5,y-pw2*0.4,pw2*3,pw2*0.8);
+          cx.fillStyle=tn(POST_W,fb); cx.fillRect(sx-pw2/2,y-ph,pw2,ph); cx.fillStyle=tn(POST_R,fb); cx.fillRect(sx-pw2/2,y-ph*0.86,pw2,Math.max(1,ph*0.17)); cx.globalAlpha=1; continue; }
+        if(sp.kind==='tuft'){ if(n>DD*0.62) continue; const t=sp.t||(sp.t=GPS.tex('tuft',sp.v,WORLD)), dw=t.bw*hw*(0.8+sp.k*0.7), dh=dw*t.bh/t.bw; if(sx+dw<0||sx-dw>Wd) continue;
+          cx.globalAlpha=Math.max(0,Math.min(1,(DD*0.62-n)/18)); GPS.blit(cx,t.cv,sx-dw/2,y-dh,dw,dh,fogAt(nf),FOG_RGB); cx.globalAlpha=1; continue; }
+        if(n>=sp.far) continue; const a=(sp.far-n)/(sp.far*0.15); if(a<1) cx.globalAlpha=Math.max(0,a); drawPropSp(sx,y,hw,sp,nf); if(a<1) cx.globalAlpha=1; }
+      /* STRIPS run along the road — a farm fence, a bridge railing — between a band's two edges, so they bend with it */
+      if(sg.strip&&n<100){ const b2=(b+1)%N, z2=z+segLen, x2=Wd/2+HX*(RX[i+1]-camX)/z2, y2=HZ+K*(camHe-YH[b2]+Yk)/z2, w2=HX*roadW/z2, isF=sg.strip==='fence', o=isF?1.62:1.36, col=tn(isF?FENCEC:RAILC,FOGB[nf]);
+        cx.globalAlpha=n>60?Math.max(0,(100-n)/40):1; for(const sd of [-1,1]){ const ax=x+sd*o*hw, bx=x2+sd*o*w2; if((ax<0&&bx<0)||(ax>Wd&&bx>Wd)) continue;
+          for(let k=0;k<2;k++){ const h=isF?(k?0.25:0.13):(k?0.3:0.16); poly(ax,y-h*hw,bx,y2-h*w2,bx,y2-(h+0.028)*w2,ax,y-(h+0.028)*hw,col); }
+          if(b%(isF?2:3)===0){ const pw=0.035*hw, ph=(isF?0.3:0.34)*hw; cx.fillStyle=col; cx.fillRect(ax-pw/2,y-ph,pw,ph); } } cx.globalAlpha=1; }
+      if(n>98) return; const al=n>78?(98-n)/20:1;
+      if(sg.haz){ const h=sg.haz, sx=x+hw*h.off, im=sgTex(h.kind); cx.globalAlpha=al;
+        if(h.kind==='cop'){ const cw=hw*COP_W, ch=cw*(im?im.height/im.width:0.86); if(im) cx.drawImage(im,sx-cw/2,y-ch*0.9,cw,ch);
+          const on=Math.floor(raceClock*2.5)%2===0; cx.fillStyle=on?'#FF3B4D':'#3B7BFF'; cx.beginPath(); cx.ellipse(sx,y-ch*0.86,cw*0.105,cw*0.047,0,0,7); cx.fill(); }   /* the light turns on the clock, slowly: keyed to the road it strobed 16 times a second */
+        else { const ow=hw*OIL_W, oh=ow*(im?im.height/im.width:0.8); if(im) cx.drawImage(im,sx-ow/2,y-oh*0.62,ow,oh); }
+        cx.globalAlpha=1; }
+      if(sg.box) for(let q=0;q<sg.box.length;q++){ const it=sg.box[q]; if(it.gone) continue;
+        /* the box floats and turns on the clock. It was keyed to the road, so at speed it shook eight times a second */
+        const w=hw*BOX_W, im=sgTex('item-box'), sx=x+hw*it.off, cy=y-w*0.86-Math.sin(raceClock*2.6+it.k)*w*0.09; cx.globalAlpha=al;
+        cx.fillStyle='rgba(0,0,0,.2)'; cx.beginPath(); cx.ellipse(sx,y,w*0.42,w*0.1,0,0,7); cx.fill();
+        cx.drawImage(HALO(),sx-w*1.15,cy-w*1.15,w*2.3,w*2.3);
+        if(im){ const bh=w*im.height/im.width, tl=Math.sin(raceClock*1.7+it.k)*0.12; cx.translate(sx,cy); cx.rotate(tl); cx.drawImage(im,-w/2,-bh/2,w,bh); cx.rotate(-tl); cx.translate(-sx,-cy); }
+        cx.globalAlpha=1; } }
+    let _halo=null; const HALO=()=>{ if(_halo) return _halo; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), r=g.createRadialGradient(64,64,8,64,64,64);
+      r.addColorStop(0,'rgba(190,240,255,.75)'); r.addColorStop(0.45,'rgba(140,220,255,.35)'); r.addColorStop(1,'rgba(140,220,255,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); return (_halo=c); };
+    const bubble=(x,y,w,t)=>{ cx.strokeStyle='rgba(150,220,255,.9)'; cx.lineWidth=Math.max(1.5,w*0.02); cx.beginPath(); cx.ellipse(x,y-w*0.56,w*0.68,w*0.72,0,0,7); cx.fillStyle='rgba(150,215,255,.14)'; cx.fill(); cx.stroke();
+      cx.strokeStyle='rgba(255,255,255,.7)'; cx.beginPath(); cx.ellipse(x,y-w*0.56,w*0.58,w*0.62,0,3.5+Math.sin(t)*0.2,4.4+Math.sin(t)*0.2); cx.stroke(); };
+    const spinMark=(x,y,w)=>{ cx.strokeStyle='rgba(255,255,255,.9)'; cx.lineWidth=Math.max(1.5,w*0.05); const a0=bumpT*9; for(const k of [0,Math.PI]){ cx.beginPath(); cx.arc(x,y-w*1.2,w*0.28,a0+k,a0+k+1.9); cx.stroke(); } };   /* a spin is drawn (two arcs over the kart), never an emoji */
+    const TAGS=new Map(); const tagOf=r=>{ let c=TAGS.get(r); if(c) return c; c=document.createElement('canvas'); const g=c.getContext('2d'); g.font="800 26px 'Hanken',sans-serif"; const w=Math.ceil(g.measureText(r.name).width)+32; c.width=w; c.height=52; const q=c.getContext('2d');
+      q.fillStyle='rgba(26,18,48,.82)'; kRR(q,0,0,w,40,20); q.fill(); q.beginPath(); q.moveTo(w/2-9,39); q.lineTo(w/2+9,39); q.lineTo(w/2,51); q.closePath(); q.fill(); q.fillStyle=r.col; q.beginPath(); q.arc(15,20,6,0,7); q.fill(); q.font="800 26px 'Hanken',sans-serif"; q.fillStyle='#fff'; q.textBaseline='middle'; q.fillText(r.name,25,21.5); TAGS.set(r,c); return c; };
+    function drawMover(o,HX,K,HZ){
+      if(o.t==='me'){ drawMe(); return; }
+      const hw=o.sc*roadW*Wd/2, w=hw*0.11, kw=w*(KART_W/0.11); if(o.sx+kw<0||o.sx-kw>Wd) return; cx.globalAlpha=o.a;
+      if(o.t==='ghost'){ kartDraw(cx,o.sx,o.sy,kw,{style:KART,body:'#E8F4FF',driver:avImg(heroKart),yaw:0,wheel:wheelPh,t:bumpT,lift:0}); cx.globalAlpha=1; return; }
+      const r=o.r, sp=r.spin>0;
+      kartDraw(cx,o.sx,o.sy,kw,{style:r.kart,body:r.col,driver:avImg(r.face),yaw:sp?Math.sin(bumpT*14)*0.9:r.yaw, roll:-r.yaw*0.06, wheel:(wheelPh+r.ph)%1, t:bumpT+r.ph*9, boost:r.boostT>0, lift:-Math.sin(bumpT*8.5+r.ph*7)*0.25*Math.min(1,r.v/maxV)});
+      if(sp) spinMark(o.sx,o.sy,kw); if(r.shield>0) bubble(o.sx,o.sy,kw,bumpT);
+      /* the one you are chasing wears a name: who it is, and that there is someone to catch */
+      if(r===_chase&&o.a===1&&kw>12){ const c=tagOf(r), h=PORT?24:28, tw=h*c.width/c.height, ty=o.sy-kw*1.42-h; if(ty>horizonY*0.36) cx.drawImage(c,Math.max(2,Math.min(Wd-tw-2,o.sx-tw/2)),ty,tw,h); }
+      cx.globalAlpha=1; }
+    let _chase=null;
+    function drawMe(){
       /* THE KART IS DRAWN WHERE IT IS. Its offset from centre is measured in the same
          projection as the road — hwK is the road's half-width at the kart's line — so
          "half a road-width right of the middle" is half a road-width on screen, and a
          kart on the grass is drawn on the grass. It is KART_W of the road wide, the same
          scale the rivals are drawn at, so a rival alongside is the same size as you.
-         It no longer ROTATES: a turn is the kart yawing (SB_KART_ART), not the picture
-         tilting. */
-      /* THE KART'S SIZE IS A CONSTANT. It used to come from _nearW, the width of the
-         nearest road band — and the nearest band changes every time one scrolls past
-         (46 times a second flat out), so the kart grew and snapped back by 4.5% on every
-         band: the "shaking". The road's half-width at a screen line is exact and fixed
-         (flat road: scale = (y-horizon)*2/(camH*Ht)), so size and offset come from that. */
+         It never ROTATES: a turn is the kart yawing (SB_KART_ART), not the picture tilting.
+         Its size comes from the camera's distance alone, never from a road band (which changes 46
+         times a second: the old "shaking"). */
       const hwAt=y=>((y-horizonY)*2/(camH*Ht))*roadW*Wd/2;
-      const py=Ht-hwAt(Ht)*KART_W*0.13, hwK=hwAt(py), pw=hwK*KART_W;
+      const py=horizonY+camDepth*Ht/2*camH/CAMZ, hwK=hwAt(py), pw=hwK*KART_W;
       const px=Wd/2 + (playerX-camLag)*hwK;
       _kartPx=px; _kpy=py; _kpw=pw;       // for the feel probe, and where the puffs leave from
-      const vfk=v/maxV, rough=offGrass&&v>1?(Math.sin(bumpT*23)*1.1+Math.sin(bumpT*37)*0.6):0;
-      kartDraw(cx,px,py,pw,{style:KART,body:PAINT,driver:avImg(heroKart),
-        yaw:yawS, roll:-yawS*0.07+Math.max(-1,Math.min(1,push/2.5))*0.03,
-        lift:-(Math.sin(bumpT*9)*0.3+Math.sin(bumpT*5.7)*0.2)*vfk+rough,
+      const vfk=v/maxV, rough=offGrass&&v>1?(Math.sin(bumpT*23)*1.1+Math.sin(bumpT*37)*0.6):Math.abs(playerX)>0.84&&v>1?Math.sin(bumpT*41)*0.7:0;
+      if(drifting&&_kpw){ const c=driftT>=1.6?'255,150,40':driftT>=0.8?'110,190,255':'255,255,255'; cx.globalAlpha=0.55+0.3*Math.sin(bumpT*31); for(const k of [-1,1]) cx.drawImage(puffTex(c),px+k*0.36*pw-pw*0.17,py-pw*0.2,pw*0.34,pw*0.3); cx.globalAlpha=1; }
+      const lp=LP; lp.yaw=0; kartDraw(cx,px,py,pw,{style:KART,body:PAINT,driver:avImg(heroKart),
+        yaw:yawS+bendYaw, roll:-yawS*0.075+Math.max(-1,Math.min(1,push/2.5))*0.035,
+        lift:-(Math.sin(bumpT*9)*0.3+Math.sin(bumpT*5.7)*0.2)*vfk+rough-hopY,
         wheel:wheelPh, brake:braking&&v>maxV*0.3, boost:boostT>0, t:bumpT, lod:false});
+      if(pSpinT>0) spinMark(px,py,pw);
       /* the puffs sit in front of the kart: they are leaving it toward the camera */
-      parts.forEach(q=>{ const a=q.a*(q.life/q.max); if(a<=0.01) return;
-        cx.globalAlpha=a; cx.drawImage(puffTex(q.col),q.x-q.r*1.6,q.y-q.r*1.6,q.r*3.2,q.r*3.2); });
+      for(let i=0;i<parts.length;i++){ const q=parts[i]; if(q.life<=0) continue; const a=q.a*(q.life/q.max); if(a<=0.01) continue;
+        cx.globalAlpha=a; cx.drawImage(puffTex(q.col),q.x-q.r*1.6,q.y-q.r*1.6,q.r*3.2,q.r*3.2); }
       cx.globalAlpha=1;
-      if(shieldT>0){ cx.strokeStyle='rgba(120,205,255,.85)'; cx.lineWidth=3; cx.beginPath(); cx.ellipse(px,py-pw*0.6,pw*0.66,pw*0.72,0,0,7); cx.stroke();
-        cx.fillStyle='rgba(150,215,255,.14)'; cx.fill(); }
-      /* SPEED YOU CAN SEE. The HUD read 115 and the picture read parked: nothing on
-         screen changed between half throttle and flat out, so there was no reason to
-         feel fast and no reason to lift. Two cheap terms, both keyed to v/maxV and both
-         silent below ~55% so slow driving stays clean:
-           STREAKS rake outward from the vanishing point — the air going past;
-           the VIGNETTE tightens, which is what tunnel vision at speed actually feels
-           like and costs one gradient.
-         Boost rides the same code at full strength rather than being its own effect. */
-      const vff=Math.max(0, (v/maxV-0.55)/0.45), spd=boostT>0?1:Math.min(1,vff);
-      if(spd>0.02){
-        const vx=_lastSeg?_lastSeg.x:Wd/2, vy=horizonY;
-        /* CLIPPED TO THE GROUND. Radiating from the vanishing point puts half the rays
-           in the sky, where they read as scratches on the lens or contrails over a
-           painted landscape — the backdrop is the one part of this scene that was
-           already beautiful and the last thing to rake lines across. Air rushing past
-           belongs on the ground plane, so that is where they are drawn. */
-        cx.save(); cx.beginPath(); cx.rect(0,horizonY+2,Wd,Ht-horizonY); cx.clip();
-        cx.globalAlpha=0.30*spd;
-        cx.strokeStyle=boostT>0?'rgba(255,245,205,.9)':'rgba(255,255,255,.75)';
-        cx.lineWidth=Math.max(1.4,Wd*0.0022);
-        /* PERIPHERAL ONLY. Rays drawn all the way round the vanishing point crossed the
-           middle of the field as long diagonals — scratches on the grass, not air. Real
-           motion is felt at the EDGES of vision, so a streak is kept only if it ends out
-           in the outer third, and it is short. Nothing is drawn through the part of the
-           screen the player is actually reading. */
-        const N=boostT>0?18:14, EDGE=Wd*0.29;
-        for(let i=0;i<N;i++){ const a=(i/N)*Math.PI*2+pos*0.00006;
-          const r0=Wd*(0.30+0.06*((i*7)%3)), r1=r0+Wd*(0.07+0.13*spd);
-          const ex=vx+Math.cos(a)*r1, ey=vy+Math.sin(a)*r1*0.72;
-          if(Math.abs(ex-Wd/2)<EDGE || ey<horizonY+4) continue;
-          cx.beginPath();
-          cx.moveTo(vx+Math.cos(a)*r0, vy+Math.sin(a)*r0*0.72);
-          cx.lineTo(ex,ey); cx.stroke(); }
-        cx.restore();
-        const vg=cx.createRadialGradient(Wd/2,Ht*0.52,Wd*(0.40-0.10*spd), Wd/2,Ht*0.52,Wd*0.78);
-        vg.addColorStop(0,'rgba(12,10,26,0)'); vg.addColorStop(1,'rgba(12,10,26,'+(0.30*spd).toFixed(3)+')');
-        cx.fillStyle=vg; cx.fillRect(0,0,Wd,Ht);
-      }
-      /* the near field sits closest to the camera and under the kart's own shadow;
-         without this the bottom of the frame is the same flat value as the middle
-         distance and the whole ground plane floats */
-      const nearG=cx.createLinearGradient(0,Ht*0.72,0,Ht);
-      nearG.addColorStop(0,'rgba(24,26,16,0)'); nearG.addColorStop(1,'rgba(24,26,16,.20)');
-      cx.fillStyle=nearG; cx.fillRect(0,Ht*0.72,Wd,Ht*0.28);
-      if(spinFlashT>0){ cx.save(); cx.globalAlpha=Math.min(0.5,spinFlashT); cx.fillStyle='#2A1E14'; cx.fillRect(0,0,Wd,Ht); cx.restore(); }
-      hudT+=0.016; if(hudT>0.15){ hudT=0; updateHud(); }
-      if(mode==='count'&&countT>0){ cx.save(); cx.textAlign='center';
-        cx.font='800 54px Fraunces,serif'; cx.fillStyle='#fff'; cx.strokeStyle='rgba(20,20,50,.6)'; cx.lineWidth=7;
-        const n=Math.ceil(countT*3/1.0); const txt=countT<0.33?'GO!':String(Math.ceil(countT*3));
-        cx.strokeText(txt,Wd/2,Ht*0.42); cx.fillText(txt,Wd/2,Ht*0.42); cx.restore(); }
-    }
+      if(shieldT>0&&(shieldT>1.5||Math.floor(shieldT*6)%2===0)) bubble(px,py,pw,bumpT); }
+    const LP={yaw:0};
+    /* what is over the whole picture: the air going past, the edges closing in, a boost's glow, the lamps */
+    function drawAir(HZ){ const g=SCN_G, vff=Math.max(0,(v/maxV-0.55)/0.45), hot=boostT>0?1:0, spd=hot?1:Math.min(1,vff);
+      cx.fillStyle=g.near; cx.fillRect(0,Ht*0.72,Wd,Ht*0.28);
+      if(spd>0.02&&!STILL){
+        /* STREAKS on the ground plane only, out at the edges of the screen where speed is felt: nothing is
+           drawn across the part of the road the player is reading, and nothing across the sky */
+        cx.globalAlpha=(hot?0.5:0.26)*spd; cx.strokeStyle=hot?'#FFF3CC':'#FFFFFF'; cx.lineWidth=Math.max(1.4,Wd*0.0022); const M=hot?22:12;
+        for(let i=0;i<M;i++){ const sd=i&1?1:-1, h=((i*0.6180339)%1), t=(raceClock*(1.7+h)+h*7)%1, r0=0.34+t*0.5, r1=r0+0.05+0.09*spd, ay=0.16+0.84*((i*0.381966)%1);
+          cx.beginPath(); cx.moveTo(Wd/2+sd*Wd*r0,HZ+(Ht-HZ)*ay*r0*1.6); cx.lineTo(Wd/2+sd*Wd*r1,HZ+(Ht-HZ)*ay*r1*1.6); cx.stroke(); }
+        cx.globalAlpha=spd; cx.fillStyle=g.vig; cx.fillRect(0,0,Wd,Ht); if(hot){ cx.globalAlpha=0.55+0.25*Math.sin(raceClock*18); cx.fillStyle=g.hot; cx.fillRect(0,0,Wd,Ht); } cx.globalAlpha=1; }
+      if(spinFlashT>0){ cx.globalAlpha=Math.min(0.32,spinFlashT*0.8); cx.fillStyle='#2A1E14'; cx.fillRect(0,0,Wd,Ht); cx.globalAlpha=1; }
+      if(offGrass&&mode==='race'){ /* the way back: arrows on the side the road is on */
+        const dir=playerX>0?-1:1, s=Math.min(46,Wd*0.075), y=horizonY+(Ht-horizonY)*0.42; for(let k=0;k<3;k++){ cx.globalAlpha=0.35+0.65*Math.max(0,Math.sin(raceClock*7-k*0.9)); cx.strokeStyle='rgba(30,16,50,.55)'; cx.lineWidth=s*0.42; cx.lineCap='round'; cx.lineJoin='round'; const x=Wd/2+dir*(k-1)*s*1.05;
+          for(let p=0;p<2;p++){ if(p){ cx.strokeStyle='#FFD34A'; cx.lineWidth=s*0.24; } cx.beginPath(); cx.moveTo(x-dir*s*0.25,y-s*0.5); cx.lineTo(x+dir*s*0.25,y); cx.lineTo(x-dir*s*0.25,y+s*0.5); cx.stroke(); } } cx.globalAlpha=1; cx.lineCap='butt'; cx.lineJoin='miter'; }
+      if((mode==='count'||goT>0)&&countFrom>1.5) lamps(HZ);
+      if(mode==='finish'&&!STILL) confetti(); }
+    /* THREE LAMPS AND A GREEN: hung over the road where every screen can see them */
+    let goT=0;
+    function lamps(HZ){ const s=Math.max(15,Math.min(30,Wd*0.046)), y=horizonY+(Ht-horizonY)*0.16, go=goT>0, lit=go?3:Math.max(0,Math.min(3,Math.ceil((2.4-countT)/0.8))), up=go?(1-goT)*(1-goT)*Ht*0.5:0; cx.globalAlpha=go?Math.max(0,Math.min(1,goT*2)):1;
+      cx.fillStyle='rgba(18,12,32,.88)'; kRR(cx,Wd/2-s*4.4,y-s*1.5-up,s*8.8,s*3,s*0.8); cx.fill(); cx.strokeStyle='rgba(255,255,255,.22)'; cx.lineWidth=2; cx.stroke();
+      for(let k=0;k<3;k++){ const x=Wd/2+(k-1)*s*2.7, on=k<lit, c=go?'60,230,120':'255,64,48'; if(on) cx.drawImage(puffTex(c),x-s*2.1,y-s*2.1-up,s*4.2,s*4.2); cx.fillStyle=on?'rgb('+c+')':'#3A3048'; cx.beginPath(); cx.arc(x,y-up,s,0,7); cx.fill(); cx.fillStyle='rgba(255,255,255,'+(on?'.6':'.14')+')'; cx.beginPath(); cx.ellipse(x-s*0.3,y-s*0.38-up,s*0.32,s*0.2,-0.6,0,7); cx.fill(); }
+      cx.globalAlpha=1; }
+    const CONF=['#F0B429','#E2452F','#36B7A8','#6C8CFF','#FF8FB3','#FFFFFF'];
+    function confetti(){ for(let i=0;i<90;i++){ const a=(i*0.6180339)%1, b=(i*0.754877)%1, c=(i*0.569840)%1, t=finT*(0.42+b*0.4)-c*0.35; if(t<0||t>1.15) continue; const x=(a+Math.sin(finT*2+i)*0.02)*Wd, y=t*Ht*1.05-20, w=Math.max(5,Wd*0.009)*(0.7+b*0.7);
+        cx.fillStyle=CONF[i%6]; cx.fillRect(x-w/2,y,w*Math.abs(Math.cos(finT*6+i*1.7)),w*1.5); } }
     /* the position marker wears the chosen racer's face, not a generic bee */
-    const meMark=(function(){ try{ const s=window.SB_AVATAR&&window.SB_AVATAR(HERO,20); return s?('<span class="sg-pb-av">'+s+'</span>'):'🐝'; }catch(e){ return '🐝'; } })();
-    /* position bar: everyone's progress at a glance */
+    /* THE HUD IS WRITTEN, NEVER REBUILT. Six times a second the whole position bar (four avatars and a flag)
+       was torn down and made again with innerHTML; now every node is made once and only what changed is touched. */
+    const HUD=(()=>{ const $=q=>host.querySelector(q), pb=$('#sg-pb'), avOf=(id,z)=>{ try{ return (window.SB_AVATAR&&SB_AVATAR(id,z))||''; }catch(e){ return ''; } };
+      const mk=(cls,html,col,title)=>{ const t=document.createElement('span'), d=document.createElement('span'); t.className='sg-pb-t'; d.className='sg-pb-dot'+cls; d.innerHTML=html; if(col) d.style.background=col; if(title) d.title=title; t.appendChild(d); pb.appendChild(t); return t; };
+      const dots=rivals.map((r,i)=>mk(i%2?' lo':' hi',avOf(r.face,18),r.col,r.name)), me=mk(' me','<span class="sg-pb-av">'+avOf(HERO,24)+'</span>');
+      return { place:$('#sg-pos b'), lap:$('#sg-lap'), spd:$('#sg-spd'), dots, me, last:{} }; })();
+    const put1=(k,el,s)=>{ if(HUD.last[k]!==s){ HUD.last[k]=s; if(el.firstChild&&el.firstChild.nodeType===3) el.firstChild.data=s; else el.textContent=s; } };
+    const slide=(k,el,z)=>{ const s=(Math.max(0,Math.min(99,z/TOTAL*100))).toFixed(1); if(HUD.last[k]!==s){ HUD.last[k]=s; el.style.transform='translateX('+s+'%)'; } };
     function updateHud(){
-      const ahead=rivals.filter(r=>r.z>pos).length; const place=ahead+1;
-      host.querySelector('#sg-pos').innerHTML=['1st','2nd','3rd','4th','5th'][place-1]+' <i>/ '+(CFG.rivals+1)+'</i>';
-      if(!held) renderHold();
-      host.querySelector('#sg-lap').textContent='Lap '+Math.min(CFG.laps,lap)+'/'+CFG.laps;
-      host.querySelector('#sg-spd').textContent=Math.round(v/maxV*180)+' km/h';
-      const pb=host.querySelector('#sg-pb');
-      let dots='<i class="sg-pb-road"></i><b class="sg-pb-flag">'+GP_FLAG()+'</b>';
-      rivals.forEach((r,i)=>{ const pct=Math.min(99,r.z/TOTAL*100);
-        if(r._av==null){ try{ r._av=(window.SB_AVATAR&&SB_AVATAR(r.face,16))||''; }catch(e){ r._av=''; } }
-        dots+='<span class="sg-pb-dot" style="left:'+pct.toFixed(1)+'%;top:'+(i%2?72:28)+'%;background:'+r.col+'" title="'+esc2(r.name)+'">'+r._av+'</span>'; });
-      dots+='<span class="sg-pb-dot me" style="left:'+Math.min(99,pos/TOTAL*100).toFixed(1)+'%">'+meMark+'</span>';
-      pb.innerHTML=dots;
-    }
+      put1('p',HUD.place,ORD1[result?result.place:placeNow()]); if(!held) renderHold();
+      put1('l',HUD.lap,lap>=CFG.laps?'Last lap':'Lap '+Math.min(CFG.laps,lap)+'/'+CFG.laps);
+      put1('s',HUD.spd,Math.round(v/maxV*180)+' km/h');
+      for(let i=0;i<rivals.length;i++) slide(i,HUD.dots[i],rivals[i].z); slide('me',HUD.me,pos);
+      let ch=null; for(let i=0;i<rivals.length;i++){ const r=rivals[i]; if(!r.fin&&r.z>pos+segLen*4&&(!ch||r.z<ch.z)) ch=r; } _chase=ch; }
 
-    /* ---- loop ---- */
     /* ---- loop: real time, fixed step (spec §1.4, sgLoop) ----
        Physics advances in 1/120 s steps, as many as real time needs, so a race takes the same
-       time on a slow phone as on a fast laptop (GP7); the picture is drawn once a frame, the
-       world carried forward by the part-step left over so nothing judders between steps. */
+       time on a slow phone as on a fast laptop (GP7). The picture is drawn once a frame, BETWEEN the
+       last two steps: everything that moves (you, the camera, every rival) is put at its place at that
+       moment, so nothing judders. Only the kart's distance used to be carried forward. */
     const loopFn=window.sgLoop;   // the engine kit's one clock (it also holds while a miss card is up)
-    function step(dt){ if(over) return;
-      if(mode==='count'){ countT-=dt; if(countT<=0){ mode='race'; } return; }
-      if(mode==='race') update(dt); }
-    /* PERFORMANCE (§2.9): drawDist 100 → 70 under 50fps and back above 58; puffs capped 120,
-       halved while slow. Measured on the frame clock, not guessed from the device. */
+    let _pp=0, _px=0, _pc=0, _py=0, finT=0, hudAt=0, seenPlace=0, seenAt=0, closeSaid=false, bumpAt=-9, _lit=0;
+    function keep(){ _pp=pos; _px=playerX; _pc=camLag; _py=yawS; for(let i=0;i<rivals.length;i++){ const r=rivals[i]; r.pz=r.z; r.px=r.x; r.pyaw=r.yaw; } }
+    /* the race takes its place on the grid, and the lamps come on */
+    function startGrid(){ countT=countFrom=3.2; introT=STILL?0:1; _lit=0; mode='count'; hudAt=0; }
+    function step(dt){ if(over&&mode!=='finish') return;
+      keep(); raceClock+=dt; if(shakeT>0) shakeT-=dt; if(goT>0) goT=Math.max(0,goT-dt*1.1);
+      if(mode==='count'){ countT-=dt; bumpT+=dt; introT=Math.max(0,introT-dt/1.7);
+        if(countFrom>1.5){ const lit=Math.ceil((2.4-countT)/0.8); if(lit>_lit&&lit<=3){ _lit=lit; SND.beep(false); } }
+        if(countT<=0){ if(countFrom>1.5){ goT=1; SND.beep(true); ban('Go!','big',900,2); } mode='race'; } return; }
+      if(mode==='race'){ let ts=1; if(introT>0) introT=Math.max(0,introT-dt/1.7);
+        if(slowT>0){ slowT=_fast?0:Math.max(0,slowT-dt); const q=1-slowT/1.1; ts=0.3+0.7*q*q; }
+        update(dt*ts); return; }
+      if(mode==='finish') coast(dt); }
+    /* PERFORMANCE (§2.9): drawDist 100 → 70 under 50fps and back above 58; puffs capped 120, halved while
+       slow. Measured on the frame clock, not guessed from the device. It is how far the FINE detail reaches
+       (tufts, the worn line), and that reach (ddE) moves a little a frame: rivals, boxes and landmarks used
+       to blink out and back each time it flipped, 16 times in 40 s on a phone. */
     let _fps=60, _fT=0, _slow=false, _ddPin=0;   // _ddPin: a test measuring the world at a fixed range pins it (window._race.pinDraw)
-    function render(alpha){ const now=performance.now(); if(_fT){ const f=1000/Math.max(1,now-_fT); _fps+=(Math.min(120,f)-_fps)*0.05; } _fT=now;
-      if(_ddPin) drawDist=_ddPin; else if(!_slow&&_fps<50){ _slow=true; drawDist=70; } else if(_slow&&_fps>58){ _slow=false; drawDist=100; }
-      if(mode!=='race'){ draw(); return; }
-      const a=Math.max(0,Math.min(1,alpha||0))/120, p0=pos, z0=rivals.map(r=>r.z);
-      pos+=v*a; rivals.forEach(r=>{ r.z+=(r.v||0)*a; });
-      try{ draw(); } finally { pos=p0; rivals.forEach((r,i)=>{ r.z=z0[i]; }); } }
+    function render(alpha){ const now=performance.now(); if(_fT){ const f=1000/Math.max(1,now-_fT); _fps+=(Math.min(120,f)-_fps)*0.05; if(_fps<44) slowFor+=1/Math.max(4,f); } _fT=now;
+      if(_ddPin) drawDist=ddE=_ddPin; else { if(!_slow&&_fps<50){ _slow=true; drawDist=70; } else if(_slow&&_fps>58){ _slow=false; drawDist=100; }
+        ddE+=Math.max(-0.5,Math.min(0.5,drawDist-ddE)); }
+      const a=Math.max(0,Math.min(1,alpha||0)), P0=pos, X0=playerX, C0=camLag, Y0=yawS;
+      /* a hook (or a lap probe) that moved the race is a cut, not a motion: nothing is drawn between */
+      if(Math.abs(P0-_pp)<segLen*3){ pos=_pp+(P0-_pp)*a; playerX=_px+(X0-_px)*a; camLag=_pc+(C0-_pc)*a; yawS=_py+(Y0-_py)*a; }
+      for(let i=0;i<rivals.length;i++){ const r=rivals[i]; r.tz=r.z; r.tx=r.x; r.tyaw=r.yaw; if(Math.abs(r.z-r.pz)<segLen*3){ r.z=r.pz+(r.z-r.pz)*a; r.x=r.px+(r.x-r.px)*a; r.yaw=r.pyaw+(r.yaw-r.pyaw)*a; } }
+      const sh=shakeT>0&&!STILL?shakeT/0.3:0;
+      try{ if(sh) cx.setTransform(dpr,0,0,dpr,Math.round(Math.sin(raceClock*71)*2.4*sh*dpr),Math.round(Math.cos(raceClock*59)*2.4*sh*dpr)); draw(); }   // whole pixels: a part of one opens a hairline between every two bands
+      finally { if(sh) cx.setTransform(dpr,0,0,dpr,0,0); pos=P0; playerX=X0; camLag=C0; yawS=Y0; for(let i=0;i<rivals.length;i++){ const r=rivals[i]; r.z=r.tz; r.x=r.tx; r.yaw=r.tyaw; } }
+      if(now-hudAt>=100){ hudAt=now; updateHud(); banOff(); raceTalk(now);
+        if(mode==='race'||mode==='finish') SND.tick(v/maxV,offGrass,drifting,boostT>0); else if(mode==='count') SND.tick(0.1+0.09*_lit,false,false,false); } }
+    /* what the race says about itself, looked at ten times a second: a place won or lost (once it has held
+       for a moment, so two karts level with each other do not chatter), and a finish that is close */
+    function raceTalk(now){ if(mode!=='race') return; const p=placeNow();
+      if(p!==seenPlace){ if(!seenPlace||raceT<2.5){ seenPlace=p; seenAt=now; } else if(!seenAt) seenAt=now; else if(now-seenAt>260){
+          if(p<seenPlace){ ban(p===1?'You lead!':ORD1[p]+' place!','good',1100,1); SND.up(); } else ban('Down to '+ORD1[p],'bad',1000,0);
+          seenPlace=p; seenAt=0; } } else seenAt=0;
+      if(!closeSaid&&TOTAL-pos<segLen*150&&TOTAL-pos>segLen*30){ for(let i=0;i<rivals.length;i++) if(!rivals[i].fin&&Math.abs(rivals[i].z-pos)<segLen*9){ closeSaid=true; ban('Photo finish!','big',1500,3); break; } } }
+
     /* Puffs are spawned where the kart was DRAWN (last frame's px/py/pw), so they leave
-       from the pipes and the tyres, then drift toward the camera and fade. */
-    let _kpy=0, _kpw=0;
+       from the pipes and the tyres, then drift toward the camera and fade. One pool of 120, made once. */
+    const parts=[]; for(let i=0;i<120;i++) parts.push({x:0,y:0,vx:0,vy:0,r:0,gr:0,life:0,max:1,col:'',a:0});
+    const puffN=()=>{ let n=0; for(let i=0;i<parts.length;i++) if(parts[i].life>0) n++; return n; };
     /* a puff is a soft cloud, not a disc: one radial-gradient sprite per colour, built once */
     const _puffTex={};
     function puffTex(col){ if(_puffTex[col]) return _puffTex[col];
@@ -3296,16 +3305,15 @@
       const rg=g2.createRadialGradient(32,32,0,32,32,32);
       rg.addColorStop(0,'rgba('+col+',1)'); rg.addColorStop(0.45,'rgba('+col+',.7)'); rg.addColorStop(1,'rgba('+col+',0)');
       g2.fillStyle=rg; g2.fillRect(0,0,64,64); return (_puffTex[col]=pc); }
-    function puff(x,y,vx,vy,r,gr,life,col,a){ if(parts.length<(_slow?60:120)) parts.push({x,y,vx,vy,r,gr,life,max:life,col,a}); }
-    function kartFx(dt){
-      for(let i=parts.length-1;i>=0;i--){ const q=parts[i]; q.life-=dt; if(q.life<=0){ parts.splice(i,1); continue; }
-        q.x+=q.vx*dt; q.y+=q.vy*dt; q.r+=q.gr*dt; q.vx*=0.97; }
-      if(!_kpw) return; const vf=v/maxV, P=_kpw, X=_kartPx, Y=_kpy;
-      const rate=(r)=>Math.random()<r*dt;
-      if(vf>0.05 && rate(boostT>0?34:10+vf*8)) [-0.08,0.08].forEach(k=>puff(X+k*P,Y-0.11*P,(Math.random()-0.5)*P*0.3,P*(0.5+Math.random()*0.4),P*0.04,P*0.16,0.45,boostT>0?'255,190,120':trailCol(),boostT>0?0.4:0.28));
+    function puff(x,y,vx,vy,r,gr,life,col,a){ const cap=_slow?60:120; let q=null, n=0; for(let i=0;i<parts.length;i++){ if(parts[i].life>0) n++; else if(!q) q=parts[i]; } if(!q||n>=cap) return;
+      q.x=x; q.y=y; q.vx=vx; q.vy=vy; q.r=r; q.gr=gr; q.life=q.max=life; q.col=col; q.a=a; }
+    function kartFx(dt){ for(let i=0;i<parts.length;i++){ const q=parts[i]; if(q.life<=0) continue; q.life-=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.r+=q.gr*dt; q.vx*=0.985; }
+      if(!_kpw||_fast) return; const vf=v/maxV, P=_kpw, X=_kartPx, Y=_kpy, rn=Math.random;
+      const hit=r=>rn()<r*dt;
+      if(vf>0.05 && hit(boostT>0?34:9+vf*7)) for(let k=-1;k<2;k+=2) puff(X+k*0.08*P,Y-0.11*P,(rn()-0.5)*P*0.3,P*(0.5+rn()*0.4),P*0.04,P*0.16,0.45,boostT>0?'255,190,120':trailCol(),boostT>0?0.4:0.28);
       const onVerge=Math.abs(playerX)>0.9;
-      if(vf>0.08 && onVerge && rate(34)) [-1,1].forEach(k=>puff(X+k*0.37*P,Y-0.03*P,k*P*(0.3+Math.random()*0.5),P*(0.7+Math.random()*0.6),P*0.06,P*0.34,0.6,DUST,0.5));
-      if(braking && vf>0.45 && rate(26)) [-1,1].forEach(k=>puff(X+k*0.37*P,Y-0.02*P,k*P*0.2,P*(0.6+Math.random()*0.4),P*0.05,P*0.28,0.5,'245,245,248',0.45));
+      if(vf>0.08 && onVerge && hit(34)) for(let k=-1;k<2;k+=2) puff(X+k*0.37*P,Y-0.03*P,k*P*(0.3+rn()*0.5),P*(0.7+rn()*0.6),P*0.06,P*0.34,0.6,DUST,0.5);
+      if((braking||drifting) && vf>0.45 && hit(drifting?46:26)) for(let k=-1;k<2;k+=2) puff(X+k*0.37*P,Y-0.02*P,k*P*0.2,P*(0.6+rn()*0.4),P*0.05,P*0.28,0.5,'245,245,248',0.45);
     }
     /* the bot drivers the acceptance tests race with (window._race.bot): a racing-line driver
        that steers onto LINE and lifts for the tight bends, and a random one. Never in play. */
@@ -3331,35 +3339,41 @@
         if(go) fireHeld(); } }
     let ghost=null, gSamp=[], gBest=null, gAcc=0;
     const GKEY=opts.scene+'|'+diff;
-    try{ ghost=((window.SB_STORE&&SB_STORE.getJSON('gpGhost',{}))||{})[GKEY]||null; }catch(e){ ghost=null; }
+    try{ ghost=((window.SB_STORE&&SB_STORE.getJSON('gpGhost',{}))||{})[GKEY]||null; if(ghost&&ghost.v!==2) ghost=null; }catch(e){ ghost=null; }   // v 2: samples run from where the lap began (an older ghost would drive beside the road)
+    let steerS=0;                     // the wheel, a breath behind the thumb: the kart leans into a turn instead of jumping sideways
+    const CROSS=(z,a,b,wrap)=>wrap?(z>a||z<=b):(z>a&&z<=b);
     function update(dt){ raceT+=dt; lapT+=dt; if(!held) renderHold();   // the slot's ghost follows your place (a DOM write only when it changes)
       if(bot&&bot.drive) botDrive(dt);
       boostT=Math.max(0,boostT-dt); if(boostT===0) boostMul=1; shieldT=Math.max(0,shieldT-dt); spinFlashT=Math.max(0,spinFlashT-dt);
       pSpinT=Math.max(0,pSpinT-dt); pSlowT=Math.max(0,pSlowT-dt);
-      const seg=segs[Math.min(segs.length-1,Math.floor(pos/segLen))];
+      /* THE BAND UNDER THE KART, ON EVERY LAP. This read the last band of the track from lap 2 on
+         (pos was never wrapped), so for half the race no bend pushed, no drift charged and no bend
+         could be clean: the kart drove itself. tests/gp-smooth.cjs drives the same bend on both laps. */
+      const nb=Math.floor((pos%trackLen)/segLen)%N, seg=segs[nb];
       /* Steering was halved in an earlier tuning pass to stop a tap leaping across the
          road. It overshot: at 1.1 a full crossing took 1.8 SECONDS of holding, which is
          what "it's just self-driving, it's not gonna let me swerve" describes. Back to
          2.2 — the road crosses in 0.9s, a tap still nudges, and the kart answers. */
       const dxs=dt*2.2*Math.max(0.42,v/maxV);
-      playerX+=steer*dxs;
+      steerS+=(steer-steerS)*(1-Math.pow(0.5,dt/(steer?0.022:0.014)));
+      playerX+=steerS*dxs;
       /* THE ROAD PUSHES YOU OUT — WHILE IT BENDS, AND ONLY THEN. No memory (see CLAUDE.md
          "THE PUSH HAS NO MEMORY"): the bend under the kart NOW, times speed squared, times PULL. */
       const vf=v/maxV;
       push=(seg.curve||0)*vf*vf*PULL;
       playerX-=push*dt;
       playerX=Math.max(-1.2,Math.min(1.2,playerX));
-      /* the kart's LOOK: nose into the steer (not a card tilting), treads rolling with the
-         road, springs working harder the faster you go and hard on the grass */
-      yawS += ((steer*0.85+(pSpinT>0?Math.sin(raceT*16)*0.9:0)) - yawS)*(1-Math.pow(0.5,dt/0.09));
-      wheelPh = (wheelPh + (v/maxV)*dt*5.5)%1; bumpT+=dt;
+      /* the kart's LOOK: nose into the steer (not a card tilting), further in a drift, treads rolling with
+         the road, springs working harder the faster you go and hard on the grass */
+      yawS += ((steer*(drifting?1.15:0.85)+(pSpinT>0?Math.sin(raceT*16)*0.9:0)) - yawS)*(1-Math.pow(0.5,dt/0.09));
+      wheelPh = (wheelPh + (v/maxV)*dt*5.5)%1; bumpT+=dt; look2(dt,nb);
       kartFx(dt);
       camLag += ((playerX*CAM_FOLLOW)-camLag)*(1-Math.pow(0.5, dt/CAM_HALF));
       /* ±2% RUBBER BAND and a symmetric DRAFT (§2.5, owner): more than 12 bands behind the
          leader, +2% of top speed; within 3 bands behind any racer, +2% more. That is all —
          a lead earned by driving stays a lead (GP3). */
-      const lead=Math.max(0,...rivals.map(r=>r.fin?-1:r.z));
-      const band=lead-pos>segLen*12?0.02:0, draft=rivals.some(r=>!r.fin&&r.z-pos>0&&r.z-pos<segLen*3)?0.02:0;
+      let lead=0, dr=false; for(let i=0;i<rivals.length;i++){ const r=rivals[i]; if(r.fin) continue; if(r.z>lead) lead=r.z; const d=r.z-pos; if(d>0&&d<segLen*3) dr=true; }
+      const band=lead-pos>segLen*12?0.02:0, draft=dr?0.02:0;
       const cap=pSpinT>0?0.35:pSlowT>0?0.6:1;
       const topV=maxV*boostMul*(1+band+draft)*cap;
       const offRoad=(playerX<-0.95||playerX>0.95);
@@ -3370,12 +3384,12 @@
         // the grass rolls the kart to a FULL STOP — no throttle off the tarmac; steering
         // still works at a standstill, so you steer back on and pull away again
         v=Math.max(0, v-(maxV/0.9)*dt);
-        if(!offGrass){ offGrass=true; spinFlashT=Math.max(spinFlashT,0.3); try{flash('Off the track — steer back on!');}catch(_){} }
+        if(!offGrass){ offGrass=true; shakeT=0.3; SND.thud(); ban('Steer back to the road','bad',1300,1); }
       } else if(drifting){
         /* A DRIFT: the brake held INTO a bend, steering with it. It scrubs speed gently (to 62%)
            instead of braking hard, and charges the mini-turbo; a clean previous bend charges it
            half as fast again. */
-        offGrass=false; driftT+=dt*(cleanBoost?1.5:1);
+        offGrass=false; const d0=driftT; driftT+=dt*(cleanBoost?1.5:1); if((d0<0.8&&driftT>=0.8)||(d0<1.6&&driftT>=1.6)) SND.tone(driftT>=1.6?990:740,0,0.09,'triangle',0.09);
         v=Math.max(maxV*0.62, v-(maxV/2.4)*dt);
       } else if(braking){
         offGrass=false;
@@ -3386,12 +3400,12 @@
       } else {
         offGrass=false;
         if(v>topV) v=Math.max(topV, v-maxV*1.6*dt);   // a spin or a slow bites; a boost ending eases off
-        else v=Math.min(topV, v+accel*dt);             // tarmac: accelerate up to top speed
+        else v=Math.min(topV, v+accel*(boostT>0?2.4:1)*dt);             // tarmac: accelerate up to top speed (a boost gets there sooner)
       }
       /* let go of a drift after 0.8s or 1.6s: ×1.15 or ×1.3 for a second */
       if(wasDrift&&!drifting){ const m=driftT>=1.6?1.3:driftT>=0.8?1.15:0;
         if(m){ if(boostT<=0||boostMul<=m){ boostT=Math.max(boostT,1); boostMul=Math.max(boostMul,m); } drivePts+=m>1.2?20:10; drifts++; cleanBoost=0;
-          try{ flash(m>1.2?'Big drift — mini-turbo!':'Drift — mini-turbo!'); }catch(_){} }
+          SND.whoosh(); ban(m>1.2?'Big drift boost!':'Drift boost!','good',1000,1); }
         driftT=0; }
       /* CLEAN-LINE BONUS: a bend (curve 2+) taken without touching the edge, left at >85% */
       if(curveNow>=2){ if(!bendIn) bendIn={clean:true}; if(Math.abs(playerX)>0.9) bendIn.clean=false; }
@@ -3400,9 +3414,9 @@
       // tol ≈ half a kart-width in lane units — so a hit needs a real overlap, matching what you see
       const CATCH=0.34;
       /* hazards cost speed (×0.55, §2.3); the Shield rides through them */
-      if(shieldT<=0&&!noHaz){ hazards.forEach(h=>{ if(h.hitT>raceT) return; const hz2=h.seg*segLen; let d=Math.abs(pm-hz2); d=Math.min(d,trackLen-d);
+      if(shieldT<=0&&!noHaz) for(let i=0;i<hazards.length;i++){ const h=hazards[i]; if(h.hitT>raceT) continue; let d=Math.abs(pm-h.seg*segLen); d=Math.min(d,trackLen-d);
         if(d<segLen*0.9 && Math.abs(playerX-h.off)<CATCH && v>maxV*0.25){ h.hitT=raceT+1.4;
-          v*=0.55; spinFlashT=0.5; try{flash(h.kind==='cop'?'Pulled over — the cops!':'Slipped on oil!');}catch(_){} } }); }
+          v*=0.55; spinFlashT=0.4; shakeT=0.3; SND.thud(); ban(h.kind==='cop'?'Pulled over by the police!':'You slipped on oil','bad',1300,1); } }
       /* THE BOX IS SWEPT, NOT SAMPLED. This used to ask "is the box inside a 1.6-segment
          window THIS frame?", which is a point test against a fixed window and therefore
          frame-rate dependent: at 60fps the kart covers 0.77 of a segment per frame and you
@@ -3416,36 +3430,73 @@
       const _pm2=pos%trackLen;
       const _wrapped=_pm2<_prevPm;                    // crossed the start/finish this frame
       let gate=null;
-      items.forEach(it=>{ if(it.gone) return; const iz=it.seg*segLen;
+      for(let i=0;i<items.length;i++){ const it=items[i]; if(it.gone) continue; const iz=it.seg*segLen;
         const crossed=_wrapped ? (iz>_prevPm || iz<=_pm2) : (iz>_prevPm && iz<=_pm2);
-        if(crossed && Math.abs(playerX-it.off)<CATCH){ it.gone=true; gate=it; } });
-      /* the ghost of this lap, ten samples a second: where you were and how far across */
-      gAcc+=dt; if(gAcc>=0.1){ gAcc-=0.1; gSamp.push([+(_pm2/segLen).toFixed(1),+playerX.toFixed(2)]); }
-      const nl=1+Math.floor(pos/trackLen);
+        if(crossed && Math.abs(playerX-it.off)<CATCH){ it.gone=true; gate=it; } }
+      /* the ghost of this lap, ten samples a second: how far along it you were and how far across */
+      gAcc+=dt; if(gAcc>=0.1){ gAcc-=0.1; gSamp.push([+((pos-lapStart(lap))/segLen).toFixed(1),+playerX.toFixed(2)]); }
+      const nl=Math.max(1,1+Math.floor((pos-OFF)/trackLen));
       if(nl>lap){ lapTimes.push(+lapT.toFixed(2)); if(!gBest||lapT<gBest.t) gBest={t:+lapT.toFixed(2),s:gSamp}; gSamp=[]; lapT=0;
-        if(nl<=CFG.laps){ lap=nl; items.forEach(it=>it.gone=boxesOff); try{flash('Lap '+lap+' of '+CFG.laps+'!');}catch(_){ } } }
-      rivals.forEach(r=>{ r.spin=Math.max(0,r.spin-dt); r.slow=Math.max(0,r.slow-dt); r.shield=Math.max(0,r.shield-dt); r.boostT=Math.max(0,r.boostT-dt); if(!r.boostT) r.boostMul=1;
-        let rs=r.spd*r.boostMul; if(r.spin>0) rs*=0.28; else if(r.slow>0) rs*=0.55;
-        const gap=pos-r.z; rs+= gap>segLen*12?maxV*0.02: gap<-segLen*12?-maxV*0.02:0;
-        if([ME].concat(rivals).some(o=>o!==r&&!o.fin&&o.z-r.z>0&&o.z-r.z<segLen*3)) rs+=maxV*0.02;
-        r.v=Math.max(0,rs); const pz=r.z%trackLen; r.z+=r.v*dt; const nz=r.z%trackLen;
+        if(nl<=CFG.laps){ lap=nl; for(let i=0;i<items.length;i++) items[i].gone=boxesOff; SND.lap(); ban(lap===CFG.laps?'Last lap!':'Lap '+lap,'big',1600,3); } }
+      moveRivals(dt);
+      if(pos>=TOTAL){ over=true; return finish(); }
+      if(gate) spellGate(); }
+    /* what only the picture reads: how far a boost throws the kart forward, the lean the bend gives it,
+       and the hop as the road drops away over a crest */
+    function look2(dt,nb){ const vf=v/maxV, tg=boostT>0?1:pSpinT>0||pSlowT>0?-0.35:braking?-0.3:0; surge+=(tg-surge)*(1-Math.pow(0.5,dt/0.16));
+      bendYaw+=(Math.max(-0.3,Math.min(0.3,CV[nb]*0.05*vf))-bendYaw)*(1-Math.pow(0.5,dt/0.18));
+      if(STILL) return; const drop=SL[(nb+N-4)%N]-SL[(nb+4)%N]; if(hopY<=0&&hopV<=0&&drop>0.055&&vf>0.8) hopV=34*Math.min(1.5,drop/0.08);
+      if(hopY>0||hopV>0){ hopV-=130*dt; hopY+=hopV*dt; if(hopY<=0){ hopY=0; hopV=0; } } }
+
+    /* ---- THE RIVALS RACE ---- They used to slide: no push off the line (full speed on the first frame), a
+       sine wave for a line, straight through each other and through you. Now each one drives: it pulls away
+       as you do, takes the racing line in its own lane, eases a little for a big bend, steps round oil and
+       the police, moves out to pass whoever is slower in front, and rubs shoulders with anyone beside it.
+       All of it from the track and the seed: no dice, so the same race runs the same twice. */
+    const BODY_Z=segLen*4.2, BODY_X=0.37;    // how close two karts are when they touch: a kart is 4.2 bands long at the road's scale
+    function moveRivals(dt){ const live=!over;
+      for(let i=0;i<rivals.length;i++){ const r=rivals[i];
+        r.spin=Math.max(0,r.spin-dt); r.slow=Math.max(0,r.slow-dt); r.shield=Math.max(0,r.shield-dt); r.boostT=Math.max(0,r.boostT-dt); if(!r.boostT) r.boostMul=1;
+        const n=Math.floor((r.z%trackLen)/segLen)%N, cv=CV[n];
+        let rs=r.spd*r.boostMul*(1+0.012*Math.sin(r.z/segLen/64+r.ph*6.283)-0.012*Math.min(1,Math.abs(cv)/5)); if(r.spin>0) rs*=0.28; else if(r.slow>0) rs*=0.55;
+        const gap=pos-r.z; rs+= gap>segLen*12?maxV*0.01: gap<-segLen*12?-maxV*0.02:0;   // far ahead of you they ease off by 2%, far behind they press by 1% — a lead you earned holds (GP3)
+        let tx=Math.max(-0.72,Math.min(0.72,idealX(n+5)*0.95+r.lane)), dr=false;
+        for(let k=0;k<FIELD.length;k++){ const o=FIELD[k]; if(o===r||o.fin) continue; const d=o.z-r.z; if(d>0&&d<segLen*3) dr=true;
+          /* someone slower in front, in this lane: go round, on the side with more road, and stay there till past */
+          if(d>0&&d<segLen*9&&r.v>=o.v-maxV*0.02&&Math.abs(o.x-r.x)<0.44&&r.passT<=0){ r.side=o.x>0.05?-1:o.x<-0.05?1:(i%2?1:-1); r.passT=0.9; r.over=o; } }
+        if(dr&&gap<=segLen*12) rs+=maxV*0.02;   // the tow is for the fight you are in, never a second push on top of the band
+        if(r.passT>0){ r.passT-=dt; const o=r.over; if(o&&Math.abs(o.z-r.z)<segLen*12) tx=Math.max(-0.8,Math.min(0.8,o.x+r.side*0.52)); }
+        const zm=r.z%trackLen; if(!noHaz) for(let k=0;k<hazards.length;k++){ let d=hazards[k].seg*segLen-zm; if(d<0) d+=trackLen; if(d<segLen*16){ const h=hazards[k].off; if(Math.abs(h-tx)<0.44) tx=h>tx?(h-0.5<-0.85?h+0.5:h-0.5):(h+0.5>0.85?h-0.5:h+0.5); } }
+        if(r.fin){ rs=maxV*0.2; tx=r.lane*2; } else if(r.shove){ r.x+=r.shove*dt*3; r.shove*=Math.pow(0.5,dt/0.12); if(Math.abs(r.shove)<0.01) r.shove=0; }
+        r.v=r.v<rs?Math.min(rs,r.v+accel*(r.boostT>0?2.4:1)*dt):Math.max(rs,r.v-(r.fin?maxV/2.8:maxV*1.4)*dt);   // over the line everyone rolls on as you do
+        const go=Math.min(1,r.v/(maxV*0.3)), want=Math.max(-1,Math.min(1,(tx-r.x)*2.6))*go; r.vx+=(want-r.vx)*(1-Math.pow(0.5,dt/0.07)); r.x=Math.max(-0.9,Math.min(0.9,r.x+r.vx*dt));
+        r.yaw+=(Math.max(-0.75,Math.min(0.75,r.vx*0.75+cv*0.05*go))-r.yaw)*(1-Math.pow(0.5,dt/0.09));
+        const pz=zm; r.z+=r.v*dt; const nz=r.z%trackLen, wr=nz<pz;
         /* a rival's box: it turns one into a power-up every 1/pw boxes, chosen by the same
            table from ITS place — deterministic, never a dice roll */
-        zoneSegs.forEach(zn=>{ const iz=zn*segLen; if(nz<pz ? (iz>pz||iz<=nz) : (iz>pz&&iz<=nz)){ r.zk++;
-          if(!r.fin&&!noRivalPw&&Math.floor(r.zk*r.pw)>Math.floor((r.zk-1)*r.pw)){ const id=gpPowerFor(1+rivals.filter(o=>o!==r&&o.z>r.z).length+(pos>r.z?1:0),CFG.rivals+1,behindLap(r.z)); usePower(id,false,r); r.used=(r.used||0)+1; } } });
-        if(!r.fin&&r.z>=TOTAL){ r.fin=true; r.finT=raceT; }
-        r.x+= (Math.sin((r.z+r.name.length*99)/1400)*0.6 - r.x)*dt*0.6; });
-      if(pos>=TOTAL){ over=true; return finish(); }
-      if(gate) spellGate();
-    }
+        for(let k=0;k<zoneSegs.length;k++) if(CROSS(zoneSegs[k]*segLen,pz,nz,wr)){ r.zk++;
+          if(live&&!r.fin&&!noRivalPw&&Math.floor(r.zk*r.pw)>Math.floor((r.zk-1)*r.pw)){ const id=gpPowerFor(placeOf(r.z),CFG.rivals+1,behindLap(r.z)); usePower(id,false,r); r.used=(r.used||0)+1; } }
+        if(!r.fin&&r.z>=TOTAL){ r.fin=true; r.finT=raceT; } }
+      /* side by side is side by side: two karts that touch push each other apart, you a little, them more */
+      for(let i=0;i<rivals.length;i++){ const r=rivals[i];
+        for(let k=i+1;k<rivals.length;k++){ const o=rivals[k], ov=rub(r.z-o.z,r.x-o.x); if(ov){ const s=(r.x>=o.x?1:-1)*ov*Math.min(1,dt*7)*0.5; r.x+=s; o.x-=s; } }
+        if(live&&!(r.fin)){ const ov=rub(r.z-pos,r.x-playerX); if(ov){ const s=(r.x>=playerX?1:-1)*ov*Math.min(1,dt*9); r.x+=s*0.75; playerX-=s*0.25;
+            if(ov>0.05&&raceT-bumpAt>0.9&&v>maxV*0.3){ bumpAt=raceT; shakeT=Math.max(shakeT,0.18); SND.thud(); } } } } }
+    const rub=(dz,dx)=>{ dz=dz<0?-dz:dz; dx=dx<0?-dx:dx; return dz<BODY_Z&&dx<BODY_X?(BODY_X-dx)*(1-dz/BODY_Z*0.5):0; };
+    /* over the line: the kart rolls on under the gantry, the camera falls back, the paper comes down */
+    function coast(dt){ finT+=dt; const ts=finT<0.8?0.4+0.6*finT/0.8:1; dt*=ts; introT=Math.min(0.72,finT/1.8*0.72); bumpT+=dt;
+      v=Math.max(maxV*0.2,v-(maxV/2.8)*dt); pos+=v*dt; playerX+=(0-playerX)*(1-Math.pow(0.5,dt/0.5)); yawS+=(Math.sin(finT*2.2)*0.22-yawS)*(1-Math.pow(0.5,dt/0.12)); wheelPh=(wheelPh+v/maxV*dt*5.5)%1;
+      camLag+=((playerX*CAM_FOLLOW)-camLag)*(1-Math.pow(0.5,dt/CAM_HALF)); braking=false; boostT=0; boostMul=1; look2(dt,Math.floor((pos%trackLen)/segLen)%N); kartFx(dt); moveRivals(dt);
+      if(finT>2.6) showCard(); }
+
     /* THE FINISH (§2.6). Stars by place AND words (gpStars: the lower of the two — 0/6 earns none). Score = place points + driving points (clean bends,
        drift mini-turbos) + 50 for each box word right. Coins only for words: one per box word
        right as it was spelled (payG), and the contest coin only for a podium with 70% or more
        of the box words right — never for finishing. The card prints the coins the LEDGER moved
        (GP11). The word level hears box words right ÷ box words met; the place never moves it. */
     const E0=(()=>{ try{ return typeof earnedSoFar==='function'?earnedSoFar():0; }catch(e){ return 0; } })();
-    let result=null;
-    function finish(){ unbind(); try{ loop&&loop.stop(); }catch(e){}
+    let result=null, showCard=()=>{};
+    function finish(){ letGo(); unbind(); braking=false; steer=0;
       try{ updateHud(); }catch(e){}
       const place=1+rivals.filter(r=>r.fin).length;
       const win=place===1, stars=gpStars(place,right,met);   // place AND words: 0/6 earns no star at any place (P1.21)
@@ -3459,7 +3510,7 @@
       /* the ghost: this race's best lap, kept if it beats the one on this device */
       const laps=lapTimes.filter(t=>t>5&&t<9999), best=laps.length?Math.min(...laps):null;
       let newBest=false; if(gBest&&best!=null&&gBest.t===best&&gBest.s.length>20&&(!ghost||best<ghost.t)){ newBest=true;
-        try{ const all=SB_STORE.getJSON('gpGhost',{})||{}; all[GKEY]={t:best,s:gBest.s}; SB_STORE.setJSON('gpGhost',all); }catch(e){} }
+        try{ const all=SB_STORE.getJSON('gpGhost',{})||{}; all[GKEY]={t:best,s:gBest.s,v:2}; SB_STORE.setJSON('gpGhost',all); }catch(e){} }
       /* the Cup: points for the finishing order (rivals still racing are placed by how far they got) */
       let cupDone=false;
       if(CUP){ const order=rivals.filter(r=>r.fin).sort((a,b)=>a.finT-b.finT).map(r=>r.id);
@@ -3470,7 +3521,15 @@
         if(cupDone){ st.cups=(st.cups||0)+1; } }
       try{ save(); }catch(e){}
       result={ place, win, stars, score, placePts, drivePts, wordPts, met, right, clean, pct, coins, contest, best, newBest, earned:earned.slice(), used:used.slice(), lvl, laps, raceT:+raceT.toFixed(1), cup:CUP?{i:CUP.i,pts:{...CUP.pts},done:cupDone}:null };
-      const ORD=['','1st','2nd','3rd','4th','5th','6th'];
+      /* THE FINISH IS A MOMENT. The card used to land on the very frame the line was crossed: the race's
+         best second was never seen. Everything is counted here, at once (result, coins, the level, the
+         ghost); then the kart rolls on under the gantry for a breath, and the card comes up. A bot, a
+         test running fast and a child who asked for less movement get the card straight away. */
+      ban(ORD1[place]+' place!','big',2400,5); SND.lap();
+      showCard=()=>{ showCard=()=>{}; mode='done'; try{ loop&&loop.stop(); }catch(e){} SND.end(); banEl.className='gp-ban'; drawCard(); };
+      if(_fast||(bot&&bot.drive)||STILL||document.hidden) showCard(); else { mode='finish'; finT=0; introT=0; }
+    function drawCard(){
+      const ORD=ORD1;
       const el=host.querySelector('#sg-card'); if(!el){ done({win,score,stars}); return; }
       /* words: missed first — they are the reason to look */
       const words=gpRound.slice().sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
@@ -3500,30 +3559,36 @@
       again.onclick=()=>{ el.style.display='none'; el.innerHTML=''; beeGrandPrix(host,{...opts0,cup:CUP?{...CUP,pts:CUP.ptsBefore||{},races:(CUP.races||[]).slice(0,-1)}:undefined},done); };
       el.querySelector('#sg-cont').onclick=()=>{ el.style.display='none'; el.innerHTML='';
         if(CUP&&!cupDone){ beeGrandPrix(host,{...opts0,autoGo:true,cup:{...CUP,i:CUP.i+1,ptsBefore:{...CUP.pts}}},done); return; }
-        done({win,score,stars}); }; }
+        done({win,score,stars}); }; } }
+
 
     /* ---- how to play ---- */
     host.style.position='relative';
     const intro=document.createElement('div'); intro.className='sg-howto';
-    intro.innerHTML='<div class="sg-howto-card">'+
+    /* THE CARD IS SHORT: four pictures and a button. It was five lines of prose that nobody aged nine reads
+       with a race waiting behind it. */
+    const TCH=(()=>{ try{ return matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } })();
+    const how=(pic,b,t)=>'<li><span class="gp-how-pic">'+pic+'</span><span><b>'+b+'</b> '+t+'</span></li>';
+    intro.innerHTML='<div class="sg-howto-card gp-how">'+
       '<div class="sg-howto-h">Bee Grand Prix</div>'+
-      '<div class="sg-howto-sub">'+(CUP?('The Cup, race '+(CUP.i+1)+' of '+GP_CUP.length+': '+GP_TRACK_NAME[opts.scene]+' · '+GP_CUP[CUP.i].label+'. '):'')+'Two laps against '+rivals.map(r=>esc2(r.name)).join(', ').replace(/, ([^,]*)$/,' and $1')+' from the Mock Bee.</div>'+
-      '<ol class="sg-howto-steps">'+
-      '<li><b>Steer</b> with the arrow buttons or <b>← →</b>. The round button is the <b>brake</b> (or <b>↓</b>): lift for the big bends and you keep the road.</li>'+
-      '<li>Every box zone has <b>three boxes</b> — left, the racing line, right. Drive through one and the race stops while you <b>spell its word</b>.</li>'+
-      '<li>Right is a <b>power-up</b>; right and quick is <b>Clean</b>, full strength. Your place picks which one — the slot shows the next.</li>'+
-      '<li>Tap the slot (or <b>Space</b>) to use it. Hold the brake into a bend and let go for a <b>drift mini-turbo</b>.</li>'+
-      (diff==='easy'?'<li>The pale line on the road is the <b>racing line</b>.</li>':'')+
+      '<div class="sg-howto-sub">'+(CUP?('The Cup, race '+(CUP.i+1)+' of '+GP_CUP.length+': '+GP_TRACK_NAME[opts.scene]+' · '+GP_CUP[CUP.i].label+'. '):'')+CFG.laps+' laps against '+rivals.map(r=>esc2(r.name)).join(', ').replace(/, ([^,]*)$/,' and $1')+'.</div>'+
+      '<div class="gp-how-grid">'+rivals.map(r=>{ let s=''; try{ s=window.SB_AVATAR?SB_AVATAR(r.face,44):''; }catch(e){} return '<span class="gp-how-r" style="--c:'+r.col+'">'+s+'</span>'; }).join('')+'</div>'+
+      '<ol class="sg-howto-steps gp-how-l">'+
+      how(SGUI.chev(-1)+SGUI.chev(1),'Steer','with '+(TCH?'the arrow buttons.':'← and →, or the arrow buttons.')+(LINE_ON?' The gold line on the road is the quick way round.':''))+
+      how(GP_BRAKE(),'Brake','for the big bends'+(TCH?'':' (↓)')+'. Hold it into the bend and let go for a drift boost.')+
+      how('<img src="app-art/gart/item-box.webp" alt="" width="34" height="31">','Drive into a box','and spell its word to win a power-up.')+
+      how(PWSVG.turbo,'Use it','with a tap on the round slot'+(TCH?'.':', or Space.'))+
       '</ol>'+
-      '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">To the grid! →</button></div>';
+      '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">To the grid</button></div>';
     host.appendChild(intro);
-    intro.querySelector('#sg-howgo').onclick=()=>{ intro.remove(); countT=1.0; countFrom=1.0; mode='count'; };
+    intro.querySelector('#sg-howgo').onclick=()=>{ intro.remove(); startGrid(); };
     /* launched from the start menu, which already explained the race — and a race that
        waited for the phone to turn has no click left to skip this with */
-    if(opts.autoGo){ intro.remove(); countT=1.0; countFrom=1.0; mode='count'; }
+    if(opts.autoGo){ intro.remove(); startGrid(); }
     renderHold();
     if(window.SB_DEBUG) window._race={ state:()=>({pos,TOTAL,trackLen,lap,mode,held:held&&held.id,full:!!(held&&held.full),slot:holdBtn.dataset.p||'',met,right,clean,combo:gpCombo,earned:earned.slice(),used:used.slice(),
-      drivePts,cleanBends,drifts,driftT,raceT,lapT,lapTimes:lapTimes.slice(),hitsOnMe:hitsOnMe.slice(),blocked,diff,scene:opts.scene,seed:SEED,word:curW&&curW.w,drawDist,fps:Math.round(_fps),boost:[boostT,boostMul],shieldT,pSpinT,pSlowT,ghost:!!ghost,ghostDrawn:_ghostN,paint:PAINT,trail:TRAILC,cup:CUP?{i:CUP.i,pts:CUP.pts}:null,origin:ORG?ORG.origin:null,place:1+rivals.filter(r=>r.z>pos).length,v,over,land:LAND,port:PORT,size:[Wd,Ht],hz:horizonY,rivScr:rivals.map(r=>r._sy==null?null:[r._sx,r._sy,r.z]),x:playerX,push,drift:push,steer,camLag,yaw:yawS,puffs:parts.length,kart:{x:_kartPx,y:_kpy,w:_kpw},join:_join&&{x:_join.x,y:_join.y,w:_join.w},dpr,screenX:_kartPx,mid:Wd/2,braking,vf:v/maxV,
+      drivePts,cleanBends,drifts,driftT,raceT,lapT,lapTimes:lapTimes.slice(),hitsOnMe:hitsOnMe.slice(),blocked,diff,scene:opts.scene,seed:SEED,word:curW&&curW.w,drawDist,fps:Math.round(_fps),boost:[boostT,boostMul],shieldT,pSpinT,pSlowT,ghost:!!ghost,ghostDrawn:_ghostN,paint:PAINT,trail:TRAILC,cup:CUP?{i:CUP.i,pts:CUP.pts}:null,origin:ORG?ORG.origin:null,place:placeNow(),v,over,frame:_frameN,drawn:[DRAWN.pos,DRAWN.x],ban:banEl.classList.contains('on')?banEl.textContent:'',camz:CAMZ,finT,slowT,shake:shakeT,still:STILL,lineAt:OFF,cam:camLag,
+      riv:rivals.map(r=>[r.z,r.x,r.v]),land:LAND,port:PORT,size:[Wd,Ht],hz:horizonY,rivScr:rivals.map(r=>r._sy==null?null:[r._sx,r._sy,r.z]),x:playerX,push,drift:push,steer,camLag,yaw:yawS,puffs:puffN(),kart:{x:_kartPx,y:_kpy,w:_kpw},join:_join&&{x:_join.x,y:_join.y,w:_join.w},dpr,screenX:_kartPx,mid:Wd/2,braking,vf:v/maxV,
       curveAhead:(function(){ const i=Math.floor(pos/segLen); let c=0;
         for(let k=6;k<26;k++){ const g=segs[(i+k)%segs.length]; if(g) c+=g.curve||0; } return +(c/20).toFixed(2); })()}),
       /* the size of everything, in road half-widths — what tests/gp-scale.cjs audits */
@@ -3540,7 +3605,7 @@
           if(d<clear.d) clear={d,kind:sp.p}; }));
         return { world:WORLD, zones:ZONES.list.slice(), cycle:zoneCycle.slice(), runs:runs.map(r=>r.name), kinds, counts, clear,
                  kartW:KART_W, kartH:KART_W*1.15, rivalW:KART_W, copW:COP_W, oilW:OIL_W, boxW:BOX_W, postH:POST_H, catchR:0.34, verge:1.42 }; },
-      pace:(i,dz,x)=>{ const r=rivals[i]; if(r){ r.z=pos+dz; if(x!=null) r.x=x; } },
+      pace:(i,dz,x)=>{ const r=rivals[i]; if(r){ r.z=pos+dz; r.v=r.spd; if(x!=null){ r.x=x; r.vx=0; } } },
       rivZ:()=>rivals.map(r=>Math.round(r.z)),
       toZone:(nm,into)=>{ const r=runs.find(q=>q.name===nm); if(!r) return false; pos=(r.a+(into==null?Math.min(30,(r.b-r.a)>>2):into))*segLen; return true; },
       steerTo:(x)=>{playerX=x; camLag=x*CAM_FOLLOW;}, jump:(z)=>{pos=z;}, grant:(i,full)=>{held={id:typeof i==='string'?i:GP_TABLE[i||0],full:full!==false};renderHold();},
@@ -3572,21 +3637,21 @@
       steerLine:(on)=>{ if(on===false){ if(bot) bot.drive=null; steer=0; braking=false; return; } bot=bot||{}; bot.drive='line'; },
       line:n=>idealX(n==null?Math.floor(pos/segLen):n), zones:()=>zoneSegs.slice(), boxes:()=>items.map(it=>({seg:it.seg,off:it.off,line:it.line,zone:it.zone})),
       /* a bot for the whole race: drive 'line'|'random', spell(word,{par,power}) → {typed,secs} */
-      bot:(cfg)=>{ bot=cfg?{...cfg,rng:gpRng(cfg.seed||1)}:null; },
+      bot:(cfg)=>{ bot=cfg?{...cfg,rng:gpRng(cfg.seed||1)}:null; if(!cfg) letGo(); },
       /* run the race as fast as the machine allows: physics steps, no drawing, bots answer */
-      fast:(secs)=>{ const lim=raceT+(secs||600); if(mode==='howto'){ intro.remove(); countT=1.0; mode='count'; } if(loop) loop.hold(true);
-        let n=0; while(!over&&raceT<lim&&n<2e6){ if(mode==='spell') break; step(1/120); n++; }
+      fast:(secs)=>{ const lim=raceT+(secs||600); if(mode==='howto'){ intro.remove(); countT=countFrom=1.0; mode='count'; } introT=0; if(loop) loop.hold(true); _fast=true;
+        let n=0; try{ while(!over&&raceT<lim&&n<2e6){ if(mode==='spell') break; step(1/120); n++; } } finally{ _fast=false; }
         if(loop&&!over&&mode!=='spell') loop.hold(false);   // hand the clock back: the race goes on drawing and running
         return over?result:null; },
       result:()=>result, rivalsAt:()=>rivals.map(r=>({id:r.id,name:r.name,face:r.face,z:r.z,fin:r.fin,spd:r.spd,shield:r.shield,spin:r.spin,slow:r.slow})),
-      forcePlace:(p)=>{ /* line the field up so you are in place p: rivals ahead step in front by 2 bands */ rivals.forEach((r,i)=>{ r.z=i<p-1?pos+segLen*(2+i*2):pos-segLen*(3+i*2); }); },
+      forcePlace:(p)=>{ /* line the field up so you are in place p: rivals ahead step in front by 2 bands */ rivals.forEach((r,i)=>{ r.z=i<p-1?pos+segLen*(2+i*2):pos-segLen*(3+i*2); r.v=r.spd; }); },
       usePower:(id,full,who)=>usePower(id,full!==false,who==null?ME:rivals[who]),
-      rivalPowers:(on)=>{ noRivalPw=on===false; }, hazards:(on)=>{ noHaz=on===false; }, pinDraw:(n)=>{ _ddPin=n|0; if(n) drawDist=n|0; }, setRival:(i,z)=>{ if(rivals[i]) rivals[i].z=z; } };
+      rivalPowers:(on)=>{ noRivalPw=on===false; }, hazards:(on)=>{ noHaz=on===false; }, pinDraw:(n)=>{ _ddPin=n|0; if(n) drawDist=n|0; }, setRival:(i,z)=>{ if(rivals[i]){ rivals[i].z=z; rivals[i].v=rivals[i].spd; } } };
     loop=loopFn(step,render);
     /* ONE race lives at a time: a Cup's next race and Play again start a new engine in this
        host, and the arcade's handle (from the first) must stop whichever one is running */
     try{ if(gpKill) gpKill(); }catch(e){}
-    gpKill=()=>{ over=true; try{ loop.stop(); }catch(e){} unbind(); };
+    gpKill=()=>{ over=true; mode='done'; try{ loop.stop(); }catch(e){} SND.end(); unbind(); };
     return { destroy(){ try{ if(gpKill) gpKill(); }catch(e){} gpKill=null; } };
   }
 
