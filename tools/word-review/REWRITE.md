@@ -197,4 +197,26 @@ API (REPORT.md §6 item 2) is still the only way to compare every card.
 A spread sample (25 cards, every 700th row of the merged bands 2–4) compared with Merriam-Webster's matching sense under a
 stricter standard than band 1's (a shared FRAME or ORDER counts, not only a shared run): **5 too close and replaced** —
 vaulted, plough, reload, sacraments, reel; 20 fine (stubby, dimes and squat are the plainest possible idea). The longest
-shared run in the sample was 5 words. A larger sample (~100) is the owner's call.
+shared run in the sample was 5 words.
+
+## Copyright — the 100-card sample (22 Dec 2026)
+
+Owner: "Run MW sample". 100 LIVE cards, spread by band (15 band 1, 22 band 2, 63 bands 3–4, none from the earlier
+samples), each compared with EVERY sense and EVERY example sentence on its Merriam-Webster page (fetched once for the
+comparison and kept only in the session scratchpad; nothing of MW's is in this repo). Longest shared run of words was
+measured by script, then every pair was read under the bands 2–4 standard (a shared frame or order counts).
+- **Sentences: clean.** No sentence shares more than 3 words in a row with any MW example (the 3s are collocations: "an
+  unspoken rule", "the essence of", "the quality of").
+- **Meanings: 26 rewritten.** 21 shared MW's frame — slice (7 words verbatim: "a thin flat piece cut from something"),
+  essence ("… that make a thing what it is"), limelight (one word swapped), hooky, plop, unspoken, bundle, elsewhere,
+  perky, triplet, lecture, prevalent, particle, dunked, convinces, whacked, quality, tuition, save, basal, shaved — and 5
+  were the plainest possible idea but cost nothing to say differently (frequent, observant, appetite, fade, paragraph).
+  Each new meaning was compared with the same page again: the longest shared run is now 2 words, no shared frame (perky's
+  first rewrite still matched "being lively and cheerful" and was written again).
+- **Kept as the plainest possible idea**: colts ("young male horses"), hospital, fun ("a good time …"), omits, all, adjutant,
+  baronet, upholstery — the facts are the meaning, and the wording is ours.
+- **What it says about the other ~20,300**: about one card in five converges on a dictionary's frame when written plain
+  (20% in the bands 2–4 sample, 21% here; band 1's looser test found 1 in 21). That is the risk of writing plain
+  definitions, not of copying — but a pattern of it across thousands of cards is what a claim would point at. The only way
+  to check every card is MW's licensed API (REPORT.md §6 item 2); scraping 20,000 pages is not an option. Owner's call.
+
