@@ -2548,10 +2548,11 @@
     host.classList.add('gp-host');
     const cv=host.querySelector('#sg-cv');
     const cx=cv.getContext('2d',{alpha:false});
-    let dpr=1, SCN_G=null;               // SCN_G: every gradient and backdrop this layout needs, built once (gpPaint)
+    let dpr=1, resK=1, slowFor=0, SCN_G=null;               // SCN_G: every gradient and backdrop this layout needs, built once (gpPaint)
     function gpLayout(){ gpMeasure();
       dpr=Math.min(gpPhone()?1.5:2,window.devicePixelRatio||1);   // §2.9: 1.5 on a phone
       if(!gpPhone()) dpr=Math.min(dpr,Math.max(1,Math.sqrt(2.9e6/(Wd*Ht))));   // a big retina window: never more than ~2.9 megapixels a frame
+      dpr=Math.max(1,dpr*resK);          // a device that cannot keep up gets fewer pixels, not fewer frames (resume)
       cv.width=Math.round(Wd*dpr); cv.height=Math.round(Ht*dpr);   // a new size clears the canvas and its transform
       cv.style.width=Wd+'px'; cv.style.height=Ht+'px';
       camH=Wd>Ht*1.25?3300:3000;         // a wide road sits a little lower on screen: the kart must not fill it
@@ -2648,7 +2649,7 @@
       segs[n].sprites.push({kind:'prop',p:kind,v:vv,off,k:R(),far:far||GP_FAR[kind]}); };
     runs.forEach(run=>{ const z=ZONES.z[run.name], len=run.b-run.a;
       run.water=z.water==='one'?(R()<0.5?-1:1):z.water==='both'?2:0;
-      for(let n=run.a;n<run.b;n++){ const sg=segs[n]; sg.water=run.water; sg.strip=z.strip||null;
+      for(let n=run.a;n<run.b;n++){ const sg=segs[n]; sg.water=run.water; { const e=Math.min(1,Math.min(n-run.a,run.b-1-n)/22); sg.wk=5*(1-e)*(1-e); } sg.strip=z.strip||null;
         }
       (z.props||[]).forEach(rule=>{
         const side=()=>{ if(rule.side==='water') return run.water===2?(R()<0.5?-1:1):(run.water||1);
@@ -2904,7 +2905,8 @@
           host.classList.add('gp-spelling');   // the miss card sits where the spell card was, over the thumb band
           gpMiss(host.querySelector('#sg-card'),w,typed||'',()=>{ host.classList.remove('gp-spelling'); resume(); }); } }
     }
-    function resume(soft){ curW=null; try{ loop&&loop.hold(false); }catch(e){} if(soft){ mode='race'; slowT=1.1; } else { countT=1.0; countFrom=1.0; mode='count'; } if(_rotWait){ _rotWait=false; onRot(); } }
+    function resume(soft){ curW=null; try{ loop&&loop.hold(false); }catch(e){} if(soft){ mode='race'; slowT=1.1; } else { countT=1.0; countFrom=1.0; mode='count'; } if(_rotWait){ _rotWait=false; onRot(); }
+      if(slowFor>5&&resK===1&&dpr>1){ resK=0.7; gpLayout(); } }   // five slow seconds so far: a sharper picture is given up for a smoother one, once, behind the closing card where nobody sees it change
     /* the power-up leaves the card and lands in the slot: one element, moved by transform, gone when it lands */
     function flyToSlot(id){ if(STILL) return; try{ const h=host.getBoundingClientRect(), s=holdBtn.getBoundingClientRect(), z=78, f=document.createElement('div'); f.className='gp-fly'; f.innerHTML=PWSVG[id];
         const x0=h.width/2-z/2, y0=(PORT?Ht*0.62:Ht*0.44), x1=s.left-h.left+s.width/2-z/2, y1=s.top-h.top+s.height/2-z/2; host.appendChild(f);
@@ -2993,7 +2995,7 @@
         if(!T){ T=[]; for(let q=0;q<TIERS;q++){ const f=q/(TIERS-1)/2, o={}; K.forEach(k=>{ o[k]=toneOf(lerpHex(c[k],other(n,k),f)); });
             o.lane=c.lane?toneOf(lerpHex(c.lane,c.road,Math.min(1,f*2))):null; o.water=c.water?toneOf(c.water):null; T.push(o); } memo.set(key,T); }
         sg.T=T; }); }
-    const EDGE=toneOf('#F4F2EA'), POST_W=toneOf('#F7F5EE'), POST_R=toneOf('#D8452F'), RAILC=toneOf('#A9B2C6'), FENCEC=toneOf('#F2EFE8'), CHQ=[toneOf('#17131F'),toneOf('#F6F4EE')];
+    const EDGE=toneOf('#F4F2EA'), SHORE=toneOf(NIGHT?'#5E74A8':'#EFE4BC'), POST_W=toneOf('#F7F5EE'), POST_R=toneOf('#D8452F'), RAILC=toneOf('#A9B2C6'), FENCEC=toneOf('#F2EFE8'), CHQ=[toneOf('#17131F'),toneOf('#F6F4EE')];
     function hx(c,f){ const n=parseInt(c.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
       r=Math.max(0,Math.min(255,Math.round(r*f))); g=Math.max(0,Math.min(255,Math.round(g*f))); b=Math.max(0,Math.min(255,Math.round(b*f)));
       return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
@@ -3022,10 +3024,11 @@
       const bg=cx.createRadialGradient(Wd/2,Ht*0.5,Wd*0.3,Wd/2,Ht*0.5,Wd*0.75); bg.addColorStop(0,'rgba(255,196,80,0)'); bg.addColorStop(1,'rgba(255,176,60,.30)'); g.hot=bg;
       g.plain=lg(0,g.kH,[[0,'#3E7FD6'],[0.6,'#7FB8EC'],[1,'rgb('+FOG_RGB+')']]);
       /* the middle distance: one strip as wide as it repeats, in this world's own shapes */
-      const rw=Math.round(Math.max(700,Wd*1.3)), rh=Math.round(Ht*0.15), rs=Math.min(1.5,dpr), rc=document.createElement('canvas'); rc.width=Math.round(rw*rs); rc.height=Math.round(rh*rs); const q=rc.getContext('2d'); q.scale(rs,rs);
+      const rw=Math.round(Math.max(700,Wd*1.3)), rh=Math.round(Ht*0.15), rs=Math.min(1.5,dpr), rc=document.createElement('canvas'); rc.width=Math.round((rw+4)*rs);   // four columns past the repeat: the next copy's soft edge falls on hills, not on a hairline of sky
+       rc.height=Math.round(rh*rs); const q=rc.getContext('2d'); q.scale(rs,rs);
       const mixF=(hex,f)=>lerpHex(hex,'#'+FOGRGB.map(z=>z.toString(16).padStart(2,'0')).join(''),f), R3=gpRng(GP_SEED(opts.scene||'meadow')^77), TAU=Math.PI*2;
-      const wave=(base,amps,col)=>{ q.fillStyle=col; q.beginPath(); q.moveTo(0,rh); for(let x=0;x<=rw;x+=6){ let y=base; amps.forEach(([a,k,p])=>{ y+=a*Math.sin(x/rw*TAU*k+p); }); q.lineTo(x,rh*(1-y)); } q.lineTo(rw,rh); q.closePath(); q.fill(); };
-      const wrap=(x,w,fn)=>{ fn(x); if(x+w>rw) fn(x-rw); if(x-w<0) fn(x+rw); };
+      const wave=(base,amps,col)=>{ q.fillStyle=col; q.beginPath(); q.moveTo(0,rh); for(let x=0;x<=rw+12;x+=6){ let y=base; amps.forEach(([a,k,p])=>{ y+=a*Math.sin(x/rw*TAU*k+p); }); q.lineTo(x,rh*(1-y)); } q.lineTo(rw+12,rh); q.closePath(); q.fill(); };
+      const wrap=(x,w,fn)=>{ fn(x); if(x+w>rw) fn(x-rw); if(x-w<5) fn(x+rw); };
       if(WORLD==='tree'){ wave(0.52,[[0.2,2,0.4],[0.12,5,1.9],[0.05,9,0.2]],mixF('#5E9E62',0.45)); for(let i=0;i<34;i++){ const x=R3()*rw, s=rh*(0.05+R3()*0.06), y=rh*(0.62+R3()*0.2); wrap(x,s,z=>{ q.fillStyle=mixF('#3E7E48',0.3); q.beginPath(); q.arc(z,y,s,0,7); q.arc(z+s*0.9,y+s*0.25,s*0.8,0,7); q.fill(); }); }
         wave(0.26,[[0.12,3,2.2],[0.07,7,0.7]],mixF('#6FB465',0.2)); }
       else if(WORLD==='cactus'){ wave(0.2,[[0.06,3,0.3],[0.04,7,1.1]],mixF('#B4663F',0.35)); for(let i=0;i<9;i++){ const x=(i+R3()*0.7)*rw/9, w=rw*(0.03+R3()*0.05), h=rh*(0.35+R3()*0.5); wrap(x,w,z=>{ q.fillStyle=mixF('#A4552F',0.42); q.beginPath(); q.moveTo(z-w*1.25,rh); q.lineTo(z-w*0.86,rh-h*0.8); q.lineTo(z-w*0.8,rh-h); q.lineTo(z+w*0.72,rh-h); q.lineTo(z+w*0.82,rh-h*0.76); q.lineTo(z+w*1.3,rh); q.closePath(); q.fill(); q.fillStyle='rgba(255,214,160,.28)'; q.fillRect(z-w*0.78,rh-h,w*1.5,h*0.07); }); } }
@@ -3043,7 +3046,7 @@
       const pan=head*camDepth*Wd/2/segLen*0.42+par*3;
       for(let i=0;i<3;i++){ const t=FLOAT[i]||(FLOAT[i]=GPS.tex('floater',i,WORLD)), W3=Wd+260, x=((i*W3*0.41+90+raceClock*(4+i*2.3)-pan*0.75)%W3+W3)%W3-130, h=Ht*(0.105-i*0.022), w=h*t.bw/t.bh;
         cx.drawImage(t.cv,x-w/2,HZ-Ht*(0.17+0.035*((i*2)%3))-h/2+Math.sin(raceClock*0.8+i*2)*2,w,h); }
-      let x0=-((pan%g.rw)+g.rw)%g.rw; for(;x0<Wd;x0+=g.rw) cx.drawImage(g.ridge,x0,HZ-g.rh+2,g.rw+0.5,g.rh);
+      let x0=-((pan%g.rw)+g.rw)%g.rw; for(;x0<Wd;x0+=g.rw) cx.drawImage(g.ridge,x0,HZ-g.rh+2,g.rw+4,g.rh);
       cx.fillStyle=ground; cx.fillRect(0,HZ,Wd,Ht-HZ+1);
       cx.translate(0,HZ); cx.fillStyle=g.haze; cx.fillRect(0,-Ht*0.05,Wd,Ht*0.125); cx.translate(0,-HZ); }
     const FLOAT=[]; let raceClock=0;
@@ -3111,7 +3114,9 @@
         if(y1>y2&&y2<Ht){ const x1=SX[s], x2=SX[s+1], w1=SW[s], w2=SW[s+1], fb=FOGB[n<0?0:n], one=SI[s+1]-i1===1;
           const tier=one?Math.max(0,Math.min(TIERS-1,Math.round((n-24)/12))):TIERS-1, T=sg.T[tier];
           cx.fillStyle=tn(T.grass,fb); cx.fillRect(0,y2,Wd,y1-y2);
-          if(sg.water&&T.water){ const a=sg.water===2?1.42:1.62, wc=tn(T.water,fb); if(sg.water!==1) poly(0,y1,0,y2,x2-a*w2,y2,x1-a*w1,y1,wc); if(sg.water!==-1) poly(Wd,y1,Wd,y2,x2+a*w2,y2,x1+a*w1,y1,wc); }
+          if(sg.water&&T.water){ const a=sg.water===2?1.42:1.62, sN=segs[(b+(SI[s+1]-i1))%N], a1=a+sg.wk, a2=a+(sN.water===sg.water?sN.wk:5), wc=tn(T.water,fb), sh=w1>16?tn(SHORE,fb):null;   // the shore curves in from the side: a lake that began at one band drew a ruled line across the whole field
+            if(sg.water!==1){ poly(0,y1,0,y2,x2-a2*w2,y2,x1-a1*w1,y1,wc); if(sh) poly(x1-a1*w1,y1,x2-a2*w2,y2,x2-(a2-0.07)*w2,y2,x1-(a1-0.07)*w1,y1,sh); }
+            if(sg.water!==-1){ poly(Wd,y1,Wd,y2,x2+a2*w2,y2,x1+a1*w1,y1,wc); if(sh) poly(x1+a1*w1,y1,x2+a2*w2,y2,x2+(a2-0.07)*w2,y2,x1+(a1-0.07)*w1,y1,sh); } }
           /* verge, kerb and road are one inside the other, so each is one shape and no seam can open between them */
           if(w1>3){ quad(x1,w1*(1.18+VERGE),y1,x2,w2*(1.18+VERGE),y2,tn(T.verge,fb)); quad(x1,w1*1.18,y1,x2,w2*1.18,y2,tn(T.rumble,fb)); }
           quad(x1,w1,y1,x2,w2,y2,tn(T.road,fb));
@@ -3269,7 +3274,7 @@
        (tufts, the worn line), and that reach (ddE) moves a little a frame: rivals, boxes and landmarks used
        to blink out and back each time it flipped, 16 times in 40 s on a phone. */
     let _fps=60, _fT=0, _slow=false, _ddPin=0;   // _ddPin: a test measuring the world at a fixed range pins it (window._race.pinDraw)
-    function render(alpha){ const now=performance.now(); if(_fT){ const f=1000/Math.max(1,now-_fT); _fps+=(Math.min(120,f)-_fps)*0.05; } _fT=now;
+    function render(alpha){ const now=performance.now(); if(_fT){ const f=1000/Math.max(1,now-_fT); _fps+=(Math.min(120,f)-_fps)*0.05; if(_fps<44) slowFor+=1/Math.max(4,f); } _fT=now;
       if(_ddPin) drawDist=ddE=_ddPin; else { if(!_slow&&_fps<50){ _slow=true; drawDist=70; } else if(_slow&&_fps>58){ _slow=false; drawDist=100; }
         ddE+=Math.max(-0.5,Math.min(0.5,drawDist-ddE)); }
       const a=Math.max(0,Math.min(1,alpha||0)), P0=pos, X0=playerX, C0=camLag, Y0=yawS;
