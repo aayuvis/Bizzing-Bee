@@ -75,7 +75,8 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, mode, simple, size, font]) => { try { if (!localStorage.getItem('t_seed')) {
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode, pin: '1234', tz: size || 'normal', af: font || 'std', activeIdx: 0, children: ks }));
-      if (simple) localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
+      localStorage.setItem('sb_simple', simple ? '1' : '0');   /* '0': the original, chosen on this device */
+      localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
     if (opts.hold) await ctx.route(/words-data\.js/, () => {});   /* the boot word tier never arrives */
     let free = null; if (opts.late) { const gate = new Promise((r) => { free = r; }); await ctx.route(/words-data-2\.js/, async (r) => { await gate; r.continue(); }); }
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
@@ -102,7 +103,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
         const B = q('.sb-demo-bar'), R = q('.sbs-rail'), M = q('.sbs-main'), a = q('.sb-demo-bar a'), vw = document.documentElement.clientWidth;
         return { say: (document.querySelector('.sb-demo-bar') || {}).innerText || '', wide: !!B && B.left <= 0 && B.right >= vw - 1 && B.height <= 60, over: !!B && document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2).closest('.sb-demo-bar') !== null,
           rail: !R || (R.width <= 300 && R.top >= B.bottom - 1 && M.left >= R.right - 1), main: M.width >= (R ? vw - 301 : Math.min(vw, 1000) - 1), href: document.querySelector('.sb-demo-bar a').getAttribute('href') }; });
-      if (f.bad.length) bad.push(what + ': ' + f.bad.slice(0, 2).join('; ')); if (!/Sample/.test(g.say) || !/Nothing here is saved/.test(g.say) || !g.wide || !g.over || !g.rail || !g.main || g.href !== 'index.html#/simple') bad.push(what + ': ' + JSON.stringify(g)); };
+      if (f.bad.length) bad.push(what + ': ' + f.bad.slice(0, 2).join('; ')); if (!/Sample/.test(g.say) || !/Nothing here is saved/.test(g.say) || !g.wide || !g.over || !g.rail || !g.main || g.href !== 'index.html') bad.push(what + ': ' + JSON.stringify(g)); };
     for (const t of ['today', 'learn', 'review', 'explore', 'me']) { await tab(pg, t); await seen(t); }
     await tab(pg, 'learn'); await pg.click('.sbs-now .sbs-go'); await until(pg, () => !!document.querySelector('.wk-card .wk-next'), null, 30000); await seen('a stop\'s walk');
     ok(!bad.length, `${vp.n}: ?demo#/simple opens the layout with the sample speller; her label is one line across the whole width, above the tabs and never over or under them, on five tabs and in a walk` + (bad.length ? '\n         ' + bad.slice(0, 4).join('\n         ') : ''));

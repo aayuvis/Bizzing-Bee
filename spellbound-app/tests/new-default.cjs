@@ -44,7 +44,10 @@ const PHONE = { n: 'phone', w: 390, h: 844, m: 1 }, DESK = { n: 'desk', w: 1280,
     await until(pg, () => typeof app === 'object' && !!document.querySelector('#root > div'), null, 20000);
     return { ctx, pg, asked }; };
   const drawn = (pg) => until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
-  const tap = async (pg, vp, sel) => { const l = pg.locator(sel).first(); await l.scrollIntoViewIfNeeded(); if (vp.m) await l.tap(); else await l.click(); };
+  /* a background file that lands redraws the page: a control replaced while it is being scrolled to is found again */
+  const tap = async (pg, vp, sel) => { const l = pg.locator(sel).first();
+    for (let i = 0; ; i++) { try { await l.scrollIntoViewIfNeeded({ timeout: 8000 }); break; } catch (e) { if (i > 3 || !/not attached/.test(e.message)) throw e; } }
+    if (vp.m) await l.tap(); else await l.click(); };
   const kept = (pg) => pg.evaluate(() => Object.assign({}, localStorage));
 
   /* 1. a stranger */

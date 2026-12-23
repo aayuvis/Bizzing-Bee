@@ -114,6 +114,20 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
   them changes ("Not a mock-up. This is what your child opens").
 - Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
+- **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
+  - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
+    first tap on a cold phone stood behind the full-screen loader until the word file had landed;
+  - a nav or a tab goes in **music.js `want()`** (Review is silent, Explore plays the games' tune, Learn its world's, Today and Me Home's; `QUIET` holds the walk,
+    the swipe cards and My lists);
+  - a bar goes in **the Teacher's Corner's print rule** (app3-teach.js): the printed homework carried the X and the page's colour;
+  - a page that needs data **asks for it itself** (`lazyNeed` when `!scrReady`): `#/journeys` said "loading" until the first tap, because nobody had asked;
+  - a tab goes in **touch-targets** (it walks all five, then the original's own three pages). Daily Buzz's keys were 41px in the frame's 20px gutter (8px now), and
+    Magic Squares left a bare floor in a stage with no tab bar under it (a third `@container sgplay` step: the board fills the height).
+- **The font file's name is 'Hanken Grotesk'.** 41 rules of saga2.css asked for 'Hanken' and every game's small print was Arial, for months; a rule takes
+  `var(--body,'Hanken Grotesk',sans-serif)` (the easy-to-read setting then holds too). Guard: `tests/font-names.cjs` (@check, node; two breaks).
+- **"The original" in a test is a choice, never an absence**: a fixture that left `sb_simple` out to mean the original gets the five tabs now. Write '0', call
+  `app.openOriginal()`, or require lib/original.cjs. **A comparison of two pages needs a page**: circuit-halls-board compared Home with the Circuit on and off
+  through a selector only the original has, and two empty strings are the same.
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
 - **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
