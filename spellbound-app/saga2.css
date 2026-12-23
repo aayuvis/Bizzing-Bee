@@ -363,7 +363,7 @@ body:has(>.arc-play) #root{height:0;min-height:0;overflow:hidden}   /* the scree
 .sg-racehud{background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:8px 12px;margin:0 auto 8px;max-width:1280px;box-shadow:0 3px 10px rgba(20,15,40,.15);backdrop-filter:blur(6px)}
 .sg-rh-row{display:flex;align-items:center;gap:12px}
 .sg-rh-place{font:800 20px 'Fraunces',serif;color:#241E33;white-space:nowrap}
-.sg-rh-place i{font:700 12px 'Hanken',sans-serif;color:#8A7F70;font-style:normal}
+.sg-rh-place i{font:700 13px 'Hanken',sans-serif;color:#8A7F70;font-style:normal}
 .sg-rh-spd{font:800 13px 'Sono',monospace;color:#5C5140;white-space:nowrap;min-width:64px;text-align:right}
 .sg-posbar{position:relative;flex:1;height:26px;min-width:120px}
 .sg-pb-road{position:absolute;left:0;right:14px;top:50%;height:8px;transform:translateY(-50%);border-radius:99px;background:linear-gradient(90deg,#E8E2D4,#D8D0BE);border:1px solid rgba(0,0,0,.1)}
@@ -377,12 +377,6 @@ body:has(>.arc-play) #root{height:0;min-height:0;overflow:hidden}   /* the scree
 .sg-hold-empty{font:800 24px 'Fraunces',serif;color:#C9C0AE}
 .sg-hold.ready{border-color:#F0B429;animation:sgHoldPulse 1.2s ease-in-out infinite}
 @keyframes sgHoldPulse{50%{box-shadow:0 0 0 6px rgba(240,180,41,.25),0 3px 10px rgba(20,15,40,.25)}}
-.sg-unlock{display:grid;place-items:center;gap:6px;text-align:center}
-.sg-unlock-ic{width:74px;height:74px;display:block;animation:sgUnlockPop .5s cubic-bezier(.2,1.6,.4,1) both}
-.sg-unlock-ic svg{width:100%;height:100%}
-.sg-unlock b{font:800 20px 'Fraunces',serif}
-.sg-unlock i{font:650 12.5px 'Hanken',sans-serif;color:#8A7F70;font-style:normal}
-@keyframes sgUnlockPop{0%{transform:scale(.3) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(0)}}
 .sg-rh-lap{font:800 13px 'Hanken',sans-serif;color:#5C5140;background:rgba(240,180,41,.18);border:1px solid rgba(240,180,41,.45);border-radius:99px;padding:3px 10px;white-space:nowrap}
 
 /* ===== Evolution system — chip in the HUD, "Evolved!" toast, endpoint finish button ===== */
@@ -882,7 +876,7 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .gp-fin-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font:600 13px 'Hanken',sans-serif}
 .gp-fin-row span{color:var(--muted,#6A6478)}
 .gp-fin-row b{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.gp-fin-new{font-style:normal;font-size:11px;color:#8A5B00;background:#FFE7A6;border-radius:99px;padding:1px 7px}
+.gp-fin-new{font-style:normal;font-size:13px;color:#8A5B00;background:#FFE7A6;border-radius:99px;padding:1px 7px}
 .gp-pw-i{display:inline-block;width:18px;height:18px}
 .gp-pw-i svg{width:100%;height:100%}
 .gp-fin-kind{font:600 13px 'Hanken',sans-serif;color:#5C5140;background:rgba(240,180,41,.14);border-radius:10px;padding:8px 10px}
@@ -897,7 +891,7 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .gp-gar-h b{font:800 20px 'Fraunces',serif;flex:1}
 .gp-gar-h span{font:700 13px 'Sono',monospace}
 .gp-gar-x{width:44px;height:44px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:#fff;display:grid;place-items:center}
-.gp-gar-sec{font:800 12px 'Hanken',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#6A6478);margin-top:6px}
+.gp-gar-sec{font:800 13px 'Hanken',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#6A6478);margin-top:6px}
 .gp-gar-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 4px;border-radius:10px}
 .gp-gar-row.on{background:rgba(240,180,41,.16)}
 .gp-gar-row b{flex:1;font:700 14px 'Hanken',sans-serif}
@@ -907,6 +901,64 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .gp-gar-b.buy{background:var(--honey,#F0B429);border-color:transparent}
 .gp-gar-b:disabled{opacity:.5}
 .gp-gar-go{margin-top:10px;width:100%;background:var(--honey,#F0B429);border-color:transparent}
-.gp-gar-on{font:700 12px 'Hanken',sans-serif;color:#8A5B00}
-.gp-gar-ms{font:600 12px 'Hanken',sans-serif;color:var(--muted,#6A6478);max-width:150px;text-align:right}
+.gp-gar-on{font:700 13px 'Hanken',sans-serif;color:#8A5B00}
+.gp-gar-ms{font:600 13px 'Hanken',sans-serif;color:var(--muted,#6A6478);max-width:150px;text-align:right}
 [data-mode="dusk"] .gp-gar-card{--panel:#FFFFFF;--ink:#241E33;--muted:#6A6478}
+
+/* ===== The race's picture and its HUD (23 Dec 2026) =====
+   The HUD floats over the sky on every screen, so the road has the whole window; it is dark glass, because
+   a white bar across a bright sky was the first thing the eye went to. Its nodes are made once (saga2.js HUD)
+   and only move: a racer's dot is a track-wide strip slid by transform. */
+.gp-host #sg-cv{display:block;border:0;border-radius:14px}
+.gp-host.sg-port #sg-cv{border-radius:0 0 18px 18px}
+.gp-host .sg-racehud{position:absolute;z-index:6;margin:0;max-width:none;padding:4px 12px;border:0;border-radius:16px;background:rgba(28,20,50,.74);box-shadow:0 3px 12px rgba(20,12,40,.28);backdrop-filter:none}
+.gp-host:not(.sg-port):not(.sg-land) .sg-racehud{top:10px;left:50%;transform:translateX(-50%);width:min(820px,calc(100% - 190px));padding:6px 16px}
+.gp-host .sg-rh-place{color:#fff;min-width:62px}
+.gp-host .sg-rh-place b{font-size:23px;font-weight:800}
+.gp-host .sg-rh-place i{color:#CFC6E6}
+.gp-host .sg-rh-lap{color:#FFE7A6;background:rgba(240,180,41,.2);border-color:rgba(240,180,41,.5)}
+.gp-host .sg-rh-spd{color:#fff;min-width:74px}
+.gp-host.sg-port .sg-rh-spd{min-width:68px}
+.gp-host .sg-pb-road{background:rgba(255,255,255,.26);border-color:transparent;height:6px}
+.gp-host .sg-posbar{height:30px}
+.sg-pb-t{position:absolute;left:0;right:14px;top:0;bottom:0;pointer-events:none;transition:transform .12s linear;will-change:transform}
+.sg-pb-t .sg-pb-dot{left:0;overflow:hidden;transition:none}
+.sg-pb-t .sg-pb-dot.hi{top:30%}.sg-pb-t .sg-pb-dot.lo{top:70%}
+.sg-pb-t .sg-pb-dot svg,.sg-pb-t .sg-pb-dot img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* the race's own voice, under the HUD and over the sky: never on the road, never a tap target */
+.gp-ban{position:absolute;left:50%;top:62px;z-index:7;pointer-events:none;transform:translate(-50%,0);opacity:0;white-space:nowrap;max-width:calc(100% - 16px);font:800 21px/1.15 'Fraunces',serif;color:#fff;background:rgba(28,20,50,.8);border-radius:99px;padding:7px 18px}
+.gp-host.sg-port .gp-ban{top:56px;font-size:19px}
+.gp-host.sg-land .gp-ban{top:50px;font-size:18px;padding:5px 14px}
+.gp-ban.on{opacity:1}
+.gp-ban.good{background:#1E7F5C}.gp-ban.bad{background:#A33A2C}.gp-ban.big{background:#F0B429;color:#2B2117;font-size:26px}
+.gp-ban.on.a{animation:gpBanA .22s cubic-bezier(.2,1.4,.4,1)}
+.gp-ban.on.b{animation:gpBanB .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gpBanA{0%{transform:translate(-50%,8px) scale(.86);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes gpBanB{0%{transform:translate(-50%,8px) scale(.86);opacity:0}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.gp-fly{position:absolute;left:0;top:0;width:78px;height:78px;z-index:70;pointer-events:none}
+.gp-fly svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(20,12,40,.4))}
+/* the controls: keys that look pressed when they are pressed */
+.gp-host .sg-steer .sg-sbtn{background:#FBF8FF;color:#2A1F4A;border:0;box-shadow:0 5px 0 #B7ABD9,0 9px 16px rgba(10,6,24,.32);display:grid;place-items:center;padding:0}
+.gp-host .sg-steer .sg-sbtn:active{background:#FFD34D;transform:translateY(4px);box-shadow:0 1px 0 #C9962B,0 3px 8px rgba(10,6,24,.3)}
+.gp-host .sg-steer .sg-brake{background:#FFE3DC;color:#A32E1E;opacity:1;box-shadow:0 5px 0 #D79A8C,0 9px 16px rgba(10,6,24,.32)}
+.gp-host .sg-steer .sg-brake:active{background:#E0553C;color:#fff;box-shadow:0 1px 0 #8E2A1A,0 3px 8px rgba(10,6,24,.3)}
+/* a word is asked OVER the race, not instead of it: the road stays in sight behind a light veil */
+.gp-host.gp-spelling #sg-card{background:rgba(20,12,40,.26)}
+.gp-host.gp-spelling .sg-cardbox{transform-origin:50% 100%;animation:gpCardIn .16s ease-out}
+@keyframes gpCardIn{from{opacity:.4;transform:scale(.97)}}   /* it grows into its place, never up from under the edge: a key tapped in the first moment is where it is drawn */
+/* how to play: four pictures */
+.gp-how-grid{display:flex;justify-content:center;gap:10px;margin:0 0 12px}
+.gp-how-r{width:46px;height:46px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden;border:3px solid var(--c)}
+.gp-how-r svg,.gp-how-r img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.sg-howto-steps.gp-how-l{list-style:none;padding-left:0;gap:8px}
+.gp-how-l li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.gp-how-pic{height:46px;border-radius:12px;background:#EFEAFB;color:#2A1F4A;display:flex;align-items:center;justify-content:center;gap:0}
+.gp-how-pic svg{width:26px;height:26px}
+@media (prefers-reduced-motion:reduce){ .gp-ban.on.a,.gp-ban.on.b,.gp-host.gp-spelling .sg-cardbox{animation:none} .sg-pb-t{transition:none} }
+:root[data-motion="off"] .gp-ban.on,:root[data-motion="off"] .gp-host.gp-spelling .sg-cardbox{animation:none}
+:root[data-motion="off"] .sg-pb-t{transition:none}
+.gp-brk{font:800 14px 'Hanken',sans-serif;letter-spacing:0}
+.gp-how-pic .gp-brk{color:#A32E1E;font-size:14px}
+.gp-host .sg-pbflag-i path:first-child{stroke:#fff}
+/* the finish card stands in the middle of a phone, not under its top edge */
+.sg-port #sg-card:has(.sg-endcard){place-items:center;padding-top:0}
