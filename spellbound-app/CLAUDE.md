@@ -158,6 +158,16 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
   while a rival spells; nothing is drawn where nobody is up. A Bee Hall's venue is the picture at the head of its lobby (`.mb-place`), not its ground.
 - **A simulation draws the hall** (`tests/lib/kit-stub.cjs`): without `SGUI`, mockbee.js draws only the loader and three node tests read an empty page;
   one of them passed that way. `tests/lib/look.cjs` is the shared check of a stage's colour (it took the place of "the painted plate is the one drawn").
+- **The Daily Bee counts good days only when there is one** (`.db-good`, while playing); no-streaks reads that line with its clock on a Thursday.
+- **Proved by breaking (15, each one file in a scratch root, every one watched to fail)**: the stage's colour one digit off and the honeycomb gone
+  (analogy-stage) · the hall's picture at its near end (circuit-halls-board) · two ways out of a painted game (simple-layout) · the bar off
+  centre (forge-game: the first plant was overridden by the look's own rule and passed; a planted fault owes proof that it took) · arrows one
+  cell short, arrows at Champ, no best on the end card (arcade-honeycomb) · a golden glitch that mends nothing, a word worth more in a run
+  (arcade-blaster) · a printed word asked, a rival's "years old" asked, a first word after eight rivals, always first, an empty hall
+  (mockbee-sim). Three of those tests read their own folder, not `SB_ROOT`: run them from inside the root with
+  `node --preserve-symlinks --preserve-symlinks-main tests/<name>.cjs`, or the break is never seen and "passes".
+- **A hub's title keeps the tails of its letters** (padding under it: the box clips), its promise is `flex:none` (squeezed, it lost its second line), and
+  a toast never covers a game's button (`loadFullLibrary` says "ready" only where no stage is up).
 - **The plain Mock Bee never asks a word its own screen prints** (`MB_COPY` + `mbShown`, as Team Night's `TN_COPY`): a line added to its screens goes in there.
 
 ## Bee Simple — the five-tab layout's own notes (23 Dec 2026) — READ FIRST

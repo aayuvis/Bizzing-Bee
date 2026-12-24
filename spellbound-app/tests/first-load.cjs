@@ -85,7 +85,9 @@ const TARGET = { total: 1.5 * MB, js: 400 * KB };
 /* THE FIVE-TAB LAYOUT IS THE RETURNING SPELLER'S FIRST SCREEN (23 Dec 2026, owner: "Wire the new app into bizzing bee.com"): its code
    (app3-simple.js, 15.5 KB gz) is the one lazy screen file allowed there — preloaded, and standing on app3.js alone. quotes.js and
    tips-data.js left both first screens to pay for it. Measured: new visitor 642 KB / JS 359, returning ~600 / JS 375. */
-const CEILING = { 'new visitor': { total: 665 * KB, js: 366 * KB, img: 90 * KB }, 'returning speller': { total: 680 * KB, js: 377 * KB, img: 105 * KB } };
+/* THE GAMES' ONE LOOK (24 Dec 2026): the Mock Bee's old painted CSS left index.html (33 KB). Measured: new visitor 641 KB / JS 358, returning 600 / 374;
+   the two totals came down with it (665 → 655, 680 → 640). */
+const CEILING = { 'new visitor': { total: 655 * KB, js: 366 * KB, img: 90 * KB }, 'returning speller': { total: 640 * KB, js: 377 * KB, img: 105 * KB } };
 /* Scripts that LEFT the boot list (P1.13) or never belonged on it. One coming back to a first screen fails, by name:
    the boot word tier and the ladder that rides with it are among them (step 1), app3's lazy screen files (step 2), and
    the Word Atlas's code and curriculum (step 3 — on BOTH first screens now; it used to be the opening page only, as
