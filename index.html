@@ -367,10 +367,35 @@
   }, 1200); });
 }catch(e){} })();
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224a">
-<link rel="stylesheet" href="tokens.css?v=20261224a">
-<link rel="stylesheet" href="worlds4.css?v=20261224a">
-<link rel="stylesheet" href="bizzing-avatars.css?v=20261224a">
+<!-- A picture that fails is asked for again, on every screen (why, and what each line is for: tests/pictures-arrive.cjs). -->
+<script>
+(function(){
+  var T={}, seq=0, D=document;
+  function key(i){ return i.src.replace(/[?&]again=\d+$/,''); }
+  function fresh(k){ return k+(k.indexOf('?')<0?'?':'&')+'again='+(++seq); }
+  function ask(list,k,u){ u=fresh(k); list.forEach(function(i){ if(i.isConnected&&i.hasAttribute('data-lost')&&key(i)===k) i.src=u; }); }
+  function on(t,f){ D.addEventListener(t,function(e){ if(e.target.tagName==='IMG') f(e.target,e); },true); }
+  on('error',function(i,e){
+    var k=key(i), t=T[k]=T[k]||{n:0}, ms=[400,2500,9000][t.n];
+    if(!/^(http|file)/.test(k)) return;
+    i.setAttribute('data-lost','');
+    if(!t.w){ if(!ms||t.n&&i.onerror) return;
+      t.n++; t.w=[]; setTimeout(function(){ var w=t.w; t.w=0; ask(w,k); },ms); }
+    t.w.push(i); e.stopPropagation();
+  });
+  on('load',function(i){ i.removeAttribute('data-lost'); delete T[key(i)]; });
+  function back(){ if(!D.hidden) D.querySelectorAll('img[data-lost]').forEach(function(i){ ask([i],key(i)); }); }
+  addEventListener('online',back); D.addEventListener('visibilitychange',back);
+  setInterval(function(){ if(!D.hidden) [].forEach.call(D.images,function(i){
+    if(i.complete||!i.src) return;
+    var p, r=i.getBoundingClientRect(); if(!r.width||r.bottom<0||r.top>innerHeight||(i._late=(i._late||0)+1)!==3) return;
+    p=new Image(); p.onload=function(){ if(!i.complete) i.src=p.src; }; p.src=fresh(key(i)); }); },4000);
+})();
+</script>
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224b">
+<link rel="stylesheet" href="tokens.css?v=20261224b">
+<link rel="stylesheet" href="worlds4.css?v=20261224b">
+<link rel="stylesheet" href="bizzing-avatars.css?v=20261224b">
 
 <style>
   *{box-sizing:border-box}
@@ -391,6 +416,7 @@
   input,button,select,textarea{font-family:inherit}
   button{cursor:pointer;border:0;background:none;color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  img[data-lost]{opacity:0!important}
   button:focus:not(:focus-visible){outline:none}
   /* harmonized card type system — one voice per role, world tokens supply the face/palette */
   /* The Coach stacks below a tablet: a two-column briefing on a phone puts the trap
@@ -2608,8 +2634,8 @@
 @media (prefers-reduced-motion:reduce){.sb-wave-arm{animation:none}}
 :root[data-motion="off"] .sb-wave-arm{animation:none}
 </style>
-  <link rel="stylesheet" href="saga2.css?v=20261224a">
-  <link rel="stylesheet" href="a11y.css?v=20261224a">
+  <link rel="stylesheet" href="saga2.css?v=20261224b">
+  <link rel="stylesheet" href="a11y.css?v=20261224b">
 </head>
 <body>
 <script>
@@ -3088,10 +3114,10 @@
 </div>
 <!-- store.js is the storage seam and must be the FIRST deferred script: files that read storage
      while they load (auth.js, worlds4.js, telemetry.js) find it in place. -->
-<script defer src="store.js?v=20261224a"></script>
-<script defer src="icons.js?v=20261224a"></script>
-<script defer src="icons-art.js?v=20261224a"></script>
-<script defer src="cover-art.js?v=20261224a"></script>
+<script defer src="store.js?v=20261224b"></script>
+<script defer src="icons.js?v=20261224b"></script>
+<script defer src="icons-art.js?v=20261224b"></script>
+<script defer src="cover-art.js?v=20261224b"></script>
 <script>/* Deferred scripts run after parsing, so this call has to wait for them —
    inline script runs at parse time and would find SB_ICON_MOTION undefined. The old
    try/catch would have swallowed that silently and simply left icon motion off. */
@@ -3144,46 +3170,46 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 </script>
 <!-- Backend config + the real-accounts adapter. Both are inert until sb-config.js
      carries a project URL and anon key, so shipping them changes nothing yet. -->
-<script defer src="sb-config.js?v=20261224a"></script>
-<script defer src="voice-cdn.js?v=20261224a"></script>
-<script>window.SB_ASSET_V="?v=20261224a";</script>
+<script defer src="sb-config.js?v=20261224b"></script>
+<script defer src="voice-cdn.js?v=20261224b"></script>
+<script>window.SB_ASSET_V="?v=20261224b";</script>
 <script>if(window.SB_PRE_SIMPLE){ var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='app3-simple.js'+SB_ASSET_V; document.head.appendChild(l); }</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
-<script defer src="boot-lazy.js?v=20261224a"></script>
-<script defer src="curriculum-data.js?v=20261224a"></script>
-<script defer src="kid-safe.js?v=20261224a"></script>
-<script defer src="wordband.js?v=20261224a"></script>
-<script defer src="themes-data.js?v=20261224a"></script>
-<script defer src="trivia-data.js?v=20261224a"></script>
-<script defer src="voice-manifest.js?v=20261224a"></script>
-<script defer src="voice-adv-manifest.js?v=20261224a"></script>
-<script defer src="voice-review.js?v=20261224a"></script>
-<script defer src="app.js?v=20261224a"></script>
-<script defer src="avatar-png.js?v=20261224a"></script>
-<script defer src="game-art.js?v=20261224a"></script>
-<script defer src="avatars.js?v=20261224a"></script>
-<script defer src="avatar-greetings.js?v=20261224a"></script>
-<script defer src="avatar-cards.js?v=20261224a"></script>
-<script defer src="app2.js?v=20261224a"></script>
-<script defer src="pricing.js?v=20261224a"></script>
-<script defer src="auth.js?v=20261224a"></script>
-<script defer src="supabase-auth.js?v=20261224a"></script>
-<script defer src="telemetry.js?v=20261224a"></script>
-<script defer src="bizzing-wallet.js?v=20261224a"></script>
-<script defer src="bizzing-avatars.js?v=20261224a"></script>
-<script defer src="bizzing-activity.js?v=20261224a"></script>
-<script defer src="family-shell.js?v=20261224a"></script>
-<script defer src="trail-road.js?v=20261224a"></script>
+<script defer src="boot-lazy.js?v=20261224b"></script>
+<script defer src="curriculum-data.js?v=20261224b"></script>
+<script defer src="kid-safe.js?v=20261224b"></script>
+<script defer src="wordband.js?v=20261224b"></script>
+<script defer src="themes-data.js?v=20261224b"></script>
+<script defer src="trivia-data.js?v=20261224b"></script>
+<script defer src="voice-manifest.js?v=20261224b"></script>
+<script defer src="voice-adv-manifest.js?v=20261224b"></script>
+<script defer src="voice-review.js?v=20261224b"></script>
+<script defer src="app.js?v=20261224b"></script>
+<script defer src="avatar-png.js?v=20261224b"></script>
+<script defer src="game-art.js?v=20261224b"></script>
+<script defer src="avatars.js?v=20261224b"></script>
+<script defer src="avatar-greetings.js?v=20261224b"></script>
+<script defer src="avatar-cards.js?v=20261224b"></script>
+<script defer src="app2.js?v=20261224b"></script>
+<script defer src="pricing.js?v=20261224b"></script>
+<script defer src="auth.js?v=20261224b"></script>
+<script defer src="supabase-auth.js?v=20261224b"></script>
+<script defer src="telemetry.js?v=20261224b"></script>
+<script defer src="bizzing-wallet.js?v=20261224b"></script>
+<script defer src="bizzing-avatars.js?v=20261224b"></script>
+<script defer src="bizzing-activity.js?v=20261224b"></script>
+<script defer src="family-shell.js?v=20261224b"></script>
+<script defer src="trail-road.js?v=20261224b"></script>
 <!-- the Word Atlas itself (trail.js, ~49 KB gz) and its curriculum (trail-data.js, ~75 KB gz) are lazy since the road to
      4.5, P1.13 step 3 (boot-lazy `atlas`): Home's "You are here" and Continue read the ROAD only — trail-home-data.js
      (generated by tools/build-trail-home.cjs) and trail-home.js (the frontier, one copy, which trail.js builds on).
      BEFORE app3.js, so its very first render already knows the child's next stop (the hello picks from it: trust-v2). -->
-<script defer src="trail-home-data.js?v=20261224a"></script>
-<script defer src="trail-home.js?v=20261224a"></script>
-<script defer src="app3.js?v=20261224a"></script>
-<script defer src="worlds4.js?v=20261224a"></script>
+<script defer src="trail-home-data.js?v=20261224b"></script>
+<script defer src="trail-home.js?v=20261224b"></script>
+<script defer src="app3.js?v=20261224b"></script>
+<script defer src="worlds4.js?v=20261224b"></script>
   <!-- saga-art/*.js, saga-art-dom.js and saga2.js (the arcade engines, ~110KB gzipped) are
        NOT boot scripts any more: boot-lazy.js loads them, in order, at the door of a game. -->
   <!-- trivia.js (Bee Trivia, unreachable since the games rebuild), trivia-icons.js (the chapter stickers of Trivia
