@@ -1044,7 +1044,9 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .sg-under{font-weight:800;font-size:15px;line-height:1.1;color:var(--gi);opacity:.85}
 .sg-big{font-family:var(--display);font-weight:900;font-size:clamp(48px,14cqw,104px);line-height:.92;letter-spacing:-.05em;color:var(--gi);text-wrap:balance}
 .gym-door .sg-big{padding:.2em 0;margin-block:-.2em}   /* tight lines, and still room for the tail of a p */
-.sg-lead{margin:10px 0 0;font-weight:700;font-size:clamp(17px,2.2cqw,21px);line-height:1.3;color:var(--gi);max-width:34ch}
+.sg-lead{text-wrap:balance;margin:10px 0 0;font-weight:700;font-size:clamp(17px,2.2cqw,21px);line-height:1.3;color:var(--gi);max-width:34ch}
+/* a start page on a wide screen: its title stands over its character, in the middle */
+@container sgstage (min-width:700px){.sb-stage[data-look] :is(.qz-intro,.fg-door){align-items:center;text-align:center}.sb-stage[data-look] :is(.qz-intro,.fg-door) .sg-lead{margin-inline:auto}.sb-stage[data-look] .fg-howto ol,.sb-stage[data-look] .fg-steps{text-align:left}}
 .sg-herobox{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;container-type:size}.sg-herobox .sg-hero{width:min(100cqw,100cqh,400px);height:min(100cqw,100cqh,400px)}
 .sg-score{display:flex;align-items:flex-end;justify-content:center;gap:14px;font-family:var(--display);color:var(--gi)}
 .sg-score b{font-weight:900;font-size:clamp(120px,40cqw,230px);line-height:.78;letter-spacing:-.075em}.sg-score span{font-weight:900;font-size:clamp(26px,8cqw,44px);line-height:.95;letter-spacing:-.035em;text-align:left}

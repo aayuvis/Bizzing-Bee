@@ -1853,7 +1853,7 @@ function loadFullLibrary(then){ if(window.SB_FULL){ fullWords(); _fullState='loa
       _fullState='loaded'; state.fullLoading=false; state.fullLoaded=true;
       window.SB_HARD=hard; fullAdopt(core.slice());     // cleaned, the shard merged; SB_LIB keeps its own raw copy
       _wdb=null;
-      if(then) then(); render(); flash('Full library ready — '+countTxt('library')+' words 📚'); }); }); }
+      if(then) then(); render(); if(!document.querySelector('.sb-stage')) flash('Full library ready — '+countTxt('library')+' words 📚'); }); }); }
 /* A lookup's share of the library: the records a child may see from the chunk(s) q falls in, or null while
    they load (asked for here, once; boot-lazy re-renders when they land). Null too once the whole library is in —
    the caller reads SB_FULL then. Each chunk is cleaned once and kept. */
