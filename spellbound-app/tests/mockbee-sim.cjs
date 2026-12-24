@@ -36,6 +36,16 @@
               asked (a turn, a write-along, the written round, the lightning round) it is nowhere on the hall.
      SOON     the child is one of the first three to the microphone, whatever the seed, and each of the three
               places comes up; every speller is still in the order once.
+     LIST     the bee at the end of a child's own list (My lists, 24 Dec 2026): every word the child is asked is on the
+              list, none is a word a rival spells in that bee, one the hall prints, or one asked before; the ones they
+              slipped on come first; a child who outlasts the list wins, and one with nothing right does not; a word
+              Bee has no card for is asked, paid and written nowhere; letters are judged, not spaces or hyphens; the
+              level and the bee's own record do not move; the list is told once, and never by leaving half way.
+              Broken to prove it: rivals draw list words · the words not taken from the list · a list word used twice ·
+              the hall's printed words asked · the slipped ones not first · no graceful end (ordinary words carry on) ·
+              the silent child crowned · an unknown word written to mastery, or unpaid · spaces judged · the level moved ·
+              the record moved · told on quitting · the championship words not the list's · a phrase the hall prints ·
+              the rest in the list's own order · a draw by Math.random · a lobby that says nothing when no word can be asked.
      FAMILY   only the profile child is paid and only the profile child's progress moves; the
               guests' names are never written to the household, a device key or a backup.
      OUT      Finish now ends the bee at once and calls no one else to the microphone for the
@@ -384,11 +394,57 @@ if (on('FAMILY')) {
   ok(g.view === 'result' && r.ms <= CAP && !gq.in && g.places.find(x => x.s === gq).place === 3, 'FAMILY: the night ends inside the cap (' + Math.round(r.ms / 1000) + 's) with real elimination — ' + g.places.map(x => x.s.name + ' ' + x.place).join(', '));
 }
 
+/* ================= LIST: the bee of a child's own list ================= */
+if (on('LIST')) {
+  const REC = new Map(); for (const r of DATA.SB_DATA.nsf || []) if (r && r.w && r.d && !REC.has(r.w)) REC.set(r.w, r);
+  const pool = mkNextWords(777)({ ageBand: '8-10' }, 140, { level: 'medium' }).map(r => r.w), OWN = ['ice cream', 'mother-in-law', 'Sprocketeer', 'zamboni ride', "o'clock"];
+  /* one bee of a list: `slip` marks what was missed before; every word asked, every word a rival is given and every text at that moment is kept */
+  const run = (words, o) => { const told = [], S = { asked: [], rival: [], leak: [], after: [] };
+    const list = { key: 'k', label: o.label || 'Week 3', words: () => words.map(w => Object.assign({}, REC.get(w) || {}, { w, slip: (o.slip || {})[w] || 0 }, REC.has(w) ? {} : { n: 1 })), done: x => told.push(x) };
+    const r = bee(Object.assign({ bot: 'perfect-passive', level: 'medium' }, o, { mode: { list }, watch: (g, t) => { const w = g.word && g.word.w; if (!w) return;
+      if (g.c2) S.c2 = g.c2.words.map(x => x.w); if (g.phase === 'me') { S.asked.push(w); if (has(t, w)) S.leak.push(w); if (S.rival.includes(w)) S.after.push(w); if (o.each) o.each(g); } else if (g.atMic && g.atMic.kind === 'bot' && !S.asked.includes(w)) S.rival.push(w); } }));   /* a word the child missed may go to the rival who can win on it */
+    return Object.assign(S, r, { told, words }); };
+  const sum = { n: 0, off: [], after: [], leak: [], twice: [], shared: [], ms: 0, told: 0, lost: [], w: 0, co: 0 };
+  const add = r => { sum.n++; sum.w += r.asked.length; const on = new Set(r.words); sum.off.push(...r.asked.filter(w => !on.has(w))); sum.after.push(...r.after); sum.leak.push(...r.leak); if (new Set(r.asked).size !== r.asked.length) sum.twice.push(r.asked.join()); sum.shared.push(...r.rival.filter(w => on.has(w)));
+    sum.ms = Math.max(sum.ms, r.ms); if (r.told.length === 1 && r.g.view === 'result') sum.told++; return r; };
+  /* lists of the very words the rivals would be given, of every length a list has, in every band; and one with words Bee has no card for */
+  for (const ab of ['5-7', '8-10', '11-13']) for (const n of [1, 2, 3, 8, 23, 120]) for (let i = 0; i < 4; i++) { const r = add(run(pool.slice(i, i + n), { ageBand: ab, t0: 3000 + 97 * i + n, bot: i % 2 ? 'perfect-passive' : 'perfect-keen' })); if (r.g.place !== 1) sum.lost.push(ab + '/' + n); }
+  for (let i = 0; i < 24; i++) add(run(pool.slice(0, 30), { t0: 5000 + 13 * i, missRound: i % 5 }));
+  ok(sum.n === 96 && sum.w > 250 && !sum.off.length, `LIST: ${sum.n} bees, ${sum.w} words asked of the child, every one on their list` + (sum.off.length ? ' — not: ' + sum.off.slice(0, 5).join(', ') : ''));
+  ok(!sum.shared.length && !sum.after.length, 'LIST: no rival is ever given a word of the list, so none is asked after it was spelled aloud' + (sum.shared.length ? ` — ${sum.shared.length}: ` + sum.shared.slice(0, 5).join(', ') : ''));
+  ok(!sum.twice.length, 'LIST: and none is asked twice' + (sum.twice.length ? ' — ' + sum.twice[0] : ''));
+  ok(!sum.lost.length, 'LIST: a child who spells every word of a list of 1, 2, 3, 8, 23 or 120 takes first place' + (sum.lost.length ? ' — not: ' + sum.lost.slice(0, 6).join(', ') : ''));
+  ok(sum.told === sum.n && sum.ms <= CAP, `LIST: every bee ends, inside the cap (worst ${Math.round(sum.ms / 1000)}s), and tells the list once`);
+  /* one rival left, and they miss: the child's championship words. The others are sent to their seats as the child first stands up */
+  { let c2 = 0, off = 0, won = 0; for (let i = 0; i < 40; i++) { const ws = pool.slice(0, i % 2 ? 30 : 2), r = run(ws, { t0: 7000 + 31 * i, each: g => { g.field.filter(s => s.kind === 'bot' && s.in).slice(1).forEach(s => { s.in = false; }); } }); if (!r.c2) continue; if (r.g.place === 1) won++; if (!r.asked.includes(r.c2[0])) continue; c2++; if (!r.asked.every(w => ws.includes(w)) || new Set(r.asked).size !== r.asked.length || r.g.place !== 1) off++; }
+    ok(c2 >= 5 && !off && won >= c2, `LIST: the last words of a championship come from the list too, and win it (${c2} of 40 bees had them)`); }
+  const three = run(pool.slice(0, 3), { t0: 61 }), quiet = run(pool.slice(0, 1), { t0: 62, bot: 'silent' });
+  ok(three.asked.length === 3 && three.g.place === 1 && !three.g.co && three.told[0].won && three.told[0].right === 3 && three.told[0].of === 3, `LIST: three words, three right: the bee is theirs (${three.asked.join(', ')} · ${Math.round(three.ms / 1000)}s)`);
+  ok(quiet.g.view === 'result' && quiet.g.place > 1 && !quiet.told[0].won && quiet.told[0].right === 0, `LIST: one word and nothing typed is not a win (place ${quiet.g.place})`);
+  /* the ones that slipped, first */
+  { const ws = pool.slice(0, 40), slip = { [ws[31]]: 2, [ws[17]]: 1, [ws[5]]: 2 }, r = run(ws, { t0: 71, slip }), first = r.asked.slice(0, 3); ok(r.asked.length >= 4 && [ws[31], ws[5]].every(w => first.slice(0, 2).includes(w)) && first[2] === ws[17], `LIST: the words that slipped are asked first (${first.join(', ')})`);
+    const at = r.asked.slice(3).map(w => ws.indexOf(w)); ok(at.length < 2 || Math.max(...at) - Math.min(...at) >= 15, `LIST: then the rest from across the list, not its first few (places ${at.map(x => x + 1).join(', ')} of 40)`); }
+  /* words Bee has no card for: asked, paid, written nowhere; the Chair has no button with no answer; only the letters are judged */
+  { const chairs = []; const r = run(OWN, { t0: 81, each: g => chairs.push([g.word.w, world({}).ctx.MOCKBEE.chair(g.word)]) }), W = r.W; ok(r.asked.length >= 3 && r.g.mine.every(m => m.ok) && W.ledger.filter(e => e === 'answer').length === r.asked.length && !W.band.length && !W.mastered.length && !W.missed.length, `LIST: a word Bee has no card for is asked and paid like any other and writes nothing (${r.asked.join(', ')})`);
+    ok(chairs.length && chairs.every(([w, c]) => c.length && c.every(x => x.answer && !/undefined|null/.test(x.answer))), 'LIST: and its Chair offers no question without an answer (' + chairs[0][1].map(c => c.k).join(', ') + ')');
+    const W2 = world({ t0: 82, level: 'medium' }); W2.A.mbOpen({ list: { key: 'k', label: 'L', words: () => [{ w: 'mother-in-law', n: 1, slip: 2 }, { w: 'ice cream', n: 1 }], done: () => {} } }); W2.A.mbStart(); W2.run(() => W2.S.mb.phase === 'me'); W2.A.mbType('motherinlaw'); W2.A.mbSpell(); ok(W2.S.mb.word.w === 'mother-in-law' && W2.S.mb.meOk === true, 'LIST: "motherinlaw" is right for mother-in-law: at a bee only the letters are said'); }
+  /* the BAIT: a list of what the hall prints */
+  { const seen = new Set(); run(pool.slice(0, 12), { t0: 91, bot: 'perfect-keen', watch: null }); const r0 = bee({ mode: { list: { key: 'k', label: 'Spelling words', words: () => pool.slice(0, 40).map(w => Object.assign({}, REC.get(w))), done: () => {} } }, bot: 'perfect-keen', t0: 91, watch: (g, t) => (t.toLowerCase().match(/[a-z]{2,}/g) || []).forEach(x => seen.add(x)) }); const bait = [...seen].filter(w => REC.has(w) || w.length > 2), L = [], N = { a: 0 };
+    for (let i = 0; i < 4; i++) { const r = run(['my list', 'say it again', 'hear it again', 'number one', 'back to my list'].concat(bait), { t0: 92 + i, label: 'Spelling words', bot: 'perfect-keen', slip: { 'my list': 2, 'say it again': 2, 'hear it again': 2 } }); L.push(...r.leak); N.a += r.asked.length; } ok(r0.g.view === 'result' && bait.length > 40 && N.a >= 8 && !L.length, `LIST: a list of the ${bait.length} words the hall prints: ${N.a} asked, none in print` + (L.length ? ' — ' + [...new Set(L)].slice(0, 6).join(', ') : ''));
+    /* nothing on the list can be asked: the lobby says so and lets the list be finished */
+    const W = world({ t0: 95 }), told = []; W.A.openMyLists = () => { W.back = 1; }; W.A.mbOpen({ list: { key: 'k', label: 'L', words: () => [{ w: 'spell', n: 1 }, { w: '北京', n: 1 }], done: x => told.push(x) } }); const t = textOf(W.ctx.MOCKBEE.view()); W.A.mbListOver(); ok(/cannot ask/.test(t) && told.length === 1 && W.back === 1, 'LIST: a list with not one word the hall can ask is finished from its lobby, never stuck'); }
+  /* level, record, leaving, and the way back */
+  { const r = run(pool.slice(0, 30), { t0: 101 }); ok(!r.W.levelCalls.length && !(r.W.child.mb && r.W.child.mb.played) && r.W.ctx.MOCKBEE.stats && !(r.W.ctx.MOCKBEE.stats() || {}).played, 'LIST: it moves neither the Mock Bee\'s level nor its record');
+    const W = world({ t0: 102, level: 'medium' }), told = []; W.A.openMyLists = () => { W.back = 1; }; W.A.mbOpen({ list: { key: 'k', label: 'L', words: () => pool.slice(0, 10).map(w => Object.assign({}, REC.get(w))), done: x => told.push(x) } }); W.A.mbStart(); W.run(() => W.S.mb.phase === 'me'); W.A.mbQuit(); ok(!told.length && W.back === 1 && !W.S.mb, 'LIST: leaving half way finishes nothing and goes back to the list');
+    const W3 = world({ t0: 103, level: 'medium' }); W3.A.mbOpen('bee'); W3.A.mbStart(); ok(!W3.S.mb.list, 'LIST: and the ordinary bee knows nothing of a list'); }
+}
+
 /* ================= RANDOM, LEVEL, SFX ================= */
 if (on('RANDOM')) {
   let calls = 0, runs = 0;
   for (const mode of ['bee', 'champ']) for (let i = 0; i < 4; i++) { const r = bee({ mode, bot: i % 2 ? 'random' : 'perfect-passive', t0: 51 + i, level: 'medium' }); calls += r.W.random; runs++; }
   const fam = bee({ mode: 'family', family: [{}, { name: 'B', band: 'adult' }], t0: 59 }); calls += fam.W.random;
+  { const l = bee({ mode: { list: { key: 'k', label: 'L', words: () => (DATA.SB_DATA.nsf || []).filter(w => w && w.d && /^[a-z]{5}$/.test(w.w)).slice(0, 30), done: () => {} } }, bot: 'perfect-passive', t0: 58, level: 'medium' }); calls += l.W.random; runs++; }
   ok(calls === 0, `RANDOM: not one Math.random() call in ${runs + 1} whole bees — rivals, slips and ties come from the bee's seed (${calls} calls)`);
   const a = bee({ bot: 'perfect-keen', t0: 61, level: 'medium' }), b = bee({ bot: 'perfect-keen', t0: 61, level: 'medium' });
   ok(a.ms === b.ms && a.g.places.map(x => x.place + x.s.n).join() === b.g.places.map(x => x.place + x.s.n).join(), 'RANDOM: the same seed is the same bee, rival for rival');

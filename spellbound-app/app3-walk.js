@@ -30,12 +30,15 @@
    the child's own record, c.walk: leave half way and Today says "Carry on". No word, clip or picture was made for it.
    Guard: tests/simple-walk.cjs.
 
-   A CHILD'S OWN LIST IS WALKED THE SAME WAY (My lists, app3-lists.js): `state.wkAsk = 'list:<key>'`, ten of its words at a time,
-   the ones never spelled first, then the ones that slipped. Its record is c.lwalk, beside a stop's c.walk, so neither ever
-   loses the other half way (state.wkOwn says which one is on the screen). No scenes, no Atlas record, no gate, no stop coin.
+   A TEST OF A CHILD'S OWN LIST IS TYPED ON THIS SCREEN (My lists, app3-lists.js; app3-shared.js ownPath): `state.wkAsk = 'list:<key>|<part>'`,
+   where the part is a ten (t0, t1 …), a fifty (f0 …) or the words just missed (m, state.mlMiss). Nothing but typing: hear it, type it, the
+   next one; a missed word is shown and does not come round again. Its record is c.lwalk, beside a stop's c.walk, so neither ever
+   loses the other half way (state.wkOwn says which one is on the screen); one left half way waits on its own list (L.w) while another is
+   taken, for as long as it takes. No scenes, no Atlas record, no gate, no stop coin.
    A word Bee holds is scored exactly as above; a word Bee does not know (a name, a new word) keeps its record on the list
-   alone and pays its coin once. A word the building screens cannot take apart (a phrase, a hyphen, a capital) is looked at and typed.
-   The child chose the words, so none is dropped for being on the screen: the LABEL steps aside instead (wkT). Guard: tests/my-lists.cjs.
+   alone and pays its coin once. The child chose the words, so none is dropped for being on the screen: the LABEL steps aside
+   instead (wkT). The list's swipe cards stand on this nav too (state.wkCards), so the frame's X goes back to the list: while they are up
+   there is no walk on the screen (wkRec). Guard: tests/my-lists.cjs.
 
    REVISE IS A WALK TOO (owner, 23 Dec 2026: the Review tab). `list:~due` walks the words that slipped on an earlier day, ten at a time:
    looked at, built, then typed two words later. `list:~check` is a plain check of words whose gap is over: typed, nothing shown first.
@@ -183,9 +186,9 @@ function wkTurn(a, seed){ for(let k = 0; k < 6; k++){ const m = wkMix(a, seed + 
 
 /* ------------------------------------------------------------------ the walk's record */
 const wkSlot = (own) => (own === 'due' ? 'dwalk' : own ? 'lwalk' : 'walk');   /* a stop's walk, a walk of the child's own list, a walk of the words to revise */
-const wkRec = (c, own) => { c = c || wkKid(); const w = c && c[wkSlot(own == null ? state.wkOwn : own)]; return w && typeof w === 'object' && Array.isArray(w.ws) && Array.isArray(w.steps) ? w : null; };
+const wkRec = (c, own) => { if(state.wkCards && own == null) return null; c = c || wkKid(); const w = c && c[wkSlot(own == null ? state.wkOwn : own)]; return w && typeof w === 'object' && Array.isArray(w.ws) && Array.isArray(w.steps) ? w : null; };
 /* an unfinished walk a child can carry on with: two weeks, as a drill left half way (RESUME_DAYS) */
-function wkOpen(c){ const w = wkRec(c); return w && !w.done && Date.now() - (w.at || 0) < 14 * 864e5 ? w : null; }
+function wkOpen(c){ const w = wkRec(c, state.wkOwn || false); return w && !w.done && Date.now() - (w.at || 0) < 14 * 864e5 ? w : null; }
 function wkShown(c){ const t = Object.values(WK_T).concat(SIMPLE_TABS.map((x) => x[1]), 'Bizzing Bee', (c && c.name) || '');
   return new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []); }
 /* THE TEN WORDS: the stop's own teaching words first, ten a set; then the words of the set this child owes next, the ones
@@ -254,14 +257,25 @@ function wkMine(L){ const T = L.t || {}, of = (w) => (Object.prototype.hasOwnPro
 /* Bee's record of a word — in the served words, else its letter of the library — null when there is none, undefined while looking */
 function wkFind(w){ const k = nkey(w), r = ownKnows(w) || ownKnows(spellKey(w)); if(r && r.d) return r; if(!wkFull()) return undefined; if(Array.isArray(window.SB_FULL) || !/^\p{L}{2}/u.test(k)) return r || null;
   let a = null; try{ a = fullFor(k.replace(/[^\p{L}].*$/u, '')); }catch(e){ return r || null; } return a ? a.find((x) => nkey(x.w) === k) || a.find((x) => nkey(x.w) === spellKey(k)) || r || null : undefined; }
-function wkBuildList(c, key, give){ const L = wkList(c, key); if(!L) return null; const due = /^~/.test(key), was = wkRec(c, due ? 'due' : 1), pick = wkMine(L), found = pick.map(wkFind); if(!give && found.includes(undefined)) return 'wait';
-  const ws = pick.map((w, i) => { const r = found[i], ok = r && r.d && kidSafe(r, c), x = { w, d: ok ? r.d : '', s: ok ? r.s || '' : '', p: (r && r.p) || '', h: ok ? r.h || '' : '', y: (r && r.y) || 0 }; if(!r || r.own) x.n = 1; const g = wkPlain(x) && wkGap(w, ''); if(g) x.g = g; return x; });
+/* a word of a list as the walk keeps it: what Bee holds of it that this child may read, and `n` when Bee has no card for it */
+const wkOwnWord = (c, w, r) => { const ok = r && r.d && kidSafe(r, c), x = { w, d: ok ? r.d : '', s: ok ? r.s || '' : '', p: (r && r.p) || '', h: ok ? r.h || '' : '', y: (r && r.y) || 0 }; if(!r || r.own) x.n = 1; const g = wkPlain(x) && wkGap(w, ''); if(g) x.g = g; return x; };
+function wkBuildList(c, key, give){ const L = wkList(c, key); if(!L) return null; const was = wkRec(c, 'due'), pick = wkMine(L), found = pick.map(wkFind); if(!give && found.includes(undefined)) return 'wait';
+  const ws = pick.map((w, i) => wkOwnWord(c, w, found[i]));
   const same = was && was.done && was.list === key && was.ws.length === ws.length && ws.every((w) => was.ws.some((y) => y.w === w.w)), slipped = same ? new Set(was.res.filter((r) => !r.ok).map((r) => r.w)) : null;
   const steps = key === '~check' ? ws.map((w, i) => ['sp', i]) : (slipped && slipped.size ? wkPlanAgain(ws, slipped) : wkPlan(ws, 0)).map((s) => ((s[0] === 'bu' || s[0] === 'ga') && !wkPlain(ws[s[1]]) ? ['lo', s[1]] : s));
-  return c[wkSlot(due ? 'due' : 1)] = { list: key, act: WK_ART[wkHash(key) % WK_ART.length], title: L.label, ws, steps, i: 0, ph: '', res: [], met: [], got: [], coins: 0, at: Date.now(), done: 0 }; }
+  return c.dwalk = { list: key, act: WK_ART[wkHash(key) % WK_ART.length], title: L.label, ws, steps, i: 0, ph: '', res: [], met: [], got: [], coins: 0, at: Date.now(), done: 0 }; }
+/* A TEST OF THE CHILD'S OWN LIST: the ten in the order of their cards, a fifty in another order that is the same every time.
+   One that is half way goes on. The one that was on the screen is put by on its own list, if it is what that list asks next. */
+function wkBuildPart(c, key, id, give){ const R = ownPath(c, key); if(!R) return null; const half = ownHalf(c, key, id), was = c.lwalk, N = R.next, done = R.sets.concat(R.bigs).find((x) => x.id === id);
+  if(half && id !== 'm'){ if(half !== was){ delete R.L.w; wkPutBy(c); c.lwalk = half; } ownOpen(c, key, id, 'test'); return half; }
+  const pick = N.id === id && N.ws ? N.ws : done ? done.ws : id === 'm' ? (state.mlMiss || []).filter((w) => R.L.ws.includes(w)) : []; if(!pick.length) return null;
+  const found = pick.map(wkFind); if(!give && found.includes(undefined)) return 'wait';
+  const ws = (id[0] === 'f' ? wkMix(pick.map((w, i) => i), key + id) : pick.map((w, i) => i)).map((i) => wkOwnWord(c, pick[i], found[i])); wkPutBy(c); ownOpen(c, key, id, 'test');
+  return c.lwalk = { list: key, part: id, act: WK_ART[wkHash(key) % WK_ART.length], title: R.L.label, ws, steps: ws.map((w, i) => ['sp', i]), i: 0, ph: '', res: [], met: [], got: [], coins: 0, at: Date.now(), done: 0 }; }
+function wkPutBy(c){ const W = c.lwalk; if(!W || W.done || !W.part || !W.res || !W.res.length) return; const R = ownPath(c, W.list); if(R && R.next.id === W.part) R.L.w = W; }
 /* the list's own record of a typed word: how often, and whether the last time was right */
 function wkMark1(c, W, w, ok){ const L = wkList(c, W.list); if(!L) return false; const T = L.t && typeof L.t === 'object' ? L.t : (L.t = {}), k = nkey(w.w), was = Object.prototype.hasOwnProperty.call(T, k) ? T[k] : null;
-  T[k] = [((was && was[0]) || 0) + (ok ? 1 : 0), ok ? 1 : 0, Math.floor(Date.now() / 864e5)]; return !was || !was[0]; }
+  T[k] = [((was && was[0]) || 0) + (ok ? 1 : 0), ok ? 1 : 0, Math.floor(Date.now() / 864e5), ((was && was[3]) || 0) + (ok ? 0 : 1)]; return !was || !was[0]; }
 const wkLeft = (W) => { const L = wkList(wkKid(), W.list); if(!L) return 0; const T = L.t || {}; return L.ws.filter((w) => !Object.prototype.hasOwnProperty.call(T, nkey(w))).length; };
 
 /* ------------------------------------------------------------------ the scenes: the chapter's own explainer */
@@ -305,7 +319,7 @@ function wkOn(){ const W = wkRec(); if(!W || W.done) return; wkHush();
   W.i++;
   /* past the last step: every word that slipped comes round once more, then the walk is done */
   if(W.i >= W.steps.length){ const owe = W.res.filter((r) => !r.ok).map((r) => W.ws.findIndex((w) => w.w === r.w)).filter((i) => i >= 0 && !W.got.includes(i));
-    if(owe.length && !W.re){ W.re = 1; owe.forEach((i) => W.steps.push(['re', i])); } else { wkFinish(W); return; } }
+    if(owe.length && !W.re && !W.part){ W.re = 1; owe.forEach((i) => W.steps.push(['re', i])); } else { wkFinish(W); return; } }
   wkEnter(W); wkSave(); render(); wkTop(); wkArrive(); }
 function wkTop(){ try{ window.scrollTo(0, 0); }catch(e){} }
 /* move on by itself after a right answer; a miss never does */
@@ -350,8 +364,11 @@ function wkNext(){ const W = wkRec(), s = wkStep(W); if(!s) return;
   if(s[0] === 're' && W.ph === 'miss'){ W.ph = 'look'; W.typed = ''; wkSave(); render(); wkArrive(); return; }
   if(W.ph === 'miss' || W.ph === 'got' || W.ph === 'right') wkOn(); }
 function wkLater(){ const W = wkRec(), s = wkStep(W); if(s && s[0] === 're' && W.ph === 'miss') wkOn(); }
+/* a list's own test is over: the path moves on whatever the score (ownDone), and the day's record says what was done */
+function wkWrote(c, W){ const right = W.res.filter((r) => r.ok).length; if(W.part) ownDone(c, W.list, W.part, W.ws.map((w) => w.w), right);
+  try{ logActivity('walk', (wkDue(W) ? '' : 'My list: ') + W.title, { done: W.res.length, right, coins: W.coins || 0 }, W.res.filter((r) => !r.ok).map((r) => r.w)); }catch(e){} }
 function wkFinish(W){ const c = wkKid(), right = W.res.filter((r) => r.ok).length; W.done = 1; W.ph = 'done'; W.i = W.steps.length;
-  if(W.list){ try{ logActivity('walk', (wkDue(W) ? '' : 'My list: ') + W.title, { done: W.res.length, right, coins: W.coins || 0 }, W.res.filter((r) => !r.ok).map((r) => r.w)); }catch(e){} wkSave(); render(); wkTop(); wkBuzz('level'); if(right === W.res.length) try{ burstConfetti(90); }catch(e){} wkFinFocus(); return; }
+  if(W.list){ wkWrote(c, W); wkSave(); render(); wkTop(); wkBuzz('level'); if(right === W.res.length) try{ burstConfetti(90); }catch(e){} wkFinFocus(); return; }
   let out = null; try{ SB_TRAIL_WALK.begin(W.uid, W.set); out = SB_TRAIL_PRACTICED(W.uid, right, W.res.length, true); }catch(e){}
   W.out = out || { p: 0, open: false, first: false, coins: 0 };
   try{ logActivity('walk', 'Word Atlas: ' + W.title, { done: W.res.length, right, coins: (W.coins || 0) + (W.out.coins || 0) }, W.res.filter((r) => !r.ok).map((r) => r.w)); }catch(e){}
@@ -365,7 +382,10 @@ function wkFinFocus(){ setTimeout(() => { try{ const b = document.querySelector(
 function wkCell(k, cls){ return `<svg class="wk-cell${cls ? ' ' + cls : ''}" viewBox="0 0 28 32" aria-hidden="true"><path class="wk-ce" d="M14 2.6 25.2 9v14L14 29.4 2.8 23V9z"/><path class="wk-cf" d="M14 6 22.2 10.7v10.6L14 26 5.8 21.3V10.7z"/></svg>`; }
 function wkComb(W){ return W.ws.map((w, i) => { const at = wkStep(W), here = at && at[0] !== 'sc' && at[1] === i;
     return wkCell(i, (W.got.includes(i) ? 'full' : W.met.includes(i) || W.res.some((r) => r.w === w.w) ? 'met' : '') + (here ? ' here' : '')); }).join(''); }
-function wkBar(){ const W = wkRec(); if(!W || state.wkAsk) return ''; return `<div class="wk-comb" role="progressbar" aria-label="${escA(wkT('comb'))}" aria-valuemin="0" aria-valuemax="${W.ws.length}" aria-valuenow="${W.got.length}">${wkComb(W)}</div>`; }
+/* a test of fifty has a bar a ten, not fifty cells */
+const wkLong = (W) => { const n = W.res.length; return Array.from({ length: Math.ceil(W.ws.length / WK_N) }, (_, i) => { const of = Math.min(WK_N, W.ws.length - i * WK_N); return `<i style="flex:${of}"><b style="width:${Math.round(100 * Math.max(0, Math.min(of, n - i * WK_N)) / of)}%"></b></i>`; }).join(''); };
+function wkBar(){ if(state.wkCards) return window.SB_LISTS ? SB_LISTS.bar() : ''; const W = wkRec(); if(!W || state.wkAsk || (W.part && W.done)) return ''; const long = W.part && W.ws.length > 12;
+  return `<div class="wk-comb${long ? ' long' : ''}" role="progressbar" aria-label="${escA(wkT('comb'))}" aria-valuemin="0" aria-valuemax="${W.ws.length}" aria-valuenow="${W.part ? W.res.length : W.got.length}">${long ? wkLong(W) : wkComb(W)}</div>`; }
 const wkBtn = (label, act, arg, cls, ic) => `<button class="${cls || 'wk-soft'}" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic || ''}<span>${esc(label)}</span></button>`;
 const wkGo = (label, act) => `<button class="sbs-go wk-next" data-act="${act || 'wkNext'}">${esc(label)}</button>`;
 /* a word with its tricky letters in colour */
@@ -407,7 +427,7 @@ function wkTwin(W, w){ if(!W.list) return ''; const c = wkKid(), t = ownTwins(w.
   return `<p class="wk-mean">Sounds like ${t.map((x) => '<b>' + esc(x) + '</b>').join(' and ')}, but spelled another way</p>`; }
 function wkSpellView(W, s, w){ const re = s[0] === 're';
   if(W.ph === 'right') return { mood: 'excited', say: 'Right. ' + w.w, html: `<p class="wk-do">${re ? 'Now you have it' : 'Right first time'}</p><div class="wk-line"><b class="wk-word">${wkMark(w)}</b></div><p class="wk-yes" role="status">${wkIc('check', 22, 2.6)}<b>Spelled!</b></p>` };
-  if(W.ph === 'miss') return { mood: 'think', say: '', html: `${missFeedbackHTML(w, W.last || '', { head: nearHead(W.last, w.w), foot: re ? '' : 'It comes back at the end of this walk.' })}
+  if(W.ph === 'miss') return { mood: 'think', say: '', html: `${missFeedbackHTML(w, W.last || '', { head: nearHead(W.last, w.w), foot: re || W.part ? '' : 'It comes back at the end of this walk.' })}
       <div class="wk-foot">${re && W.err >= 2 ? wkBtn(WK_T.later, 'wkLater') : ''}${wkGo(re ? 'Look at it again' : 'Next')}</div>` };
   return { mood: 'happy', say: wkT('prompt'), html: `<p class="wk-do">${re ? wkT('re') : wkT('sp')}</p>
      <div class="wk-tools">${wkEar(true)}<span class="wk-two"><button class="wk-soft" data-act="wkSlow">${tortoiseSVG(22)}<span>${wkT('slow')}</span></button>${w.s ? `<button class="wk-soft" data-act="wkSent">${wkIc('quote', 18)}<span>${wkT('sent')}</span></button>` : ''}</span></div>
@@ -415,18 +435,27 @@ function wkSpellView(W, s, w){ const re = s[0] === 're';
      <input class="td-in wk-in" data-inp="wkType" data-fkey="wkTyped" value="${escA(W.typed || '')}" placeholder="${wkT('ph')}" aria-label="${wkT('aIn')}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
      <div class="wk-foot">${re ? wkBtn(wkT('peek'), 'wkPeek') : ''}${wkGo(wkT('check'), 'wkCheck')}</div>` }; }
 function wkNextStop(){ try{ const n = window.SB_NEXT_STEP ? SB_NEXT_STEP() : null; return n && n.ready && !n.allDone ? n : null; }catch(e){ return null; } }
-/* the end of ten words of the child's own list: the next ones, the ones that slipped, or back to the lists */
 const wkChip = (r) => `<button class="sbs-chip" data-act="say" data-arg="${escA(r.w)}" aria-label="${escA('Hear ' + r.w)}">${wkIc(r.ok ? 'check' : 'retry', 16, 2.4)}<span>${esc(r.w)}</span></button>`;
 const wkDue = (W) => !!(W && W.list && W.list[0] === '~');
-function wkFinList(W){ const due = wkDue(W), ok = W.res.filter((r) => r.ok), no = W.res.filter((r) => !r.ok), left = /^~trap/.test(W.list) ? 0 : wkLeft(W), go = left ? (due ? 'Ten more' : 'More of this list') : !due && no.length ? 'Once more' : '';
+/* the end of ten words to revise: the next ones, or back to Review */
+function wkFinList(W){ if(W.part) return wkFinPart(W); const ok = W.res.filter((r) => r.ok), no = W.res.filter((r) => !r.ok), left = /^~trap/.test(W.list) ? 0 : wkLeft(W);
   return `<div class="wk-card wk-fin" role="region" aria-label="The end of the walk" data-live-prompt="The comb is full.">
     <div class="wk-combbig" aria-hidden="true">${wkComb(W)}</div>
     <h1 class="wk-h">The comb is full!</h1>
-    <p class="wk-cap">${ok.length ? `<b>${ok.length}</b> ${ok.length === 1 ? 'word' : 'words'} spelled first time` : 'Every word met and spelled'}${W.coins ? ` <span class="wk-coin">${wkIc('coin', 18)}<b>+${W.coins}</b></span>` : ''}</p>
-    <div class="wk-foot">${go ? wkGo(go, 'wkAgain') : wkGo(due ? 'Back to Review' : 'Back to my lists', 'wkRoad')}</div>
-    <div class="wk-foot wk-quiet">${go ? wkBtn('Done for now', 'wkRoad') : due ? '' : wkBtn('Once more', 'wkAgain')}</div>
+    <p class="wk-cap">${ok.length ? `<b>${ok.length}</b> ${ok.length === 1 ? 'word' : 'words'} spelled first time` : 'Every word met and spelled'}${wkPaid(W)}</p>
+    <div class="wk-foot">${left ? wkGo('Ten more', 'wkAgain') : wkGo('Back to Review', 'wkRoad')}</div>
+    <div class="wk-foot wk-quiet">${left ? wkBtn('Done for now', 'wkRoad') : ''}</div>
     ${ok.length ? `<h2 class="wk-h3">Spelled first time</h2><div class="sbs-chips">${ok.map(wkChip).join('')}</div>` : ''}
-    ${no.length ? `<h2 class="wk-h3">${due ? 'Back tomorrow' : 'Coming round again'}</h2><div class="sbs-chips">${no.map(wkChip).join('')}</div>` : ''}
+    ${no.length ? `<h2 class="wk-h3">Back tomorrow</h2><div class="sbs-chips">${no.map(wkChip).join('')}</div>` : ''}
+  </div>`; }
+const wkPaid = (W) => (W.coins ? ` <span class="wk-coin">${wkIc('coin', 18)}<b>+${W.coins}</b></span>` : '');
+/* THE RESULT OF A LIST'S TEST: how many were right, the missed ones spelled as they should be, and on to what comes next. No gate */
+function wkFinPart(W){ const no = W.res.filter((r) => !r.ok), n = W.res.length, ok = n - no.length, R = ownPath(wkKid(), W.list), go = R && ownCall(R.next);
+  return `<div class="wk-card wk-fin wk-res" role="region" aria-label="How it went" data-live-prompt="${ok} of ${n} right">
+    <span class="wk-bee${ok === n ? ' jump' : ''}" aria-hidden="true">${mascotSVG(ok * 2 >= n ? 'excited' : 'happy')}</span>
+    <h1 class="wk-score"><b>${ok}</b><span>of ${n} right</span></h1>${W.coins ? `<p class="wk-cap">${wkPaid(W)}</p>` : ''}
+    ${no.length ? `<h2 class="wk-h3">${no.length === 1 ? 'It is spelled like this' : 'They are spelled like this'}</h2><div class="sbs-chips">${no.map((r) => `<button class="sbs-chip" data-act="say" data-arg="${escA(r.w)}" aria-label="${escA('Hear ' + r.w)}">${wkIc('volume', 18, 2.2)}<span>${esc(r.w)}</span></button>`).join('')}</div>${wkBtn(no.length === 1 ? 'Practise the one I missed' : 'Practise the ones I missed', 'mlMissed', W.list)}` : `<p class="wk-cap">Every one of them!</p>`}
+    <div class="wk-foot">${go ? `<button class="sbs-go wk-next" data-act="mlNext" data-arg="${escA(W.list)}">${esc(go)}</button>` : wkGo('Back to my list', 'wkRoad')}</div>
   </div>`; }
 function wkFinView(W){ if(W.list) return wkFinList(W); const kit = (wkStop(W) || {}).skin || {}, ok = W.res.filter((r) => r.ok), no = W.res.filter((r) => !r.ok), O = W.out || {}, nx = wkNextStop(), on = O.open && nx;
   const coins = (W.coins || 0) + (O.coins || 0), to = nx && (nx.kind === 'chk' ? 'Checkpoint' : stopName(nx.title));
@@ -444,14 +473,15 @@ function wkFinView(W){ if(W.list) return wkFinList(W); const kit = (wkStop(W) ||
 
 /* the stop the child tapped: its words, chapter and pictures are lazy, so the screen says so until they are in */
 let _wkSeen = '', _wkNeed = 0, _wkWait = 0;
-function viewWalk(){ const c = wkKid(); if(!c) return ''; wkCss(); const asked = state.wkAsk || null; if(asked) state.wkOwn = /^list:~/.test(asked) ? 'due' : /^list:/.test(asked); let W = wkRec(c);
-  if(state.wkOwn){ if(asked){ const key = asked.slice(5), half = wkOpen(c);
+function viewWalk(){ const c = wkKid(); if(!c) return ''; wkCss(); const asked = state.wkAsk || null; if(asked){ state.wkOwn = /^list:~/.test(asked) ? 'due' : /^list:/.test(asked); state.wkCards = null; }
+  if(state.wkCards){ if(state.wkOwn === true && window.SB_LISTS) return SB_LISTS.cards(); state.wkCards = null; } if(state.wkOwn === true) ownOld(c); let W = wkRec(c);
+  if(state.wkOwn){ if(asked){ const [key, part] = asked.slice(5).split('|'), due = key[0] === '~', half = due && wkOpen(c), give = () => Date.now() - _wkWait > 4000;
       if(half && half.list === key) W = half;
       else { /* the words' meanings are on their way: four seconds at most, then the walk goes on with what is here (offline, a word nobody has) */
         if(!_wkWait){ _wkWait = Date.now(); setTimeout(() => { if(state.nav === 'walk') render(); }, 4100); } if(!wkFull()) lazyNeed('words2', render);
-        W = wkBuildList(c, key, Date.now() - _wkWait > 4000); if(W === 'wait') return hiveLoader('getting your words ready…'); }
+        W = due ? wkBuildList(c, key, give()) : wkBuildPart(c, key, part, give()); if(W === 'wait') return hiveLoader('getting your words ready…'); }
       _wkWait = 0; state.wkAsk = null; lazyNeed('sounds'); if(W && !W.ph) wkEnter(W); if(W) Promise.resolve().then(wkArrive); }
-    if(!W) return wkEmpty(); }
+    if(!W) return wkEmpty(); if(W.part && !W.done && W.i >= W.steps.length){ W.done = 1; W.ph = 'done'; wkWrote(c, W); wkSave(); } }   /* what was left of a test is off the list now: it is over */
   else if(asked || !W){ const uid = asked || (wkNextStop() || {}).arg;
     if(!uid || !/^u\d+$/.test(String(uid))){ state.wkAsk = null; return wkEmpty(); }
     if(!window.SB_TRAIL_MAP || !window.SB_CONCEPTS || !window.SB_CSCRIPT){ if(!_wkNeed && window.SB_TRAIL_NEEDMAP){ _wkNeed = 1; SB_TRAIL_NEEDMAP(() => { _wkNeed = 0; if(state.nav === 'walk') render(); }); } return hiveLoader('getting the stop ready…'); }
@@ -540,13 +570,18 @@ function wkCss(){ if(document.getElementById('wk-css')) return; const st = docum
 .wk-combbig{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:250px;margin:0 auto}.wk-combbig .wk-cell{width:46px;height:53px;margin-bottom:-9px}
 .wk-coin{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:-3px;color:var(--s-accd)}
 .wk-fin{padding-top:24px;gap:14px}
+.wk-comb.long{gap:5px;align-items:center}.wk-comb.long i{display:block;min-width:0;height:12px;border-radius:6px;background:color-mix(in srgb,var(--s-surf) 74%,transparent);overflow:hidden}.wk-comb.long b{display:block;height:100%;border-radius:6px;background:var(--s-acc)}
+.wk-score{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;color:var(--s-ink)}.wk-score b{font-size:96px;line-height:.9}.wk-score span{font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.wk-res{padding-top:30px}.wk-res .wk-h3{margin:8px 0 -2px;text-align:center}.wk-res .sbs-chips{justify-content:center}.wk-res .sbs-chip{min-height:50px;font-family:var(--s-word);font-size:20px;letter-spacing:.02em}
+.wk-res .wk-foot{position:sticky;bottom:0;z-index:2;margin:auto -22px -22px;padding:14px 22px 18px;border-radius:0 0 26px 26px;background:var(--s-surf)}.wk-res>.wk-soft{align-self:center;min-height:52px;padding:0 22px;font-size:17px}
 .wk-hop{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:104px;padding-top:44px}
 .wk-hop .wk-cell{width:56px;height:64px}.wk-hop .here .wk-ce{stroke:var(--s-acc)}
 .wk-fin .sbs-chips{gap:8px}.wk-fin .sbs-chip{background:var(--s-surf2)}
 .wk-dots{width:96px;height:6px;background:radial-gradient(circle,var(--s-muted) 2.6px,transparent 3px) 0 50%/16px 6px}
 .wk-hbee{position:absolute;left:50%;top:0;width:58px;height:66px;margin-left:54px}
-@media (min-width:700px){.wk{padding-top:84px}.wk-card{padding:34px 36px 30px;gap:20px}.wk[data-ph="miss"] .wk-foot,.wk[data-ph="look"] .wk-foot{margin:auto -36px -30px;padding:10px 36px 28px}.wk-bee{top:-78px;width:96px;height:108px;right:24px}.wk-h{font-size:42px}.wk-do{font-size:24px}.wk-stage{min-height:190px}}
-@media (max-width:360px){.wk-card{padding:22px 16px 18px}.wk[data-ph="miss"] .wk-foot,.wk[data-ph="look"] .wk-foot{margin:auto -16px -18px;padding:10px 16px 16px}.wk-ear.big{width:64px;height:64px}}
+@media (min-width:700px){.wk{padding-top:84px}.wk-card{padding:34px 36px 30px;gap:20px}.wk[data-ph="miss"] .wk-foot,.wk[data-ph="look"] .wk-foot,.wk-res .wk-foot{margin:auto -36px -30px;padding:10px 36px 28px}.wk-bee{top:-78px;width:96px;height:108px;right:24px}.wk-h{font-size:42px}.wk-do{font-size:24px}.wk-stage{min-height:190px}}
+@media (max-height:700px){.wk-res{gap:12px}.wk-res .wk-score{flex-direction:row;align-items:baseline;justify-content:center;gap:10px}.wk-res .wk-score b{font-size:58px}}
+@media (max-width:360px){.wk-card{padding:22px 16px 18px}.wk[data-ph="miss"] .wk-foot,.wk[data-ph="look"] .wk-foot,.wk-res .wk-foot{margin:auto -16px -18px;padding:10px 16px 16px}.wk-ear.big{width:64px;height:64px}}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .wk-new{animation:wk-new .26s cubic-bezier(.2,.9,.3,1.15)}
 :root:not([data-motion="off"]) .wk-tile.back{animation:wk-back .36s ease}:root:not([data-motion="off"]) .wk-tile.hint{animation:wk-glow 1s ease-in-out infinite}
 :root:not([data-motion="off"]) .wk-slot.in,:root:not([data-motion="off"]) .wk-opt.ok{animation:wk-pop .22s ease}
@@ -564,8 +599,8 @@ Object.assign(app, {
   wkAgain: () => { const W = wkRec(); if(!W) return; wkHush(); state.wkAsk = W.list ? 'list:' + W.list : W.uid; set({ nav: 'walk', screen: 'app' }); wkTop(); },
   /* on to where Continue goes: the next stop's walk, or a checkpoint's quiz */
   wkNextStop: () => { const n = wkNextStop(); wkHush(); if(n && n.kind === 'unit' && n.crs === 'honey'){ state.wkAsk = n.arg; set({ nav: 'walk', screen: 'app' }); wkTop(); } else if(n){ try{ app[n.go](n.arg); }catch(e){} } else app.wkRoad(); },
-  wkRoad: () => { wkHush(); if(state.wkOwn === 'due') app.simpleTab('review'); else if(state.wkOwn) app.openMyLists('shelf'); else if(state.simple) app.simpleTab('learn'); else app.openTrail(); },
+  wkRoad: () => { wkHush(); if(state.wkOwn === 'due') app.simpleTab('review'); else if(state.wkOwn) app.openMyLists(); else if(state.simple) app.simpleTab('learn'); else app.openTrail(); },
   /* the stop's own page: its whole chapter, its cards, every set and the quiz */
   wkMore: () => { const W = wkRec(); wkHush(); if(W) app.trailUnit(W.uid); }
 });
-window.SB_WALK = { live: wkLive, bar: wkBar, open: (c) => wkOpen(c), clear: (t, alt) => (wkIn(t) ? alt : t), hush: wkHush, gap: wkGap, pieces: wkPieces, rec: wkRec, shown: wkShown, hash: wkHash };
+window.SB_WALK = { live: wkLive, bar: wkBar, open: (c) => wkOpen(c), clear: (t, alt) => (wkIn(t) ? alt : t), hush: wkHush, gap: wkGap, pieces: wkPieces, rec: wkRec, shown: wkShown, hash: wkHash, find: wkFind, art: (key) => WK_ART[wkHash(key) % WK_ART.length] };

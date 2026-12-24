@@ -207,7 +207,7 @@
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
     scrSimple: 'app3-simple.js',   // the five-tab layout every child opens (index.html preloads it for a returning speller)
-    scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (or ten words of a child's own list): scenes, building, picking, spelling
+    scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
     scrLists: 'app3-lists.js',     // Bee Simple's My lists: a child's own word lists (#/mylists)
     scrSwipe: 'app3-swipe.js',     // Bee Simple's swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
     scrSimCoach: 'app3-simcoach.js',   // Bee Simple's Coach: the pill beside Revise

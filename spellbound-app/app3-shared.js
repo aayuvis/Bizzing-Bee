@@ -8,8 +8,8 @@
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
 /* ---- A CHILD'S OWN LIST (My lists, app3-lists.js; the Word Gym's paste box): read and kept in one place ----
-   Kept where the List Builder keeps its lists: c.builtLists[key] = { label, ws:[strings], own:1, at, t }. `t` is the list's
-   own record of practice (word → [times spelled, right last time, day]), written by app3-walk.js. */
+   Kept where the List Builder keeps its lists: c.builtLists[key] = { label, ws:[strings], own:1, at, t, p }. `t` is the list's
+   own record of practice (word → [times spelled, right last time, day, times missed]), written by app3-walk.js; `p` its path (ownPath, below). */
 const own1 = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const OWN_MAX = 200, OWN_NAME = 40, OWN_LONG = 34;
 /* words the strike list takes out of BEE'S list (a name, an abbreviation, a sense no card should define) that a child's own
@@ -73,9 +73,62 @@ function ownSave(c, key, name, ws){ if(!c.builtLists) c.builtLists = {}; const B
   if(!label) label = (was && was.label) || 'My list'; if(taken(label)){ let i = 2; while(taken(label + ' ' + i)) i++; label += ' ' + i; }
   if(!was){ key = 'built_' + Date.now().toString(36); while(B[key]) key += 'x'; }
   const t = {}, T = (was && was.t) || {}; ws.forEach((w) => { const k = nkey(w); if(Object.prototype.hasOwnProperty.call(T, k)) t[k] = T[k]; });
-  B[key] = Object.assign({}, was || {}, { label, ws: ws.slice(), own: 1, at: Date.now(), t });
-  if(c.lwalk && c.lwalk.list === key && !c.lwalk.done){ const in2 = new Set(ws.map(nkey)); if((c.lwalk.ws || []).some((w) => !in2.has(nkey(w.w)))) delete c.lwalk; }
+  if(was) ownPath(c, key);   /* what was practised is written down before the words change */
+  const L = B[key] = Object.assign({}, was || {}, { label, ws: ws.slice(), own: 1, at: Date.now(), t });
+  /* a test left half way goes on with the words still on the list */
+  const in2 = new Set(ws.map(nkey)); if(c.lwalk && c.lwalk.list === key && !ownTrim(c.lwalk, in2)) delete c.lwalk; if(L.w && !ownTrim(L.w, in2)) delete L.w;
   save(); return key; }
+
+/* ---- THE PATH OF A CHILD'S OWN LIST (My lists; owner, 24 Dec 2026: "10 word cards at a time to practice in swipe fashion and a
+   spelling test of the 10 word. Then at 50 words mark a test of 50 again and at the end of the list a full mock spelling bee") ----
+   Sets of ten in the list's own order; a test of fifty when fifty tested words have not had one; the bee when every word is tested.
+   What is DONE is written down word by word (L.p), never as a place in the list: words added, taken out or moved half way ask
+   nothing twice and skip nothing. L.p = { s:[a set tested: { k:[keys], r: right, n: asked }], f:[a fifty, the same],
+   cur: the ten that is open { k, seen: its cards were turned, test: its test was begun }, big: the fifty that is open { k },
+   c: where its cards were left { id, k: the card on top }, bee: { won, right, of }, u: last used }. A test half way is
+   c.lwalk, or L.w while another list's is on the screen. */
+const OWN_SET = 10, OWN_BIG = 50;
+const ownKeys = (a) => (Array.isArray(a) ? a.filter((k, i) => typeof k === 'string' && a.indexOf(k) === i) : []);
+const ownList = (c, key) => { const B = (c && c.builtLists) || {}, L = own1(B, key) ? B[key] : null; return L && Array.isArray(L.ws) ? L : null; };
+/* the record, made whole. A list practised before the path existed: what was typed is done, in tens; a fifty is owed for the last fifty at most */
+function ownRoad(L, skip){ const o = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : null), A = (a) => (Array.isArray(a) ? a.filter((x) => o(x) && Array.isArray(x.k)) : []);
+  let P = o(L.p);
+  if(!P){ const T = o(L.t) || {}, ks = L.ws.map(nkey).filter((k) => own1(T, k) && !(skip && skip.has(k))), cut = (n) => { const out = []; for(let i = 0; i < ks.length; i += n) out.push(ks.slice(i, i + n)); return out; };
+    P = L.p = { s: cut(OWN_SET).map((k) => ({ k, r: k.filter((x) => T[x] && T[x][1]).length, n: k.length })), f: cut(OWN_BIG).slice(0, Math.floor((ks.length - 1) / OWN_BIG)).map((k) => ({ k, old: 1 })) }; }
+  P.s = A(P.s); P.f = A(P.f); P.cur = A([P.cur])[0] || null; P.big = A([P.big])[0] || null; P.c = o(P.c); P.bee = o(P.bee); return P; }
+/* a walk of a list from before the path: what was typed stays typed, and the rest of its ten is asked without the looking and building */
+function ownOld(c){ const W = c && c.lwalk; if(!W || W.part) return; const L = ownList(c, W.list), ws = Array.isArray(W.ws) ? W.ws.filter((w) => w && w.w && L && L.ws.some((x) => nkey(x) === nkey(w.w))) : [], res = (Array.isArray(W.res) ? W.res : []).filter((r) => r && ws.some((w) => w.w === r.w));
+  if(!L || (L.p && typeof L.p === 'object') || W.done || !ws.length || !Array.isArray(W.steps)){ delete c.lwalk; return; }
+  const k = ws.map((w) => nkey(w.w)), P = ownRoad(L, new Set(k)); P.cur = { k, seen: res.length ? 1 : 0 }; if(!res.length){ delete c.lwalk; return; }
+  const at = res.map((r) => ws.findIndex((w) => w.w === r.w)), rest = ws.map((w, i) => i).filter((i) => !at.includes(i)); P.cur.test = 1;
+  Object.assign(W, { part: 't' + P.s.length, ws, res, steps: at.concat(rest).map((i) => ['sp', i]), i: res.length, got: at.filter((i, n) => res[n].ok), met: [], ph: '', typed: '', re: 0 }); }
+/* WHERE A CHILD IS: { sets, bigs: what is done · n: words tested · next: the one thing that comes now, { kind: 't' ten · 'f' fifty · 'b' the bee · 'end' } } */
+function ownPath(c, key){ ownOld(c); const L = ownList(c, key); if(!L) return null; const P = ownRoad(L), at = new Map(L.ws.map((w) => [nkey(w), w])), of = (a) => ownKeys(a).filter((k) => at.has(k)), pos = new Map();
+  const W = (ks) => ks.map((k) => at.get(k)), row = (kind, i, x, ks) => ({ kind, id: kind + i, ws: W(ks), from: Math.min(...ks.map((k) => pos.get(k))), to: Math.max(...ks.map((k) => pos.get(k))), r: x.r | 0, n: x.n || ks.length });
+  const sets = []; P.s.forEach((x, i) => { const ks = of(x.k).filter((k) => !pos.has(k)); ks.forEach((k) => pos.set(k, pos.size + 1)); if(ks.length) sets.push(row('t', i, x, ks)); });
+  const big = new Set(), bigs = []; P.f.forEach((x, i) => { const ks = of(x.k).filter((k) => pos.has(k)); ks.forEach((k) => big.add(k)); if(ks.length && !x.old) bigs.push(row('f', i, x, ks)); });
+  const n = pos.size, loose = [...pos.keys()].filter((k) => !big.has(k)), rest = [...at.keys()].filter((k) => !pos.has(k)); let next, fifty = P.big ? of(P.big.k).filter((k) => pos.has(k)) : [];
+  if(P.big && !fifty.length) P.big = null; if(!fifty.length && loose.length >= OWN_BIG) fifty = loose.slice(0, OWN_BIG);
+  /* the ten that is open keeps its words once its cards were turned or its test begun; until then it fills up from the list */
+  let cur = P.cur ? of(P.cur.k).filter((k) => !pos.has(k)) : []; const held = P.cur && cur.length && (P.cur.seen || P.cur.test); if(!cur.length) P.cur = null;
+  if(!held) cur = cur.concat(rest.filter((k) => !cur.includes(k))).slice(0, OWN_SET);
+  if(fifty.length) next = row('f', P.f.length, {}, fifty);
+  else if(cur.length) next = { kind: 't', id: 't' + P.s.length, ws: W(cur), from: n + 1, to: n + cur.length, seen: !!(P.cur && P.cur.seen) };
+  else next = { kind: P.bee ? 'end' : 'b', id: 'b' };
+  return { L, P, key, sets, bigs, n, next, bee: P.bee }; }
+/* the name of the button that goes there; '' at the end of the path */
+const ownCall = (N) => (N.kind === 't' ? (N.ws.length === OWN_SET ? 'Next ten words' : N.ws.length === 1 ? 'Next word' : 'Next ' + N.ws.length + ' words') : N.kind === 'f' ? 'Test of ' + N.ws.length : N.kind === 'b' ? 'The bee' : '');
+/* the test of a part that is half way: on the screen's own record, or put by on its list */
+const ownHalf = (c, key, id) => { const L = ownList(c, key), ok = (w) => !!(w && !w.done && w.part === id && w.list === key && Array.isArray(w.ws) && Array.isArray(w.steps)); return !L ? null : ok(c.lwalk) ? c.lwalk : ok(L.w) ? L.w : null; };
+/* a part is opened (its words are held from here), its cards are turned, its test is done */
+function ownOpen(c, key, id, what){ const R = ownPath(c, key); if(!R) return; R.P.u = Date.now(); if(R.next.id !== id) return; const k = R.next.ws ? R.next.ws.map(nkey) : [];
+  if(R.next.kind === 't') R.P.cur = Object.assign({}, R.P.cur, { k }, what ? { [what]: 1 } : {}); else if(R.next.kind === 'f' && what === 'test') R.P.big = { k }; }
+function ownDone(c, key, id, ws, right){ const R = ownPath(c, key); if(!R) return; const P = R.P, big = id[0] === 'f', A = big ? P.f : P.s, x = A[+id.slice(1)], n = ws.length; if(!/^[tf]\d+$/.test(id) || !n) return;
+  if(x){ x.r = right; x.n = n; delete x.old; return; } A.push({ k: ws.map(nkey), r: right, n }); if(big) P.big = null; else { P.cur = null; P.c = null; P.bee = null; } }
+/* words taken out of the list leave a half-way test with their answers; false when nothing of it is left */
+function ownTrim(W, keep){ if(!Array.isArray(W.ws) || !Array.isArray(W.steps) || !Array.isArray(W.res)) return false; if(W.done) return true; const to = new Map(), ws = W.ws.filter((w, i) => { const ok = !!w && keep.has(nkey(w.w)); if(ok) to.set(i, to.size); return ok; }); if(ws.length === W.ws.length) return true; if(!ws.length) return false;
+  const step = W.steps[W.i], gone = W.steps.filter((s, i) => i < W.i && !to.has(s[1])).length, map = (a) => (Array.isArray(a) ? a.filter((i) => to.has(i)).map((i) => to.get(i)) : []); if(step && !to.has(step[1])){ W.ph = ''; W.typed = ''; }
+  W.steps = W.steps.filter((s) => to.has(s[1])).map((s) => [s[0], to.get(s[1])]); W.i -= gone; W.res = W.res.filter((r) => keep.has(nkey(r.w))); W.got = map(W.got); W.met = map(W.met); W.ws = ws; return true; }
 function lessonUnits(){ return (window.SB_LESSONS&&SB_LESSONS.units)||[]; }
 function lessonComplete(L){ const ms=state.luMastered||{}; const ws=(L.words||[]).filter(w=>w&&w.w); if(!ws.length) return false; const m=ws.filter(w=>ms[nkey(w.w)]).length; return m/ws.length>=PATTERN_DONE_PCT; }
 function lessonsDoneCount(){ return lessonsAll().filter(L=>lessonComplete(L)).length; }
