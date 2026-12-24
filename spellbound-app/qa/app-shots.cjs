@@ -14,10 +14,10 @@ const ONLY = process.argv.slice(2), want = (n) => !ONLY.length || ONLY.includes(
 const GAMES = {
   'game-beeGrandPrix': ['beeGrandPrix', async (pg) => { await pg.waitForTimeout(2500); for (let i = 0; i < 3; i++) { await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(1500); } }],
   'game-honeycombRun': ['honeycombRun', async (pg) => { await pg.waitForTimeout(2600); }],
-  /* seven of its ten glitches blasted: the grey world has most of its colour back, and a word is half typed */
+  /* four of Easy's six glitches blasted: the grey world has most of its colour back, and a word is half typed */
   'game-typeBlaster': ['typeBlaster', async (pg) => { if (!await until(pg, () => window._tb && _tb.state().started && !!_tb.target(), null, 15000)) throw new Error('the blaster did not start');
     await pg.evaluate(async () => { const key = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })), W = (ms) => new Promise((r) => setTimeout(r, ms)), T = async () => { for (let i = 0; i < 200 && !(_tb.target() && !_tb.state().holding); i++) await W(50); return _tb.target(); };
-      for (let n = 0; n < 7; n++) { const t = await T(); for (const ch of t) key(ch); key('Enter'); await W(500); }
+      for (let n = 0; n < 4; n++) { const t = await T(); for (const ch of t) key(ch); key('Enter'); await W(500); }
       const t = await T(); await W(2200); for (const ch of t.slice(0, Math.ceil(t.length / 2))) key(ch); }); }],
 };
 (async () => {
@@ -36,7 +36,7 @@ const GAMES = {
     await pg.evaluate(() => { app.simpleBack(); app.mbOpen(); }); await until(pg, () => !!document.querySelector('[data-act="mbStart"]'), null, 30000);
     /* the sample speller is a Mira and so is one of the bee's cast: another name for this one picture. Then her own turn. */
     await pg.evaluate(() => { active().name = 'Ava'; app.mbStart(); });
-    await until(pg, () => !!document.querySelector('.mb-stage input, .mb-stage .mb-type'), null, 60000); await shot('mockbee', 700); };
+    await until(pg, () => !!document.querySelector('.mb-stage [data-act="mbSpell"]'), null, 60000); await shot('mockbee', 700); };
   const game = async (n) => { const [k, play] = GAMES[n], pg = await open('#/simple/explore', () => typeof app === 'object' && !!document.querySelector('[data-shelf="games"] .sbs-tile'));
     await pg.evaluate((k) => app.playCard(k), k); await pg.waitForSelector('.arcm-go'); await pg.evaluate(() => [...document.querySelectorAll('.arcm-d')].find((x) => /easy/i.test(x.textContent)).click()); await pg.click('.arcm-go');
     await play(pg); await snap(pg, n); };

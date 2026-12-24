@@ -1481,7 +1481,7 @@ reads the boot word shard at first paint, the files app3 splits into and in what
     - **`app-art/lib-books.jpg`**: the og:image / twitter:image card stays a JPEG for crawlers. `SOCIAL_CARDS` in
       the tool lists it, and `lib-books.webp` is the app's own copy.
   - **The pipeline still writes JPEG.** `act-maps.py`, `saga-worlds.py`, `app-banners.py`, `atlas-art.py`,
-    `analogy-maps.py` and `qa/shots.cjs` still write JPEG; their headers say to run `tools/art/webp.py <file>` after.
+    `analogy-maps.py` and `qa/app-shots.cjs` still write JPEG; their headers say to run `tools/art/webp.py <file>` after.
   - **Every reference now says `.webp`.** That covers trail.js (`LIV` panoramas, `ACT` maps, banners), the Library
     tiles, the landing shots, `SB_PLATE`'s neighbours (`sgw-*`, the arcade tiles), analogy `ART`, mockbee's stage,
     the reader's fallback and the splash. The parse-time Home preload now takes only `.png`/`.webp`, so a stale

@@ -145,8 +145,10 @@
   const _texCache={};
   function sgTex(name){ if(!name) return null; if(name in _texCache) return _texCache[name]||null;
     _texCache[name]=null; const img=new Image();
-    img.onload=()=>{ _texCache[name]=img; }; img.onerror=()=>{ _texCache[name]=false; };
-    img.src='app-art/gart/'+name+'.webp'; return null; }
+    /* a picture that did not come is asked for again (twice, a little later): one lost request used to leave a game without it for good */
+    let miss=0; const src='app-art/gart/'+name+'.webp';
+    img.onload=()=>{ _texCache[name]=img; }; img.onerror=()=>{ if(++miss<3) setTimeout(()=>{ img.src=src; },miss*1500); else _texCache[name]=false; };
+    img.src=src; return null; }
   function sgTexPreload(names){ (names||[]).forEach(sgTex); }
   /* Build a 4-tone snake/skin palette [base, light, pale, dark] from one colour. */
   function tintPalette(col){ try{ const n=parseInt(col.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
@@ -2717,8 +2719,9 @@
       let last=-999; runs.forEach((r,i)=>{ if(i&&r.a-last>230&&!near(r.a,[LINE_AT],110)){ last=r.a; add(r.a,{kind:'land',p:'span',v:i%3,off:0,far:900}); } });
       let inB=0; for(let n=0;n<N;n++){ const c=CV[n]; if(Math.abs(c)>=2.9){ if(inB%9===0&&inB<40&&segs[n].strip!=='rail') add(n,{kind:'land',p:'turn',v:c>0?1:0,off:-Math.sign(c)*1.78,far:260}); inB++; } else if(Math.abs(c)<1) inB=0; }
       for(let n=0;n<N;n++) for(const sd of [-1,1]){ if(R2()<0.35||segs[n].water===2||segs[n].water===sd) continue; add(n,{kind:'tuft',p:'tuft',v:Math.floor(R2()*4),off:sd*(1.52+Math.pow(R2(),1.5)*3.4),k:R2()}); } }
-    // mixed hazards + crazy distractions: oil slicks and patrol cops
-    const HKINDS=['oil','oil','oil','cop'];
+    /* oil slicks and patrol cars: three to one, DEALT IN TURN. Rolled one at a time, the first track a child opens (Easy, Sunny
+       Meadow) came out with no police at all; the places on the road are the seed's, as they always were. */
+    const HKINDS=['oil','cop','oil','oil'];
     /* THE RACING LINE: lean into the bend coming up — the average curve over the next thirty
        bands, weighted to the nearest, as an offset toward the inside. The Easy overlay draws it,
        the box zones put their middle box on it, and the racing-line bot drives it. */
@@ -2738,8 +2741,12 @@
     /* hazards keep clear of the box zones: a box is a choice, not an ambush */
     const hazards=[]; for(let n=60;n<segs.length-40;n+=Math.floor(20+R()*16)){ if(R()<CFG.haz*8){
       if(zoneSegs.some(zn=>Math.abs(zn-n)<14)) continue;
-      const kind=HKINDS[Math.floor(R()*HKINDS.length)];
+      R(); const kind=HKINDS[hazards.length%4];   // R(): the seed's stream is unchanged, so every track keeps its places
       hazards.push({seg:n,off:(R()*1.4-0.7),kind:kind}); } }
+    /* WHAT THE RACE KNOWS, THE ROAD SHOWS. drawBand reads a band's own `haz` and `box`; the road rebuilt on 23 Dec 2026 never set
+       them, so oil, police and boxes caught the kart unseen (owner: "i cannot see oil police or power ups on the road").
+       tests/gp-items.cjs finds each of them in the picture. */
+    items.forEach(it=>{ const g=segs[it.seg]; (g.box||(g.box=[])).push(it); }); hazards.forEach(h=>{ segs[h.seg].haz=h; });
 
     /* ---- racers: the villains ---- */
     const maxV=segLen*46, accel=maxV/4.6, offDecel=-maxV/1.6, offLimit=maxV/3.2;
@@ -2759,6 +2766,7 @@
     let pos=0, playerX=0, push=0, v=0, over=false, mode='howto', lap=1, hudT=1; // howto -> count -> race -> spell -> finish -> done
     let camLag=0;                     // where the camera actually is, in road half-widths
     let _kartPx=0;                    // the kart's drawn screen x, read by the feel probe
+    let _hzNow=0;                    // the horizon of the last frame drawn, read by the items probe
     let _join=null;                   // where the fine detail hands over to the far road, read by the seam probe
     /* what the kart LOOKS like it is doing — never read by the physics */
     let yawS=0, wheelPh=0, bumpT=0, surge=0, hopY=0, hopV=0, shakeT=0, introT=0, flashT=0, bendYaw=0;
@@ -3106,7 +3114,7 @@
          (surge), and far back for the swoop that opens the race (introT) */
       const io=introT>0?introT*introT*(3-2*introT):0;
       CAMZ=K*camH/(Ht*KART_LINE-horizonY)*(1+0.13*surge+1.05*io);
-      const q=0.45*Math.max(-0.22,Math.min(0.22,mix(SL))), HZ=horizonY+K*q, camHe=camH-q*CAMZ, Yk=mix(YH), look=mix(LA);
+      const q=0.45*Math.max(-0.22,Math.min(0.22,mix(SL))), HZ=horizonY+K*q, camHe=camH-q*CAMZ, Yk=mix(YH), look=mix(LA); _hzNow=HZ;
       /* lay the road out from the kart: forward, then the few bands behind it down to the camera */
       { let x=CV[kb]*fk*fk/2, d=-CV[kb]*fk, b=kb; const Lm=NMAX+BK;
         for(let i=BK;i<=Lm;i++){ RX[i]=x-look*(i-BK-fk); const c=CV[b]; x+=d+c/2; d+=c; if(++b===N) b=0; }
@@ -3191,8 +3199,12 @@
       if(n>98) return; const al=n>78?(98-n)/20:1;
       if(sg.haz){ const h=sg.haz, sx=x+hw*h.off, im=sgTex(h.kind); cx.globalAlpha=al;
         if(h.kind==='cop'){ const cw=hw*COP_W, ch=cw*(im?im.height/im.width:0.86); if(im) cx.drawImage(im,sx-cw/2,y-ch*0.9,cw,ch);
+          else { cx.fillStyle='#1B1F2A'; cx.fillRect(sx-cw*0.42,y-ch*0.2,cw*0.2,ch*0.24); cx.fillRect(sx+cw*0.22,y-ch*0.2,cw*0.2,ch*0.24);   /* its picture did not come: a patrol car in five shapes, never nothing */
+            cx.fillStyle='#2B3F8C'; kRR(cx,sx-cw*0.3,y-ch*0.84,cw*0.6,ch*0.5,cw*0.1); cx.fill(); cx.fillStyle='#CFE6FF'; kRR(cx,sx-cw*0.23,y-ch*0.75,cw*0.46,ch*0.24,cw*0.05); cx.fill(); cx.fillStyle='#F6F8FC'; kRR(cx,sx-cw*0.47,y-ch*0.5,cw*0.94,ch*0.4,cw*0.1); cx.fill(); }
           const on=Math.floor(raceClock*2.5)%2===0; cx.fillStyle=on?'#FF3B4D':'#3B7BFF'; cx.beginPath(); cx.ellipse(sx,y-ch*0.86,cw*0.105,cw*0.047,0,0,7); cx.fill(); }   /* the light turns on the clock, slowly: keyed to the road it strobed 16 times a second */
-        else { const ow=hw*OIL_W, oh=ow*(im?im.height/im.width:0.8); if(im) cx.drawImage(im,sx-ow/2,y-oh*0.62,ow,oh); }
+        else { const ow=hw*OIL_W, oh=ow*(im?im.height/im.width:0.8);
+          cx.fillStyle='rgba(255,226,120,.5)'; cx.beginPath(); cx.ellipse(sx,y-oh*0.1,ow*0.62,oh*0.5,0,0,7); cx.fill();   /* a pale rim: a dark slick on dark tarmac was hard to see */
+          if(im) cx.drawImage(im,sx-ow/2,y-oh*0.62,ow,oh); else { cx.fillStyle='#241A3A'; cx.beginPath(); cx.ellipse(sx,y-oh*0.1,ow*0.5,oh*0.38,0,0,7); cx.fill(); cx.fillStyle='#8E6BFF'; cx.beginPath(); cx.ellipse(sx-ow*0.14,y-oh*0.2,ow*0.15,oh*0.1,0,0,7); cx.fill(); } }
         cx.globalAlpha=1; }
       if(sg.box) for(let q=0;q<sg.box.length;q++){ const it=sg.box[q]; if(it.gone) continue;
         /* the box floats and turns on the clock. It was keyed to the road, so at speed it shook eight times a second */
@@ -3200,6 +3212,7 @@
         cx.fillStyle='rgba(0,0,0,.2)'; cx.beginPath(); cx.ellipse(sx,y,w*0.42,w*0.1,0,0,7); cx.fill();
         cx.drawImage(HALO(),sx-w*1.15,cy-w*1.15,w*2.3,w*2.3);
         if(im){ const bh=w*im.height/im.width, tl=Math.sin(raceClock*1.7+it.k)*0.12; cx.translate(sx,cy); cx.rotate(tl); cx.drawImage(im,-w/2,-bh/2,w,bh); cx.rotate(-tl); cx.translate(-sx,-cy); }
+        else { cx.fillStyle='#F5B01A'; kRR(cx,sx-w/2,cy-w/2,w,w,w*0.2); cx.fill(); cx.fillStyle='#3A2100'; cx.textAlign='center'; cx.textBaseline='middle'; cx.font='900 '+Math.max(6,w*0.7)+"px 'Hanken Grotesk',sans-serif"; cx.fillText('?',sx,cy+w*0.04); cx.textAlign='start'; cx.textBaseline='alphabetic'; }
         cx.globalAlpha=1; } }
     let _halo=null; const HALO=()=>{ if(_halo) return _halo; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), r=g.createRadialGradient(64,64,8,64,64,64);
       r.addColorStop(0,'rgba(190,240,255,.75)'); r.addColorStop(0.45,'rgba(140,220,255,.35)'); r.addColorStop(1,'rgba(140,220,255,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); return (_halo=c); };
@@ -3671,7 +3684,8 @@
         i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); return true; },
       /* steer the racing line from now on (on=false hands the wheel back) */
       steerLine:(on)=>{ if(on===false){ if(bot) bot.drive=null; steer=0; braking=false; return; } bot=bot||{}; bot.drive='line'; },
-      line:n=>idealX(n==null?Math.floor(pos/segLen):n), zones:()=>zoneSegs.slice(), boxes:()=>items.map(it=>({seg:it.seg,off:it.off,line:it.line,zone:it.zone})),
+      line:n=>idealX(n==null?Math.floor(pos/segLen):n), zones:()=>zoneSegs.slice(), boxes:()=>items.map(it=>({seg:it.seg,off:it.off,line:it.line,zone:it.zone})), hazs:()=>hazards.map(h=>({seg:h.seg,off:h.off,kind:h.kind})),
+      at:(seg,off)=>{ const c=segs[seg%segs.length].p1.camera, hw=camDepth*Wd/2*roadW/c.z; return { x:Wd/2+hw*(c.x/roadW+off), y:_hzNow-camDepth*Ht/2*c.y/c.z, hw }; },   // where a point of the road is in the last frame drawn
       /* a bot for the whole race: drive 'line'|'random', spell(word,{par,power}) → {typed,secs} */
       bot:(cfg)=>{ bot=cfg?{...cfg,rng:gpRng(cfg.seed||1)}:null; if(!cfg) letGo(); },
       /* run the race as fast as the machine allows: physics steps, no drawing, bots answer */
