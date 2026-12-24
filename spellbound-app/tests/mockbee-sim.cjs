@@ -420,6 +420,8 @@ if (on('LIST')) {
     ok(c2 >= 5 && !off && won >= c2, `LIST: the last words of a championship come from the list too, and win it (${c2} of 40 bees had them)`); }
   const three = run(pool.slice(0, 3), { t0: 61 }), quiet = run(pool.slice(0, 1), { t0: 62, bot: 'silent' });
   ok(three.asked.length === 3 && three.g.place === 1 && !three.g.co && three.told[0].won && three.told[0].right === 3 && three.told[0].of === 3, `LIST: three words, three right: the bee is theirs (${three.asked.join(', ')} · ${Math.round(three.ms / 1000)}s)`);
+  { const paid = r => r.W.ledger.filter(e => e === 'contest').length, nine = run(pool.slice(0, 9), { t0: 61 }), ten = run(pool.slice(0, 10), { t0: 61 });
+    ok(three.g.place === 1 && nine.g.place === 1 && ten.g.place === 1 && !paid(three) && !paid(nine) && paid(ten) === 1, `LIST: the podium pays from ten words up, so a tiny list is not a purse (3 words ${paid(three)}, 9 words ${paid(nine)}, 10 words ${paid(ten)})`); }
   ok(quiet.g.view === 'result' && quiet.g.place > 1 && !quiet.told[0].won && quiet.told[0].right === 0, `LIST: one word and nothing typed is not a win (place ${quiet.g.place})`);
   /* the ones that slipped, first */
   { const ws = pool.slice(0, 40), slip = { [ws[31]]: 2, [ws[17]]: 1, [ws[5]]: 2 }, r = run(ws, { t0: 71, slip }), first = r.asked.slice(0, 3); ok(r.asked.length >= 4 && [ws[31], ws[5]].every(w => first.slice(0, 2).includes(w)) && first[2] === ws[17], `LIST: the words that slipped are asked first (${first.join(', ')})`);

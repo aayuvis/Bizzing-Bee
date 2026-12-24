@@ -306,7 +306,7 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   - Not covered: CSS backgrounds and the canvas games' sprites (the worker's one second try only). In a test, a promise inside `until()` is true at once.
   - **OPEN: after a deploy the app does not open offline until the second visit online** (index.html hands its warm-up list to the OLD worker, whose cache is then dropped).
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
-  the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
+  the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2.5 min; `ONLY=<part>` for a proof; its breaks are in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
     the page would be scrolled away). The screen is app3-lists.js (boot-lazy `scrLists`, nav `mylists`, `#/mylists`): a form (name + words),
     the shelf, and Pick from Bee's words (the List Builder; `state.mlBld` sends its X and its new list back here).
@@ -319,9 +319,18 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   - **The corpus is not a dictionary of English**: it has no "their", "because", "would've" … so "not in Bee's words" is not "misspelled".
     `OWN_REAL` (read off the 12,000 commonest words) is never flagged, `OWN_FIX` holds slips no `m` records, and a capitalised word is a name.
     Bee's data even records "their" as a misspelling of "there": a slip is offered only for a word that is not itself a word.
-  - **Practising is THE WALK** (`state.wkAsk = 'list:<key>'`, record `c.lwalk` beside `c.walk`, `#/walk/mine`): ten at a time, never spelled →
-    slipped → longest ago; no scenes, gate or stop coin. A phrase or a capitalised word is looked at (`lo`), not cut up. A word Bee has a
-    card for is scored as anywhere; **one it has not (`x.n`) writes nothing to `mast` / `missed` (the cloud's keys) and pays once.**
+  - **A LIST IS A PATH OF TWO THINGS** (owner, 24 Dec: "In my list there should be only two things. 10 word cards at a time to practice in swipe fashion and a
+    spelling test of the 10 word. Then at 50 words mark a test of 50 again and at the end of the list a full mock spelling bee style test"). `ownPath(c, key)`
+    (app3-shared.js) is the ONLY place that decides what is next: ten cards → test of ten → … → test of 50 at every 50 → the bee. The record is `L.p`, written word by
+    word and never as a position, so an edited list repeats and skips nothing. Edit, the words and Remove sit behind Edit.
+    - **Cards** are `state.wkCards` on nav `walk` (`#/walk/cards`); they borrow the swipe hand through `SB_SWIPE.lend({on, can, turn, hear})`. Never read `c.swipe` there.
+    - **A test** is `state.wkAsk = 'list:<key>|<part>'` (`t0…` a ten, `f0…` a fifty, `m` the missed ones), typed steps only. The half-done one is `c.lwalk`, and waits on its
+      own list as `L.w` while another list's is open. `~due` lists (Review) still use `wkBuildList`.
+    - **The bee** is `app.mbOpen({ list: { key, label, words(), done(result) } })`: every word the child is asked is the list's, slipped ones first, and no rival is given
+      one. It moves neither the Mock Bee's level nor its record. **The podium pays from ten words up** (a one-word list paid ten coins a go). A line added to its
+      screens goes in `LIST_COPY` (mockbee.js). `MB_ONLY=LIST` (and `MB_SRC=<copy>` for a break) runs its part of mockbee-sim in seconds.
+    - Known: a reload in the middle of the list's bee lands on the ordinary Mock Bee lobby; the list still says the bee is next.
+  - A word Bee has a card for is scored as anywhere; **one it has not (`x.n`) writes nothing to `mast` / `missed` (the cloud's keys) and pays once.**
   - **The words cannot be chosen around the screen here, so the screen steps aside**: `wkT(k)` gives the other label (`WK_ALT`) when the
     asked word is in the first, the X says "Exit". The test walks a list made of every word those screens print. **Found by it, in a stop's walk
     too: the last word's toast ("Stage up in … Journey") was still up when its word was asked** — `viewWalk` clears it (`wkHas`).

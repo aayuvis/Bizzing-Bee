@@ -1512,7 +1512,8 @@
     g.pct = given ? right / given : 0;
     let contest = 0;
     const podium = !!me && given > 0 && g.pct >= .7 && place <= 3 && place < size;
-    if (podium) contest = addCoins('contest') || 0;
+    /* a child's own list pays the podium from ten words up: a list of one word would be ten coins for spelling it once */
+    if (podium && !(g.list && g.listHas.size < 10)) contest = addCoins('contest') || 0;
     g.contest = contest;
     g.pay = (g.bonus || 0) + contest;
     /* the level rule (§1.7): one Bee is one round; words right ÷ words given */
