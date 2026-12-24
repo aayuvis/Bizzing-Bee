@@ -46,7 +46,7 @@ ok(C.stages.length === 20 && C.stages.every((s, i) => s.length === (i ? 14 + i *
 function runtime(opts) {
   const win = { console }; win.window = win; win.document = {};
   const ctx = vm.createContext(win);
-  for (const f of B.BOOT.concat(['kid-safe.js', 'wordband.js'])) vm.runInContext(read(f), ctx, { filename: f });
+  for (const f of B.BOOT.concat(['kid-safe.js', 'wordband.js', 'wordband-data.js'])) vm.runInContext(read(f), ctx, { filename: f });
   if (opts.hom) vm.runInContext(read('sounds-data.js'), ctx, { filename: 'sounds-data.js' });
   if (opts.scripps) vm.runInContext(read('scripps-data.js'), ctx, { filename: 'scripps-data.js' });
   vm.runInContext(read('curriculum-data.js'), ctx, { filename: 'curriculum-data.js' });
@@ -96,15 +96,15 @@ ok(Hj.length === algoJst.length && Hj.every((s, i) => same(keys(s.words), keys(a
 
 /* 5 — the word of the hour's seed */
 const badSeed = [];
-for (const b of [1, 2, 3, 4]) {
-  const pool = R.run('wohBandPool(SB_DATA.nsf,' + b + ',window.SB_BAND,false)'), k = Math.max(1, Math.ceil(pool.length / B.SEED_MAX));
+for (const b of B.STEPS) {
+  const pool = R.run('wohBandPool(SB_DATA.nsf,' + b + ',window.SB_BAND)'), k = Math.max(1, Math.ceil(pool.length / B.SEED_MAX));
   const want = pool.filter((e, i) => i % k === 0), seed = C.woh[b];
-  if (seed.length !== want.length) badSeed.push('band ' + b + ': ' + seed.length + ' vs ' + want.length);
-  seed.forEach((r, i) => { const e = want[i]; if (!e || r[0] !== e.w || r[2] !== e.p || r[1] !== (e.d.length > 84 ? e.d.slice(0, 85) : e.d)) badSeed.push('band ' + b + ' #' + i + ' ' + r[0]); });
+  if (seed.length !== want.length) badSeed.push('step ' + b + ': ' + seed.length + ' vs ' + want.length);
+  seed.forEach((r, i) => { const e = want[i]; if (!e || r[0] !== e.w || r[2] !== e.p || r[1] !== (e.d.length > 84 ? e.d.slice(0, 85) : e.d)) badSeed.push('step ' + b + ' #' + i + ' ' + r[0]); });
 }
-ok(!badSeed.length, `the word of the hour's seed is every k-th word of each band's pool, in order (${[1, 2, 3, 4].map((b) => b + ':' + C.woh[b].length).join(' ')})` + (badSeed.length ? ' — ' + badSeed.slice(0, 4).join(' | ') : ''));
+ok(!badSeed.length, `the word of the hour's seed is every k-th word of each step's pool, in order (${B.STEPS.map((b) => b + ':' + C.woh[b].length).join(' ')})` + (badSeed.length ? ' — ' + badSeed.slice(0, 4).join(' | ') : ''));
 const pre = runtime({ before: true });
-ok([1, 2, 3, 4].every((b) => same(pre.run('wohPool(' + b + ').map(e => e.w)'), C.woh[b].map((r) => r[0]))), 'before the tier, wohPool(band) draws from the seed');
+ok(B.STEPS.join() === '2,3,4' && B.STEPS.every((b) => C.woh[b].length > 40 && same(pre.run('wohPool(' + b + ').map(e => e.w)'), C.woh[b].map((r) => r[0]))), 'before the tier, wohPool(step) draws from the seed, for every step a child can be on');
 
 /* 6 — wiring */
 const html = read('index.html'), lazy = read('boot-lazy.js');

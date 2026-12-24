@@ -62,35 +62,45 @@ const seedKey = (w) => SEED_WORDS.includes(w) || /^zzgloss/.test(w);
 const A = app3.indexOf('let _corpusBands = null;'), B = app3.indexOf('window.nextWords=nextWords;');
 ok(A > 0 && B > A, 'app3.js still holds the door between `let _corpusBands` and `window.nextWords=nextWords`');
 const DOOR = app3.slice(A, B + 'window.nextWords=nextWords;'.length);
-function door(withList, age, band) {
-  const child = { age, band, gameDiff: 'auto', gameLog: [], ageBand: age < 11 ? '8-10' : '11-13' };
+/* the page's own word scale (wordband.js + wordband-data.js), with the seeds put on one step: a level is its own steps, so a seed is offered to a
+   level by standing on that level's step */
+const BB = require(path.join(ROOT, 'tools', 'wordband', 'build.cjs'));
+const SCALE = (() => { const W = { console }; W.window = W; vm.createContext(W); vm.runInContext(read('wordband.js'), W); vm.runInContext(read('wordband-data.js'), W); return W; })();
+const LISTS = {}; for (const b of [1, 2, 3, 4, 5]) { LISTS[b] = []; SCALE.SB_BAND.words(SCALE.SB_WORDBAND.b[b], (w) => { if (!seedKey(w)) LISTS[b].push(w); }); }
+const seedWords = [...new Set(seeds.map((s) => s.w))];
+const seededOn = {}; const scaleOn = (step) => seededOn[step] || (seededOn[step] = { v: 'seeds on ' + step, atlas: SCALE.SB_WORDBAND.atlas,
+  b: Object.fromEntries([1, 2, 3, 4, 5].map((b) => [b, BB.code(b === step ? LISTS[b].concat(seedWords) : LISTS[b])])) });   /* a seed that is a library word leaves its own step */
+const stepOf = (age, level) => SCALE.SB_BAND.win({ age }, level, 0).lo;
+function door(withList, age, step) {
+  const child = { age, gameDiff: 'auto', gameLog: [], ageBand: age < 11 ? '8-10' : '11-13' };
   const W = { console, Math, Object, Set, Map, Array, String, Number, RegExp, JSON, Date };
   W.window = W; vm.createContext(W);
   W.SB_DATA = { nsf: C.DATA.concat(seeds) };
   W.SB_UNSAFE_RE = UNSAFE; W.SB_CORE_STRIKE = STRIKE; W.SB_WORDS_HELD = C.win.SB_WORDS_HELD || [];
   if (withList) vm.runInContext(read('kid-safe.js'), W, { filename: 'kid-safe.js' });
+  vm.runInContext(read('wordband.js'), W, { filename: 'wordband.js' }); W.SB_WORDBAND = scaleOn(step);
   Object.assign(W, { active: () => child, state: { missedWords: [] }, nkey: (w) => String(w || '').toLowerCase().trim(),
     sample: (a, n) => (n ? a.slice(0, n) : a.slice()), safeWord: (w) => !!(w && w.w),
-    beeBand: (c) => ({ band: (c || child).band }), ageBandOf: (c) => ({ lo: (c || child).age, k: (c || child).ageBand }),
+    ageBandOf: (c) => ({ lo: (c || child).age, k: (c || child).ageBand }),
     gameWords: () => [], themeOf: () => null, themeWords: () => [], wordIndex: () => null, mastDay: () => 0 });
   vm.runInContext(DOOR, W, { filename: 'app3.js (the door)' });
   return { W, child };
 }
 const PURPOSES = ['drill', 'gate', 'contest', 'lore', 'daily'], LEVELS = ['auto', 'easy', 'medium', 'hard', 'champ'];
 function served(withList, age) {
-  const got = new Set();
-  for (const band of [2, 5, 8]) { const { W, child } = door(withList, age, band);
-    for (const purpose of PURPOSES) for (const level of LEVELS) {
+  const got = new Set(); got.byLevel = {};
+  for (const level of LEVELS) { const { W, child } = door(withList, age, stepOf(age, level)), at = got.byLevel[level] = new Set();
+    for (const purpose of PURPOSES) {
       const pool = purpose === 'daily' ? W.nextWords(child, 400, { purpose }) : W.nextWords.pool(child, { purpose, level, key: 'gym/x' });
-      pool.forEach((r) => got.add(r.w)); } }
+      pool.forEach((r) => { got.add(r.w); at.add(r.w); }); } }
   return got;
 }
 const ctl = served(false, 8);
-const ctlMiss = SEED_WORDS.concat(['zzglossaa', 'zzglossbb', 'zzglosscc']).filter((w) => !ctl.has(w));
-ok(!ctlMiss.length, 'control: without kid-safe.js the door DOES serve the seeds — they are reachable at these levels' + some(ctlMiss));
+const ctlMiss = LEVELS.flatMap((lv) => SEED_WORDS.concat(['zzglossaa', 'zzglossbb', 'zzglosscc']).filter((w) => !ctl.byLevel[lv].has(w)).map((w) => lv + ':' + w));
+ok(!ctlMiss.length, 'control: without kid-safe.js the door DOES serve every seed at every level — they stand on that level\'s own step' + some(ctlMiss));
 for (const age of [8, 12]) {
   const got = served(true, age);
-  ok(got.size > 2000, `age ${age}: the door serves ${got.size} words across ${PURPOSES.length} purposes × ${LEVELS.length} levels × 3 bands`);
+  ok(got.size > 2000, `age ${age}: the door serves ${got.size} words across ${PURPOSES.length} purposes × ${LEVELS.length} levels, each on its own steps`);
   const bad = [...got].filter(seedKey);
   ok(!bad.length, `age ${age}: no seeded stigma word or stigmatising gloss reaches any pool` + some(bad));
   const lib = [...got].filter((w) => { const r = C.WORD[w]; return KS.stigmaHit(w, true) || (r && r.d && KS.stigmaHit(r.d)) || (KS.why({ w }, 99) === 'stigma'); });

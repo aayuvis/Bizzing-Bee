@@ -82,7 +82,7 @@ for (const [name, v] of [['voice index', ctx.SB_WVOICE], ['French voice list', c
   const keys = new Set(String(v || '').split('|')); const bad = GONE.filter((w) => keys.has(w));
   ok(keys.size > 100 && !bad.length, `the ${name} lists none of them` + some(bad));
 }
-let clips = null; try { clips = cp.execSync('git ls-files voice/w', { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n'); } catch (e) {}
+let clips = null; try { clips = cp.execSync('git ls-files voice/w voice/n', { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n'); } catch (e) {}
 if (clips && clips.length > 1000) { const c = clips.filter((f) => GONE_SET.has(path.basename(f, '.mp3').toLowerCase())); ok(!c.length, 'no recorded clip of them is in the repo' + some(c)); }
 else console.log('  skip clips: no git index here (a deploy tree)');
 

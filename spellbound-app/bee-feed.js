@@ -150,16 +150,16 @@
      left out of the pool the session is ranked from, so they are never shown, and never paid. */
   function anlOk() { try { return typeof window.SB_ANL_OPEN === 'function' && !!window.SB_ANL_OPEN(); } catch (e) { return false; } }
   var ANL_ROUTE = /^#\/(analogies|anlbee|links)(\/|$)/;
-  /* THE WORD BANDS (the 4.5 brief, P1.5, P1.4): a card about a word carries that word's band (`wb`, cut by
-     tools/build-feed.cjs from wordband-data.js). A child's feed holds word cards of THEIR band and the one below —
-     never above — and ranks their own band first, so the top band reads top-band words (the audit's 14–15 feed
-     showed government, loyal, satisfactory). The band is SB_BAND.child: the one model the games and the word of
-     the hour read. A window holding fewer than MIN_WORD word cards on the levels a child can be shown widens
-     DOWNWARD to band 1, never up. Cards with no word (a lesson, a place, a game, a story) carry no band. */
+  /* THE WORD SCALE (the 4.5 brief, P1.5, P1.4; six steps since 24 Dec 2026): a card about a word carries that word's
+     step (`wb`, cut by tools/build-feed.cjs from wordband-data.js). A child's feed holds word cards of THEIR step and
+     the one below — never above — and ranks their own step first (the audit's 14–15 feed showed government, loyal,
+     satisfactory). The step is SB_BAND.child: the one model the games and the word of the hour read. A window holding
+     fewer than MIN_WORD word cards on the levels a child can be shown widens DOWNWARD to step 1, never up. Cards with
+     no word (a lesson, a place, a game, a story) carry no step. */
   var MIN_WORD = 60, TOP = 0.75;
   function wordBand(c) { try { if (window.SB_BAND) return SB_BAND.child(c).band; } catch (e) {} return 0; }
   function bandWin(items, B) {
-    if (!B) return { lo: 1, hi: 4 };
+    if (!B) return { lo: 1, hi: 6 };
     var lo = Math.max(1, B - 1), n = items.filter(function (it) { return it.wb && it.wb >= lo && it.wb <= B; }).length;
     return { lo: n >= MIN_WORD ? lo : 1, hi: B };
   }

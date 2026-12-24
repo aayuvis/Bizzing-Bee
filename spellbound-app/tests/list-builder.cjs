@@ -35,7 +35,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       o.svgs = document.querySelectorAll('.b2-wrap svg').length;
       o.chips = document.querySelectorAll('[data-act=b2Tog]').length;
       const H = document.body.innerHTML;
-      o.nineSections = ['How hard to spell', 'How likely at a bee', 'How many words', 'Word length',
+      o.nineSections = H.indexOf('How hard to spell') < 0 && ['How hard', 'How likely at a bee', 'How many words', 'Word length',
         'Seen in a spelling bee', 'Why it', 'Subject', 'Language of origin', 'Part of speech', 'Letters',
         'Draw from', 'Syllables', 'First letter', 'Must come with', 'How it sounds'].every(t => H.indexOf(t) >= 0);
       /* THE BAND FACET MUST NOT BE THE OLD RARITY LADDER WEARING A NEW NAME.
@@ -136,16 +136,16 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       app.b2Pool('mastered'); await new Promise(res => setTimeout(res, 800));
       o.mastered = [...document.querySelectorAll('[data-act=openWordCard]')].map(x => x.textContent.trim()).join(',');
 
-      /* THE SPELLING BANDS REALLY BAND. Each is a contiguous slice of the key it
-         claims, so every word served under a band must actually fall inside that
-         band's edges — measured from the app's own spellDiff / bp, not re-derived. */
+      /* THE DIFFICULTY STEPS ARE THE GAMES' OWN (24 Dec 2026): a list of "First words" is
+         step 1 of the one word scale, and Bee odds are bp's own edges. */
       const idx = () => b2Idx();
+      o.steps = B2_DIFF.map(x => x.lab).join('|');
       app.b2Clear(); app.b2Size('all'); app.b2Tog('diff:0');
       await new Promise(res => setTimeout(res, 900));
       const gentle = [...document.querySelectorAll('[data-act=openWordCard]')].map(x => x.textContent.trim());
       o.diffN = gentle.length;
       o.diffHonest = gentle.length > 100 && gentle.every(w => {
-        const r = idx().REC[idx().W.indexOf(w)]; return r && spellDiff(r) < 32.5; });
+        const r = idx().REC[idx().W.indexOf(w)]; return r && SB_BAND.of(r) === 1; });
       app.b2Clear(); app.b2Size('all'); app.b2Tog('odds:4');
       await new Promise(res => setTimeout(res, 900));
       const staple = [...document.querySelectorAll('[data-act=openWordCard]')].map(x => x.textContent.trim());
@@ -154,7 +154,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
         const r = idx().REC[idx().W.indexOf(w)]; return r && (+r.bp || 0) >= 85; });
       /* the two bands are DIFFERENT questions, not one dressed twice — a hard word
          is often a long shot at a bee, so the sets must not coincide */
-      app.b2Clear(); app.b2Size('all'); app.b2Tog('diff:4'); app.b2Tog('odds:4');
+      app.b2Clear(); app.b2Size('all'); app.b2Tog('diff:5'); app.b2Tog('odds:4');
       await new Promise(res => setTimeout(res, 900));
       o.bandsIndependent = document.querySelectorAll('[data-act=openWordCard]').length < staple.length;
 
@@ -252,7 +252,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(m.railScrolls && m.railFitsish, 'and the same holds on a phone (' + m.railH + 'px)');
   ok(d.noRankNames, 'the Egg/Hatchling rank names are gone from the rail');
   ok(d.noLvFacet, 'and nothing filters on `y` (rarity) under a spelling-level label');
-  ok(d.diffHonest, 'every word in the Gentle band really has spellDiff < 32.5 (' + d.diffN + ' words)');
+  ok(d.diffHonest && d.steps === 'First words|Everyday|Stretch|Tricky|Expert|Championship', 'the difficulty filter is the games\' six steps, and every word under First words is on step 1 (' + d.diffN + ' words)');
   ok(d.oddsHonest, 'every Bee-staple word really has bp >= 85 (' + d.oddsN + ' words)');
   ok(d.bandsIndependent, 'difficulty and bee-odds are different questions, not one twice');
   ok(d.noOriginTags, 'Subject offers subjects, not the origin-family tags');

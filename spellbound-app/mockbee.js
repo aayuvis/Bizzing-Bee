@@ -307,16 +307,15 @@
   const alive = () => ((mb() && mb().field) || []).filter(s => s.in);
   const profileIn = () => alive().some(isProfile);
 
-  /* How hard is this word, 0..1: the library's y plus a length tax (a word that carries its
-     own percentile in `_h` is judged on that). */
+  /* How hard is this word, 0..1: its step (wordband.js, 1–6) plus a length tax (a word that
+     carries its own percentile in `_h` is judged on that). */
   function hardness(w) {
     if (!w) return .5;
     if (typeof w._h === 'number') return w._h;
-    const y = clamp((w.y || 3), 1, 9);
-    return clamp((y - 1) / 8 * .82 + clamp(((w.w || '').length - 6) / 12, 0, 1) * .18, 0, 1);
+    return clamp((SB_BAND.of(w) - 1) / 5 * .82 + clamp(((w.w || '').length - 6) / 12, 0, 1) * .18, 0, 1);
   }
-  /* Finals words (skeuomorph, ballabile…) are Champ's alone */
-  const isFinals = w => !!w && (typeof w._h === 'number' ? w._h >= .78 : (w.y || 0) >= 8);
+  /* The top step (skeuomorph, ballabile…) belongs to Champ alone (the Champ bee, or the Champ level), whatever a thin pool borrows */
+  const isFinals = w => !!w && SB_BAND.of(w) >= SB_BAND.TOP;
 
   /* Does a rival get it? A steady hand set by their skill, a cost for every round the bee has
      run, nerve against the pressure, a nudge for their speciality and for how hard this word
@@ -365,9 +364,8 @@
      ONE DOOR: nextWords(child, n, {purpose:'contest'}) (games spec §1.1) — kid-safe for this
      child, inside the level window, none of their last 150 game words, competition-tagged words
      first. The bee asks for the round's tier (−1 for the forgiving first round, +1 for the last
-     round and sudden death) at the level being played (SB_LEVEL key 'mockbee'). Finals words —
-     the top of the list, skeuomorph and its kind — are Champ's alone: Champ asks for the Champ
-     level a tier up and keeps only those; every other bee keeps everything but them. A Family
+     round and sudden death) at the level being played (SB_LEVEL key 'mockbee'). Each level has its
+     own steps of the word scale, and only Champ is ever asked a top-step word. A Family
      Bee night guest's words come through the same door at the level their band stands for. */
   const BAND_LEVEL = { '6-7': 'easy', '8-10': 'medium', '11-15': 'hard', adult: 'champ' };
   function nw(n, o) {
@@ -409,7 +407,7 @@
     const guest = g.mode === 'family' && who && !who.profile;
     const level = champ ? 'champ' : guest ? (BAND_LEVEL[who.band] || 'medium') : (g.mode === 'family' && who ? (BAND_LEVEL[who.band] || g.lvl) : g.lvl);
     const tier = champ ? 1 : (R.sdN >= 0 ? 1 : (R.tier || 0));
-    const fin = champ && R.kind !== 'vocab' ? isFinals : (champ ? null : w => !isFinals(w));
+    const fin = level === 'champ' ? null : w => !isFinals(w);
     const o = { purpose: 'contest', key: 'mockbee', level, tier, needDef: true, filter: fin || undefined };
     take(nw(n + 6, o));
     if (out.length < n) take(nw(n + 6, { ...o, tier: 0 }));
@@ -1584,7 +1582,7 @@
        kept, and in Round V the child sits beside Kwame. A headliner from outside the band spells at the band's top
        skill ("the headliner's skill follows the band's curve"); names, ages, tells and specialities never change.
      · THE WORDS: 60% the region's own words (`family`: the stops already passed, as the Atlas hands them over), 25%
-       the revision pile, 15% one band up — every one through nextWords (tests/word-door.cjs).
+       the revision pile, 15% the level's trickier half — every one through nextWords (tests/word-door.cjs).
      · THE SCRIPT (build[scripted-outcomes]): what the round's lines say happened, happens, on every seed and in every
        band — circForce decides those turns, circAsks shows the requests a rival makes, and each is written to
        g.hallLog, which is what the lines are checked against (tests/circuit-halls.cjs).
@@ -1666,13 +1664,13 @@
   }
 
   /* THE HALL'S WORDS: 60 / 25 / 15, through the door. The region's own words come at the bee's level (the window
-     widens to Auto, then Hard, if the passed stops hold too few there); the revision pile is the child's own; one band
-     up is the next tier. Whatever falls short is the bee's ordinary draw. Never a word the script keeps back. */
+     widens to Auto, then Hard, if the passed stops hold too few there); the revision pile is the child's own; the last
+     15% are the level's trickier half. Whatever falls short is the bee's ordinary draw. Never a word the script keeps back. */
   function drawVenue(n, R) {
     const g = mb(); const C = g.circ; const out = [];
     const used = g.used || (g.used = new Set());
     const res = new Set(C.reserved || []);
-    const fit = w => !!w && !!w.w && !!w.d && /^[a-z][a-z-]{2,}$/i.test(w.w) && !res.has(nkey(w.w)) && !isFinals(w);
+    const fit = w => !!w && !!w.w && !!w.d && /^[a-z][a-z-]{2,}$/i.test(w.w) && !res.has(nkey(w.w)) && (g.lvl === 'champ' || !isFinals(w));
     const take = (arr, k) => { let t = 0; for (const w of arr || []) { if (t >= k || out.length >= n) break; if (!fit(w)) continue;
       const key = nkey(w.w); if (used.has(key) || out.some(x => nkey(x.w) === key)) continue; used.add(key); out.push(w); t++; } return t; };
     const tier = R.sdN >= 0 ? 1 : (R.tier || 0);
@@ -1984,7 +1982,7 @@
   }
   function teamWord(g, cls, o) {
     o = o || {};
-    const fit = w => !!w && !!w.w && !!w.d && /^[a-z]{3,}$/i.test(w.w) && !g.used.has(nkey(w.w)) && !isFinals(w)
+    const fit = w => !!w && !!w.w && !!w.d && /^[a-z]{3,}$/i.test(w.w) && !g.used.has(nkey(w.w)) && (g.lvl === 'champ' || !isFinals(w))
       && !(g.shown && g.shown.has(String(w.w).toLowerCase()))
       && (!cls || (classify(w, g.lect) === cls && (!CALL_SIG[cls] || CALL_SIG[cls](w)))) && (!o.filter || o.filter(w));
     for (const level of o.levels || [g.lvl, 'auto', 'hard', 'medium', 'champ', 'easy']) {

@@ -57,9 +57,9 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
       ks: [kidSafe(rec('doping'), c9), kidSafe(rec('stupid'), c9)], old: (() => { try { return gameWords({}).some(w => w.w === 'doping'); } catch (e) { return null; } })() };
     state.missedWords = [];
     /* 3. tiers, daily, review */
-    c9.gameLog = []; const wu = SB_BAND.win(c9, 'medium', 1), wd = SB_BAND.win(c9, 'medium', -1), in_ = (w, W) => { const b = SB_BAND.of(w); return b >= W.lo && b <= W.hi; };
+    c9.gameLog = []; const W0 = SB_BAND.win(c9, 'medium', 0), in_ = w => { const b = SB_BAND.of(w); return b >= W0.lo && b <= W0.hi; }, mid = a => a.map(w => spellDiff(w)).sort((x, y) => x - y)[a.length >> 1];
     const up = nextWords(c9, 200, { level: 'medium', tier: 1 }), down = nextWords(c9, 200, { level: 'medium', tier: -1 });
-    out.tier = { up: up.every(w => in_(w, wu)) && wu.lo > SB_BAND.win(c9, 'medium', 0).lo, down: down.every(w => in_(w, wd)) && wd.half === -1, n: up.length + down.length };
+    out.tier = { up: up.every(in_), down: down.every(in_), climb: mid(up) > mid(down), n: up.length + down.length };
     const log0 = c9.gameLog.length;
     const d1 = nextWords(c9, 1, { purpose: 'daily', date: '2026-10-04' }), d2 = nextWords(c9, 1, { purpose: 'daily', date: '2026-10-04' }), d3 = nextWords(c9, 1, { purpose: 'daily', date: '2026-10-05' });
     const twin = Object.assign({}, c9, { name: 'Twin', band: 8, gameDiff: 'champ' });
@@ -79,12 +79,12 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   ok(r.api, 'nextWords, nextWords.pool, kidSafe and the kid-safe list are on the page');
   ok(r.lib > 40000, `the whole core library is in (${r.lib} records)`);
   for (const L of r.levels) {
-    ok(L.n === 1000 && !L.unsafe.length && L.outside === 0, `age ${L.age} · ${L.level}: 1,000 words, every one kidSafe for this child and inside the level's band window` + (L.unsafe.length ? ' — ' + L.unsafe.join(', ') : '') + (L.outside ? ` (${L.outside} outside)` : ''));
+    ok(L.n === 1000 && !L.unsafe.length && L.outside === 0, `age ${L.age} · ${L.level}: 1,000 words, every one kidSafe for this child and on the level's own steps` + (L.unsafe.length ? ' — ' + L.unsafe.join(', ') : '') + (L.outside ? ` (${L.outside} outside)` : ''));
     ok(L.rep === 0 && L.logged, `age ${L.age} · ${L.level}: no word twice inside any 150-word window, and every word served is logged (${L.rep} repeats)`);
   }
   ok(!r.audit.served.length && r.audit.ks.every(v => v === false), `"doping" and "stupid" fail kidSafe for a nine-year-old and never come out of a Grand Prix gate draw at Medium — 480 words drawn${r.audit.served.length ? ', served: ' + r.audit.served.join(', ') : ''}`);
   ok(r.audit.meadow, 'while a harmless missed word from the same list is still in the pool');
-  ok(r.tier.up && r.tier.down && r.tier.n === 400, 'tier +1 moves a nine-year-old\'s Medium window up a band; tier -1, which cannot go below band 1, takes the gentler half of it');
+  ok(r.tier.up && r.tier.down && r.tier.climb && r.tier.n === 400, 'tier +1 and -1 stay on a nine-year-old\'s Medium step: three right brings its trickier half, two misses its gentler half');
   ok(r.daily.a && r.daily.a === r.daily.b && r.daily.a === r.daily.twin && r.daily.def, `daily: the same word twice in a day, and for another child in the band at another level ("${r.daily.a}")`);
   ok(r.daily.next && r.daily.next !== r.daily.a && r.daily.teen && r.daily.logged === 0, `daily: a new word the next day ("${r.daily.next}"), its own word for an older band ("${r.daily.teen}"), and the window untouched`);
   ok(r.review.includes('harbour'), 'review serves a word whose Leitner gap is up — ' + r.review.slice(0, 5).join(', '));

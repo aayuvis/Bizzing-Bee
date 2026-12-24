@@ -45,8 +45,11 @@
        The MOCK BEE ANNOUNCER is bundled for the same reasons and one more: this
        rewrite points at the `main` branch, and the announcer clips live on a
        feature branch until it merges — fetched remotely they would simply 404.
-       33 files, 879KB. voice/ann/<pool>-<i>.mp3. */
-    var LOCAL = /^voice\/(?:[ca]\d+-\d+|ann\/[a-z0-9]+-\d+)\.mp3$/i;
+       33 files, 879KB. voice/ann/<pool>-<i>.mp3.
+
+       A WORD RECORDED SINCE DEC 2026 is bundled too: voice/n/<word>.mp3, listed in
+       SB_WVOICE_N (voice-words.js). A few hundred clips, not the corpus. */
+    var LOCAL = /^voice\/(?:[ca]\d+-\d+|ann\/[a-z0-9]+-\d+|n\/[a-z0-9-]+)\.mp3$/i;
     var Wrapped = function (src) {
       if (typeof src === 'string' && src.slice(0, 6) === 'voice/' && !LOCAL.test(src)) {
         // version query busts browser + CDN caches on each voice deploy

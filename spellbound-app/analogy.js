@@ -165,15 +165,17 @@
     const G = A0.gloss || {};
     return (okMemo[id] = itemWords(it).every((w) => { try { return !!W.kidSafe({ w, d: G[w] || '' }, c); } catch (e) { return true; } })); }
   const safeIds = (ids) => (ids || []).filter(itemOK);
-  /* THE WORD BANDS (the 4.5 brief, P1.2): the two analogy GAMES — Against the Clock (at Auto: up to the child's
-     band) and the Mock Analogy Bee (at its own level: Easy is band 1) — ask only items whose every word (C, the
-     answer, each wrong answer) is inside the child's window: SB_BAND.most(words) ≤ the window's top. The stops and
-     level checks are the tab's course, like the Atlas's own stop lists, and are not banded. A window too narrow to
-     hold eight items keeps the lowest-band items there are, never the higher ones first. */
+  /* THE WORD SCALE (the 4.5 brief, P1.2): the two analogy GAMES — Against the Clock (at Auto: up to the child's own
+     step) and the Mock Analogy Bee (at its own level) — ask only items whose hardest word (of C, the answer and each
+     wrong answer: SB_BAND.most) is on the level's steps. An item is as hard as its hardest word, so Easy takes every
+     item up to its step. Medium, Hard and Champ want their own steps and borrow the nearest below until they hold
+     sixteen; they never go above. The stops and level checks are the tab's course, like the Atlas's own stop lists,
+     and are not cut. A level too narrow to hold eight items keeps the easiest there are, never the harder ones first. */
   function itemBand(id) { const A0 = D(), it = A0 && A0.items[id]; return it && W.SB_BAND ? SB_BAND.most(itemWords(it)) : 1; }
   function bandIds(ids, level) {
     if (!W.SB_BAND || typeof SB_BAND.win !== 'function') return ids;
-    const hi = SB_BAND.win(kid(), level || 'auto', 0).hi, inb = ids.filter((id) => itemBand(id) <= hi);
+    const w = SB_BAND.win(kid(), level || 'auto', 0), at = (lo) => ids.filter((id) => { const b = itemBand(id); return b >= lo && b <= w.hi; });
+    let lo = /^(medium|hard|champ)$/.test(w.level) ? w.lo : 1, inb = at(lo); while (lo > 1 && inb.length < 16) inb = at(--lo);
     if (inb.length >= 8) return inb;
     return ids.slice().sort((a, b) => itemBand(a) - itemBand(b)).slice(0, Math.max(8, inb.length));
   }

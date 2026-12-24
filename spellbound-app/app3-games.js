@@ -52,9 +52,7 @@ function magicAdvance(){ const g=state.game; if(!g) return;
   g.qi++; g.picked=null; g.ok=null; g.revealed=false; state.typed='';
   if(g.qi>=g.qs.length){ magicFinishCell(); return; }
   render(); const q=g.qs[g.qi]; if(q.k==='spell') setTimeout(()=>say(q.w.w),300); }
-function diffSlice(pool){ const c=active(); const [lo,hi]=diffRange(c);
-  const f=pool.filter(w=>{ const y=w.y||3; return y>=lo&&y<=hi; });
-  return f.length>=10?f:pool; }
+function diffSlice(pool){ return SB_BAND.pick(null,pool,0,{level:active().gameDiff,min:10}); }   /* a square's words on this child's steps (wordband.js) */
 /* DAILY BEE, IN THE SHELL (audit v4 N2, games spec §5.2). The whole screen is games-daily.js's stage —
    HUD, board and keys on the morning-hive plate, edge to edge between the top bar and the tab bar —
    mounted into #db-host by render(). Until the lazy file lands the host holds the hive loader. */

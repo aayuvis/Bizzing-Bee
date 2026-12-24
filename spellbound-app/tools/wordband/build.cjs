@@ -1,59 +1,50 @@
 #!/usr/bin/env node
-/* build.cjs — writes wordband-data.js: every word of the served library with its band (the 4.5 brief, P1.1).
+/* build.cjs — writes wordband-data.js: every word of the served library with its STEP, 1–6 (wordband.js explains the scale).
 
-   The band of a word is NEVER typed: this script runs tools/wordband/formula.cjs (read its header for the
-   formula and every input) over the served corpus exactly as the page loads it (tools/feed-corpus.cjs: both
-   word shards, the sentence file, words-patch's QC pass) and writes the result. Change the corpus, a grade
-   list or the formula → run this again → tests/word-band.cjs (which recomputes every band and fails on any
-   word the shipped file disagrees with).
+   A step is never typed here: formula.cjs makes it from the word's row in tools/wordband/steps.tsv. The served corpus is loaded exactly as the
+   page loads it (tools/feed-corpus.cjs). A served word with no row stops the build by name: give it a row (STEPS.md), never a default.
 
-   THE FILE. window.SB_WORDBAND = { v, n, counts, atlas, b: { 1: 'w|w|…', 2: '…', 3: '…' } } — the words of bands
-   1–3, sorted, joined by '|'. Band 4 is not listed: a word with no entry reads as band 4 (wordband.js), the
-   careful default that also covers every word the served library does not hold. `atlas` is each Word Atlas
-   region's band floor, cut from grade-map.json (formula.cjs atlasFloors). `v` is a hash of the lists,
-   so a test can tell a stale file from a fresh one. It is a LAZY file (boot-lazy `wordband`, in every game's
-   group and the feed's) — never on the first screen.
+   THE FILE. window.SB_WORDBAND = { v, n, counts, atlas, b: { 1: '…', … 5: '…' } } — steps 1–5, each list sorted and front-coded (a capital letter =
+   how many letters the word shares with the one before it, then the rest; SB_BAND.words reads it). Step 6 is not listed: a word with no entry reads as
+   6, which also covers every word the served library does not hold. `atlas` is each Word Atlas region's floor. `v` is a hash of the lists, so a
+   test can tell a stale file from a fresh one. A LAZY file (boot-lazy `wordband`, in every game's group and the feed's), never on the first screen.
 
    Run: node tools/wordband/build.cjs        (then node tests/word-band.cjs) */
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const APP = path.resolve(__dirname, '..', '..');
 const F = require('./formula.cjs');
 const { load } = require('../feed-corpus.cjs');
 
-/* every band, for every headword the served library holds (lower-cased; the first record of a word decides) */
+/* the words the analogies print: a few dozen ("able", "wiggle") are not in the library, and unlisted they would read as step 6 */
+function analogyWords(app) {
+  const W = {}; W.window = W; vm.createContext(W); vm.runInContext(fs.readFileSync(path.join(app, 'analogy-data.js'), 'utf8'), W);
+  return [].concat(...Object.values(W.SB_ANALOGY.items).map((it) => [it[2], it[3]].concat(it.slice(4).map((x) => String(x).split('|')[0]))));
+}
+/* every word a child can be shown by level — the served library's headwords and the analogies' own (lower-cased) — with its step */
 function compute(app) {
-  const C = load();
-  const ctx = F.context(app || APP, C.DATA);
-  const out = new Map();
-  for (const r of C.DATA) { if (!r || !r.w) continue; const k = String(r.w).toLowerCase(); if (!out.has(k)) out.set(k, F.score(r, ctx)); }
+  const C = load(), ctx = F.context(app || APP), out = new Map(), none = new Set();
+  for (const w of C.DATA.map((r) => r && r.w).concat(analogyWords(app || APP))) { if (!w) continue; const k = String(w).toLowerCase(); if (out.has(k)) continue; const s = F.score(k, ctx); if (s) out.set(k, s); else none.add(k); }
+  if (none.size) throw new Error('wordband: ' + none.size + ' served words have no row in tools/wordband/steps.tsv (' + [...none].slice(0, 12).join(', ') + ') — see tools/wordband/STEPS.md');
   return { C, ctx, out };
 }
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+function code(ws) { let p = ''; return ws.slice().sort().map((w) => { let n = 0; while (n < 25 && n < p.length && n < w.length && p[n] === w[n]) n++; p = w; return String.fromCharCode(65 + n) + w.slice(n); }).join(''); }
+const stamp = (b, atlas) => fnv([1, 2, 3, 4, 5].map((k) => b[k]).join('#') + '#' + JSON.stringify(atlas));
 function encode(out, app) {
-  const b = { 1: [], 2: [], 3: [] }, counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  out.forEach((s, w) => { counts[s.band]++; if (s.band < 4) b[s.band].push(w); });
-  const lists = {}; for (const k of [1, 2, 3]) lists[k] = b[k].sort().join('|');
-  /* a word holding the separator would split into two; the library holds none, and this says so if one arrives */
-  out.forEach((s, w) => { if (w.indexOf('|') >= 0) throw new Error('wordband: a headword holds "|": ' + w); });
+  const b = {}, counts = {}; for (let s = 1; s <= F.TOP; s++) { counts[s] = 0; if (s < F.TOP) b[s] = []; }
+  out.forEach((s, w) => { if (/[A-Z]/.test(w)) throw new Error('wordband: a capital in "' + w + '"'); counts[s.band]++; if (b[s.band]) b[s.band].push(w); });
+  const lists = {}; for (const k of Object.keys(b)) lists[k] = code(b[k]);
   const atlas = F.atlasFloors(app || APP);
-  return { v: module.exports.stamp(lists, atlas), n: out.size, counts, atlas, b: lists };
+  return { v: stamp(lists, atlas), n: out.size, counts, atlas, b: lists };
 }
-
-/* exported before the main block: encode() reads module.exports.stamp, and a script run directly reaches its main
-   block before any line below it */
-module.exports = { compute, encode, fnv, stamp: (b, atlas) => fnv(b[1] + '#' + b[2] + '#' + b[3] + '#' + JSON.stringify(atlas)) };
+module.exports = { compute, encode, code, fnv, stamp, analogyWords };
 
 if (require.main === module) {
-  const { out } = compute(APP);
-  const D = encode(out, APP);
-  const head = '/* GENERATED by tools/wordband/build.cjs — never edit by hand. THE WORD BANDS (the 4.5 brief, P1.1): every word of the\n'
-    + '   served library in band 1 (ages 8–9), 2 (10–11) or 3 (12–13); a word not listed is band 4 (14–15). The formula and its\n'
-    + '   inputs — the library\'s rarity band y, length, affixes and the sourced grade lists in grade-map/ — are written out in\n'
-    + '   tools/wordband/formula.cjs. ' + D.n + ' words: band 1 ' + D.counts[1] + ' · band 2 ' + D.counts[2]
-    + ' · band 3 ' + D.counts[3] + ' · band 4 ' + D.counts[4] + '.\n   Lazy (boot-lazy `wordband`); read only through wordband.js (SB_BAND). */\n';
+  const D = encode(compute(APP).out, APP), say = Object.entries(D.counts).map(([k, n]) => 'step ' + k + ' ' + n).join(' · ');
+  const head = '/* GENERATED by tools/wordband/build.cjs — never edit by hand. THE WORD SCALE: every word of the served library and of the analogies on step 1 (first words) to 5;\n'
+    + '   a word not listed is step 6 (championship). How a step is made: tools/wordband/STEPS.md. ' + D.n + ' words: ' + say + '.\n'
+    + '   Lazy (boot-lazy `wordband`); read only through wordband.js (SB_BAND). */\n';
   fs.writeFileSync(path.join(APP, 'wordband-data.js'), head + 'window.SB_WORDBAND = ' + JSON.stringify(D) + ';\n');
-  const sz = fs.statSync(path.join(APP, 'wordband-data.js')).size;
-  console.log('wordband-data.js: ' + D.n + ' words — band 1 ' + D.counts[1] + ' · 2 ' + D.counts[2] + ' · 3 ' + D.counts[3] + ' · 4 ' + D.counts[4]
-    + ' — ' + (sz / 1024).toFixed(0) + ' KB, v ' + D.v);
+  console.log('wordband-data.js: ' + D.n + ' words — ' + say + ' — ' + (fs.statSync(path.join(APP, 'wordband-data.js')).size / 1024).toFixed(0) + ' KB, v ' + D.v);
 }

@@ -38,6 +38,7 @@
    meanings opening "is …" (belongs, burns, depends, exists, tends) that this test let through, and 23 D3 cards were
    caught here. §6 read the theme ledger by word alone, so a word with two rows (one per served definition) was checked
    against whichever came last; it is keyed by (word, dhash) now, as theme-tags reads it.
+   The borrowed words' cards (borrowed.tsv) are read here too, by the same rules; tests/borrowed-words.cjs holds the rest of what they owe.
    Run: node tests/rewrite-cards.cjs                                                                            */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -50,7 +51,10 @@ const C = require(path.join(APP, 'tools', 'feed-corpus.cjs')).load(ROOT);
 const T = require(path.join(APP, 'tools', 'theme-tags.cjs'));
 const { shash } = require(path.join(APP, 'tools', 'word-review', 'safe-screen.cjs'));
 const tsv = (f) => { const p = path.join(ROOT, 'tools', 'word-review', f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('\t')) : []; };
-const rows = tsv('rewrite.tsv'), cardW = new Set(tsv('cards.tsv').map((r) => r[0]));
+const own = tsv('rewrite.tsv'), ownW = new Set(own.map((r) => r[0]));
+/* the borrowed words' cards (borrowed.tsv, Dec 2026) were written to the same guide and owe the same rules; once one has a rewrite.tsv row, that row is its card */
+const lent = tsv('borrowed.tsv').filter((r) => !ownW.has(r[0])).map((r) => [r[0], r[1], r[2], r[3], r[10], 'borrowed']), rows = own.concat(lent);
+const cardW = new Set(tsv('cards.tsv').map((r) => r[0]));
 const PS = new Set(['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition', 'conjunction', 'interjection', 'plural noun', 'abbreviation', 'prefix', 'suffix']);
 const SUBJ = new Set(T.subjects(ROOT));
 const patch = fs.readFileSync(path.join(ROOT, 'words-patch.js'), 'utf8');
@@ -62,7 +66,7 @@ const shape = rows.filter((r) => r.length !== 6 || !PS.has(r[1]) || !r[2] || !r[
   .map((r) => r[0] + (cardW.has(r[0]) ? ' (a cards.tsv word)' : DEF.has(r[0]) || SENT.has(r[0]) ? ' (a words-patch word)' : ''));
 const words = rows.map((r) => r[0]);
 ok(rows.length > 0 && !shape.length && new Set(words).size === words.length,
-  `rewrite.tsv: ${rows.length} rows, one a word, six columns, a real part of speech, subject themes that exist, none on a card another ledger owns` + show(shape));
+  `rewrite.tsv: ${own.length} rows and borrowed.tsv: ${lent.length}, one a word, six columns, a real part of speech, subject themes that exist, none on a card another ledger owns` + show(shape));
 
 /* 2 — the card rules (D1 is audit.cjs's own rule, copied) */
 const lc = (s) => String(s == null ? '' : s).toLowerCase();

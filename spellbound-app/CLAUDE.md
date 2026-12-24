@@ -23,6 +23,8 @@ handlers. App lives in this folder; open `index.html` to run.
 
 ## Hard rules (do not violate)
 - **Every game needs BOTH keyboard AND touch/tablet controls.** Non-negotiable.
+- **A word recorded since Dec 2026 goes in `voice/n/`** ("Six steps of word difficulty" below), never over a clip in `voice/w/`: that one streams from `main`. The rest of
+  this rule is about the old corpus.
 - **Word audio is Google Cloud TTS** (voice `en-US-Neural2-F`, rate 0.95, MP3 24kHz) as of
   2026-07-23 — the whole word library was migrated off Kokoro (which had persistent
   pronunciation artifacts, worst on French-origin words). `WV_BAD` is empty. To fix a
@@ -88,6 +90,30 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
   saved from the Parent Zone only (`certList`/`certCard`/`app.certPng`).
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
+
+## Six steps of word difficulty, 2,931 harder words, new recordings (24 Dec 2026) — READ FIRST
+Owner: "feels like lots of easy words in the hard category", then "Make changes as proposed by the artifact and ensure that these changes are reflected across …
+since we have a dearth of hard and harder words borrow from the ancillary long list … into the main list", then "We can make th recording of the words".
+Records: **`tools/wordband/STEPS.md`** (the scale), **`tools/word-review/BORROWED.md`** (the words). Guards (node, @check): **`tests/word-band.cjs`**,
+**`tests/borrowed-words.cjs`**, **`tests/voice-new.cjs`**, `rewrite-cards`. This replaces every "band 1–4" of a WORD below; a record's `y` (1–9 rarity) is unchanged.
+- **Every served word has a STEP, 1 (first words) to 6 (championship)** = the school grade that knows it + how hard it is to spell, cut at 3 · 5.5 · 8 · 10.5 · 13.
+  21,671 words were read one by one, the rest come from a model checked against them (one step off at most, nine times in ten). Ledger `tools/wordband/steps.tsv` →
+  `node tools/wordband/build.cjs` → `wordband-data.js`. **Never type a step in the page's file**; change the ledger's row and rebuild. An unlisted word is step 6.
+- **A child's own step is what Medium asks**: 8–10 → 2 · 11–13 → 3 · 14–18 → 4 (the Atlas floor and the last 120 answers move it, never outside 2–4). **Easy** is the
+  step below, **Hard** the step above, **Champ** the two after that, **Auto** Easy's and Medium's. No level repeats another. The in-round climb takes the trickier or the
+  gentler half of the SAME level (`SB_BAND.pick`); a pool too small borrows the step below first, then one above, never two.
+- Of the words most children of an age already know, Hard holds 4–6% and Champ none (it was up to 57% on a nine-year-old's Hard).
+- **Still on the old rarity `y`, on purpose**: the journey's stages, a theme's order, the "Word difficulty N of 9" page and placement.
+- **A test that needs a level's words loads `tests/lib/word-scale.cjs`** (the door's own rule over the real scale). Never write a rarity window in a test again.
+- **`borrowed.tsv` → `node tools/word-review/apply-borrowed.cjs` only ADDS.** Once a word is in, change its card through `rewrite.tsv`, its sentence through
+  `sentences.tsv`, its step through `steps.tsv`. A new word owes a row in steps.tsv first, then a recording.
+- **A NEW RECORDING IS `voice/n/<word>.mp3`** and ships with the site: `node tools/voice-new.cjs` writes both lists in voice-words.js (`SB_WVOICE`, `SB_WVOICE_N`; a clip in
+  voice/n wins over an older one in voice/w, which streams from `main` and so can never hold a clip nobody has merged). They were made with a speech model the owner
+  approved, the bare word as the whole request, and each was judged twice by a listener that did not know the word, then by hand. **Three faults to look for in a
+  new clip**: the wrong word of a pair (longe as "launch", attribute as the verb), letters read out (hwyl), and **a word said in pieces** (a gap inside it over 0.2 s, which
+  no old clip has). Set to the old clips' own level (−19 dB over the spoken part, 0.1 s before it, 24 kHz mono).
+- **After a deploy the app opens offline at once**: index.html hands its warm-up list to EACH worker as it takes control, and **never to the outgoing one**: work given to
+  the old worker as the new one waits to take over held the change back past 15 s, 3 times in 6 (12 of 12 in under 2 s since). Guard: offline-pwa §5.
 
 ## THE FIVE-TAB LAYOUT IS THE APP; THE ORIGINAL IS KEPT (23 Dec 2026) — READ FIRST
 Owner: "then i would go ahead and replace originial with the new one and put original in archive somewhere", then "Wire the new app into
@@ -304,7 +330,6 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     Never write retry code for one picture. A picture's own `onerror` hears only the last failure; `img[data-lost]` is the clean empty frame while it waits.
   - **sw.js: the cache is a convenience, never a condition.** `look()` / `soon()` / `keep()` / `net()`; never a bare `caches.open` in the path of an answer.
   - Not covered: CSS backgrounds and the canvas games' sprites (the worker's one second try only). In a test, a promise inside `until()` is true at once.
-  - **OPEN: after a deploy the app does not open offline until the second visit online** (index.html hands its warm-up list to the OLD worker, whose cache is then dropped).
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
   the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2.5 min; `ONLY=<part>` for a proof; its breaks are in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
@@ -525,8 +550,8 @@ Owner: "While at it check banding for all words", then **"Words should be in the
 singular or plural"** — which WITHDREW the same morning's "simple s one band above the base, complex plurals two"
 (applied in a5cabd64b, undone the same day). Rules: **`tools/word-review/BANDS.md`** (with what was tried and why it went).
 Guard: **`tests/band-rules.cjs`** (@check, node; six breaks in its header).
-- A record's `y` is its band (1 commonest … 9 rarest) — the frequency input of the age band (wordband/formula.cjs), and
-  placement, the curriculum and the feed read it. **R1** an integer 1–9 on every served record. **R2** within two bands
+- A record's `y` is its band (1 commonest … 9 rarest): placement, the curriculum and the journey's stages read it. **What a level asks is the word's STEP, not this**
+  ("Six steps of word difficulty", above). **R1** an integer 1–9 on every served record. **R2** within two bands
   of its frequency band (wordfreq 3.1.1, CC BY-SA 4.0, scaled to the corpus's own band sizes): every word further off —
   plurals included — and every plural's base two off was READ into **`tools/word-review/freq-bands.tsv`** (FREQ / SET /
   KEEP / NAME; 2,119 rows; 1,301 bands commoner, 305 rarer — the only bands the audit changed). **R3 a plural is banded
@@ -2468,7 +2493,7 @@ Gym**; the Grand Prix plays **upright** on a phone; Home's journey card is a "Yo
   Guard `tests/gloss-clean.cjs` is a ratchet. The word of the hour draws only `wohFit()` words.
 - **Counts**: `SB_COUNT` / `countTxt` / `factFill` are the only source of a printed count; never type
   a count into copy (use `{key}` tokens in SB_FAQ / SB_COMPARE). LIBRARY and VOICE are both
-  "over 125,000" — the voice claim counts library words with a clip, NOT manifest keys (the manifest
+  "over 125,000" — the voice claim counts library words with a clip (126,192 since 24 Dec 2026, printed no higher than the library's own figure), NOT manifest keys (the manifest
   holds ~4,600 struck words no child can reach). worlds4.js lands after app3's first render, so a
   world count read at first paint is 5, not 8. Guard `tests/one-count.cjs` (@check); word-bank.cjs
   holds the floors to the live data.
@@ -2672,53 +2697,24 @@ Gym**; the Grand Prix plays **upright** on a phone; Home's journey card is a "Yo
   and clear of the stats, the four longest analogy words in their buttons, three drill doors opening at their
   top, and the Junkyard card on screen once its painting lands.
 
-## Road to 4.5, P1 — the word-band model (10 Oct 2026)
-Brief rows P1.1–P1.6 and P1.11. Owner decision: **the band model lives INSIDE `nextWords` — there is no second door.**
-- **Every word has a band** — 1 (ages 8–9) · 2 (10–11) · 3 (12–13) · 4 (14–15) — in `wordband-data.js`, GENERATED by
-  `node tools/wordband/build.cjs` from `tools/wordband/formula.cjs` (read its header): S = the library's rarity band `y`
-  (frequency — the only frequency measure the repo holds) + 0.25 a letter over seven (≤1.5) + 1 for a word of ≤3 letters
-  outside y 1 + affix layers found against the served library (0.25 an inflection or prefix, 0.5 a derivational suffix,
-  ≤1.25); band = cut at 2.5 / 4 / 5.5; then a word on a SOURCED grade list (grade-map.json: England's statutory Years 3–4 /
-  5–6 lists, the Common Core's L.x.4b example words; grade g = age g+5, Year y = age y+4, the brief's own alignment) is at
-  most that list's band. **Never type a band, a frequency or a grade list.** Competition tiers (`nt`, Scripps, NSF) and
-  spelling trickiness are deliberately NOT inputs: they measure how hard a word is to SPELL, which a level chooses inside a
-  band. A word the file does not list (the 130k tail) is band 4. Change the corpus, the grade map or the formula → re-run
-  the build → `node tools/build-feed.cjs` (cards carry the band) → `tests/word-band.cjs`.
-- **`wordband.js` (`SB_BAND`) is a BOOT script** (before app3; ~2 KB gz) holding the model and the formula's per-record half
-  (`local`, `bounds` — formula.cjs runs this very file, one copy of every constant). **`wordband-data.js` is LAZY** (boot-lazy
-  `wordband`, 75 KB gz): every game's group (arcade, gym, quizhubs, mockbee, daily, analogy) and `feed` bring it, and
-  it is third on the idle queue. Never put it in index.html (first-load). Until it lands `SB_BAND.of(record)` answers with
-  the record's CEILING (`bounds().hi`, never below the true band) — careful, never low.
-- **The child's band** (`SB_BAND.child(c)`, P1.4 — the ONE difficulty model games, feed and word of the hour read):
-  max(age band's low end in band ages [5–7, 8–10 → 1 · 11–13 → 2 · 14–18 → 4], the Atlas floor [the grade map puts The Sprints
-  and The Big Stage at Grades 6–8 → 2; `atlas` in the data file, cut by the build]) + one step from the last 120 graded
-  answers (`c.attempts`, ≥30 of them: ≥90% up, <60% down), clamped 1–4. The region comes from `SB_TRAIL_ROAD.nodes` (the
-  board's own road).
-- **A level is a window of bands** (`SB_BAND.win`): **Easy = band 1 only, for every child** (P1.1) · Auto 1…B · Medium B−1…B
-  · Hard B…B+1 · Champ B+1…4. The in-round climb stays: a tier moves the window a band; where it cannot (Easy never above 1)
-  it takes the trickier/gentler half by `SB_TRICK.diff`. `SB_BAND.pick(child, pool, n, {level, tier, min})` is the brief's
-  `pick` — it FILTERS a pool it is handed and reads no corpus; `min` widens a short window DOWNWARD only.
+## Road to 4.5, P1 — the word-band model (10 Oct 2026; the scale itself was replaced on 24 Dec: "Six steps of word difficulty", first above)
+Brief rows P1.1–P1.6 and P1.11. Owner decision, still standing: **the model lives INSIDE `nextWords` — there is no second door.**
+- **`wordband.js` (`SB_BAND`) is a BOOT script** (before app3); **`wordband-data.js` is LAZY** (boot-lazy `wordband`, ~100 KB gz): every game's group (arcade, gym,
+  quizhubs, mockbee, daily, analogy) and `feed` bring it. Never put it in index.html (first-load). Until it lands `SB_BAND.of(record)` answers with a careful guess,
+  never step 1. The child's region comes from `SB_TRAIL_ROAD.nodes` (the board's own road).
 - **Inside the door** (app3 `nwPool`): the corpus comes by band (`nwBandSlice`, on word-door's allow-list as the door), the
   child's own words and a theme's words are banded too (themes widen downward to 10), **review is not banded** (a word is
   due because it was met), nor are Word Forge's and Sound Paths' own cited tables (purposes `forge` / `paths`). `nwDaily` (Daily Bee) is per WORD band and date — the band's own words (same for every child of
-  that band); its pool is memoised per band. Champ Dictation's hard list (gym.js `champDraw`) is banded and falls back to
+  that band); its pool is memoised per band. Champ Dictation's hard list (gym.js `champDraw`) keeps the level's steps and falls back to
   the door when the window is empty (always on Easy). Analogies: Against the Clock (Auto) and the Mock Analogy Bee (its
   level) ask only items whose every word is in the window (`bandIds`); the stops and level checks are the tab's course and
   are not banded — nor are the Atlas's own stop lists (owner: the Atlas does not change).
-- **Word of the hour** (P1.6): `wohPool(b)` = wohFit words (the kid-gloss rule stays) of 5–13 letters, kid-safe at 8, in band
-  b EXACTLY (by the file, or by each record's ceiling before it lands); `settled('woh|'+b, hour)`. It waits (cardHold) for
-  `SB_TRAIL` (the Atlas floor) and gives null for a band with nothing loaded yet — the boot tier holds no band-4 word, so a
-  14–18 child's tile fills when words-data-2 lands — never a word from another band. `wohPool()` with no band is the old pool.
-- **My Feed** (P1.5): every card about a word carries `wb` (its word's band; analogy/sound cards the highest of theirs),
-  cut by build-feed from the shipped file and in the index (`KEYS`). `bee-feed.js` `pool(L, B)` keeps word cards in
-  [B−1, B] (widening down to 1 when fewer than 60), never above, and ranks band B first (`TOP`); the session signature
-  carries B. Levels are still the Atlas regions from trail-data/trail-road (P1.11, `feed-content` holds the counts).
-- **Guard: `tests/word-band.cjs`** (node, `@check`, ~1 min): the file is the formula's (stamp + every word), ceilings, grade
-  lists, Atlas floors, the six words (premiers, microbial, bel, throes, racially, maggots) above band 1, the child model, the
-  REAL door for 1,000 Easy draws per band per game (Gym with the climb, Lore, Grand Prix, Type Blaster, Mock Bee, a theme,
-  Daily Bee's lists), analogy games, the word of the hour (1,000 hours a band, and before the file lands), the feed, and
-  the wiring; prints the distribution per game. Proved by breaking (seven breaks, recorded in its header).
-  `tests/next-words.cjs` now holds the door to the BAND window (not the y-window).
+- **Word of the hour** (P1.6): `wohPool(b)` = wohFit words (the kid-gloss rule stays) of 5–13 letters, kid-safe at 8, on the child's own step EXACTLY;
+  `settled('woh|'+b, hour)`. It waits (cardHold) for `SB_TRAIL` (the Atlas floor), and before the word file lands it draws from the generated seed (curriculum-data `woh`).
+- **My Feed** (P1.5): every card about a word carries `wb` (its word's step; analogy/sound cards the highest of theirs), cut by build-feed from the shipped file and in the
+  index (`KEYS`). `bee-feed.js` keeps word cards at or below the child's step (widening down when fewer than 60), never above, and ranks the child's own step first; the session
+  signature carries it. Levels are still the Atlas regions (P1.11, `feed-content` holds the counts).
+- **Guard: `tests/word-band.cjs`** (node, `@check`, ~1 min; its header lists what it holds and its breaks). `tests/next-words.cjs` holds the door in a browser.
 
 ## Road to 4.5, P1 — Today, miss tips, skill gates (10 Oct 2026)
 Brief rows P1.16–P1.21 (the rubric's F1, B4, B9, E5, W2, G4). The rules a later session must keep:

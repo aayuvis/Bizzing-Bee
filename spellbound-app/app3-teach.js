@@ -33,7 +33,7 @@ const TC_SIZES = [10, 15, 20, 25];
 const TC_LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['champ', 'Champ']];
 const TC_SRCS = [['region', 'Their Atlas region', 'steps'], ['level', 'A level', 'target'], ['theme', 'A theme', 'globe'], ['slip', 'Slipped and missed', 'retry']];
 const TC_DUES = [['today', 'Today'], ['3d', 'In 3 days'], ['1w', 'In a week'], ['none', 'No date']];
-const TC_BAND_AGES = { 1: '8–9', 2: '10–11', 3: '12–13', 4: '14–15' };
+const TC_BAND_AGES = { 2: '8–10', 3: '11–13', 4: '14–18' };   /* the step Medium asks at each age (wordband.js) */
 
 /* ------------------------------------------------------------------ the draft (per screen visit, never saved) */
 function tcS() { const S = state; if (!S.tc || typeof S.tc !== 'object') S.tc = {};
@@ -255,8 +255,8 @@ function tcWhereHTML(c) { const W = tcWhere(c); const B = (() => { try { return 
     <div class="tc-where">
       <div class="tc-box"><div class="tc-bl">Word Atlas</div><div class="tc-bv" data-tc-region>${esc(W ? W.region : 'Not started')}</div>
         <div class="tc-bs">${W ? (W.all ? esc(W.title) + '.' : 'Next: <b>' + esc(W.title) + '</b> — stop ' + W.stop + ' of ' + W.stops + ' here, tier ' + W.lap + '.') : 'The Atlas is still loading.'}</div></div>
-      <div class="tc-box"><div class="tc-bl">Word band</div><div class="tc-bv" data-tc-band="${B ? B.band : ''}">${B ? 'Band ' + B.band : '—'}</div>
-        <div class="tc-bs">${B ? 'Words for ages ' + esc(TC_BAND_AGES[B.band] || '') + '. ' : ''}${lvl ? esc(lvl) + '.' : ''}</div></div>
+      <div class="tc-box"><div class="tc-bl">Word step</div><div class="tc-bv" data-tc-band="${B ? B.band : ''}">${B ? 'Step ' + B.band + ' of 6' : '—'}</div>
+        <div class="tc-bs">${B ? 'Medium words for ages ' + esc(TC_BAND_AGES[B.band] || '') + '. ' : ''}${lvl ? esc(lvl) + '.' : ''}</div></div>
       <div class="tc-box"><div class="tc-bl">Due again</div><div class="tc-bv" data-tc-due="${due.length}">${due.length ? due.length + ' word' + (due.length === 1 ? '' : 's') : 'None'}</div>
         <div class="tc-bs">${due.length ? 'Slipped or missed on an earlier day: ' + due.slice(0, 8).map((w) => `<span class="tc-wchip">${esc(w)}</span>`).join('') : 'Nothing slipped is waiting.'}</div></div>
     </div>${objs}</section>`; }

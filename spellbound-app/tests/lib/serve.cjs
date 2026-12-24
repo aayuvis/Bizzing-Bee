@@ -16,6 +16,9 @@
    ({path, bytes}) — the server-side count includes requests a page's own tools miss
    (a service worker's fetches).
 
+   `{ html: (text) => text }` rewrites every page as it is sent, uncached, so a test can deploy a new
+   stamp under a page that is already open (offline-pwa).
+
    Use:   const { serve } = require('./lib/serve.cjs');
           const srv = await serve(rootDir, { minify: true });   // srv.url = 'http://127.0.0.1:<port>/'
           ... srv.close();
@@ -53,6 +56,8 @@ function serve(root, opts) {
     fs.stat(file, (err, st) => {
       if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found'); }
       const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+      if (opts.html && /\.html$/.test(file)) { res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); log.push({ path: rel, bytes: st.size, t: Date.now() });
+        return res.end(req.method === 'HEAD' ? undefined : opts.html(fs.readFileSync(file, 'utf8'))); }
       const head = { 'Content-Type': type, 'Cache-Control': 'max-age=600', 'Last-Modified': st.mtime.toUTCString(), 'Vary': 'Accept-Encoding' };
       const gzipOk = GZ.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
       if (gzipOk) {

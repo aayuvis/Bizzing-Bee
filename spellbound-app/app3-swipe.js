@@ -138,7 +138,8 @@ function swInner(x){ const done = x.a != null;
     <p class="sw-w">${done ? swMark(x) : `<span aria-label="A word with letters missing">${esc(x.w.slice(0, x.i))}<i class="sw-hole" style="width:${Math.max(1.2, x.g.length * .7)}em"></i>${esc(x.w.slice(x.i + x.g.length))}</span>`}</p>
     <div class="sw-row">${x.o.map((o, i) => `<button class="sw-o${done ? (i === x.ok ? ' ok' : i === x.a ? ' no' : ' dim') : ''}" data-act="swPick" data-arg="${i}"${done ? ' disabled' : ''}><span>${esc(o)}</span></button>`).join('')}</div>
     <p class="sw-b">${esc(done && x.h ? x.h : swCap(maskTxt(x.d, x.w)))}</p>`;
-  if(x.o) return `<p class="sw-q">${esc(x.q)}</p>
+  /* "boy/servant/military follower" is one word to a line: a space each side of the slash lets it turn */
+  if(x.o) return `<p class="sw-q">${esc(String(x.q).replace(/([a-z]{3})\/(?=[a-z]{3})/gi, '$1 / '))}</p>
     <div class="sw-list">${x.o.map((o, i) => `<button class="sw-o sw-line${done ? (i === x.ok ? ' ok' : i === x.a ? ' no' : ' dim') : ''}" data-act="swPick" data-arg="${i}"${done ? ' disabled' : ''}><span>${esc(o)}</span>${done && i === x.ok ? swIc('check', 20, 2.8) : ''}</button>`).join('')}</div>
     ${done && x.after ? `<p class="sw-b">${esc(x.after)}</p>` : ''}`;
   if(x.k === 'sounds'){ const P = String(x.b).split(/\s+·\s+/).map((t) => { const m = /^([^:]{1,24}):\s*([\s\S]+)$/.exec(t); return m ? { w: m[1], d: m[2] } : null; });
@@ -178,7 +179,7 @@ function swFit(){ try{ document.querySelectorAll('.sw-top').forEach((el) => { co
     /* letters at their smallest and still no room (a small phone, Large text, the easy font: 575 of the feed's 21,213 faces): the last gaps close, the kind's label
        steps out, and the letters are sized again in the room that gives */
     if(over()){ b.style.fontSize = ''; el.classList.add('sw-last'); small(); }
-    el.querySelectorAll('.sw-w,.sw-h,.sw-o span,.sw-pairs b').forEach((e) => { e.style.fontSize = ''; e.classList.remove('sw-thin'); let g = parseFloat(getComputedStyle(e).fontSize); const wide = () => e.scrollWidth > e.clientWidth + 1, less = (min) => { while(g > min && wide()){ g -= .5; e.style.fontSize = g + 'px'; } };
+    el.querySelectorAll('.sw-w,.sw-h,.sw-q,.sw-o span,.sw-pairs b').forEach((e) => { e.style.fontSize = ''; e.classList.remove('sw-thin'); let g = parseFloat(getComputedStyle(e).fontSize); const wide = () => e.scrollWidth > e.clientWidth + 1, less = (min) => { while(g > min && wide()){ g -= .5; e.style.fontSize = g + 'px'; } };
       less(15); if(wide()){ e.classList.add('sw-thin'); less(13); } });
     /* two spellings side by side are the same size: the longer one sets it */
     const two = [...el.querySelectorAll('.sw-side>span')], g = Math.min(...two.map((e) => parseFloat(getComputedStyle(e).fontSize))); if(two.length > 1) two.forEach((e) => { e.style.fontSize = g + 'px'; }); }); }catch(e){} }
