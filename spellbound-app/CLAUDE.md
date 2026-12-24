@@ -111,8 +111,9 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   old stop page until new-default asked.
 - **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
   nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.
-- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
-  them changes ("Not a mock-up. This is what your child opens").
+- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller, the games' too: retake them when
+  a screen in them changes ("Not a mock-up. This is what your child opens"). `node qa/app-shots.cjs mockbee` takes one. On 24 Dec 2026 the page still
+  showed four games as they were before their redesign, under those words.
 - Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
 - **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
   - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
@@ -145,6 +146,9 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
 - **The parts are the kit's**: `SGUI.exit` (the one X, 48px), `SGUI.prog(i, n, label)` (segments; a bar past 20), `.sg-st-n` (the number pill, right),
   `.sg-ans` (white answer blocks), `.sg-btn` (ONE dark button; `.alt` is the quieter one), `.sg-panel`, `.sg-key`, `SGUI.hero(look)`, `sg-end` +
   `.sg-score` + `.sg-pay` (a round's end: the score is the biggest thing on it). Colours are variables (`--g --gi --soft --block --btn --ok --bad …`), never a hex.
+- **A game's picture on Explore IS the game**: `app-art/play/<card key>[-night].webp`, drawn by `tools/art/play-cards.cjs` from the look's own colour and
+  character (no generated art, no words). Changing a look's colour or a character means running it again; `tests/play-pictures.cjs` reads the colour
+  back out of all 22 and that every tile draws its own, day and dusk. `playCardPicture(card, big)`: `big` is the original Play page's wide card only.
 - **An arcade round ends on ONE card.** `SGUI.result` is it: it saves the best the moment it is drawn (`SB_ARC_ROUND.end`; Play again used to lose it), prints
   what the round paid and offers the missed words for Review. app3's second card (`arcadeResult`) is deleted.
 - **Honeycomb Run**: the next gate's flower wears a ring and arrows show the way (`GUIDE`: always on Easy, after 6 s / 12 s without a gate on Medium /
@@ -2384,6 +2388,11 @@ Mock Rounds (→ Mock Bee · Champ; `advGo('mock')` opens it).
   - **The finish is seen**: `finish()` works everything out on the line, `coast()` rolls on 2.6 s, then the card. At once for a bot, reduced motion or a hidden tab.
   - **A slow device gets fewer pixels, not fewer frames**: after five slow seconds the canvas drops to 70% once, behind a closing word card.
   - Hills are to look at only (`HILL`); landmarks and tufts come from their own seeded stream, so a track's boxes and bends did not move.
+  - **WHAT THE RACE KNOWS, THE ROAD SHOWS** (24 Dec 2026, owner: "i cannot see oil police or power ups on the road"). `drawBand` reads a band's own
+    `haz` and `box`, and the rebuilt road shipped without the line that puts them there: every race test asked the race and none asked the picture.
+    Guard **`tests/gp-items.cjs`** (all 16 tracks have oil, police and boxes; each one is found in the canvas's pixels). Kinds are dealt in turn, a
+    police car every fourth hazard (rolled, Easy's Sunny Meadow had none); places are still the seed's. Each has a drawn stand-in, and `sgTex` asks
+    again for a picture that was lost.
 - **Spelling Gym** (`gym.js`, lazy `gym`; `#/gym[/<mode>]`) — the Word Gym TAB is `#/practice` only.
   Word Doctor discharges only on a later day (`c.gym.doc`). `spelling-gym.cjs`, `gym-clock.cjs`, `gym-source.cjs`.
 - **Word Lore / Hive Mind** (`lore.js`, lazy `quizhubs`, `SB_QHUB`): distractors share the part of speech
