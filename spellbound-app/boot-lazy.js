@@ -284,8 +284,9 @@
     /* the first screen a child sees, so it stands on app3.js alone: nothing it draws is in app3-shared.js (app3-split §4) */
     scrSimple: ['scrSimple'],
     /* the walk reads the stop (trail, trailCode), its narrated chapter (concepts, cscript), the sentences it speaks and the
-       rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's */
-    scrWalk: ['words1', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
+       rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's. The Coach's "Beat it" walks words of the
+       child's own steps (wordband): without them it dealt the easiest words of the road, rev and art */
+    scrWalk: ['words1', 'wordband', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
     scrLists: ['words1', 'scrShared', 'scrSimple', 'scrLists'],
     /* the swipe cards deal from My Feed (its engine and its list of card files), the walk's tricky letters and the next stop's words */
     scrSwipe: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'scrWalk', 'feedEngine', 'feedMeta', 'feedView', 'wordband', 'scrSwipe'],

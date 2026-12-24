@@ -588,8 +588,8 @@ function wkCss(){ if(document.getElementById('wk-css')) return; const st = docum
 .wk-comb{display:flex;flex:1;justify-content:center;gap:3px;min-width:0;padding:0 10px;max-width:420px;margin:0 auto}.wk-comb .wk-cell{flex:1 1 0;min-width:0;max-width:32px;height:auto}
 .sbs-fbar:has(.wk-les){container-type:inline-size}
 .wk-les{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:88px;height:44px;padding:0;border:0;background:none}
-.wk-les.on{border-radius:22px;background:var(--s-surf);color:var(--s-ink);font:800 15px/1 var(--s-text);cursor:pointer}.wk-les svg{display:none}.wk-les.on:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
-@container (max-width:290px){.wk-les{width:44px}.wk-les svg{display:block}.wk-les span{display:none}}
+.wk-les.on{border-radius:22px;background:var(--s-surf2);color:var(--s-ink);font:800 15px/1 var(--s-text);cursor:pointer}.wk-les svg{display:none!important}.wk-les.on:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
+@container (max-width:290px){.wk-les{width:44px}.wk-les svg{display:block!important}.wk-les span{display:none}}
 .wk-ce{fill:none;stroke:color-mix(in srgb,var(--s-muted) 60%,transparent);stroke-width:2.2;stroke-linejoin:round}.wk-cf{fill:transparent}
 .wk-cell.met .wk-cf{fill:color-mix(in srgb,var(--s-acc) 34%,transparent)}.wk-cell.full .wk-cf{fill:var(--s-acc)}.wk-cell.full .wk-ce{stroke:#C98A00}.wk-cell.here .wk-ce{stroke:var(--s-ink);stroke-width:3}
 .wk-combbig{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:250px;margin:0 auto}.wk-combbig .wk-cell{width:46px;height:53px;margin-bottom:-9px}

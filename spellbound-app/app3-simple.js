@@ -155,7 +155,7 @@ const sbsMark = (g) => g[0] === '*' ? sbsIc(g.slice(1), 28, 2.4).replace(/<rect.
 const sbsHex = (cls, inner, tag, chk) => { const f = (k) => chk ? `<circle class="${k}" cx="28" cy="32" r="23.5"/>` : `<path class="${k}" d="M28 4.3 52 18.2v27.6L28 59.7 4 45.8V18.2z"/>`;
   return `<span class="sbs-hex ${cls}${chk ? ' chk' : ''}"><svg viewBox="0 0 56 70" aria-hidden="true">${f('e') + f('f') + f('i')}<path class="s" d="M12 21.5 24 14.6"/><path class="d" d="M15.5 56v8M24 59v3M42 56v5"/></svg><span class="sbs-hi">${inner}</span><span class="sbs-bd">${tag}</span></span>`; };
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
-const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
+const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); if(s.length > 34) s = s.split(' & ')[0]; const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
 const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
 function sbsLearn(c){
@@ -176,7 +176,7 @@ function sbsLearn(c){
       <button class="sbs-cell" data-act="simpleStop" data-arg="${n.k}" tabindex="-1" aria-hidden="true">${hex}</button>
       <div class="sbs-name"><b>${esc(name)}</b>${sbsGo(on ? 'Carry on' : 'Start', 'simpleStop', n.k, (on ? 'Carry on: ' : 'Start: ') + name)}</div></div>`; }
     const say = name + (n.walked ? ' — walked. Do the lesson again' : !n.open ? ' — opens when the stop before it is walked' : '');
-    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b>${n.walked && !chk ? `<small>${sbsIc('retry', 14, 2.6)}Lesson again</small>` : ''}</span></button>`; }).join('');
+    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b>${n.walked && n.open && !chk ? `<small>${sbsIc('retry', 14, 2.6)}Lesson again</small>` : ''}</span></button>`; }).join('');
   const regions = R.acts.map((a, i) => {
     const an = R.nodes.filter((n) => n.act === a.id), w = an.filter((n) => n.walked).length;
     const isHere = a.id === here, open = an.some((n) => n.open);
@@ -409,11 +409,11 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-hex.now{--rim:var(--s-acc);--in:var(--s-surf);width:74px;height:92px}.sbs-now .sbs-cell{margin:0 -9px}.sbs-hav{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
 .sbs-now .sbs-bd{--o:0px;bottom:0;min-width:30px;height:28px;padding:0 6px;border-radius:14px;color:#2B1A08}.sbs-now .sbs-bd b{font-size:16px}.sbs-now .sbs-bd svg{width:18px;height:18px}
 .sbs-name{display:block;min-width:0;padding:9px 14px;border-radius:14px;background:var(--s-surf)}.sbs-name b{display:block;text-wrap:balance;font-size:17px;line-height:1.2;font-weight:800}
-.sbs-name small{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--s-muted)}.sbs-row.r .sbs-name small{justify-content:flex-end}
+.sbs-row .sbs-name:has(small){padding-top:6px;padding-bottom:6px}.sbs-name small{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1.1;font-weight:700;color:var(--s-muted)}.sbs-row.r .sbs-name small{justify-content:flex-end}
 .sbs-row.locked{cursor:default}.sbs-row.locked .sbs-name{background:color-mix(in srgb,var(--s-surf) 88%,var(--s-surf2))}.sbs-row.locked .sbs-name b{color:var(--s-muted);font-weight:700}
 .sbs-row.sbs-now{height:${SBS_NOW}px;cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
 .sbs-row.sbs-now .sbs-go{min-height:50px;padding:0 24px}
-@container (max-width:290px){.sbs-row .sbs-name.sbs-name{padding:7px 9px}.sbs-row .sbs-name.sbs-name b{font-size:15.5px}}
+@container (max-width:290px){.sbs-row .sbs-name.sbs-name{padding:7px 9px}.sbs-row .sbs-name.sbs-name:has(small){padding:4px 9px}.sbs-row .sbs-name.sbs-name b{font-size:15.5px}.sbs-name small{font-size:13px}}
 .sbs-row:focus-visible{outline:none}.sbs-row:focus-visible .sbs-name{outline:3px solid var(--s-acc);outline-offset:3px}
 @media (min-width:700px){.sbs-name b{font-size:19px}.sbs-row.sbs-now .sbs-name b{font-size:22px}}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-hex.now{animation:sbs-hop 2.4s ease-in-out infinite}}@keyframes sbs-hop{50%{transform:translateY(-6px)}}
