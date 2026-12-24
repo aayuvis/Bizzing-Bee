@@ -296,6 +296,15 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   is left out of the comparison); a redraw the child caused always draws. boot-lazy counts page scrolling as "busy". A tab's
   below-the-fold pictures are asked for 400 ms after it opens (`sbsWarm`; not on a data-saver line). In this layout: never size a
   picture in dvh or svh, never put `decoding="async"` on one. The render guard helps the full app too. Guard: `tests/scroll-steady.cjs`.
+- **PICTURES ARRIVE** (owner, 24 Dec, their iPhone's front page: "Images not loading"). Guard: **`tests/pictures-arrive.cjs`** (browser, ~25 s; 15 breaks and
+  the reason for every line in its header; `ONLY=<part>` never exits 0). What cut the request on the phone is not known (it was Safari; the tests are Chromium): the fix
+  covers every way a request could be made to fail here. Nothing ever asked a second time, and since `render()` skips a soft redraw with the same HTML, **nothing heals
+  by accident any more: whatever can fail must retry itself.**
+  - **One listener block in index.html serves every `<img>`** (`?again=n`: 0.4, 2.5 and 9 s, counted per address, then once more when the phone is online or the tab is back).
+    Never write retry code for one picture. A picture's own `onerror` hears only the last failure; `img[data-lost]` is the clean empty frame while it waits.
+  - **sw.js: the cache is a convenience, never a condition.** `look()` / `soon()` / `keep()` / `net()`; never a bare `caches.open` in the path of an answer.
+  - Not covered: CSS backgrounds and the canvas games' sprites (the worker's one second try only). In a test, a promise inside `until()` is true at once.
+  - **OPEN: after a deploy the app does not open offline until the second visit online** (index.html hands its warm-up list to the OLD worker, whose cache is then dropped).
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
   the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
