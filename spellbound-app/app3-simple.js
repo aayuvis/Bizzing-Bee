@@ -91,7 +91,6 @@ function sbsToday(c){
       <div class="sbs-learn-t"><span class="sbs-tag">${walk ? 'You are half way through' : 'Up next to learn'}</span><b>${esc(walk ? walk.title : nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
       ${tenFirst || swipeFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
   return `<div class="sbs-page">
-    ${sbsSky()}
     <p class="sbs-tag">Hi, ${esc(c.name || 'speller')}</p>
     ${sbsHead('Today')}
     ${window.SB_SHELL && SB_SHELL.fromHive ? `<section class="sbs-list">${sbsHive('Back to my day')}</section>` : ''}
@@ -118,8 +117,6 @@ function sbsWeek(c){ const t0 = weekStartTs(), D = [0, 0, 0, 0, 0, 0, 0], N = ['
   const all = D.reduce((x, y) => x + y, 0), top = Math.max(...D); if(!all) return '';
   return `<section class="sbs-block sbs-week"><div class="sbs-bt"><b class="sbs-wn">${all}</b><span>right ${all === 1 ? 'answer' : 'answers'} this week</span></div>
     <div class="sbs-bars" role="img" aria-label="${escA(N.slice(0, now + 1).map((d, i) => d + ' ' + D[i]).join(', '))}">${D.map((v, i) => `<span class="${i === now ? 'on' : ''}"><i style="height:${v ? Math.max(8, Math.round(v / top * 64)) : 4}px"></i><em>${N[i][0]}</em></span>`).join('')}</div></section>`; }
-/* the child's world, over the top of Today (the painting its card in the Shop wears) */
-const sbsSky = () => { const id = state.theme || 'spellbound'; return id !== 'spellbound' && WORLD_PLATE[id] ? `<img class="sbs-sky${/^(aurora|science|avatar|godly)$/.test(id) ? ' low' : ''}" src="app-art/wt/${escA(id)}.webp" alt="">` : ''; };
 
 /* the way back to the family's Hive: a row on Me, and on Today for a child who came from their day there (?from=hive) */
 const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hive', 18)}<span>${esc(t)}</span></a>` : '';
@@ -362,7 +359,6 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sbs-head .sbs-h{min-width:0}
 .sbs-seek{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border:0;border-radius:50%;background:var(--s-surf);color:var(--s-ink);cursor:pointer}
 .sbs-seek:focus-visible,.sbs-pill:focus-visible,.sbs-hit:focus-visible,.sbs-deck3:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
-.sbs-sky{display:block;width:100%;height:clamp(96px,18vw,168px);object-fit:cover;object-position:50% 50%;border-radius:22px}.sbs-sky.low{object-position:50% 100%}.sbs[data-sbs-look="dusk"] .sbs-sky{filter:brightness(.8)}
 .sbs-pills{display:flex;gap:8px}.sbs-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:220px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--s-surf2);color:var(--s-ink);font:800 18px/1 var(--s-text);cursor:pointer}
 .sbs-pill[aria-pressed="true"]{background:var(--s-ink);color:var(--s-bg)}
 .sbs-pile{align-items:stretch;gap:20px;padding:20px}.sbs-deck3{position:relative;flex:0 0 42%;max-width:300px;min-height:150px;padding:0;border:0;background:none;cursor:pointer}

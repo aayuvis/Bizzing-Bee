@@ -416,7 +416,8 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   - **A question stands alone** (`swFitsQ`): "this chapter's family" (five of the feed's quizzes) asked about a page that was not there.
 - **THE WORLDS COLOUR IT** (the picker on Me; `simpleWorld` wears an owned one, opens the Shop for the rest). `sbsPalette(world, look)` works
   every colour out from the world's own two in `THEMES`: a new world needs nothing here. **Honey stays for the bee's own world.** Pictures of the
-  world (`app-art/wt/`) are a strip over Today and the picker, nowhere else. `--s-hi` / `--s-accd` are the colours that may be TEXT;
+  world (`app-art/wt/`) are on the picker and nowhere else: a strip of one lay over Today until 24 Dec 2026 (owner: "What is the stupid half earth
+  banner on top?"), a 480px thumbnail stretched over an iPad that said nothing and pushed the day down. **A picture on Today belongs to something she can start.** `--s-hi` / `--s-accd` are the colours that may be TEXT;
   `--s-acc` is a surface. Guard: **`tests/simple-worlds.cjs`** (contrast of every pair, eight worlds × two looks, as the page resolves it). The honey
   look's own green was 4.38 to 1 on a card and is darker now.
 - **REVIEW HAS TWO PILLS** (owner: "an advanced coach but that is a separate pill in revise"): **Words** and **Coach**. Guard: **`tests/simple-review.cjs`**
