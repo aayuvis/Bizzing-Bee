@@ -261,6 +261,13 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     the child has walked, their avatar standing on the next stop with the one honey button (Start / Carry on). A locked cell opens
     nothing. Names go through `stopName` (app3-shared.js: no bracketed note, hyphens that never end a line). The road shows a long one short
     (`sbsRoadName`: "Medical Suffixes", "neuro- / cardio- / osteo- …"); the walk opens with all of it.
+    **The cells are small and each shows its subject** (owner, 24 Dec: "Make the hexagons smaller and more interesting"): 56px, seven in view
+    on a phone. Guard: **`tests/learn-road.cjs`** (19 breaks in its header; `ONLY=` never exits 0).
+    - A stop's mark comes from its title by rule (`sbsGlyph`: -tion, ph, graph); `SBS_G` holds the exceptions (letters, `*icon`, or `*M…` for a
+      path). A new stop whose title names no letters needs an `SBS_G` entry, and a drawn one a line in the test's `MEANS`.
+    - The state is always a badge (tick, play, lock, the next stop's letters), never colour alone; the region's colour is on the rims only.
+    - Letters are sized by the variable `--g`, never an inline font-size (`sbsFit` wipes those). `SBS_STEP` / `SBS_NOW` set the rows AND the path:
+      never type a row height in the CSS. In a test, the next stop's name is `.sbs-now .sbs-name b` (its letters tag comes first).
   - **One tap is INSIDE the stop: THE WALK** (app3-walk.js, boot-lazy `scrWalk`, nav `walk`, `#/walk`). No menu of steps. Ten words in
     about five minutes, one thing a screen: a scene of the stop's own explainer (its picture, its recorded narrator) · look at a word,
     hide it, BUILD it from pieces · pick its missing letters · tap the word you hear · hear it and TYPE it, never on the screen
