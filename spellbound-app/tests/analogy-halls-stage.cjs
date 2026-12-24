@@ -32,7 +32,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');
-const SC = require('./lib/stage-check.cjs');
+const SC = require('./lib/stage-check.cjs'); const LK = require('./lib/look.cjs');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
 const URL = 'file://' + ROOT + '/index.html';
 let fails = 0;
@@ -56,7 +56,7 @@ async function stageCheck(pg, label, mode) {
       panel: !!card && card.classList.contains('sg-panel') && /svg/.test(getComputedStyle(card).backgroundImage), back: !!st.querySelector('.sg-st-side.l .anl-back'), ctl: st.querySelectorAll('.sg-st-ctl button').length }; });
   ok(!!s && s.kit && s.hall, `${label}: a hall, drawn on the engine kit's stage`);
   if (!s) return;
-  ok(new RegExp('stage/hive-' + (mode === 'dusk' ? 'night' : 'day') + '\\.webp').test(s.bg), `${label}: the bee's hive plate for ${mode}, through SB_PLATE`);
+  const lk = await LK.read(pg); ok(LK.fits(lk, 'anl', mode), `${label}: the stage wears the Analogies' own colour for ${mode} (${LK.say(lk)})`);
   ok(s.panel && s.back && s.ctl >= 1, `${label}: a kit panel with the paper grain, the way back in the HUD, the controls in their row (${s.ctl})`);
   const still = await pg.addStyleTag({ content: SC.STILL }); await W.frames(pg, 2);
   const g = await SC.geometry(pg); await still.evaluate(e => e.remove());

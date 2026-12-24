@@ -34,6 +34,8 @@
      BAIT     a word the hall prints is never the word it asks (24 Dec 2026): whole bees are walked and every
               word their screens print is offered to the same bee's draw FIRST; at the moment any word is
               asked (a turn, a write-along, the written round, the lightning round) it is nowhere on the hall.
+     SOON     the child is one of the first three to the microphone, whatever the seed, and each of the three
+              places comes up; every speller is still in the order once.
      FAMILY   only the profile child is paid and only the profile child's progress moves; the
               guests' names are never written to the household, a device key or a backup.
      OUT      Finish now ends the bee at once and calls no one else to the microphone for the
@@ -104,7 +106,7 @@ function world(opts) {
     Date: FakeDate, setTimeout: setT, clearTimeout: clearT,
   };
   ctx.Math.random = () => { randomCalls++; return Math.random(); };
-  ctx.window = ctx;
+  ctx.window = ctx; ctx.SGUI = require('./lib/kit-stub.cjs').SGUI;   // the hall is drawn, not the loader
   Object.assign(ctx, {
     SB_DATA: DATA.SB_DATA, SB_COACH_RULES: DATA.SB_COACH_RULES, SB_ALT_PRON: DATA.SB_ALT_PRON, SB_HOM: DATA.SB_HOM, SB_VOCAB26: DATA.SB_VOCAB26,
     state: { nav: 'home', screen: 'app', voiceRate: 1, calmMode: false, children: [child] },
@@ -319,6 +321,7 @@ if (on('CHAIR')) {
     if (/mb-strip/.test(W2.ctx._html)) strips++;
     shown.push((W2.ctx._html.match(/data-q="/g) || []).length);
   }
+  ok(require('./lib/kit-stub.cjs').drawn(W2.ctx._html) && shown.some(n => n > 0), `CHAIR: the turn read here is the hall itself, not the loader (${Math.max(...shown)} chair buttons)`);
   ok(!rleaks.length, 'CHAIR: the turn as drawn, every request answered, never shows the word (150 risky words)' + (rleaks.length ? ' — ' + rleaks.slice(0, 4).join(', ') : ''));
   ok(strips > 0, `STRIP: at Hard the thinking strip is drawn from the Coach's rulebook (${strips} of 150 words had a matching rule)`);
   const greek = pool.find(w => /greek/i.test(w.o || '') && /ph/.test(w.w));
@@ -355,6 +358,14 @@ if (on('BAIT')) {
   }
   ok(!quiet.length && asks >= 60 && took > 0, `BAIT: ${NIGHTS.length} bees walked, ${printed} printed words offered back first, ${asks} words asked (${took} of them bait the hall no longer printed)` + (quiet.length ? ' — too little read: ' + quiet.join(', ') : ''));
   ok(!leak.length, 'BAIT: at the moment a word is asked it is nowhere on the hall' + (leak.length ? ` — ${leak.length}: ` + [...new Set(leak)].slice(0, 8).join(' · ') : ''));
+}
+
+/* ================= SOON: the first word comes soon ================= */
+if (on('SOON')) {
+  const at = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; let twice = 0, wait = 0;
+  for (let i = 0; i < 90; i++) { const W = world({ t0: 900 + i * 7, ageBand: i % 2 ? '11-13' : '8-10' }); W.A.mbOpen(i % 3 ? 'bee' : 'champ'); W.A.mbStart(); const g = W.S.mb;
+    at[g.myN - 1]++; if (new Set(g.field.map(s => s.kind === 'me' ? 'me' : s.bot.id)).size !== g.field.length || g.field[g.myN - 1].kind !== 'me') twice++; wait = Math.max(wait, g.field.length); }
+  ok(!at.slice(3).some(Boolean) && at.slice(0, 3).every(n => n >= 15) && !twice, `SOON: in 90 bees of up to ${wait} spellers the child is always one of the first three up (${at.slice(0, 3).join(' / ')})` + (twice ? ` — ${twice} orders name a speller twice` : ''));
 }
 
 /* ================= FAMILY BEE NIGHT ================= */

@@ -26,7 +26,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');
-const SC = require('./lib/stage-check.cjs');
+const SC = require('./lib/stage-check.cjs'); const LK = require('./lib/look.cjs');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
 const URL = 'file://' + ROOT + '/index.html';
 let fails = 0;
@@ -54,7 +54,7 @@ async function check(pg, label, plate, mode) {
       ctl: st.querySelectorAll('.sg-st-ctl button').length, back: !!st.querySelector('.sg-st-side.l .anl-back') }; });
   ok(!!s && s.inPage && s.kit, `${label}: drawn on the engine kit's stage (SGUI.stage)`);
   if (!s) return;
-  ok(new RegExp('stage/' + plate + '-' + (mode === 'dusk' ? 'night' : 'day') + '\\.webp').test(s.bg), `${label}: the ${plate} plate for ${mode}, through SB_PLATE (${(s.bg.match(/stage\/[^)'"]+/) || [''])[0]})`);
+  const lk = await LK.read(pg); ok(LK.fits(lk, 'anl', mode), `${label}: the stage wears the Analogies' own colour for ${mode} (${LK.say(lk)})`);
   ok(s.panel, `${label}: the card is a kit panel with the paper grain, not a flat card`);
   ok(s.back && s.ctl >= 1, `${label}: the way back sits in the HUD, and the controls row holds the buttons (${s.ctl})`);
   /* geometry is read with the juice stilled: a right answer's pop is a scale for a third of a second */

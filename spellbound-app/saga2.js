@@ -855,10 +855,11 @@
           '<span class="sg-hub-name">'+esc2(m.title)+(m.isNew?'<i class="sg-hub-new" title="Not played yet"><span class="sg-sr">new</span></i>':'')+'</span>'+
           '<span class="sg-hub-promise">'+esc2(m.promise||'')+'</span></button>'+
         '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
-    const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>';
+    /* the X took the left of the bar, so the good days stand under the hub's name */
+    const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>'+(lookOf(key)&&!(def.hud&&def.hud.left!=null)?'<span class="sg-under">'+gd+' good day'+(gd===1?'':'s')+' this week</span>':'');
     const n=modes.length, rd=Math.max(1,Math.ceil(n/(n===4||n<=2?2:3)));
     return SGUI.stage({plate:def.plate||key, name:key, cls:'sg-hub', region:false, label:def.title||'',
-      hud:{left, center, right}, play:(lookOf(key)?'<div class="sg-hub-hero" aria-hidden="true">'+SGUI.hero(lookOf(key))+'</div>':'')+'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
+      hud:{left, center, right}, play:(lookOf(key)?'<div class="sg-hub-hero n'+n+'" aria-hidden="true">'+SGUI.hero(lookOf(key))+'</div>':'')+'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
   /* a tile → the hub's own opener for that mode, and the mode remembered as played last */
   if(typeof app!=='undefined' && app){ app.hubMode=function(arg){ const s=String(arg||''); const i=s.indexOf('/'); if(i<1) return;
     const key=s.slice(0,i), id=s.slice(i+1);

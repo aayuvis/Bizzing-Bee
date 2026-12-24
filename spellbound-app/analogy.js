@@ -543,7 +543,7 @@
   const pairs = (q, shown, said, one) => `<div class="anl-q" data-live-prompt="${escA(said)}"><div class="anl-pr"><span>${esc(q.a)}</span><i>is to</i><span>${esc(q.b)}</span></div>${one ? '' : `<div class="anl-pr two"><span>${esc(q.c)}</span><i>is to</i><span class="anl-blank${shown ? ' in' : ''}">${shown ? esc(q.d) : '?'}</span></div>`}</div>`;
   const hearBtn = (act) => `<button type="button" class="anl-hear" data-act="${act}" data-arg="hear" aria-label="Hear it">${ic('volume', 24)}</button>`;
   const optBtn = (act, arg, k, t, st, fx, off, line) => `<button type="button" class="sg-ans anl-opt${line ? ' line' : ''}${st}${fx}" data-act="${act}" data-arg="${arg}"${off ? ' disabled' : ''}><span class="sg-ans-k anl-k" aria-hidden="true">${k}</span><span class="anl-ow">${esc(t)}</span></button>`;
-  const goBtn = (act, arg, t) => `<button type="button" class="sg-btn anl-btn main" data-act="${act}" data-arg="${escA(arg)}">${t}</button>`;
+  const goBtn = (act, arg, t) => `<button type="button" class="sg-btn anl-btn main" data-act="${act}" data-arg="${escA(arg)}">${t} <span class="sg-kbd" aria-hidden="true">Enter</span></button>`;
   const altBtn = (act, arg, t) => `<button type="button" class="sg-btn alt anl-btn" data-act="${act}"${arg ? ` data-arg="${escA(arg)}"` : ''}>${t}</button>`;
   const logRow = (x) => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? ic('check', 18) : ic('close', 18)}<span>${esc(x.c)} is to <b>${esc(x.d)}</b>${x.ok ? '' : ` <span class="anl-was">(you chose ${esc(x.w)})</span>`}${x.again ? ' <span class="anl-was">came back, not scored</span>' : ''}</span></li>`;
   const coinPill = (n) => n ? `<div class="sg-pay anl-pay">+${n} coin${n === 1 ? '' : 's'}</div>` : '';
@@ -764,7 +764,7 @@
     const face = (id) => { try { return W.SB_AVATAR ? SB_AVATAR(id, 46) : ''; } catch (e) { return ''; } };
     /* a hall is this same bee, seated and titled for its region, its way back the region's board (THE REASONING ROUNDS) */
     const H = hallsOn() ? regionById(hallIdOf(b)) : null;
-    const back = H ? backIn('openAnalogies', H.id, 'Back to ' + H.name) : backIn('openAnalogies', '', 'Back to Analogies');
+    const back = H ? backIn('openAnalogies', H.id, 'Back to ' + H.name) : state.simple ? backIn('gameOut', '', 'Close the Mock Analogy Bee') : backIn('openAnalogies', '', 'Back to Analogies');   // the five-tab layout: back to the tab it was opened from
     const name = H ? H.name + ' Hall' : 'Mock Analogy Bee', title = (u) => ttl(H ? HALLS[H.id].short : 'Analogy Bee', u);
     const stage = (o) => stageAnl(Object.assign({ plate: PLATE.bee, label: H ? H.name + ' Hall' : 'Mock Analogy Bee', cls: 'anl-beest' + (H ? ' anl-hallst' : '') }, o), b.phase !== 'lobby');
     if (b.phase === 'lobby') { const seats = H ? hallSeats(H.id) : castFor();
@@ -1198,7 +1198,7 @@
 .anl-kit .anl-k{width:36px;height:36px;border-radius:12px;font-size:17px;background:var(--k1)}
 .anl-kit .anl-opt:nth-child(2) .anl-k{background:var(--k2)}.anl-kit .anl-opt:nth-child(3) .anl-k{background:var(--k3)}.anl-kit .anl-opt:nth-child(4) .anl-k{background:var(--k4)}.anl-kit .anl-opt:nth-child(5) .anl-k{background:var(--k5)}
 .anl-kit .anl-opt.ok{background:var(--ok);color:#14161A}.anl-kit .anl-opt.no{background:var(--fix-tint)}.anl-kit .anl-opt.ok .anl-k{background:#14161A;color:#fff}.anl-kit .anl-opt.no .anl-k{background:var(--bad);color:var(--block)}
-.anl-kit .anl-btn{border:0;font-family:var(--display)}.anl-kit .anl-btn.main{background:var(--btn);color:var(--btn-t)}
+.anl-kit .anl-btn{border:0;font-family:var(--display)}.anl-kit .sg-btn.anl-btn{min-height:64px;border-radius:24px;font-size:24px;font-weight:900}.anl-kit .sg-btn.alt.anl-btn{min-height:56px;font-size:19px}.anl-kit .anl-btn.main{background:var(--btn);color:var(--btn-t)}
 .anl-kit .anl-ttl{margin:0}.anl-kit .anl-time{font:inherit;font-weight:900;color:inherit;min-width:0;text-align:center}.anl-kit .anl-time.low{color:var(--k1)}
 /* the doors: the name in the largest type, one line, the fox, and the field or the rule under it */
 .anl-door{width:min(640px,100%);height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
@@ -1211,7 +1211,9 @@
 /* the field while a round is on: a row of faces on the colour; a speller who has sat down fades */
 .anl-kit .anl-field.run{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;width:min(640px,100%);margin:0;padding:0;background:none;flex:none}
 .anl-kit .anl-field.run .anl-rival{width:auto;font-weight:800;font-size:13px;color:var(--gi)}.anl-kit .anl-field.run .anl-rival span{max-width:100%;color:inherit;overflow:hidden;text-overflow:clip;white-space:nowrap}
+@container sgstage (max-width:640px){.anl-kit .anl-field.run{display:flex;justify-content:space-between;gap:0}.anl-kit .anl-field.run .anl-rival{flex:0 0 auto}.anl-kit .anl-field.run .anl-rival span{letter-spacing:-.03em}}   /* each as wide as its own name: Kwame and Vesper ran into one another in equal eighths */
 .anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:min(100%,46px);height:auto;aspect-ratio:1}
+@container sgstage (max-width:640px){.anl-kit .anl-field.run .anl-rival svg,.anl-kit .anl-field.run .anl-rival img{width:36px}}
 .anl-kit .anl-field.run .anl-rival.right::after,.anl-kit .anl-field.run .anl-rival.now::after,.anl-kit .anl-field.run .anl-rival.miss::after{content:"";width:20px;height:6px;border-radius:3px;background:#14161A}
 .anl-kit .anl-field.run .anl-rival.right::after{background:#8BE04E;box-shadow:0 0 0 2px #14161A}.anl-kit .anl-field.run .anl-rival.miss::after{background:#FF9A8F;box-shadow:0 0 0 2px #14161A}
 /* the end */

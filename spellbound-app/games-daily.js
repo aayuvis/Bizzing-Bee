@@ -318,7 +318,8 @@
   function hudFor(D) {
     var left = D ? Math.max(0, TRIES - D.g.length) : TRIES, good = D ? goodDays(D) : 0;
     return {
-      center: '<div class="sg-st-title db-title">Daily Bee</div><div class="sg-under db-when">' + esc(dateLabel()) + '</div>',
+      center: '<div class="sg-st-title db-title">Daily Bee</div><div class="sg-under db-when">' + esc(dateLabel()) + '</div>' +
+        (D && !D.over && good ? '<div class="sg-under db-good">' + good + ' good day' + (good === 1 ? '' : 's') + ' this week</div>' : ''),
       right: D && D.over ? { n: good, t: good === 1 ? 'good day this week' : 'good days this week', ic: IC_SUN } : { n: left, t: left === 1 ? 'try left' : 'tries left', ic: IC_TRY }
     };
   }

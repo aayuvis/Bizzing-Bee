@@ -207,7 +207,7 @@ function crafted(w) {
     const { ctx, pg, errs: e1 } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/play', time: DAY0 }); errs.push(...e1);
     /* the five-tab layout: a game is full screen with one X, and the way back is Explore (the original's own frame around it: hash-nav) */
     const look = () => pg.evaluate(() => {
-      return { h: location.hash, nav: state.nav, stage: !!document.querySelector('#root .db-wrap .db-grid, #root .db-wrap #db-end'), x: !!document.querySelector('#root .sbs-focus .sbs-x'), ex: state.nav === 'simple' && state.sTab === 'explore',
+      return { h: location.hash, nav: state.nav, stage: !!document.querySelector('#root .db-wrap .db-grid, #root .db-wrap #db-end'), x: [...document.querySelectorAll('#root .sbs-focus .sbs-x, #root .db-wrap .sg-exit')].filter(e => e.getClientRects().length).length === 1, ex: state.nav === 'simple' && state.sTab === 'explore',
         loose: [...document.body.children].filter(e => /(^|\s)db-/.test(e.className || '')).length }; });
     /* the Play tab's door to it: Daily Bee's card in the lineup (g-found), or the banner before that */
     const DOOR = '[data-act="playCard"][data-arg="dailyBee"], [data-act="openDailyBee"], [data-act="openDaily"]';
@@ -223,8 +223,8 @@ function crafted(w) {
     await W.until(pg, () => !!document.querySelector('#root .db-wrap .db-grid'), null, 30000);
     L = await look();
     ok(L.nav === 'daily' && L.stage, 'the typed address #/daily opens it');
-    await pg.click('[data-db="back"]'); await W.until(pg, () => state.nav === 'simple', null, 8000);
-    ok((await look()).ex, 'its own "Play" button goes back to Explore');
+    await pg.click('.db-wrap .sg-exit'); await W.until(pg, () => state.nav === 'simple', null, 8000);
+    ok((await look()).ex, 'its own X goes back to Explore');
     await ctx.close();
   }
 

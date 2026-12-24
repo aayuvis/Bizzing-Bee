@@ -379,12 +379,13 @@
   /* A WORD THE HALL PRINTS IS NEVER THE WORD IT ASKS (24 Dec 2026; Today's ten's rule, and Team Night's TN_COPY): "sentence" over the
      Sentence button, "preliminary" beside the round's name, a rival called Pip. MB_COPY is every line the turn's screen prints; the
      announcer's lines, the rounds, the Chair and the names are read from their own tables. */
+  const SOON = 3;   // the last place in the order a child can draw (mbStart)
   const MB_COPY = 'Mock Spelling Bee · Family Bee night · Bee Hall · Champ · standing · number · Listen, ask, then spell it. · Spell it · Hear it again · ' +
     'Your turn is next. Take the device. · thinking · Write it down before · spells it. This is practice: nothing counts. · Write it here · Next · ' +
     'words to write. Listen for each one. · The lightning round. Get ready. · spelled · Word of · Correct · Time ran out. · Not this time. The word was · Continue · Leave the bee';
   let _mbShown = null;
   function mbShown(g) {
-    const names = (g.field || []).map(nameOf).concat(g.name || '').join(' ');
+    const names = (g.field || []).map(s => nameOf(s) + ' ' + ((s.bot && s.bot.tell) || '')).concat(g.name || '', 'years old').join(' ');   // a rival is introduced with an age and a tell
     if (_mbShown && _mbShown.k === names) return _mbShown.set;
     const t = [MB_COPY, names], walk = (x) => { if (typeof x === 'string') t.push(x.replace(/\{[^}]*\}/g, ' ')); else if (x && typeof x === 'object') Object.keys(x).forEach(k => walk(x[k])); };
     walk(SAY); walk(STAGE_OPEN); walk(STAGE_NAMES); walk(NUMERAL); CHAIR.forEach(x => t.push(x[1])); walk(CHAIR_NAME);
@@ -722,6 +723,10 @@
       order = B.ids.map(id => ({ kind: 'bot', bot: botById(id) })).concat([{ kind: 'me' }]);
     }
     shuffle(order, g.rnd);
+    /* A CHILD'S FIRST WORD COMES SOON (24 Dec 2026): never more than two rivals before it. A rival's turn is about twelve seconds, and a child
+       drawn number seven watched for over a minute before touching a key. The place is still the seed's, and it changes no one's odds. */
+    const at = order.findIndex(isProfile);
+    if (mode !== 'family' && at >= SOON) { const to = Math.floor(g.rnd() * SOON), me = order[at]; order[at] = order[to]; order[to] = me; }
     order.forEach((s, i) => { s.n = i + 1; s.in = true; s.hist = []; });
     g.field = order;
     g.myN = (order.find(isProfile) || {}).n || 1;
@@ -2235,7 +2240,8 @@
   .mb-card-in{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}.mb-card-in>b{font:800 15px/1.15 var(--sans)}
   .mb-note{font:600 14px/1.3 var(--sans);color:var(--muted)}.mb-headtag{font-style:normal;font-weight:800;color:var(--text)}
   .mb-lvl{min-height:44px;padding:5px 14px;border:0;border-radius:22px;background:var(--chip,#F1EBDD);color:var(--text);font:800 15px/1 var(--sans);cursor:pointer}
-  .mb-place{width:100%;height:clamp(84px,21cqh,210px);flex:none;border-radius:24px;background:center 40%/cover no-repeat}
+  .mb-place{width:100%;height:clamp(84px,21cqh,210px);flex:none;border-radius:24px;background:center 40%/cover no-repeat}.mb-hall-lobby .mb-place{background-position:100% 40%}   /* the hall stands at its region's far end */
+  .mb-stage .sg-under{white-space:nowrap}
   /* family night */
   .mb-players{display:grid;gap:10px;width:100%}.mb-famlobby .mb-back2{align-self:center;width:min(100%,460px)}
   .mb-prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 12px;border-radius:20px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 5px 0 var(--edge)}
@@ -2253,7 +2259,7 @@
   .mb-ann p{font:900 clamp(19px,5cqw,26px)/1.14 var(--display);letter-spacing:-.025em;text-wrap:balance}
   .mb-podium{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
   .mb-mic{display:flex;gap:14px;align-items:center;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge);text-align:left}
-  .mb-mic.idle{opacity:.7}.mb-mic.no{background:var(--sg-grain),var(--fix-tint)}
+  .mb-mic.no{background:var(--sg-grain),var(--fix-tint)}
   .mb-mic-face{flex:none;line-height:0}.mb-mic-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
   .mb-mic-name{font:800 16px/1.2 var(--sans);color:var(--muted)}.mb-out-card .mb-mic-name,.mb-mic.out-card .mb-mic-name{font:900 24px/1.1 var(--display);letter-spacing:-.03em;color:var(--text)}
   .mb-truth{font:800 19px/1.2 var(--sans);letter-spacing:-.01em}.mb-truth b{font-weight:900}.out-card .mb-truth{font-size:17px;font-weight:600}
@@ -2266,7 +2272,7 @@
   .mb-chip.now .mb-face{box-shadow:0 0 0 5px var(--k1)}.mb-chip.mine b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
   .mb-mychair .mb-chip{width:auto;flex-direction:row;gap:10px}.mb-mychair .mb-face img,.mb-mychair .mb-face svg{width:40px!important;height:40px!important}
   .mb-centre.atmic .mb-mychair{display:none}
-  .mb-pal{flex:1 1 0;min-height:0;justify-content:center}
+  .mb-pal{flex:1 1 0;min-height:0;justify-content:center}.mb-pal .sg-hero{height:min(100cqh,62cqw,280px)}
   .mb-clockw{position:relative;flex:none;width:60px;height:60px}.mb-clockw svg{display:block;transform:rotate(-90deg)}
   .mb-ring-bg{fill:none;stroke:var(--line);stroke-width:5}.mb-ring{fill:none;stroke:var(--k5);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
   .mb-clockw b{position:absolute;inset:0;display:grid;place-items:center;font:900 17px/1 var(--sans);font-variant-numeric:tabular-nums}.mb-clockw b.low{color:var(--bad)}
@@ -2342,8 +2348,8 @@
     .mb-hall::before{content:none}
   }
   @container sgstage (max-width:600px){
-    .mb-hall{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:12px 2px;grid-template-areas:"l r" "c c"}
-    .mb-hall .mb-bench{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-around}.mb-bench.l{grid-area:l}.mb-bench.r{grid-area:r}.mb-centre{grid-area:c}
+    .mb-hall{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:12px 2px;grid-template-areas:"l r" "c c";align-items:stretch}   /* the middle takes the height, so the microphone has a place to stand */
+    .mb-hall .mb-bench{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-around;padding-top:5px}.mb-bench.l{grid-area:l}.mb-bench.r{grid-area:r}.mb-centre{grid-area:c}
     .mb-hall:not(.fam) .mb-bench .mb-chip{width:auto;flex:1;min-width:0;max-width:52px}.mb-hall:not(.fam) .mb-bench .mb-chip b,.mb-bench .mb-chip i{display:none}
     .mb-bench .mb-face img,.mb-bench .mb-face svg,.mb-bench .mb-face .mb-init{width:min(38px,9cqw)!important;height:min(38px,9cqw)!important}
     .mb-hall.atmic .mb-bench{display:none}.mb-centre.atmic .mb-ann{display:none}.mb-hall.atmic{grid-template-areas:"c c";grid-template-rows:minmax(0,1fr)}
@@ -2389,7 +2395,8 @@
     right: `<span class="sg-st-n mb-rec">${n}</span><span class="sg-st-t">${t}</span>` });
   const goBtn = (act, t, arg) => `<button type="button" class="sg-btn mb-go" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${t}</button>`;
   const altBtn = (act, t, arg) => `<button type="button" class="sg-btn alt mb-back2" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${t}</button>`;
-  const micPal = (cls) => `<div class="${cls || 'sg-pal mb-pal'}" aria-hidden="true">${SGUI.hero('mockbee')}</div>`;
+  const heroOf = (k) => (window.SGUI && SGUI.hero ? SGUI.hero(k) : '');   // before the kit is in (and in the node simulation) there is no picture
+  const micPal = (cls) => `<div class="${cls || 'sg-pal mb-pal'}" aria-hidden="true">${heroOf('mockbee')}</div>`;
   const missedBtn = (g, miss) => !miss.length ? '' : g.addedMissed ? `<span class="mb-watching">${iconSVG('check', 18)} On your revision list</span>` : altBtn('mbAddMissed', 'Add the missed words to revision');
 
   /* THE MISS CARD (§1.5): SGUI.miss on the stage — the letters, the why, the word said again,
@@ -2534,7 +2541,7 @@
     const av = (id, s) => window.SB_AVATAR ? SB_AVATAR(id, s || 64) : '';
     const ghost = n => new Array(Math.max(1, n)).fill('X').join(' ');
     const verdict = g.tVerdict == null ? '' : `<div class="mb-truth">${g.tVerdict ? 'Correct' : 'Not correct'}</div>`;
-    if (g.phase === 'tIn') return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">The hall settles…</span></div></div>`;
+    if (g.phase === 'tIn') return '';
     if (g.phase === 'tRav' || g.phase === 'tTeam' || (g.phase === 'tDrama' && g.tDrama && g.tDrama.step === 2)) {
       const faces = sp.rav ? sp.rav.map(r => av(ravFace(r))).join('') : sp.bot ? av(faceOf(sp.bot)) : '';
       const who = sp.rav ? sp.rav.map(r => r.name).join(' and ') + ' · Ravenmere' : sp.bot ? sp.bot.name + ' · the Circuit' + (sp.call ? ' · ' + esc(sp.call) : '') : '';
@@ -2573,7 +2580,7 @@
             : `<div class="mb-truth" data-live-prompt="${escA('Your turn, ' + g.name + '. Listen, then spell the word.')}">Listen, ask, then spell it.</div>`}
           ${helpRow}</div></div>`;
     }
-    return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">…</span></div></div>`;
+    return '';
   }
   function tnControls(g) {
     if (g.phase === 'tCall') return `<div class="mb-go-row row">${hearBtn()}
@@ -2614,7 +2621,7 @@
       hud: hudOf('Back to the map', 'Team Night', '', g.score.c + '–' + g.score.r, '') })}</div>`;
   }
   const payPill = (g) => g.pay ? `<div class="sg-pay mb-pay">+${fmtN(g.pay)} ${g.pay === 1 ? 'coin' : 'coins'}${g.contest && g.mode !== 'team' ? ' · podium' : ''}</div>` : '<div class="mb-pay none">0 coins this time</div>';
-  const cupPal = (won) => `<div class="sg-pal mb-cup" aria-hidden="true">${SGUI.hero(won ? 'trophy' : 'mockbee')}</div>`;
+  const cupPal = (won) => `<div class="sg-pal mb-cup" aria-hidden="true">${heroOf(won ? 'trophy' : 'mockbee')}</div>`;
 
   /* ---------- Family Bee night: who is playing ---------- */
   function viewFamily() {
@@ -2699,7 +2706,7 @@
         <span class="mb-mic-name">You finish ${ordinal(alive().length + 1)} of ${g.field.length}, so far.</span>
         <div class="mb-truth" data-live-prompt>The others are still standing. Finish the bee now, or watch the rest at double speed.</div></div></div>`;
     }
-    if (!s || isHuman(s)) return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">${g.phase === 'roundIn' ? 'The hall settles…' : '…'}</span></div></div>`;
+    if (!s || isHuman(s)) return '';   // nobody is up: the announcer's line and the microphone say it
     const lp = g.lastPractice;
     /* the box is sized by a hidden ghost of X's (never the word, which would sit in the DOM) */
     const done = g.phase === 'botSpell' && g.botStep >= g.botLen;
@@ -2791,7 +2798,7 @@
           <button data-act="mbBoltGo" class="sg-btn mb-submit">Next</button></div>`;
     }
     if (g.phase === 'vprac') return goBtn('mbVPracSkip', esc(nameOf(g.vprac && g.vprac.forBot)) + ', answer it');
-    return `<div class="mb-go-row"><span class="mb-watching">${esc(roundAt(g.round).sub)}</span></div>`;
+    const sub = roundAt(g.round).sub; return `<div class="mb-go-row"><span class="mb-watching">${sub === 'oral spelling' ? '' : esc(sub)}</span></div>`;
   }
 
   function viewStage() {

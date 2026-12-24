@@ -152,6 +152,12 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
   solid cells on a light floor by day.
 - **Type Blaster**: every fourth glitch is golden and mends a lost shield (`f.gold`); a right word goes off in chips (`burst`, still under Calm). Its
   **combo is gone** (score = 50 + 10 a letter): the house has no run counters, and it had one.
+- **A hub's odd last tile is a row** on a phone (picture beside the words), and a start page with one choice (`.arc-menu.solo`) puts its character first.
+- **Every main button says Enter where there is a keyboard** (`.sg-kbd`, hidden on a coarse pointer): in Word Lore's `KB` and the Analogies' `goBtn`.
+- **A child's first word in the Mock Bee comes soon** (`SOON`, `mbStart`): never more than two rivals before it. The phone hall shows the microphone
+  while a rival spells; nothing is drawn where nobody is up. A Bee Hall's venue is the picture at the head of its lobby (`.mb-place`), not its ground.
+- **A simulation draws the hall** (`tests/lib/kit-stub.cjs`): without `SGUI`, mockbee.js draws only the loader and three node tests read an empty page;
+  one of them passed that way. `tests/lib/look.cjs` is the shared check of a stage's colour (it took the place of "the painted plate is the one drawn").
 - **The plain Mock Bee never asks a word its own screen prints** (`MB_COPY` + `mbShown`, as Team Night's `TN_COPY`): a line added to its screens goes in there.
 
 ## Bee Simple — the five-tab layout's own notes (23 Dec 2026) — READ FIRST

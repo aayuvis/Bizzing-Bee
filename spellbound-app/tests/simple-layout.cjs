@@ -279,12 +279,13 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       if (how === 'arcade') { await pg.evaluate(() => arcadeClose()); if (!await pg.evaluate(() => state.nav === 'simple' && state.sTab === 'explore')) bad.push(k + ': closing the game leaves Explore'); continue; }
       if (how !== 'frame') continue;
       await pg.waitForTimeout(350);
-      const f = await pg.evaluate(() => { const x = document.querySelector('.sbs-x').getBoundingClientRect(), t = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2), st = document.querySelector('.sb-stage');
-        return { free: !!(t && t.closest('.sbs-x')), under: st ? Math.round(st.getBoundingClientRect().top - document.querySelector('.sbs-fbar').getBoundingClientRect().bottom) : null,
+      const f = await pg.evaluate(() => { const ways = [...document.querySelectorAll('.sbs-focus .sbs-x, .sbs-focus .sb-stage .sg-exit')].filter((e) => e.getClientRects().length), W = ways[0];   // a painted game carries the X in its own bar, and the frame's steps aside
+        const x = W ? W.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }, t = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2), st = document.querySelector('.sb-stage'); ways.forEach((e) => e.setAttribute('data-way', ''));
+        return { ways: ways.length, free: !!(t && W && W.contains(t)), under: st ? Math.round(st.getBoundingClientRect().top - document.querySelector('.sbs-fbar').getBoundingClientRect().bottom) : null,
           pills: [...document.querySelectorAll('.sbs-mainf [aria-label="Back to Home"],.sbs-mainf [aria-label="Back to Library"]')].filter((e) => e.getClientRects().length).length }; });
       if (f.under != null) { stages++; if (f.under < -1) bad.push(`${k}: its stage starts ${-f.under}px under the close bar`); }
-      if (!f.free) bad.push(k + ': something covers the X'); if (f.pills) bad.push(k + ': a second way out beside the X');
-      await pg.click('.sbs-x'); if (!await pg.evaluate(() => state.nav === 'simple' && state.sTab === 'explore')) bad.push(k + ': the X does not come back to Explore'); }
+      if (f.ways !== 1) bad.push(k + ': ' + f.ways + ' ways out on screen, not one'); if (!f.free) bad.push(k + ': something covers the X'); if (f.pills) bad.push(k + ': a second way out beside the X');
+      await pg.click('[data-way]'); if (!await pg.evaluate(() => state.nav === 'simple' && state.sTab === 'explore')) bad.push(k + ': the X does not come back to Explore'); }
     ok(!bad.length && stages >= 4 && locks.length > 0, `${vp.n}: all ${got.length} open by a tap and come back to Explore; "Family plan" on exactly the ${locks.length} that ask for it; ${stages} painted stages start under the close bar${bad.length ? '\n         ' + bad.join('\n         ') : ''}`);
     const back = await pg.evaluate(() => { const r = []; for (const f of [() => app.openGames(), () => app.setNav('explore')]) { app.simpleTab('today'); f(); r.push(state.nav + '/' + state.sTab); } return r.join(' '); });
     ok(back === 'simple/explore simple/explore', `${vp.n}: a game's own "back to Play" and a tool's "back to the Library" land on Explore (${back})`);

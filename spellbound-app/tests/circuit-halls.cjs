@@ -124,7 +124,7 @@ function world(opts) {
     Date: FakeDate, setTimeout: setT, clearTimeout: clearT,
   };
   ctx.Math.random = () => { randomCalls++; return Math.random(); };
-  ctx.window = ctx;
+  ctx.window = ctx; ctx.SGUI = require('./lib/kit-stub.cjs').SGUI;   // the hall is drawn, not the loader
   Object.assign(ctx, {
     SB_DATA: DATA.SB_DATA, SB_COACH_RULES: DATA.SB_COACH_RULES, SB_ALT_PRON: DATA.SB_ALT_PRON, SB_HOM: DATA.SB_HOM, SB_VOCAB26: DATA.SB_VOCAB26,
     state: { nav: 'home', screen: 'app', voiceRate: 1, calmMode: false, children: [child] },

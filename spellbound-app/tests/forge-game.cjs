@@ -11,11 +11,11 @@
       spelling shows the change (WF2).
    3. Touch (390x844, coarse pointer): a tile dragged onto a slot lands in THAT slot; a tapped tile
       goes to the next empty slot; a tapped slot gives its part back.
-   4. T14/T15 (spec §5.0) at 1280x800 and 390x844, light and dusk: no single colour over 6% of the
-      stage, pure white or black under 2%; HUD stats equal width within 4px; the stage centred within
+   4. T14/T15 (spec §5.0) at 1280x800 and 390x844, light and dusk: no flat region of one colour over
+      6% of the stage, pure white or black under 2%; HUD stats equal width within 4px; the stage centred within
       4px, its gutters equal within 4px; no page scroll during play; no control under the tab bar.
-      When g-engine's shared stage checker exists (tests/lib/stage-check.cjs) it is used instead of
-      the local measure below.
+      Measured by the shared stage checker (tests/lib/stage-check.cjs), and white, black, gutters, scroll
+      and controls once more by this file's own.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/forge-game.cjs                          */
 'use strict';
 const { chromium } = require('playwright');
@@ -27,7 +27,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', coins: 40, band: 4, bandSeed: 4,
   lists: { journey: { xp: 30 } }, activeList: 'journey', forge: { lv: 'medium' } };
-let STAGECHECK = null; try { STAGECHECK = require('./lib/stage-check.cjs'); } catch (e) {}
+const STAGECHECK = require('./lib/stage-check.cjs');
 
 async function open(b, o) {
   const ctx = await b.newContext(o.phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
@@ -51,18 +51,16 @@ async function measure(pg) {
   const px = await pg.evaluate(async b64 => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height).data, n = d.length / 4, count = new Map(); let white = 0, black = 0;
+    const d = x.getImageData(0, 0, c.width, c.height).data, n = d.length / 4; let white = 0, black = 0;
     for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2];
-      if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++;
-      const k = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3); count.set(k, (count.get(k) || 0) + 1); }
-    let top = 0; count.forEach(v => { if (v > top) top = v; });
-    return { flat: top / n, white: white / n, black: black / n };
+      if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++; }
+    return { white: white / n, black: black / n };
   }, png.toString('base64'));
   const geo = await pg.evaluate(() => {
     const q = s => document.querySelector(s), R = e => e && e.getBoundingClientRect();
-    const st = R(q('#fg-host .sb-stage, #fg-host .fg-stage')), L = R(q('#fg-host .fg-mean')), Rt = R(q('#fg-host .fg-heat'));
+    const st = R(q('#fg-host .sb-stage, #fg-host .fg-stage'));
     const ctl = R(q('#fg-host .fg-ctl')), bar = q('nav.sb-tabbar'), barTop = bar && getComputedStyle(bar).display !== 'none' ? R(bar).top : innerHeight;
-    return { vw: document.documentElement.clientWidth, st: { l: st.left, r: st.right, w: st.width }, hl: L.width, hr: Rt.width,
+    return { vw: document.documentElement.clientWidth, st: { l: st.left, r: st.right, w: st.width },
       scroll: document.scrollingElement.scrollHeight - innerHeight, ctlBottom: ctl.bottom, barTop };
   });
   return Object.assign(px, geo);
@@ -162,21 +160,19 @@ async function measure(pg) {
   await ctx.close();
 
   /* ---------------------------------------------------------------- 4. T14 / T15 */
-  console.log('\n4. T14/T15 — full, symmetric, no white, no scroll' + (STAGECHECK ? ' (shared checker)' : ' (local measure)'));
+  console.log('\n4. T14/T15 — full, symmetric, no white, no scroll');
   for (const phone of [false, true]) for (const mode of ['light', 'dusk']) {
     ({ ctx, pg, errs } = await open(b, { dev: true, phone, mode, hash: '#/forge' }));
     await stage(pg);
     await pg.evaluate(() => { SB_FORGE_UI.start('medium'); SB_FORGE_UI.begin(); });
     await W.until(pg, () => SB_FORGE_UI.state().phase === 'forge', null, 3000);
     const tag = (phone ? '390x844' : '1280x800') + ' ' + mode;
-    if (STAGECHECK && STAGECHECK.check) {
-      const res = await STAGECHECK.check(pg, '#fg-host .sb-stage, #fg-host .fg-stage');
-      ok(!res.length, `${tag}: shared stage check (${res.join(' | ') || 'clean'})`);
-    } else {
-      const m = await measure(pg);
-      ok(m.flat <= 0.06, `${tag}: T14 no flat colour over 6% (largest ${(m.flat * 100).toFixed(1)}%)`);
+    /* the shared checker every game is held to (24 Dec 2026). This file asked it for a `check` it never had, and so fell back to a measure of
+       its own: one colour's share of the whole stage wherever it lay, and a HUD read through two boxes the screen no longer has. The white,
+       black, gutter, scroll and control checks below are this file's own and stay. */
+    STAGECHECK.report(ok, tag, await STAGECHECK.geometry(pg), await STAGECHECK.pixels(pg));
+    { const m = await measure(pg);
       ok(m.white <= 0.02 && m.black <= 0.02, `${tag}: T14 pure white ${(m.white * 100).toFixed(2)}%, pure black ${(m.black * 100).toFixed(2)}% (each ≤ 2%)`);
-      ok(Math.abs(m.hl - m.hr) <= 4, `${tag}: T15 HUD stats equal width (${Math.round(m.hl)} / ${Math.round(m.hr)})`);
       ok(Math.abs(m.st.l - (m.vw - m.st.r)) <= 4, `${tag}: T15 gutters equal (${Math.round(m.st.l)} / ${Math.round(m.vw - m.st.r)})`);
       ok(m.scroll <= 1, `${tag}: T15 no page scroll in play (${Math.round(m.scroll)}px)`);
       ok(m.ctlBottom <= m.barTop + 1, `${tag}: T15 controls clear the tab bar (${Math.round(m.ctlBottom)} ≤ ${Math.round(m.barTop)})`);

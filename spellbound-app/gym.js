@@ -465,6 +465,7 @@
      panda. `hud.back` is where the X goes ("hub" or the way out of the game); without the kit the tiny fallback keeps a back arrow. */
   const kit = () => !!(W.SGUI && typeof SGUI.stage === 'function' && SGUI.exit);
   const mid = (title, under) => '<div class="sg-mid"><h1 class="sg-st-title gym-title">' + E(title) + '</h1>' + (under || '') + '</div>';
+  const midHub = () => '<div class="sg-mid"><h1 class="sg-st-title">' + E(hubName()) + '</h1></div>';   // over a door: the door's own big name is the title
   const under = t => '<div class="sg-under">' + t + '</div>';
   const prog = (i, n) => kit() ? SGUI.prog(i, n) : under(Math.min(i + 1, n) + ' of ' + n);
   function stage(o) { const hud = o.hud || {};
@@ -524,7 +525,7 @@
 
   function hubView() { const c = kid() || {}; const g = gs();
     const tiles = MODES.map(m => { const locked = m.adv && !advOn(); const best = bestText(m.id);
-      return { id: m.id, title: m.title, promise: locked ? 'Comes with the Advanced Pack' : m.promise, art: '<span class="gym-art">' + ic(m.icon, 30) + '</span>', best, isNew: !g.seen[m.id], last: g.last === m.id, locked }; });
+      return { id: m.id, title: m.title, promise: locked ? 'Comes with the Advanced Pack' : m.promise, art: '<span class="gym-art">' + (W.SB_ICON_ART && typeof SB_ICON_ART[m.icon] === 'string' ? SB_ICON_ART(m.icon, { size: 64 }) : ic(m.icon, 30)) + '</span>', best, isNew: !g.seen[m.id], last: g.last === m.id, locked }; });
     const hud = { left: back('Play', 'play'), right: stat(coinsToday(), 'coins today') };
     if (typeof W.SB_HUB === 'function') { try { return W.SB_HUB({ key: 'gym', title: hubName(), plate: plate('gym'), modes: tiles, last: g.last || '' }); } catch (e) {} }
     const grid = tiles.map(t => '<div class="gym-tile' + (t.id === 'challenge' ? ' wide' : '') + (t.locked ? ' locked' : '') + '">' +
@@ -559,7 +560,7 @@
     if (R.phase === 'loading' || R.phase === 'ready') { if (R.mode !== 'challenge') R.level = lvResolve(lvGet(R.mode));
       const lines = { sprint: 'The clock starts when you press Start. A miss stops it while you read the word.', dictation: 'Ninety seconds of championship words. Up to 20 coins a round.', challenge: 'Ten words at ' + LV_NAME[chTarget()] + '. Spell 8 right and every mode in the gym moves up to ' + LV_NAME[chTarget()] + '.' };
       const ready = R.phase === 'ready';
-      return stage({ plate: plate('gym'), hud: { left: out(), center: mid(hubName()), right: stat(coinsToday(), 'coins today') }, play: door(m.title, lines[R.mode] || m.promise),
+      return stage({ plate: plate('gym'), hud: { left: out(), center: midHub(), right: stat(coinsToday(), 'coins today') }, play: door(m.title, lines[R.mode] || m.promise),
         controls: (R.mode !== 'challenge' ? '<div class="gym-readylv">' + lvChip(R.mode) + '</div>' : '') +
           '<button class="sg-btn gym-go" data-g="start" ' + (ready ? '' : 'disabled aria-disabled="true"') + '>' + (ready ? 'Start' : 'Getting the words ready…') + '</button>' }); }
     if (R.phase === 'empty') return stage({ plate: plate('gym'), hud: hudFor(''), play: door('No words here yet', 'Try another level.'), controls: '<button class="sg-btn gym-go" data-g="hub">Back to the gym</button>' });
@@ -578,7 +579,7 @@
         (def ? '<p class="gym-def">' + def + '</p>' : '') + hints + lift(R.mode === 'squares' ? R.cellRight | 0 : R.right) + inputHTML() + '</div>'; }
     return stage({ plate: plate('gym'), hud: hudFor(), play: card, controls: controlsHTML() }); }
   /* a door: the name in the largest type, one line, the panda */
-  const door = (title, line, more) => '<div class="gym-card gym-door"><div class="sg-big">' + E(title) + '</div><p class="sg-lead">' + E(line) + '</p>' + (more || '') + '<div class="sg-herobox">' + (kit() ? SGUI.hero('gym') : '') + '</div></div>';
+  const door = (title, line, more) => '<div class="gym-card gym-door"><div class="sg-big gym-title">' + E(title) + '</div><p class="sg-lead">' + E(line) + '</p>' + (more || '') + '<div class="sg-herobox">' + (kit() ? SGUI.hero('gym') : '') + '</div></div>';
   function inputHTML() { const t = touch();
     return '<div class="gym-box"><input class="gym-in" data-fkey="gymIn" aria-label="Type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
       (t ? 'inputmode="none" readonly ' : '') + 'placeholder="type the word"><div class="gym-nudge" aria-live="polite"></div></div>'; }
@@ -620,7 +621,7 @@
       controls: '<button class="sg-btn gym-go" id="sg-again">Play again</button><button class="sg-btn alt" id="sg-cont">All of ' + E(hubName()) + '</button>' }); }
 
   function lockedView() { const m = BY[state.gymMode] || BY.dictation;
-    return stage({ plate: plate('gym'), hud: { left: out(), center: mid(hubName()), right: '' }, play: door(m.title, m.promise, '<p class="gym-quiet">' + ic('lock', 15) + ' Comes with the Advanced Pack</p>'),
+    return stage({ plate: plate('gym'), hud: { left: out(), center: midHub(), right: '' }, play: door(m.title, m.promise, '<p class="gym-quiet">' + ic('lock', 15) + ' Comes with the Advanced Pack</p>'),
       controls: '<button class="sg-btn alt" data-act="openAdvanced">Show a grown-up</button>' }); }
 
   function boardView() { if (R.phase === 'done') return modeView();
@@ -717,7 +718,7 @@
 .gym-root{height:100%}
 .gym-root .sg-st-play{padding:6px var(--sg-gut) 0}.gym-root .sg-st-region{width:100%;height:100%}
 .gym-fill{width:100%;height:100%;min-height:0;display:flex;justify-content:center}
-.gym-art{display:grid;place-items:center;width:100%;height:100%;color:#14161A}.gym-art svg{width:62%;height:62%}
+.gym-art{display:grid;place-items:center;width:100%;height:100%;color:#14161A}.gym-art svg{width:100%;height:100%}
 /* a screen of the gym is one column on the colour itself: the question at the top, the panda in what is left, the box at the foot */
 .gym-card{position:relative;width:min(640px,100%);height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.6cqh,14px);text-align:left;color:var(--gi)}
 .gym-card p{margin:0}

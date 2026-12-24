@@ -591,15 +591,16 @@
       <div class="qzb-slots${it.done && it.ok ? ' sg-fx-pop' : ''}" role="group" aria-label="The word's parts, in order">${slots}</div>
       ${got}${g.note ? `<div class="qzb-note" role="status">${esc(g.note)}</div>` : ''}</div>`; }
   function buildCtl(g) { const it = g.it; if (!it) return '';
-    if (it.done) return it.ok ? `<button class="qz-go sg-btn" data-act="qzGo">Next</button>`
-      : (W.SGUI && SGUI.miss) ? '' : `<div class="qz-miss"><div class="qz-mans">${ic('close', 16)} Not this time. The word: <b>${esc(it.r.w)}</b> — ${esc(FC().order(it.r))}</div>${it.why ? `<div class="qz-fact">${esc(it.why)}</div>` : ''}<button class="qz-go" data-act="qzGo">Continue <span class="qz-kb" aria-hidden="true">Enter</span></button></div>`;
+    if (it.done) return it.ok ? `<button class="qz-go sg-btn" data-act="qzGo">Next${KB}</button>`
+      : (W.SGUI && SGUI.miss) ? '' : `<div class="qz-miss"><div class="qz-mans">${ic('close', 16)} Not this time. The word: <b>${esc(it.r.w)}</b> — ${esc(FC().order(it.r))}</div>${it.why ? `<div class="qz-fact">${esc(it.why)}</div>` : ''}<button class="qz-go" data-act="qzGo">Continue${KB}</button></div>`;
     const tiles = it.rack.map((t, k) => `<button class="qzb-tile ${t.k}${t.used ? ' used' : ''}" data-act="qzbTile" data-arg="${t.id}" data-tile="${t.id}"${t.used ? ' disabled aria-hidden="true"' : ''} aria-label="${escA(t.s + ', ' + t.m + ' (key ' + (k + 1) + ')')}"><span class="qzb-k" aria-hidden="true">${k + 1}</span><b>${esc(t.s)}</b><i>${esc(t.m)}</i></button>`).join('');
     const full = it.slots.indexOf(null) < 0;
     return `<div class="qzb-ctl"><div class="qzb-rack" role="group" aria-label="Parts: drag one to a slot, or tap it">${tiles}</div>
-      <div class="qzb-acts"><button class="qz-ll" data-act="qzbClear"${it.slots.some(Boolean) ? '' : ' disabled'}>${ic('retry', 15)} Clear</button><button class="qz-go sg-btn qzb-check" data-act="qzbCheck"${full ? '' : ' disabled'}>Check</button></div></div>`; }
+      <div class="qzb-acts"><button class="qz-ll" data-act="qzbClear"${it.slots.some(Boolean) ? '' : ' disabled'}>${ic('retry', 15)} Clear</button><button class="qz-go sg-btn qzb-check" data-act="qzbCheck"${full ? '' : ' disabled'}>Check${KB}</button></div></div>`; }
 
   /* ------------------------------------------------------------------ views */
   const ic = (n, s) => { try { return iconSVG(n, s || 18, 2.3); } catch (e) { return ''; } };
+  const KB = ' <span class="sg-kbd" aria-hidden="true">Enter</span>';   // hidden where there is no keyboard (saga2.css)
   function art(h, m, size) { try {
     if (h === 'hive') { const A = W.SB_TT_ICON_ART || {}; const a = A[m.art]; if (a) return '<span class="qz-art" aria-hidden="true">' + a.replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</span>'; }
     if (W.SB_ICON_ART && SB_ICON_ART[m.ic]) return '<span class="qz-art" aria-hidden="true">' + SB_ICON_ART(m.ic, { size }) + '</span>';
@@ -666,7 +667,7 @@
       <div class="qz-mans">${ic('close', 16)} Not this time. The answer: <b>${esc(q.opts[q.ans])}</b></div>
       ${g.picked != null && q.opts[g.picked] != null ? `<div class="qz-mpick">You picked: ${esc(clip(q.opts[g.picked], 90))}</div>` : ''}
       ${q.fact ? `<div class="qz-fact"><b>${ic('bulb', 15)} Did you know?</b> ${esc(q.fact)}</div>` : ''}
-      <button class="qz-go" data-act="qzGo">${g.mode === 'ladder' ? 'See my climb' : 'Continue'} <span class="qz-kb" aria-hidden="true">Enter</span></button></div>`; }
+      <button class="qz-go" data-act="qzGo">${g.mode === 'ladder' ? 'See my climb' : 'Continue'}${KB}</button></div>`; }
   function rightHTML(q) { return `<div class="qz-ok" role="status"><span class="qz-okh">${esc(YES[hash(q.prompt || '') % YES.length])}</span>${q.fact ? ` <span class="qz-okf">${esc(clip(q.fact, 150))}</span>` : ''}</div>`; }
   const YES = ['Got it!', 'Yes!', 'Spot on!', 'That\u2019s it!'];   // the same question always gets the same one: no run is counted
   const isHeld = (g, q) => g.held && g.picked != null && g.picked !== q.ans;
@@ -715,11 +716,11 @@
     let body = `<div class="qz-q">${asking ? 'Where does this word come from?' : q.stage === 'type' ? 'Now spell it.' : ''}</div><button class="qz-hear big" data-act="qzHear">${ic('volume', 24)} Hear the word</button>`;
     if (q.stage !== 'pick') body += `<div class="qz-lang ${q.langOk ? 'ok' : 'no'}">${ic(q.langOk ? 'check' : 'close', 18)} ${q.langOk ? 'Yes! It came into English from' : 'It came into English from'} <b>${esc(q.lang)}</b>.</div>`;
     if (q.stage === 'type') body += `<input class="qz-in" data-inp="qzType" data-key="qzKey" data-fkey="qzTyped"${kbd() ? ' readonly inputmode="none"' : ''} value="${escA(g.typed || '')}" placeholder="type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type the word you heard">
-      <button class="qz-go sg-btn" data-act="qzSubmit">Check</button>`;
+      <button class="qz-go sg-btn" data-act="qzSubmit">Check${KB}</button>`;
     if (q.stage === 'done') { const note = [q.lang + (q.fact ? ' — ' + q.fact : '')];
-      if (q.ok) body += `<div class="qz-ok" role="status">${ic('check', 16)} <b>${esc(w.w)}</b> is right. <span class="qz-okf">${esc(note[0])}</span></div><button class="qz-go sg-btn" data-act="qzGo">Next</button>`;
+      if (q.ok) body += `<div class="qz-ok" role="status">${ic('check', 16)} <b>${esc(w.w)}</b> is right. <span class="qz-okf">${esc(note[0])}</span></div><button class="qz-go sg-btn" data-act="qzGo">Next${KB}</button>`;
       else { body += (W.SGUI && SGUI.miss) ? `<div class="qz-lang no">${ic('close', 16)} Not this time.</div>` : ((W.missFeedbackHTML ? missFeedbackHTML(w, q.typed, { head: 'Here is the word, letter by letter' }) : `<div class="qz-mans">The word: <b>${esc(w.w)}</b></div>`)
-          + `<div class="qz-fact"><b>${ic('bulb', 15)} Where it comes from</b> ${esc(note[0])}</div><button class="qz-go" data-act="qzGo">Continue <span class="qz-kb" aria-hidden="true">Enter</span></button>`); } }
+          + `<div class="qz-fact"><b>${ic('bulb', 15)} Where it comes from</b> ${esc(note[0])}</div><button class="qz-go" data-act="qzGo">Continue${KB}</button>`); } }
     const c = `<div class="qz-card qz-ask l1" data-live-prompt="Listen, then pick the language the word came from.">${body}</div>`;
     return kbd() && q.stage === 'type' ? c : `<div class="qz-askcol">${c}<div class="sg-pal" aria-hidden="true">${hero(g.hub)}</div></div>`; }
 
@@ -735,7 +736,7 @@
     const best = bestTxt(g.hub, g.mode);
     return stage(g.hub, { cls: 'qz-start', hud: { left: backIn(g.hub), center: title(hubName(g.hub)), right: stat('coins today', coinsToday(), '', 'coin') },
       play: `<div class="qz-card qz-intro${pick ? ' pick' : ''}"><div class="sg-big">${esc(m.title)}</div><p class="sg-lead">${esc(m.promise())}${best ? ' ' + esc(best) + '.' : ''}</p>${pick ? `<div class="qz-ths">${chips}</div>` : `<div class="sg-herobox">${hero(g.hub)}</div>`}</div>`,
-      controls: `${two}<div class="qz-lvrow">${chip(g.hub, g.mode)}</div><button class="qz-go sg-btn" data-act="qzBegin">Play</button>` }); }
+      controls: `${two}<div class="qz-lvrow">${chip(g.hub, g.mode)}</div><button class="qz-go sg-btn" data-act="qzBegin">Play${KB}</button>` }); }
 
   /* the end of a round: one huge number, then what it paid, then again or out */
   function doneView(g) { const m = modeOf(g.hub, g.mode); const of = g.mode === 'ladder' ? RUNGS : g.mode === 'clock' ? 0 : g.n - g.two; const num = g.mode === 'ladder' ? g.rung : g.right;
@@ -753,7 +754,7 @@
       play: `<div class="qz-card qz-done${fresh(g.doneAt, 900) ? ' sg-fx-done' : ''}" data-live-prompt="${escA(big + '. ' + sub)}"><div class="qz-dh">${g.newBest ? 'A new best!' : 'Round done'}</div>
         <div class="sg-score" role="img" aria-label="${escA(big)}"><b>${num}</b><span>${g.mode === 'clock' ? 'right<br>first try' : g.mode === 'ladder' ? 'of ' + of + '<br>rungs' : 'of ' + of + '<br>right'}</span></div>
         <div class="sg-herobox">${hero('trophy')}</div>${sub ? `<div class="qz-sub">${esc(sub)}</div>` : ''}${pay}${lvl}</div>`,
-      controls: `<button class="qz-go sg-btn" data-act="qzGo">Play again</button><button class="qz-go alt sg-btn" data-act="qzBack">All games in ${esc(hubName(g.hub))}</button>` }); }
+      controls: `<button class="qz-go sg-btn" data-act="qzGo">Play again${KB}</button><button class="qz-go alt sg-btn" data-act="qzBack">All games in ${esc(hubName(g.hub))}</button>` }); }
   const ORDER = ['easy', 'medium', 'hard', 'champ'];
   function nextUp(l) { const i = ORDER.indexOf(l); return ORDER[Math.min(ORDER.length - 1, i + 1)] || 'medium'; }
   function up() { const g = G(); if (!g || !g.lvl || !LV()) return; try { LV().set(lkey(g.hub, g.mode), g.lvl.offerUp || nextUp(g.lvl.level)); } catch (e) {} g.lvl = null; render(); }
@@ -868,7 +869,6 @@
 .qz-lang.ok{background:color-mix(in srgb,#1f9d57 14%,var(--bg2));border:1.5px solid #1f9d57}.qz-lang.no{background:var(--fix-tint,#FBE9E7);border:1.5px solid var(--fix,#C4453C)}
 .qz-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:46px;padding:11px 24px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)}
 .qz-go.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line);box-shadow:none}.qz-go.big{padding:14px 34px;font-size:16px}
-.qz-kb{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.22)}.qz-go.alt .qz-kb{background:var(--line)}
 .qz-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .qz-in{display:block;width:min(420px,100%);margin:10px auto 0;text-align:center;padding:14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);color:var(--text);font-family:var(--entry,inherit);font-weight:700;font-size:clamp(20px,4.6vw,26px);letter-spacing:.12em;text-transform:lowercase;outline:none}
 .qz-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:min(1000px,100%)}
@@ -938,7 +938,7 @@
 .sb-stage.qz-kit .qz-ask .qz-q{font-family:var(--display);font-weight:900;letter-spacing:-.035em;line-height:1.08;font-size:clamp(28px,8.4cqw,54px);text-wrap:pretty}
 .sb-stage.qz-kit .qz-ask.l1 .qz-q{font-size:clamp(25px,6.8cqw,44px)}.sb-stage.qz-kit .qz-ask.l2 .qz-q{font-size:clamp(22px,5.8cqw,36px);line-height:1.14}.sb-stage.qz-kit .qz-ask.l3 .qz-q{font-size:clamp(19px,4.9cqw,28px);line-height:1.2;letter-spacing:-.02em}
 .sb-stage.qz-kit .qz-ask .qz-sub{color:var(--gi);font-size:17px;font-weight:700;margin:0 0 8px;opacity:.9}
-.sb-stage.qz-kit .qz-hear{background:var(--btn);color:var(--btn-t);min-height:56px;padding:0 22px;font:900 19px/1 var(--display);box-shadow:none;border:0;margin:8px 0 0}
+.sb-stage.qz-kit .qz-hear{flex:none;position:relative;z-index:1;background:var(--btn);color:var(--btn-t);min-height:56px;padding:0 22px;font:900 19px/1 var(--display);box-shadow:none;border:0;margin:8px 0 0}
 .sb-stage.qz-kit .qz-opts{width:min(860px,100%);gap:12px}.sb-stage.qz-kit .qz-opt{border:0;font-family:var(--sans);background:var(--sg-grain),var(--block)}.sb-stage.qz-kit .qz-opt.right{background:var(--sg-grain),var(--block)}.sb-stage.qz-kit .qz-opt.right .qz-k{background:var(--good);color:#fff}.sb-stage.qz-kit .qz-opt.wrong{background:var(--fix-tint)}.sb-stage.qz-kit .qz-k{width:40px;height:40px;border-radius:13px;font-size:19px}
 .sb-stage.qz-kit .qz-ok{background:none;border:0;padding:0;margin:14px 0 0;color:var(--gi);font-size:17px}.sb-stage.qz-kit .qz-okh{display:block;font:900 clamp(34px,9cqw,60px)/1 var(--display);letter-spacing:-.045em}.sb-stage.qz-kit .qz-okf{color:var(--gi);font-size:16px;font-weight:700;margin-top:8px}
 .qz-askcol{display:flex;flex-direction:column;width:min(860px,100%);height:100%;min-height:0;padding-top:8px}
@@ -977,7 +977,7 @@
 .sb-stage.qz-kit .qz-go.sg-btn{box-shadow:none;margin:0;min-height:64px;font:900 24px/1.1 var(--display);border-radius:24px;background:var(--btn);color:var(--btn-t)}.sb-stage.qz-kit .qz-go.sg-btn.alt{background:var(--soft);color:var(--gi);min-height:56px;font-size:19px}
 @media (max-width:640px){.sb-stage.qz-kit .qz-back.sg-exit{display:grid}.sb-stage.qz-kit .sg-st-side .sg-st-stat{min-width:0;justify-content:center}.sb-stage.qz-kit .sg-st-side.l .sg-st-stat{justify-content:flex-start}
   .sb-stage.qz-kit .sg-st-side .sg-st-ic{display:grid}.sb-stage.qz-kit .qz-ask .qz-tag{display:block}.sb-stage.qz-kit .qz-opt{min-height:56px;padding:7px 12px 7px 8px;font-size:16px;line-height:1.18}.sb-stage.qz-kit .qz-opt.long{font-size:14.5px}.sb-stage.qz-kit .qz-opts{gap:9px}
-  .sb-stage.qz-kit .qz-card>.qz-hear:not(.big){position:static;min-width:56px;margin:4px 0 0}}
+  .sb-stage.qz-kit .qz-card>.qz-hear:not(.big){position:relative;top:auto;right:auto;min-width:56px;margin:4px 0 10px}}
 /* Build a Word (P3.16): slots side by side joined by +, a rack of part tiles you can drag or tap; every control 44px+ */
 .qzb-mean{max-width:640px}
 .qzb-slots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:12px 0 4px}

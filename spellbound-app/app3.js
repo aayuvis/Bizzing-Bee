@@ -7736,17 +7736,18 @@ function arcadeMenu(k){
   const selOpt={}; (cfg.groups||[]).forEach(gr=>{ selOpt[gr.key]=(saved.opts&&saved.opts[gr.key])||(gr.opts[0]&&gr.opts[0].v); });
   const avSVG=(id,sz)=>{ try{ return (window.SB_AVATAR&&SB_AVATAR(id,sz))||''; }catch(e){ return ''; } };
   const look=ARC_LOOK[k]||'blaster', hero=(()=>{ try{ return SGUI.hero(look,'arcm-hero'); }catch(e){ return ''; } })();
-  const el=document.createElement('div'); el.className='arc-menu'; el.setAttribute('data-look',look); _arcEl=el;
+  const el=document.createElement('div'); el.className='arc-menu'+(cfg.noHero&&!(cfg.groups||[]).length?' solo':''); el.setAttribute('data-look',look); _arcEl=el;
   const groupHTML=(cfg.groups||[]).map(gr=>`<div class="arcm-sec"><div class="arcm-lbl">${esc(gr.label)}</div><div class="arcm-opts arcm-opts-${gr.kind}" id="arcm-gr-${gr.key}"></div></div>`).join('');
   el.innerHTML=`<button class="arcm-x" aria-label="Close ${escA(g.n)}">${iconSVG('close',22,3)}</button><div class="arcm-card">
     <div class="arcm-head"><div><h2 class="arcm-title">${esc(g.n)}</h2><p class="arcm-how">${esc(ARCADE_HOWTO[k]||g.blurb||'')}</p></div>
-      ${cfg.noHero?hero:`<span class="arcm-hero arcm-av" id="arcm-prev"></span>`}</div>
+      ${cfg.noHero?(hero||'<span class="arcm-hero" id="arcm-late"></span>'):`<span class="arcm-hero arcm-av" id="arcm-prev"></span>`}</div>
     ${cfg.noHero?'':`<div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.heroLabel||'Your hero')}</div><div class="arcm-avrow" id="arcm-avs"></div></div>`}
     ${groupHTML}
     <div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.diffLabel||'Difficulty')}</div><div class="arcm-diff" id="arcm-diff"></div></div>
     ${cfg.garage?`<button class="arcm-gar" id="arcm-gar">Garage: paint and trails</button>`:''}
   </div><div class="arcm-foot"><button class="arcm-go" id="arcm-go">Start</button></div>`;
   document.body.appendChild(el);
+  if(cfg.noHero&&!hero) lazyNeed('arcade',()=>{ const l=el.querySelector('#arcm-late'); if(l&&window.SGUI&&SGUI.hero) l.outerHTML=SGUI.hero(look,'arcm-hero'); });   // opened before the kit landed
   /* a chosen block wears the ring and says so to a screen reader */
   const press=(box,key,val)=>box.querySelectorAll('['+key+']').forEach(x=>{ const on=x.getAttribute(key)===val; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); });
   const prev=el.querySelector('#arcm-prev');

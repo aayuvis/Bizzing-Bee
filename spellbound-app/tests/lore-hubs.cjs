@@ -201,7 +201,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   await pg.keyboard.press('Enter');
   const ladDone = await until(pg, () => state.qz.phase === 'done', null, 5000);
   const ladTxt = await pg.evaluate(() => document.querySelector('#root').innerText);
-  ok(ladDone && /Rung 1 of 12/.test(ladTxt) && !/walk away|\$|money/i.test(ladTxt), '…then the climb ends on Continue, with rungs and no cash ("You walk away with" is gone)');
+  ok(ladDone && /\b1\s+of 12\s+rungs\b/.test(ladTxt) && !/walk away|\$|money/i.test(ladTxt), '…then the climb ends on Continue, with rungs and no cash ("You walk away with" is gone)');
 
   /* ---- T13: the level rule, once a round, two-option items left out ---- */
   const lvl = await pg.evaluate(async () => {
