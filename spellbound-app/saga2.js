@@ -729,7 +729,7 @@
      The stage is position:fixed and FITTED to the shell: #root is zoomed, so a 100dvh box
      inside it runs 9% past the window; stageFit() measures the header and the tab bar on
      screen and writes the insets back in #root's own pixels, after every render and resize. */
-  const AV=()=>(W().SB_ASSET_V?('?v='+W().SB_ASSET_V):'');
+  const AV=()=>(W().SB_ASSET_V||'');
   function plateUrl(name, half){ return 'app-art/stage/'+name+'-'+half+'.webp'+AV(); }
   W().SB_PLATE=function(name){ const dark=(document.documentElement.getAttribute('data-mode')==='dusk');
     return 'app-art/stage/'+name+'-'+(dark?'night':'day')+'.webp'; };

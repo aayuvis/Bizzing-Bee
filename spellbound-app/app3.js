@@ -7707,7 +7707,7 @@ const ARC_CFG = {
      or goes"); a champion picked from thirty would have been a face on a chip and nothing more */
   typeBlaster:{ noHero:true, groups:[] },
 };
-function arcGart(img){ return 'app-art/gart/'+img+'.webp'+(window.SB_ASSET_V?('?v='+window.SB_ASSET_V):''); }
+function arcGart(img){ return 'app-art/gart/'+img+'.webp'+(window.SB_ASSET_V||''); }
 function arcadeMenu(k){
   const g=(window.SB_ARCADE_GAMES||[]).find(x=>x.k===k); if(!g) return;
   const c=active(); ensureLists(c); arcadeClose();
@@ -7761,7 +7761,7 @@ function arcadeMenu(k){
            (SB_KART_ART) — the picked kart and the raced kart are one drawing */
         if(o.imgs) return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><span class="arcm-four">${o.imgs.map(im=>`<img src="${arcGart(im)}" alt="" loading="lazy">`).join('')}</span><span>${esc(o.n)}</span></button>`;
         const kt=(gr.kind==='kart'&&window.SB_KART_ART)?SB_KART_ART.thumb(o.v,168):'';
-        const src=kt||(gr.kind==='world'?('app-art/sgw-'+o.img+'.webp'+(window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'')):arcGart(o.img));
+        const src=kt||(gr.kind==='world'?('app-art/sgw-'+o.img+'.webp'+(window.SB_ASSET_V||'')):arcGart(o.img));
         return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><img src="${src}" alt="${escA(o.n)}" loading="lazy"><span>${esc(o.n)}</span></button>`; }
       return `<button class="arcm-opt arcm-opt-chip${on}" data-v="${escA(o.v)}">${esc(o.n)}</button>`;
     }).join('');
@@ -7857,7 +7857,7 @@ function playCardShown(card){ if(card.k==='wordForge') return !!((window.SB_FORG
 function playCardsShown(){ return SB_PLAY_CARDS.filter(playCardShown); }
 /* A game's picture (24 Dec 2026): its own colour, its character and what is played, drawn once by tools/art/play-cards.cjs in day and
    dusk. Explore and the Play page's small cards wear it; the Play page's wide cards print their words over the picture, so they keep the painting made for that (`big`). */
-function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}, V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'', dusk=document.documentElement.getAttribute('data-mode')==='dusk';
+function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}, V=window.SB_ASSET_V||'', dusk=document.documentElement.getAttribute('data-mode')==='dusk';
   if(!big) return 'app-art/play/'+card.k+(dusk?'-night':'')+'.webp'+V;
   if(A.img) return A.img+V;
   if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;

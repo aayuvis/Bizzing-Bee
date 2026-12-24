@@ -214,7 +214,7 @@ function sbsReview(c){
 /* A tile is a door: the picture its full-app card wears, its name, one quiet word. A door that comes with the plan says
    so quietly (never a price); the tap is the full app's own, so its lock, gate or PIN stands. */
 function sbsTile(o){
-  const lock = !!o.lock, V = window.SB_ASSET_V ? '?v=' + window.SB_ASSET_V : '';
+  const lock = !!o.lock, V = window.SB_ASSET_V || '';
   const top = `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">`;
   const sub = lock ? 'Family plan' : o.sub || '';
   return `<button class="sbs-tile${lock ? ' locked' : ''}" data-act="${o.act}"${o.arg ? ` data-arg="${escA(o.arg)}"` : ''} data-door="${escA(o.k)}"${lock ? ` aria-label="${escA(o.name + ' — comes with the family plan')}"` : ''}>
