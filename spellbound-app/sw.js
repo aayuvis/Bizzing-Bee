@@ -5,7 +5,7 @@
    index.html) also installs a new worker, which opens a new cache and drops the old one.
    There is no second version number to forget.
 
-   THREE RULES
+   FOUR RULES
    · Pages (navigations) are NETWORK-FIRST. index.html is deliberately no-store so a device
      never runs an old build; online it always gets the newest document, and the cached
      copy is only the offline fallback.
@@ -17,6 +17,12 @@
      is kept (in its own cache, which survives a stamp change because the clip URL carries
      SB_VOICE_VER) and a clip they have not heard falls back to device speech offline, which
      is what the app already does for a missing clip.
+   · THE CACHE IS A CONVENIENCE, NEVER A CONDITION (24 Dec 2026, "Images not loading"). Every read and write of
+     it goes through look() and keep(), which cannot fail and cannot hang: a cache that will not open, answer or
+     write (a full device, private browsing, storage dropped mid-visit) means the plain network request, as if there
+     were no worker. A network request that fails, or a server's 5xx, gets one more try. A picture the page asks for
+     again (?again=n, index.html) is fetched past every cache and replaces the copy kept under its own name.
+     Guard: tests/pictures-arrive.cjs.
 
    WARM-UP. The first visit is not controlled by the worker (it installs after the page has
    loaded), so the page posts the list of what it already fetched and the worker copies those
@@ -36,6 +42,7 @@ var CORE = 'bee-core-' + STAMP;
 var VOICE = 'bee-voice';
 var VOICE_MAX = 1500;                         // ~20MB of word clips at the most
 var VOICE_HOST = 'raw.githubusercontent.com';
+var LOOK = 2500;                              // how long a look in the cache may take before the network is asked instead
 
 /* Nothing is precached at install: the page hands over what it already has (below), so a
    first visit never downloads the app twice. */
@@ -45,8 +52,32 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) { return k.indexOf('bee-core-') === 0 && k !== CORE; })
       .map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  }).catch(function () {}).then(function () { return self.clients.claim(); }));
 });
+
+function later(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+/* the stored copy, or nothing: never an error */
+function look(name, key) {
+  return Promise.resolve().then(function () { return caches.open(name); }).then(function (c) { return c.match(key); }).catch(function () {});
+}
+/* …and never a wait without an end. A cache that has been silent once is given a quarter of a second after that. */
+function soon(p) {
+  var in_ = false; p.then(function () { in_ = true; });
+  return Promise.race([p, later(LOOK).then(function () { if (!in_) LOOK = 250; })]);
+}
+/* store a copy of a whole, same-origin (or cors) answer; whatever goes wrong here stays here */
+function keep(name, key, res, then) {
+  var copy; try { copy = res.clone(); } catch (e) { return; }
+  Promise.resolve().then(function () { return caches.open(name); }).then(function (c) {
+    return Promise.resolve(c.put(key, copy)).then(function () { if (then) then(c); });
+  }).catch(function () {});
+}
+/* the network, with one more try */
+function net(req, opts) {
+  function go() { return fetch(req, opts); }
+  return go().then(function (res) { return res.status < 500 ? res : later(400).then(go).catch(function () { return res; }); },
+    function () { return later(400).then(go); });
+}
 
 function isAudio(req, url) {
   return req.destination === 'audio' || /\.(mp3|wav|ogg|m4a)$/i.test(url.pathname);
@@ -60,19 +91,14 @@ function pageKey(url) { var u = new URL(url); u.search = ''; u.hash = ''; return
    (raw.githubusercontent sends Access-Control-Allow-Origin: *), so the stored copy is a
    real response, not an opaque one that browsers pad to megabytes of quota. */
 function audio(req, url, cacheName) {
-  var key = url.href;
-  return caches.open(cacheName).then(function (c) {
-    return c.match(key).then(function (hit) {
-      if (hit) return hit;
-      var cross = url.origin !== self.location.origin;
-      return fetch(key, { mode: cross ? 'cors' : 'same-origin', credentials: 'omit' }).then(function (res) {
-        if (res && res.status === 200) {
-          c.put(key, res.clone()).then(function () { if (cacheName === VOICE) trim(c); }).catch(function () {});
-          return res;
-        }
-        return res;
-      }, function () { return fetch(req); });
-    });
+  var key = url.href, kept = look(cacheName, key);
+  return soon(kept).then(function (hit) {
+    if (hit) return hit;
+    var cross = url.origin !== self.location.origin;
+    return fetch(key, { mode: cross ? 'cors' : 'same-origin', credentials: 'omit' }).then(function (res) {
+      if (res && res.status === 200) keep(cacheName, key, res, cacheName === VOICE ? trim : null);
+      return res;
+    }, function () { return fetch(req); }).catch(function (err) { return kept.then(function (hit) { if (hit) return hit; throw err; }); });
   });
 }
 function trim(c) {
@@ -84,10 +110,7 @@ function trim(c) {
 
 function page(req) {
   return fetch(req).then(function (res) {
-    if (res && res.status === 200 && res.type === 'basic') {
-      var copy = res.clone();
-      caches.open(CORE).then(function (c) { return c.put(pageKey(req.url), copy); }).catch(function () {});
-    }
+    if (res && res.status === 200 && res.type === 'basic') keep(CORE, pageKey(req.url), res);
     return res;
   }, function () {
     return caches.open(CORE).then(function (c) {
@@ -98,14 +121,17 @@ function page(req) {
   });
 }
 
-function asset(req) {
-  return caches.open(CORE).then(function (c) {
-    return c.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.status === 200 && res.type === 'basic') c.put(req, res.clone()).catch(function () {});
-        return res;
-      });
+function asset(req, url) {
+  var again = url.searchParams.has('again'), key = req, opts;
+  if (again) { url.searchParams.delete('again'); key = url.href; opts = { cache: 'reload', credentials: 'same-origin' }; }
+  var kept = look(CORE, key);
+  return (again ? Promise.resolve() : soon(kept)).then(function (hit) {
+    if (hit) return hit;
+    return net(key, opts).then(function (res) {
+      if (res.status === 200 && res.type === 'basic') keep(CORE, key, res);
+      return res;
+    }, function (err) {                       // no network: a slow cache, or the copy the page asked past, is still an answer
+      return Promise.race([kept, later(10000)]).then(function (hit) { if (hit) return hit; throw err; });
     });
   });
 }
@@ -119,7 +145,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin === self.location.origin) {
     if (/\/sw\.js$/.test(url.pathname)) return;
     if (isAudio(req, url)) { e.respondWith(audio(req, url, CORE)); return; }
-    e.respondWith(asset(req));
+    e.respondWith(asset(req, url));
     return;
   }
   if (isVoiceHost(url) && isAudio(req, url)) { e.respondWith(audio(req, url, VOICE)); return; }
@@ -135,7 +161,7 @@ self.addEventListener('message', function (e) {
      second fetch can reuse, so warming it downloads every clip twice. It is cached the
      next time it is played, as all audio is. */
   var urls = d.urls.filter(function (u) {
-    try { var x = new URL(u, self.location.href); return x.origin === self.location.origin && !/\/sw\.js$/.test(x.pathname) && !/\.(mp3|wav|ogg|m4a)$/i.test(x.pathname); } catch (err) { return false; }
+    try { var x = new URL(u, self.location.href); return x.origin === self.location.origin && !x.searchParams.has('again') && !/\/sw\.js$/.test(x.pathname) && !/\.(mp3|wav|ogg|m4a)$/i.test(x.pathname); } catch (err) { return false; }
   }).slice(0, 400);
   var job = caches.open(CORE).then(function (c) {
     return Promise.all(urls.map(function (u) {

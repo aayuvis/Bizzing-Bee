@@ -4075,7 +4075,7 @@ function viewLanding() {
     ['game-typeBlaster',    'Type Blaster',     'A typing shooter. The words are your ammunition.'],
   ].map(([f, name, hook], i) => `<figure style="margin:0;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column">
       <span style="position:relative;display:block;aspect-ratio:16/11;overflow:hidden;background:#241E33">
-        <img data-lsrc="app-art/shots/${f}.webp" alt="${escA(name)} — gameplay from Bizzing Bee"
+        <img ${lsrc(`app-art/shots/${f}.webp`)} alt="${escA(name)} — gameplay from Bizzing Bee"
              loading="lazy" decoding="async"
              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block">
       </span>
@@ -4225,6 +4225,7 @@ const SB_SHOTS = [
    the page ~40px two more crossed that margin: the landing's first screen went 1274 → 1488 KB
    (tests/first-load.cjs). The <img>s carry data-lsrc and this hands them their src 600px ahead. */
 const _lsrcSeen=new Set();   /* a picture shown once is drawn with its src on the next render (no blink on a redraw) */
+const lsrc=u=>`${_lsrcSeen.has(u)?'src':'data-lsrc'}="${u}"`;
 function landShots(margin){ try{ const imgs=document.querySelectorAll('img[data-lsrc]'); if(!imgs.length) return;
     const show=i=>{ const u=i.getAttribute('data-lsrc'); i.src=u; i.removeAttribute('data-lsrc'); _lsrcSeen.add(u); };
     if(!('IntersectionObserver' in window)){ imgs.forEach(show); return; }
@@ -4236,7 +4237,7 @@ function landShowcase(){
         <h3 style="font-family:var(--display);font-weight:800;font-size:clamp(21px,3.2vw,30px);line-height:1.15;margin:0 0 10px">${esc(t)}</h3>
         <p style="font-size:15px;line-height:1.6;color:var(--muted);margin:0;max-width:32em">${esc(b)}</p></div>
       <div style="border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 44px rgba(20,12,50,.16);background:var(--bg2)">
-        <img data-lsrc="app-art/shots/${f}.webp" alt="${escA(t)} — a screen from Bizzing Bee"
+        <img ${lsrc(`app-art/shots/${f}.webp`)} alt="${escA(t)} — a screen from Bizzing Bee"
              loading="lazy" decoding="async"
              style="display:block;width:100%;height:auto;aspect-ratio:1200/834"></div>
     </div>`).join('');

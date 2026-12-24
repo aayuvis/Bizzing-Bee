@@ -367,6 +367,31 @@
   }, 1200); });
 }catch(e){} })();
 </script>
+<!-- A picture that fails is asked for again, on every screen (why, and what each line is for: tests/pictures-arrive.cjs). -->
+<script>
+(function(){
+  var T={}, seq=0, D=document;
+  function key(i){ return i.src.replace(/[?&]again=\d+$/,''); }
+  function fresh(k){ return k+(k.indexOf('?')<0?'?':'&')+'again='+(++seq); }
+  function ask(list,k,u){ u=fresh(k); list.forEach(function(i){ if(i.isConnected&&i.hasAttribute('data-lost')&&key(i)===k) i.src=u; }); }
+  function on(t,f){ D.addEventListener(t,function(e){ if(e.target.tagName==='IMG') f(e.target,e); },true); }
+  on('error',function(i,e){
+    var k=key(i), t=T[k]=T[k]||{n:0}, ms=[400,2500,9000][t.n];
+    if(!/^(http|file)/.test(k)) return;
+    i.setAttribute('data-lost','');
+    if(!t.w){ if(!ms||t.n&&i.onerror) return;
+      t.n++; t.w=[]; setTimeout(function(){ var w=t.w; t.w=0; ask(w,k); },ms); }
+    t.w.push(i); e.stopPropagation();
+  });
+  on('load',function(i){ i.removeAttribute('data-lost'); delete T[key(i)]; });
+  function back(){ if(!D.hidden) D.querySelectorAll('img[data-lost]').forEach(function(i){ ask([i],key(i)); }); }
+  addEventListener('online',back); D.addEventListener('visibilitychange',back);
+  setInterval(function(){ if(!D.hidden) [].forEach.call(D.images,function(i){
+    if(i.complete||!i.src) return;
+    var p, r=i.getBoundingClientRect(); if(!r.width||r.bottom<0||r.top>innerHeight||(i._late=(i._late||0)+1)!==3) return;
+    p=new Image(); p.onload=function(){ if(!i.complete) i.src=p.src; }; p.src=fresh(key(i)); }); },4000);
+})();
+</script>
 <link rel="stylesheet" href="fonts/fonts.css?v=20261224a">
 <link rel="stylesheet" href="tokens.css?v=20261224a">
 <link rel="stylesheet" href="worlds4.css?v=20261224a">
@@ -391,6 +416,7 @@
   input,button,select,textarea{font-family:inherit}
   button{cursor:pointer;border:0;background:none;color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+  img[data-lost]{opacity:0!important}
   button:focus:not(:focus-visible){outline:none}
   /* harmonized card type system — one voice per role, world tokens supply the face/palette */
   /* The Coach stacks below a tablet: a two-column briefing on a phone puts the trap
