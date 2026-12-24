@@ -14,9 +14,9 @@
       coming back to a solved day (without a reload) pays nothing more and shows it solved
    5. its old record (sb_daily) comes back with it: a child's solved / played counts show on the end card
    6. it shares a page with Daily Bee: open one, then the other, and each draws its own board
-   7. (road to 4.5, P3.6) in the shell it wears the family's art direction: a purple-and-honey stage, Fraunces on the
-      board and keys, honey on the empty tiles. Proved by breaking: the message's .dz-host rule taken out (no Fraunces) →
-      fails.
+   7. (23 Dec 2026, the games' look) it stands on the shared stage: one solid colour of its own (data-look "buzz"), the
+      app's one face on its message, tiles and keys, solid tiles and keys, its character, and the X as its one way out.
+      Proved by breaking: see BREAKS below.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/daily-buzz.cjs                          */
 'use strict';
 const { chromium } = require('playwright');
@@ -81,24 +81,24 @@ async function loseAndLearn(pg, tap) {
     const look = () => pg.evaluate(() => { const tab = document.querySelector('nav.sb-tabbar [data-arg="games"]');
       return { h: location.hash, nav: state.nav, board: !!document.querySelector('#root #dz-host .dz-grid'), bar: !!document.querySelector('#root .sb-fam-bar'),
         tabbar: !!document.querySelector('#root nav.sb-tabbar'), play: !!tab && tab.getAttribute('aria-current') === 'page',
-        head: ((document.querySelector('#root .sb-phead') || {}).textContent || '').includes('Daily Buzz') }; });
+        head: ((document.querySelector('#dz-host .sb-stage .sg-st-title') || {}).textContent || '').includes('Daily Buzz'),
+        x: document.querySelectorAll('#dz-host .sg-exit').length }; });
     const CARD = '.pl-card[data-card="dailyBuzz"] [data-act="playCard"]';
     await W.until(pg, s => !!document.querySelector(s), CARD, 15000);
     const tile = await pg.evaluate(() => { const el = document.querySelector('.pl-card[data-card="dailyBuzz"]'); return { door: el && el.closest('[data-door]') ? el.closest('[data-door]').dataset.door : null, title: el ? el.innerText.split('\n').find(t => /Daily Buzz/.test(t)) : null, chip: !!(el && el.querySelector('.sb-lvchip')) }; });
     ok(tile.door === 'play' && tile.title && !tile.chip, `Daily Buzz has its own card in the Play door, with no level chip (${JSON.stringify(tile)})`);
     await pg.click(CARD); await board(pg);
     let L = await look();
-    ok(L.h === '#/buzz' && L.nav === 'dailybuzz' && L.board && L.bar && L.tabbar && L.play && L.head, 'its card opens it at #/buzz, inside the shell (top bar, tab bar, Play marked, the page head) (' + JSON.stringify(L) + ')');
-    /* P3.6 (road to 4.5, rubric N2): in the shell's art direction — a purple-and-honey stage, Fraunces on the board and
-       its keys, honey on the empty tiles — not the old cream sheet; still its own card and its own game */
-    const art = await pg.evaluate(() => { const h = document.querySelector('#dz-host'), c = h.querySelector('.dz-cell'), m = h.querySelector('.dz-msg'), k = h.querySelector('.dz-k');
-      const hs = getComputedStyle(h), cs = getComputedStyle(c);
-      return { stage: /gradient/.test(hs.backgroundImage), font: /Fraunces/i.test(getComputedStyle(m).fontFamily) && /Fraunces/i.test(getComputedStyle(k).fontFamily) && /Fraunces/i.test(cs.fontFamily),
-        tile: cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent', bg: hs.backgroundImage.slice(0, 60) }; });
-    ok(art.stage && art.font && art.tile, `the board wears the shell's art direction: a purple-and-honey stage, Fraunces, honey tiles (${JSON.stringify(art)})`);
-    await pg.click('#root .sb-phead [data-act="openGames"]');
+    ok(L.h === '#/buzz' && L.nav === 'dailybuzz' && L.board && L.bar && L.tabbar && L.play && L.head && L.x === 1, 'its card opens it at #/buzz, inside the shell (top bar, tab bar, Play marked, its name on the stage, one X) (' + JSON.stringify(L) + ')');
+    /* the look: a solid stage of its own colour, the app's one face, solid tiles and keys, the character */
+    const art = await pg.evaluate(() => { const h = document.querySelector('#dz-host'), st = h.querySelector('.sb-stage'), c = h.querySelector('.dz-cell'), m = h.querySelector('.dz-msg'), k = h.querySelector('.dz-k'), hero = h.querySelector('.sg-hero');
+      const face = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim(), solid = e => { const x = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number); return x.length < 4 || x[3] > 0; };
+      const g = getComputedStyle(st).getPropertyValue('--g').trim(), other = (() => { const p = document.createElement('div'); p.className = 'sb-stage'; p.dataset.look = 'lore'; p.style.display = 'none'; document.body.appendChild(p); const v = getComputedStyle(p).getPropertyValue('--g').trim(); p.remove(); return v; })();
+      return { look: st.dataset.look, own: !!g && g !== other, fonts: [...new Set([m, c, k].map(face))], tile: solid(c), key: solid(k), hero: !!hero && /avatars\/waggle/.test(hero.src) }; });
+    ok(art.look === 'buzz' && art.own && art.fonts.length === 1 && art.fonts[0] === 'Hanken Grotesk' && art.tile && art.key && art.hero, `it wears the games' look: its own solid colour, one face, solid tiles and keys, its character (${JSON.stringify(art)})`);
+    await pg.click('#dz-host .sg-exit');
     await W.until(pg, () => location.hash === '#/play' && !document.querySelector('#dz-host'), null, 10000);
-    L = await look(); ok(L.h === '#/play' && !L.board, `Back returns to #/play and leaves nothing of it on screen (${L.h})`);
+    L = await look(); ok(L.h === '#/play' && !L.board, `its X returns to #/play and leaves nothing of it on screen (${L.h})`);
     await pg.evaluate(() => { location.hash = '#/buzz'; }); await board(pg);
     L = await look(); ok(L.nav === 'dailybuzz' && L.board, 'the typed address #/buzz opens it');
     await ctx.close();

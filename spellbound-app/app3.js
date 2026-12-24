@@ -1853,7 +1853,7 @@ function loadFullLibrary(then){ if(window.SB_FULL){ fullWords(); _fullState='loa
       _fullState='loaded'; state.fullLoading=false; state.fullLoaded=true;
       window.SB_HARD=hard; fullAdopt(core.slice());     // cleaned, the shard merged; SB_LIB keeps its own raw copy
       _wdb=null;
-      if(then) then(); render(); flash('Full library ready — '+countTxt('library')+' words 📚'); }); }); }
+      if(then) then(); render(); if(!document.querySelector('.sb-stage')) flash('Full library ready — '+countTxt('library')+' words 📚'); }); }); }
 /* A lookup's share of the library: the records a child may see from the chunk(s) q falls in, or null while
    they load (asked for here, once; boot-lazy re-renders when they land). Null too once the whole library is in —
    the caller reads SB_FULL then. Each chunk is cleaned once and kept. */
@@ -3410,17 +3410,17 @@ const app = {
     const band=(function(){ try{ return beeBand(c).band; }catch(e){ return 4; } })();
     const eDiff = pick!=='auto' ? pick : (band<=3?'easy':band<=6?'medium':band<=8?'hard':'champ');
     c.gameDiff=eDiff; clearGTimer(); arcadeClose();
-    const el=document.createElement('div'); el.className='arc-play'; _arcEl=el;
+    const el=document.createElement('div'); el.className='arc-play'; el.setAttribute('data-look',ARC_LOOK[k]||'blaster'); _arcEl=el;
     const heroAvId=extra.hero||((c.arcGame&&c.arcGame[k]&&c.arcGame[k].av))||c.avatar||'bizzy';
     const avChip=(()=>{ try{ return '<span class="arc-play-av">'+(SB_AVATAR(heroAvId,26)||'')+'</span>'; }catch(e){ return ''; } })();
     el.innerHTML='<div class="arc-play-top">'
-      +'<button class="arc-play-back" id="arc-back">← Arcade</button>'
+      +'<button class="arc-play-back" id="arc-back" aria-label="Close '+escA(g.n)+'">'+iconSVG('close',22,3)+'</button>'
       +'<span class="arc-play-name">'+esc(g.n)+'</span>'+avChip
       +'<span class="arc-play-diff">'+(_arcDiffLabel[pick]||'')+'</span></div>'
       +'<div class="arc-play-host" id="arc-host"></div>';
     document.body.appendChild(el);
     /* the overlay has an address (#/play/grandprix …, games spec T9): the router reads it off
-       data-route, and ← Arcade steps back over it so Back does not reopen the game */
+       data-route, and the X steps back over it so Back does not reopen the game */
     try{ const r=window.SB_SHELL&&SB_SHELL.playRoute&&SB_SHELL.playRoute(k); if(r){ el.setAttribute('data-route',r); SB_SHELL.sync(); } }catch(e){}
     el.querySelector('#arc-back').onclick=arcadeLeave;
     const host=el.querySelector('#arc-host');
@@ -3431,7 +3431,14 @@ const app = {
     g._e0=earnedSoFar();
     // one round = one word log, so the result card reports this play and not the last one
     try{ if(window.SB_WORDLOG) SB_WORDLOG.reset(); }catch(e){}
-    const done=(res)=>{ _arcHandle=null; arcadeResult(g, res||{}); };
+    /* THE ROUND ENDS ON ONE CARD, the engine's own (saga2.js SGUI.result). It asks here for what only the app knows: the coins
+       this round's words paid, the best score (kept the moment the card is drawn, so Play again from it never loses one) and
+       the missed words, for its "practise them" button. It used to be followed by a second card saying the same again. */
+    window.SB_ARC_ROUND={ end(o){ const score=Math.max(0,Math.round(+(o&&o.score)||0)), was=arcBestMap()[k]||0, isBest=score>was; if(isBest) arcSaveBest(k,score);
+      const now=earnedSoFar(), coins=Math.max(0,now-(g._e0||0)); g._e0=now;
+      let missed=[]; try{ missed=SB_WORDLOG.list.filter(x=>!x.ok); SB_WORDLOG.reset(); }catch(e){}
+      return {coins, isBest, best:Math.max(was,score), missed}; } };
+    const done=()=>{ _arcHandle=null; arcadeLeave(); };
     const gopts=extra.opts||((c.arcGame&&c.arcGame[k]&&c.arcGame[k].opts))||{};
     // no tint: karts/heroes carry their own colours (a leftover saved arcColour used to
     // wash the kart sprite oddly). A menu-chosen world overrides the tile's default.
@@ -7655,25 +7662,23 @@ const _arcDiffLabel = {auto:'My level',easy:'Easy',medium:'Medium',hard:'Hard',c
 let _arcHandle=null, _arcEl=null, _arcOwed=false;   // _arcOwed: a file landed under a running game; the page behind it is drawn when the game closes
 function arcadeLeave(){ arcadeClose(); try{ if(window.SB_SHELL&&SB_SHELL.leaveOverlay){ SB_SHELL.leaveOverlay(); return; } }catch(e){} }
 function arcadeClose(){
+  window.SB_ARC_ROUND=null;
   if(_arcHandle){ try{ _arcHandle.destroy(); }catch(e){} _arcHandle=null; }
   if(_arcEl){ try{ if(_arcEl._liveMo) _arcEl._liveMo.disconnect(); }catch(e){} _arcEl.remove(); _arcEl=null; }
   try{ if(window.SB_W4_MUSIC) SB_W4_MUSIC.sync(); }catch(e){}
   if(_arcOwed){ _arcOwed=false; try{ render(); }catch(e){} }
 }
 /* ============================================================================
-   ARCADE START MENU — a per-game launch screen: explains the game, lets you pick
-   your racer (avatar), your colour, and difficulty, then drops you straight in.
+   ARCADE START MENU — the game's colour, its name and character, one line on how to play,
+   the choices it has (kart, track, maze, level) as solid blocks, and one Start button.
    ========================================================================== */
 const ARCADE_HOWTO = {
-  beeGrandPrix:   'A kart race first: steer, brake, drift and pick your box in every zone. Spell its word for a power-up — quick and right is full strength.',
-  honeycombRun:   'Four honey gates stand between you and the hive. Stand on the flower by a gate and spell its word to open it, dodge the moths, and fly home before the clock runs out.',
-  typeBlaster:    'Hear the word, type all of it, then press Enter to fire. Every glitch you blast paints a piece of the grey world back. A wrong word costs a shield.',
-  keepFlying:     'Tap or hold to fly. Bank every honey pot by spelling it, dodge the pillars, then soar through the Hive Gates home.',
+  beeGrandPrix:   'Steer, brake and drift. Drive into a box, spell its word, and win a power-up.',
+  honeycombRun:   'Dodge the moths, find the white flowers and spell a word at each of the four gates. Then fly home.',
+  typeBlaster:    'Hear the word, type it, press Enter to fire. Every glitch you blast paints the grey world back.',
 };
-const ARC_COLOURS = [
-  {n:'Honey',v:'#F0B429'},{n:'Cherry',v:'#EC5C67'},{n:'Ocean',v:'#3B93D6'},
-  {n:'Grape',v:'#8B63D6'},{n:'Mint',v:'#2FB98A'},{n:'Sunset',v:'#F0803C'},{n:'Bubblegum',v:'#EC6BB0'},
-];
+/* the solid colour and the character each game wears (saga2.js LOOKS, saga2.css [data-look]) */
+const ARC_LOOK={beeGrandPrix:'race',honeycombRun:'honeycomb',typeBlaster:'blaster'};
 const ARC_DIFFS = [['auto','My level'],['easy','Easy'],['medium','Medium'],['hard','Hard'],['champ','Champ']];
 /* Per-game extra customization for the start menu. Each group has a kind:
    'kart'/'scene' render an image thumbnail (app-art/gart/<img>.webp); 'chip' is a
@@ -7730,28 +7735,28 @@ function arcadeMenu(k){
   let selDiff=saved.diff||gameDiffFor(c,k);
   const selOpt={}; (cfg.groups||[]).forEach(gr=>{ selOpt[gr.key]=(saved.opts&&saved.opts[gr.key])||(gr.opts[0]&&gr.opts[0].v); });
   const avSVG=(id,sz)=>{ try{ return (window.SB_AVATAR&&SB_AVATAR(id,sz))||''; }catch(e){ return ''; } };
-  const el=document.createElement('div'); el.className='arc-menu'; _arcEl=el;
+  const look=ARC_LOOK[k]||'blaster', hero=(()=>{ try{ return SGUI.hero(look,'arcm-hero'); }catch(e){ return ''; } })();
+  const el=document.createElement('div'); el.className='arc-menu'+(cfg.noHero&&!(cfg.groups||[]).length?' solo':''); el.setAttribute('data-look',look); _arcEl=el;
   const groupHTML=(cfg.groups||[]).map(gr=>`<div class="arcm-sec"><div class="arcm-lbl">${esc(gr.label)}</div><div class="arcm-opts arcm-opts-${gr.kind}" id="arcm-gr-${gr.key}"></div></div>`).join('');
-  el.innerHTML=`<div class="arcm-card">
-    <button class="arcm-x" aria-label="Back to arcade">✕</button>
-    <span class="arcm-tag">${esc(g.tag)}</span>
-    <h2 class="arcm-title">${esc(g.n)}</h2>
-    <p class="arcm-how">${esc(ARCADE_HOWTO[k]||g.blurb||'')}</p>
-    ${cfg.noHero?'':`<div class="arcm-preview"><span class="arcm-av" id="arcm-prev"></span></div>
-    <div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.heroLabel||'Your hero')}</div><div class="arcm-avrow" id="arcm-avs"></div></div>`}
+  el.innerHTML=`<button class="arcm-x" aria-label="Close ${escA(g.n)}">${iconSVG('close',22,3)}</button><div class="arcm-card">
+    <div class="arcm-head"><div><h2 class="arcm-title">${esc(g.n)}</h2><p class="arcm-how">${esc(ARCADE_HOWTO[k]||g.blurb||'')}</p></div>
+      ${cfg.noHero?(hero||'<span class="arcm-hero" id="arcm-late"></span>'):`<span class="arcm-hero arcm-av" id="arcm-prev"></span>`}</div>
+    ${cfg.noHero?'':`<div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.heroLabel||'Your hero')}</div><div class="arcm-avrow" id="arcm-avs"></div></div>`}
     ${groupHTML}
     <div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.diffLabel||'Difficulty')}</div><div class="arcm-diff" id="arcm-diff"></div></div>
-    ${cfg.garage?`<button class="arcm-d" id="arcm-gar" style="margin:4px auto 10px;display:block;min-height:44px;padding:0 18px">Garage — paint and trails</button>`:''}
-    <button class="arcm-go" id="arcm-go">${iconSVG('joystick',18)} Start</button>
-  </div>`;
+    ${cfg.garage?`<button class="arcm-gar" id="arcm-gar">Garage: paint and trails</button>`:''}
+  </div><div class="arcm-foot"><button class="arcm-go" id="arcm-go">Start</button></div>`;
   document.body.appendChild(el);
+  if(cfg.noHero&&!hero) lazyNeed('arcade',()=>{ const l=el.querySelector('#arcm-late'); if(l&&window.SGUI&&SGUI.hero) l.outerHTML=SGUI.hero(look,'arcm-hero'); });   // opened before the kit landed
+  /* a chosen block wears the ring and says so to a screen reader */
+  const press=(box,key,val)=>box.querySelectorAll('['+key+']').forEach(x=>{ const on=x.getAttribute(key)===val; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); });
   const prev=el.querySelector('#arcm-prev');
-  const drawPrev=()=>{ if(!prev) return; prev.innerHTML=avSVG(selAv,120); prev.style.boxShadow='0 0 0 4px rgba(255,216,115,.55), 0 10px 30px rgba(0,0,0,.4)'; };
+  const drawPrev=()=>{ if(!prev) return; prev.innerHTML=avSVG(selAv,160); };
   const avs=el.querySelector('#arcm-avs');
   if(avs){
     avs.innerHTML=avList.map(a=>`<button class="arcm-av-b${a.id===selAv?' on':''}" data-av="${escA(a.id)}" title="${escA(a.name||a.id)}">${avSVG(a.id,44)}</button>`).join('');
-    avs.onclick=e=>{ const b=e.target.closest('[data-av]'); if(!b)return; selAv=b.dataset.av;
-      avs.querySelectorAll('.arcm-av-b').forEach(x=>x.classList.toggle('on',x.dataset.av===selAv)); drawPrev(); };
+    avs.onclick=e=>{ const b=e.target.closest('[data-av]'); if(!b)return; selAv=b.dataset.av; press(avs,'data-av',selAv); drawPrev(); };
+    press(avs,'data-av',selAv);
   }
   (cfg.groups||[]).forEach(gr=>{ const box=el.querySelector('#arcm-gr-'+gr.key); if(!box) return;
     box.innerHTML=gr.opts.map(o=>{
@@ -7759,18 +7764,18 @@ function arcadeMenu(k){
       if(gr.kind==='kart'||gr.kind==='scene'||gr.kind==='world'){
         /* a kart thumbnail is drawn by the same code that draws the kart in the race
            (SB_KART_ART) — the picked kart and the raced kart are one drawing */
-        if(o.imgs) return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><span style="display:grid;grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:16/9;overflow:hidden;border-radius:8px">${o.imgs.map(im=>`<img src="${arcGart(im)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`).join('')}</span><span>${esc(o.n)}</span></button>`;
+        if(o.imgs) return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><span class="arcm-four">${o.imgs.map(im=>`<img src="${arcGart(im)}" alt="" loading="lazy">`).join('')}</span><span>${esc(o.n)}</span></button>`;
         const kt=(gr.kind==='kart'&&window.SB_KART_ART)?SB_KART_ART.thumb(o.v,168):'';
         const src=kt||(gr.kind==='world'?('app-art/sgw-'+o.img+'.webp'+(window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'')):arcGart(o.img));
         return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><img src="${src}" alt="${escA(o.n)}" loading="lazy"><span>${esc(o.n)}</span></button>`; }
       return `<button class="arcm-opt arcm-opt-chip${on}" data-v="${escA(o.v)}">${esc(o.n)}</button>`;
     }).join('');
-    box.onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; selOpt[gr.key]=b.dataset.v;
-      box.querySelectorAll('.arcm-opt').forEach(x=>x.classList.toggle('on',x.dataset.v===selOpt[gr.key])); }; });
+    box.onclick=e=>{ const b=e.target.closest('[data-v]'); if(!b) return; selOpt[gr.key]=b.dataset.v; press(box,'data-v',selOpt[gr.key]); };
+    press(box,'data-v',selOpt[gr.key]); });
   const dd=el.querySelector('#arcm-diff');
   dd.innerHTML=ARC_DIFFS.map(([kk,l])=>`<button class="arcm-d${kk===selDiff?' on':''}" data-d="${kk}">${l}</button>`).join('');
-  dd.onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b)return; selDiff=b.dataset.d;
-    dd.querySelectorAll('.arcm-d').forEach(x=>x.classList.toggle('on',x.dataset.d===selDiff)); };
+  dd.onclick=e=>{ const b=e.target.closest('[data-d]'); if(!b)return; selDiff=b.dataset.d; press(dd,'data-d',selDiff); };
+  press(dd,'data-d',selDiff);
   drawPrev();
   el.querySelector('.arcm-x').onclick=arcadeClose;
   const gar=el.querySelector('#arcm-gar'); if(gar) gar.onclick=()=>{ try{ window.SB_GP.garage(el,()=>{ try{ gar.focus(); }catch(e){} }); }catch(e){} };
@@ -7788,68 +7793,6 @@ function arcadeMenu(k){
    number to beat every play. SB_STORE 'arcBest' (sb_arc_best) = { <gameKey>: bestScore }. */
 function arcBestMap(){ try{ return SB_STORE.getJSON('arcBest',{})||{}; }catch(e){ return {}; } }
 function arcSaveBest(k,v){ try{ const m=arcBestMap(); m[k]=v; SB_STORE.setJSON('arcBest',m); }catch(e){} }
-function arcadeResult(g, res){
-  if(!_arcEl) return;
-  const win = !!(res && res.win);
-  const score = Math.max(0, Math.round((res && res.score) || 0));
-  const prevBest = arcBestMap()[g.k] || 0;
-  const isBest = score > 0 && score > prevBest;
-  if(isBest) arcSaveBest(g.k, score);
-  const shownBest = Math.max(prevBest, score);
-  /* a game's wage is its words, one coin each as they were spelled — winning pays no extra,
-     because a win is partly reflexes and the standard pays only for learning */
-  const coins = Math.max(0, earnedSoFar()-(g._e0||0));
-  // best-score line: celebrate a new record, else show the bar to beat
-  const bestLine = score>0
-    ? (isBest
-        ? `<div style="margin-top:9px;font-family:var(--display);font-weight:800;font-size:14px;color:var(--accent)">🏆 New personal best — ${score}!</div>`
-        : `<div style="margin-top:9px;font-size:12.5px;color:var(--muted)">You scored <b style="color:var(--text)">${score}</b> · best <b style="color:var(--text)">${shownBest}</b></div>`)
-    : '';
-  /* The words this round asked for, spelling and all.
-     A game used to swallow them: miss one mid-flight and the answer went past in the same
-     breath as the crash, so the one word you most needed to read was the one you never got.
-     Missed words come first — they are the reason to look — and every row can go straight
-     onto the revision list. saga2.js fills SB_WORDLOG; arcadePlay clears it each round. */
-  const logged=(()=>{ try{ return (window.SB_WORDLOG&&SB_WORDLOG.list||[]).slice(); }catch(e){ return []; } })();
-  logged.sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
-  const missedN=logged.filter(x=>!x.ok).length;
-  const recap = !logged.length ? '' : `
-      <div class="arc-r-words" style="margin-top:16px;border-top:1px solid var(--line);padding-top:13px;text-align:left">
-        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:9px">
-          <b style="font-family:var(--display);font-size:14.5px">Words you met</b>
-          <span style="font-size:11.5px;color:var(--muted)">${logged.length} word${logged.length>1?'s':''}${missedN?` · ${missedN} to revise`:' · all correct 🎉'}</span>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto">
-        ${logged.map(x=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;background:${x.ok?'var(--surface2)':'color-mix(in srgb,var(--bad) 11%,transparent)'}">
-            <span style="font-size:13px">${x.ok?'✓':'✗'}</span>
-            <span style="font-family:var(--display);font-weight:800;font-size:14.5px;color:${x.ok?'var(--text)':'var(--bad)'};letter-spacing:.02em">${esc(x.w)}</span>
-            <span style="flex:1;min-width:0;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.d||'')}</span>
-            <button class="arc-r-say" data-w="${escA(x.w)}" title="Hear it" aria-label="Hear ${escA(x.w)}" style="flex:none;padding:4px 7px;border-radius:7px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:11px">🔊</button>
-            <button class="arc-r-rev" data-w="${escA(x.w)}" data-d="${escA(x.d||'')}" style="flex:none;padding:4px 9px;border-radius:7px;background:${x.ok?'var(--surface)':'var(--treasure,#F0B429)'};border:1px solid ${x.ok?'var(--line)':'transparent'};color:${x.ok?'var(--muted)':'var(--treasure-deep,#8A5B00)'};font-weight:800;font-size:11px;white-space:nowrap">${iconSVG('flag',14,2.4)} Revise</button>
-          </div>`).join('')}
-        </div>
-      </div>`;
-  const card=document.createElement('div'); card.className='arc-play-result';
-  card.innerHTML=`<div class="arc-play-rcard">
-      <div style="font-size:34px;line-height:1">${isBest?'🌟':win?'🏆':'💪'}</div>
-      <div style="font-family:var(--display);font-weight:800;font-size:20px;margin:6px 0 2px" data-live-prompt="">${isBest?'New record!':win?'Nice spelling!':'Good try!'}</div>
-      <div style="font-size:13px;color:var(--muted)">${win?((coins?'+'+coins+' 🪙 · ':'')+'play again to beat it'):'Every round makes the words stick. Give it another go.'}</div>
-      ${bestLine}
-      ${recap}
-      <div style="display:flex;gap:9px;margin-top:16px;justify-content:center;flex-wrap:wrap">
-        <button class="arc-r-again" style="padding:11px 18px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:14px">Play again</button>
-        <button class="arc-r-back" style="padding:11px 18px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:14px">← Arcade</button>
-      </div></div>`;
-  _arcEl.appendChild(card);
-  card.querySelector('.arc-r-again').onclick=()=>{ arcadeClose(); if(window.app) app.arcadePlay(g.k); };
-  card.querySelector('.arc-r-back').onclick=arcadeLeave;
-  card.querySelectorAll('.arc-r-say').forEach(b=>{ b.onclick=()=>{ try{ say(b.dataset.w); }catch(e){} }; });
-  card.querySelectorAll('.arc-r-rev').forEach(b=>{ b.onclick=()=>{
-    try{ addMiss({w:b.dataset.w, d:b.dataset.d||''},'mark'); }catch(e){}
-    b.textContent='⚑ On revise list'; b.disabled=true; b.style.opacity='.65';
-    try{ flash('Marked for revision ⚑'); }catch(e){}
-  }; });
-}
 /* Who Wants to Be a Bizzillionaire is Word Lore's LADDER now (lore.js, games spec §4.3): twelve
    honeycomb rungs and no money — "You walk away with" went with the overlay, its 15-rung cash table
    (SB_BIZZ_LADDER), the two safe havens and the Skip lifeline. The lifelines are 50:50 · Hear it in a
@@ -8354,10 +8297,8 @@ function liveScan(scope){ try{ scope=scope||root; const els=[...scope.querySelec
 /* the arcade engines: their end card, else their clue line */
 function liveScanArc(host){ try{ if(!host||!host.isConnected) return;
     const vis=e=>e&&e.getClientRects().length;
-    const res=[...document.querySelectorAll('.arc-play-result [data-live-prompt]')].filter(vis);
-    if(res.length){ liveSay(res.map(liveText)); return; }
     const end=host.querySelector('.sg-endcard');
-    if(vis(end)){ liveSay(['.sg-end-h','.sg-end-sub','.sg-end-score','.sg-wordsum-h'].map(q=>{ const e=end.querySelector(q); return e?e.textContent:''; })); return; }
+    if(vis(end)){ liveSay(['.sg-end-h','.sg-end-sub','.sg-end-score','.sg-end-best','.sg-pay','.sg-wordsum-h'].map(q=>{ const e=end.querySelector(q); return e?e.textContent:''; })); return; }
     const clue=[...host.querySelectorAll('.sg-cardmean, #ss-hint')].filter(vis).map(e=>e.textContent.trim()).filter((t,i,a)=>t&&a.indexOf(t)===i);
     if(clue.length) liveSay(['Clue: '+clue[0]]); }catch(e){} }
 try{ liveEl(); }catch(e){}

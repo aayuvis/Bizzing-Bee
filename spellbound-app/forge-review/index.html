@@ -16,7 +16,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 @media (max-width:760px){table,thead,tbody,tr,td,th{display:block}thead{display:none}td{border:0;padding:3px 0}tr{border-top:1px solid var(--line);padding:8px 0}}
 </style></head><body>
 <h1>Word Forge — morpheme table for sign-off</h1>
-<p>149 words over 30 roots, built 2026-10-04 by <code>tools/forge/build-table.cjs</code>. Status: <b>NOT SIGNED OFF — the game card is hidden</b>.</p>
+<p>149 words over 30 roots, built 2026-12-24 by <code>tools/forge/build-table.cjs</code>. Status: <b>NOT SIGNED OFF — the game card is hidden</b>.</p>
 <div class="box"><b>How to sign off.</b> Read each row against its source (the link opens the entry; the quote under it is the part of the entry the check matched). Tick the rows that are right. Strike any that are wrong and say why — the fix goes into the source pointer or the build, never a hand edit. When every row is ticked, set <code>signedOff:true</code> at the top of <code>forge-data.js</code> (the only line a person changes there) and commit it with your name.<br><br>
 <b>Sources.</b> Douglas Harper, Online Etymology Dictionary — https://www.etymonline.com/ (each row links its own entry)<br>Etymological Wordnet, Gerard de Melo (2014), CC BY-SA 3.0, mined from Wiktionary — via the ety 1.4.0 package<br>concepts-data.js — the app's own Latin/Greek prefix, suffix and root chapters (each part cites its chapter and line)<br>the served word library (words-data.js / words-data-2.js) — every row is a word the speller can hear and practise<br><br>
 <b>What each row had to pass.</b> The word splits into parts from the inventory and joins back exactly; the cited entry names the root's Latin/Greek form with a gloss that matches the root's meaning; any prefix is named in the entry (and in-/im-/il-/ir- carry the entry's own gloss, "not" or "into"); the Etymological Wordnet does not contradict the origin; the word is in the library with a definition and passes the safety list. 88 candidates failed and are listed in <code>dropped.json</code> with the reason.<br><br>
@@ -51,7 +51,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-dict"><h2><span class="rt">dict / dic</span> <span class="mn">say / speak</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>predict</b><div class="d">make a prediction about; tell in advance</div></td>
+<tr><td>1</td><td><b>predict</b><div class="d">to say what you think will happen in the future</div></td>
 <td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">dict</span> <span class="pm">say</span>
 
 <div class="pc">pre-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)</div></td>
@@ -62,7 +62,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>dict ← <i>praedicere</i> &quot;foretell, advise, give notice&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>edict</b><div class="d">a formal or authoritative proclamation</div></td>
+<tr><td>2</td><td><b>edict</b><div class="d">an official order given by a ruler or someone in charge</div></td>
 <td><span class="pt pre">e-</span> <span class="pm">out</span> + <span class="pt root">dict</span> <span class="pm">say</span>
 
 <div class="pc">e-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)</div></td>
@@ -73,18 +73,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">e- ← <i>ex</i> &quot;out, out of&quot;<br>dict ← <i>dicere</i> &quot;to say&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>indict</b><div class="d">accuse formally of a crime</div></td>
-<td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">dict</span> <span class="pm">say</span>
-
-<div class="pc">in-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)</div></td>
-<td>Latin <i>dictare</i></td>
-<td>in ≠ im, il, ir <span class="ru">(assim)</span><br>dict ≠ dic <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/indict" target="_blank" rel="noopener">etymonline: indict</a>
-<blockquote>indict (v.),formerly also <i>endict</i> c. 1300, <i>enditen</i> <i>inditen</i> &quot;bring formal charges against (someone); accuse of a crime,&quot; from Anglo-French <i>enditer</i> &quot;accuse, indict, find chargeable with a criminal offense&quot; (late 13c.), Old French <i>enditier</i> <i>enditer</i> &quot;to dictate, write, compose; (legally) indict,&quot; from Vulgar Latin *<i>indictare</i> &quot;to declare, accuse, proclaim in writing,&quot; from <i>in-</i> &quot;in&quot; (from PIE root *<i>en</i> &quot;in&quot;) + Latin <i>dictare</i> &quot;to declare, dictate,&quot; frequentative of <i>dicere</i> &quot;to say, speak&quot; (from PIE root ,</blockquote>
-<div class="wn">Etymological Wordnet: xno:enditer</div>
-<div class="said">in- ← <i>in-</i> &quot;in&quot;<br>dict ← <i>dictare</i> &quot;to declare, dictate&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>diction</b><div class="d">the articulation of speech regarded from the point of view of its intelligibility to the audience</div></td>
+<tr><td>3</td><td><b>diction</b><div class="d">the way someone says words, and how clear they sound</div></td>
 <td><span class="pt root">dic</span> <span class="pm">say</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">dic: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -94,6 +83,17 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <blockquote>diction (n.),1540s, &quot;a word,&quot; a sense now obsolete, from Late Latin <i>dictionem</i> (nominative <i>dictio</i>) &quot;a saying, expression; a word; kind of delivery, style,&quot; noun of action from past-participle stem of Latin <i>dicere</i> &quot;speak, tell, say&quot; (source of French <i>dire</i> &quot;to say&quot;), which is related to <i>dicare</i> &quot;proclaim, dedicate,&quot; from PIE root *<i>deik-</i> &quot;to show,&quot; also &quot;pronounce solemnly.&quot; Meaning &quot;manner of saying,&quot; especially in reference to the choice of words, is from 1700.</blockquote>
 
 <div class="said">dic ← <i>dictio</i> &quot;a saying, expression; a word; kind of delivery, style&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>4</td><td><b>indict</b><div class="d">accuse formally of a crime</div></td>
+<td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">dict</span> <span class="pm">say</span>
+
+<div class="pc">in-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)</div></td>
+<td>Latin <i>dictare</i></td>
+<td>in ≠ im, il, ir <span class="ru">(assim)</span><br>dict ≠ dic <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/indict" target="_blank" rel="noopener">etymonline: indict</a>
+<blockquote>indict (v.),formerly also <i>endict</i> c. 1300, <i>enditen</i> <i>inditen</i> &quot;bring formal charges against (someone); accuse of a crime,&quot; from Anglo-French <i>enditer</i> &quot;accuse, indict, find chargeable with a criminal offense&quot; (late 13c.), Old French <i>enditier</i> <i>enditer</i> &quot;to dictate, write, compose; (legally) indict,&quot; from Vulgar Latin *<i>indictare</i> &quot;to declare, accuse, proclaim in writing,&quot; from <i>in-</i> &quot;in&quot; (from PIE root *<i>en</i> &quot;in&quot;) + Latin <i>dictare</i> &quot;to declare, dictate,&quot; frequentative of <i>dicere</i> &quot;to say, speak&quot; (from PIE root ,</blockquote>
+<div class="wn">Etymological Wordnet: xno:enditer</div>
+<div class="said">in- ← <i>in-</i> &quot;in&quot;<br>dict ← <i>dictare</i> &quot;to declare, dictate&quot;</div></td>
 <td class="ok">☐</td></tr>
 <tr><td>5</td><td><b>interdict</b><div class="d">an ecclesiastical censure by the Roman Catholic Church withdrawing certain sacraments and Christian burial from a person or all persons in a particular district</div></td>
 <td><span class="pt pre">inter-</span> <span class="pm">between</span> + <span class="pt root">dict</span> <span class="pm">say</span>
@@ -106,7 +106,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:entrediten</div>
 <div class="said">inter- ← <i>inter</i> &quot;between&quot;<br>dict ← <i>dicere</i> &quot;to speak, to say&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>prediction</b><div class="d">the act of predicting (as by reasoning about the future)</div></td>
+<tr><td>6</td><td><b>prediction</b><div class="d">a guess about what will happen in the future</div></td>
 <td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">dic</span> <span class="pm">say</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">pre-: the cited entry<br>dic: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -117,18 +117,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-ion, eng:predict</div>
 <div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>dic ← <i>praedictio</i> &quot;a foretelling&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>predictor</b><div class="d">someone who makes predictions of the future (usually on the basis of special knowledge)</div></td>
-<td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">dict</span> <span class="pm">say</span> + <span class="pt suf">-or</span> <span class="pm">a person who does something</span>
-
-<div class="pc">pre-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)<br>-or: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
-<td>Latin</td>
-<td>dict ≠ dic <span class="ru">(form)</span><br>or ≠ er <span class="ru">(or)</span></td>
-<td><a href="https://www.etymonline.com/word/predictor" target="_blank" rel="noopener">etymonline: predictor</a> · <a href="https://www.etymonline.com/word/predict" target="_blank" rel="noopener">predict</a>
-<blockquote>predictor (n.),1650s, from Medieval Latin <i>praedictor</i> agent noun from <i>praedicere</i> (see <i>predict</i>).</blockquote><blockquote class="hop">predict: predict (v.),1620s (implied in <i>predicted</i>), &quot;foretell, prophesy,&quot; a back formation from <i>prediction</i> or else from Latin <i>praedicatus</i> past participle of <i>praedicere</i> &quot;foretell, advise, give notice,&quot; from <i>prae</i> &quot;before&quot; (see <i>pre-</i>) + <i>dicere</i> &quot;to say&quot; (from PIE root *<i>deik-</i> &quot;to show,&quot; also &quot;pronounce solemnly&quot;).</blockquote>
-
-<div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>dict ← <i>praedicere</i> &quot;foretell, advise, give notice&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>8</td><td><b>predictable</b><div class="d">capable of being foretold</div></td>
+<tr><td>7</td><td><b>predictable</b><div class="d">easy to guess ahead of time</div></td>
 <td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">dict</span> <span class="pm">say</span> + <span class="pt suf">-able</span> <span class="pm">capable of being</span>
 
 <div class="pc">pre-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)<br>-able: concepts-data.js · chapter 43 “-able / -ible (capable of being)” (title)</div></td>
@@ -137,6 +126,17 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <td><a href="https://www.etymonline.com/word/predictable" target="_blank" rel="noopener">etymonline: predictable</a> · <a href="https://www.etymonline.com/word/predict" target="_blank" rel="noopener">predict</a>
 <blockquote>predictable (adj.),1820, from <i>predict</i> + <i>-able</i>.</blockquote><blockquote class="hop">predict: predict (v.),1620s (implied in <i>predicted</i>), &quot;foretell, prophesy,&quot; a back formation from <i>prediction</i> or else from Latin <i>praedicatus</i> past participle of <i>praedicere</i> &quot;foretell, advise, give notice,&quot; from <i>prae</i> &quot;before&quot; (see <i>pre-</i>) + <i>dicere</i> &quot;to say&quot; (from PIE root *<i>deik-</i> &quot;to show,&quot; also &quot;pronounce solemnly&quot;).</blockquote>
 <div class="wn">Etymological Wordnet: eng:-able, eng:predict</div>
+<div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>dict ← <i>praedicere</i> &quot;foretell, advise, give notice&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>8</td><td><b>predictor</b><div class="d">something that helps tell what will happen</div></td>
+<td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">dict</span> <span class="pm">say</span> + <span class="pt suf">-or</span> <span class="pm">a person who does something</span>
+
+<div class="pc">pre-: the cited entry<br>dict: concepts-data.js · chapter 69 “dict / dic (say / speak)” (title)<br>-or: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
+<td>Latin</td>
+<td>dict ≠ dic <span class="ru">(form)</span><br>or ≠ er <span class="ru">(or)</span></td>
+<td><a href="https://www.etymonline.com/word/predictor" target="_blank" rel="noopener">etymonline: predictor</a> · <a href="https://www.etymonline.com/word/predict" target="_blank" rel="noopener">predict</a>
+<blockquote>predictor (n.),1650s, from Medieval Latin <i>praedictor</i> agent noun from <i>praedicere</i> (see <i>predict</i>).</blockquote><blockquote class="hop">predict: predict (v.),1620s (implied in <i>predicted</i>), &quot;foretell, prophesy,&quot; a back formation from <i>prediction</i> or else from Latin <i>praedicatus</i> past participle of <i>praedicere</i> &quot;foretell, advise, give notice,&quot; from <i>prae</i> &quot;before&quot; (see <i>pre-</i>) + <i>dicere</i> &quot;to say&quot; (from PIE root *<i>deik-</i> &quot;to show,&quot; also &quot;pronounce solemnly&quot;).</blockquote>
+
 <div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>dict ← <i>praedicere</i> &quot;foretell, advise, give notice&quot;</div></td>
 <td class="ok">☐</td></tr>
 <tr><td>9</td><td><b>interdiction</b><div class="d">authoritative prohibition</div></td>
@@ -165,7 +165,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-duc"><h2><span class="rt">duct / duc</span> <span class="mn">lead</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 70 “duc / duct (lead)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>conduct</b><div class="d">manner of acting or controlling yourself</div></td>
+<tr><td>1</td><td><b>conduct</b><div class="d">the way a person behaves</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">with</span> + <span class="pt root">duct</span> <span class="pm">lead</span>
 
 <div class="pc">con-: the cited entry<br>duct: concepts-data.js · chapter 70 “duc / duct (lead)” (title)</div></td>
@@ -187,7 +187,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:conductor</div>
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>duct ← <i>conducere</i> &quot;to lead or bring together, contribute, serve&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>deduct</b><div class="d">make a subtraction</div></td>
+<tr><td>3</td><td><b>deduct</b><div class="d">to take away an amount from a total</div></td>
 <td><span class="pt pre">de-</span> <span class="pm">down</span> + <span class="pt root">duct</span> <span class="pm">lead</span>
 
 <div class="pc">de-: the cited entry<br>duct: concepts-data.js · chapter 70 “duc / duct (lead)” (title)</div></td>
@@ -198,7 +198,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:deductus</div>
 <div class="said">de- ← <i>de</i> &quot;down&quot;<br>duct ← <i>deducere</i> &quot;lead down, bring away&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>induction</b><div class="d">a formal entry into an organization or position or office</div></td>
+<tr><td>4</td><td><b>induction</b><div class="d">a ceremony that makes someone a new member of a group</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">into</span> + <span class="pt root">duc</span> <span class="pm">lead</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">in-: the cited entry<br>duc: concepts-data.js · chapter 70 “duc / duct (lead)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -209,7 +209,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-ion, eng:-tion, eng:induce, eng:induct</div>
 <div class="said">in- ← <i>in-</i> &quot;into, in, on, upon&quot;<br>duc ← <i>inductio</i> &quot;a leading in, introduction, admission&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>abduct</b><div class="d">To take someone away by force or illegally, such as in a kidnapping; also, in anatomy, to move a limb away from the body's midline.</div></td>
+<tr><td>5</td><td><b>abduct</b><div class="d">to carry someone off when they do not want to go</div></td>
 <td><span class="pt pre">ab-</span> <span class="pm">off</span> + <span class="pt root">duct</span> <span class="pm">lead</span>
 
 <div class="pc">ab-: the cited entry<br>duct: concepts-data.js · chapter 70 “duc / duct (lead)” (title)</div></td>
@@ -220,7 +220,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">ab- ← <i>ab</i> &quot;off, away from&quot;<br>duct ← <i>abducere</i> &quot;to lead away, take away, arrest&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>product</b><div class="d">commodities offered for sale</div></td>
+<tr><td>6</td><td><b>product</b><div class="d">something that is made or grown to be sold</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">before</span> + <span class="pt root">duct</span> <span class="pm">lead</span>
 
 <div class="pc">pro-: the cited entry<br>duct: concepts-data.js · chapter 70 “duc / duct (lead)” (title)</div></td>
@@ -231,7 +231,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:productus</div>
 <div class="said">pro- ← <i>pro</i> &quot;before, forth&quot;<br>duct ← <i>producere</i> &quot;lead or bring forth, draw out&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>producer</b><div class="d">someone who manufactures something</div></td>
+<tr><td>7</td><td><b>producer</b><div class="d">a person, company or place that makes or grows things to sell</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">before</span> + <span class="pt root">duc</span> <span class="pm">lead</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">pro-: the cited entry<br>duc: concepts-data.js · chapter 70 “duc / duct (lead)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -242,7 +242,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">pro- ← <i>pro</i> &quot;before, forth&quot;<br>duc ← <i>producere</i> &quot;lead or bring forth, draw out&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>8</td><td><b>production</b><div class="d">the act or process of producing something</div></td>
+<tr><td>8</td><td><b>production</b><div class="d">the making of something, often in large amounts</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">before</span> + <span class="pt root">duc</span> <span class="pm">lead</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">pro-: the cited entry<br>duc: concepts-data.js · chapter 70 “duc / duct (lead)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -253,7 +253,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">pro- ← <i>pro</i> &quot;before, forth&quot;<br>duc ← <i>producere</i> &quot;lead or bring forth, draw out&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>9</td><td><b>reduction</b><div class="d">the act of decreasing or reducing something</div></td>
+<tr><td>9</td><td><b>reduction</b><div class="d">a drop in how big something is or how much there is</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">duc</span> <span class="pm">lead</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">re-: the cited entry<br>duc: concepts-data.js · chapter 70 “duc / duct (lead)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -264,7 +264,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:reduccion</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>duc ← <i>reductio</i> &quot;a leading back, restoration&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>10</td><td><b>abduction</b><div class="d">The act of taking someone away illegally by force; also, in anatomy, the movement of a limb away from the body's midline.</div></td>
+<tr><td>10</td><td><b>abduction</b><div class="d">the taking of someone away by force</div></td>
 <td><span class="pt pre">ab-</span> <span class="pm">off</span> + <span class="pt root">duc</span> <span class="pm">lead</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">ab-: the cited entry<br>duc: concepts-data.js · chapter 70 “duc / duct (lead)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -279,7 +279,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-fer"><h2><span class="rt">fer</span> <span class="mn">carry / bear</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>prefer</b><div class="d">like better; value more highly</div></td>
+<tr><td>1</td><td><b>prefer</b><div class="d">to like one thing more than another</div></td>
 <td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">pre-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -290,7 +290,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">pre- ← <i>prae</i> &quot;before&quot;<br>fer ← <i>praeferre</i> &quot;place or set before, carry in front&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>suffer</b><div class="d">undergo or be subjected to</div></td>
+<tr><td>2</td><td><b>suffer</b><div class="d">to go through something painful or unpleasant</div></td>
 <td><span class="pt pre">suf-</span> <span class="pm">up</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">suf-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -301,7 +301,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:suffren</div>
 <div class="said">suf- ← <i>sub</i> &quot;up, under&quot;<br>fer ← <i>sufferre</i> &quot;to bear, undergo, endure, carry or put under&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>transfer</b><div class="d">the act of moving something from one location to another</div></td>
+<tr><td>3</td><td><b>transfer</b><div class="d">to move someone or something from one place to another</div></td>
 <td><span class="pt pre">trans-</span> <span class="pm">across</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">trans-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -312,7 +312,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:transfero</div>
 <div class="said">trans- ← <i>trans</i> &quot;across, beyond&quot;<br>fer ← <i>transferre</i> &quot;bear across, carry over, bring through; transfer, copy, translate&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>infer</b><div class="d">reason by deduction; establish by deduction</div></td>
+<tr><td>4</td><td><b>infer</b><div class="d">to figure something out from clues instead of being told</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">in-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -323,7 +323,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:inferō</div>
 <div class="said">in- ← <i>in-</i> &quot;in&quot;<br>fer ← <i>inferre</i> &quot;bring into, carry in; deduce, infer, conclude, draw an inference; bring against&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>confer</b><div class="d">have a conference in order to talk something over</div></td>
+<tr><td>5</td><td><b>confer</b><div class="d">to talk something over with others before deciding</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">together</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">con-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -334,7 +334,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:confero</div>
 <div class="said">con- ← <i>com</i> &quot;together&quot;<br>fer ← <i>conferre</i> &quot;to bring together&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>refer</b><div class="d">make reference to</div></td>
+<tr><td>6</td><td><b>refer</b><div class="d">to mention or talk about something</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">fer</span> <span class="pm">carry</span>
 
 <div class="pc">re-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)</div></td>
@@ -345,7 +345,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>fer ← <i>ferre</i> &quot;to carry, bear&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>reference</b><div class="d">a book or a passage in a work to which a reader is directed</div></td>
+<tr><td>7</td><td><b>reference</b><div class="d">a book or other source you look in to find facts</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">fer</span> <span class="pm">carry</span> + <span class="pt suf">-ence</span> <span class="pm">state</span>
 
 <div class="pc">re-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)<br>-ence: concepts-data.js · chapter 44 “-ance / -ence / -ancy / -ency (state / quality)” (title)</div></td>
@@ -356,7 +356,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-ence, eng:refer</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>fer ← <i>ferre</i> &quot;to carry, bear&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>8</td><td><b>conference</b><div class="d">a prearranged meeting for consultation or exchange of information or discussion (especially one with a formal agenda)</div></td>
+<tr><td>8</td><td><b>conference</b><div class="d">a meeting where people talk about plans or share ideas</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">together</span> + <span class="pt root">fer</span> <span class="pm">carry</span> + <span class="pt suf">-ence</span> <span class="pm">state</span>
 
 <div class="pc">con-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)<br>-ence: concepts-data.js · chapter 44 “-ance / -ence / -ancy / -ency (state / quality)” (title)</div></td>
@@ -367,7 +367,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">con- ← <i>com</i> &quot;together&quot;<br>fer ← <i>conferre</i> &quot;to bring together; deliberate, talk over&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>9</td><td><b>preference</b><div class="d">a strong liking</div></td>
+<tr><td>9</td><td><b>preference</b><div class="d">a liking for one thing more than another</div></td>
 <td><span class="pt pre">pre-</span> <span class="pm">before</span> + <span class="pt root">fer</span> <span class="pm">carry</span> + <span class="pt suf">-ence</span> <span class="pm">state</span>
 
 <div class="pc">pre-: the cited entry<br>fer: concepts-data.js · chapter 71 “fer (carry / bear)” (title)<br>-ence: concepts-data.js · chapter 44 “-ance / -ence / -ancy / -ency (state / quality)” (title)</div></td>
@@ -404,7 +404,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:conscriptus</div>
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>script ← <i>scribere</i> &quot;to write&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>subscriber</b><div class="d">someone who expresses strong approval</div></td>
+<tr><td>2</td><td><b>subscriber</b><div class="d">someone who signs up to get something regularly, such as a magazine</div></td>
 <td><span class="pt pre">sub-</span> <span class="pm">underneath</span> + <span class="pt root">scrib</span> <span class="pm">write</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">sub-: the cited entry<br>scrib: concepts-data.js · chapter 72 “scrib / script (write)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -430,7 +430,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-port"><h2><span class="rt">port</span> <span class="mn">carry</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 73 “port (carry)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>export</b><div class="d">commodities (goods or services) sold to a foreign country</div></td>
+<tr><td>1</td><td><b>export</b><div class="d">to send goods to another country to be sold</div></td>
 <td><span class="pt pre">ex-</span> <span class="pm">out</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">ex-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -441,7 +441,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:exportare, lat:exporto</div>
 <div class="said">ex- ← <i>ex</i> &quot;out, away&quot;<br>port ← <i>exportare</i> &quot;to carry out, bring out; send away, export&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>import</b><div class="d">commodities (goods or services) bought from a foreign country</div></td>
+<tr><td>2</td><td><b>import</b><div class="d">something brought into a country from another country to be sold</div></td>
 <td><span class="pt pre">im-</span> <span class="pm">into</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">im-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -452,7 +452,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: ita:importare, lat:importare</div>
 <div class="said">im- ← <i>in-</i> &quot;into, in&quot;<br>port ← <i>portare</i> &quot;to carry&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>report</b><div class="d">a written document describing the findings of some individual or group</div></td>
+<tr><td>3</td><td><b>report</b><div class="d">a spoken or written account of what someone found out or saw</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">again</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">re-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -463,7 +463,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: xno:reporter</div>
 <div class="said">re- ← <i>re-</i> &quot;again&quot;<br>port ← <i>portare</i> &quot;to carry&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>support</b><div class="d">the activity of providing for or maintaining by supplying with money or necessities</div></td>
+<tr><td>4</td><td><b>support</b><div class="d">to hold something up so it does not fall</div></td>
 <td><span class="pt pre">sup-</span> <span class="pm">up from under</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">sup-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -474,7 +474,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:supporter</div>
 <div class="said">sup- ← <i>sub</i> &quot;up from under&quot;<br>port ← <i>supportare</i> &quot;convey, carry, bring up, bring forward&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>transport</b><div class="d">something that serves as a means of transportation</div></td>
+<tr><td>5</td><td><b>transport</b><div class="d">ways of moving people or goods, such as buses, trains and trucks</div></td>
 <td><span class="pt pre">trans-</span> <span class="pm">beyond</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">trans-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -485,7 +485,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">trans- ← <i>trans</i> &quot;beyond, across&quot;<br>port ← <i>transporter</i> &quot;carry or convey across; overwhelm (emotionally)&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>porter</b><div class="d">a person employed to carry luggage and supplies</div></td>
+<tr><td>6</td><td><b>porter</b><div class="d">someone whose job is to carry bags for travelers</div></td>
 <td><span class="pt root">port</span> <span class="pm">carry</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">port: concepts-data.js · chapter 73 “port (carry)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -496,7 +496,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: xno:portour</div>
 <div class="said">port ← <i>portator</i> &quot;carrier, one who carries&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>portable</b><div class="d">a small light typewriter; usually with a case in which it can be carried</div></td>
+<tr><td>7</td><td><b>portable</b><div class="d">small and light enough to carry around</div></td>
 <td><span class="pt root">port</span> <span class="pm">carry</span> + <span class="pt suf">-able</span> <span class="pm">capable of being</span>
 
 <div class="pc">port: concepts-data.js · chapter 73 “port (carry)” (title)<br>-able: concepts-data.js · chapter 43 “-able / -ible (capable of being)” (title)</div></td>
@@ -518,7 +518,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:desporter</div>
 <div class="said">dis- ← <i>dis-</i><br>port ← <i>porter</i> &quot;to carry&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>9</td><td><b>deport</b><div class="d">behave in a certain manner</div></td>
+<tr><td>9</td><td><b>deport</b><div class="d">to send a person out of a country by law</div></td>
 <td><span class="pt pre">de-</span> <span class="pm">from</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">de-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -529,7 +529,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:deporto</div>
 <div class="said">de- ← <i>de</i> &quot;from, off&quot;<br>port ← <i>porter</i> &quot;to carry&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>10</td><td><b>supporter</b><div class="d">a person who backs a politician or a team etc.</div></td>
+<tr><td>10</td><td><b>supporter</b><div class="d">someone who cheers for or helps a team, person or idea</div></td>
 <td><span class="pt pre">sup-</span> <span class="pm">up from under</span> + <span class="pt root">port</span> <span class="pm">carry</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">sup-: the cited entry<br>port: concepts-data.js · chapter 73 “port (carry)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -544,7 +544,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-mit"><h2><span class="rt">miss / mit</span> <span class="mn">send</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 74 “miss / mit (send)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>submit</b><div class="d">refer for judgment or consideration</div></td>
+<tr><td>1</td><td><b>submit</b><div class="d">to hand in work or a form so it can be checked</div></td>
 <td><span class="pt pre">sub-</span> <span class="pm">under</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">sub-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -555,18 +555,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:submitten</div>
 <div class="said">sub- ← <i>sub</i> &quot;under&quot;<br>mit ← <i>mittere</i> &quot;let go, send&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>emit</b><div class="d">expel (gases or odors)</div></td>
-<td><span class="pt pre">e-</span> <span class="pm">out</span> + <span class="pt root">mit</span> <span class="pm">send</span>
-
-<div class="pc">e-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
-<td>Latin <i>emittere</i></td>
-<td>e ≠ ex, ef <span class="ru">(assim)</span><br>mit ≠ miss <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/emit" target="_blank" rel="noopener">etymonline: emit</a>
-<blockquote>emit (v.),1620s, from Latin <i>emittere</i> &quot;send forth,&quot; from assimilated form of <i>ex</i> &quot;out&quot; (see <i>ex-</i>) + <i>mittere</i> &quot;to send&quot; (see <i>mission</i>).</blockquote>
-
-<div class="said">e- ← <i>ex</i> &quot;out&quot;<br>mit ← <i>emittere</i> &quot;send forth&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>commit</b><div class="d">perform an act, usually with a negative connotation</div></td>
+<tr><td>2</td><td><b>commit</b><div class="d">to promise to give your time or effort to something</div></td>
 <td><span class="pt pre">com-</span> <span class="pm">with</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">com-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -577,7 +566,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:committere</div>
 <div class="said">com- ← <i>com</i> &quot;with, together&quot;<br>mit ← <i>mittere</i> &quot;to release, let go; send, throw&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>dismiss</b><div class="d">bar from attention or consideration</div></td>
+<tr><td>3</td><td><b>dismiss</b><div class="d">to decide not to think about an idea or take it seriously</div></td>
 <td><span class="pt pre">dis-</span> <span class="pm">apart</span> + <span class="pt root">miss</span> <span class="pm">send</span>
 
 <div class="pc">dis-: the cited entry<br>miss: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -588,7 +577,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">dis- ← <i>dis-</i> &quot;apart, away&quot;<br>miss ← <i>dismissen</i> &quot;release from court restraint or legal charges&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>transmit</b><div class="d">transfer to another</div></td>
+<tr><td>4</td><td><b>transmit</b><div class="d">to send or pass something from one place or person to another</div></td>
 <td><span class="pt pre">trans-</span> <span class="pm">across</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">trans-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -599,7 +588,18 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:transmitten</div>
 <div class="said">trans- ← <i>trans</i> &quot;across, beyond&quot;<br>mit ← <i>transmittere</i> &quot;send across, cause to go across, transfer, pass on&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>remit</b><div class="d">the topic that a person, committee, or piece of research is expected to deal with or has authority to deal with</div></td>
+<tr><td>5</td><td><b>emit</b><div class="d">to send out light, heat, sound or a smell</div></td>
+<td><span class="pt pre">e-</span> <span class="pm">out</span> + <span class="pt root">mit</span> <span class="pm">send</span>
+
+<div class="pc">e-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
+<td>Latin <i>emittere</i></td>
+<td>e ≠ ex, ef <span class="ru">(assim)</span><br>mit ≠ miss <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/emit" target="_blank" rel="noopener">etymonline: emit</a>
+<blockquote>emit (v.),1620s, from Latin <i>emittere</i> &quot;send forth,&quot; from assimilated form of <i>ex</i> &quot;out&quot; (see <i>ex-</i>) + <i>mittere</i> &quot;to send&quot; (see <i>mission</i>).</blockquote>
+
+<div class="said">e- ← <i>ex</i> &quot;out&quot;<br>mit ← <i>emittere</i> &quot;send forth&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>6</td><td><b>remit</b><div class="d">to send money to pay for something</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">re-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -610,7 +610,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:remittere</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>mit ← <i>remittere</i> &quot;send back, slacken, let go back, abate&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>admit</b><div class="d">to agree that something is true or real</div></td>
+<tr><td>7</td><td><b>admit</b><div class="d">to own up that something is true, even when you would rather not</div></td>
 <td><span class="pt pre">ad-</span> <span class="pm">to</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">ad-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -621,7 +621,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:admitten</div>
 <div class="said">ad- ← <i>ad</i> &quot;to&quot;<br>mit ← <i>mittere</i> &quot;let go, send&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>8</td><td><b>permit</b><div class="d">a legal document giving official permission to do something</div></td>
+<tr><td>8</td><td><b>permit</b><div class="d">to allow someone to do something</div></td>
 <td><span class="pt pre">per-</span> <span class="pm">through</span> + <span class="pt root">mit</span> <span class="pm">send</span>
 
 <div class="pc">per-: the cited entry<br>mit: concepts-data.js · chapter 74 “miss / mit (send)” (title)</div></td>
@@ -658,7 +658,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-vert"><h2><span class="rt">vert / vers</span> <span class="mn">turn</span> <span class="lg">Latin</span> <span class="ct">9 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>revert</b><div class="d">go back to a previous state</div></td>
+<tr><td>1</td><td><b>revert</b><div class="d">to go back to how things were before</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">re-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -669,7 +669,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:revertir</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>vert ← <i>revertir</i> &quot;return, change back&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>convert</b><div class="d">to change something into a different form or use</div></td>
+<tr><td>2</td><td><b>convert</b><div class="d">to change something so it has a new form or a new use</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">with</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">con-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -680,7 +680,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:convertir</div>
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>vert ← <i>convertir</i> &quot;to turn around, turn towards; change, transform; convert, win over&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>subvert</b><div class="d">cause the downfall of; of rulers</div></td>
+<tr><td>3</td><td><b>subvert</b><div class="d">to weaken or overturn something, often in a sneaky way</div></td>
 <td><span class="pt pre">sub-</span> <span class="pm">under</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">sub-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -691,7 +691,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:subverten</div>
 <div class="said">sub- ← <i>sub</i> &quot;under&quot;<br>vert ← <i>subvertere</i> &quot;to turn upside down, overturn, overthrow&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>invert</b><div class="d">make an inversion (in a musical composition)</div></td>
+<tr><td>4</td><td><b>invert</b><div class="d">to turn something upside down or inside out</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">in-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -702,7 +702,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">in- ← <i>in-</i> &quot;in, on&quot;<br>vert ← <i>invertere</i> &quot;turn upside down, turn about; upset, reverse, transpose&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>advert</b><div class="d">a public promotion of some product or service</div></td>
+<tr><td>5</td><td><b>advert</b><div class="d">a short notice or video that tries to get people to buy something</div></td>
 <td><span class="pt pre">ad-</span> <span class="pm">toward</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">ad-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -713,7 +713,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:adverten</div>
 <div class="said">ad- ← <i>ad</i> &quot;toward&quot;<br>vert ← <i>averten</i> &quot;to turn (something) aside&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>adversity</b><div class="d">a state of misfortune or affliction</div></td>
+<tr><td>6</td><td><b>adversity</b><div class="d">a time of hard luck or serious trouble</div></td>
 <td><span class="pt pre">ad-</span> <span class="pm">to</span> + <span class="pt root">vers</span> <span class="pm">turn</span> + <span class="pt suf">-ity</span> <span class="pm">abstract state</span>
 
 <div class="pc">ad-: the cited entry<br>vers: concepts-data.js · chapter 75 “vert / vers (turn)” (title)<br>-ity: concepts-data.js · chapter 45 “-ity / -ness / -hood / -ship / -dom (abstract state)” (title)</div></td>
@@ -724,7 +724,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:adversité</div>
 <div class="said">ad- ← <i>ad</i> &quot;to&quot;<br>vers ← <i>adversus</i> &quot;turned against, hostile&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>converter</b><div class="d">a device for changing one substance or form or state into another</div></td>
+<tr><td>7</td><td><b>converter</b><div class="d">a device that changes one kind of power or signal into another</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">with</span> + <span class="pt root">vert</span> <span class="pm">turn</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">con-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -746,7 +746,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>vert ← <i>convertere</i> &quot;to turn around; transform&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>9</td><td><b>evert</b><div class="d">United States tennis player who won women's singles titles in the United States and at Wimbledon (born in 1954)</div></td>
+<tr><td>9</td><td><b>evert</b><div class="d">to turn something inside out</div></td>
 <td><span class="pt pre">e-</span> <span class="pm">out</span> + <span class="pt root">vert</span> <span class="pm">turn</span>
 
 <div class="pc">e-: the cited entry<br>vert: concepts-data.js · chapter 75 “vert / vers (turn)” (title)</div></td>
@@ -761,7 +761,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-spec"><h2><span class="rt">spect / spec / spic</span> <span class="mn">see / look</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>respect</b><div class="d">a detail or point (usually preceded by 'in')</div></td>
+<tr><td>1</td><td><b>respect</b><div class="d">a feeling of admiring someone and treating them well</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">spect</span> <span class="pm">look</span>
 
 <div class="pc">re-: the cited entry<br>spect: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)</div></td>
@@ -772,7 +772,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:respectus</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>spect ← <i>respectus</i> &quot;regard, a looking at&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>inspect</b><div class="d">look over carefully</div></td>
+<tr><td>2</td><td><b>inspect</b><div class="d">to look at something closely to check it</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">into</span> + <span class="pt root">spect</span> <span class="pm">look</span>
 
 <div class="pc">in-: the cited entry<br>spect: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)</div></td>
@@ -783,7 +783,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:inspectum</div>
 <div class="said">in- ← <i>in-</i> &quot;into&quot;<br>spect ← <i>inspicere</i> &quot;look at, observe, view; look into, inspect, examine&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>prospect</b><div class="d">the possibility of future success</div></td>
+<tr><td>3</td><td><b>prospect</b><div class="d">the chance that something good will happen</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">forward</span> + <span class="pt root">spect</span> <span class="pm">look</span>
 
 <div class="pc">pro-: the cited entry<br>spect: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)</div></td>
@@ -794,18 +794,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:prospectus</div>
 <div class="said">pro- ← <i>pro</i> &quot;forward&quot;<br>spect ← <i>prospectus</i> &quot;distant view, look out; sight, faculty of sight&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>specious</b><div class="d">apparently good or right though lacking real merit</div></td>
-<td><span class="pt root">spec</span> <span class="pm">look</span> + <span class="pt suf">-ious</span> <span class="pm">full of</span>
-
-<div class="pc">spec: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)<br>-ious: concepts-data.js · chapter 42 “-ous / -ious / -eous / -uous (full of / having quality)” (title)</div></td>
-<td>Latin <i>speciosus</i></td>
-<td>spec ≠ spect, spic <span class="ru">(form)</span><br>ious ≠ ous, eous, uous <span class="ru">(ety)</span></td>
-<td><a href="https://www.etymonline.com/word/specious" target="_blank" rel="noopener">etymonline: specious</a>
-<blockquote>specious (adj.),late 14c., &quot;pleasing to the sight, fair,&quot; from Latin <i>speciosus</i> &quot;good-looking, beautiful, fair,&quot; also &quot;showy, pretended, plausible, specious,&quot; from <i>species</i> &quot;appearance, form, figure, beauty&quot; (see <i>species</i>).</blockquote>
-<div class="wn">Etymological Wordnet: lat:speciosus</div>
-<div class="said">spec ← <i>speciosus</i> &quot;good-looking, beautiful, fair&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>conspicuous</b><div class="d">obvious to the eye or mind</div></td>
+<tr><td>4</td><td><b>conspicuous</b><div class="d">obvious to the eye or mind</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">together</span> + <span class="pt root">spic</span> <span class="pm">see</span> + <span class="pt suf">-uous</span> <span class="pm">full of</span>
 
 <div class="pc">con-: concepts-data.js · chapter 27 “com- / con- / col- / cor- / co- (together / with)” (title)<br>spic: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)<br>-uous: concepts-data.js · chapter 42 “-ous / -ious / -eous / -uous (full of / having quality)” (title)</div></td>
@@ -816,7 +805,18 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:conspicuus</div>
 <div class="said">con- ← <i>com-</i><br>spic ← <i>conspicere</i> &quot;to look at, observe, see, notice&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>inspector</b><div class="d">a high ranking police officer</div></td>
+<tr><td>5</td><td><b>specious</b><div class="d">apparently good or right though lacking real merit</div></td>
+<td><span class="pt root">spec</span> <span class="pm">look</span> + <span class="pt suf">-ious</span> <span class="pm">full of</span>
+
+<div class="pc">spec: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)<br>-ious: concepts-data.js · chapter 42 “-ous / -ious / -eous / -uous (full of / having quality)” (title)</div></td>
+<td>Latin <i>speciosus</i></td>
+<td>spec ≠ spect, spic <span class="ru">(form)</span><br>ious ≠ ous, eous, uous <span class="ru">(ety)</span></td>
+<td><a href="https://www.etymonline.com/word/specious" target="_blank" rel="noopener">etymonline: specious</a>
+<blockquote>specious (adj.),late 14c., &quot;pleasing to the sight, fair,&quot; from Latin <i>speciosus</i> &quot;good-looking, beautiful, fair,&quot; also &quot;showy, pretended, plausible, specious,&quot; from <i>species</i> &quot;appearance, form, figure, beauty&quot; (see <i>species</i>).</blockquote>
+<div class="wn">Etymological Wordnet: lat:speciosus</div>
+<div class="said">spec ← <i>speciosus</i> &quot;good-looking, beautiful, fair&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>6</td><td><b>inspector</b><div class="d">a person whose job is to check that things are done properly or safely</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">into</span> + <span class="pt root">spect</span> <span class="pm">look</span> + <span class="pt suf">-or</span> <span class="pm">a person who does something</span>
 
 <div class="pc">in-: the cited entry<br>spect: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)<br>-or: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -827,7 +827,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">in- ← <i>in-</i> &quot;into&quot;<br>spect ← <i>inspicere</i> &quot;look at, observe, view; look into, inspect, examine&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>inspection</b><div class="d">a formal or official examination</div></td>
+<tr><td>7</td><td><b>inspection</b><div class="d">a careful look at something to check that it is right or safe</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">into</span> + <span class="pt root">spec</span> <span class="pm">look</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">in-: the cited entry<br>spec: concepts-data.js · chapter 76 “spec / spect / spic (see / look)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -875,7 +875,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-ten"><h2><span class="rt">tent / tain / ten</span> <span class="mn">hold</span> <span class="lg">Latin</span> <span class="ct">10 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>retain</b><div class="d">hold back within</div></td>
+<tr><td>1</td><td><b>retain</b><div class="d">to keep or hold on to something</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">tain</span> <span class="pm">hold</span>
 
 <div class="pc">re-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</div></td>
@@ -897,7 +897,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>tain ← <i>tenere</i> &quot;to hold&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>detention</b><div class="d">a state of being confined (usually for a short time)</div></td>
+<tr><td>3</td><td><b>detention</b><div class="d">being made to stay after school as a punishment</div></td>
 <td><span class="pt pre">de-</span> <span class="pm">from</span> + <span class="pt root">ten</span> <span class="pm">hold</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">de-: the cited entry<br>ten: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -908,7 +908,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">de- ← <i>de</i> &quot;from, away&quot;<br>ten ← <i>detencioun</i> &quot;act of keeping back or withholding&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>detain</b><div class="d">deprive of freedom; take into confinement</div></td>
+<tr><td>4</td><td><b>detain</b><div class="d">to keep someone from leaving or going on for a while</div></td>
 <td><span class="pt pre">de-</span> <span class="pm">from</span> + <span class="pt root">tain</span> <span class="pm">hold</span>
 
 <div class="pc">de-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</div></td>
@@ -930,7 +930,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">abs- ← <i>ab</i> &quot;off, away from&quot;<br>tain ← <i>tenere</i> &quot;to hold&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>content</b><div class="d">everything that is included in a collection and that is held or included in something</div></td>
+<tr><td>6</td><td><b>content</b><div class="d">what is in a book, film or website</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">with</span> + <span class="pt root">tent</span> <span class="pm">hold</span>
 
 <div class="pc">con-: the cited entry<br>tent: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</div></td>
@@ -941,7 +941,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:contente, fro:contenter, lat:contentus</div>
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>tent ← <i>continere</i> &quot;to hold together, enclose&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>7</td><td><b>retention</b><div class="d">the act of retaining something</div></td>
+<tr><td>7</td><td><b>retention</b><div class="d">the keeping or holding on to something</div></td>
 <td><span class="pt pre">re-</span> <span class="pm">back</span> + <span class="pt root">ten</span> <span class="pm">hold</span> + <span class="pt suf">-tion</span> <span class="pm">action</span>
 
 <div class="pc">re-: the cited entry<br>ten: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)<br>-tion: concepts-data.js · chapter 41 “-tion / -sion / -cion (action / state / result)” (title)</div></td>
@@ -952,7 +952,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: enm:retencioun</div>
 <div class="said">re- ← <i>re-</i> &quot;back&quot;<br>ten ← <i>retentio</i> &quot;a retaining, a holding back&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>8</td><td><b>sustain</b><div class="d">lengthen or extend in duration or space</div></td>
+<tr><td>8</td><td><b>sustain</b><div class="d">to keep something going for a long time</div></td>
 <td><span class="pt pre">sus-</span> <span class="pm">up from below</span> + <span class="pt root">tain</span> <span class="pm">hold</span>
 
 <div class="pc">sus-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</div></td>
@@ -963,7 +963,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:sustenir</div>
 <div class="said">sus- ← <i>sub</i> &quot;up from below&quot;<br>tain ← <i>sostenir</i> &quot;hold up, bear; suffer, endure&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>9</td><td><b>container</b><div class="d">any object that can be used to hold things (especially a large metal boxlike object of standardized dimensions that can be loaded from one form of transport to another)</div></td>
+<tr><td>9</td><td><b>container</b><div class="d">something such as a box, jar or bag that holds things</div></td>
 <td><span class="pt pre">con-</span> <span class="pm">with</span> + <span class="pt root">tain</span> <span class="pm">hold</span> + <span class="pt suf">-er</span> <span class="pm">a person who does something</span>
 
 <div class="pc">con-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)<br>-er: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” (opening line)</div></td>
@@ -974,22 +974,22 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">con- ← <i>com</i> &quot;with, together&quot;<br>tain ← <i>tenere</i> &quot;to hold&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>10</td><td><b>pertain</b><div class="d">be relevant to</div></td>
-<td><span class="pt pre">per-</span> <span class="pm">through</span> + <span class="pt root">tain</span> <span class="pm">hold</span>
+<tr><td>10</td><td><b>sustainable</b><div class="d">able to go on for a long time without harming nature</div></td>
+<td><span class="pt pre">sus-</span> <span class="pm">up from below</span> + <span class="pt root">tain</span> <span class="pm">hold</span> + <span class="pt suf">-able</span> <span class="pm">capable of being</span>
 
-<div class="pc">per-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)</div></td>
+<div class="pc">sus-: the cited entry<br>tain: concepts-data.js · chapter 77 “ten / tain / tent (hold)” (title)<br>-able: concepts-data.js · chapter 43 “-able / -ible (capable of being)” (title)</div></td>
 <td>Latin</td>
-<td>tain ≠ tent, ten <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/pertain" target="_blank" rel="noopener">etymonline: pertain</a>
-<blockquote>pertain (v.),early 14c., from Old French <i>partenir</i> &quot;to belong to&quot; and directly from Latin <i>pertinere</i> &quot;to reach, stretch; relate, have reference to; belong, be the right of; be applicable,&quot; from <i>per</i> &quot;through&quot; (from PIE root *<i>per-</i> (1) &quot;forward,&quot; hence &quot;through&quot;) + <i>tenere</i> &quot;to hold,&quot; from PIE root *<i>ten-</i> &quot;to stretch.&quot; Related: <i>Pertained</i>; <i>pertaining</i>.</blockquote>
-<div class="wn">Etymological Wordnet: fro:partenir</div>
-<div class="said">per- ← <i>per</i> &quot;through&quot;<br>tain ← <i>tenere</i> &quot;to hold&quot;</div></td>
+<td>sus ≠ sub, suc, suf, sug, sup, sur <span class="ru">(assim)</span><br>tain ≠ tent, ten <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/sustainable" target="_blank" rel="noopener">etymonline: sustainable</a> · <a href="https://www.etymonline.com/word/sustain" target="_blank" rel="noopener">sustain</a>
+<blockquote>sustainable (adj.),1610s, &quot;bearable,&quot; from <i>sustain</i> + <i>-able</i>.</blockquote><blockquote class="hop">sustain: sustain (v.),c. 1300, &quot;give support to,&quot; from stem of Old French <i>sostenir</i> &quot;hold up, bear; suffer, endure&quot; (13c.), from Latin <i>sustinere</i> &quot;hold up, hold upright; furnish with means of support; bear, undergo, endure,&quot; from assimilated form of <i>sub</i> &quot;up from below&quot; (see <i>sub-</i>) + <i>tenere</i> &quot;to hold,&quot; from PIE root *<i>ten-</i> &quot;to stretch.&quot; Meaning &quot;continue, keep up&quot; (an action, etc.) is from early 14c.</blockquote>
+<div class="wn">Etymological Wordnet: eng:-able, eng:sustain</div>
+<div class="said">sus- ← <i>sub</i> &quot;up from below&quot;<br>tain ← <i>sostenir</i> &quot;hold up, bear; suffer, endure&quot;</div></td>
 <td class="ok">☐</td></tr>
 </tbody></table></section>
 <section id="r-cred"><h2><span class="rt">cred</span> <span class="mn">believe</span> <span class="lg">Latin</span> <span class="ct">3 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 78 “cred (believe)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>incredible</b><div class="d">beyond belief or understanding</div></td>
+<tr><td>1</td><td><b>incredible</b><div class="d">so amazing that it is hard to believe</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">not</span> + <span class="pt root">cred</span> <span class="pm">believe</span> + <span class="pt suf">-ible</span> <span class="pm">capable of being</span>
 
 <div class="pc">in-: the cited entry<br>cred: concepts-data.js · chapter 78 “cred (believe)” (title)<br>-ible: concepts-data.js · chapter 43 “-able / -ible (capable of being)” (title)</div></td>
@@ -1011,7 +1011,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fro:credence</div>
 <div class="said">cred ← <i>credere</i> &quot;believe, trust&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>credible</b><div class="d">capable of being believed</div></td>
+<tr><td>3</td><td><b>credible</b><div class="d">easy to believe and trust</div></td>
 <td><span class="pt root">cred</span> <span class="pm">believe</span> + <span class="pt suf">-ible</span> <span class="pm">capable of being</span>
 
 <div class="pc">cred: concepts-data.js · chapter 78 “cred (believe)” (title)<br>-ible: concepts-data.js · chapter 43 “-able / -ible (capable of being)” (title)</div></td>
@@ -1037,7 +1037,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: lat:epigramma</div>
 <div class="said">epi- ← <i>epi</i> &quot;on&quot;<br>gram ← <i>epigramma</i> &quot;inscription (especially in verse) on a tomb, public monument, etc.; a written estimate&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>program</b><div class="d">a series of steps to be carried out or goals to be accomplished</div></td>
+<tr><td>2</td><td><b>program</b><div class="d">a show on television or radio</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">forth</span> + <span class="pt root">gram</span> <span class="pm">write</span>
 
 <div class="pc">pro-: the cited entry<br>gram: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1048,7 +1048,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fra:programme</div>
 <div class="said">pro- ← <i>pro</i> &quot;forth&quot;<br>gram ← <i>programma</i> &quot;a written public notice&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>paragraph</b><div class="d">one of several distinct subdivisions of a text intended to separate ideas; the beginning is usually marked by a new indented line</div></td>
+<tr><td>3</td><td><b>paragraph</b><div class="d">a block of sentences that starts on its own line and keeps to one main idea</div></td>
 <td><span class="pt pre">para-</span> <span class="pm">beside</span> + <span class="pt root">graph</span> <span class="pm">write</span>
 
 <div class="pc">para-: the cited entry<br>graph: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1122,7 +1122,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-path"><h2><span class="rt">pathy / path</span> <span class="mn">suffering / feeling / disease</span> <span class="lg">Greek</span> <span class="ct">4 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 60 “path / pathy (suffering / feeling / disease)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>pathology</b><div class="d">the branch of medical science that studies the causes and nature and effects of diseases</div></td>
+<tr><td>1</td><td><b>pathology</b><div class="d">the science that studies diseases, their causes and their effects</div></td>
 <td><span class="pt root">path</span> <span class="pm">disease</span> + <span class="pt suf">-ology</span> <span class="pm">study of</span>
 
 <div class="pc">path: concepts-data.js · chapter 60 “path / pathy (suffering / feeling / disease)” (title)<br>-ology: concepts-data.js · chapter 47 “-ology / -ologist / -ographer (study of)” (title)</div></td>
@@ -1133,7 +1133,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">path ← <i>pathologia</i> &quot;study of disease&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>sympathy</b><div class="d">an inclination to support or be loyal to or to agree with an opinion</div></td>
+<tr><td>2</td><td><b>sympathy</b><div class="d">a feeling of caring and being sorry for someone who is sad or hurting</div></td>
 <td><span class="pt pre">sym-</span> <span class="pm">together</span> + <span class="pt root">pathy</span> <span class="pm">feeling</span>
 
 <div class="pc">sym-: the cited entry<br>pathy: concepts-data.js · chapter 60 “path / pathy (suffering / feeling / disease)” (title)</div></td>
@@ -1155,7 +1155,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: grc:ἀντιπάθεια</div>
 <div class="said">anti- ← <i>anti</i> &quot;opposite, against&quot;<br>pathy ← <i>antipathes</i> &quot;opposed in feeling, having opposite feeling; in return for suffering&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>pathologist</b><div class="d">a doctor who specializes in medical diagnosis</div></td>
+<tr><td>4</td><td><b>pathologist</b><div class="d">a doctor who studies body tissue and fluids to find out what illness someone has</div></td>
 <td><span class="pt root">path</span> <span class="pm">disease</span> + <span class="pt suf">-ologist</span> <span class="pm">study of</span>
 
 <div class="pc">path: concepts-data.js · chapter 60 “path / pathy (suffering / feeling / disease)” (title)<br>-ologist: concepts-data.js · chapter 47 “-ology / -ologist / -ographer (study of)” (title)</div></td>
@@ -1196,7 +1196,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-morph"><h2><span class="rt">morph</span> <span class="mn">form / shape</span> <span class="lg">Greek</span> <span class="ct">5 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 62 “morph (form / shape)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>morphology</b><div class="d">the branch of biology that deals with the structure of animals and plants</div></td>
+<tr><td>1</td><td><b>morphology</b><div class="d">the study of the shapes and structures of living things</div></td>
 <td><span class="pt root">morph</span> <span class="pm">shape</span> + <span class="pt suf">-ology</span> <span class="pm">study of</span>
 
 <div class="pc">morph: concepts-data.js · chapter 62 “morph (form / shape)” (title)<br>-ology: concepts-data.js · chapter 47 “-ology / -ologist / -ographer (study of)” (title)</div></td>
@@ -1255,7 +1255,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-scop"><h2><span class="rt">scope / scop</span> <span class="mn">see / examine</span> <span class="lg">Greek</span> <span class="ct">1 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 63 “scop / scope (see / examine)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>periscope</b><div class="d">an optical instrument that provides a view of an otherwise obstructed field</div></td>
+<tr><td>1</td><td><b>periscope</b><div class="d">a tube with mirrors inside that lets you see over things in your way</div></td>
 <td><span class="pt pre">peri-</span> <span class="pm">around</span> + <span class="pt root">scope</span> <span class="pm">see</span>
 
 <div class="pc">peri-: the cited entry<br>scope: concepts-data.js · chapter 63 “scop / scope (see / examine)” (title)</div></td>
@@ -1270,18 +1270,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-log"><h2><span class="rt">logue / logy / log</span> <span class="mn">word / reason / study</span> <span class="lg">Greek</span> <span class="ct">2 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>epilogue</b><div class="d">a short speech (often in verse) addressed directly to the audience by an actor at the end of a play</div></td>
-<td><span class="pt pre">epi-</span> <span class="pm">upon</span> + <span class="pt root">logue</span> <span class="pm">word</span>
-
-<div class="pc">epi-: the cited entry<br>logue: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</div></td>
-<td>Greek <i>epilogos</i></td>
-<td>logue ≠ logy, log <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/epilogue" target="_blank" rel="noopener">etymonline: epilogue</a>
-<blockquote>epilogue (n.),early 15c., from Middle French <i>epilogue</i> (13c.), from Latin <i>epilogus</i> from Greek <i>epilogos</i> &quot;a conclusion, conclusion of a speech, inference,&quot; from <i>epi</i> &quot;upon, in addition&quot; (see <i>epi-</i>) + <i>logos</i> &quot;a speaking&quot; (see <i>-logy</i>).</blockquote>
-<div class="wn">Etymological Wordnet: fra:épilogue</div>
-<div class="said">epi- ← <i>epi</i> &quot;upon, in addition&quot;<br>logue ← <i>epilogos</i> &quot;a conclusion, conclusion of a speech, inference&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>prologue</b><div class="d">an introduction to a play</div></td>
+<tr><td>1</td><td><b>prologue</b><div class="d">an opening part that comes before the main story of a play or book</div></td>
 <td><span class="pt pre">pro-</span> <span class="pm">before</span> + <span class="pt root">logue</span> <span class="pm">word</span>
 
 <div class="pc">pro-: the cited entry<br>logue: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</div></td>
@@ -1291,6 +1280,17 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <blockquote>prologue (n.),early 14c., from Old French <i>prologue</i> (12c.) and directly from Latin <i>prologus</i> from Greek <i>prologos</i> &quot;preface to a play, speaker of a prologue,&quot; literally &quot;a speech beforehand,&quot; from <i>pro</i> &quot;before&quot; (see <i>pro-</i>) + <i>logos</i> &quot;discourse, speech,&quot; from <i>legein</i> &quot;to speak,&quot; from PIE root *<i>leg-</i> (1) &quot;to collect, gather,&quot; with derivatives meaning &quot;to speak (to 'pick out words').&quot;</blockquote>
 
 <div class="said">pro- ← <i>pro</i> &quot;before&quot;<br>logue ← <i>prologos</i> &quot;preface to a play, speaker of a prologue&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>2</td><td><b>epilogue</b><div class="d">a short speech (often in verse) addressed directly to the audience by an actor at the end of a play</div></td>
+<td><span class="pt pre">epi-</span> <span class="pm">upon</span> + <span class="pt root">logue</span> <span class="pm">word</span>
+
+<div class="pc">epi-: the cited entry<br>logue: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</div></td>
+<td>Greek <i>epilogos</i></td>
+<td>logue ≠ logy, log <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/epilogue" target="_blank" rel="noopener">etymonline: epilogue</a>
+<blockquote>epilogue (n.),early 15c., from Middle French <i>epilogue</i> (13c.), from Latin <i>epilogus</i> from Greek <i>epilogos</i> &quot;a conclusion, conclusion of a speech, inference,&quot; from <i>epi</i> &quot;upon, in addition&quot; (see <i>epi-</i>) + <i>logos</i> &quot;a speaking&quot; (see <i>-logy</i>).</blockquote>
+<div class="wn">Etymological Wordnet: fra:épilogue</div>
+<div class="said">epi- ← <i>epi</i> &quot;upon, in addition&quot;<br>logue ← <i>epilogos</i> &quot;a conclusion, conclusion of a speech, inference&quot;</div></td>
 <td class="ok">☐</td></tr>
 </tbody></table></section>
 <section id="r-phil"><h2><span class="rt">philia / phile / phil</span> <span class="mn">love</span> <span class="lg">Greek</span> <span class="ct">1 words</span></h2>
@@ -1311,7 +1311,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-gen"><h2><span class="rt">genesis / genic / gen</span> <span class="mn">birth / origin / produce</span> <span class="lg">Greek</span> <span class="ct">5 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 66 “gen / genesis (birth / origin / produce)” (title)</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>antigen</b><div class="d">any substance (as a toxin or enzyme) that stimulates an immune response in the body (especially the production of antibodies)</div></td>
+<tr><td>1</td><td><b>antigen</b><div class="d">a substance, often from a germ, that makes the body fight back</div></td>
 <td><span class="pt pre">anti-</span> <span class="pm">against</span> + <span class="pt root">gen</span> <span class="pm">birth</span>
 
 <div class="pc">anti-: the cited entry<br>gen: concepts-data.js · chapter 66 “gen / genesis (birth / origin / produce)” (title)</div></td>
@@ -1322,18 +1322,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fra:antigène</div>
 <div class="said">anti- ← <i>anti-</i> &quot;against&quot;<br>gen ← named as <i>-gen</i>; glossed in congener: <i>genus</i> &quot;race, kind&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>polygenic</b><div class="d">of or relating to an inheritable character that is controlled by several genes at once; of or related to or determined by polygenes</div></td>
-<td><span class="pt pre">poly-</span> <span class="pm">many</span> + <span class="pt root">genic</span> <span class="pm">birth</span>
-
-<div class="pc">poly-: concepts-data.js · chapter 40 “poly- / multi- / omni- / pan- (many / all)” · card “poly- = Many (Greek)”<br>genic: concepts-data.js · chapter 66 “gen / genesis (birth / origin / produce)” (title)</div></td>
-<td>Greek</td>
-<td>genic ≠ genesis, gen <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/polygenic" target="_blank" rel="noopener">etymonline: polygenic</a> · <a href="https://www.etymonline.com/word/congener" target="_blank" rel="noopener">congener</a>
-<blockquote>polygenic (adj.),1823, from <i>poly-</i> + <i>-genic</i>.</blockquote>
-<div class="wn">Etymological Wordnet: eng:-genic, eng:poly-</div>
-<div class="said">poly- ← <i>poly-</i><br>genic ← named as <i>-genic</i>; glossed in congener: <i>genus</i> &quot;race, kind&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>ingenious</b><div class="d">showing inventiveness and skill</div></td>
+<tr><td>2</td><td><b>ingenious</b><div class="d">very clever and full of new ideas</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">gen</span> <span class="pm">birth</span> + <span class="pt suf">-ious</span> <span class="pm">full of</span>
 
 <div class="pc">in-: the cited entry<br>gen: concepts-data.js · chapter 66 “gen / genesis (birth / origin / produce)” (title)<br>-ious: concepts-data.js · chapter 42 “-ous / -ious / -eous / -uous (full of / having quality)” (title)</div></td>
@@ -1343,6 +1332,17 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <blockquote>ingenious (adj.),early 15c., &quot;intellectual, talented,&quot; from Middle French <i>ingénieux</i> &quot;clever, ingenious&quot; (Old French <i>engeignos</i>), from Latin <i>ingeniosus</i> &quot;of good natural capacity, full of intellect, clever, gifted with genius,&quot; from <i>ingenium</i> &quot;innate qualities, ability; inborn character,&quot; literally &quot;that which is inborn,&quot; from <i>in-</i> &quot;in&quot; (from PIE root *<i>en</i> &quot;in&quot;) + <i>gignere</i> from PIE *<i>gen(e)-yo-</i> suffixed form of root *<i>gene-</i> &quot;give birth, beget.&quot;,Sense of &quot;skillful, crafty, clever at contrivance&quot; first recor</blockquote>
 <div class="wn">Etymological Wordnet: lat:ingeniosus</div>
 <div class="said">in- ← <i>in-</i> &quot;in&quot;<br>gen ← <i>ingenium</i> &quot;innate qualities, ability; inborn character&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>3</td><td><b>polygenic</b><div class="d">of or relating to an inheritable character that is controlled by several genes at once; of or related to or determined by polygenes</div></td>
+<td><span class="pt pre">poly-</span> <span class="pm">many</span> + <span class="pt root">genic</span> <span class="pm">birth</span>
+
+<div class="pc">poly-: concepts-data.js · chapter 40 “poly- / multi- / omni- / pan- (many / all)” · card “poly- = Many (Greek)”<br>genic: concepts-data.js · chapter 66 “gen / genesis (birth / origin / produce)” (title)</div></td>
+<td>Greek</td>
+<td>genic ≠ genesis, gen <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/polygenic" target="_blank" rel="noopener">etymonline: polygenic</a> · <a href="https://www.etymonline.com/word/congener" target="_blank" rel="noopener">congener</a>
+<blockquote>polygenic (adj.),1823, from <i>poly-</i> + <i>-genic</i>.</blockquote>
+<div class="wn">Etymological Wordnet: eng:-genic, eng:poly-</div>
+<div class="said">poly- ← <i>poly-</i><br>genic ← named as <i>-genic</i>; glossed in congener: <i>genus</i> &quot;race, kind&quot;</div></td>
 <td class="ok">☐</td></tr>
 <tr><td>4</td><td><b>ingenuous</b><div class="d">characterized by an inability to mask your feelings; not devious</div></td>
 <td><span class="pt pre">in-</span> <span class="pm">in</span> + <span class="pt root">gen</span> <span class="pm">birth</span> + <span class="pt suf">-uous</span> <span class="pm">full of</span>
@@ -1385,7 +1385,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-tele"><h2><span class="rt">tele</span> <span class="mn">Far</span> <span class="lg">Greek</span> <span class="ct">8 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>telegraph</b><div class="d">apparatus used to communicate at a distance over a wire (usually in Morse code)</div></td>
+<tr><td>1</td><td><b>telegraph</b><div class="d">an old machine that sent messages along wires using clicks of code</div></td>
 <td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">graph</span> <span class="pm">write</span>
 
 <div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>graph: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1396,7 +1396,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: fra:télégraphe</div>
 <div class="said">tele ← <i>télé-</i> &quot;far&quot;<br>graph ← named as <i>-graphy</i>; glossed in autograph: <i>autographos</i> &quot;written with one's own hand&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>telepathy</b><div class="d">communication between minds</div></td>
+<tr><td>2</td><td><b>telepathy</b><div class="d">sending thoughts from one mind to another without speaking</div></td>
 <td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">pathy</span> <span class="pm">suffering</span>
 
 <div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>pathy: concepts-data.js · chapter 60 “path / pathy (suffering / feeling / disease)” (title)</div></td>
@@ -1407,7 +1407,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-pathy, eng:tele-</div>
 <div class="said">tele ← named as <i>tele-</i>; glossed in telegraph: <i>télé-</i> &quot;far&quot;<br>pathy ← named as <i>-pathy</i>; glossed in antipathy: <i>antipathes</i> &quot;opposed in feeling, having opposite feeling; in return for suffering&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>telescope</b><div class="d">a magnifier of images of distant objects</div></td>
+<tr><td>3</td><td><b>telescope</b><div class="d">a tube with lenses that makes faraway things look bigger and closer</div></td>
 <td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">scope</span> <span class="pm">see</span>
 
 <div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>scope: concepts-data.js · chapter 63 “scop / scope (see / examine)” (title)</div></td>
@@ -1418,18 +1418,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-scope, eng:tele-</div>
 <div class="said">tele ← <i>teleskopos</i> &quot;far-seeing&quot;<br>scope ← <i>teleskopos</i> &quot;far-seeing&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>telegram</b><div class="d">a message transmitted by telegraph</div></td>
-<td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">gram</span> <span class="pm">write</span>
-
-<div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>gram: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
-<td>Greek</td>
-<td>gram ≠ grapher, graphy, graph <span class="ru">(form)</span></td>
-<td><a href="https://www.etymonline.com/word/telegram" target="_blank" rel="noopener">etymonline: telegram</a> · <a href="https://www.etymonline.com/word/telegraph" target="_blank" rel="noopener">telegraph</a> · <a href="https://www.etymonline.com/word/autograph" target="_blank" rel="noopener">autograph</a>
-<blockquote>telegram (n.),&quot;telegraphic dispatch,&quot; according to Bartlett's 1859 edition a coinage of E. Peshine Smith of Rochester, N.Y., from <i>tele-</i> as in <i>telegraph</i> + <i>-gram</i> and introduced in the Albany &quot;Evening Journal&quot; of April 6, 1852.</blockquote><blockquote class="hop">telegraph: telegraph (n.),1794, &quot;semaphor apparatus&quot; (hence the <i>Telegraph Hill</i> in many cities), literally &quot;that which writes at a distance,&quot; from French <i>télégraphe</i> from <i>télé-</i> &quot;far&quot; (from Greek <i>tele-</i>; see <i>tele-</i>) + <i>-graphe</i> (see <i>-graphy</i>).</blockquote>
-<div class="wn">Etymological Wordnet: eng:-gram, eng:tele-</div>
-<div class="said">tele ← <i>télé-</i> &quot;far&quot;<br>gram ← named as <i>-gram</i>; glossed in autograph: <i>autographos</i> &quot;written with one's own hand&quot;</div></td>
-<td class="ok">☐</td></tr>
-<tr><td>5</td><td><b>telephone</b><div class="d">electronic equipment that converts sound into electrical signals that can be transmitted over distances and then converts received signals back into sounds</div></td>
+<tr><td>4</td><td><b>telephone</b><div class="d">a device you use to talk to someone who is far away</div></td>
 <td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">phone</span> <span class="pm">sound</span>
 
 <div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>phone: concepts-data.js · chapter 59 “phon / phone (sound / voice)” (title)</div></td>
@@ -1440,7 +1429,18 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-phone, eng:tele-</div>
 <div class="said">tele ← <i>télé-</i> &quot;far&quot;<br>phone ← <i>phone</i> &quot;sound, voice&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>6</td><td><b>teleport</b><div class="d">transport by dematerializing at one point and assembling at another</div></td>
+<tr><td>5</td><td><b>telegram</b><div class="d">a short message sent long ago by electric signals over wires and delivered on paper</div></td>
+<td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">gram</span> <span class="pm">write</span>
+
+<div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>gram: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
+<td>Greek</td>
+<td>gram ≠ grapher, graphy, graph <span class="ru">(form)</span></td>
+<td><a href="https://www.etymonline.com/word/telegram" target="_blank" rel="noopener">etymonline: telegram</a> · <a href="https://www.etymonline.com/word/telegraph" target="_blank" rel="noopener">telegraph</a> · <a href="https://www.etymonline.com/word/autograph" target="_blank" rel="noopener">autograph</a>
+<blockquote>telegram (n.),&quot;telegraphic dispatch,&quot; according to Bartlett's 1859 edition a coinage of E. Peshine Smith of Rochester, N.Y., from <i>tele-</i> as in <i>telegraph</i> + <i>-gram</i> and introduced in the Albany &quot;Evening Journal&quot; of April 6, 1852.</blockquote><blockquote class="hop">telegraph: telegraph (n.),1794, &quot;semaphor apparatus&quot; (hence the <i>Telegraph Hill</i> in many cities), literally &quot;that which writes at a distance,&quot; from French <i>télégraphe</i> from <i>télé-</i> &quot;far&quot; (from Greek <i>tele-</i>; see <i>tele-</i>) + <i>-graphe</i> (see <i>-graphy</i>).</blockquote>
+<div class="wn">Etymological Wordnet: eng:-gram, eng:tele-</div>
+<div class="said">tele ← <i>télé-</i> &quot;far&quot;<br>gram ← named as <i>-gram</i>; glossed in autograph: <i>autographos</i> &quot;written with one's own hand&quot;</div></td>
+<td class="ok">☐</td></tr>
+<tr><td>6</td><td><b>teleport</b><div class="d">to move instantly from one place to another, as in science fiction</div></td>
 <td><span class="pt root">tele</span> <span class="pm">far</span> + <span class="pt root">port</span> <span class="pm">carry</span>
 
 <div class="pc">tele: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “tele- = Far”<br>port: concepts-data.js · chapter 73 “port (carry)” (title)</div></td>
@@ -1477,7 +1477,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-micro"><h2><span class="rt">micro</span> <span class="mn">small</span> <span class="lg">Greek</span> <span class="ct">4 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “micro- vs macro-”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>microphone</b><div class="d">device for converting sound waves into electrical energy</div></td>
+<tr><td>1</td><td><b>microphone</b><div class="d">a tool that picks up your voice so it can be made louder or recorded</div></td>
 <td><span class="pt root">micro</span> <span class="pm">small</span> + <span class="pt root">phone</span> <span class="pm">sound</span>
 
 <div class="pc">micro: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “micro- vs macro-”<br>phone: concepts-data.js · chapter 59 “phon / phone (sound / voice)” (title)</div></td>
@@ -1525,7 +1525,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-auto"><h2><span class="rt">auto</span> <span class="mn">Self</span> <span class="lg">Greek</span> <span class="ct">1 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “auto- = Self”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>autograph</b><div class="d">something written by one's own hand</div></td>
+<tr><td>1</td><td><b>autograph</b><div class="d">a famous person's name signed in their own handwriting</div></td>
 <td><span class="pt root">auto</span> <span class="pm">self</span> + <span class="pt root">graph</span> <span class="pm">write</span>
 
 <div class="pc">auto: concepts-data.js · chapter 35 “auto- / tele- / micro- / macro- / mega-” · card “auto- = Self”<br>graph: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1540,7 +1540,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-bio"><h2><span class="rt">bio</span> <span class="mn">Life</span> <span class="lg">Greek</span> <span class="ct">7 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “bio- = Life”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>biology</b><div class="d">the science that studies living organisms</div></td>
+<tr><td>1</td><td><b>biology</b><div class="d">the study of living things such as plants and animals</div></td>
 <td><span class="pt root">bio</span> <span class="pm">life</span> + <span class="pt root">logy</span> <span class="pm">study</span>
 
 <div class="pc">bio: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “bio- = Life”<br>logy: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</div></td>
@@ -1551,7 +1551,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-logy, eng:bio-</div>
 <div class="said">bio ← <i>bios</i> &quot;life, one's life, lifetime&quot;<br>logy ← <i>-logy</i> &quot;study of&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>biography</b><div class="d">an account of the series of events making up a person's life</div></td>
+<tr><td>2</td><td><b>biography</b><div class="d">the true story of a person's life, written by someone else</div></td>
 <td><span class="pt root">bio</span> <span class="pm">life</span> + <span class="pt root">graphy</span> <span class="pm">write</span>
 
 <div class="pc">bio: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “bio- = Life”<br>graphy: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1562,7 +1562,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">bio ← <i>biographia</i> &quot;description of life&quot;<br>graphy ← <i>biographia</i> &quot;description of life&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>biologist</b><div class="d">in biology, a scientist who studies living organisms</div></td>
+<tr><td>3</td><td><b>biologist</b><div class="d">a scientist who studies living things</div></td>
 <td><span class="pt root">bio</span> <span class="pm">life</span> + <span class="pt root">log</span> <span class="pm">study</span> + <span class="pt suf">-ist</span> <span class="pm">practitioner or believer</span>
 
 <div class="pc">bio: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “bio- = Life”<br>log: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)<br>-ist: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” · card “-ist (Greek) = Practitioner or Believer”</div></td>
@@ -1573,7 +1573,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">bio ← <i>bios</i> &quot;life, one's life, lifetime&quot;<br>log ← <i>-logy</i> &quot;study of&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>4</td><td><b>biographer</b><div class="d">someone who writes an account of a person's life</div></td>
+<tr><td>4</td><td><b>biographer</b><div class="d">a person who writes the true story of someone else's life</div></td>
 <td><span class="pt root">bio</span> <span class="pm">life</span> + <span class="pt root">grapher</span> <span class="pm">write</span>
 
 <div class="pc">bio: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “bio- = Life”<br>grapher: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1621,7 +1621,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-geo"><h2><span class="rt">geo</span> <span class="mn">Earth</span> <span class="lg">Greek</span> <span class="ct">7 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “geo- = Earth”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>geology</b><div class="d">a science that deals with the history of the earth as recorded in rocks</div></td>
+<tr><td>1</td><td><b>geology</b><div class="d">the study of rocks and how the earth has changed over time</div></td>
 <td><span class="pt root">geo</span> <span class="pm">earth</span> + <span class="pt root">logy</span> <span class="pm">study</span>
 
 <div class="pc">geo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “geo- = Earth”<br>logy: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)</div></td>
@@ -1632,7 +1632,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">geo ← <i>geo-</i> &quot;earth&quot;<br>logy ← named as <i>-logy</i>; glossed in biology: <i>-logy</i> &quot;study of&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>geography</b><div class="d">study of the earth's surface; includes people's responses to topography and climate and soil and vegetation</div></td>
+<tr><td>2</td><td><b>geography</b><div class="d">the study of the earth's land, seas, weather and people</div></td>
 <td><span class="pt root">geo</span> <span class="pm">earth</span> + <span class="pt root">graphy</span> <span class="pm">write</span>
 
 <div class="pc">geo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “geo- = Earth”<br>graphy: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1643,7 +1643,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 
 <div class="said">geo ← <i>geographia</i> &quot;description of the earth's surface&quot;<br>graphy ← <i>geographia</i> &quot;description of the earth's surface&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>geologist</b><div class="d">a specialist in geology</div></td>
+<tr><td>3</td><td><b>geologist</b><div class="d">a scientist who studies rocks and how the earth formed and changes</div></td>
 <td><span class="pt root">geo</span> <span class="pm">earth</span> + <span class="pt root">log</span> <span class="pm">study</span> + <span class="pt suf">-ist</span> <span class="pm">practitioner or believer</span>
 
 <div class="pc">geo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “geo- = Earth”<br>log: concepts-data.js · chapter 64 “log / logy (word / reason / study)” (title)<br>-ist: concepts-data.js · chapter 49 “Agent Suffixes: -er / -or / -ist / -ian / -eur / -eer” · card “-ist (Greek) = Practitioner or Believer”</div></td>
@@ -1713,7 +1713,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-genic, eng:photo-</div>
 <div class="said">photo ← <i>photo-</i> &quot;light&quot;<br>genic ← <i>-genic</i> &quot;produced by&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>2</td><td><b>photograph</b><div class="d">a representation of a person or scene in the form of a print or transparent slide; recorded by a camera on light-sensitive material</div></td>
+<tr><td>2</td><td><b>photograph</b><div class="d">a picture made by a camera</div></td>
 <td><span class="pt root">photo</span> <span class="pm">light</span> + <span class="pt root">graph</span> <span class="pm">write</span>
 
 <div class="pc">photo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “photo- = Light”<br>graph: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1724,7 +1724,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <div class="wn">Etymological Wordnet: eng:-graph, eng:photo-</div>
 <div class="said">photo ← <i>photo-</i> &quot;light&quot;<br>graph ← <i>-graph</i> &quot;instrument for recording; something written&quot;</div></td>
 <td class="ok">☐</td></tr>
-<tr><td>3</td><td><b>photographer</b><div class="d">someone who takes photographs professionally</div></td>
+<tr><td>3</td><td><b>photographer</b><div class="d">someone who takes pictures with a camera, often as a job</div></td>
 <td><span class="pt root">photo</span> <span class="pm">light</span> + <span class="pt root">grapher</span> <span class="pm">write</span>
 
 <div class="pc">photo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “photo- = Light”<br>grapher: concepts-data.js · chapter 58 “graph / gram (write / record)” (title)</div></td>
@@ -1744,7 +1744,7 @@ blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--line);font-s
 <section id="r-thermo"><h2><span class="rt">thermo</span> <span class="mn">Heat</span> <span class="lg">Greek</span> <span class="ct">3 words</span></h2>
 <p class="cite">Meaning: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “thermo- = Heat”</p>
 <table><thead><tr><th>#</th><th>Word</th><th>Parts → meanings</th><th>Origin</th><th>Confusable</th><th>Source (what it says)</th><th>OK?</th></tr></thead><tbody>
-<tr><td>1</td><td><b>thermometer</b><div class="d">measuring instrument for measuring temperature</div></td>
+<tr><td>1</td><td><b>thermometer</b><div class="d">a tool that shows how hot or cold something is</div></td>
 <td><span class="pt root">thermo</span> <span class="pm">heat</span> + <span class="pt suf">-meter</span> <span class="pm">measure</span>
 
 <div class="pc">thermo: concepts-data.js · chapter 36 “bio- / geo- / photo- / hydro- / thermo-” · card “thermo- = Heat”<br>-meter: concepts-data.js · chapter 48 “Medical Suffixes: -itis / -osis / -ectomy / -plasty / -scope / -meter” · card “-scope and -meter”</div></td>

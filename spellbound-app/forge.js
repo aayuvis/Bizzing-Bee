@@ -139,7 +139,7 @@
   function forge() {
     if (!G || G.phase !== 'forge') return;
     var r = cur(), C = CORE();
-    if (nextEmpty() >= 0) { G.msg = { kind: 'info', text: 'Fill every slot first — this word has ' + r.parts.length + ' parts.' }; draw(); return; }
+    if (nextEmpty() >= 0) { G.msg = { kind: 'info', text: 'Fill every slot first: this word has ' + r.parts.length + ' parts.' }; draw(); return; }
     G.tries++;
     var res = C.grade(r, G.slots);
     if (res.ok) {
@@ -183,7 +183,7 @@
     var r = cur(), t = (G.typed || '').trim().toLowerCase(); if (!t) return;
     if (t === r.w) {
       record(r);
-      if (G.lv === 'champ') { G.phase = 'mark'; G.cuts = {}; G.caret = 1; G.msg = { kind: 'info', text: 'Right! Now mark where the parts join — tap between letters (or ← → and Space), then Check.' }; ding(true); draw(); return; }
+      if (G.lv === 'champ') { G.phase = 'mark'; G.cuts = {}; G.caret = 1; G.msg = { kind: 'info', text: 'Right! Now mark where the parts join: tap between the letters, or use the arrow keys and Space.' }; ding(true); draw(); return; }
       resolve(G.firstForge, true);
       return;
     }
@@ -258,12 +258,12 @@
     var shelf = function (lang) {
       return '<div class="fg-shelf"><div class="fg-shelf-h">' + lang + ' roots</div><div class="fg-plaques">' + roots.filter(function (r) { return r.lang === lang; }).map(function (r) {
         var R = f.codex[r.id] || {}, later = Object.keys(R).filter(function (w) { return R[w].l; }).length, m = f.mastered[r.id], met = f.met[r.id];
-        return '<div class="fg-plaque' + (m ? ' gold' : met ? ' met' : '') + '" title="' + esc(r.forms.join(' / ') + ' — ' + r.meanFull) + '"><b>' + esc(r.id) + '</b><span>' + esc(r.mean) + '</span><i>' + (m ? 'mastered' : later + ' of 3') + '</i></div>';
+        return '<div class="fg-plaque' + (m ? ' gold' : met ? ' met' : '') + '" title="' + esc(r.forms.join(' / ') + ' — ' + r.meanFull) + '"><b>' + esc(r.id) + '</b><span>' + esc(r.mean) + '</span><i>' + (m ? 'mastered' : later ? later + ' right' : '') + '</i></div>';
       }).join('') + '</div></div>';
     };
-    return '<div class="fg-codex" role="dialog" aria-label="The Codex"><div class="fg-codex-h">The Codex</div>' +
+    return '<div class="fg-codex" role="region" aria-label="The Codex">' +
       '<p class="fg-codex-sub">A root is mastered when you spell three different words with it right on a later day. Spelling counts from Hard and Champ.</p>' +
-      shelf('Latin') + shelf('Greek') + '<div class="fg-row"><button type="button" class="fg-btn go" data-fg="codexClose">Back to the forge</button></div></div>';
+      shelf('Latin') + shelf('Greek') + '</div>';
   }
 
   /* ------------------------------------------------------------------ the miss card */
@@ -283,19 +283,20 @@
 
   /* ------------------------------------------------------------------ drawing */
   function plate() { try { if (window.SB_PLATE) return SB_PLATE('forge'); } catch (e) {} return 'app-art/stage/forge-' + (/dusk/.test(document.documentElement.getAttribute('data-mode') || '') ? 'night' : 'day') + '.webp'; }
-  function heatHTML() {
-    var h = G ? Math.round((G.heat || 0) * 100) : 0;
-    return '<div class="fg-heat" role="img" aria-label="Forge heat ' + h + '%"><span class="fg-stat-h">Heat</span><div class="fg-heat-bar"><i style="width:' + h + '%"></i></div><b>' + (G ? G.right : 0) + ' / ' + (G ? G.words.length : 0) + '</b></div>';
+  /* THE LOOK (24 Dec 2026, saga2.css "THE LOOK"): the way out · the name and the round as blocks · how many forged */
+  var X = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  function inPlay() { return !!G && G.phase !== 'howto' && G.phase !== 'result' && G.phase !== 'codex' && G.phase !== 'empty'; }
+  function hudHTML() {
+    var play = inPlay(), end = G && G.phase === 'result';
+    return { left: '<button type="button" class="sg-exit fg-back" data-fg="back" aria-label="Close Word Forge">' + X + '</button>',
+      center: '<div class="sg-mid"><h1 class="sg-st-title">' + (G && G.phase === 'codex' ? 'The Codex' : 'Word Forge') + '</h1>' + (play ? SGUI.prog(G.i, G.words.length) : end ? '' : chip()) + '</div>',
+      right: play ? '<span class="sg-st-n fg-heat">' + G.right + '</span><span class="sg-st-t">forged</span>' : end ? '<span class="sg-st-n fg-heat">' + LVN[G.lv] + '</span>' : '' };
   }
   function meaningHTML() {
-    var r = cur();
-    if (!r || !G || G.phase === 'howto' || G.phase === 'result') return '<div class="fg-mean"><span class="fg-stat-h">Meaning</span><span class="fg-mean-t">Hear a word, forge it from its parts.</span></div>';
-    return '<div class="fg-mean"><span class="fg-stat-h">Meaning' + (r.origin ? '<span class="fg-org"> · from ' + esc(r.origin) + '</span>' : '') + '</span><span class="fg-mean-t" data-live-prompt>' + esc(mask(r.d, r.w)) + '</span></div>';
+    var r = cur(); if (!r || !inPlay()) return '';
+    return '<div class="fg-mean"><p class="fg-mean-t" data-live-prompt>' + esc(mask(r.d, r.w)) + '</p>' + (r.origin ? '<span class="fg-org">from ' + esc(r.origin) + '</span>' : '') + '</div>';
   }
-  function centreHTML() {
-    var inplay = G && G.phase !== 'howto' && G.phase !== 'result' && G.phase !== 'codex' && G.phase !== 'empty';
-    return '<div class="fg-title' + (inplay ? ' fg-inplay' : '') + '"><button type="button" class="fg-back" data-fg="back" aria-label="Back to Play"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="fg-name">Word Forge</span>' + chip() + '</div>';
-  }
+  function ember(cls) { return '<div class="' + (cls || 'sg-pal fg-pal') + '" aria-hidden="true">' + SGUI.hero('forge') + '</div>'; }
   function tileHTML(t, k) {
     return '<button type="button" class="fg-tile ' + t.k + (t.used ? ' used' : '') + '" data-fg="tile" data-id="' + t.id + '" ' + (t.used ? 'disabled aria-hidden="true"' : '') + ' aria-label="' + esc(t.s + ', ' + t.m) + ' (key ' + (k + 1) + ')"><span class="fg-key">' + (k + 1) + '</span><b>' + esc(t.s) + '</b><span class="fg-tm">' + esc(t.m) + '</span></button>';
   }
@@ -314,8 +315,7 @@
       (showWord ? '<div class="fg-word">' + esc(r.w) + '</div>' : '') +
       '<div class="fg-combine">' + esc(r.partMeanings.join(' + ')) + (showWord ? ' = <b>' + esc(r.w) + '</b>' : '') + '</div>' +
       (j.changes.length ? '<div class="fg-change">' + j.changes.map(function (c) { return esc(C.changeNote(c)); }).join(' · ') + '</div>' : '') + '</div>' : '';
-    return '<div class="fg-anvil-wrap' + (G.fx === 'fuse' && !reduced() ? ' sparks' : '') + '">' + (G.msg && G.phase === 'forge' ? msgHTML() : '') + '<svg class="fg-hammer" viewBox="0 0 64 64" aria-hidden="true"><rect x="29" y="22" width="6" height="36" rx="3" fill="#7a4a22"/><rect x="14" y="8" width="36" height="16" rx="4" fill="#5b5f66"/><rect x="14" y="8" width="36" height="5" rx="2.5" fill="#8a9099"/></svg>' +
-      '<div class="fg-anvil">' + slots + beat + '</div><svg class="fg-anvil-base" viewBox="0 0 200 40" aria-hidden="true" preserveAspectRatio="none"><path d="M10 4h180l-24 14h-36v18H70V18H34z" fill="#3d3a3f"/><path d="M10 4h180l-6 4H16z" fill="#6c6870"/></svg></div>';
+    return '<div class="fg-anvil-wrap' + (G.fx === 'fuse' && !reduced() ? ' sparks' : '') + '">' + slots + beat + (G.msg && G.phase === 'forge' ? msgHTML() : '') + '</div>';
   }
   function typeHTML() {
     var r = cur(); var coarse = false; try { coarse = matchMedia('(pointer:coarse)').matches; } catch (e) {}
@@ -338,20 +338,22 @@
     return '<div class="fg-msg ' + m.kind + '" data-live-prompt>' + (m.list ? m.list.map(function (t) { return '<div class="fg-why">' + em(t) + '</div>'; }).join('') : em(m.text)) + '</div>';
   }
   function playHTML() {
-    if (!G || G.phase === 'empty') return '<div class="fg-card"><div class="fg-h">The forge is cold</div><p>No words are ready for this level yet.</p></div>';
+    if (!G || G.phase === 'empty') return '<div class="fg-door"><div class="sg-big">The forge is cold</div><p class="sg-lead">No words are ready for this level yet.</p>' + ember('sg-herobox') + '</div>';
     if (G.phase === 'codex') return codexHTML();
     if (G.phase === 'howto') {
-      return '<div class="fg-card fg-howto"><div class="fg-h">Word Forge</div><p class="fg-sub">Spell any word, even one you have never seen, by knowing its parts.</p>' +
-        '<ol class="fg-steps"><li>Hear the word and read what it means.</li><li>Drag the parts onto the anvil — or press 1–9, then Enter.</li><li>Forge! A wrong part cracks off and tells you why.</li></ol>' +
-        '<p class="fg-note">' + (G.lv === 'easy' ? 'Easy is practice: the parts are all yours to place. Coins start at Medium.' : G.lv === 'medium' ? 'Medium mixes in look-alike parts. Forge most words first time to earn the round\'s coins.' : G.lv === 'hard' ? 'Hard: the root is on the anvil. Choose the front and end, then spell the word from memory.' : 'Champ: no tiles. Spell the word, then mark where its parts join.') + '</p>' +
-        '<div class="fg-row"><button type="button" class="fg-btn" data-fg="codex">Codex</button><button type="button" class="fg-btn go" data-fg="begin">Start</button></div></div>';
+      return '<div class="fg-door fg-howto"><div class="sg-big">Build it from its parts</div><p class="sg-lead">Know the parts and you can spell a word you have never seen.</p>' + ember('sg-herobox') +
+        '<ol class="sg-panel fg-steps"><li><b class="sg-ans-k">1</b><span>Hear the word and read what it means.</span></li><li><b class="sg-ans-k">2</b><span>Tap or drag its parts into place, or press 1 to 9.</span></li><li><b class="sg-ans-k">3</b><span>Forge it. A wrong part cracks off and says why.</span></li></ol>' +
+        '<p class="fg-note">' + (G.lv === 'easy' ? 'Easy is practice: the parts are all yours to place. Coins start at Medium.' : G.lv === 'medium' ? 'Medium mixes in look-alike parts. Forge most words first time to earn the round\'s coins.' : G.lv === 'hard' ? 'Hard: the root is in place. Choose the front and end, then spell the word from memory.' : 'Champ: no parts to pick. Spell the word, then mark where its parts join.') + '</p></div>';
     }
     if (G.phase === 'result') {
-      var pct = G.words.length ? G.right / G.words.length : 0;
-      var res = window.SGUI && SGUI.result ? SGUI.result({ title: pct >= 0.5 ? 'Well forged' : 'Keep the fire going', sub: (G.after && G.after.dropped ? 'Let\'s warm up on ' + LVN[G.after.level] + '. You can move back up any time.' : (G.lv === 'easy' ? 'Easy is practice — coins start at Medium.' : G.lv === 'medium' && pct < 0.5 ? 'Forge half the words first time to earn the round\'s coins.' : '')), stars: pct >= 0.875 ? 3 : pct >= 0.6 ? 2 : pct >= 0.4 ? 1 : 0, score: G.right, scoreLabel: 'of ' + G.words.length + ' forged first time', words: G.log, contLabel: 'Done' }) :
-        '<div class="fg-card"><div class="fg-h">' + G.right + ' of ' + G.words.length + ' forged first time</div><div class="fg-row"><button id="sg-again" class="fg-btn">Play again</button><button id="sg-cont" class="fg-btn go">Done</button></div></div>';
-      var mast = (G.newMastery || []).length ? '<div class="fg-mastery">Root mastered: ' + G.newMastery.map(esc).join(', ') + '</div>' : '';
-      return '<div class="fg-result' + (G.doneAt && Date.now() - G.doneAt < 900 ? ' sg-fx-done' : '') + '" data-live-prompt="' + esc((pct >= 0.5 ? 'Well forged' : 'Keep the fire going') + '. ' + G.right + ' of ' + G.words.length + ' forged first time.') + '">' + res + mast + '<div class="fg-row"><button type="button" class="fg-btn" data-fg="codex">Codex</button></div></div>';
+      var pct = G.words.length ? G.right / G.words.length : 0, good = pct >= 0.5, coins = Math.max(0, G.paid | 0);
+      var title = good ? 'Well forged' : 'Keep the fire going', of = G.right + ' of ' + G.words.length + ' forged first time';
+      var sub = G.after && G.after.dropped ? 'Let\'s warm up on ' + LVN[G.after.level] + '. You can move back up any time.' : G.lv === 'easy' ? 'Easy is practice. Coins start at Medium.' : G.lv === 'medium' && !good ? 'Forge half the words first time to earn the round\'s coins.' : '';
+      var mast = (G.newMastery || []).length ? '<p class="fg-mastery">Root mastered: ' + G.newMastery.map(esc).join(', ') + '</p>' : '';
+      return '<div class="fg-result sg-endcard' + (G.doneAt && Date.now() - G.doneAt < 900 ? ' sg-fx-done' : '') + '" data-live-prompt="' + esc(title + '. ' + of + '.') + '"><div class="fg-rh">' + title + '</div>' +
+        '<div class="sg-score" role="img" aria-label="' + esc(of) + '"><b>' + G.right + '</b><span>of ' + G.words.length + '<br>forged</span></div><div class="sg-pal fg-cup" aria-hidden="true">' + SGUI.hero(good ? 'trophy' : 'forge') + '</div>' +
+        '<div class="sg-panel fg-log">' + (coins ? '<div class="sg-pay">+' + coins + ' coin' + (coins === 1 ? '' : 's') + '</div>' : '') + (sub ? '<p class="fg-sub">' + sub + '</p>' : '') + mast +
+        '<div class="fg-chips">' + G.log.map(function (x) { return '<button type="button" class="fg-chipw' + (x.ok ? '' : ' no') + '" data-say="' + esc(x.w) + '" aria-label="' + esc(x.w) + (x.ok ? ', forged first time' : ', look again') + '. Hear it">' + esc(x.w) + '</button>'; }).join('') + '</div></div></div>';
     }
     var r = cur();
     var body = '';
@@ -359,38 +361,36 @@
     else if (G.phase === 'mark' || G.phase === 'markwrong') body = markHTML();
     else body = anvilHTML();
     var rack = (G.phase === 'forge' || G.phase === 'fused') && G.lv !== 'champ' ? '<div class="fg-rack" role="group" aria-label="Parts">' + G.rack.map(tileHTML).join('') + '</div>' : '';
-    var miss = G.phase === 'miss' && !G.sguiMiss ? '<div class="fg-miss sb-miss" role="dialog" aria-label="Not quite"><div class="fg-h">Not quite — it is <b>' + esc(r.w) + '</b></div>' +
+    var miss = G.phase === 'miss' && !G.sguiMiss ? '<div class="fg-miss sb-miss sg-panel" role="dialog" aria-label="Not quite"><div class="fg-h">It is <b>' + esc(r.w) + '</b></div>' +
       '<div class="fg-miss-cmp"><span>You made</span><b>' + esc(G.missTyped) + '</b></div>' +
       '<div class="fg-miss-parts">' + r.parts.map(function (p, k) { return '<span class="fg-mp ' + r.kinds[k] + '"><b>' + esc(p) + '</b><i>' + esc(r.partMeanings[k]) + '</i></span>'; }).join('<em>+</em>') + '</div>' +
-      '<div class="fg-why">' + em(G.missNote || '') + '</div><div class="fg-row"><button type="button" class="fg-btn go" data-fg="cont">Continue</button></div></div>' : '';
+      '<div class="fg-why">' + em(G.missNote || '') + '</div><div class="fg-row"><button type="button" class="sg-btn fg-btn go" data-fg="cont">Continue</button></div></div>' : '';
     var inAnvil = G.phase === 'forge' && G.msg;
     /* P3.12: what to do now goes to the one live region (#sb-live) with the count — never the word; the meaning line
        beside it is masked and says itself (data-live-prompt) */
     var task = G.phase === 'type' ? (G.lv === 'hard' ? 'Now spell it from memory.' : 'Spell the word you hear.')
       : G.phase === 'mark' ? 'Mark where the parts join, then check the parts.'
       : G.phase === 'forge' ? (G.lv === 'champ' ? 'Spell the word you hear.' : G.lv === 'hard' ? 'The root is on the anvil. Choose the front and the end, then Forge.' : 'Listen, then build the word from its parts: drag them onto the anvil, or press their numbers, then Forge.') : '';
-    return '<div class="fg-count"' + (task ? ' data-live-prompt="' + esc('Word ' + (G.i + 1) + ' of ' + G.words.length + '. ' + task) + '"' : '') + '>Word ' + (G.i + 1) + ' of ' + G.words.length + ' · ' + LVN[G.lv] + '</div>' + body + (inAnvil ? '' : msgHTML()) + rack + miss;
+    return '<div class="fg-count"' + (task ? ' data-live-prompt="' + esc('Word ' + (G.i + 1) + ' of ' + G.words.length + '. ' + task) + '"' : '') + '>Word ' + (G.i + 1) + ' of ' + G.words.length + ' · ' + LVN[G.lv] + '</div>' + meaningHTML() + body + (inAnvil ? '' : msgHTML()) + ember() + rack + miss;
   }
   function controlsHTML() {
     var p = G && G.phase;
-    var b = function (act, label, go, dis) { return '<button type="button" class="fg-btn' + (go ? ' go' : '') + '" data-fg="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; };
-    if (!G || p === 'howto' || p === 'result' || p === 'codex' || p === 'empty') return '<div class="fg-ctl"></div>';
+    var b = function (act, label, go, dis) { return '<button type="button" class="sg-btn' + (go ? ' go' : ' alt') + ' fg-btn" data-fg="' + act + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; };
+    if (p === 'howto') return '<div class="fg-ctl stack">' + b('begin', 'Start', true) + b('codex', 'Roots you know', false) + '</div>';
+    if (p === 'codex') return '<div class="fg-ctl stack">' + b('codexClose', 'Back to the forge', true) + '</div>';
+    if (p === 'result') return '<div class="fg-ctl stack"><button type="button" id="sg-again" class="sg-btn fg-btn go">Play again</button><div class="fg-alts">' + b('codex', 'Roots you know', false) + '<button type="button" id="sg-cont" class="sg-btn alt fg-btn">Done</button></div></div>';
+    if (!G || p === 'empty') return '<div class="fg-ctl"></div>';
     var main = p === 'done' || p === 'markwrong' ? b('next', G.i + 1 < G.words.length ? 'Next word' : 'Finish', true)
       : p === 'type' ? b('typeOk', 'Check', true) : p === 'mark' ? b('checkCuts', 'Check parts', true) : b('forge', 'Forge', true, p !== 'forge');
-    return '<div class="fg-ctl">' + b('hear', 'Hear it again') + b('hint', 'Hint', false, !(p === 'forge' || p === 'type' || p === 'mark')) + main + '</div>';
+    return '<div class="fg-ctl"><button type="button" class="fg-round" data-fg="hear" aria-label="Hear it again">' + ICO.hear + '</button>' +
+      '<button type="button" class="fg-round" data-fg="hint" aria-label="Hint"' + (p === 'forge' || p === 'type' || p === 'mark' ? '' : ' disabled') + '>' + ICO.hint + '</button>' + main + '</div>';
   }
+  var ICO = { hear: (typeof iconSVG === 'function' ? iconSVG('volume', 24) : X), hint: (typeof iconSVG === 'function' ? iconSVG('bulb', 24) : X) };
   function stageHTML() {
-    var hud = { left: meaningHTML(), center: centreHTML(), right: heatHTML() };
-    /* on a phone the HUD's stat is too narrow for a definition: the meaning reads as a line at the top of
-       the play area instead (the HUD keeps its label and, visually hidden, the live text) */
-    var mr = cur(), mrow = (mr && G && G.phase !== 'howto' && G.phase !== 'result') ? '<div class="fg-mean-row" aria-hidden="true"><b>Meaning' + (mr.origin ? ' · from ' + esc(mr.origin) : '') + ':</b> ' + esc(mask(mr.d, mr.w)) + '</div>' : '';
-    var play = '<div class="fg-play">' + mrow + playHTML() + '</div>', ctl = controlsHTML();
-    try {
-      if (window.SGUI && typeof SGUI.stage === 'function') return '<div class="fg-stage-wrap fg-on-sgui">' + SGUI.stage({ plate: plate(), hud: hud, play: play, controls: ctl }) + '</div>';
-    } catch (e) {}
-    return '<div class="fg-stage" style="--fg-plate:url(\'' + plate() + '\')">' +
-      '<div class="fg-hud sg-hud"><div class="fg-hl">' + hud.left + '</div><div class="fg-hc">' + hud.center + '</div><div class="fg-hr">' + hud.right + '</div></div>' +
-      play + ctl + '</div>';
+    /* the kit is in this door's group; until it has run, the hive loader (mount draws again when it lands) */
+    if (!window.SGUI || typeof SGUI.stage !== 'function') { try { SB_LAZY.need('arcade', function () { if (host && document.body.contains(host)) draw(); }); } catch (e) {} return typeof hiveLoader === 'function' ? hiveLoader('lighting the forge…') : ''; }
+    var well = G && (G.phase === 'fused' || (G.phase === 'done' && (G.log[G.log.length - 1] || {}).ok));
+    return '<div class="fg-stage-wrap fg-on-sgui">' + SGUI.stage({ plate: plate(), name: 'forge', cls: 'fg-kit' + (well ? ' is-right' : '') + (G && G.phase === 'result' ? ' sg-end' : ''), region: false, hud: hudHTML(), play: '<div class="fg-play">' + playHTML() + '</div>', controls: controlsHTML() }) + '</div>';
   }
 
   function size() {
@@ -521,104 +521,82 @@
     if (cssDone) return; cssDone = true;
     var s = document.createElement('style'); s.id = 'fg-css';
     s.textContent = [
-      '#fg-host{position:relative;overflow:hidden;border-radius:18px}',
-      /* no scroll during play (§5.0 T15): the shell content stops at the stage, and the 100dvh floor
-         round the view is not inflated by #root\'s zoom */
+      '#fg-host{position:relative;overflow:hidden}',
       '.sb-forge-on .sb-content{padding-bottom:0!important;padding-top:8px!important}',
       '.sb-forge-on #root div[style*="min-height:100dvh"]{min-height:0!important}',
-      '.fg-stage{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px clamp(10px,3vw,28px);color:#fff;font-family:var(--body,var(--display,system-ui,sans-serif));',
-      '--fg-panel:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 88%,#fff3d6) 96%,transparent),color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 66%,#e9c98f) 90%,transparent));',
-      'background:var(--fg-plate) center/cover no-repeat,repeating-linear-gradient(115deg,rgba(255,210,140,.07) 0 3px,transparent 3px 11px),repeating-linear-gradient(25deg,rgba(0,0,0,.08) 0 2px,transparent 2px 13px),radial-gradient(30% 22% at 30% 30%,rgba(255,190,90,.25),transparent 70%),radial-gradient(28% 20% at 72% 76%,rgba(255,140,40,.22),transparent 70%),radial-gradient(60% 80% at 0% 60%,rgba(255,150,40,.55),transparent 70%),radial-gradient(60% 80% at 100% 60%,rgba(255,120,30,.5),transparent 70%),radial-gradient(90% 60% at 50% 110%,rgba(120,60,20,.9),transparent 70%),linear-gradient(180deg,#3a2414 0%,#5a3518 45%,#2a190e 100%)}',
-      '.fg-on-sgui{position:absolute;inset:0;--fg-panel:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 88%,#fff3d6) 96%,transparent),color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 66%,#e9c98f) 90%,transparent));}',
-      /* dusk panels are dark and one tone: a light grain (the plate's is dark, and vanishes on them) */
-      ':root[data-mode="dusk"] .fg-on-sgui{--fg-panel:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'180\' height=\'180\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.75\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .95 0 0 0 0 .88 0 0 0 0 .74 1.5 0 0 0 -.6\'/%3E%3C/filter%3E%3Crect width=\'180\' height=\'180\' filter=\'url(%23n)\' opacity=\'.42\'/%3E%3C/svg%3E\"),linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 88%,#fff3d6) 96%,transparent),color-mix(in srgb,color-mix(in srgb,var(--paper,#fffaf0) 66%,#e9c98f) 90%,transparent))}',
-      /* .sg-hud is only the flag that tells flash() a game is up — none of saga2.css's white bar */
-      '.fg-hud.sg-hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;background:none;border:0;box-shadow:none;padding:0;margin:0;max-width:none;backdrop-filter:none;border-radius:0;font:inherit;color:inherit}',
-      '.fg-hl,.fg-hr{min-width:0;display:flex}.fg-hr{justify-content:flex-end}',
-      '.fg-mean,.fg-heat,.fg-title{background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.85\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\' opacity=\'.32\'/%3E%3C/svg%3E\"),var(--fg-panel);backdrop-filter:blur(8px);color:var(--text,#2a2116);border-radius:14px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}',
-      '.fg-mean,.fg-heat{width:min(100%,340px);display:flex;flex-direction:column;gap:2px}',
-      '.fg-stat-h{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6d604f)}',
-      '.fg-mean-t{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
-      '.fg-heat-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--text,#2a2116) 14%,transparent);overflow:hidden}.fg-heat-bar i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#ff6a1a);border-radius:99px;transition:width .4s}',
-      '.fg-heat b{font-size:13px;text-align:right}',
-      '.fg-title{display:flex;align-items:center;gap:8px;font-family:var(--display,inherit);font-weight:800}',
-      '.fg-name{font-size:17px;white-space:nowrap}',
-      '.fg-back,.fg-chip{display:inline-flex;align-items:center;gap:4px;min-height:36px;min-width:36px;justify-content:center;border:0;border-radius:99px;background:color-mix(in srgb,var(--accent,#a8650c) 16%,transparent);color:var(--text,#2a2116);font-weight:800;font-size:13px;padding:0 10px;cursor:pointer}',
-      '.fg-play{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;width:min(100%,960px);margin:0 auto;overflow:hidden}',
-      '.fg-count{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#ffe9c2;text-shadow:0 1px 2px rgba(0,0,0,.5)}',
-      '.fg-anvil-wrap{position:relative;width:min(100%,720px);display:flex;flex-direction:column;align-items:center}',
-      '.fg-hammer{position:absolute;right:4%;top:-34px;width:54px;height:54px;transform-origin:70% 90%;transform:rotate(18deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}',
-      '.fg-anvil-wrap.sparks .fg-hammer{animation:fg-ham .5s ease-in 2}',
-      '@keyframes fg-ham{0%{transform:rotate(18deg)}50%{transform:rotate(-38deg)}100%{transform:rotate(18deg)}}',
-      '.fg-anvil{width:100%;min-height:clamp(96px,20vh,200px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:18px 18px 6px 6px;background:linear-gradient(180deg,#77727a,#4a464d);box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 8px 24px rgba(0,0,0,.35)}',
-      '.fg-anvil-base{width:86%;height:34px;margin-top:-1px}',
-      '.fg-slots{display:flex;gap:10px;justify-content:center;width:100%;transition:gap .5s}',
-      '.fg-slots.fused{gap:0}',
-      '.fg-slot{flex:1;max-width:190px;min-height:78px;border-radius:12px;border:2px dashed rgba(255,255,255,.55);background:rgba(0,0,0,.18);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;transition:border-radius .5s,transform .2s}',
-      '.fg-slot.full{border-style:solid;background:linear-gradient(180deg,#ffd27a,#f0a531);color:#3a2205;border-color:#ffe3a3}',
-      '.fg-slot.fixed{background:linear-gradient(180deg,#ffb36b,#e07a1f)}',
-      '.fg-slots.fused .fg-slot{border-radius:0;border-left-width:0;border-right-width:0}.fg-slots.fused .fg-slot:first-child{border-radius:12px 0 0 12px;border-left-width:2px}.fg-slots.fused .fg-slot:last-child{border-radius:0 12px 12px 0;border-right-width:2px}',
-      '.fg-slot.over{transform:scale(1.05);border-color:#fff}',
+      '.fg-on-sgui{position:absolute;inset:0}',
+      '.fg-kit p{margin:0}',
+      '.fg-kit .fg-play{position:relative;width:min(100%,760px);height:100%;min-height:0;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px;overflow:hidden;padding:4px 2px 6px;box-sizing:border-box}',
+      '.fg-count{align-self:flex-start;font:800 15px/1.2 var(--sans);color:var(--gi);opacity:.82}',
+      '.fg-mean{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:8px}',
+      '.fg-mean-t{font:900 clamp(24px,6.4cqw,38px)/1.08 var(--display);letter-spacing:-.035em;color:var(--gi);text-wrap:balance}',
+      '.fg-org{padding:5px 12px;border-radius:12px;background:var(--soft);font:800 14px/1.1 var(--sans);color:var(--gi)}',
+      '.fg-anvil-wrap{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}',
+      '.fg-slots{display:flex;gap:8px;width:100%;transition:gap .5s}.fg-slots.fused{gap:0}',
+      '.fg-slot{flex:1;min-width:0;min-height:88px;padding:8px 6px;border:0;border-radius:22px;background:var(--soft);color:var(--gi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;cursor:pointer;transition:border-radius .5s,transform .2s}',
+      '.fg-slot.full{background:var(--sg-grain),var(--k1);color:#14161A;box-shadow:0 5px 0 var(--edge)}',
+      '.fg-slot b,.fg-tile b{font:900 clamp(21px,5.4cqw,32px)/1 var(--sans);letter-spacing:-.02em}',
+      '.fg-tm{font:700 14px/1.12 var(--sans);text-align:center}',
+      '.fg-slot-n{font:800 16px/1 var(--sans);opacity:.75}',
+      '.fg-slots.fused .fg-slot{border-radius:0;background:var(--sg-grain),var(--block);color:var(--text)}.fg-slots.fused .fg-slot:first-child{border-radius:22px 0 0 22px}.fg-slots.fused .fg-slot:last-child{border-radius:0 22px 22px 0}',
+      '.fg-slot.over{transform:scale(1.05);background:var(--block);color:var(--text)}',
       '.fg-slot.crack{animation:fg-crack .5s}',
       '@keyframes fg-crack{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}',
-      '.fg-slot b,.fg-tile b{font-size:clamp(18px,2.6vw,26px);font-weight:900;letter-spacing:.02em}',
-      '.fg-tm{font-size:11.5px;font-weight:700;opacity:.85;line-height:1.15;text-align:center}',
-      '.fg-slot-n{font-size:12px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.06em}',
-      '.fg-fuse{text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}',
-      '.fg-word{font-size:clamp(26px,4vw,40px);font-weight:900;letter-spacing:.03em;color:#ffe08a}',
-      '.fg-combine{font-size:14px;font-weight:700}.fg-change{font-size:13px;font-weight:800;color:#ffd08a;margin-top:2px}',
-      '.fg-anvil-wrap.sparks::before,.fg-anvil-wrap.sparks::after{content:"";position:absolute;left:50%;top:40%;width:8px;height:8px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px #ffd36b,40px -30px 0 1px #ffb03b,-46px -24px 0 1px #ffe08a,70px 10px 0 0 #ff8a2b,-74px 6px 0 0 #ffd36b,20px -54px 0 0 #fff2c4,-24px -58px 0 0 #ffb03b;animation:fg-spark .8s ease-out 2;opacity:0}',
+      '.fg-fuse{width:100%;display:flex;flex-direction:column;gap:8px;color:var(--gi)}',
+      '.fg-word{font:900 clamp(40px,12.5cqw,84px)/1 var(--sans);letter-spacing:-.045em;overflow-wrap:anywhere}',
+      '.fg-combine{font:700 17px/1.3 var(--sans)}.fg-combine b{font-weight:900}.fg-change{align-self:flex-start;padding:7px 13px;border-radius:14px;background:var(--soft);font:800 16px/1.2 var(--sans)}',
+      '.fg-anvil-wrap.sparks::before,.fg-anvil-wrap.sparks::after{content:"";position:absolute;z-index:1;left:50%;top:44px;width:10px;height:10px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px var(--k1),50px -34px 0 2px var(--k5),-56px -28px 0 2px var(--k1),88px 12px 0 1px var(--k2),-92px 8px 0 1px var(--k3),26px -62px 0 1px var(--k6),-30px -66px 0 1px var(--k5);animation:fg-spark .8s ease-out 2;opacity:0}',
       '.fg-anvil-wrap.sparks::after{animation-delay:.25s;transform:scale(1.4)}',
       '@keyframes fg-spark{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.8) translateY(-14px)}}',
-      ':root[data-motion="off"] .fg-anvil-wrap.sparks::before,:root[data-motion="off"] .fg-anvil-wrap.sparks::after,:root[data-motion="off"] .fg-hammer{animation:none!important}',
-      '@media (prefers-reduced-motion:reduce){.fg-anvil-wrap.sparks::before,.fg-anvil-wrap.sparks::after,.fg-hammer,.fg-slot.crack{animation:none!important}}',
-      '.fg-rack{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,760px)}',
-      '.fg-tile{position:relative;min-width:96px;min-height:58px;padding:6px 12px 6px 18px;border-radius:12px;border:0;cursor:grab;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fg-panel);color:var(--text,#2a2116);box-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.2);touch-action:none}',
-      '.fg-tile.pre b{color:#2f6f9f}.fg-tile.root b{color:#9a4d0b}.fg-tile.suf b{color:#4f7a1e}',
-      ':root[data-mode="dusk"] .fg-tile.pre b{color:#9ccbf0}:root[data-mode="dusk"] .fg-tile.root b{color:#ffb877}:root[data-mode="dusk"] .fg-tile.suf b{color:#bfe08f}',
-      '.fg-tile.used{opacity:.25;box-shadow:none;cursor:default}.fg-tile.lift{opacity:.4}',
-      '.fg-key{position:absolute;left:6px;top:4px;font-size:10px;font-weight:900;opacity:.55}',
-      '.fg-ghost{position:fixed;z-index:400;pointer-events:none;transform:translate(-50%,-50%) scale(1.06)}',
-      '.fg-msg{min-height:1.4em;max-width:720px;text-align:center;font-weight:700;font-size:13.5px;line-height:1.35;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);flex-shrink:0}',
-      '.fg-msg.bad{display:flex;flex-direction:column;gap:4px}',
-      '.fg-anvil-wrap>.fg-msg{position:absolute;left:4%;right:4%;top:6px;z-index:3;max-height:calc(100% - 12px);overflow:auto}',
-      '.fg-msg.bad .fg-why,.fg-msg.info{background:var(--fg-panel);color:var(--text,#2a2116);text-shadow:none;border-radius:12px;padding:6px 12px;font-size:13.5px}',
-      '.fg-msg.bad .fg-why{border-left:4px solid #e8458c}',
-      '.fg-ctl{display:flex;gap:10px;justify-content:center;align-items:center;padding-bottom:4px}',
-      '.fg-btn{min-height:48px;min-width:120px;padding:0 18px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--fg-panel);color:var(--text,#2a2116);box-shadow:0 3px 0 rgba(0,0,0,.25)}',
-      '.fg-btn.go{background:linear-gradient(180deg,#ffcf5a,#f0a020);color:#3a2205}',
-      '.fg-btn:disabled{opacity:.5;cursor:default}',
-      '.fg-btn:focus-visible,.fg-tile:focus-visible,.fg-slot:focus-visible,.fg-gap:focus-visible{outline:3px solid #fff;outline-offset:2px}',
-      '.fg-card,.fg-codex,.fg-miss,.fg-result .sg-cardbox{background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.85\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\' opacity=\'.32\'/%3E%3C/svg%3E\"),var(--fg-panel);backdrop-filter:blur(8px);color:var(--text,#2a2116);border-radius:18px;padding:18px 20px;max-width:560px;width:100%;box-shadow:0 8px 28px rgba(0,0,0,.3)}',
-      '.fg-h{font-family:var(--display,inherit);font-weight:900;font-size:22px;margin-bottom:6px}',
-      '.fg-sub{font-weight:700}.fg-steps{margin:8px 0 8px 18px;padding:0;line-height:1.6}.fg-note{color:var(--muted,#6d604f);font-size:13.5px}',
-      '.fg-row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}',
-      '.fg-miss{position:absolute;inset:auto;z-index:5}.fg-miss-cmp{display:flex;gap:8px;align-items:baseline;justify-content:center}.fg-miss-cmp b{font-size:20px;text-decoration:line-through;opacity:.7}',
-      '.fg-miss-parts{display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}.fg-mp{display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--accent,#a8650c) 12%,transparent);border-radius:10px;padding:4px 10px}.fg-mp b{font-size:20px}.fg-mp i{font-size:11.5px;font-style:normal}',
-      '.fg-why{font-size:14px;line-height:1.45}',
-      '.fg-typebox{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,480px)}.fg-typel{font-weight:800;color:#ffe9c2;text-shadow:0 1px 2px rgba(0,0,0,.5)}',
-      '.fg-type{width:100%;font:inherit;font-size:26px;font-weight:800;letter-spacing:.06em;text-align:center;padding:10px;border-radius:14px;border:2px solid #ffd27a;background:color-mix(in srgb,var(--paper,#fffaf0) 94%,transparent);color:var(--text,#2a2116)}',
-      '.fg-keys-host{width:100%}',
-      '.fg-mark{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--fg-panel);color:var(--text,#2a2116);border-radius:16px;padding:14px 10px}',
-      '.fg-ml{font-size:clamp(24px,4vw,38px);font-weight:900}',
-      '.fg-gap{width:22px;height:46px;border:0;background:transparent;cursor:pointer;position:relative}.fg-gap::after{content:"";position:absolute;left:50%;top:8px;bottom:8px;width:3px;margin-left:-1.5px;border-radius:2px;background:color-mix(in srgb,var(--text,#2a2116) 18%,transparent)}',
-      '.fg-gap.on::after{background:#e07a1f;width:5px;margin-left:-2.5px;top:0;bottom:0}.fg-gap.caret{outline:2px dashed color-mix(in srgb,var(--accent,#a8650c) 60%,transparent);border-radius:6px}',
-      '.fg-markright{font-weight:900;color:#ffe08a;text-shadow:0 1px 2px rgba(0,0,0,.5)}',
-      '.fg-result{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.fg-mastery{font-weight:900;color:#ffe08a}',
-      '.fg-codex{max-width:880px;max-height:100%;overflow:auto}.fg-codex-h{font-family:var(--display,inherit);font-weight:900;font-size:22px}.fg-codex-sub{font-size:13px;color:var(--muted,#6d604f)}',
-      '.fg-shelf{margin-top:10px;padding:10px;border-radius:14px;background:linear-gradient(180deg,rgba(122,74,34,.12),rgba(122,74,34,.28));border-bottom:8px solid rgba(122,74,34,.55)}',
-      '.fg-shelf-h{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}',
-      '.fg-plaques{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}',
-      '.fg-plaque{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:6px;border:2px dashed color-mix(in srgb,var(--text,#2a2116) 25%,transparent);opacity:.6}',
-      '.fg-plaque.met{opacity:1;border-style:solid}.fg-plaque.gold{opacity:1;border-style:solid;background:linear-gradient(180deg,#ffe08a,#f0b429);color:#3a2205;border-color:#c98a08}',
-      '.fg-plaque b{font-size:17px}.fg-plaque span{font-size:11.5px}.fg-plaque i{font-size:10.5px;font-style:normal;font-weight:800;opacity:.75}',
-      '.fg-mean-row{display:none}',
-      /* the forge plate is lit soft round the anvil: the kit's paper grain is too fine to read there, so the forge wears a coarser one (T14) */
-      '.fg-on-sgui .sb-stage::before{opacity:1;background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'180\' height=\'180\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.75\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .38 0 0 0 0 .26 0 0 0 0 .1 1.5 0 0 0 -.6\'/%3E%3C/filter%3E%3Crect width=\'180\' height=\'180\' filter=\'url(%23n)\' opacity=\'.42\'/%3E%3C/svg%3E\")}',
-      /* phone HUD: the two stats fill their columns at equal widths round the title (T15); in play the level chip steps
-         aside (the round's level is in its count line) so the title fits, and Heat is a bar and a count on one line */
-      '@media (max-width:640px){.fg-on-sgui .sg-st-side .sg-st-stat{width:100%;min-width:0;padding:5px 10px}.fg-on-sgui .fg-mean,.fg-on-sgui .fg-heat{width:100%;min-width:0}.fg-on-sgui .fg-heat{flex-direction:row;align-items:center;gap:6px}.fg-on-sgui .fg-heat .fg-stat-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.fg-on-sgui .fg-heat-bar{flex:1;min-width:14px}.fg-on-sgui .fg-heat b{white-space:nowrap}.fg-on-sgui .fg-inplay .sb-lvchip,.fg-on-sgui .fg-inplay .fg-chip{display:none}}',
-      '@media (max-width:640px){.fg-mean-row{display:block;margin:0 auto 8px;max-width:560px;font-size:14px;line-height:1.4;padding:8px 12px;border-radius:12px;color:var(--text,#2a2116);background:url(\"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.85\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\' opacity=\'.32\'/%3E%3C/svg%3E\"),var(--fg-panel)}.fg-on-sgui .fg-mean-t,.fg-on-sgui .fg-org{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.fg-stage{gap:8px;padding:8px 10px}.fg-hud.sg-hud{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "l r";gap:6px}.fg-hc{grid-area:c;display:flex;justify-content:center}.fg-hl{grid-area:l}.fg-hr{grid-area:r}.fg-title{padding:4px 8px}.fg-mean,.fg-heat{width:100%}.fg-name{font-size:15px}.fg-mean-t{font-size:12px;-webkit-line-clamp:3}.fg-heat b{font-size:12px}.fg-btn{min-width:0;flex:1;font-size:14px;padding:0 8px}.fg-tile{min-width:84px;min-height:52px}.fg-slot{min-height:64px}.fg-hammer{width:40px;height:40px;top:-26px}.fg-ctl{gap:8px}}'
+      ':root[data-motion="off"] .fg-anvil-wrap.sparks::before,:root[data-motion="off"] .fg-anvil-wrap.sparks::after,:root[data-motion="off"] .fg-slot.crack{animation:none!important}',
+      '@media (prefers-reduced-motion:reduce){.fg-anvil-wrap.sparks::before,.fg-anvil-wrap.sparks::after,.fg-slot.crack{animation:none!important}}',
+      '.fg-rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;width:100%;flex:none}',
+      '.fg-tile{position:relative;min-width:0;min-height:72px;padding:9px 8px 9px 30px;border:0;border-radius:20px;background:var(--sg-grain),var(--block);color:#14161A;box-shadow:0 5px 0 var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;cursor:grab;touch-action:none}',
+      '.fg-tile.pre,.fg-slot.pre,.fg-ghost.pre{background:var(--sg-grain),var(--k3)}.fg-tile.root,.fg-slot.root,.fg-ghost.root{background:var(--sg-grain),var(--k1)}.fg-tile.suf,.fg-slot.suf,.fg-ghost.suf{background:var(--sg-grain),var(--k4)}',
+      '.fg-tile.used{opacity:.22;box-shadow:none;cursor:default}.fg-tile.lift{opacity:.4}',
+      '.fg-key{position:absolute;left:8px;top:8px;width:22px;height:22px;display:grid;place-items:center;border-radius:8px;background:rgba(20,22,26,.14);font:900 13px/1 var(--sans)}',
+      '.fg-ghost{position:fixed;z-index:400;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);width:120px;font-family:\'Hanken Grotesk\',system-ui,sans-serif;--k3:#9DB8FF;--k1:#FFC233;--k4:#C6F065}.fg-ghost b{font:900 24px/1 \'Hanken Grotesk\',system-ui,sans-serif}',
+      '.fg-msg:empty{display:none}',
+      '.fg-msg{width:100%;font:700 16px/1.3 var(--sans);color:var(--gi)}',
+      '.fg-msg.info,.fg-msg.bad .fg-why,.fg-msg.bad:not(:has(.fg-why)){box-sizing:border-box;padding:11px 15px;border-radius:18px;background:var(--sg-grain),var(--block);color:var(--text)}',
+      '.fg-msg.bad{display:flex;flex-direction:column;gap:7px}.fg-msg.bad .fg-why{background:var(--sg-grain),var(--fix-tint)}',
+      '.fg-pal{flex:1 1 0}',
+      '.fg-ctl{display:flex;gap:10px;align-items:center;justify-content:center;width:min(100%,560px)}.fg-ctl.stack{flex-direction:column}',
+      '.fg-ctl>.fg-btn{flex:1;width:auto}.fg-ctl.stack>.fg-btn{flex:none;width:min(100%,460px)}',
+      '.fg-alts{display:flex;gap:10px;width:min(100%,460px)}.fg-alts .fg-btn{flex:1;min-width:0;padding:8px 10px;font-size:17px}',
+      '.fg-btn:disabled,.fg-round:disabled{opacity:.42;cursor:default}',
+      '.fg-round{flex:none;width:60px;height:60px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:var(--gi);cursor:pointer}',
+      '.fg-btn:focus-visible,.fg-round:focus-visible,.fg-tile:focus-visible,.fg-slot:focus-visible,.fg-gap:focus-visible{outline:3px solid var(--gi);outline-offset:2px}',
+      '.fg-door{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:12px}',
+      '.fg-kit .fg-door .sg-big{font-size:clamp(42px,12.6cqw,84px)}.fg-door .sg-lead{margin:0}.fg-door .sg-herobox{min-height:90px}',
+      '.fg-steps{list-style:none;margin:0;width:100%;box-sizing:border-box;padding:14px;display:grid;gap:10px}.fg-steps li{display:flex;align-items:center;gap:12px;font:700 16px/1.25 var(--sans)}',
+      '.fg-steps li:nth-child(2) .sg-ans-k{background:var(--k3)}.fg-steps li:nth-child(3) .sg-ans-k{background:var(--k4)}',
+      '.fg-note{font:700 15px/1.35 var(--sans);color:var(--gi)}',
+      '.fg-miss{position:absolute;inset:auto 0 0;z-index:5;padding:20px;display:flex;flex-direction:column;gap:12px}.fg-h{font:900 28px/1.05 var(--display);letter-spacing:-.035em}',
+      '.fg-miss-cmp{display:flex;gap:8px;align-items:baseline;font:700 16px/1.2 var(--sans)}.fg-miss-cmp b{font-size:20px;text-decoration:line-through}',
+      '.fg-miss-parts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fg-mp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 13px;border-radius:14px;background:var(--k1);color:#14161A}.fg-mp.pre{background:var(--k3)}.fg-mp.suf{background:var(--k4)}.fg-mp b{font:900 21px/1 var(--sans)}.fg-mp i{font:700 14px/1.1 var(--sans)}',
+      '.fg-why{font:600 16px/1.35 var(--sans)}',
+      '.fg-typebox{width:100%;display:flex;flex-direction:column;gap:10px}.fg-typel{font:900 22px/1.1 var(--display);letter-spacing:-.03em;color:var(--gi)}',
+      '.fg-type{width:100%;box-sizing:border-box;height:72px;padding:0 20px;border:0;border-radius:24px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge);font:900 32px/1 var(--sans);letter-spacing:.02em}',
+      '.fg-type:focus{outline:4px solid var(--k1);outline-offset:0}.fg-keys-host{width:100%}',
+      '.fg-mark{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;box-sizing:border-box;padding:18px 10px;border-radius:24px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge)}',
+      '.fg-ml{font:900 clamp(27px,7.6cqw,48px)/1 var(--sans)}',
+      '.fg-gap{position:relative;width:22px;height:56px;padding:0;border:0;background:none;cursor:pointer}.fg-gap::after{content:"";position:absolute;left:50%;top:12px;bottom:12px;width:4px;margin-left:-2px;border-radius:2px;background:var(--line)}',
+      '.fg-gap.on::after{top:0;bottom:0;width:7px;margin-left:-3.5px;background:var(--k5)}.fg-gap.caret{border-radius:8px;box-shadow:inset 0 0 0 3px var(--k1)}',
+      '.fg-markright{font:900 24px/1.15 var(--sans);color:var(--gi)}',
+      '.fg-result{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}',
+      '.fg-rh{font:900 clamp(26px,8cqw,44px)/1 var(--display);letter-spacing:-.045em;color:var(--gi)}.fg-cup{flex:1 1 0;min-height:0;max-height:220px;justify-content:center;margin:0}',
+      '.fg-log{width:100%;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}.fg-sub,.fg-mastery{font:700 16px/1.3 var(--sans)}',
+      '.fg-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.fg-chipw{min-height:44px;padding:6px 14px;border:0;border-radius:14px;background:var(--ok);color:#14161A;font:800 17px/1.1 var(--sans);cursor:pointer}.fg-chipw.no{background:var(--fix-tint);color:var(--text)}',
+      '.fg-codex{flex:1;min-height:0;width:100%;overflow:auto;padding-bottom:8px}.fg-codex-sub{font:700 16px/1.35 var(--sans);color:var(--gi)}',
+      '.fg-shelf{margin-top:18px}.fg-shelf-h{font:900 24px/1 var(--display);letter-spacing:-.035em;color:var(--gi);margin-bottom:10px}',
+      '.fg-plaques{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}',
+      '.fg-plaque{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:9px 6px;border-radius:18px;background:var(--soft);color:var(--gi);text-align:center}',
+      '.fg-plaque.met{background:var(--sg-grain),var(--block);color:var(--text)}.fg-plaque.gold{background:var(--sg-grain),var(--k1);color:#14161A}',
+      '.fg-plaque b{font:900 20px/1 var(--sans)}.fg-plaque span{font:700 14px/1.12 var(--sans)}.fg-plaque i{font:800 13px/1 var(--sans)}.fg-plaque i:empty{display:none}',
+      '@container sgstage (max-width:600px){',
+      '.fg-kit .fg-play{gap:11px}.fg-slot{min-height:76px;border-radius:19px}.fg-rack{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.fg-tile{min-height:64px;padding:7px 5px 7px 24px;border-radius:17px}.fg-key{left:5px;top:5px;width:20px;height:20px}',
+      '.fg-kit .fg-tile b{font-size:20px}.fg-tm{font-size:13px}.fg-type{height:62px;font-size:28px}}'
     ].join('\n');
     document.head.appendChild(s);
   }

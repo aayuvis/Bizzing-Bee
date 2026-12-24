@@ -20,7 +20,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { booted, lazy, until } = require('./lib/wait.cjs');
-const SC = require('./lib/stage-check.cjs');
+const SC = require('./lib/stage-check.cjs'); const LK = require('./lib/look.cjs');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
@@ -71,11 +71,11 @@ async function mount(pg, html, plate) {
         tiles: [...st.querySelectorAll('.sg-hub-tile')].map(t => ({ id: t.dataset.mode, chip: !!t.querySelector('.sg-hub-meta [data-act="levelChip"], .sg-hub-meta .sg-hub-lvl'),
           best: (t.querySelector('.sg-hub-best') || {}).textContent, isNew: !!t.querySelector('.sg-hub-new'), last: t.classList.contains('last') && !!t.querySelector('.sg-hub-lastmark'),
           nested: !!t.querySelector('button button'), w: Math.round(t.getBoundingClientRect().width), y: Math.round(t.getBoundingClientRect().top) })),
-        title: (st.querySelector('.sg-st-title') || {}).textContent, stats: [...st.querySelectorAll('.sg-st-stat')].map(e => e.textContent.replace(/\s+/g, ' ').trim()) };
+        title: (st.querySelector('.sg-st-title') || {}).textContent, under: (st.querySelector('.sg-st-hud .sg-under') || {}).textContent || '', exit: st.querySelectorAll('.sg-st-side.l .sg-exit').length === 1, stats: [...st.querySelectorAll('.sg-st-stat')].map(e => e.textContent.replace(/\s+/g, ' ').trim()) };
     });
     ok(Math.abs(hub.top) <= 1 && Math.abs(hub.bot) <= 1 && hub.left === 0 && hub.right === 0,
       `${T}: the stage fills shell bar to tab bar, edge to edge (top ${hub.top.toFixed(1)}, bottom ${hub.bot.toFixed(1)}, sides ${hub.left}/${hub.right})`);
-    ok(new RegExp('stage/gym-' + (mode === 'dusk' ? 'night' : 'day') + '\\.webp').test(hub.bg), `${T}: the ${mode === 'dusk' ? 'night' : 'day'} plate is the one drawn`);
+    const lk = await LK.read(pg); ok(LK.fits(lk, 'gym', mode), `${T}: the hub wears its game's own colour for ${mode} (${LK.say(lk)})`);
     ok(hub.tiles.map(t => t.id).join() === MODES.map(m => m.id).join(), `${T}: one tile per mode, in the hub's own order`);
     ok(hub.tiles.every(t => t.chip && !t.nested), `${T}: every tile carries a level chip, and no button nests in another`);
     ok(hub.tiles[0].best === 'Best 9/10' && hub.tiles[1].isNew && !hub.tiles[0].isNew && hub.tiles[2].last && !hub.tiles[0].last,
@@ -83,8 +83,8 @@ async function mount(pg, html, plate) {
     ok(new Set(hub.tiles.map(t => t.w)).size === 1, `${T}: the tiles are one width (${[...new Set(hub.tiles.map(t => t.w))].join(', ')}px)`);
     const rows = [...new Set(hub.tiles.map(t => t.y))].length;
     ok(rows === (vp.m ? 3 : 2), `${T}: ${vp.m ? 'two' : 'three'} across — ${rows} rows of tiles`);
-    ok(hub.title === 'Spelling Gym' && /good days? this week/.test(hub.stats[0]) && /coins? today/.test(hub.stats[1]) && !/streak/i.test(hub.stats.join(' ')),
-      `${T}: HUD reads good days · the hub's name · coins today, never a streak (${hub.stats.join(' | ')})`);
+    ok(hub.title === 'Spelling Gym' && /\d+ good days? this week/.test(hub.under) && hub.exit && /coins? today/.test(hub.stats[1]) && !/streak/i.test(hub.stats.join(' ')),
+      `${T}: HUD reads good days · the hub's name · coins today, never a streak, and one X (${hub.under} | ${hub.stats.join(' | ')})`);
     SC.report(ok, `${T} hub`, await SC.geometry(pg), await SC.pixels(pg));
     if (process.env.SHOT) await pg.screenshot({ path: path.join(__dirname, 'build', 'stage-hub-' + vp.n + '-' + mode + '.png') });
     await pg.evaluate(() => document.querySelector('.sg-hub-tile[data-mode="squares"] .sg-hub-go').click());

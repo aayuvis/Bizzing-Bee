@@ -376,14 +376,31 @@
   }
   /* n words for this round and this speller, never one already given in this bee (a hall's: drawVenue) */
   function drawWords(n, R, who) { return hallN(mb()) ? drawVenue(n, R) : drawPlain(n, R, who); }
+  /* A WORD THE HALL PRINTS IS NEVER THE WORD IT ASKS (24 Dec 2026; Today's ten's rule, and Team Night's TN_COPY): "sentence" over the
+     Sentence button, "preliminary" beside the round's name, a rival called Pip. MB_COPY is every line the turn's screen prints; the
+     announcer's lines, the rounds, the Chair and the names are read from their own tables. */
+  const SOON = 3;   // the last place in the order a child can draw (mbStart)
+  const MB_COPY = 'Mock Spelling Bee · Family Bee night · Bee Hall · Champ · standing · number · Listen, ask, then spell it. · Spell it · Hear it again · ' +
+    'Your turn is next. Take the device. · thinking · Write it down before · spells it. This is practice: nothing counts. · Write it here · Next · ' +
+    'words to write. Listen for each one. · The lightning round. Get ready. · spelled · Word of · Correct · Time ran out. · Not this time. The word was · Continue · Leave the bee';
+  let _mbShown = null;
+  function mbShown(g) {
+    const names = (g.field || []).map(s => nameOf(s) + ' ' + ((s.bot && s.bot.tell) || '')).concat(g.name || '', 'years old').join(' ');   // a rival is introduced with an age and a tell
+    if (_mbShown && _mbShown.k === names) return _mbShown.set;
+    const t = [MB_COPY, names], walk = (x) => { if (typeof x === 'string') t.push(x.replace(/\{[^}]*\}/g, ' ')); else if (x && typeof x === 'object') Object.keys(x).forEach(k => walk(x[k])); };
+    walk(SAY); walk(STAGE_OPEN); walk(STAGE_NAMES); walk(NUMERAL); CHAIR.forEach(x => t.push(x[1])); walk(CHAIR_NAME);
+    for (let i = 0; i < 10; i++) { const r = roundAt(i, g); t.push(r.name, r.sub, r.line); }
+    _mbShown = { k: names, set: new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []) };
+    return _mbShown.set;
+  }
   function drawPlain(n, R, who, extra) {
-    const g = mb(); const out = [];
+    const g = mb(); const out = []; const onScreen = mbShown(g);
     const used = g.used || (g.used = new Set());
     const champ = g.mode === 'champ';
     const take = (arr, loose) => {
       for (const w of arr || []) {
         if (out.length >= n) break;
-        if (!w || !w.w || !w.d || !/^[a-z][a-z-]{2,}$/i.test(w.w)) continue;
+        if (!w || !w.w || !w.d || !/^[a-z][a-z-]{2,}$/i.test(w.w) || onScreen.has(w.w.toLowerCase())) continue;
         if (extra && !extra(w)) continue;
         const k = nkey(w.w); if ((used.has(k) && !loose) || out.some(x => nkey(x.w) === k)) continue;
         used.add(k); out.push(w);
@@ -706,6 +723,10 @@
       order = B.ids.map(id => ({ kind: 'bot', bot: botById(id) })).concat([{ kind: 'me' }]);
     }
     shuffle(order, g.rnd);
+    /* A CHILD'S FIRST WORD COMES SOON (24 Dec 2026): never more than two rivals before it. A rival's turn is about twelve seconds, and a child
+       drawn number seven watched for over a minute before touching a key. The place is still the seed's, and it changes no one's odds. */
+    const at = order.findIndex(isProfile);
+    if (mode !== 'family' && at >= SOON) { const to = Math.floor(g.rnd() * SOON), me = order[at]; order[at] = order[to]; order[to] = me; }
     order.forEach((s, i) => { s.n = i + 1; s.in = true; s.hist = []; });
     g.field = order;
     g.myN = (order.find(isProfile) || {}).n || 1;
@@ -1875,8 +1896,8 @@
      child's. A line added to the night goes in TN_COPY: team-night-walk offers the draw every word a walked night
      printed, first, and fails if one is drawn. */
   const TN_COPY = 'Team Night · Round of · Leave · the Circuit · Ravenmere · second team · vs Ravenmere · Start Team Night · ' +
-    'A point a word, Ravenmere first. You are the caller: ask the Pronouncer, then call who takes each word — it can change ' +
-    'until you send it. Every third word is yours. · Team Night against Ravenmere’s second team. Ravenmere spell first. · ' +
+    'A point a word, Ravenmere first. You are the caller: ask the Pronouncer, then call who takes each word. ' +
+    'Every third word is yours. · The Circuit v Ravenmere · a side · Leave Team Night · Hear it again · Team Night against Ravenmere’s second team. Ravenmere spell first. · ' +
     'Team Night. Ravenmere spell first; then the Circuit. · as a pair, for Ravenmere. · Correct. A point to Ravenmere. · ' +
     'Not correct. No point to Ravenmere. · Your call. Listen, ask the Pronouncer anything, then call who takes it. · ' +
     'spells it for the Circuit. · Correct. A point to the Circuit. · Not correct. The word was · The last word is yours. · ' +
@@ -1885,10 +1906,10 @@
     'Latin, to · The captain calls it. · The captain asks the Pronouncer the language of origin. · Changed call: · ' +
     'The tiebreaker. The captain calls it to Vesper. · Correct. The Circuit wins. · The hall settles… · captain, from the ' +
     'bench · the caller · Call: · Language of origin, please. · Origin. · none on file · Pronouncer. It sounds like another ' +
-    'word. · Your call · Who takes this word? · Again · Send it → · Continue → · Second try · Your word · Steady beat · your ' +
+    'word. · Your call · Who takes this word? · Again · Send it · Continue · Second try · Your word · Steady beat · your ' +
     'word · Listen, ask, then spell it. · Correct · Not correct · The word was · The word is · Continue, and the score is ' +
     'level. · Ravenmere spell · No part to split off: spell it sound by sound. · Said twice, slowly. · Breathe out. Then ' +
-    'spell it one sound at a time. · Home language: · spell it · Spell it →';
+    'spell it one sound at a time. · Home language: · spell it · Spell it';
   function tnShown(g) {
     const t = [TN_COPY, (g && g.name) || ''];
     CALLS.forEach(x => { t.push(x.call); ['8-10', '11-15'].forEach(l => { if (x[l]) t.push(seatName(x[l], g)); }); });
@@ -2191,67 +2212,157 @@
   (function circCss() { try {
     if (!document.createElement || document.getElementById('mb-circ-css')) return;
     const st = document.createElement('style'); st.id = 'mb-circ-css'; st.textContent = `
-  .sb-stage.mb-stage.mb-venue{background-position:100% 50%,center}
-  .mb-st.mb-venue{background-position:100% 50%}
-  .sb-stage.mb-stage.mb-dark{background-color:#07040F}
-  .sb-stage.mb-stage.mb-dark::after,.mb-st.mb-dark::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(10,6,24,.42),rgba(4,2,10,.86))}
-  .sb-stage.mb-stage.mb-flash::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(236,240,255,.5);animation:mb-flash .9s ease-out both}
+  /* THE LOOK: the hall is one deep colour (saga2.css data-look="mockbee"), its parts solid blocks; every rule of the bee lives here, none in index.html */
+  .mb-stage{--mb-ink:var(--gi);--mb-dim:color-mix(in srgb,var(--gi) 82%,var(--g))}
+  .mb-wrap h2,.mb-wrap p,.mb-ttl{margin:0}
+  .mb-stage.mb-dark{--g:#0E0826;--g2:#1C1143}
+  .mb-stage.mb-flash::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(236,240,255,.5);animation:mb-flash .9s ease-out both}
   @keyframes mb-flash{0%{opacity:0}8%{opacity:1}22%{opacity:.15}30%{opacity:.75}100%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.sb-stage.mb-stage.mb-flash::after{animation:none;opacity:0}}
-  :root[data-motion="off"] .sb-stage.mb-stage.mb-flash::after{animation:none;opacity:0}
-  .mb-botask{margin-top:7px;text-align:left}
-  .mb-botask-h{font-family:var(--mono,monospace);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mb-dim)}
-  .mb-headtag{font-style:normal;font-weight:800;color:var(--mb-gold)}
-  .mb-lobby .mb-card.head{border-color:rgba(240,180,41,.6);box-shadow:0 0 0 2px rgba(240,180,41,.18)}
-  .tn-night{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(760px,100%);margin:0 auto}
-  .tn-score{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-  .tn-team{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 10px;border-radius:14px;background:var(--mb-panel);border:1px solid var(--mb-line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .tn-team.r{justify-content:flex-end}
-  .tn-faces{display:flex;min-width:0;overflow:hidden}
-  .tn-faces>*{flex-shrink:0;line-height:0;margin-right:-6px}
-  .tn-f{line-height:0;border-radius:50%}
-  .tn-f.now{box-shadow:0 0 0 2px var(--mb-gold);position:relative;z-index:1}
-  .tn-name{font-family:var(--mono,monospace);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mb-dim);white-space:nowrap}
-  .tn-pts{font-family:var(--display);font-weight:800;font-size:24px;color:var(--mb-ink);font-variant-numeric:tabular-nums}
-  .tn-faces2{display:flex;gap:4px}
-  .tn-calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;width:100%;margin-top:4px}
-  .tn-callb{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;min-height:48px;padding:6px 10px;border-radius:14px;cursor:pointer;
-    color:var(--mb-ink);background:rgba(20,12,38,.7);border:1.5px solid var(--mb-line)}
-  .tn-callb b{font-family:var(--display);font-weight:800;font-size:13.5px;line-height:1.15}
-  .tn-callb i{grid-column:2;font-style:normal;font-size:11.5px;color:var(--mb-dim)}
-  .tn-callb .tn-k{grid-row:1 / span 2;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-family:var(--mono,monospace);font-size:11px;font-weight:800;color:#3A2504;background:rgba(240,180,41,.75)}
-  .tn-callb.on{border-color:var(--mb-gold);box-shadow:0 0 0 3px rgba(240,180,41,.25);background:linear-gradient(160deg,rgba(84,58,16,.92),rgba(28,16,48,.88))}
-  .tn-help{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
-  .tn-help .mb-ask{flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;border-radius:14px;text-align:left}
-  .tn-help .mb-ask i{font-style:normal;font-size:11px;color:var(--mb-dim)}
-  .tn-help .mb-ask[disabled]{opacity:.45;cursor:default}
-  .tn-answer{margin-top:7px;font-size:14px;font-weight:700;color:var(--mb-ink)}
-  .tn-answer b{font-family:var(--display);letter-spacing:.04em;color:var(--mb-gold)}
-  .tn-hom{color:#E9DCFF}
-  .sb-stage.mb-venue .mb-playin{justify-content:safe center}
-  .mb-hall-lobby .mb-lvlrow{align-self:center;padding:4px 6px 4px 12px;border-radius:99px;color:var(--mb-ink);background:var(--mb-panel)}
-  .mb-hall-lobby .mb-field-h,.tn-lobby .mb-field-h{align-self:center;padding:5px 12px;border-radius:99px;color:var(--mb-ink);background:var(--mb-panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .tn-side{display:flex;flex-direction:column;gap:7px;min-width:0}
-  .tn-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .tn-lobby .tn-side .mb-cards{grid-template-columns:1fr;gap:6px}
-  .tn-lobby .mb-card.tn-card{flex-direction:row;text-align:left;align-items:center;padding:6px 9px;gap:8px}
-  .tn-lobby .mb-card.tn-card .mb-note{font-size:11px}
-  .tn-lobby .mb-card.bench{border-style:dashed}
-  .tn-rules{max-width:70ch;padding:9px 14px;border-radius:14px;color:var(--mb-ink);background:var(--mb-panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .mb-submit[disabled]{opacity:.5;cursor:default}
-  @media (max-width:640px){
-    .tn-lobby .mb-card.tn-card .mb-card-in>b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-    .tn-lobby .mb-card.tn-card .mb-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .tn-lobby .tn-side.r .mb-note{display:none}
-    .tn-lobby .mb-card.tn-card{padding:4px 8px;gap:7px}
-    .sb-stage.mb-venue .mb-title{font-size:15px;letter-spacing:0}
-    .tn-lobby .mb-card-face img,.tn-lobby .mb-card-face svg{width:30px!important;height:30px!important}
-    .tn-night.calling .mb-ann,.tn-night.calling .tn-call .mb-truth{display:none}
-    .tn-night{gap:7px}.tn-team{padding:4px 8px}
-    .tn-rules{font-size:12px;line-height:1.4;padding:7px 10px}
-    .tn-calls{grid-template-columns:1fr 1fr}
-    .tn-pts{font-size:20px}
-    .tn-faces>*:nth-child(n+4){display:none}
+  @media (prefers-reduced-motion:reduce){.mb-stage.mb-flash::after{animation:none;opacity:0}}
+  :root[data-motion="off"] .mb-stage.mb-flash::after{animation:none;opacity:0}
+  .mb-playin{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:2px 2px 0;box-sizing:border-box}
+  .mb-ctlin{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .mb-alts{display:flex;gap:10px;width:min(100%,560px)}.mb-alts:empty{display:none}.mb-alts .sg-btn{flex:1;min-height:52px;padding:8px 12px;font-size:16px;line-height:1.12;border-radius:20px}
+  .mb-watching{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:800 16px/1.2 var(--sans);color:var(--mb-dim);flex:1}
+  /* the lobbies */
+  .mb-lobby{width:min(680px,100%);flex:1 0 auto;min-height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+  .mb-lobby .sg-big{font-size:clamp(44px,14cqw,88px)}.mb-lobby .sg-big.mb-venuename{font-size:clamp(34px,10cqw,64px)}
+  .mb-lobby .sg-lead{margin:0;max-width:none}.mb-lobby .mb-fam-note{font-size:16px;font-weight:600;color:var(--gi);line-height:1.35}
+  .mb-lobby .sg-herobox{min-height:96px;margin:-6px 0 -14px}
+  .mb-modes{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;width:100%}
+  .mb-mode{min-height:60px;padding:8px 6px;border:0;border-radius:20px;background:var(--soft);color:var(--gi);font:900 19px/1.05 var(--display);letter-spacing:-.02em;cursor:pointer}
+  .mb-mode b{font-weight:inherit}.mb-mode.on{background:var(--k1);color:#14161A;box-shadow:0 5px 0 var(--edge)}
+  .mb-castcard,.tn-side{width:100%;box-sizing:border-box;padding:14px;color:var(--text)}
+  .mb-field-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:900 18px/1.15 var(--display);letter-spacing:-.02em;margin-bottom:10px}
+  .mb-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+  .mb-card{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+  .mb-card-face{line-height:0;border-radius:50%}.mb-card.head .mb-card-face{box-shadow:0 0 0 4px var(--k1)}
+  .mb-card-in{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}.mb-card-in>b{font:800 15px/1.15 var(--sans)}
+  .mb-note{font:600 14px/1.3 var(--sans);color:var(--muted)}.mb-headtag{font-style:normal;font-weight:800;color:var(--text)}
+  .mb-lvl{min-height:44px;padding:5px 14px;border:0;border-radius:22px;background:var(--chip,#F1EBDD);color:var(--text);font:800 15px/1 var(--sans);cursor:pointer}
+  .mb-place{width:100%;height:clamp(84px,21cqh,210px);flex:none;border-radius:24px;background:center 40%/cover no-repeat}.mb-hall-lobby .mb-place{background-position:100% 40%}   /* the hall stands at its region's far end */
+  .mb-stage .sg-under{white-space:nowrap}
+  /* family night */
+  .mb-players{display:grid;gap:10px;width:100%}.mb-famlobby .mb-back2{align-self:center;width:min(100%,460px)}
+  .mb-prow{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 12px;border-radius:20px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 5px 0 var(--edge)}
+  .mb-pface{line-height:0}.mb-pname{display:flex;flex-direction:column;gap:2px}.mb-pname b{font:900 18px/1.1 var(--sans)}.mb-pname i{font:600 14px/1.2 var(--sans);color:var(--muted)}
+  .mb-pin{min-height:46px;min-width:0;padding:8px 14px;border:0;border-radius:14px;background:var(--chip,#F1EBDD);color:var(--text);font:800 18px/1.1 var(--sans)}
+  .mb-pbands{display:flex;gap:6px;flex-wrap:wrap}.mb-pbands button{min-height:44px;min-width:44px;padding:6px 12px;border:0;border-radius:14px;background:var(--chip,#F1EBDD);color:var(--text);font:800 14px/1 var(--sans);cursor:pointer}
+  .mb-pbands button.on{background:var(--k1);color:#14161A}
+  .mb-pdel{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+  .mb-init{display:inline-grid;place-items:center;border-radius:50%;background:var(--k3);color:#14161A;font-family:var(--sans);font-weight:900}
+  /* the hall: the announcer's line, who is at the microphone, the seats on either side */
+  .mb-hall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);gap:18px;width:100%;flex:1 0 auto;min-height:100%}
+  .mb-bench{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-content:center}
+  .mb-centre{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;min-height:0;width:100%}
+  .mb-ann{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:44px;color:var(--gi)}.mb-ann-ic{flex:none;margin-top:2px}
+  .mb-ann p{font:900 clamp(19px,5cqw,26px)/1.14 var(--display);letter-spacing:-.025em;text-wrap:balance}
+  .mb-podium{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  .mb-mic{display:flex;gap:14px;align-items:center;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge);text-align:left}
+  .mb-mic.no{background:var(--sg-grain),var(--fix-tint)}
+  .mb-mic-face{flex:none;line-height:0}.mb-mic-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .mb-mic-name{font:800 16px/1.2 var(--sans);color:var(--muted)}.mb-out-card .mb-mic-name,.mb-mic.out-card .mb-mic-name{font:900 24px/1.1 var(--display);letter-spacing:-.03em;color:var(--text)}
+  .mb-truth{font:800 19px/1.2 var(--sans);letter-spacing:-.01em}.mb-truth b{font-weight:900}.out-card .mb-truth{font-size:17px;font-weight:600}
+  .mb-letters{position:relative;font:900 clamp(20px,5.4cqw,28px)/1.25 var(--sans);letter-spacing:.02em;overflow-wrap:anywhere}
+  .mb-l-ghost{visibility:hidden}.mb-l-live{position:absolute;left:0;top:0;right:0}.mb-thinking{position:absolute;left:0;top:.2em;font:700 16px/1.2 var(--sans);letter-spacing:0;color:var(--muted)}
+  .mb-chip{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;color:var(--gi)}
+  .mb-face{line-height:0;border-radius:50%}.mb-face img,.mb-face svg,.mb-face .mb-init{width:52px!important;height:52px!important}
+  .mb-chip b{max-width:100%;font:800 14px/1.1 var(--sans);overflow-wrap:anywhere;text-align:center}.mb-chip i{font:700 13px/1 var(--sans);color:var(--mb-dim)}
+  .mb-chip.out .mb-face{filter:grayscale(1);opacity:.4}.mb-chip.out b,.mb-chip.out i{text-decoration:line-through;color:var(--mb-dim)}
+  .mb-chip.now .mb-face{box-shadow:0 0 0 5px var(--k1)}.mb-chip.mine b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+  .mb-mychair .mb-chip{width:auto;flex-direction:row;gap:10px}.mb-mychair .mb-face img,.mb-mychair .mb-face svg{width:40px!important;height:40px!important}
+  .mb-centre.atmic .mb-mychair{display:none}
+  .mb-pal{flex:1 1 0;min-height:0;justify-content:center}.mb-pal .sg-hero{height:min(100cqh,62cqw,280px)}
+  .mb-clockw{position:relative;flex:none;width:60px;height:60px}.mb-clockw svg{display:block;transform:rotate(-90deg)}
+  .mb-ring-bg{fill:none;stroke:var(--line);stroke-width:5}.mb-ring{fill:none;stroke:var(--k5);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+  .mb-clockw b{position:absolute;inset:0;display:grid;place-items:center;font:900 17px/1 var(--sans);font-variant-numeric:tabular-nums}.mb-clockw b.low{color:var(--bad)}
+  /* the pronouncer's chair: six questions, one size, one order */
+  .mb-chair{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:min(100%,900px)}
+  .mb-ask{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:5px 8px;border:0;border-radius:16px;background:var(--soft);color:var(--gi);font:800 15px/1.08 var(--sans);text-align:center;cursor:pointer}
+  .mb-ask svg{flex:none}.mb-ask.on{background:var(--gi);color:var(--g)}
+  .mb-chair .mb-ask{width:100%;height:48px}
+  .mb-answers,.mb-strip{width:min(760px,100%);box-sizing:border-box;padding:12px 16px;border-radius:20px;background:var(--sg-grain),var(--block);color:var(--text);font:600 16px/1.35 var(--sans);text-align:left}
+  .mb-answers{display:flex;flex-direction:column;gap:5px}.mb-answers b{font-weight:900}
+  .mb-mic .mb-answers{padding:0;background:none;border-radius:0}.mb-botask-h{font:900 16px/1.2 var(--sans)}
+  .mb-strip{display:flex;flex-direction:column;gap:4px;background:var(--sg-grain),var(--k3);color:#14161A}
+  .mb-spellrow,.mb-go-row.row{display:flex;gap:10px;align-items:center;width:min(760px,100%)}
+  .mb-input{flex:1;min-width:0;height:64px;box-sizing:border-box;padding:0 18px;border:0;border-radius:22px;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 5px 0 var(--edge);font:900 26px/1 var(--sans);letter-spacing:.03em}
+  .mb-input::placeholder{color:var(--muted);font-weight:700;letter-spacing:0}.mb-input:focus{outline:4px solid var(--k1);outline-offset:0}
+  .sb-stage .mb-submit{flex:0 1 auto;width:auto;padding:10px 24px;font-size:20px}.mb-go-row.row .mb-submit{flex:1}.mb-submit[disabled]{opacity:.45;cursor:default}
+  .mb-hear{flex:none;width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:var(--gi);cursor:pointer}
+  .mb-keys{width:100%}
+  .sb-stage.mb-stage .mb-keys{width:calc(100% + 2 * var(--sg-gut,10px));margin-inline:calc(-1 * var(--sg-gut,10px))}
+  .mb-touchchair{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}.mb-touchchair .mb-spellgo{display:none}
+  /* the write-along, the paper, the lightning round, the meaning round */
+  .mb-prac-row{display:flex;align-items:center;gap:12px}.mb-prac-note{flex:1;font:600 16px/1.3 var(--sans)}
+  .mb-countdown,.mb-bolt-clock{font:900 26px/1 var(--display);font-variant-numeric:tabular-nums}.mb-prac-fb{font:700 16px/1.3 var(--sans)}
+  .mb-bolt-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.mb-bolt-clock{font-size:44px;letter-spacing:-.05em}.mb-bolt-score{font:800 18px/1.1 var(--sans)}
+  .mb-bolt.in{background:none;box-shadow:none;color:var(--gi);justify-content:center;text-align:center}.mb-bolt.in .mb-mic-name{color:var(--gi);font:900 22px/1.15 var(--display)}
+  .mb-bolt-big{font:900 clamp(120px,40cqw,220px)/.8 var(--display);letter-spacing:-.07em}
+  .mb-bolt-trail,.mb-wchips{display:flex;flex-wrap:wrap;gap:8px;min-height:30px}
+  .mb-bt,.mb-wchip{padding:6px 12px;border-radius:12px;font:800 16px/1.15 var(--sans);background:var(--ok);color:#14161A}
+  .mb-bt.no,.mb-wchip.no{background:var(--fix-tint);color:var(--text)}.mb-bt.no{text-decoration:line-through}
+  .mb-boltboard{display:flex;flex-direction:column;gap:6px}.mb-brow{display:flex;align-items:center;gap:12px;padding:7px 12px;border-radius:12px;font:800 16px/1.15 var(--sans)}
+  .mb-brow.me{background:var(--k1);color:#14161A}.mb-brow.last{background:var(--fix-tint)}.mb-brank{width:2.2em}.mb-bname{flex:1}
+  .mb-boltboard.fam{width:min(420px,100%);padding:14px;box-sizing:border-box}
+  .mb-vword{display:flex;align-items:center;justify-content:space-between;gap:12px;font:900 clamp(28px,8cqw,44px)/1.05 var(--sans);letter-spacing:-.03em;overflow-wrap:anywhere}
+  .mb-vword .mb-hear{background:var(--chip,#F1EBDD);color:var(--text)}.mb-vq{font:700 17px/1.2 var(--sans);color:var(--muted)}
+  .mb-vopts{display:grid;gap:10px}.mb-vopt{width:100%;box-shadow:none;background:var(--chip,#F1EBDD)}.mb-vopt:not([data-act]){cursor:default}.mb-vopt.small{min-height:44px;padding:6px 12px 6px 8px;font-size:15px}
+  .mb-vopt.picked,.mb-vopt.mine{outline:4px solid var(--k1);outline-offset:-4px}
+  /* the end */
+  .mb-result{width:min(640px,100%);flex:1 0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  .mb-rh{font:900 clamp(24px,7cqw,40px)/1.02 var(--display);letter-spacing:-.04em;color:var(--gi);text-wrap:balance}
+  .mb-result .sg-score b{font-size:clamp(88px,29cqw,180px)}.mb-cup{flex:1 0 110px;max-height:220px;justify-content:center;margin:0}
+  .mb-recap{width:100%;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left}.mb-recap .mb-pay{align-self:center}
+  .mb-pay.none{font:700 16px/1.2 var(--sans);color:var(--muted)}
+  .mb-rc-h{font:900 19px/1.15 var(--display);letter-spacing:-.02em}.mb-helped{display:grid;gap:6px}.mb-helped p,.mb-lvlnote{font:600 16px/1.35 var(--sans)}
+  /* Team Night */
+  .tn-night{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(760px,100%);flex:1 0 auto;min-height:100%}
+  .tn-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .tn-team{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 12px;border-radius:18px;background:var(--soft);color:var(--gi)}
+  .tn-team.r{justify-content:flex-end}.tn-faces{display:flex;min-width:0;overflow:hidden}.tn-faces>*{flex:none;line-height:0;margin-right:-6px}
+  .tn-f{line-height:0;border-radius:50%}.tn-f.now{box-shadow:0 0 0 3px var(--k1);position:relative;z-index:1}
+  .tn-name{font:800 14px/1.1 var(--sans);white-space:nowrap}.tn-pts{font:900 28px/1 var(--display);font-variant-numeric:tabular-nums}.tn-faces2{display:flex;gap:4px}
+  .tn-call{flex-direction:column}.tn-call .mb-ask{background:var(--chip,#F1EBDD);color:var(--text)}.tn-call .mb-ask.on{background:var(--text);color:var(--block)}
+  .tn-calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;width:100%}
+  .tn-callb{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:center;text-align:left;min-height:52px;padding:6px 10px;border:0;border-radius:16px;background:var(--chip,#F1EBDD);color:var(--text);cursor:pointer}
+  .tn-callb b{font:900 16px/1.1 var(--sans)}.tn-callb i{grid-column:2;font:600 14px/1.1 var(--sans);color:var(--muted)}
+  .tn-callb .tn-k{grid-row:1/span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--k3);color:#14161A;font:900 16px/1 var(--sans)}
+  .tn-callb.on{background:var(--k1);color:#14161A}.tn-callb.on i{color:#14161A}.tn-callb.on .tn-k{background:#14161A;color:#fff}
+  .tn-help{display:flex;flex-wrap:wrap;gap:8px}.tn-help .mb-ask{flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:6px 14px;background:var(--chip,#F1EBDD);color:var(--text);text-align:left}
+  .tn-help .mb-ask.on{background:var(--k1);color:#14161A}.tn-help .mb-ask i{font:600 14px/1.1 var(--sans)}.tn-help .mb-ask[disabled]{opacity:.45;cursor:default}
+  .tn-answer{font:700 17px/1.3 var(--sans)}.tn-answer b{font-weight:900}
+  .tn-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+  .tn-lobby .mb-cards{grid-template-columns:1fr;gap:8px}.tn-lobby .mb-card{flex-direction:row;text-align:left;gap:9px}.tn-lobby .mb-card.bench{opacity:.75}
+  .mb-narrow{display:none}
+  /* a wide stage: what each rival is known for, beside the face */
+  @container sgstage (min-width:900px){
+    .mb-lobby{width:min(1040px,100%);align-items:center;text-align:center}.mb-castcard .mb-card{flex-direction:row;text-align:left;gap:10px;align-items:flex-start}
+    .mb-modes{width:min(100%,680px)}.mb-famlobby .mb-players{width:min(100%,760px)}.tn-lobby .tn-side{text-align:left}
+    .mb-ctlin .mb-chair{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+  }
+  @container sgstage (max-width:899px){
+    .mb-castcard .mb-note{display:none}
+    .mb-hall{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .mb-hall .mb-bench{order:-1;display:contents}
+    .mb-hall::before{content:none}
+  }
+  @container sgstage (max-width:600px){
+    .mb-hall{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:12px 2px;grid-template-areas:"l r" "c c";align-items:stretch}   /* the middle takes the height, so the microphone has a place to stand */
+    .mb-hall .mb-bench{display:flex;flex-wrap:nowrap;gap:2px;justify-content:space-around;padding-top:5px}.mb-bench.l{grid-area:l}.mb-bench.r{grid-area:r}.mb-centre{grid-area:c}
+    .mb-hall:not(.fam) .mb-bench .mb-chip{width:auto;flex:1;min-width:0;max-width:52px}.mb-hall:not(.fam) .mb-bench .mb-chip b,.mb-bench .mb-chip i{display:none}
+    .mb-bench .mb-face img,.mb-bench .mb-face svg,.mb-bench .mb-face .mb-init{width:min(38px,9cqw)!important;height:min(38px,9cqw)!important}
+    .mb-hall.atmic .mb-bench{display:none}.mb-centre.atmic .mb-ann{display:none}.mb-hall.atmic{grid-template-areas:"c c";grid-template-rows:minmax(0,1fr)}
+    .mb-chair{grid-template-columns:repeat(3,minmax(0,1fr))}.mb-chair .mb-ask{height:46px;min-height:46px;font-size:14px}
+    .mb-mic{padding:12px 14px;gap:12px}.mb-podium .mb-mic-face svg,.mb-podium .mb-mic-face img{width:48px!important;height:48px!important}
+    .mb-touchchair .mb-answers{max-height:92px;overflow:auto;font-size:15px;padding:9px 14px}.mb-touchchair .mb-strip{max-height:58px;overflow:auto;font-size:14px;padding:8px 14px}
+    .mb-input{height:56px;font-size:23px}.mb-touchchair .mb-spellrow{flex-wrap:wrap}.mb-touchchair .mb-submit{flex:1 1 100%;min-height:48px;font-size:17px;border-radius:18px}
+    .mb-prow{grid-template-columns:44px minmax(0,1fr) 44px}.mb-prow .mb-pbands{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,1fr)}.mb-prow .mb-pbands button{padding:6px 4px}
+    .tn-team{padding:6px 9px}.tn-faces>*:nth-child(n+3){display:none}.tn-pts{font-size:24px}.tn-calls{grid-template-columns:1fr 1fr;gap:7px}
+    .tn-callb{padding:5px 7px;column-gap:7px;min-height:48px}.tn-callb b{font-size:15px}.tn-callb i{font-size:13px}
+    .tn-night.calling .mb-ann,.tn-night.calling .tn-call .mb-truth{display:none}.tn-night{gap:9px}
+    .tn-lobby .mb-card-face img,.tn-lobby .mb-card-face svg{width:34px!important;height:34px!important}.tn-lobby .mb-note{font-size:13px}.tn-lobby .tn-side.r .mb-note{display:none}
+    .tn-sides{gap:8px}.mb-castcard,.tn-side{padding:12px}.mb-alts .sg-btn{font-size:15px}
   }`;
     document.head.appendChild(st);
   } catch (e) {} })();
@@ -2271,18 +2382,23 @@
      theme's. Until the kit has landed, a local stage of the same three bands stands in. */
   const kitStage = () => !!(window.SGUI && typeof SGUI.stage === 'function');
   function stageHTML(o) {
-    const play = '<div class="mb-in mb-playin">' + (o.play || '') + '</div>';
-    const controls = o.controls ? '<div class="mb-in mb-ctlin">' + o.controls + '</div>' : '';
-    const xc = o.cls ? ' ' + o.cls : '';
-    if (kitStage()) {
-      try { return SGUI.stage({ plate: o.plate, name: 'mockbee', cls: 'mb-stage' + xc, region: false, label: o.label || 'Mock Spelling Bee', hud: o.hud, play, controls }); } catch (e) {}
+    if (!kitStage()) {      /* the kit is on its way (mbOpen asks for it): the hive loader, then this again */
+      try { SB_LAZY.need('arcade', () => { if (state.nav === 'mockbee') render(); }); } catch (e) {}
+      try { return hiveLoader('opening the bee…'); } catch (e) { return ''; }
     }
-    setTimeout(fitStage, 0);
-    return `<div class="mb-st${xc}" style="--mb-plate:url('${o.plate}')">
-      <div class="mb-st-hud"><div class="mb-st-l">${o.hud.left || ''}</div><div class="mb-st-c">${o.hud.center || ''}</div><div class="mb-st-r">${o.hud.right || ''}</div></div>
-      <div class="mb-st-play">${play}</div>
-      <div class="mb-st-ctrl">${controls}</div></div>`;
+    return SGUI.stage({ plate: o.plate, name: 'mockbee', cls: 'mb-stage' + (o.cls ? ' ' + o.cls : ''), region: false, label: o.label || 'Mock Spelling Bee', hud: o.hud,
+      play: '<div class="mb-playin">' + (o.play || '') + '</div>', controls: o.controls ? '<div class="mb-ctlin">' + o.controls + '</div>' : '' });
   }
+  /* THE LOOK (24 Dec 2026, saga2.css "THE LOOK"): the way out, the name and where it stands, one number */
+  const hudOf = (out, title, under, n, t) => ({ left: `<button type="button" class="sg-exit mb-back" data-act="mbQuit" aria-label="${escA(out)}">${iconSVG('close', 22)}</button>`,
+    center: `<div class="sg-mid"><h1 class="sg-st-title mb-ttl">${title}</h1>${under ? `<div class="sg-under">${under}</div>` : ''}</div>`,
+    right: `<span class="sg-st-n mb-rec">${n}</span><span class="sg-st-t">${t}</span>` });
+  const goBtn = (act, t, arg) => `<button type="button" class="sg-btn mb-go" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${t}</button>`;
+  const altBtn = (act, t, arg) => `<button type="button" class="sg-btn alt mb-back2" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${t}</button>`;
+  const heroOf = (k) => (window.SGUI && SGUI.hero ? SGUI.hero(k) : '');   // before the kit is in (and in the node simulation) there is no picture
+  const micPal = (cls) => `<div class="${cls || 'sg-pal mb-pal'}" aria-hidden="true">${heroOf('mockbee')}</div>`;
+  const missedBtn = (g, miss) => !miss.length ? '' : g.addedMissed ? `<span class="mb-watching">${iconSVG('check', 18)} On your revision list</span>` : altBtn('mbAddMissed', 'Add the missed words to revision');
+
   /* THE MISS CARD (§1.5): SGUI.miss on the stage — the letters, the why, the word said again,
      Continue or Enter. The hall re-renders around it (an announcement, a lazy file landing), so
      a card whose stage was rebuilt is put back on the new one; and a card left behind when the
@@ -2336,24 +2452,6 @@
   const plate = () => { try { const c = circ(mb()); return c ? 'app-art/map-' + c.act + '-pano.webp' : PLATE; } catch (e) { return PLATE; } };
   /* the stage's own classes in a hall: the venue's plate, the lights out (Round IX), the thunder (Round IV) */
   const stageCls = g => !circ(g) ? '' : ['mb-venue', g.dark ? 'mb-dark' : '', g.flash ? 'mb-flash' : '', g.mode === 'team' ? 'mb-team' : ''].filter(Boolean).join(' ');
-  /* The local stage fills the window between the shell's bar and its foot (the tab bar on a
-     phone) and never makes the page scroll (§5.0 rule 1): measured, because #root is zoomed
-     and the shell's bars differ by width. If the hall is ever taller than that, the play area
-     scrolls inside the stage rather than the page. */
-  function fitStage() {
-    try {
-      const st = document.querySelector('.mb-st'); if (!st || state.nav !== 'mockbee') return;
-      st.style.height = '';
-      const r = st.getBoundingClientRect(); const z = (r.height / (st.offsetHeight || r.height)) || 1;
-      const top = r.top + window.scrollY;
-      /* the foot: the phone's fixed tab bar when it is showing, else the window's bottom edge */
-      let foot = 0; const tb = document.querySelector('.sb-tabbar');
-      if (tb && getComputedStyle(tb).display !== 'none') foot = tb.getBoundingClientRect().height;
-      const avail = window.innerHeight - top - foot - 10;
-      st.style.height = Math.max(420, avail / z) + 'px';
-    } catch (e) {}
-  }
-  try { window.addEventListener('resize', () => setTimeout(fitStage, 60)); } catch (e) {}
   const lvlChip = () => {
     try { if (window.SB_LEVEL && typeof SB_LEVEL.chip === 'function') return SB_LEVEL.chip('mockbee', 'Level'); } catch (e) {}
     const c = active() || {}; const cur = c.mbDiff || 'auto';
@@ -2370,23 +2468,20 @@
       ['champ', 'Champ', 'A written list, the meanings, a lightning round — and Finals words.'],
       ['family', 'Family Bee night', '2–4 players on one device. Pass it round.']];
     const rivals = B.ids.map(botById);
-    const play = `<div class="mb-lobby">
-        <div class="mb-modes" role="radiogroup" aria-label="Kind of bee">${tiles.map(([k, t, d]) =>
-          `<button class="mb-mode${mode === k ? ' on' : ''}" role="radio" aria-checked="${mode === k}" data-act="mbMode" data-arg="${k}">
-            <b>${t}</b><span>${esc(d)}</span></button>`).join('')}</div>
-        ${mode === 'bee' ? `<div class="mb-lvlrow mb-narrow">Word level ${lvlChip()}</div>` : ''}
-        <div class="mb-field-h">${mode === 'champ' ? 'The field — Finals words tonight' : 'The field'}</div>
-        <div class="mb-cards">${rivals.map(b => `<div class="mb-card">
-          <span class="mb-card-face">${window.SB_AVATAR ? SB_AVATAR(faceOf(b), 48) : ''}</span>
-          <span class="mb-card-in"><b>${esc(b.name)}<i>${b.age}</i></b><span class="mb-note">${esc(b.note)}</span></span></div>`).join('')}</div>
+    const play = `<div class="mb-lobby"><div class="sg-big">Take the mic</div>${micPal('sg-herobox')}
+        <div class="mb-modes" role="radiogroup" aria-label="Kind of bee">${tiles.map(([k, t]) =>
+          `<button class="mb-mode${mode === k ? ' on' : ''}" role="radio" aria-checked="${mode === k}" data-act="mbMode" data-arg="${k}"><b>${t}</b></button>`).join('')}</div>
+        <p class="sg-lead mb-what">${esc((tiles.find(t => t[0] === mode) || tiles[0])[2])}</p>
+        ${castHTML(rivals, [], mode === 'champ' ? 'The field, with Finals words tonight' : 'The field', mode === 'bee')}
       </div>`;
-    const controls = `<div class="mb-go-row"><button data-act="mbStart" class="mb-go">${iconSVG('crown', 17)} Take the stage</button></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(),
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Play</button>`,
-        center: `<span class="sg-st-title mb-ttl"><span class="mb-title">Mock <span class="mb-wide">Spelling </span>Bee</span>${mode === 'bee' ? '<span class="mb-wide"> ' + lvlChip() + '</span>' : ''}</span>`,
-        right: `<span class="mb-rec">${p.played ? (p.wins || 0) + ' won · best ' + ordinal(p.best || (B.rivals + 1)) : (B.rivals + 1) + ' spellers'}</span>` },
-      play, controls })}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), play, controls: goBtn('mbStart', 'Take the stage'),
+      hud: hudOf('Close the Mock Spelling Bee', 'Mock Spelling Bee', '', p.played ? ordinal(p.best || (B.rivals + 1)) : B.rivals + 1, p.played ? 'best' : 'spellers') })}</div>`;
   }
+  /* who is seated: faces and names on one card; on a wide screen what each is known for as well */
+  const castHTML = (bots, heads, title, lvl) => `<div class="sg-panel mb-castcard"><div class="mb-field-h"><span>${esc(title)}</span>${lvl ? `<span class="mb-lvlrow">${lvlChip()}</span>` : ''}</div>
+      <div class="mb-cards">${bots.map(b => { const h = heads.indexOf(b.id) >= 0; return `<div class="mb-card${h ? ' head' : ''}">
+        <span class="mb-card-face">${window.SB_AVATAR ? SB_AVATAR(faceOf(b), 48) : ''}</span>
+        <span class="mb-card-in"><b>${esc(b.name)}</b><span class="mb-note">${h ? '<em class="mb-headtag">Headlining.</em> ' : ''}${esc(b.note)}</span></span></div>`; }).join('')}</div></div>`;
 
   /* ---------- a Bee Hall: the venue, the round, who is seated ---------- */
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -2394,20 +2489,11 @@
   function viewVenueLobby() {
     const g = mb(); const C = g.circ; const H = CIRC[C.act]; const c = active() || {};
     const ids = (HALL_FIELDS[bandKey(c)] || HALL_FIELDS['8-10'])[H.n] || [];
-    const heads = H.head;
-    const play = `<div class="mb-lobby mb-hall-lobby">
-        <div class="mb-field-h">Round ${ROMAN[H.n]} of the Bee Circuit · ${ids.length + 1} spellers</div>
-        <div class="mb-lvlrow mb-narrow">Word level ${lvlChip()}</div>
-        <div class="mb-cards">${ids.map(botById).map(b => `<div class="mb-card${heads.indexOf(b.id) >= 0 ? ' head' : ''}">
-          <span class="mb-card-face">${window.SB_AVATAR ? SB_AVATAR(faceOf(b), 48) : ''}</span>
-          <span class="mb-card-in"><b>${esc(b.name)}<i>${b.age}</i></b><span class="mb-note">${heads.indexOf(b.id) >= 0 ? '<em class="mb-headtag">Headlining</em> ' : ''}${esc(b.note)}</span></span></div>`).join('')}</div>
-      </div>`;
-    const controls = `<div class="mb-go-row"><button data-act="mbStart" class="mb-go">${iconSVG('crown', 17)} Take the stage</button></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Bee Hall, ' + H.venue,
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Map</button>`,
-        center: `<span class="sg-st-title mb-ttl"><span class="mb-title">${esc(cap1(H.venue))}</span><span class="mb-wide"> ${lvlChip()}</span></span>`,
-        right: `<span class="mb-rec"><span class="mb-wide">Bee </span>Hall ${ROMAN[H.n]}</span>` },
-      play, controls })}</div>`;
+    const play = `<div class="mb-lobby mb-hall-lobby"><div class="mb-place" style="background-image:url('${plate()}')"></div>
+        <div class="sg-big mb-venuename">${esc(cap1(H.venue))}</div><p class="sg-lead">Round ${ROMAN[H.n]} of the Bee Circuit. ${ids.length + 1} spellers, one microphone.</p>
+        ${castHTML(ids.map(botById), H.head, 'The field', true)}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Bee Hall, ' + H.venue, play, controls: goBtn('mbStart', 'Take the stage'),
+      hud: hudOf('Back to the map', 'Bee Hall', '', ROMAN[H.n], 'hall') })}</div>`;
   }
 
   /* ---------- Team Night: the lobby, the night, the result ---------- */
@@ -2423,16 +2509,13 @@
       .concat(LECTERN[lect].map(id => tnCard(av(faceOf(botById(id))), botById(id).name, callsFor(id, lect) || 'the tiebreaker')))
       .concat([tnCard(av(faceOf(botById('comet'))), 'Dax', 'captain, from the bench', 'bench')]);
     const ravCards = RAVEN.map(r => tnCard(av(ravFace(r)), r.name, r.tell));
-    const play = `<div class="mb-lobby tn-lobby">
-        <p class="mb-fam-note tn-rules">${replay ? 'Ravenmere’s second team. ' : ''}A point a word, Ravenmere first. You are the caller: ask the Pronouncer, then call who takes each word — it can change until you send it. Every third word is yours.</p>
-        <div class="tn-sides"><div class="tn-side c"><div class="mb-field-h">The Circuit</div><div class="mb-cards">${circuitCards.join('')}</div></div>
-        <div class="tn-side r"><div class="mb-field-h">Ravenmere</div><div class="mb-cards">${ravCards.join('')}</div></div></div>
+    const play = `<div class="mb-lobby tn-lobby"><div class="mb-place" style="background-image:url('${plate()}')"></div><div class="sg-big mb-venuename">Team Night</div>
+        <p class="mb-fam-note tn-rules">${replay ? 'Ravenmere’s second team. ' : ''}A point a word, Ravenmere first. You are the caller: ask the Pronouncer, then call who takes each word. Every third word is yours.</p>
+        <div class="tn-sides"><div class="sg-panel tn-side c"><div class="mb-field-h">The Circuit</div><div class="mb-cards">${circuitCards.join('')}</div></div>
+        <div class="sg-panel tn-side r"><div class="mb-field-h">Ravenmere</div><div class="mb-cards">${ravCards.join('')}</div></div></div>
       </div>`;
-    const controls = `<div class="mb-go-row"><button data-act="mbStart" class="mb-go">${iconSVG('users', 17)} Start Team Night</button></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Team Night',
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Map</button>`, center: `<span class="sg-st-title mb-ttl"><span class="mb-title">Team Night</span></span>`,
-        right: `<span class="mb-rec">${replay ? 'Second team' : '<span class="mb-wide">vs </span>Ravenmere'}</span>` },
-      play, controls })}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Team Night', play, controls: goBtn('mbStart', 'Start Team Night'),
+      hud: hudOf('Back to the map', replay ? 'Second team' : 'The Circuit v Ravenmere', '', LECTERN[lect].length + 1, 'a side') })}</div>`;
   }
   function tnScore(g) {
     const av = (id, s) => window.SB_AVATAR ? SB_AVATAR(id, s || 26) : '';
@@ -2458,7 +2541,7 @@
     const av = (id, s) => window.SB_AVATAR ? SB_AVATAR(id, s || 64) : '';
     const ghost = n => new Array(Math.max(1, n)).fill('X').join(' ');
     const verdict = g.tVerdict == null ? '' : `<div class="mb-truth">${g.tVerdict ? 'Correct' : 'Not correct'}</div>`;
-    if (g.phase === 'tIn') return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">The hall settles…</span></div></div>`;
+    if (g.phase === 'tIn') return '';
     if (g.phase === 'tRav' || g.phase === 'tTeam' || (g.phase === 'tDrama' && g.tDrama && g.tDrama.step === 2)) {
       const faces = sp.rav ? sp.rav.map(r => av(ravFace(r))).join('') : sp.bot ? av(faceOf(sp.bot)) : '';
       const who = sp.rav ? sp.rav.map(r => r.name).join(' and ') + ' · Ravenmere' : sp.bot ? sp.bot.name + ' · the Circuit' + (sp.call ? ' · ' + esc(sp.call) : '') : '';
@@ -2497,17 +2580,17 @@
             : `<div class="mb-truth" data-live-prompt="${escA('Your turn, ' + g.name + '. Listen, then spell the word.')}">Listen, ask, then spell it.</div>`}
           ${helpRow}</div></div>`;
     }
-    return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">…</span></div></div>`;
+    return '';
   }
   function tnControls(g) {
-    if (g.phase === 'tCall') return `<div class="mb-go-row"><button data-act="mbSay" class="mb-hear">${iconSVG('volume', 16)} Again</button>
-      <button data-act="tnSend" class="mb-submit"${g.tc && g.tc.pick != null ? '' : ' disabled'}>Send it →</button></div>`;
+    if (g.phase === 'tCall') return `<div class="mb-go-row row">${hearBtn()}
+      <button data-act="tnSend" class="sg-btn mb-submit"${g.tc && g.tc.pick != null ? '' : ' disabled'}>Send it</button></div>`;
     if (g.phase === 'me') {
-      if (g.tlev && g.tlev.shown) return `<div class="mb-go-row"><button data-act="tnLevelOn" class="mb-go">Continue →</button></div>`;
+      if (g.tlev && g.tlev.shown) return goBtn('tnLevelOn', 'Continue');
       if (kitKeys()) return keysHost();
       return (g.tlev && g.tlev.second ? '' : tnChairHTML(g)) + spellRow(g);
     }
-    if (g.phase === 'meDone' && g.hold) return kitMiss() ? '' : `<div class="mb-go-row"><button data-act="mbGoOn" class="mb-submit">Continue →</button></div>`;
+    if (g.phase === 'meDone' && g.hold) return kitMiss() ? '' : goBtn('mbGoOn', 'Continue');
     return `<div class="mb-go-row"><span class="mb-watching">${g.phase === 'tRav' ? 'Ravenmere spell' : 'Team Night'}</span></div>`;
   }
   function viewTeamStage() {
@@ -2517,36 +2600,28 @@
     const play = `<div class="tn-night${g.phase === 'tCall' ? ' calling' : ''}">${tnScore(g)}
         <div class="mb-centre"><div class="mb-ann"><span class="mb-ann-ic">${iconSVG('volume', 15)}</span><p>${esc(g.announce || '')}</p></div>
         <div class="mb-podium">${tnCentre(g)}</div>${touch}</div></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Team Night',
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Leave</button>`,
-        center: `<span class="sg-st-title mb-ttl"><span class="mb-round"><span class="mb-wide">Team Night · </span>Round ${Math.min(Math.ceil(k / 2), Math.ceil(n / 2))} of ${Math.ceil(n / 2)}</span></span>`,
-        right: `<span class="mb-rec">${g.score.c} – ${g.score.r}</span>` },
-      play, controls: tnControls(g) })}</div>`;
+    const well = g.phase === 'tAfter' && g.tVerdict;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g) + (well ? ' is-right' : ''), label: 'Team Night', play, controls: tnControls(g),
+      hud: hudOf('Leave Team Night', 'Team Night', `Round ${Math.min(Math.ceil(k / 2), Math.ceil(n / 2))} of ${Math.ceil(n / 2)}`, g.score.c + '–' + g.score.r, '') })}</div>`;
   }
   function viewTeamResult() {
     const g = mb(); const own = g.mine.filter(m => m.kind === 'team'); const cr = g.calls.filter(x => x.right).length;
     const chip = m => `<span class="mb-wchip ${m.ok ? 'ok' : 'no'}">${esc(m.w)}</span>`;
-    const play = `<div class="mb-result${g.won ? ' won' : ''}">
-        <span class="mb-result-face">${window.SB_AVATAR ? SB_AVATAR(g.avatar, 92) : ''}</span>
-        <h2 data-live-prompt>${g.won ? 'The Circuit wins, ' + g.score.c + ' to ' + g.score.r + '.' : 'Ravenmere win, ' + g.score.r + ' to ' + g.score.c + '.'}</h2>
-        <p>${g.replay ? 'Against Ravenmere’s second team.' : 'Team Night at the Grand Marquee.'}</p>
-        <div class="mb-recap">
+    const play = `<div class="mb-result${g.won ? ' won' : ''}"><div class="mb-rh" data-live-prompt>${g.won ? 'The Circuit wins, ' + g.score.c + ' to ' + g.score.r + '.' : 'Ravenmere win, ' + g.score.r + ' to ' + g.score.c + '.'}</div>
+        <div class="sg-score" aria-hidden="true"><b>${g.score.c}</b><span>to<br>${g.score.r}</span></div>${cupPal(g.won)}
+        <div class="sg-panel mb-recap">${payPill(g)}
           <div class="mb-rc-h">Your words: ${own.filter(m => m.ok).length} of ${own.length} right first time</div>
           ${own.length ? `<div class="mb-wchips">${own.map(chip).join('')}</div>` : ''}
           <div class="mb-rc-h">Your calls: ${cr} of ${g.calls.length} right</div>
           ${g.calls.length ? `<div class="mb-wchips">${g.calls.map(x => `<span class="mb-wchip ${x.right ? 'ok' : 'no'}">${esc(x.call)}${x.right ? '' : ' · ' + esc(x.cls)}</span>`).join('')}</div>` : ''}
-        </div>
-        <div class="mb-pay">${iconSVG('coin', 16)} ${fmtN(g.pay || 0)} ${g.pay === 1 ? 'coin' : 'coins'}</div>
-      </div>`;
+        </div></div>`;
     const miss = own.filter(m => !m.ok);
-    const controls = `<div class="mb-go-row">
-        ${miss.length ? (g.addedMissed ? `<span class="mb-watching">${iconSVG('check', 15)} On your revision list</span>` : `<button data-act="mbAddMissed" class="mb-back2">${iconSVG('plus', 15)} Add missed words to revision</button>`) : ''}
-        <button data-act="mbQuit" class="mb-go">${iconSVG('arrow', 17)} Back to the map</button>
-        <button data-act="mbAgain" class="mb-back2">Play the second team</button></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: 'Team Night',
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Map</button>`, center: `<span class="sg-st-title mb-ttl"><span class="mb-title">Team Night</span></span>`,
-        right: `<span class="mb-rec">${g.score.c} – ${g.score.r}</span>` }, play, controls })}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g) + ' sg-end', label: 'Team Night', play,
+      controls: goBtn('mbQuit', 'Back to the map') + `<div class="mb-alts">${altBtn('mbAgain', 'Play the second team')}${missedBtn(g, miss)}</div>`,
+      hud: hudOf('Back to the map', 'Team Night', '', g.score.c + '–' + g.score.r, '') })}</div>`;
   }
+  const payPill = (g) => g.pay ? `<div class="sg-pay mb-pay">+${fmtN(g.pay)} ${g.pay === 1 ? 'coin' : 'coins'}${g.contest && g.mode !== 'team' ? ' · podium' : ''}</div>` : '<div class="mb-pay none">0 coins this time</div>';
+  const cupPal = (won) => `<div class="sg-pal mb-cup" aria-hidden="true">${heroOf(won ? 'trophy' : 'mockbee')}</div>`;
 
   /* ---------- Family Bee night: who is playing ---------- */
   function viewFamily() {
@@ -2559,20 +2634,16 @@
               placeholder="Player ${i + 1}" value="${escA(p.name || '')}" oninput="callAct('mbFamName','${i}|'+this.value)">`}
         <span class="mb-pbands" role="group" aria-label="Word band">${FAM_BANDS.map(([k, l]) =>
           `<button class="${p.band === k ? 'on' : ''}" data-act="mbFamBand" data-arg="${i}|${k}">${l}</button>`).join('')}</span>
-        ${p.profile || P.length <= 2 ? '<span class="mb-pdel"></span>' : `<button class="mb-pdel" data-act="mbFamDel" data-arg="${i}" aria-label="Remove player ${i + 1}">${iconSVG('close', 14)}</button>`}
+        ${p.profile || P.length <= 2 ? '<span class="mb-pdel"></span>' : `<button class="mb-pdel" data-act="mbFamDel" data-arg="${i}" aria-label="Remove player ${i + 1}">${iconSVG('close', 18)}</button>`}
       </div>`;
-    const play = `<div class="mb-lobby">
-        <div class="mb-modes slimrow" role="radiogroup" aria-label="Kind of bee">${[['bee', 'Bee'], ['champ', 'Champ'], ['family', 'Family Bee night']].map(([k, t]) =>
+    const play = `<div class="mb-lobby mb-famlobby"><div class="sg-big">Pass it round</div>
+        <p class="sg-lead mb-fam-note">Everyone spells on this device, in turn. Names are just for tonight: the app does not keep them. Grown-ups get grown-up words, and only ${esc(c.name || 'the speller')}’s words earn coins.</p>
+        <div class="mb-modes slimrow" role="radiogroup" aria-label="Kind of bee">${[['bee', 'Bee'], ['champ', 'Champ'], ['family', 'Family']].map(([k, t]) =>
           `<button class="mb-mode slim${k === 'family' ? ' on' : ''}" role="radio" aria-checked="${k === 'family'}" data-act="mbMode" data-arg="${k}"><b>${t}</b></button>`).join('')}</div>
-        <p class="mb-fam-note">Everyone spells on this device, in turn. Names are just for tonight — the app does not keep them.
-          Grown-ups get grown-up words. Only ${esc(c.name || 'the speller')}’s words earn coins.</p>
-        <div class="mb-players">${P.map(row).join('')}</div>
+        <div class="mb-players">${P.map(row).join('')}</div>${P.length < 4 ? altBtn('mbFamAdd', 'Add a player') : ''}${micPal()}
       </div>`;
-    const controls = `<div class="mb-go-row">${P.length < 4 ? `<button data-act="mbFamAdd" class="mb-back2">+ Add a player</button>` : ''}
-      <button data-act="mbStart" class="mb-go">${iconSVG('users', 17)} Start the bee</button></div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(),
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Play</button>`, center: `<span class="sg-st-title mb-ttl"><span class="mb-title">Family Bee night</span></span>`,
-        right: `<span class="mb-rec">${P.length} players</span>` }, play, controls })}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), play, controls: goBtn('mbStart', 'Start the bee'),
+      hud: hudOf('Close the Mock Spelling Bee', 'Family Bee night', '', P.length, 'players') })}</div>`;
   }
 
   /* ---------- the stage ---------- */
@@ -2580,7 +2651,7 @@
   function clockHTML(g) {
     const ms = (g.clock && g.clock.ms) || turnMs();
     const left = g.clock ? Math.max(0, g.clock.deadline - Date.now()) : ms;
-    return `<span class="mb-clockw" aria-label="Time left on this turn"><svg viewBox="0 0 50 50" width="50" height="50" aria-hidden="true">
+    return `<span class="mb-clockw" aria-label="Time left on this turn"><svg viewBox="0 0 50 50" width="60" height="60" aria-hidden="true">
       <circle cx="25" cy="25" r="21" class="mb-ring-bg"/><circle id="mb-ring" cx="25" cy="25" r="21" class="mb-ring"
         style="stroke-dasharray:${RING_C.toFixed(2)};stroke-dashoffset:${(RING_C * (1 - clamp(left / ms, 0, 1))).toFixed(2)}"/></svg>
       <b id="mb-clock" class="${left <= 5000 ? 'low' : ''}">${Math.ceil(left / 1000)}s</b></span>`;
@@ -2596,9 +2667,6 @@
     const half = Math.ceil(others.length / 2);
     return [others.slice(0, half), others.slice(half)];
   }
-  const MIC_SVG = `<svg class="mb-micsvg" viewBox="0 0 40 92" width="34" height="78" aria-hidden="true"><rect x="13" y="2" width="14" height="24" rx="7" fill="#3a3346" stroke="#cdb98a" stroke-width="2"/>
-    <path d="M9 18v4a11 11 0 0 0 22 0v-4" fill="none" stroke="#cdb98a" stroke-width="2.4" stroke-linecap="round"/><path d="M20 33v50" stroke="#8a7a58" stroke-width="3"/><path d="M8 88h24" stroke="#8a7a58" stroke-width="4" stroke-linecap="round"/></svg>`;
-
   function podiumHTML(g) {
     const w = g.word || {};
     const s = g.atMic;
@@ -2608,7 +2676,7 @@
       return `<div class="mb-mic me">
         <span class="mb-mic-face">${face(who, 64)}</span>
         <div class="mb-mic-in"><span class="mb-mic-name">${esc(nameOf(who))} · number ${who ? who.n : g.myN}</span>
-          ${g.phase === 'pass' ? `<div class="mb-truth" data-live-prompt="${escA(nameOf(who) + ', your turn is next. Take the device.')}">Your turn is next — take the device.</div>` : `<div class="mb-truth" data-live-prompt="${escA('Your turn, ' + nameOf(who) + '. Listen, then spell the word.')}">Listen, ask, then spell it.</div>`}</div>
+          ${g.phase === 'pass' ? `<div class="mb-truth" data-live-prompt="${escA(nameOf(who) + ', your turn is next. Take the device.')}">Your turn is next. Take the device.</div>` : `<div class="mb-truth" data-live-prompt="${escA('Your turn, ' + nameOf(who) + '. Listen, then spell the word.')}">Listen, ask, then spell it.</div>`}</div>
         ${meNow ? clockHTML(g) : ''}</div>`;
     }
     if (g.phase === 'meDone') {
@@ -2630,15 +2698,15 @@
       return `<div class="mb-mic practice">
         <span class="mb-mic-face">${b ? face(b, 64) : ''}</span>
         <div class="mb-mic-in"><span class="mb-mic-name">${esc(nameOf(b))} is up · number ${b ? b.n : ''}</span>
-          <div class="mb-prac-row"><span class="mb-prac-note">Write it down before ${esc(nameOf(b))} spells it — practice, nothing counts.</span>
+          <div class="mb-prac-row"><span class="mb-prac-note">Write it down before ${esc(nameOf(b))} spells it. This is practice: nothing counts.</span>
           <span class="mb-countdown" id="mb-countdown">${Math.max(0, Math.ceil((pr.deadline - Date.now()) / 1000))}s</span></div></div></div>`;
     }
     if (g.phase === 'outChoice') {
-      return `<div class="mb-mic out-card"><div class="mb-mic-in" style="align-items:center;text-align:center">
-        <span class="mb-mic-name">You finish ${ordinal(alive().length + 1)} of ${g.field.length} — so far.</span>
+      return `<div class="mb-mic out-card"><div class="mb-mic-in">
+        <span class="mb-mic-name">You finish ${ordinal(alive().length + 1)} of ${g.field.length}, so far.</span>
         <div class="mb-truth" data-live-prompt>The others are still standing. Finish the bee now, or watch the rest at double speed.</div></div></div>`;
     }
-    if (!s || isHuman(s)) return `<div class="mb-mic idle"><div class="mb-mic-in"><span class="mb-mic-name">${g.phase === 'roundIn' ? 'The hall settles…' : '…'}</span></div></div>`;
+    if (!s || isHuman(s)) return '';   // nobody is up: the announcer's line and the microphone say it
     const lp = g.lastPractice;
     /* the box is sized by a hidden ghost of X's (never the word, which would sit in the DOM) */
     const done = g.phase === 'botSpell' && g.botStep >= g.botLen;
@@ -2649,7 +2717,7 @@
         <div class="mb-letters"><span class="mb-l-ghost" aria-hidden="true">${ghost}</span>
           <span class="mb-l-live" id="mb-live">${g.botOut || ''}</span>${g.botOut ? '' : '<span class="mb-thinking">thinking…</span>'}</div>
         ${g.botAsk && g.botAskFor === s ? botAskHTML(s, g.botAsk) : ''}
-        ${lp ? `<div class="mb-prac-fb ${lp.correct ? 'ok' : 'no'}">You wrote <b>${esc(lp.typed.toUpperCase())}</b> — ${lp.correct ? 'you had it too.' : 'not quite that time.'}</div>` : ''}
+        ${lp ? `<div class="mb-prac-fb ${lp.correct ? 'ok' : 'no'}">You wrote <b>${esc(lp.typed.toUpperCase())}</b> · ${lp.correct ? 'you had it too.' : 'not quite that time.'}</div>` : ''}
       </div></div>`;
   }
   /* a rival's requests on the Chair, each with the Pronouncer's answer (masked like the child's) */
@@ -2667,12 +2735,13 @@
     }
     return controlsRest(g);
   }
+  const hearBtn = () => `<button type="button" data-act="mbSay" class="mb-hear" aria-label="Hear it again">${iconSVG('volume', 24)}</button>`;
   function spellRow(g) {
     return `<div class="mb-spellrow">
           <input class="mb-input" id="mb-in" data-fkey="mbIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Spell the word"${inputAttrs()}
             placeholder="spell it" value="${escA(g.typed || '')}" oninput="callAct('mbType',this.value)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();callAct('mbSpell');}">
-          <button data-act="mbSpell" class="mb-submit">Spell it →</button></div>`;
+          <button data-act="mbSpell" class="sg-btn mb-submit mb-spellgo">Spell it</button></div>`;
   }
   function chairHTML(g) {
     const w = g.word || {};
@@ -2684,7 +2753,7 @@
         `<div><b>${CHAIR_NAME[k]}.</b> ${esc(k === 'alt' ? chairAnswer(w, k).replace(/^said$/, 'said aloud') : chairAnswer(w, k))}</div>`).join('');
       const strip = stripOn(g, who) ? ['org', 'ps', 'def', 'sent'].filter(k => asked[k]).map(k => stripFor(w, k)).filter(Boolean)
         .filter((x, i, a) => a.indexOf(x) === i) : [];
-      return `<div class="mb-chair" role="group" aria-label="The pronouncer's chair — each question uses 3 seconds">${CHAIR.filter(c => keys.indexOf(c[0]) >= 0).map(([k, l, ic]) =>
+      return `<div class="mb-chair" role="group" aria-label="The pronouncer's chair: each question uses 3 seconds">${CHAIR.filter(c => keys.indexOf(c[0]) >= 0).map(([k, l, ic]) =>
           `<button data-act="mbAsk" data-arg="${k}" class="mb-ask${asked[k] ? ' on' : ''}" data-q="${k}">${iconSVG(ic, 15)}<span>${l}</span></button>`).join('')}</div>
         ${answers ? `<div class="mb-answers">${answers}</div>` : ''}
         ${strip.length ? `<div class="mb-strip">${strip.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}`;
@@ -2696,53 +2765,46 @@
   function controlsRest(g, rowOnly) {
     const w = g.word || {};
     if (!rowOnly && kitKeys() && typing(g)) return keysHost();
-    if (g.phase === 'meDone' && !g.meOk && g.hold) return kitMiss() ? '' : `<div class="mb-go-row"><button data-act="mbGoOn" class="mb-submit">Continue →</button></div>`;
-    if (g.phase === 'vmeDone' && !g.meOk && g.hold) return `<div class="mb-go-row"><button data-act="mbGoOn" class="mb-submit">Continue →</button></div>`;
-    if (g.phase === 'pass') return `<div class="mb-go-row"><button data-act="mbReady" class="mb-go">${iconSVG('play', 16)} ${esc(nameOf(g.atMic))} — ready</button></div>`;
-    if (g.phase === 'outChoice') return `<div class="mb-go-row">
-        <button data-act="mbFinishNow" class="mb-go">${iconSVG('flag', 16)} Finish now</button>
-        <button data-act="mbWatch" class="mb-back2">${iconSVG('play', 15)} Watch the rest (2×)</button></div>`;
-    if (g.watch && g.view === 'stage') return `<div class="mb-go-row"><span class="mb-watching">Watching at 2×</span><button data-act="mbFinishNow" class="mb-back2">${iconSVG('flag', 15)} Finish now</button></div>`;
+    if (g.phase === 'meDone' && !g.meOk && g.hold) return kitMiss() ? '' : goBtn('mbGoOn', 'Continue');
+    if (g.phase === 'vmeDone' && !g.meOk && g.hold) return goBtn('mbGoOn', 'Continue');
+    if (g.phase === 'pass') return goBtn('mbReady', esc(nameOf(g.atMic)) + ' is ready');
+    if (g.phase === 'outChoice') return goBtn('mbFinishNow', 'Finish now') + altBtn('mbWatch', 'Watch the rest at 2×');
+    if (g.watch && g.view === 'stage') return `<span class="mb-watching">Watching at 2×</span>` + altBtn('mbFinishNow', 'Finish now');
     if (g.phase === 'practice') {
       const pr = g.practice || {}; const b = pr.forBot;
       return `<div class="mb-spellrow">
-          <button data-act="mbSay" class="mb-hear">${iconSVG('volume', 16)} Again</button>
+          ${hearBtn()}
           <input class="mb-input" id="mb-prac-in" data-fkey="mbPrac" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Write the rival's word"${inputAttrs()}
             placeholder="write it here" value="${escA(pr.typed || '')}" oninput="callAct('mbPracType',this.value)"
             onkeydown="if(event.key==='Enter'){event.preventDefault();callAct('mbPracSkip');}">
-          <button data-act="mbPracSkip" class="mb-submit">${esc(nameOf(b))}, spell it →</button></div>`;
+          <button data-act="mbPracSkip" class="sg-btn mb-submit">${esc(nameOf(b))}, spell it</button></div>`;
     }
     if (g.phase === 'written') {
       const r = g.wr || {};
       return `<div class="mb-spellrow">
-          <button data-act="mbSay" class="mb-hear">${iconSVG('volume', 16)} Again</button>
+          ${hearBtn()}
           <input class="mb-input" id="mb-in" data-fkey="mbIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Write the word"
-            placeholder="write it — Enter for the next" value="${escA(r.typed || '')}" oninput="callAct('mbWrType',this.value)"${inputAttrs()}
+            placeholder="write it here" value="${escA(r.typed || '')}" oninput="callAct('mbWrType',this.value)"${inputAttrs()}
             onkeydown="if(event.key==='Enter'){event.preventDefault();callAct('mbWrGo');}">
-          <button data-act="mbWrGo" class="mb-submit">Next →</button></div>`;
+          <button data-act="mbWrGo" class="sg-btn mb-submit">Next</button></div>`;
     }
     if (g.phase === 'bolt') {
       const b = g.bolt || {};
       return `<div class="mb-spellrow">
-          <button data-act="mbSay" class="mb-hear">${iconSVG('volume', 16)} Again</button>
+          ${hearBtn()}
           <input class="mb-input" id="mb-in" data-fkey="mbIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Spell the word"
-            placeholder="spell it — Enter for the next" value="${escA(b.typed || '')}" oninput="callAct('mbBoltType',this.value)"${inputAttrs()}
+            placeholder="spell it" value="${escA(b.typed || '')}" oninput="callAct('mbBoltType',this.value)"${inputAttrs()}
             onkeydown="if(event.key==='Enter'){event.preventDefault();callAct('mbBoltGo');}">
-          <button data-act="mbBoltGo" class="mb-submit">Next →</button></div>`;
+          <button data-act="mbBoltGo" class="sg-btn mb-submit">Next</button></div>`;
     }
-    if (g.phase === 'vprac') return `<div class="mb-go-row"><button data-act="mbVPracSkip" class="mb-submit">${esc(nameOf(g.vprac && g.vprac.forBot))}, answer it →</button></div>`;
-    return `<div class="mb-go-row"><span class="mb-watching">${esc(roundAt(g.round).sub)}</span></div>`;
+    if (g.phase === 'vprac') return goBtn('mbVPracSkip', esc(nameOf(g.vprac && g.vprac.forBot)) + ', answer it');
+    const sub = roundAt(g.round).sub; return `<div class="mb-go-row"><span class="mb-watching">${sub === 'oral spelling' ? '' : esc(sub)}</span></div>`;
   }
 
   function viewStage() {
     const g = mb(); const R = roundAt(g.round); const live = alive();
     const [L, Rb] = benches(g);
     const mine = g.mode !== 'family' ? g.field.find(isProfile) : null;
-    /* the entrance plays ONCE: render() rebuilds this wrapper, and a replayed slide on every
-       repaint made the whole hall drift while a rival spelled */
-    /* (no entrance slide on the kit's stage: a transform on its wrapper would unfix it) */
-    const rise = g.rose || kitStage() ? '' : ' rise';
-    g.rose = 1;
     setTimeout(() => { mountKeys(); if (g.phase === 'meDone' && g.hold) mountMiss(g); }, 0);
     const atmic = /^(me|meDone)$/.test(g.phase || '');   /* a phone folds the benches away while the child spells */
     const touchChair = kitKeys() && typing(g) ? `<div class="mb-touchchair">${g.phase === 'me' ? chairHTML(g) : ''}${rowFor(g)}</div>` : '';
@@ -2750,23 +2812,21 @@
         <div class="mb-bench l">${L.map(s => benchChip(s, g)).join('')}</div>
         <div class="mb-centre${/^(me|meDone|pass)$/.test(g.phase || '') ? ' atmic' : ''}">
           <div class="mb-ann"><span class="mb-ann-ic">${iconSVG('volume', 15)}</span><p>${esc(g.announce || '')}</p></div>
-          <div class="mb-podium">${podiumHTML(g)}${MIC_SVG}</div>${touchChair}
+          <div class="mb-podium">${podiumHTML(g)}</div>${touchChair}${touchChair ? '' : micPal()}
           ${mine ? `<div class="mb-mychair">${benchChip(mine, g)}</div>` : ''}
         </div>
         <div class="mb-bench r">${Rb.map(s => benchChip(s, g)).join('')}</div>
       </div>`;
-    return `<div class="mb-wrap${rise}">${stageHTML({ plate: plate(), cls: stageCls(g), label: circ(g) ? 'Bee Hall, ' + CIRC[g.circ.act].venue : '',
-      hud: { left: `<button data-act="mbQuit" class="mb-back">← Leave</button>`,
-        center: `<span class="sg-st-title mb-ttl"><span class="mb-round">${R.name.indexOf(' · ') > 0 ? `<span class="mb-wide">${esc(R.name.split(' · ')[0])} · </span>${esc(R.name.split(' · ')[1])}` : esc(R.name)}<i>${esc(R.sub)}</i></span></span>`,
-        right: `<span class="mb-rec">${live.length} of ${g.field.length}<span class="mb-wide"> standing</span></span>` },
-      play, controls: controlsHTML(g) })}</div>`;
+    const well = (g.phase === 'meDone' || g.phase === 'vmeDone') && g.meOk;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g) + (well ? ' is-right' : ''), label: circ(g) ? 'Bee Hall, ' + CIRC[g.circ.act].venue : '', play, controls: controlsHTML(g),
+      hud: hudOf('Leave the bee', circ(g) ? esc(cap1(CIRC[g.circ.act].venue)) : g.mode === 'family' ? 'Family Bee night' : 'Mock Spelling Bee', esc(R.name), live.length, 'standing') })}</div>`;
   }
 
   /* ---------- Champ's three rounds, drawn in the centre ---------- */
   function writtenUI() {
     const g = mb();
-    if (g.phase === 'writtenIn') return `<div class="mb-mic mb-bolt"><div class="mb-mic-in" style="align-items:center;text-align:center">
-      <div class="mb-bolt-big">${(g.words || []).length || WRITTEN_N}</div><div class="mb-mic-name">words to write — listen for each one</div></div></div>`;
+    if (g.phase === 'writtenIn') return `<div class="mb-mic mb-bolt in"><div class="mb-mic-in">
+      <div class="mb-bolt-big">${(g.words || []).length || WRITTEN_N}</div><div class="mb-mic-name">words to write. Listen for each one.</div></div></div>`;
     if (g.phase === 'writtenDone') return boardUI('The papers are marked.', g.board || [], true);
     const r = g.wr || {};
     return `<div class="mb-mic mb-bolt"><div class="mb-mic-in">
@@ -2782,8 +2842,8 @@
   }
   function boltUI() {
     const g = mb();
-    if (g.phase === 'boltIn') return `<div class="mb-mic mb-bolt"><div class="mb-mic-in" style="align-items:center;text-align:center">
-      <div class="mb-bolt-big">60</div><div class="mb-mic-name">The lightning round — get ready</div></div></div>`;
+    if (g.phase === 'boltIn') return `<div class="mb-mic mb-bolt in"><div class="mb-mic-in">
+      <div class="mb-bolt-big">60</div><div class="mb-mic-name">The lightning round. Get ready.</div></div></div>`;
     if (g.phase === 'boltDone') return boardUI('Time. The lightning board.', g.boltBoard || []);
     const b = g.bolt || {};
     return `<div class="mb-mic mb-bolt"><div class="mb-mic-in">
@@ -2799,13 +2859,13 @@
     return `<div class="mb-mic me${done ? (g.meOk ? ' ok' : ' no') : ''}">
       <div class="mb-mic-in">
         <span class="mb-mic-name">${esc(g.name)} · number ${g.myN}</span>
-        <div class="mb-vword">${esc(q.w.w)} <button data-act="mbSay" class="mb-hear mb-vhear">${iconSVG('volume', 15)} Hear it</button></div>
+        <div class="mb-vword">${esc(q.w.w)} ${hearBtn()}</div>
         <div class="mb-vq" data-live-prompt="${escA(done ? (g.meOk ? 'Correct.' : 'Not this time. The green one is what it means.') : 'Your turn. What does ' + q.w.w + ' mean? Pick A, B, C or D.')}">What does it mean?</div>
         <div class="mb-vopts">${q.choices.map((c, i) => {
           const chosen = done && g.vPick === c, right = done && c === q.answer;
-          return `<button class="mb-vopt${right ? ' right' : chosen ? ' wrong' : ''}" ${done ? '' : `data-act="mbVocPick" data-arg="${i}"`}>
-            <span class="mb-vletter">${String.fromCharCode(65 + i)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`; }).join('')}</div>
-        ${done && !g.meOk && g.hold ? `<p class="mb-truth">Not this time — the green one is what it means.</p>` : ''}
+          return `<button class="sg-ans mb-vopt${right ? ' right' : chosen ? ' wrong' : ''}" ${done ? '' : `data-act="mbVocPick" data-arg="${i}"`}>
+            <span class="sg-ans-k mb-vletter">${String.fromCharCode(65 + i)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`; }).join('')}</div>
+        ${done && !g.meOk && g.hold ? `<p class="mb-truth">Not this time. The green one is what it means.</p>` : ''}
       </div></div>`;
   }
   function vocPracUI() {
@@ -2813,11 +2873,11 @@
     const s = pr.forBot;
     return `<div class="mb-mic practice"><div class="mb-mic-in">
       <span class="mb-mic-name">${esc(s.bot.name)} is up · number ${s.n}</span>
-      <div class="mb-vword">${esc(q.w.w)} <button data-act="mbSay" class="mb-hear mb-vhear">${iconSVG('volume', 15)} Hear it</button></div>
-      <div class="mb-prac-row"><span class="mb-prac-note">Pick one before ${esc(s.bot.name)} answers — nothing counts.</span>
+      <div class="mb-vword">${esc(q.w.w)} ${hearBtn()}</div>
+      <div class="mb-prac-row"><span class="mb-prac-note">Pick one before ${esc(s.bot.name)} answers. Nothing counts.</span>
         <span class="mb-countdown" id="mb-vcount">${Math.max(0, Math.ceil((pr.deadline - Date.now()) / 1000))}s</span></div>
-      <div class="mb-vopts">${q.choices.map((c, i) => `<button class="mb-vopt${pr.pick === c ? ' picked' : ''}" ${pr.pick == null ? `data-act="mbVPracPick" data-arg="${i}"` : ''}>
-        <span class="mb-vletter">${String.fromCharCode(65 + i)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`).join('')}</div>
+      <div class="mb-vopts">${q.choices.map((c, i) => `<button class="sg-ans mb-vopt${pr.pick === c ? ' picked' : ''}" ${pr.pick == null ? `data-act="mbVPracPick" data-arg="${i}"` : ''}>
+        <span class="sg-ans-k mb-vletter">${String.fromCharCode(65 + i)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`).join('')}</div>
     </div></div>`;
   }
   function vocBotUI() {
@@ -2831,8 +2891,8 @@
       <div class="mb-letters"><span class="mb-l-ghost" aria-hidden="true">X</span><span class="mb-l-live">${done ? String.fromCharCode(65 + i) : ''}</span>${done ? '' : '<span class="mb-thinking">thinking…</span>'}</div>
       <div class="mb-vopts">${q.choices.map((c, k) => {
         const right = done && c === q.answer, theirs = done && c === g.vPick && c !== q.answer;
-        return `<button class="mb-vopt small${right ? ' right' : theirs ? ' wrong' : ''}${lp && lp.pick === c ? ' mine' : ''}">
-          <span class="mb-vletter">${String.fromCharCode(65 + k)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`; }).join('')}</div>
+        return `<button class="sg-ans mb-vopt small${right ? ' right' : theirs ? ' wrong' : ''}${lp && lp.pick === c ? ' mine' : ''}">
+          <span class="sg-ans-k mb-vletter">${String.fromCharCode(65 + k)}</span><span>${esc(maskTxt(c, q.w.w))}</span></button>`; }).join('')}</div>
       ${lp ? `<div class="mb-prac-fb ${lp.correct ? 'ok' : 'no'}">${lp.correct ? 'You had it too.' : 'Not the one you picked.'}</div>` : ''}
     </div></div>`;
   }
@@ -2871,33 +2931,23 @@
     const title = g.meWon ? (g.co ? 'Co-champion' : 'Champion') : 'The bee is over';
     const head = g.meWon ? (g.co ? 'You share the title.' : 'You won the bee.')
       : g.co ? esc(g.co.map(nameOf).join(', ')) + ' share the title.' : esc(nameOf(champ) || 'Nobody') + ' takes it.';
-    const sub = g.mode === 'family' ? 'Family Bee night · ' + g.field.length + ' spellers'
-      : g.meWon ? g.field.length + ' spellers, and the microphone is yours.' : 'You finished <b>' + ordinal(g.place) + '</b> of ' + g.field.length + '.';
     const chip = m => `<span class="mb-wchip ${m.ok ? 'ok' : 'no'}">${esc(m.w)}</span>`;
-    const play = `<div class="mb-result${g.meWon ? ' won' : ''}">
-        <span class="mb-result-face">${champ ? face(g.meWon ? g.field.find(isProfile) : champ, 92) : ''}</span>
-        <h2 data-live-prompt>${head}</h2><p>${sub}</p>
-        ${g.mode === 'family' ? `<div class="mb-boltboard fam">${g.places.map((r, i) => `<div class="mb-brow${isProfile(r.s) ? ' me' : ''}"><span class="mb-brank">${ordinal(r.place)}</span><span class="mb-bname">${esc(nameOf(r.s))}</span></div>`).join('')}</div>` : ''}
-        <div class="mb-recap">
-          <div class="mb-rc-h">${right.length} of ${g.mine.length} spelt right</div>
+    const play = `<div class="mb-result${g.meWon ? ' won' : ''}"><div class="mb-rh" data-live-prompt>${head}</div>
+        ${g.mode === 'family' ? '' : `<div class="sg-score" aria-label="You finished ${ordinal(g.place)} of ${g.field.length}"><b>${ordinal(g.place)}</b><span>of ${g.field.length}<br>spellers</span></div>`}
+        ${g.mode === 'family' ? `<div class="sg-panel mb-boltboard fam">${g.places.map((r, i) => `<div class="mb-brow${isProfile(r.s) ? ' me' : ''}"><span class="mb-brank">${ordinal(r.place)}</span><span class="mb-bname">${esc(nameOf(r.s))}</span></div>`).join('')}</div>` : ''}
+        ${cupPal(g.meWon || g.mode === 'family')}
+        <div class="sg-panel mb-recap">${payPill(g)}
+          <div class="mb-rc-h">${right.length} of ${g.mine.length} spelled right</div>
           ${g.mine.length ? `<div class="mb-wchips">${g.mine.map(chip).join('')}</div>` : ''}
           ${helped.length ? `<div class="mb-helped"><div class="mb-rc-h">What the Chair did</div>${helped.map(h => `<p>${h}</p>`).join('')}</div>` : ''}
           ${g.lvlNote ? `<p class="mb-lvlnote">${esc(g.lvlNote)}</p>` : ''}
           ${g.lvlUp ? `<p class="mb-lvlnote">Ready for ${LVL_NAME[g.lvlUp]}? <button data-act="mbLevelUp" data-arg="${g.lvlUp}" class="mb-lvl">Move up to ${LVL_NAME[g.lvlUp]}</button></p>` : ''}
-        </div>
-        <div class="mb-pay">${iconSVG('coin', 16)} ${fmtN(g.pay || 0)} ${g.pay === 1 ? 'coin' : 'coins'}${g.contest ? ' · podium' : ''}</div>
-      </div>`;
+        </div></div>`;
     const hall = circ(g);
-    const controls = `<div class="mb-go-row">
-        ${miss.length ? (g.addedMissed ? `<span class="mb-watching">${iconSVG('check', 15)} On your revision list</span>` : `<button data-act="mbAddMissed" class="mb-back2">${iconSVG('plus', 15)} Add missed words to revision</button>`) : ''}
-        ${hall ? `<button data-act="mbQuit" class="mb-go">${iconSVG('arrow', 17)} Back to the map</button>
-        <button data-act="mbAgain" class="mb-back2">Play the hall again</button>`
-        : `<button data-act="mbAgain" class="mb-go">${iconSVG('crown', 17)} Another bee</button>
-        <button data-act="mbLobby" class="mb-back2">Change the bee</button>`}</div>`;
-    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g), label: hall ? 'Bee Hall, ' + CIRC[hall.act].venue : '',
-      hud: { left: `<button data-act="mbQuit" class="mb-back">${hall ? '← Map' : '← Play'}</button>`, center: `<span class="sg-st-title mb-ttl"><span class="mb-title">${title}</span></span>`,
-        right: `<span class="mb-rec">${hall ? '<span class="mb-wide">Bee </span>Hall ' + ROMAN[CIRC[hall.act].n] : p.played ? p.played + (p.played === 1 ? ' bee' : ' bees') + ' · ' + (p.wins || 0) + ' won' : g.field.length + ' spellers'}</span>` },
-      play, controls })}</div>`;
+    const controls = (hall ? goBtn('mbQuit', 'Back to the map') : goBtn('mbAgain', 'Another bee'))
+      + `<div class="mb-alts">${hall ? altBtn('mbAgain', 'Play the hall again') : altBtn('mbLobby', 'Change the bee')}${missedBtn(g, miss)}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g) + ' sg-end', label: hall ? 'Bee Hall, ' + CIRC[hall.act].venue : '', play, controls,
+      hud: hudOf(hall ? 'Back to the map' : 'Close the Mock Spelling Bee', title, '', p.wins || 0, 'won') })}</div>`;
   }
 
   window.MOCKBEE = {

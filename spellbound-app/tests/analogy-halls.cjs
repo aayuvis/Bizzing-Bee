@@ -150,7 +150,7 @@ const marksOnly = (s) => JSON.stringify({ stops: s.anl.stops, regs: s.anl.regs, 
         ok(!!pin && pin.tag === 'BUTTON' && pin.n === 1 && pin.w >= 44 && pin.h >= 44 && pin.inside, `${T} · ${R.name}: one hall pin on the board, a button ${pin ? Math.round(pin.w) + '×' + Math.round(pin.h) : '—'}px, inside the board`);
         if (phone) await pg.tap('.anl-board .anl-hall'); else await pg.click('.anl-board .anl-hall');
         ok(await inLobby(pg, r), `${T} · ${R.name}: a ${phone ? 'tap' : 'click'} on the pin opens the ${R.name} hall's lobby`);
-        const ttl = await pg.evaluate(() => (document.querySelector('.sb-stage .anl-ttl') || {}).textContent || '');
+        const ttl = await pg.evaluate(() => [...document.querySelectorAll('.sb-stage .anl-ttl, .sb-stage .anl-door .sg-big')].map(e => e.textContent).join(' · '));   // the lobby's own big name is the title; the bar keeps the short one
         ok(ttl.includes(R.name + ' Hall'), `${T} · ${R.name}: the stage names the hall ("${ttl.trim()}")`);
         if (phone) await pg.tap('.sb-stage .anl-back'); else await pg.click('.sb-stage .anl-back');
         ok(await W.until(pg, (r) => state.nav === 'analogy' && state.anl.reg === r && !!document.querySelector('.anl-board .anl-hall'), r, 15000), `${T} · ${R.name}: the HUD's way back lands on the ${R.name} board`);

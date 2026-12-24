@@ -231,7 +231,7 @@
     if (!w) { if (!R.asked) { R.phase = 'empty'; paint(); return; } finish(); return; }
     R.cur = w; R.seen.add(K(w)); R.phase = R.mode === 'spot' ? 'tap' : 'answer';
     paint();
-    juice('.gym-card', 'sg-fx-in'); if (R.okAt && Date.now() - R.okAt < 600) juice('#gym-right', 'sg-fx-pop');
+    juice('.gym-card', 'sg-fx-in'); if (R.okAt && Date.now() - R.okAt < 600) { juice('#gym-right', 'sg-fx-pop'); juice('.gym-lift', 'gym-up'); }
     if (R.mode !== 'spot') setTimeout(() => { if (R && R.cur === w) say1(w.w); }, 220);
     live(R.mode === 'spot' ? 'Find the word that is spelt wrong.' : ('Word ' + (R.asked + 1) + (R.m.n ? ' of ' + R.m.n : '') + '. Listen, then spell it.')); }
 
@@ -461,16 +461,30 @@
   /* the painted plate comes with SB_PLATE (the engine kit ships the paintings and the function
      together); without it the stage wears its token gradient, and never asks for a file that 404s */
   function plate(name) { return name; }   // the kit takes a plate's NAME and swaps day/night itself
-  /* the centre of the HUD: Back, the title (and its chips), and a spacer as wide as Back, so the title sits
-     on the stage's centre line and the two stats either side stay the same width (T15) */
-  const centre = (bk, title) => '<div class="gym-cline">' + (bk || '<span class="gym-spacer" aria-hidden="true"></span>') + '<div class="gym-ctitle">' + title + '</div><span class="gym-spacer" aria-hidden="true"></span></div>';
-  function stage(o) { const hud = o.hud || {}; const c = centre(hud.back, hud.center || '');
-    if (W.SGUI && typeof SGUI.stage === 'function') { try { return SGUI.stage({ plate: o.plate, name: 'gym', cls: 'gym-st', label: hubName(), hud: { left: hud.left, center: c, right: hud.right },
+  /* THE LOOK (24 Dec 2026, saga2.css "THE LOOK"): the way out · the name and how far along · one number, on one solid colour, with the
+     panda. `hud.back` is where the X goes ("hub" or the way out of the game); without the kit the tiny fallback keeps a back arrow. */
+  const kit = () => !!(W.SGUI && typeof SGUI.stage === 'function' && SGUI.exit);
+  const mid = (title, under) => '<div class="sg-mid"><h1 class="sg-st-title gym-title">' + E(title) + '</h1>' + (under || '') + '</div>';
+  const midHub = () => '<div class="sg-mid"><h1 class="sg-st-title">' + E(hubName()) + '</h1></div>';   // over a door: the door's own big name is the title
+  const under = t => '<div class="sg-under">' + t + '</div>';
+  const prog = (i, n) => kit() ? SGUI.prog(i, n) : under(Math.min(i + 1, n) + ' of ' + n);
+  function stage(o) { const hud = o.hud || {};
+    if (kit()) { try { return SGUI.stage({ plate: o.plate, name: 'gym', cls: 'gym-st' + (o.cls ? ' ' + o.cls : ''), label: hubName(), hud: { left: hud.left, center: hud.center, right: hud.right },
         play: '<div class="gym-fill">' + (o.play || '') + '</div>', controls: o.controls || '' }); } catch (e) {} }
     let url = ''; try { if (o.plate && typeof W.SB_PLATE === 'function') url = W.SB_PLATE(o.plate) || ''; } catch (e) {}
     return '<div class="gym-stage"' + (url ? ' style="--gym-plate:url(\'' + EA(url) + '\')"' : '') + '><div class="gym-hud">' +
-      '<div class="gym-hl">' + (hud.left || '') + '</div><div class="gym-hc">' + c + '</div><div class="gym-hr">' + (hud.right || '') + '</div></div>' +
+      '<div class="gym-hl">' + (hud.left || '') + '</div><div class="gym-hc">' + (hud.center || '') + '</div><div class="gym-hr">' + (hud.right || '') + '</div></div>' +
       '<div class="gym-play"><div class="gym-fill">' + (o.play || '') + '</div></div><div class="gym-ctl">' + (o.controls || '') + '</div></div>'; }
+  const out = () => kit() ? SGUI.exit('Back to ' + hubName(), 'data-g="hub"') : back(hubName(), 'hub');
+  /* THE BAR THE PANDA LIFTS: a plate a right word, inside out, the two sides in turn. It is the round's score as a picture (it never empties
+     on a miss and never counts a run); past twelve it is a full bar. Drawn in the painting's own ink line. */
+  const PLATE = ['#FFC233', '#FF8FB1', '#9DB8FF', '#FFB07A', '#C9A7FF', '#7FE3F2'];
+  function barbell(n) { n = Math.max(0, Math.min(12, n | 0)); let h = '';
+    for (let i = 0; i < n; i++) { const k = i >> 1, tall = 52 - k * 4, x = i % 2 ? 78 - k * 13 : 190 + k * 13;
+      h += '<rect x="' + (x) + '" y="' + (32 - tall / 2) + '" width="12" height="' + tall + '" rx="5" fill="' + PLATE[k] + '" stroke="#14161A" stroke-width="3"/>'; }
+    return '<svg class="gym-bb" viewBox="0 0 280 64" aria-hidden="true"><rect x="4" y="28.5" width="272" height="7" rx="3.5" fill="#F4F1EA" stroke="#14161A" stroke-width="3"/>' +
+      '<rect x="90.5" y="24" width="6" height="16" rx="2" fill="#14161A"/><rect x="183.5" y="24" width="6" height="16" rx="2" fill="#14161A"/>' + h + '</svg>'; }
+  const lift = n => kit() ? '<div class="gym-pal" aria-hidden="true"><div class="gym-lift">' + barbell(n) + SGUI.hero('gym') + '</div></div>' : '';
   const back = (label, g) => '<button class="gym-back" data-g="' + g + '" aria-label="Back to ' + EA(label) + '" title="Back to ' + EA(label) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>';
   /* a HUD stat in the kit's own markup (number, then its label), so both sides of the HUD are one shape */
   const stat = (n, l, id) => '<span class="sg-st-ic">' + ic(l === 'seconds' ? 'timer' : l === 'coins today' ? 'coin' : 'check', 18) + '</span><span class="sg-st-n"' + (id ? ' id="' + id + '"' : '') + '>' + n + '</span><span class="sg-st-t">' + E(l) + '</span>';
@@ -505,19 +519,15 @@
       if (!touch()) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
     }
     seatClock();
-    const end = EL.querySelector('.sg-endcard'); if (end) { try { SGUI.bind(end); } catch (e) {}
-      const a = end.querySelector('#sg-again'), b = end.querySelector('#sg-cont');
+    if (EL.querySelector('.sg-endcard')) { const a = EL.querySelector('#sg-again'), b = EL.querySelector('#sg-cont');
       if (a) a.onclick = () => again(); if (b) b.onclick = () => app.openGym(); try { (a || b).focus({ preventScroll: true }); } catch (e) {} } }
   function again() { if (!R) return; const mode = R.mode; if (mode === 'squares' || mode === 'doctor') { open(mode); return; } R.phase = 'done'; begin(); }
 
   function hubView() { const c = kid() || {}; const g = gs();
     const tiles = MODES.map(m => { const locked = m.adv && !advOn(); const best = bestText(m.id);
-      return { id: m.id, title: m.title, promise: locked ? 'Comes with the Advanced Pack' : m.promise, art: '<span class="gym-art">' + ic(m.icon, 30) + '</span>', best, isNew: !g.seen[m.id], last: g.last === m.id, locked }; });
-    const hud = { back: back('Play', 'play'), left: stat(goodDays(c), 'good days'), right: stat(coinsToday(), 'coins today') };
-    if (typeof W.SB_HUB === 'function') { try { const h = W.SB_HUB({ key: 'gym', title: hubName(), plate: plate('gym'), modes: tiles, last: g.last || '' });
-        /* the kit's hub has no way back drawn on it: Back goes beside the title, a spacer opposite */
-        const i = h.indexOf('<h1 class="sg-st-title">'), j = h.indexOf('</h1>', i);
-        return i < 0 || j < 0 ? h : h.slice(0, i) + centre(hud.back, h.slice(i, j + 5)) + h.slice(j + 5); } catch (e) {} }
+      return { id: m.id, title: m.title, promise: locked ? 'Comes with the Advanced Pack' : m.promise, art: '<span class="gym-art">' + (W.SB_ICON_ART && typeof SB_ICON_ART[m.icon] === 'string' ? SB_ICON_ART(m.icon, { size: 64 }) : ic(m.icon, 30)) + '</span>', best, isNew: !g.seen[m.id], last: g.last === m.id, locked }; });
+    const hud = { left: back('Play', 'play'), right: stat(coinsToday(), 'coins today') };
+    if (typeof W.SB_HUB === 'function') { try { return W.SB_HUB({ key: 'gym', title: hubName(), plate: plate('gym'), modes: tiles, last: g.last || '' }); } catch (e) {} }
     const grid = tiles.map(t => '<div class="gym-tile' + (t.id === 'challenge' ? ' wide' : '') + (t.locked ? ' locked' : '') + '">' +
       '<button class="gym-tile-go" data-act="hubMode" data-arg="gym/' + t.id + '" aria-label="' + EA(t.title + '. ' + t.promise) + '">' +
       '<span class="gym-tile-art">' + t.art + (t.isNew ? '<i class="gym-new" aria-label="new"></i>' : '') + '</span>' +
@@ -526,56 +536,60 @@
       (t.best ? '<span class="gym-tile-b">' + E(t.best) + '</span>' : '') + '</button>' +
       (t.locked || t.id === 'doctor' ? '' : '<span class="gym-tile-lv">' + lvChip(t.id) + '</span>') + '</div>').join('');
     return stage({ plate: plate('gym'), hud: Object.assign({ center: '<h1 class="sg-st-title gym-title">' + E(hubName()) + '</h1>' }, hud), play: '<div class="gym-hub">' + grid + '</div>', controls: '' }); }
-  function goodDays(c) { try { return goodDaysThisWeek(c); } catch (e) { return 0; } }
 
-  function hudFor(extraRight) { const m = R.m;
-    const left = stat(R.mode === 'squares' ? R.claimed + '/9' : R.mode === 'doctor' ? (R.cures || 0) : R.right, R.mode === 'squares' ? 'squares' : R.mode === 'doctor' ? 'cured' : 'right', R.mode === 'squares' || R.mode === 'doctor' ? '' : 'gym-right');
-    const chip = '<span class="gym-lvl static">' + LV_NAME[R.level] + '</span>' + (m.adapt && VIEW === 'play' ? '<span class="gym-tier" title="Where the next word comes from">Words: ' + LV_NAME[tierLevel()] + '</span>' : '');
-    const center = '<h1 class="sg-st-title gym-title">' + E(m.title) + '</h1><div class="gym-chips">' + chip + '</div>';
-    let right = extraRight;
+  function hudFor(extraRight) { const m = R.m; let u = '', right = extraRight;
+    const n = '<span id="gym-right">' + (R.right | 0) + '</span> right';
+    if (R.mode === 'squares') u = VIEW === 'board' ? under(R.lines === 1 ? '1 line' : (R.lines || 0) + ' lines') : prog(R.cellI | 0, 5);
+    else if (R.mode === 'doctor') u = R.phase === 'ward' || !R.patients.length ? '' : prog(R.pi, R.patients.length);
+    else if (m.clock) u = '<div class="sg-prog bar gym-bar" aria-hidden="true"><i></i></div>' + under(n);
+    else if (m.n) u = prog(R.asked, m.n);
     if (right == null) {
       if (m.clock) { const left2 = R.clock ? Math.ceil(R.clock.left) : Math.round(m.clock * (W.SB_CALM ? 1.5 : 1)); right = stat('<span id="gym-clock">' + left2 + '</span>', 'seconds'); }
-      else if (m.n) right = stat(Math.min(R.asked + (/^(answer|tap)$/.test(R.phase) ? 1 : 0), m.n) + '/' + m.n, 'word');
-      else right = stat(R.lines || 0, 'lines'); }
-    return { back: back(hubName(), 'hub'), left, center, right }; }
+      else if (R.mode === 'squares') right = stat(R.claimed | 0, 'squares');
+      else if (R.mode === 'doctor') right = stat(R.cures | 0, 'cured');
+      else right = stat(R.right | 0, 'right', 'gym-right'); }
+    return { left: out(), center: mid(m.title, u), right }; }
   /* the round's clock element is ONE node all round: every repaint seats it back where the HUD asks */
   function seatClock() { const C = R && R.clock; if (!C || !C.el || !EL) return; const ph = EL.querySelector('#gym-clock'); if (ph && ph !== C.el) ph.replaceWith(C.el); }
   function paintClock(C) { const e = (C && C.el) || (EL && EL.querySelector('#gym-clock')); if (!e) return; const s = String(Math.ceil(C.left)); if (e.textContent !== s) e.textContent = s;
     const bar = EL.querySelector('.gym-bar > i'); if (bar) bar.style.transform = 'scaleX(' + Math.max(0, C.left / C.total).toFixed(4) + ')'; }
 
+  /* a word being spelled: hear it, its meaning, the panda and the bar, then the box */
+  const sayRow = extra => '<div class="gym-say"><button class="gym-hear" data-g="hear" aria-label="Hear the word">' + ic('volume', 34) + '</button>' + (extra || '') + '</div>';
   function modeView() { const m = R.m;
     if (R.phase === 'loading' || R.phase === 'ready') { if (R.mode !== 'challenge') R.level = lvResolve(lvGet(R.mode));
       const lines = { sprint: 'The clock starts when you press Start. A miss stops it while you read the word.', dictation: 'Ninety seconds of championship words. Up to 20 coins a round.', challenge: 'Ten words at ' + LV_NAME[chTarget()] + '. Spell 8 right and every mode in the gym moves up to ' + LV_NAME[chTarget()] + '.' };
       const ready = R.phase === 'ready';
-      const play = '<div class="sg-panel gym-card gym-ready"><div class="gym-big-ic">' + ic(m.icon, 46) + '</div><h3>' + E(m.title) + '</h3><p>' + E(lines[R.mode] || m.promise) + '</p>' +
-        (R.mode !== 'challenge' ? '<div class="gym-readylv">Level ' + lvChip(R.mode) + '</div>' : '') +
-        '<button class="gym-btn go" data-g="start" ' + (ready ? '' : 'disabled aria-disabled="true"') + '>' + (ready ? 'Start →' : 'Getting the words ready…') + '</button></div>';
-      return stage({ plate: plate('gym'), hud: hudFor(), play, controls: '' }); }
-    if (R.phase === 'empty') return stage({ plate: plate('gym'), hud: hudFor(''), play: '<div class="sg-panel gym-card"><p>No words at this level yet — try another level.</p><button class="gym-btn go" data-g="hub">Back to the gym</button></div>', controls: '' });
-    if (R.phase === 'done') return stage({ plate: plate('gym'), hud: hudFor(''), play: doneCard(), controls: '' });
+      return stage({ plate: plate('gym'), hud: { left: out(), center: midHub(), right: stat(coinsToday(), 'coins today') }, play: door(m.title, lines[R.mode] || m.promise),
+        controls: (R.mode !== 'challenge' ? '<div class="gym-readylv">' + lvChip(R.mode) + '</div>' : '') +
+          '<button class="sg-btn gym-go" data-g="start" ' + (ready ? '' : 'disabled aria-disabled="true"') + '>' + (ready ? 'Start' : 'Getting the words ready…') + '</button>' }); }
+    if (R.phase === 'empty') return stage({ plate: plate('gym'), hud: hudFor(''), play: door('No words here yet', 'Try another level.'), controls: '<button class="sg-btn gym-go" data-g="hub">Back to the gym</button>' });
+    if (R.phase === 'done') return doneStage();
     if (R.mode === 'doctor') return doctorPlay();
-    const w = R.cur || {}; const clockBar = m.clock ? '<div class="gym-bar" aria-hidden="true"><i></i></div>' : '';
+    const w = R.cur || {};
     let card = '';
     if (R.mode === 'spot' && R.spot) {
-      const toks = R.spot.toks.map((t, i) => t.sp ? E(t.sp) : (E(t.pre) + '<button class="gym-tok' + (R.phase !== 'tap' && t.bad ? ' bad' : '') + '" data-g="tok" data-arg="' + i + '"' + (R.phase === 'tap' ? '' : ' disabled') + '>' + E(t.t) + '</button>' + E(t.post))).join('');
-      card = '<div class="sg-panel gym-card gym-spot" data-live-prompt>' + clockBar + '<p class="gym-ask">' + (R.phase === 'tap' ? 'One word is spelt wrong. Tap it.' : 'Now type it the right way.') + '</p><p class="gym-sent">' + toks + '</p>' +
-        (R.phase === 'answer' ? inputHTML() : '') + '</div>';
+      const toks = R.spot.toks.map((t, i) => '<span class="gym-w">' + (t.sp ? E(t.sp) : (E(t.pre) + '<button class="gym-tok' + (R.phase !== 'tap' && t.bad ? ' bad' : '') + '" data-g="tok" data-arg="' + i + '"' + (R.phase === 'tap' ? '' : ' disabled') + '>' + E(t.t) + '</button>' + E(t.post))) + '</span>').join('');
+      card = '<div class="gym-card gym-spot" data-live-prompt><p class="gym-ask">' + (R.phase === 'tap' ? 'One word is spelt wrong. Tap it.' : 'Now type it the right way.') + '</p><p class="gym-sent">' + toks + '</p>' +
+        lift(R.right) + (R.phase === 'answer' ? inputHTML() : '') + '</div>';
     } else {
       const def = w.d ? (typeof blankHTML === 'function' ? blankHTML(w.d.length > 110 ? w.d.slice(0, 108).replace(/\s+\S*$/, '') + '…' : w.d, w.w) : '') : '';
       const hints = m.hints ? hintHTML(w) : '';
-      card = '<div class="sg-panel gym-card" data-live-prompt>' + clockBar +
-        (R.mode === 'squares' ? '<p class="gym-ask">' + E(R.board[R.cell].label) + ' · ' + (R.cellI + 1) + ' of 5</p>' : '') +
-        '<button class="gym-hear" data-g="hear" aria-label="Hear the word">' + ic('volume', 30) + '<span>Hear it</span></button>' + toolsHTML() +
-        (def ? '<p class="gym-def">' + def + '</p>' : '') + hints + inputHTML() + '</div>'; }
+      card = '<div class="gym-card" data-live-prompt>' + (R.mode === 'squares' ? '<p class="gym-ask">' + E(R.board[R.cell].label) + '</p>' : '') + sayRow(toolsHTML()) +
+        (def ? '<p class="gym-def">' + def + '</p>' : '') + hints + lift(R.mode === 'squares' ? R.cellRight | 0 : R.right) + inputHTML() + '</div>'; }
     return stage({ plate: plate('gym'), hud: hudFor(), play: card, controls: controlsHTML() }); }
+  /* a door: the name in the largest type, one line, the panda */
+  const door = (title, line, more) => '<div class="gym-card gym-door"><div class="sg-big gym-title">' + E(title) + '</div><p class="sg-lead">' + E(line) + '</p>' + (more || '') + '<div class="sg-herobox">' + (kit() ? SGUI.hero('gym') : '') + '</div></div>';
   function inputHTML() { const t = touch();
-    return '<input class="gym-in" data-fkey="gymIn" aria-label="Type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
-      (t ? 'inputmode="none" readonly ' : '') + 'placeholder="type the word"><div class="gym-nudge" aria-live="polite"></div>'; }
+    return '<div class="gym-box"><input class="gym-in" data-fkey="gymIn" aria-label="Type the word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
+      (t ? 'inputmode="none" readonly ' : '') + 'placeholder="type the word"><div class="gym-nudge" aria-live="polite"></div></div>'; }
+  /* a long word gets smaller letters, never a box that scrolls sideways under them */
+  function fitIn(i) { try { if (!i) return; i.style.fontSize = ''; const n = i.value.length; if (n < 8) return; const w = i.clientWidth - 28, f = parseFloat(getComputedStyle(i).fontSize); let k = f; while (k > 16 && n * k * .68 > w) k--; if (k < f) i.style.fontSize = k + 'px'; } catch (e) {} }
   /* the controls row: the on-screen keys (a phone) and Enter. On a phone the keyboard's own ⏎ is Enter, so
      the row is the keys alone and sits in the stage's bottom 38%; Slowly and Hint live on the card */
   const kitKeys = () => !!(W.SGUI && typeof SGUI.keys === 'function');
   function controlsHTML() { if (!R || R.phase !== 'answer') return '';
-    const row = (touch() && kitKeys()) ? '' : '<div class="gym-acts"><button class="gym-btn go" data-g="enter">Enter ' + ic('arrow', 16) + '</button></div>';
+    const row = (touch() && kitKeys()) ? '' : '<button class="sg-btn gym-go" data-g="enter">Enter</button>';
     return '<div class="gym-keys"></div>' + row; }
   function toolsHTML() { if (!R || R.phase !== 'answer') return '';
     const t = (R.mode === 'spot' ? '' : '<button class="gym-pill" data-g="slow">' + ic('volume', 15) + ' Slowly</button>') +
@@ -588,56 +602,55 @@
     if (n >= 2) out.push('<p class="gym-hint">' + w.w.length + ' letters</p>');
     if (n >= 3) out.push('<p class="gym-hint">It starts with <b>' + E(w.w[0].toLowerCase()) + '</b></p>');
     return out.join(''); }
-  function doneCard() { const m = R.m; const asked = R.mode === 'spot' ? Math.max(R.asked, m.n || 0) : R.asked;
-    let title = m.title + ' done', sub = R.right + ' of ' + asked + ' right';
+  /* the end: one huge number, the panda with the bar the round loaded, what it paid, the words to look at again, then again or out */
+  function doneStage() { const m = R.m; const asked = R.mode === 'spot' ? Math.max(R.asked, m.n || 0) : R.asked;
+    let title = 'Round done', num = R.right, unit = m.clock ? 'spelled<br>right' : 'of ' + asked + '<br>right', sub = '', say = R.right + (m.clock ? '' : ' of ' + asked) + ' right';
     if (R.mode === 'challenge') { title = R.pass ? 'Challenge passed!' : 'Not this time'; sub = R.pass ? 'The gym moves up to ' + LV_NAME[R.level] + '.' : 'You need 8 of 10. Try again when you are ready.'; }
-    if (R.mode === 'squares') { title = R.board.every(c => c.done) ? 'The whole board!' : 'Board finished'; sub = R.claimed + ' square' + (R.claimed === 1 ? '' : 's') + ' · ' + R.lines + ' line' + (R.lines === 1 ? '' : 's') + ' · ' + R.right + ' of ' + R.asked + ' right'; }
-    if (R.mode === 'doctor') { title = 'Rounds done'; sub = (R.cures || 0) + ' of ' + R.patients.length + ' cured' + (R.out ? ' · ' + R.out + ' went home' : ''); }
-    if (R.lv && R.lv.dropped) sub += '. ' + (R.lv.line || ('Let’s warm up on ' + LV_NAME[R.lv.level] + '. You can move back up any time.'));
-    const coins = Math.max(0, R.coins | 0);
-    let html = '';
-    if (W.SGUI && typeof SGUI.result === 'function') html = SGUI.result({ title, sub, stars: R.pct >= 90 ? 3 : R.pct >= 70 ? 2 : R.pct >= 50 ? 1 : 0, score: coins, scoreLabel: ' Bizzing coins', words: R.log, win: R.pct >= 50, contLabel: 'Back to the gym' });
-    else html = '<div class="sg-panel gym-card sg-endcard"><h3 class="sg-end-h">' + E(title) + '</h3><p class="sg-end-sub">' + E(sub) + '</p><p>+' + coins + ' coins</p><div class="gym-acts"><button class="gym-btn" id="sg-again">Play again</button><button class="gym-btn go" id="sg-cont">Back to the gym</button></div></div>';
-    if (R.lv && R.lv.offerUp && R.mode !== 'challenge') html += '<button class="gym-btn up" data-act="hubMode" data-arg="gym/challenge">Ready for ' + LV_NAME[chTarget()] + '? Take the Level Challenge</button>';
-    return html; }
+    if (R.mode === 'squares') { title = R.board.every(c => c.done) ? 'The whole board!' : 'Board finished'; num = R.claimed; unit = R.claimed === 1 ? 'square<br>claimed' : 'squares<br>claimed';
+      sub = R.lines + ' line' + (R.lines === 1 ? '' : 's') + ', ' + R.right + ' of ' + R.asked + ' words right'; say = num + ' squares claimed'; }
+    if (R.mode === 'doctor') { title = 'Rounds done'; num = R.cures || 0; unit = 'of ' + R.patients.length + '<br>cured'; sub = R.out ? R.out + ' went home' : ''; say = num + ' of ' + R.patients.length + ' cured'; }
+    const coins = Math.max(0, R.coins | 0); const names = R.log.filter(x => !x.ok).map(x => x.w).filter((w, i, a) => a.indexOf(w) === i).slice(0, 6);
+    const again2 = names.length ? '<div class="gym-again"><span>Look at these again</span>' + names.map(w => '<button class="gym-chipw" data-g="sayw" data-arg="' + EA(w) + '" aria-label="' + EA(w) + '. Hear it">' + ic('volume', 16) + E(w) + '</button>').join('') + '</div>' : '';
+    const up = R.lv && R.lv.offerUp && R.mode !== 'challenge' ? '<button class="gym-offer" data-act="hubMode" data-arg="gym/challenge">Ready for ' + LV_NAME[chTarget()] + '? Take the Level Challenge</button>' : '';
+    const low = R.lv && R.lv.dropped ? E(R.lv.line || ('Let’s warm up on ' + LV_NAME[R.lv.level] + '. You can move back up any time.')) : '';
+    const play = '<div class="gym-card gym-done sg-endcard" data-live-prompt="' + EA(title + '. ' + say + '. ' + sub) + '"><div class="gym-dh">' + E(title) + '</div>' +
+      '<div class="sg-score" role="img" aria-label="' + EA(say) + '"><b>' + num + '</b><span>' + unit + '</span></div>' +
+      lift(R.mode === 'squares' ? R.claimed : R.mode === 'doctor' ? R.cures : R.right) + (sub ? '<div class="gym-sub">' + E(sub) + '</div>' : '') +
+      (coins ? '<div class="sg-pay">+' + coins + ' coin' + (coins === 1 ? '' : 's') + '</div>' : '') + (low ? '<div class="gym-sub">' + low + '</div>' : '') + again2 + up + '</div>';
+    return stage({ plate: plate('gym'), cls: 'sg-end', hud: { left: out(), center: mid(m.title), right: stat(coinsToday(), 'coins today') }, play,
+      controls: '<button class="sg-btn gym-go" id="sg-again">Play again</button><button class="sg-btn alt" id="sg-cont">All of ' + E(hubName()) + '</button>' }); }
 
   function lockedView() { const m = BY[state.gymMode] || BY.dictation;
-    const play = '<div class="sg-panel gym-card gym-ready"><div class="gym-big-ic">' + ic(m.icon, 46) + '</div><h3>' + E(m.title) + '</h3><p>' + E(m.promise) + '</p><p class="gym-quiet">' + ic('lock', 15) + ' Comes with the Advanced Pack</p>' +
-      '<button class="gym-btn" data-act="openAdvanced">Show a grown-up</button></div>';
-    return stage({ plate: plate('gym'), hud: { back: back(hubName(), 'hub'), center: '<h1 class="sg-st-title gym-title">' + E(m.title) + '</h1>', left: '', right: '' }, play, controls: '' }); }
+    return stage({ plate: plate('gym'), hud: { left: out(), center: midHub(), right: '' }, play: door(m.title, m.promise, '<p class="gym-quiet">' + ic('lock', 15) + ' Comes with the Advanced Pack</p>'),
+      controls: '<button class="sg-btn alt" data-act="openAdvanced">Show a grown-up</button>' }); }
 
   function boardView() { if (R.phase === 'done') return modeView();
-    const cells = R.board.map((c, i) => '<button class="sg-panel gym-sq' + (c.done ? ' done' : '') + '" data-g="sq" data-arg="' + i + '" aria-label="' + EA(c.label + (c.done ? ', claimed' : c.tried ? ', best ' + c.best + ' of 5' : '')) + '">' +
-      '<span>' + E(c.label) + '</span>' + (c.done ? ic('check', 22) : c.tried ? '<small>best ' + c.best + '/5</small>' : '') + '</button>').join('');
-    let note = '';
-    if (R.cellWon != null) note = R.celeb && R.celeb.length ? '<p class="gym-celeb">' + R.celeb.map(x => E(x) + ' — a line!').join(' ') + '</p>' : R.cellWon ? '<p class="gym-celeb">Square claimed!</p>' : '<p class="gym-quiet">' + R.cellRight + ' of 5 — you need 4 to claim it. Try that square again any time.</p>';
-    const play = '<div class="gym-board-wrap">' + note + '<div class="gym-board">' + cells + '</div></div>';
-    return stage({ plate: plate('gym'), hud: hudFor(), play, controls: R.asked ? '<div class="gym-acts"><button class="gym-btn" data-g="endboard">Finish the board</button></div>' : '' }); }
+    const cells = R.board.map((c, i) => '<button class="gym-sq' + (c.done ? ' done' : '') + '" data-g="sq" data-arg="' + i + '" aria-label="' + EA(c.label + (c.done ? ', claimed' : c.tried ? ', best ' + c.best + ' of 5' : '')) + '">' +
+      (c.done ? ic('check', 30) : '') + '<span>' + E(c.label) + '</span>' + (!c.done && c.tried ? '<small>best ' + c.best + ' of 5</small>' : '') + '</button>').join('');
+    const note = R.cellWon == null ? 'Pick a square. Spell four of its five words to claim it.' : R.celeb && R.celeb.length ? R.celeb.map(x => x + ', a line!').join(' ') : R.cellWon ? 'Square claimed!' : R.cellRight + ' of 5. You need 4 to claim it. Try that square again any time.';
+    const play = '<div class="gym-board-wrap"><p class="gym-note">' + E(note) + '</p><div class="gym-board">' + cells + '</div></div>';
+    return stage({ plate: plate('gym'), hud: hudFor(), play, controls: R.asked ? '<button class="sg-btn alt" data-g="endboard">Finish the board</button>' : '' }); }
 
-  function wardView() { if (R.phase === 'done') return modeView(); const D = ward(); const nRec = Object.keys(D.rec).length;
-    const list = R.patients.length ? R.patients.map(w => '<li>' + ic('heart', 14) + '<span>' + (w._src === 'back' ? 'Back for a check-up' : 'New patient') + '</span></li>').join('') : '';
-    const play = '<div class="sg-panel gym-card gym-ward"><div class="gym-big-ic">' + ic('heart', 40) + '</div><h3>The clinic</h3>' +
-      (R.patients.length ? '<p>' + R.patients.length + ' patient' + (R.patients.length === 1 ? '' : 's') + ' today — words you missed. Find what went wrong, then cure it. A patient goes home when you spell the word right on a later day.</p><ul class="gym-pts">' + list + '</ul><button class="gym-btn go" data-g="docgo">See the first patient →</button>'
-        : '<p>No patients today. Words you miss anywhere in the app come here when it is time to look at them again.</p>') +
-      '<p class="gym-quiet">Recovered ward: ' + nRec + '</p></div>';
-    return stage({ plate: plate('clinic'), hud: hudFor(stat(R.patients.length, 'today')), play, controls: '' }); }
-  function doctorPlay() { const w = R.cur || {}, p = R.pat || {}, ph = R.phase;
-    const head = '<p class="gym-ask">Patient ' + (R.pi + 1) + ' of ' + R.patients.length + (p.cur != null && p.cur < today() ? ' · back for a check-up' : '') + '</p>' +
-      '<button class="gym-hear" data-g="hear" aria-label="Hear the word">' + ic('volume', 30) + '<span>Hear it</span></button>' +
-      (p.t && ph === 'diag' ? '<p class="gym-def">You wrote <b class="gym-typo">' + E(p.t) + '</b>.</p>' : ph === 'diag' ? '<p class="gym-def">You missed this word before.</p>' : '');
+  function wardView() { if (R.phase === 'done') return modeView(); const n = R.patients.length, back1 = R.patients.filter(w => w._src === 'back').length, nRec = Object.keys(ward().rec).length;
+    const line = n ? n + (n === 1 ? ' word you missed is waiting. ' : ' words you missed are waiting. ') + 'Find what went wrong, then cure ' + (n === 1 ? 'it' : 'each one') + '.' : 'No patients today. Words you miss anywhere in the app come here when it is time to look at them again.';
+    const facts = [back1 ? back1 + ' back for a check-up' : '', nRec ? nRec + ' went home' : ''].filter(Boolean).map(t => '<span>' + E(t) + '</span>').join('');
+    return stage({ plate: plate('clinic'), hud: { left: out(), center: mid(R.m.title), right: stat(n, 'today') }, play: door('The clinic', line, facts ? '<div class="gym-facts">' + facts + '</div>' : ''),
+      controls: n ? '<button class="sg-btn gym-go" data-g="docgo">See the first patient</button>' : '<button class="sg-btn alt" data-g="hub">All of ' + E(hubName()) + '</button>' }); }
+  function doctorPlay() { const p = R.pat || {}, ph = R.phase; const ty = TYPES.find(x => x[0] === p.k) || TYPES[0];
+    const wrote = p.t ? '<p class="gym-ask">You wrote</p><div class="gym-wrote"><s>' + E(p.t) + '</s></div>' : '<p class="gym-ask">You missed this word before</p>';
     let body = '', ctl = '';
-    if (ph === 'diag') body = '<p class="gym-ask">What went wrong?</p><div class="gym-dx">' + R.opts.map((o, i) => '<button class="gym-btn dx" data-g="dx" data-arg="' + i + '">' + E(o[1]) + '</button>').join('') + '</div>';
-    else if (ph === 'diagok') body = '<p class="gym-celeb">' + ic('check', 18) + ' Yes — ' + E(TYPES.find(x => x[0] === p.k)[1].toLowerCase()) + '.</p><p class="gym-def">' + E(TYPE_WHY[p.k]) + '</p>';
-    else if (ph === 'diagno') body = '<div class="sb-miss gym-dxmiss"><b>It was: ' + E(TYPES.find(x => x[0] === p.k)[1]) + '</b><p>' + E(TYPE_WHY[p.k]) + '</p></div><button class="gym-btn go" data-g="cont">Continue →</button>';
-    else if (ph === 'answer') { body = '<p class="gym-ask">The cure: type the word.</p>' + toolsHTML() + inputHTML(); ctl = controlsHTML(); }
-    else if (ph === 'cured') body = R.verdict === 'out' ? '<p class="gym-celeb">' + ic('check', 18) + ' Cured — and spelt right on a later day. Off to the Recovered ward!</p>' : '<p class="gym-celeb">' + ic('check', 18) + ' Treated. Spell it right on another day and it goes home.</p>';
-    const card = '<div class="sg-panel gym-card gym-doc" data-live-prompt>' + head + body + '</div>';
-    return stage({ plate: plate('clinic'), hud: hudFor(stat((R.pi + 1) + '/' + R.patients.length, 'patient')), play: card, controls: ctl }); }
+    if (ph === 'diag') { body = sayRow('<p class="gym-q">What went wrong?</p>') + wrote + lift(R.cures || 0);
+      ctl = '<div class="sg-anss gym-dx">' + R.opts.map((o, i) => '<button class="sg-ans" data-g="dx" data-arg="' + i + '"><span class="sg-ans-k" aria-hidden="true">' + (i + 1) + '</span><span>' + E(o[1]) + '</span></button>').join('') + '</div>'; }
+    else if (ph === 'diagok') body = '<div class="sg-big">Yes!</div><p class="gym-q">' + E(ty[1]) + '</p><p class="gym-def">' + E(TYPE_WHY[p.k]) + '</p>' + lift(R.cures || 0);
+    else if (ph === 'diagno') { body = '<p class="gym-ask">It was this</p><p class="gym-q">' + E(ty[1]) + '</p><p class="gym-def sb-miss">' + E(TYPE_WHY[p.k]) + '</p>' + wrote + lift(R.cures || 0); ctl = '<button class="sg-btn gym-go" data-g="cont">Continue</button>'; }
+    else if (ph === 'answer') { body = '<p class="gym-ask">The cure: type the word</p>' + sayRow(toolsHTML()) + lift(R.cures || 0) + inputHTML(); ctl = controlsHTML(); }
+    else if (ph === 'cured') body = '<div class="sg-big">' + (R.verdict === 'out' ? 'Cured!' : 'Treated!') + '</div><p class="gym-def">' + (R.verdict === 'out' ? 'Spelt right on a later day. Off home it goes.' : 'Spell it right on another day and it goes home.') + '</p>' + lift(R.cures || 0);
+    return stage({ plate: plate('clinic'), cls: ph === 'diagok' || ph === 'cured' ? 'is-right' : '', hud: hudFor(), play: '<div class="gym-card gym-doc" data-live-prompt>' + body + '</div>', controls: ctl }); }
 
   /* ------------------------------------------------------------------ keyboard + touch */
   /* the on-screen keyboard for touch (SGUI.keys when it is there; this tiny one until then) —
      keys at least 44px tall, inside the stage's controls, never under the tab bar */
-  function keys(host, inp) { const on = { onKey: ch => { inp.value += ch; clearNudge(); }, onBack: () => { inp.value = inp.value.slice(0, -1); }, onEnter: () => submit(inp.value) };
+  function keys(host, inp) { const on = { onKey: ch => { inp.value += ch; fitIn(inp); clearNudge(); }, onBack: () => { inp.value = inp.value.slice(0, -1); fitIn(inp); }, onEnter: () => submit(inp.value) };
     if (W.SGUI && typeof SGUI.keys === 'function') { try { return SGUI.keys(host, on); } catch (e) {} }
     const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
     host.innerHTML = rows.map((r, i) => '<div class="gym-krow">' + (i === 2 ? '<button class="gym-k wide" data-k="back" aria-label="Delete">⌫</button>' : '') + [...r].map(ch => '<button class="gym-k" data-k="' + ch + '">' + ch + '</button>').join('') + (i === 2 ? '<button class="gym-k wide go" data-k="enter" aria-label="Enter">↵</button>' : '') + '</div>').join('');
@@ -651,9 +664,10 @@
       if (g === 'hub') { app.openGym(); return; }
       if (g === 'play') { app.openGames(); return; }
       if (g === 'start') { begin(); return; }
+      if (g === 'sayw') { say1(a); return; }
       if (g === 'hear') { if (R && R.cur) say1(R.cur.w); return; }
       if (g === 'slow') { if (R && R.cur) say1(R.cur.w, 0.6); return; }
-      if (g === 'hint') { if (R && R.m.hints && R.phase === 'answer') { R.hint = Math.min(3, (R.hint | 0) + 1); const v = (EL.querySelector('.gym-in') || {}).value || ''; paint(); const i = EL.querySelector('.gym-in'); if (i) i.value = v; } return; }
+      if (g === 'hint') { if (R && R.m.hints && R.phase === 'answer') { R.hint = Math.min(3, (R.hint | 0) + 1); const v = (EL.querySelector('.gym-in') || {}).value || ''; paint(); const i = EL.querySelector('.gym-in'); if (i) { i.value = v; fitIn(i); } } return; }
       if (g === 'enter') { const i = EL.querySelector('.gym-in'); submit(i ? i.value : ''); return; }
       if (g === 'tok') { spotTap(+a); return; }
       if (g === 'sq') { squareOpen(+a); return; }
@@ -663,6 +677,7 @@
       if (g === 'lvl') { const k = a; const cur = FB.get(k); const order = ['auto'].concat(LV); FB.set(k, order[(order.indexOf(cur) + 1) % order.length]);
         if (R && R.key === k && (R.phase === 'ready' || R.phase === 'loading')) R.level = lvResolve(FB.get(k)); paint(); return; }
     });
+    root.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('gym-in')) fitIn(e.target); });
     root.addEventListener('keydown', e => { const t = e.target;
       if (t && t.classList && t.classList.contains('gym-in') && e.key === 'Enter') { e.preventDefault(); submit(t.value); return; }
       if (t && t.classList && t.classList.contains('gym-in')) { clearNudge(); }
@@ -699,98 +714,74 @@
 
   function css() { if (document.getElementById('gym-css')) return; const s = document.createElement('style'); s.id = 'gym-css'; s.textContent = `
 .gym-host{position:relative;width:100%;max-width:1280px;margin:0 auto}
-.gym-fill{width:100%;height:100%;min-height:0;display:grid;place-items:center;container-type:size}
-.gym-cline{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
-.gym-ctitle{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.gym-spacer{flex:none;width:44px;height:44px}
-.gym-st .sg-st-c{max-width:min(62cqw,560px)}
-.gym-root .sg-hub-grid.n7 .sg-hub-art{width:clamp(36px,9cqh,72px)}
-.gym-art{display:grid;place-items:center;width:100%;height:100%;color:var(--treasure-deep,#8A5B00)}
-.gym-art svg{width:58%;height:58%}
-[data-mode="dusk"] .gym-art{color:var(--treasure,#F0B429)}
-@container sgstage (max-width:640px){ .gym-root .sb-stage .sg-st-c{max-width:min(58cqw,calc(100cqw - 160px))} .gym-cline{gap:3px} .gym-ctitle .sg-st-title{max-width:100%;font-size:14.5px;padding:6px 8px;white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip;line-height:1.12}
-  .gym-root .gym-back,.gym-root .gym-spacer{width:40px;height:40px} }
-/* P0.17: a mode's name is never cut on a phone. Between Back and its mirrored spacer the title has ~100px at
-   390, and "Spot the Error" ellipsised to "Spot the Er…" (Champ Dictation and Level Challenge with it), so on
-   a phone it may take a second line, balanced, instead. And the centre never takes more than leaves each
-   stat its 64px (gutters 2×10 + gaps 2×6 + 2×64 = 160): at 58cqw a 360px phone put the left stat under
-   Back. Guard: tests/mobile-layout.cjs (every gym mode, 390 and 360). */
-.gym-stage .sg-st-n{font-family:var(--display);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.gym-stage .sg-st-t{font-size:11.5px;color:var(--muted);font-weight:700}
-.gym-stage .sg-st-ic{display:grid;place-items:center}
 .sb-content:has(> .sb-gympage){padding-bottom:0!important}
-.gym-root{--gym-act:linear-gradient(180deg,color-mix(in srgb,var(--action,var(--accent)) 82%,#fff),var(--action,var(--accent)) 55%,color-mix(in srgb,var(--action,var(--accent)) 84%,#000))}
 .gym-root{height:100%}
-.gym-stage{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-radius:20px;overflow:hidden;isolation:isolate;color:var(--text);
-  background:var(--gym-plate,none) center/cover no-repeat,linear-gradient(100deg,rgba(255,240,210,.10),rgba(60,30,0,.10) 50%,rgba(255,240,210,.10)),radial-gradient(150% 130% at 50% 0%,#F7DDA6 0%,#E7B66E 34%,#B97A3E 66%,#7A4A26 100%)}
-[data-mode="dusk"] .gym-stage{background:var(--gym-plate,none) center/cover no-repeat,linear-gradient(100deg,rgba(150,130,255,.08),rgba(0,0,0,.10) 50%,rgba(150,130,255,.08)),radial-gradient(150% 130% at 50% 0%,#3B2F5E 0%,#2A2148 36%,#1C1633 66%,#120E22 100%)}
-.gym-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(90deg,color-mix(in srgb,var(--bz-card,var(--bg2)) 78%,transparent),color-mix(in srgb,var(--bz-card,var(--bg2)) 92%,transparent) 50%,color-mix(in srgb,var(--bz-card,var(--bg2)) 78%,transparent));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.gym-hl{display:flex;align-items:center;gap:10px;justify-self:stretch;min-width:0}
-.gym-hr{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0;text-align:right}
-.gym-hc{text-align:center;min-width:0}
-.gym-title{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(17px,2.4vw,22px);line-height:1.1}
-.gym-chips{display:flex;gap:6px;justify-content:center;margin-top:4px;flex-wrap:wrap}
-.gym-stat{display:inline-flex;flex-direction:column;line-height:1.05;font-variant-numeric:tabular-nums}
-.gym-stat b{font-family:var(--display);font-size:20px}.gym-stat small{font-size:11px;color:var(--muted);font-weight:700}
-.gym-back{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:999px;background:color-mix(in srgb,var(--surface2,#fff) 80%,transparent);border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--text)}
-.gym-play{display:grid;place-items:center;padding:12px;min-height:0;overflow:auto;container-type:size}
-.gym-stage .sg-endcard{background:color-mix(in srgb,var(--bz-card,var(--bg2)) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 30px rgba(40,20,0,.18);max-width:min(560px,100%)}
-.gym-ctl{padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--bz-card,var(--bg2)) 55%,transparent),color-mix(in srgb,var(--bz-card,var(--bg2)) 80%,transparent) 50%,color-mix(in srgb,var(--bz-card,var(--bg2)) 55%,transparent));backdrop-filter:blur(6px)}
-.gym-ctl:empty{display:none}
-.gym-card{position:relative;width:min(560px,100%);min-height:min(52%,340px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:22px;padding:clamp(14px,3vw,24px);text-align:center}
-.gym-stage .gym-card,.gym-stage .gym-sq{background:linear-gradient(165deg,color-mix(in srgb,var(--bz-card,var(--bg2)) 94%,transparent),color-mix(in srgb,var(--bz-card,var(--bg2)) 80%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 30px rgba(40,20,0,.18)}
-.gym-card h3{margin:0;font-family:var(--display);font-size:22px}.gym-card p{margin:0;line-height:1.5}
-.gym-big-ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:var(--gym-act);color:var(--action-ink,#fff)}
-.gym-hear{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:10px 22px;border-radius:999px;background:var(--gym-act);color:var(--action-ink,#fff);font-weight:800;font-size:17px;box-shadow:var(--edge)}
-.gym-def{color:var(--text);font-size:15px;max-width:34em}.gym-hint{font-size:14px;color:var(--muted)}
-.gym-ask{font-weight:800;color:var(--muted);font-size:13px;letter-spacing:.02em}
-.gym-in{width:min(420px,100%);text-align:center;padding:12px;border-radius:14px;background:var(--surface);border:2px solid var(--line);color:var(--text);font-family:var(--entry,inherit);font-weight:800;font-size:clamp(20px,5vw,28px);letter-spacing:.08em;outline:none}
-.gym-in:focus{border-color:var(--action,var(--accent))}
-.gym-nudge{min-height:1em;font-size:12.5px;font-weight:700;color:var(--muted)}
-.gym-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.gym-btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
-.gym-btn.go{background:var(--gym-act);color:var(--action-ink,#fff);border-color:transparent;box-shadow:var(--edge)}
-.gym-btn[disabled]{opacity:.6}
-.gym-btn.up{margin-top:10px}
-.gym-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.gym-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--surface2,#fff) 85%,transparent);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:13px}
-@container sgstage (max-width:640px){ .gym-root .sg-hub-grid.n7 .sg-hub-promise{display:none} }
-.gym-keys{width:min(560px,100%);display:flex;flex-direction:column;gap:6px}
-.gym-krow{display:flex;gap:4px;justify-content:center}
-.gym-k{flex:1 1 0;min-width:0;max-width:52px;height:44px;border-radius:9px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:18px;text-transform:lowercase}
-.gym-k.wide{flex:1.5 1 0;max-width:72px}.gym-k.go{background:var(--gym-act);color:var(--action-ink,#fff)}
-.gym-bar{position:absolute;left:14px;right:14px;top:8px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
-.gym-bar>i{display:block;height:100%;background:var(--action,var(--accent));transform-origin:left center}
-.gym-lvl{display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border-radius:999px;background:var(--chip,var(--surface2));border:1px solid var(--line);font-weight:800;font-size:12px;color:var(--text)}
-.gym-tier{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--muted);border:1px dashed var(--line)}
-.gym-hub{width:min(980px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:center}
-.gym-tile{position:relative;display:flex;flex-direction:column;border-radius:18px;background:linear-gradient(165deg,color-mix(in srgb,var(--bz-card,var(--bg2)) 94%,transparent),color-mix(in srgb,var(--bz-card,var(--bg2)) 78%,transparent));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 6px 18px rgba(40,20,0,.14)}
-.gym-tile.wide{grid-column:1/-1}
-.gym-tile-go{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:3px;text-align:left;padding:14px 14px 12px;color:var(--text);flex:1}
-.gym-tile-art{grid-row:1/4;position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--gym-act);color:var(--action-ink,#fff)}
-.gym-tile.locked .gym-tile-art{background:var(--surface2);color:var(--muted)}
-.gym-new{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#E8458C;border:2px solid var(--bg2,#fff)}
-.gym-tile-t{font-family:var(--display);font-weight:800;font-size:16px}.gym-lastm{font-size:11px;color:var(--muted);font-weight:700}
-.gym-tile-p{font-size:12.5px;color:var(--muted);line-height:1.4}.gym-tile-b{font-size:12px;font-weight:800;color:var(--text)}
-.gym-tile-lv{position:absolute;top:10px;right:10px}
-.gym-board-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(540px,100%)}
-.gym-board{width:min(480px,100cqw - 24px,100cqh - 64px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gym-sq{aspect-ratio:1;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;font-weight:800;font-size:clamp(11px,2.6vw,14px);line-height:1.2;color:var(--text)}
-.gym-sq.done{background:linear-gradient(165deg,color-mix(in srgb,var(--good) 80%,#fff),var(--good) 60%,color-mix(in srgb,var(--good) 85%,#000));color:#fff;border-color:transparent}.gym-sq small{font-size:11px;color:var(--muted)}
-.gym-celeb{font-family:var(--display);font-weight:800;font-size:17px;color:var(--good)}
-.gym-quiet{font-size:13px;color:var(--muted);font-weight:700;display:inline-flex;gap:6px;align-items:center}
-.gym-sent{font-size:clamp(17px,2.6vw,21px);line-height:2;max-width:32em}
-.gym-tok{display:inline-block;vertical-align:middle;padding:2px 5px;margin:1px;border-radius:7px;border:1px dashed color-mix(in srgb,var(--line) 90%,transparent);background:transparent;color:var(--text);font:inherit;line-height:1.3;min-height:42px;min-width:42px}
-.gym-tok.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);border-color:var(--bad)}
-.gym-dx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
-.gym-dxmiss{text-align:left;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
-.gym-pts{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gym-pts li{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface2)}
-.gym-typo{font-family:var(--mono,monospace);text-decoration:line-through;color:var(--bad)}
-.gym-ready .gym-readylv{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px}
-@media (max-width:719px){.gym-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gym-tile-go{grid-template-columns:1fr;padding:10px 10px 9px}.gym-tile-art{grid-row:auto;width:40px;height:40px;border-radius:12px}.gym-tile-p{display:none}.gym-tile.wide .gym-tile-p{display:block}
-  .gym-stat b{font-size:17px}.gym-stat small{font-size:10px}.gym-back{min-width:44px;justify-content:center;padding:6px 8px}.gym-back-l{display:none}.gym-card{min-height:0}.gym-hud{gap:6px;padding:6px 8px}
-  .gym-hc .gym-title{font-size:17px}.gym-lvl,.gym-tier{font-size:10.5px;padding:2px 7px;min-height:0}}
-@media (prefers-reduced-motion:reduce){.gym-stage *{animation:none!important;transition:none!important}}
-[data-motion="off"] .gym-stage *{animation:none!important;transition:none!important}
+.gym-root .sg-st-play{padding:6px var(--sg-gut) 0}.gym-root .sg-st-region{width:100%;height:100%}
+.gym-fill{width:100%;height:100%;min-height:0;display:flex;justify-content:center}
+.gym-art{display:grid;place-items:center;width:100%;height:100%;color:#14161A}.gym-art svg{width:100%;height:100%}
+/* a screen of the gym is one column on the colour itself: the question at the top, the panda in what is left, the box at the foot */
+.gym-card{position:relative;width:min(640px,100%);height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.6cqh,14px);text-align:left;color:var(--gi)}
+.gym-card p{margin:0}
+.gym-door{align-items:flex-start}.gym-door .sg-lead{margin:0}
+.gym-ask{font-weight:800;font-size:17px;line-height:1.2;opacity:.85}
+.gym-q{font:900 clamp(26px,7cqw,40px)/1.02 var(--display);letter-spacing:-.04em}
+.gym-def{font:800 clamp(20px,5.6cqw,30px)/1.16 var(--sans);letter-spacing:-.02em;text-wrap:pretty}
+.gym-hint{font-weight:700;font-size:16px;line-height:1.3}
+.gym-quiet{display:inline-flex;gap:7px;align-items:center;font-weight:800;font-size:15px}
+.gym-say{display:flex;align-items:center;gap:12px;width:100%;flex:none}
+.gym-hear{flex:none;width:76px;height:76px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge);cursor:pointer}
+.gym-hear:active,.gym-pill:active,.gym-tok:active,.gym-sq:active,.gym-chipw:active{transform:translateY(3px)}
+.gym-tools{display:flex;gap:8px;flex-wrap:wrap}
+.gym-pill{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:6px 18px;border:0;border-radius:24px;background:var(--soft);color:var(--gi);font-weight:800;font-size:16px;cursor:pointer}
+/* the panda and its bar take what the words leave, and step aside when that is not enough to stand in */
+.gym-pal{flex:1 1 0;min-height:0;width:100%;container-type:size;display:flex;align-items:flex-end;justify-content:center;margin-bottom:-12px}
+.gym-lift{position:relative;display:flex;flex-direction:column;align-items:center;height:min(100cqh,330px)}
+.gym-lift .gym-bb{flex:none;height:22%;width:auto;margin-bottom:-3%;position:relative;z-index:1;filter:drop-shadow(0 6px 6px rgba(20,22,26,.18))}.gym-lift .sg-hero{height:81%;width:auto;min-height:0}
+@container (max-height:104px){.gym-lift{display:none}}
+.gym-lift.gym-up .gym-bb{animation:gym-press .62s cubic-bezier(.3,1.5,.5,1)}.gym-lift.gym-up .sg-hero{animation:gym-hop .62s cubic-bezier(.3,1.4,.5,1)}
+@keyframes gym-press{0%{transform:none}38%{transform:translateY(-34%)}100%{transform:none}}@keyframes gym-hop{0%{transform:none}30%{transform:scale(1.03,.97)}55%{transform:scale(.98,1.03)}100%{transform:none}}
+.gym-box{position:relative;width:100%;flex:none}
+.gym-in{display:block;width:100%;height:clamp(64px,10cqh,82px);box-sizing:border-box;text-align:center;padding:0 14px;border-radius:22px;background:var(--sg-grain),var(--block);border:0;box-shadow:0 6px 0 var(--edge);color:var(--text);font-family:var(--entry,var(--sans));font-weight:900;font-size:34px;letter-spacing:.03em;outline:none}
+.gym-in::placeholder{color:var(--muted);opacity:1;font-weight:700;font-size:20px;letter-spacing:0}
+.gym-in:focus-visible{outline:3px solid var(--gi);outline-offset:3px}
+.gym-nudge{min-height:22px;padding-top:9px;box-sizing:content-box;text-align:center;font-size:15px;line-height:1.2;font-weight:800}.gym-nudge:empty{min-height:0}
+.gym-root .gym-keys{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.gym-root .gym-keys:empty{display:none}
+.gym-readylv{display:flex;justify-content:center}
+.gym-root .sg-btn[disabled]{opacity:.6}
+/* Spot the Error: every word of the sentence is a tile to tap */
+.gym-sent{display:flex;flex-wrap:wrap;gap:8px 7px;align-items:center;font-weight:800;font-size:clamp(20px,5.4cqw,28px);line-height:1.1}
+.gym-w{display:inline-flex;align-items:center;white-space:pre}.gym-w:not(:has(.gym-tok)):empty{display:none}
+.gym-tok{min-height:48px;min-width:44px;padding:4px 12px;border:0;border-radius:14px;background:var(--sg-grain),var(--block);box-shadow:0 4px 0 var(--edge);color:var(--text);font:inherit;cursor:pointer}
+.gym-tok[disabled]{cursor:default}.gym-tok.bad{background:var(--fix-tint);color:var(--bad)}
+/* Squares: nine solid tiles, a claimed one turns green */
+.gym-board-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;height:100%;container-type:size}
+.gym-note{margin:0;font-weight:800;font-size:18px;line-height:1.25;text-align:center;max-width:30ch;text-wrap:balance}
+.gym-board{width:min(560px,100cqw,100cqh - 74px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gym-sq{aspect-ratio:1;min-width:0;border:0;border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:900 clamp(15px,4.1cqw,20px)/1.08 var(--display);letter-spacing:-.02em;color:#14161A;background:var(--sg-grain),var(--k1);box-shadow:0 6px 0 var(--edge);cursor:pointer}
+.gym-sq:nth-child(5n+2){background:var(--sg-grain),var(--k3)}.gym-sq:nth-child(5n+3){background:var(--sg-grain),var(--k2)}.gym-sq:nth-child(5n+4){background:var(--sg-grain),var(--k6)}.gym-sq:nth-child(5n){background:var(--sg-grain),var(--k5)}
+.gym-sq.done{background:#14161A;color:#C6F065;box-shadow:none}.gym-sq small{font:700 13px/1 var(--sans);letter-spacing:0;color:#33373F}
+/* Word Doctor */
+.gym-wrote{padding:10px 18px;border-radius:18px;background:var(--sg-grain),var(--block);box-shadow:0 5px 0 var(--edge);color:var(--bad);font:900 26px/1.1 var(--sans);letter-spacing:.03em}.gym-wrote s{text-decoration-thickness:3px}
+.gym-dxmiss,.gym-doc .sb-miss{background:none;border:0;padding:0;color:inherit}
+.gym-facts{display:flex;gap:8px;flex-wrap:wrap}.gym-facts span{padding:8px 16px;border-radius:20px;background:var(--soft);font-weight:800;font-size:15px}
+/* the end */
+.gym-done{align-items:center;text-align:center}
+.gym-dh{font:900 clamp(24px,6.6cqw,36px)/1.02 var(--display);letter-spacing:-.04em}
+.gym-sub{font-weight:700;font-size:17px;line-height:1.3;max-width:34ch;text-wrap:balance}
+.gym-again{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.gym-again>span{flex:1 0 100%;font-weight:800;font-size:15px}
+.gym-chipw{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:var(--sg-grain),var(--block);box-shadow:0 4px 0 var(--edge);color:var(--text);font-weight:800;font-size:17px;cursor:pointer}
+.gym-offer{min-height:48px;padding:8px 20px;border:0;border-radius:24px;background:var(--soft);color:var(--gi);font-weight:800;font-size:16px;cursor:pointer}
+.gym-bar>i{display:block;width:100%;transform-origin:left center}
+/* a wide, low window: the words and the box on the left, the panda beside them */
+@container sgstage (min-width:900px){.gym-card{width:min(900px,100%)}.gym-door,.gym-done{width:min(760px,100%)}.gym-door{align-items:center;text-align:center}.gym-root .gym-dx{grid-template-columns:1fr 1fr;width:min(900px,100%)}.gym-in{font-size:40px}}
+@container sgstage (max-height:560px){.gym-hear{width:56px;height:56px}.gym-in{height:54px}.gym-def{font-size:18px}.gym-pal{display:none}}
+/* without the kit (it did not load): a plain board, every control still there */
+.gym-stage{--gi:var(--text);--block:var(--bg2);--soft:var(--surface2);--edge:var(--line);--k1:#FFC233;--k2:#FF8FB1;--k3:#9DB8FF;--k5:#FFB07A;--k6:#C9A7FF;--sg-gut:12px;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#CDEC72;color:#14161A;border-radius:20px;container-type:size;container-name:sgstage}
+.gym-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 12px}.gym-hr{text-align:right}.gym-play{padding:12px;min-height:0;overflow:auto}.gym-ctl{padding:8px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gym-back{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--text)}
+.gym-krow{display:flex;gap:4px;justify-content:center}.gym-k{flex:1 1 0;min-width:0;max-width:52px;height:44px;border-radius:9px;background:var(--surface);border:0;color:var(--text);font-weight:800;font-size:18px}
+@media (prefers-reduced-motion:reduce){.gym-root .gym-lift *{animation:none!important}}
+:root[data-motion="off"] .gym-root .gym-lift *{animation:none!important}
 `; document.head.appendChild(s); }
 
   /* ------------------------------------------------------------------ the doors */

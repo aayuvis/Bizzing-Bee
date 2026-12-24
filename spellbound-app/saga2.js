@@ -396,11 +396,16 @@
         '<div class="sg-howto-h">'+o.title+'</div>'+
         '<div class="sg-howto-sub">'+o.sub+'</div>'+
         '<div class="sg-howto-steps">'+(o.steps||[]).map(t=>'<div class="sg-pw-legend">'+t+'</div>').join('')+'</div>'+
-        '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">'+(o.go||'Start')+' →</button></div></div>'; },
+        '<button class="sg-rbtn go sg-howto-go" id="sg-howgo">'+(o.go||'Start')+'</button></div></div>'; },
 
     /* words: [{w, ok}] — the round, in order. Capped at 12 so a long round does
        not push the buttons off a phone; the count in the header stays honest. */
     result(o){ const ws=(o.words||[]), got=ws.filter(w=>w.ok).length;
+      /* the app's own half of the card (app3 arcadePlay): this round's coins, the best score, the words missed */
+      let rd=null; try{ rd=W().SB_ARC_ROUND?W().SB_ARC_ROUND.end(o):null; }catch(e){} SGUI._missed=(rd&&rd.missed)||[];
+      const extra=!rd?'':'<div class="sg-end-row">'+(rd.isBest?'<span class="sg-end-best new">New best!</span>':rd.best?'<span class="sg-end-best">Best '+rd.best.toLocaleString()+'</span>':'')+
+        (rd.coins&&o.pay!==false?'<span class="sg-pay">+'+rd.coins+' coin'+(rd.coins===1?'':'s')+'</span>':'')+'</div>';
+      const nm=SGUI._missed.length, keep=(nm&&o.keep!==false)?'<button class="sg-rbtn sg-end-keep" data-keep>Keep '+(nm===1?'the missed word':'the '+nm+' missed words')+' to practise</button>':'';
       const list = ws.length ? '<div class="sg-wordsum">'+
         '<div class="sg-wordsum-h">'+got+' of '+ws.length+' spelled</div>'+
         '<div class="sg-wordrow">'+ws.slice(0,12).map(w=>
@@ -411,7 +416,7 @@
         (o.sub?'<div class="sg-end-sub">'+o.sub+'</div>':'')+
         SGUI.stars(o.stars||0)+
         '<div class="sg-end-score">'+((o.score|0).toLocaleString())+'<span>'+(o.scoreLabel||'points')+'</span></div>'+
-        list+
+        extra+list+keep+
         '<div class="sg-inrow sg-end-btns"><button class="sg-rbtn" id="sg-again">Play again</button>'+
         /* The old not-a-win label promised a map the arcade does not have (FIX-BEE v2 C5): the button
            returns to wherever the game was opened from, so it says so plainly. */
@@ -427,7 +432,8 @@
 
     /* wire the word chips so tapping one says it — the reason to show them */
     bind(el){ if(!el) return;
-      el.querySelectorAll('[data-say]').forEach(b=>{ b.onclick=()=>{ try{ say(b.dataset.say); }catch(e){} }; }); },
+      el.querySelectorAll('[data-say]').forEach(b=>{ b.onclick=()=>{ try{ say(b.dataset.say); }catch(e){} }; });
+      const k=el.querySelector('[data-keep]'); if(k) k.onclick=()=>{ (SGUI._missed||[]).forEach(x=>{ try{ addMiss({w:x.w,d:x.d||''},'mark'); }catch(e){} }); k.disabled=true; k.textContent='Kept in Review'; }; },
   };
   const esc2=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   W().SGUI = SGUI;
@@ -728,16 +734,33 @@
   function plateVars(plate){ if(!plate) return '';
     if(/[\/.]/.test(plate)) return "--sg-plate-d:url('"+esc2(plate)+"');--sg-plate-n:url('"+esc2(plate)+"')";
     return "--sg-plate-d:url('"+plateUrl(plate,'day')+"');--sg-plate-n:url('"+plateUrl(plate,'night')+"')"; }
+  /* ---- 4a. THE LOOK (23 Dec 2026). Owner: "Make the design modern but kid friendly. I love the work of the uprooters club app."
+     Every game is ONE solid colour and ONE character: big type on the colour, solid blocks, one button, a big score. The colours are
+     in saga2.css (`[data-look]`, light and dusk); the character is a painting the app already has (avatars/<id>.webp). A stage's
+     name picks its look; a new game gets a row here and a colour there, and nothing else. */
+  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', buzz:'waggle', forge:'ember', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
+  function lookOf(name){ const n=String(name||''); if(LOOKS[n]&&n!=='trophy') return n; if(/^anl/.test(n)) return 'anl'; if(/^case/.test(n)) return 'case'; if(/^gym|clinic/.test(n)) return 'gym'; return ''; }
+  SGUI.look=lookOf;
+  SGUI.hero=function(look, cls){ const id=LOOKS[look]; return id?'<img class="sg-hero'+(cls?' '+cls:'')+'" src="avatars/'+id+'.webp'+AV()+'" alt="" width="384" height="384" decoding="async">':''; };
+  /* the ONE way out, on the stage itself: the left end of the HUD. In a mode it goes to the game's own menu, on a menu to where the
+     games are. The frame's close button steps aside while it is there (app3-simple.js), so a child never sees two. */
+  const XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  SGUI.exit=function(label, attrs){ return '<button type="button" class="sg-exit" '+(attrs||'data-act="gameOut"')+' aria-label="'+esc2(label||'Close')+'">'+XI+'</button>'; };
+  /* where the child is in a round: one block a question, filled as they go. Drawn, not written: the count is in its label. */
+  SGUI.prog=function(i, n, label){ i=Math.max(0,i|0); n=Math.max(1,n|0); if(n>20) return '<div class="sg-prog bar" role="img" aria-label="'+esc2(label||(i+' of '+n))+'"><i style="width:'+Math.round(100*Math.min(1,i/n))+'%"></i></div>';
+    return '<div class="sg-prog" role="img" aria-label="'+esc2(label||(Math.min(n,i+1)+' of '+n))+'">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?'d':k===i?'n':'')+'"></i>').join('')+'</div>'; };
+  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ try{ if(state.simple && app.simpleBack) return app.simpleBack(); }catch(e){} app.openGames(); };
   SGUI.stage=function(o){ o=o||{}; const hud=o.hud||{};
     const side=(x,cls)=>'<div class="sg-st-side '+cls+'">'+(x==null||x===''?'':'<div class="sg-st-stat sg-panel">'+x+'</div>')+'</div>';
-    return '<section class="sb-stage'+(o.cls?' '+o.cls:'')+(o.region===false?' free':'')+'" data-sb-stage="'+esc2(o.name||o.plate||'')+'" style="'+plateVars(o.plate)+'"'+(o.label?' aria-label="'+esc2(o.label)+'"':'')+'>'+
+    const look=o.look||lookOf(o.name||o.plate);
+    return '<section class="sb-stage'+(o.cls?' '+o.cls:'')+(o.region===false?' free':'')+'" data-sb-stage="'+esc2(o.name||o.plate||'')+'"'+(look?' data-look="'+look+'"':'')+' style="'+(look?'':plateVars(o.plate))+'"'+(o.label?' aria-label="'+esc2(o.label)+'"':'')+'>'+
       '<div class="sg-st-hud">'+side(hud.left,'l')+'<div class="sg-st-c">'+(hud.center||'')+'</div>'+side(hud.right,'r')+'</div>'+
       '<div class="sg-st-play"><div class="sg-st-region">'+(o.play||'')+'</div></div>'+
       '<div class="sg-st-ctl">'+(o.controls||'')+'</div></section>'; };
   function stageFit(){ try{
     const st=document.querySelectorAll('.sb-stage'); if(!st.length) return;
     const root=document.getElementById('root'); const z=root?(parseFloat(getComputedStyle(root).zoom)||1):1;
-    const hdr=document.querySelector('.sb-header-sticky,.sbs-fbar'); const top=hdr?Math.max(0,hdr.getBoundingClientRect().bottom):0;
+    const top=Math.max(0,...[...document.querySelectorAll('.sb-header-sticky,.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
     const tb=document.querySelector('.sb-tabbar'); let bot=0;
     if(tb&&getComputedStyle(tb).display!=='none'){ const r=tb.getBoundingClientRect(); if(r.height) bot=Math.max(0,innerHeight-r.top); }
     st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom=(bot/z).toFixed(2)+'px'; });
@@ -821,7 +844,7 @@
   const SUNI='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 2.4v2.2M10 15.4v2.2M2.4 10h2.2M15.4 10h2.2M4.6 4.6l1.5 1.5M13.9 13.9l1.5 1.5M15.4 4.6l-1.5 1.5M6.1 13.9l-1.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
   W().SB_HUB=function(def){ def=def||{}; const key=def.key||'hub', modes=def.modes||[], last=def.last!=null?def.last:hubLast(key);
     const gd=goodDays(), ct=coinsToday();
-    const left=(def.hud&&def.hud.left!=null)?def.hud.left:('<span class="sg-st-ic">'+SUNI+'</span><span class="sg-st-n">'+gd+'</span><span class="sg-st-t">good day'+(gd===1?'':'s')+' this week</span>');
+    const left=(def.hud&&def.hud.left!=null)?def.hud.left:lookOf(key)?SGUI.exit('Close '+(def.title||'the game')):('<span class="sg-st-ic">'+SUNI+'</span><span class="sg-st-n">'+gd+'</span><span class="sg-st-t">good day'+(gd===1?'':'s')+' this week</span>');
     const right=(def.hud&&def.hud.right!=null)?def.hud.right:('<span class="sg-st-ic">'+COINI+'</span><span class="sg-st-n">'+ct+'</span><span class="sg-st-t">coin'+(ct===1?'':'s')+' today</span>');
     const art=a=>!a?'<span class="sg-hub-art none" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 7l14.7 8.5v17L24 41 9.3 32.5v-17z" fill="color-mix(in srgb,var(--treasure,#F0B429) 55%,transparent)" stroke="var(--treasure-deep,#8A5B00)" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15.5l7.4 4.25v8.5L24 32.5l-7.4-4.25v-8.5z" fill="none" stroke="var(--treasure-deep,#8A5B00)" stroke-width="1.8" stroke-linejoin="round" opacity=".6"/></svg></span>':/^</.test(String(a).trim())?'<span class="sg-hub-art" aria-hidden="true">'+a+'</span>'
       :'<span class="sg-hub-art" aria-hidden="true"><img src="'+esc2(a)+'" alt="" loading="lazy"></span>';
@@ -831,11 +854,12 @@
         '<button type="button" class="sg-hub-go" data-act="hubMode" data-arg="'+esc2(k)+'" aria-label="'+esc2(m.title+(m.isNew?', new':'')+(m.promise?'. '+m.promise:'')+(isLast?'. Played last':''))+'">'+art(m.art)+
           '<span class="sg-hub-name">'+esc2(m.title)+(m.isNew?'<i class="sg-hub-new" title="Not played yet"><span class="sg-sr">new</span></i>':'')+'</span>'+
           '<span class="sg-hub-promise">'+esc2(m.promise||'')+'</span></button>'+
-        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'No best yet')+'</span></div></div>'; }).join('');
-    const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>';
+        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
+    /* the X took the left of the bar, so the good days stand under the hub's name */
+    const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>'+(lookOf(key)&&!(def.hud&&def.hud.left!=null)?'<span class="sg-under">'+gd+' good day'+(gd===1?'':'s')+' this week</span>':'');
     const n=modes.length, rd=Math.max(1,Math.ceil(n/(n===4||n<=2?2:3)));
     return SGUI.stage({plate:def.plate||key, name:key, cls:'sg-hub', region:false, label:def.title||'',
-      hud:{left, center, right}, play:'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
+      hud:{left, center, right}, play:(lookOf(key)?'<div class="sg-hub-hero n'+n+'" aria-hidden="true">'+SGUI.hero(lookOf(key))+'</div>':'')+'<div class="sg-hub-grid n'+n+'" style="--rd:'+rd+';--rp:'+Math.ceil(n/2)+'">'+tiles+'</div>', controls:def.controls||''}); };
   /* a tile → the hub's own opener for that mode, and the mode remembered as played last */
   if(typeof app!=='undefined' && app){ app.hubMode=function(arg){ const s=String(arg||''); const i=s.indexOf('/'); if(i<1) return;
     const key=s.slice(0,i), id=s.slice(i+1);
@@ -899,14 +923,11 @@
     const HERO=opts.hero||heroAv();     // the chosen runner is the hero, not always Bizzy
     const LAYOUT=opts.layout||'classic';// 3 maze layouts
     const KEY='honeycombRun';
-    // 3 world styles: wall palette + backdrop plate. Default keeps the golden hive look.
-    const STYLES={
-      hive:  {world:'hive',   wall:['rgba(255,214,122,.96)','rgba(233,168,32,.94)','rgba(168,113,14,.94)'],edge:'rgba(255,243,206,.55)',core:'rgba(120,72,8,.34)'},
-      meadow:{world:'meadow', wall:['rgba(176,224,132,.97)','rgba(96,176,80,.95)','rgba(46,112,44,.95)'], edge:'rgba(226,255,206,.5)', core:'rgba(30,84,22,.34)'},
-      cavern:{world:'cosmos', wall:['rgba(196,158,255,.96)','rgba(140,96,222,.95)','rgba(82,52,152,.95)'],edge:'rgba(228,214,255,.55)',core:'rgba(60,32,112,.4)'}
-    };
-    const STY=STYLES[opts.style]||{world:(opts.world||'meadow'),wall:STYLES.hive.wall,edge:STYLES.hive.edge,core:STYLES.hive.core};
-    const world=STY.world;
+    /* 3 world styles: a backdrop painting and the comb's three solid colours — its face, its thick lower edge, its middle.
+       No gradient, no blur: a wall is a block, like every block of the games' look. */
+    const COMB={hive:{top:'#FFC233',side:'#B9770A',lite:'#FFDB80'}, meadow:{top:'#58C364',side:'#24763A',lite:'#8FE29A'}, cosmos:{top:'#A07CFF',side:'#5538BE',lite:'#C6B1FF'}};
+    const world={hive:'hive',meadow:'meadow',cavern:'cosmos'}[opts.style]||opts.world||'meadow', STY=COMB[opts.style?world:'hive']||COMB.hive;
+    const DUSK=document.documentElement.getAttribute('data-mode')==='dusk'||world==='cosmos';
     /* Odd sizes whose half-way lines are EVEN, so the two walls that cut the maze into four
        zones sit on pillar lines and every zone stays fully connected inside. A portrait
        play area (a phone held upright) gets the same maze turned on its side. */
@@ -916,8 +937,8 @@
     /* SPEED IS IN CELLS PER SECOND; the bee runs at speed x 1.25. `moth` is the chasers' own
        speed, and it climbs with the level faster than the bee's does. `time` is the round's
        fixed clock in seconds: 3:00 on Easy down to 2:00 on Champ. */
-    const CFG=calmCFG({easy:{moths:2,speed:1.5,moth:1.2,time:180},medium:{moths:3,speed:1.95,moth:1.65,time:160},
-               hard:{moths:4,speed:2.35,moth:2.1,time:140},champ:{moths:5,speed:2.75,moth:2.6,time:120}}[diff]||{moths:3,speed:1.95,moth:1.65,time:160});
+    const CFG=calmCFG({easy:{moths:2,speed:2.05,moth:1.45,time:180},medium:{moths:3,speed:2.35,moth:1.9,time:160},
+               hard:{moths:4,speed:2.6,moth:2.3,time:140},champ:{moths:5,speed:2.8,moth:2.65,time:120}}[diff]||{moths:3,speed:2.35,moth:1.9,time:160});
     if(window.SB_CALM) CFG.moth=+(CFG.moth*0.66).toFixed(2);
     /* how often a moth at a junction turns toward the bee instead of wandering — and
        only within CHASE_R cells, so pressure means "that moth noticed you", never the
@@ -927,7 +948,6 @@
     /* at most this many moths HUNT at once (the nearest ones) */
     const HUNTERS={easy:1,medium:2,hard:2,champ:2}[diff]||2;
     const LIVES=3, GATES=4;
-    const LVL={easy:'Easy',medium:'Medium',hard:'Hard',champ:'Champ'}[diff]||'';
     const touch=AK.touch();
     const heart=on=>'<svg viewBox="0 0 24 22" width="18" height="17" aria-hidden="true" class="hc-heart'+(on?' up':'')+'"><path d="M12 20.5s-8.5-5.2-8.5-11A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 11-8.5 11z" fill="'+(on?'#E8458C':'none')+'" stroke="'+(on?'#B42F6B':'currentColor')+'" stroke-width="1.8" opacity="'+(on?1:.35)+'"/></svg>';
     const dpad='<div class="sg-dpad hc-dpad" id="sg-dpad">'+
@@ -936,9 +956,9 @@
         '<button type="button" class="sg-dbtn" data-d="down" aria-label="Down">'+SGUI.chev(0).replace('M9 5l7 7-7 7','M5 9l7 7 7-7')+'</button>'+
         '<button type="button" class="sg-dbtn" data-d="right" aria-label="Right">'+SGUI.chev(1)+'</button></div></div>';
     host.innerHTML=AK.stage({ plate:'app-art/sgw-'+(world==='cosmos'?'cosmos':world==='hive'?'hive':'meadow')+'.webp', name:'honeycomb', cls:'hc-stage', region:false, label:'Honeycomb Run',
-      hud:{ left:'<span class="arcx-stat hc-lives" id="hc-lives" aria-label="Lives"></span>',
-            center:'<span class="arcx-hc"><span class="arcx-title">Honeycomb Run</span><span class="arcx-lvl">'+esc(LVL)+'</span><span class="arcx-prog" id="hc-time"></span><span class="arcx-prog" id="hc-gates"></span></span>',
-            right:'<span class="arcx-stat hc-score"><b id="hc-score">0</b><i>honey</i></span>' },
+      hud:{ left:'<span class="hc-lives" id="hc-lives" aria-label="Lives"></span>',
+            center:'<div class="sg-mid"><div class="hc-gates" id="hc-gates">'+SGUI.prog(0,GATES,'No gate open yet')+'</div><span class="sg-under" id="hc-time"></span></div>',
+            right:'<span class="sg-st-n" id="hc-score">0</span>' },
       play:'<div class="hc-wrap" id="hc-wrap"><canvas id="sg-cv" role="img" aria-label="The maze: your bee in the honeycomb, moths on patrol and a flower to reach. Move with the arrow keys or the arrow buttons. Reach the flower and a word opens to spell; four words open the gates to the hive."></canvas><div class="hc-cardhost" id="hc-cardhost"></div></div>',
       controls:'<div class="hc-ctl" id="hc-ctl">'+dpad+'</div><div class="hc-keys" id="hc-keys"></div>' })+'<div id="sg-card"></div>';
     const wrap=host.querySelector('#hc-wrap');
@@ -1008,6 +1028,16 @@
         (d<=6?near:far).push({c,r}); }
       const pool=near.length?near:(far.length?far:null);
       if(pool){ flowers++; flower=pool[(flowers*7)%pool.length]; } }
+    /* THE WAY. A child should be looking for a spelling, not for the next gate: its flower wears a ring, and arrows show the
+       way there — always on Easy, after a few seconds without a gate on Medium and Hard, never on Champ. */
+    const GUIDE={easy:0,medium:6,hard:12,champ:1e9}[diff]||0; let lost=0, wayK='', way=[];
+    const goal=()=>{ const g=G.find(x=>!x.open); return g?{c:g.fc,r:g.fr}:HIVE; };
+    function findWay(){ const go=goal(), bc=Math.round(bee.px), br=Math.round(bee.py), id=(c,r)=>c+','+r, k=id(bc,br)+'>'+id(go.c,go.r); if(k===wayK) return way; wayK=k; way=[];
+      const prev=new Map([[id(bc,br),null]]), q=[[bc,br]];
+      while(q.length){ const [c,r]=q.shift(); if(c===go.c&&r===go.r) break;
+        for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx, nr=r+dy; if(!prev.has(id(nc,nr))&&open(nc,nr)){ prev.set(id(nc,nr),[c,r]); q.push([nc,nr]); } } }
+      let cur=prev.has(id(go.c,go.r))?[go.c,go.r]:null; while(cur&&!(cur[0]===bc&&cur[1]===br)){ way.unshift(cur); cur=prev.get(id(cur[0],cur[1])); }
+      return way; }
     const trail=SGFX.trail(), shake=SGFX.shake();
     let cv=host.querySelector('#sg-cv'); const BW=COLS*CELL, BH=ROWS*CELL;
     const motes=SGFX.motes(26,BW,BH);
@@ -1104,7 +1134,7 @@
       function submit(){ if(!card) return; const typed=inp.value.trim(); if(!typed){ try{ say(w.w); }catch(e){} return; }
         const ok=sameSpelling(typed,w.w); met++; wlog(w,ok); hcRound.push({w:w.w,ok});
         if(ok){ right++; spelled++; AK.pay(); try{ if(typeof sfx==='function') sfx('correct'); }catch(e){}
-          if(kind==='gate'){ g.open=true; MAZE[g.r][g.c]=2; stillDirty=true; score+=200; spawnSplash('Gate '+(G.indexOf(g)+1)+' open');
+          if(kind==='gate'){ g.open=true; lost=0; MAZE[g.r][g.c]=2; stillDirty=true; score+=200; spawnSplash('Gate '+(G.indexOf(g)+1)+' open');
             try{ flash('The honey gate swings open · +1 🪙'); }catch(e){} }
           else { score+=150; if(lives<LIVES) lives++; spawnSplash('+1');
             try{ flash('The flower blooms · +150 honey · +1 🪙'); }catch(e){} }
@@ -1128,12 +1158,13 @@
       moths.map(m=>({m,d:Math.abs(m.px-bee.px)+Math.abs(m.py-bee.py)})).sort((a,b)=>a.d-b.d)
         .forEach((x,i)=>{ x.m._hunt = i<HUNTERS; });
       step(bee,CFG.speed*1.25,dt); moths.forEach(m=>step(m, flee>0?CFG.moth*0.6:CFG.moth, dt));
-      flee=Math.max(0,flee-dt); grace=Math.max(0,grace-dt);
+      flee=Math.max(0,flee-dt); grace=Math.max(0,grace-dt); lost+=dt;
       const bc=Math.round(bee.px), br=Math.round(bee.py);
       { const zz=zoneOf(bc,br); if(zz>=0) bz=zz; }
       if(MAZE[br]&&MAZE[br][bc]===1){ MAZE[br][bc]=2; score+=10; dots--;
         SGFX.spark(fx,bc*CELL+CELL/2,br*CELL+CELL/2,4,['#FFE9A8','#F0B429'],{speed:1.9,decay:0.06,rx:2,ry:2.6}); }   // honey is score — the hive is the only way to win
-      if(J.c===bc&&J.r===br&&!J.got){ J.got=true; flee=6; }
+      if(J.c===bc&&J.r===br&&!J.got){ J.got=true; flee=6; try{ if(typeof sfx==='function') sfx('level'); }catch(e){}   // and it says what it did
+        SGFX.ring(fx,bee.px*CELL+CELL/2,bee.py*CELL+CELL/2,'150,180,255',{grow:12}); SGFX.say(fx,BW/2,Math.max(CELL,bee.py*CELL-4),'Royal jelly! The moths run away','#3557D6'); }
       /* the gates: standing on a shut gate's flower asks for its word; stepping off re-arms it */
       for(const g of G){ if(g.open) continue; const on=(g.fc===bc&&g.fr===br);
         if(on && g.arm){ g.arm=false; spellCard('gate',g); return; } if(!on) g.arm=true; }
@@ -1171,28 +1202,26 @@
     function paintStill(){ if(!still) still=document.createElement('canvas');
       still.width=cv.width; still.height=cv.height; const sx=still.getContext('2d'); sx.setTransform(dpr,0,0,dpr,0,0);
       const painted=drawWorld(sx,world,0,0,BW,BH); if(!painted){ sx.fillStyle='#4C7A54'; sx.fillRect(0,0,BW,BH); }
-      SGFX.scrim(sx,BW,BH,0.34);
+      if(DUSK) SGFX.scrim(sx,BW,BH,0.34); else { sx.fillStyle='rgba(255,250,236,.5)'; sx.fillRect(0,0,BW,BH); }   // a light floor by day, so the comb, the honey and the bee stand off it
       for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const v=MAZE[r][c]; if(v===0||v===3) wallAt(sx,c,r,v); }
       stillDirty=!painted; }                               // keep trying until the painting has loaded
     /* a nectar dot is one small sprite, drawn once and stamped */
     let dotSpr=null;
     function dotSprite(){ if(dotSpr) return dotSpr; const R=Math.max(2,CELL*0.10), S=Math.ceil(R*2.6*2+4);
       dotSpr=document.createElement('canvas'); dotSpr.width=Math.round(S*dpr); dotSpr.height=Math.round(S*dpr);
-      const d=dotSpr.getContext('2d'); d.setTransform(dpr,0,0,dpr,0,0); SGFX.orb(d,S/2,S/2,R,'#FFF3C4','#F0B429',Math.PI/2); dotSpr._s=S; return dotSpr; }
+      const d=dotSpr.getContext('2d'); d.setTransform(dpr,0,0,dpr,0,0); if(DUSK) SGFX.orb(d,S/2,S/2,R,'#FFF3C4','#F0B429',Math.PI/2); else { d.fillStyle='#E08A00'; d.beginPath(); d.arc(S/2,S/2,R*1.15,0,7); d.fill(); d.fillStyle='#FFD976'; d.beginPath(); d.arc(S/2-R*.25,S/2-R*.3,R*.45,0,7); d.fill(); } dotSpr._s=S; return dotSpr; }
     function wallAt(g,c,r,v){ const px=c*CELL+CELL/2, py=r*CELL+CELL/2; const cx=g;
         if(v===0){
-          cx.save(); cx.shadowColor='rgba(8,5,20,.55)'; cx.shadowBlur=CELL*0.22; cx.shadowOffsetY=CELL*0.09;
-          const g=cx.createLinearGradient(0,py-CELL*0.5,0,py+CELL*0.5);
-          g.addColorStop(0,STY.wall[0]); g.addColorStop(.55,STY.wall[1]); g.addColorStop(1,STY.wall[2]);
-          cx.fillStyle=g; SGFX.hex(cx,px,py,CELL*0.53); cx.fill(); cx.restore();
-          cx.strokeStyle=STY.edge; cx.lineWidth=1.4; SGFX.hex(cx,px,py,CELL*0.53); cx.stroke();
-          cx.fillStyle=STY.core; SGFX.hex(cx,px,py,CELL*0.30); cx.fill();
+          const R=CELL*0.53, d=Math.max(2,CELL*0.13);
+          cx.fillStyle=STY.side; SGFX.hex(cx,px,py+d*0.5,R); cx.fill();
+          cx.fillStyle=STY.top; SGFX.hex(cx,px,py-d*0.5,R); cx.fill();
+          cx.fillStyle=STY.lite; SGFX.hex(cx,px,py-d*0.5,R*0.5); cx.fill();
         }
-        else if(v===3){             // a shut honey gate: amber, banded, glowing at its edges
-          const g=cx.createLinearGradient(px-CELL/2,0,px+CELL/2,0); g.addColorStop(0,'#B36B00'); g.addColorStop(.5,'#FFC23D'); g.addColorStop(1,'#B36B00');
-          cx.fillStyle=g; SGFX.rr(cx,px-CELL*0.42,py-CELL*0.42,CELL*0.84,CELL*0.84,CELL*0.16); cx.fill();
-          cx.strokeStyle='rgba(90,46,0,.7)'; cx.lineWidth=Math.max(1.5,CELL*0.06);
-          for(let k=-1;k<=1;k++){ cx.beginPath(); cx.moveTo(px+k*CELL*0.2,py-CELL*0.36); cx.lineTo(px+k*CELL*0.2,py+CELL*0.36); cx.stroke(); } } }
+        else if(v===3){             // a shut honey gate: a dark door with its number in honey
+          const n=G.findIndex(x=>x.c===c&&x.r===r)+1, w=CELL*0.9;
+          cx.fillStyle='rgba(20,22,26,.35)'; SGFX.rr(cx,px-w/2,py-w/2+CELL*0.07,w,w,CELL*0.24); cx.fill();
+          cx.fillStyle='#14161A'; SGFX.rr(cx,px-w/2,py-w/2,w,w,CELL*0.24); cx.fill();
+          cx.fillStyle='#FFC233'; cx.font="900 "+Math.round(CELL*0.58)+"px 'Hanken Grotesk',system-ui,sans-serif"; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(String(n),px,py+CELL*0.04); } }
     function draw(){
       shake.begin(cx);
       cx.clearRect(-40,-40,BW+80,BH+80);
@@ -1216,6 +1245,13 @@
         cx.save(); cx.translate(x,y); cx.rotate(Math.sin(ph+c)*0.15);
         for(let k=0;k<6;k++){ cx.fillStyle=col; cx.beginPath(); cx.ellipse(Math.cos(k*Math.PI/3)*s*0.62,Math.sin(k*Math.PI/3)*s*0.62,s*0.42,s*0.26,k*Math.PI/3,0,7); cx.fill(); }
         cx.fillStyle='#F0B429'; cx.beginPath(); cx.arc(0,0,s*0.34,0,7); cx.fill(); cx.restore(); };
+      if(lost>=GUIDE){ const W=findWay(), n=Math.min(5,W.length-1);                 // arrows on the road ahead, the nearest strongest
+        for(let i=0;i<n;i++){ const a=W[i], b=W[i+1], s=CELL*0.17, lift=0.5+0.5*Math.sin(T/170-i*0.9);
+          cx.save(); cx.translate(a[0]*CELL+CELL/2,a[1]*CELL+CELL/2); cx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0])); cx.globalAlpha=(1-i*0.15)*(AK.calm()?0.9:0.55+0.45*lift);
+          cx.lineCap='round'; cx.lineJoin='round'; for(const [col,lw] of [['#14161A',CELL*0.2],['#FFFDF8',CELL*0.1]]){ cx.strokeStyle=col; cx.lineWidth=lw; cx.beginPath(); cx.moveTo(-s*0.6,-s); cx.lineTo(s*0.6,0); cx.lineTo(-s*0.6,s); cx.stroke(); }
+          cx.restore(); } }
+      { const go=goal(), k=AK.calm()?0:Math.sin(T/260), x=go.c*CELL+CELL/2, y=go.r*CELL+CELL/2;      // the ring on where to go next
+        for(const [col,lw] of [['#14161A',CELL*0.13],['#FFFDF8',CELL*0.07]]){ cx.strokeStyle=col; cx.lineWidth=lw; cx.beginPath(); cx.arc(x,y,CELL*(0.5+0.05*k),0,7); cx.stroke(); } }
       G.forEach(g=>{ if(!g.open) bloom(g.fc,g.fr,'#FFFFFF',true); });
       if(flower) bloom(flower.c,flower.r,'#FF9CC6',false);
       // moths — the Gemini purple moth sprite (blue glow when edible); SGART grey-moth then vector fallback
@@ -1238,16 +1274,16 @@
       if(!beeDrew){ cx.fillStyle='#F0B429'; cx.beginPath(); cx.arc(bx+CELL/2,by+CELL/2,CELL*0.34,0,7); cx.fill();
         cx.fillStyle='#2B2117'; cx.fillRect(bx+CELL*0.3,by+CELL*0.34,CELL*0.4,CELL*0.09); }
       SGFX.run(cx,fx);
-      SGFX.vignette(cx,BW,BH,0.40);
+      if(DUSK) SGFX.vignette(cx,BW,BH,0.40);
       shake.end(cx);
       hud();
     }
-    let _hud='';
+    let _hud='', _open=0;
     function hud(){ const tt=Math.max(0,Math.ceil(t)), open=G.filter(g=>g.open).length;
       const k=score+'|'+tt+'|'+lives+'|'+open; if(k===_hud) return; _hud=k;
       host.querySelector('#hc-score').textContent=score.toLocaleString();
       host.querySelector('#hc-time').textContent=Math.floor(tt/60)+':'+String(tt%60).padStart(2,'0');
-      host.querySelector('#hc-gates').textContent='Gates '+open+'/'+GATES;
+      if(open!==_open){ _open=open; host.querySelector('#hc-gates').innerHTML=SGUI.prog(open,GATES,open+' of '+GATES+' gates open'); }
       host.querySelector('#hc-lives').innerHTML=Array.from({length:LIVES},(_,i)=>heart(i<lives)).join(''); }
     function finish(win,why){ over=true; try{ loop.stop(); }catch(e){} removeEventListener('keydown',key);
       if(win) score+=Math.ceil(t)*5;                      // time left becomes honey, not more time
@@ -1265,12 +1301,12 @@
     }
     function begin(){ started=true; draw(); }
     function howto(){ const el=host.querySelector('#sg-card');
-      el.innerHTML=SGUI.howto({ title:'Honeycomb Run', art:'',
+      el.innerHTML=SGUI.howto({ title:'Honeycomb Run', art:SGUI.hero('honeycomb'),
         sub:'Four honey gates stand between you and the hive.',
-        steps:[ 'Run the maze with the arrow keys, WASD, the pad or a swipe',
-                'Stand on the white flower by a gate and spell its word to open it',
-                'Open all four gates and fly home to the hive before the clock runs out',
-                'Moths cost a life (you have three). Pink flowers are bonus words' ],
+        steps:[ touch?'Swipe or tap the arrows to fly':'Fly with the arrow keys',
+                'Find the white flower by a gate and spell its word',
+                'Open all four gates, then fly home to the hive',
+                'A moth costs a life. A pink flower is a bonus word' ],
         go:'Into the maze' });
       el.style.display='grid';
       el.querySelector('#sg-howgo').onclick=()=>{ el.style.display='none'; el.innerHTML=''; begin(); }; }
@@ -1280,7 +1316,7 @@
       want:d=>{bee.want=d.slice();}, openAt:(c,r)=>open(c,r), word:()=>card?card.w.w:'',
       warp:(c,r)=>{ bee.px=bee.c=c; bee.py=bee.r=r; bee.dir=[0,0]; bee.want=[0,0]; },
       setTime:s=>{ t=s; }, clearDots:(keep)=>{ keep=keep||[]; dots=0; for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(MAZE[r][c]===1){ if(keep.some(k=>k[0]===c&&k[1]===r)) dots++; else MAZE[r][c]=2; } },
-      noMoths:()=>{ moths=[]; lateMoth=true; }, rearm:()=>{ G.forEach(g=>{ g.arm=true; }); }, reachHive:()=>reach().has(HIVE.c+','+HIVE.r), begin:()=>{ if(!started){ const el=host.querySelector('#sg-card'); el.style.display='none'; el.innerHTML=''; begin(); } } };
+      noMoths:()=>{ moths=[]; lateMoth=true; }, rearm:()=>{ G.forEach(g=>{ g.arm=true; }); }, reachHive:()=>reach().has(HIVE.c+','+HIVE.r), way:()=>lost>=GUIDE?findWay().slice():[], begin:()=>{ if(!started){ const el=host.querySelector('#sg-card'); el.style.display='none'; el.innerHTML=''; begin(); } } };
     return { destroy(){ over=true; try{ loop.stop(); }catch(e){} removeEventListener('keydown',key); if(keys){ try{ keys.destroy(); }catch(e){} } } };
   }
 
@@ -3535,7 +3571,7 @@
       const words=gpRound.slice().sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
       el.innerHTML=SGUI.result({ win, stars, score, scoreLabel:'points', words,
         title:(ORD[place]||(place+'th'))+' across the line', sub:CUP?('The Cup · race '+(CUP.i+1)+' of '+GP_CUP.length+' · '+GP_CUP[CUP.i].label):'',
-        contLabel:CUP&&!cupDone?('Next race: '+GP_TRACK_NAME[GP_CUP[CUP.i+1].scene]):(CUP?'See the Cup':'Done') });
+        pay:false, keep:false, contLabel:CUP&&!cupDone?('Next race: '+GP_TRACK_NAME[GP_CUP[CUP.i+1].scene]):(CUP?'See the Cup':'Done') });
       const fmt=t=>t==null?'—':(Math.floor(t/60)+':'+String((t%60).toFixed(1)).padStart(4,'0'));
       const miss=gpRound.filter(r=>!r.ok);
       const pw=a=>a.length?a.map(id=>'<span class="gp-pw-i" title="'+GP_NAME[id]+'">'+PWSVG[id]+'</span>').join(''):'<i>none</i>';
@@ -4336,7 +4372,7 @@
          commit costs a shield, and the word is shown and held until Continue;
        · REPAINT AS PROGRESS: the level opens on a grey world, and every word blasted
          repaints one region of it. A cleared level is a restored world;
-       · the cannon, the combo, the danger state and the falling glitches stay.
+       · the cannon, the danger state and the falling glitches stay.
      Levels are how many glitches fall at once and how fast (Easy 1 slow · Medium 2 ·
      Hard 2 fast · Champ 3 faster), with long and short words mixed inside each. Movement
      is on the shared fixed-step clock, so a slow phone gets the same seconds as a fast one.
@@ -4354,7 +4390,7 @@
     const N=Math.min(CFG.n, words.length);
     const HERO=opts.hero||heroAv();
     const KEY='typeBlaster';
-    let foes=[], fid=0, target=null, typed='', shield=SHIELDS, score=0, combo=0, best=0;
+    let foes=[], fid=0, target=null, typed='', shield=SHIELDS, score=0;
     let blasted=0, met=0, spawnT=0, over=false, started=false, holding=false, danger=false, painted=0;
     const round=[];                       // the round, for the result screen
     const touch=AK.touch();
@@ -4380,13 +4416,12 @@
       'fill="'+(i<shield?'#2FB39E':'none')+'" fill-opacity="'+(i<shield?'.9':'0')+'" '+
       'stroke="'+(i<shield?'#0E8A78':'currentColor')+'" stroke-width="1.8" stroke-linejoin="round" '+
       'opacity="'+(i<shield?1:.3)+'"/></svg>').join('');
-    const LVL={easy:'Easy',medium:'Medium',hard:'Hard',champ:'Champ'}[diff]||'';
     const pilot=(()=>{ try{ return (W().SB_AVATAR&&SB_AVATAR(HERO,46))||''; }catch(e){ return ''; } })();
     const foeArt='<img src="app-art/gart/glitch.webp" class="tb-glitch" alt="" draggable="false" onerror="this.outerHTML=window.TB_GLITCH(72);">';
     host.innerHTML=AK.stage({ plate:filtered?greyUrl:'blaster-grey', name:'blaster', cls:'tb-stage', label:'Type Blaster',
-      hud:{ left:'<span class="arcx-stat tb-shields" id="tb-sh" aria-label="Shields">'+shieldPips()+'</span>',
-            center:'<span class="arcx-hc"><span class="arcx-title">Type Blaster</span><span class="arcx-lvl">'+esc(LVL)+'</span><span class="arcx-prog" id="tb-prog">0/'+N+'</span></span>',
-            right:'<span class="arcx-stat tb-score"><b id="tb-score">0</b><i id="tb-combo"></i></span>' },
+      hud:{ left:'<span class="tb-shields" id="tb-sh" aria-label="Shields">'+shieldPips()+'</span>',
+            center:'<div class="sg-mid" id="tb-prog">'+SGUI.prog(0,N,'No glitch blasted yet')+'</div>',
+            right:'<span class="sg-st-n" id="tb-score">0</span>' },
       play:'<div class="tb-wrap"><div class="tb-scene" id="tb-scene" role="group" aria-label="The grey world: glitches fall toward your cannon, each carrying a word. Tap a glitch or its Hear button to hear its word, then type the whole word on the keys and press Enter to blast it and paint the world back.">'+
           '<div class="tb-grey'+(filtered?' tb-filter':'')+'" id="tb-grey" style="background-image:url(\''+greyUrl+'\')"></div>'+
           regs.map((r,k)=>'<div class="tb-reg" data-r="'+k+'" style="clip-path:polygon('+r.poly+');background-image:url(\''+colUrl+'\')"></div>').join('')+
@@ -4417,8 +4452,9 @@
     function freeLane(){ for(let k=0;k<lanes.length;k++){ const l=(laneTurn+k)%lanes.length; if(!foes.some(f=>f.lane===l)){ laneTurn=l+1; return l; } } return 0; }
     let queue=words.slice();
     function spawn(){ const w=queue.shift(); if(!w) return null;
-      const f={id:++fid, w, lane:freeLane(), y:0, el:document.createElement('button')};
-      f.el.type='button'; f.el.className='tb-foe'; f.el.dataset.id=f.id; f.el.setAttribute('aria-label','Glitch — tap to hear its word');
+      /* every fourth glitch is GOLDEN: its word mends a shield that was lost (a way back into the round, earned by spelling) */
+      const f={id:++fid, w, gold:fid%4===3, lane:freeLane(), y:0, el:document.createElement('button')};
+      f.el.type='button'; f.el.className='tb-foe'+(f.gold?' gold':''); f.el.dataset.id=f.id; f.el.setAttribute('aria-label',(f.gold?'Golden glitch, mends a shield':'Glitch')+'. Tap to hear its word');
       f.el.innerHTML=foeArt+'<span class="tb-ftag">'+iconSVG('volume',13)+'<i>'+w.w.length+'</i></span>';
       f.el.style.left=(lanes[f.lane]*100)+'%';
       foesEl.appendChild(f.el); foes.push(f);
@@ -4431,12 +4467,12 @@
     function retarget(){ const live=foes.filter(f=>!f.dead); if(!live.length){ target=null; meanEl.innerHTML=''; typed=''; paintTyped(); return; }
       aim(live.reduce((a,b)=>b.y>a.y?b:a)); }
     function paintTyped(){ const n=Math.max(target?target.w.w.length:0, typed.length);
+      typedEl.style.setProperty('--n',Math.max(1,n));
       typedEl.innerHTML=Array.from({length:n},(_,i)=>'<span class="sg-slot'+(i<typed.length?' fill':'')+'">'+(i<typed.length?esc(typed[i].toUpperCase()):'')+'</span>').join('');
       typedEl.setAttribute('aria-label', typed?('Typed: '+typed.split('').join(' ')):'Type the word'); }
     function hud(){ host.querySelector('#tb-sh').innerHTML=shieldPips();
       host.querySelector('#tb-score').textContent=score.toLocaleString();
-      host.querySelector('#tb-combo').textContent=combo>=2?(combo+'x'):'';
-      host.querySelector('#tb-prog').textContent=blasted+'/'+N; }
+      host.querySelector('#tb-prog').innerHTML=SGUI.prog(blasted,N,blasted+' of '+N+' glitches blasted'); }
     function typeCh(ch){ if(over||!started||holding||!target) return; if(typed.length>=24) return; typed+=ch; paintTyped(); }
     function backCh(){ if(over||!started||holding) return; typed=typed.slice(0,-1); paintTyped(); }
     function zap(f){ try{ const s=scene.getBoundingClientRect(), a=cannon.getBoundingClientRect(), b=f.el.getBoundingClientRect();
@@ -4444,13 +4480,20 @@
         const len=Math.hypot(x1-x0,y1-y0), ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
         beam.style.left=x0+'px'; beam.style.top=y0+'px'; beam.style.width=len+'px'; beam.style.transform='rotate('+ang+'deg)';
         beam.classList.remove('fire'); void beam.offsetWidth; beam.classList.add('fire'); }catch(e){} }
+    /* the glitch goes off in the world's colours: a dozen solid chips, thrown at fixed angles, and what it earned */
+    function burst(f, words){ try{ if(AK.calm()&&!words) return; const s=scene.getBoundingClientRect(), b=f.el.getBoundingClientRect(), box=document.createElement('div'); box.className='tb-burst'; box.setAttribute('aria-hidden','true');
+        box.style.left=(b.left+b.width/2-s.left)+'px'; box.style.top=(b.top+b.height*0.4-s.top)+'px';
+        const C=['#FFC233','#FF8FB1','#7AA2FF','#8BE04E','#C9A7FF','#FFFDF8'];
+        box.innerHTML=(AK.calm()?'':Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6+(f.id%3)*0.2, d=(i%2?92:62); return '<i style="--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;background:'+C[i%6]+'"></i>'; }).join(''))+(words?'<b>'+words+'</b>':'');
+        scene.appendChild(box); setTimeout(()=>{ try{ box.remove(); }catch(e){} }, words?1300:700); }catch(e){} }
     function paint(){ const r=host.querySelector('.tb-reg[data-r="'+painted+'"]'); if(r) r.classList.add('on'); painted++; }
     function commit(){ if(over||!started||holding) return; const f=target; if(!f) return;
       if(!typed){ try{ say(f.w.w); }catch(e){} return; }
       const ok=sameSpelling(typed, f.w.w);
       met++; round.push({w:f.w.w, ok}); wlog(f.w, ok);
-      if(ok){ blasted++; combo++; best=Math.max(best,combo); score+=50+f.w.w.length*10+(combo>=2?combo*15:0);
-        AK.pay(); zap(f); paint(); f.dead=true; f.el.classList.add('boom');
+      if(ok){ blasted++; score+=50+f.w.w.length*10;   /* a word is worth its letters; a run of them is worth nothing more */
+        const mend=f.gold&&shield<SHIELDS; if(mend) shield++;
+        AK.pay(); zap(f); paint(); burst(f, mend?'Shield mended':''); f.dead=true; f.el.classList.add('boom');
         try{ if(typeof sfx==='function') sfx('correct'); }catch(e){}
         setTimeout(()=>{ try{ f.el.remove(); }catch(e){} },560);
         foes=foes.filter(x=>x!==f); typed=''; hud();
@@ -4460,7 +4503,7 @@
     /* A miss HOLDS: every glitch freezes and the word is shown, letter against letter,
        until Continue. The glitch it belonged to then dissolves — its word has been read
        out on screen, so it is not asked again as if it were still a test. */
-    function miss(f, t, note){ holding=true; loop.hold(true); wall=null; shield--; combo=0; f.el.classList.add('frozen');
+    function miss(f, t, note){ holding=true; loop.hold(true); wall=null; shield--; f.el.classList.add('frozen');
       try{ if(typeof sfx==='function') sfx('wrong'); }catch(e){}
       scene.classList.remove('breach'); void scene.offsetWidth; scene.classList.add('breach'); hud();
       AK.miss(playEl, f.w, t, { note, onContinue(){
@@ -4518,24 +4561,24 @@
       const el=host.querySelector('#sg-card'); if(!el){ done({win,score,stars}); return; }
       el.innerHTML=SGUI.result({ win, stars, score, scoreLabel:'points', words:round,
         title: win ? 'The world is restored' : 'The glitches broke through',
-        sub: [best>=3?best+'x best combo':'', line].filter(Boolean).join(' · ') });
+        sub: line||'' });
       el.style.display='grid'; SGUI.bind(el);
       el.querySelector('#sg-again').onclick=()=>{ el.style.display='none'; el.innerHTML=''; typeBlaster(host,opts,done); };
       el.querySelector('#sg-cont').onclick=()=>{ el.style.display='none'; el.innerHTML=''; done({win,score,stars}); }; }
     function begin(){ started=true; H=0; wall=null; spawn(); spawnT=(1/CFG.fall)/CFG.at*0.8; hud(); }
     function howto(){ const el=host.querySelector('#sg-card');
-      el.innerHTML=SGUI.howto({ title:'Type Blaster', art:TB_GLITCH(64),
+      el.innerHTML=SGUI.howto({ title:'Type Blaster', art:SGUI.hero('blaster'),
         sub:'The glitches have greyed the world. Every word you blast paints a piece of it back.',
-        steps:[ 'Hear the word, type ALL of it, then press Enter to fire',
-                touch?'Tap a glitch to hear its word':'Tab or a tap picks another glitch · Space hears the word again',
-                'A wrong word costs a shield, and you see how it is spelled',
-                'Three shields. Blast every word and the world is whole again' ],
+        steps:[ 'Hear the word, type all of it, then press Enter to fire',
+                touch?'Tap a glitch to hear its word':'Tab picks another glitch, Space says its word again',
+                'A wrong word costs a shield, and shows you its spelling',
+                'A golden glitch mends a shield' ],
         go:'Man the cannon' });
       el.style.display='grid';
       el.querySelector('#sg-howgo').onclick=()=>{ el.style.display='none'; el.innerHTML=''; begin(); }; }
     hud(); paintTyped(); howto();
     if(window.SB_DEBUG) W()._tb={ state:()=>({started,over,holding,shield,blasted,met,N,score,painted,typed,at:CFG.at,fall:CFG.fall,
-        foes:foes.filter(f=>!f.dead).map(f=>({id:f.id,y:f.y,lane:f.lane,len:f.w.w.length})),target:target?target.id:null,regs:regs.length}),
+        foes:foes.filter(f=>!f.dead).map(f=>({id:f.id,y:f.y,lane:f.lane,len:f.w.w.length,gold:!!f.gold})),target:target?target.id:null,regs:regs.length}),
       target:()=>target?target.w.w:'', words:()=>words.map(w=>w.w), begin:()=>{ if(!started){ const el=host.querySelector('#sg-card'); el.style.display='none'; el.innerHTML=''; begin(); } } };
     return { destroy(){ over=true; cleanup(); } };
   }

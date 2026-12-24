@@ -91,10 +91,18 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   /* ---- the daily game no longer counts a run either ----
      (4 Oct 2026: Daily Bee replaced Daily Buzz and loads lazily — opened through its door and read once
      its board is up, so this cannot pass on an empty screen; its HUD counts good days THIS WEEK) */
-  await pg.evaluate(() => { try { app.openDaily(); } catch (e) {} });
-  await pg.waitForFunction(() => !!document.querySelector('#db-host .db-grid, #db-host #db-end'), null, { timeout: 60000 }).catch(() => {});
-  const db = await pg.evaluate(() => { const h = document.querySelector('#db-host'); return { t: document.body.innerText, all: h ? h.textContent : '', up: !!(h && h.querySelector('.db-grid, #db-end')) }; });
-  ok(db.up && !STREAK_RX.test(db.t) && !STREAK_RX.test(db.all) && /good days? this week/i.test(db.all), 'the Daily Bee shows no streak — good days this week');
+  /* 24 Dec 2026: the line is drawn only when there is a day to count ("0 good days" tells a child nothing), so the child has played some.
+     The clock stands on this week's Thursday: Monday and Wednesday were played, and last week's Friday, Saturday and Sunday before them, so
+     a run would read 4 or 5 and the week reads 2 whatever day the test is run on. A child who has played none is shown no count at all.
+     Proved by breaking (a scratch root, games-daily.js replaced): goodDays counting every day kept → "5 good days"; the line drawn at 0. */
+  const thu = new Date(); thu.setDate(thu.getDate() - (thu.getDay() + 6) % 7 + 3); thu.setHours(10, 0, 0, 0); await pg.clock.setFixedTime(thu);
+  const daily = async (played) => { await pg.evaluate((n) => { state.pinDlg = null; const d = new Date(), key = (k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+      active().dbee = { days: n ? Object.fromEntries([-6, -5, -4, -3, -1].map((k) => [key(k), { s: 1, t: 3 }])) : {} }; app.setNav('home'); app.openDaily(); }, played);
+    await pg.waitForFunction(() => !!document.querySelector('#db-host .db-grid, #db-host #db-end'), null, { timeout: 60000 }).catch(() => {});
+    return pg.evaluate(() => { const h = document.querySelector('#db-host'); return { t: document.body.innerText, all: h ? h.textContent : '', good: h && h.querySelector('.db-good') ? h.querySelector('.db-good').textContent : '', up: !!(h && h.querySelector('.db-grid, #db-end')) }; }); };
+  const none = await daily(false), db = await daily(true), said = (db.good.match(/^(\d+) good days? this week$/) || [])[1];
+  ok(db.up && !STREAK_RX.test(db.t) && !STREAK_RX.test(db.all) && said === '2', 'the Daily Bee shows no streak — good days this week (' + (said || 'none shown') + ', expected 2)');
+  ok(none.up && !/good days?/i.test(none.all) && !STREAK_RX.test(none.t), 'and a child who has not played it this week is not shown a nought');
 
   await b.close();
   ok(!errs.length, errs.length ? 'page errors: ' + errs.slice(0, 3).join(' | ') : 'no page errors');

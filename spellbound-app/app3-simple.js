@@ -446,6 +446,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs .fw-in{width:100%!important;min-height:72px;border:0!important;border-radius:16px!important;background:var(--s-surf2)!important;color:var(--s-ink)!important;font-family:var(--s-word);font-size:30px!important;font-weight:700;letter-spacing:.06em}
 .sbs .fw-in:focus,.sbs .fw-in:focus-visible{outline:3px solid var(--s-acc)!important;outline-offset:2px}
 .sbs .fw-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px!important;border-radius:16px!important;background:var(--s-acc)!important;color:var(--s-acc-ink)!important;font-size:19px!important;box-shadow:none!important}.sbs .fw-skip{font-size:16px!important;color:var(--s-muted)!important}
+.sbs-focus:has(.sb-stage .sg-exit) .sbs-fbar{display:none}
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}

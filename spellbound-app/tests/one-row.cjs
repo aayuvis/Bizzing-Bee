@@ -69,7 +69,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   ok(!lbad.length, 'the landing header is one line at 1280, 414, 390 and 360 — "Start free" whole, on screen, beside the rest' + (lbad.length ? ' — ' + lbad.join(' | ') : ''));
 
   /* ---- 3. a game's header is one line on a phone (audit v4 §4) ----
-     "← Arcade" broke after its arrow and "Unscramble Stars" took two lines at 360 and 390. Every
+     The way out ("← Arcade" then, one X since the games' new look) and the game's name broke over two lines at 360 and 390. Every
      arcade engine's bar and the Ladder's HUD (Word Lore; it was the Bizzillionaire bar): each part on ONE line, all of them on the bar's
      one row, nothing past the right edge, and the back button a 44px target. */
   const hbad = [];
@@ -123,7 +123,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
     if (games.length < 3) hbad.push(`${w}px: only ${games.length} arcade engines found`);
     await c3.close();
   }
-  ok(!hbad.length, 'every game header is one line at 390 and 360 — "← Arcade" and the game\'s name each whole, on the bar\'s one row, the back button 44px tall' + (hbad.length ? ' — ' + hbad.slice(0, 4).join(' | ') : ''));
+  ok(!hbad.length, 'every game header is one line at 390 and 360 — the X and the game\'s name each whole, on the bar\'s one row, the back button 44px tall' + (hbad.length ? ' — ' + hbad.slice(0, 4).join(' | ') : ''));
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);

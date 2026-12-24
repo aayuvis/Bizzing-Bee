@@ -266,7 +266,8 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
     await pg.evaluate(() => new Promise(r => SB_LAZY.need('arcade', r))); await quietRender(pg); await frames(pg, 2);
     const lg = await SC.geometry(pg); const lwide = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok(lobby && lg && !lg.none && lg.scroll <= 1 && !lg.under.length && lwide <= 0, `${where}: ${phone ? 'a tap' : 'Enter'} on the Eye of the Storm's pin opens its hall; the lobby fits (no control under the tab bar, no page scroll, nothing wider than the screen)` + (lg && lg.under && lg.under.length ? ' — under: ' + lg.under.join(', ') : ''));
-    const plate = await pg.evaluate(() => (document.querySelector('.sb-stage').getAttribute('style') || '').match(/map-storm-pano/) && getComputedStyle(document.querySelector('.sb-stage')).backgroundPositionX);
+    /* the venue is a picture at the head of the lobby since the games' one look (24 Dec 2026): it was the stage's own ground */
+    const plate = await pg.evaluate(() => { const e = document.querySelector('.sb-stage .mb-hall-lobby .mb-place'); if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return /map-storm-pano/.test(s.backgroundImage) && r.height >= 80 && r.width >= 280 && s.backgroundPositionX; });
     ok(!!plate && /100%/.test(String(plate)), `${where}: the hall stands on its venue — the region's own panorama, drawn at its far end (${plate})`);
     await pg.evaluate(() => app.mbStart());
     const stg = await until(pg, () => state.mb && state.mb.view === 'stage' && /^(bot|practice|me|call)$/.test(state.mb.phase || ''), null, 30000);
@@ -309,7 +310,8 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
     const at = new Date(); const on = await open({ phone, cfg: ALL, at }), off = await open({ phone, cfg: null, at: process.env.CHB_HOUR ? new Date(+at + 36e5) : at });
     /* the family's shell measurement is of the original's own bar and Home (kept behind the grown-ups' switch since 23 Dec 2026) */
     const homeOf = async pg => { await pg.evaluate(() => app.openOriginal());
-      await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-bar') && !!document.querySelector('.sb-content .sb-home-second')); await frames(pg, 2);
+      await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-bar') && !!document.querySelector('.sb-content .sb-home-second'));
+      await until(pg, () => /QUOTE OF THE HOUR\s*“/i.test(document.querySelector('.sb-content').innerText), null, 15000); await frames(pg, 2);   // the quotes are a lazy file: one page had them and the other did not
       return pg.evaluate(() => document.querySelector('.sb-content').innerText.replace(/\s+/g, ' ')); };
     const hOn = await homeOf(on.pg), hOff = await homeOf(off.pg);
     const f = await checkShell(on.pg, { phone, bee: true });
