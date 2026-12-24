@@ -71,8 +71,8 @@
 .tc-guide h4{font-size:15px;margin:6px 0}.tc-guide p,.tc-meth{font-size:13.5px;line-height:1.55;margin:0 0 8px}.tc-meth{white-space:pre-line}
 @media (max-width:560px){.tc-card{padding:14px}.tc-rl{min-width:0;flex-basis:100%}.tc-key{font-size:11.5px}}
 @media print{
-  body:has(.tc-print) .sb-header-sticky,body:has(.tc-print) .sb-tabbar,body:has(.tc-print) .tc-noprint,body:has(.tc-print) .sb-demo-bar{display:none!important}
-  body:has(.tc-print),body:has(.tc-print) #root{background:#fff!important;color:#000!important}
+  body:has(.tc-print) .sb-header-sticky,body:has(.tc-print) .sb-tabbar,body:has(.tc-print) .sbs-fbar,body:has(.tc-print) .tc-noprint,body:has(.tc-print) .sb-demo-bar{display:none!important}
+  body:has(.tc-print),body:has(.tc-print) #root,body:has(.tc-print) .sbs{background:#fff!important;color:#000!important}
   body:has(.tc-print) .sb-content{max-width:none!important;padding:0!important}
   .tc-print,.tc-print *{color:#000!important;background:transparent!important;box-shadow:none!important}
   .tc-sheet{break-inside:auto}.tc-key tr{break-inside:avoid}

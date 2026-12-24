@@ -367,10 +367,10 @@
   }, 1200); });
 }catch(e){} })();
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261222a">
-<link rel="stylesheet" href="tokens.css?v=20261222a">
-<link rel="stylesheet" href="worlds4.css?v=20261222a">
-<link rel="stylesheet" href="bizzing-avatars.css?v=20261222a">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261223g">
+<link rel="stylesheet" href="tokens.css?v=20261223g">
+<link rel="stylesheet" href="worlds4.css?v=20261223g">
+<link rel="stylesheet" href="bizzing-avatars.css?v=20261223g">
 
 <style>
   *{box-sizing:border-box}
@@ -425,6 +425,8 @@
      starts; a screen that waits for its data was showing a bare line of text (or a blank
      flash), which reads as a different product. Same cells, same sb-boot-fill keyframes,
      sized for a card instead of a viewport. */
+  .sb-late{min-height:100dvh;display:grid;place-items:center;opacity:0;animation:sb-late .2s .5s forwards}
+  @keyframes sb-late{to{opacity:1}}
   .sb-hive{display:flex;flex-direction:column;align-items:center;gap:13px;padding:52px 20px;text-align:center}
   .sb-hive-comb{display:grid;grid-template-columns:repeat(5,17px);gap:3px 2px;width:max-content}
   .sb-hive-cell{width:17px;height:19px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
@@ -498,7 +500,7 @@
   .bz-tools .bz-row{padding-left:0;padding-right:0}
   .bz-set-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:6px 0 2px;font-size:12.5px;color:var(--muted);font-weight:700}
   .bz-set-foot a,.bz-set-about{color:var(--muted);font-weight:800;text-decoration:underline;background:none;border:0;min-height:44px;padding:0 4px;font-size:12.5px}
-  :root[data-size="small"] #root{zoom:.9}
+  :root[data-size="small"] #root{zoom:.9;--rz:.9}
   /* ---- The Shop, the wallet sheet, the family avatar card and frames (FIX-BEE v2, standard §1, §8) ---- */
   .bz-tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
   .bz-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-family:'Fraunces',var(--display);font-weight:800;font-size:14.5px}
@@ -763,6 +765,7 @@
   .sb-demo-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:6px 14px;
     background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-size:12.5px;font-weight:700;line-height:1.35;text-align:center}
   .sb-demo-bar b{font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--treasure,#F0B429);color:#3A2A00}
+  .sb-demo-bar i{font-style:normal}
   .sb-demo-bar a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
   @media (max-width:560px){
     .sb-fam-bar{column-gap:5px!important;padding-top:8.5px!important;padding-bottom:8.5px!important}
@@ -951,8 +954,8 @@
   /* drawer rows that duplicate the desktop top nav — mobile only */
   @media(min-width:640px){ .sb-mob-only{display:none!important} }
   /* comfortable default type: the whole app runs ~9% larger; Large text steps up further */
-  #root{zoom:1.09}
-  :root[data-size="large"] #root{zoom:1.28}
+  #root{zoom:1.09;--rz:1.09}
+  :root[data-size="large"] #root{zoom:1.28;--rz:1.28}
 /* ============================ THE LOADING SCREEN ============================
    There was not one. The app booted straight onto the world background, so what a
    child saw while it loaded was the wallpaper — including, until now, six cartoon
@@ -3074,8 +3077,8 @@
 @media (prefers-reduced-motion:reduce){.sb-wave-arm{animation:none}}
 :root[data-motion="off"] .sb-wave-arm{animation:none}
 </style>
-  <link rel="stylesheet" href="saga2.css?v=20261222a">
-  <link rel="stylesheet" href="a11y.css?v=20261222a">
+  <link rel="stylesheet" href="saga2.css?v=20261223g">
+  <link rel="stylesheet" href="a11y.css?v=20261223g">
 </head>
 <body>
 <script>
@@ -3106,14 +3109,18 @@
    preloaded at parse time instead of after ~1MB of script has run. Read-only; only those two folders;
    only when the address is Home's. A first visit has no note and loads exactly as before. */
 (function(){ try{
-  if(window.SB_DEMO) return;
-  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home') return;
+  /* THE LAYOUT THIS DEVICE OPENS (app3.js `simple`): the five-tab one unless a grown-up went back to the original ('0'). Its code is a
+     lazy file, so for a speller who has been here (and the sample) it is preloaded with the scripts, below (SB_PRE_SIMPLE). */
+  var lay=localStorage.getItem('sb_simple'), nu=lay==='1' || (lay!=='0' && window.SB_LAYOUT!=='original');
+  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=nu; return; }
   var st={}; try{ st=JSON.parse(localStorage.getItem('sb_saas_v2')||'{}')||{}; }catch(e){}
   if(!st.children || !st.children.length) return;
+  window.SB_PRE_SIMPLE=nu;
+  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && !(nu && h==='#/simple')) return;
   var art=[]; try{ art=JSON.parse(localStorage.getItem('sb_home_art')||'[]')||[]; }catch(e){}
   /* no note yet (a speller whose Home was never drawn on this device — the audit's desk-dusk first paint, P3.22): the
      journey plate Home's first screen always shows, the Atlas painting under "You are here", asked for now all the same */
-  if(!art.length) art=['app-art/atlas-map.webp'];
+  if(!art.length) art=[nu?'app-art/feed/word.webp':'app-art/atlas-map.webp'];
   for(var i=0;i<art.length && i<5;i++){ var u=String(art[i]||'');
     if(!/^(avatars|app-art)\/[a-z0-9\/._-]+\.(png|webp)$/i.test(u)) continue;   /* app-art is WebP since P1.14: a note naming an old .jpg is skipped, not preloaded */
     var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href=u; l.setAttribute('fetchpriority','high'); l.setAttribute('data-home-art','');
@@ -3550,10 +3557,10 @@
 </div>
 <!-- store.js is the storage seam and must be the FIRST deferred script: files that read storage
      while they load (auth.js, worlds4.js, telemetry.js) find it in place. -->
-<script defer src="store.js?v=20261222a"></script>
-<script defer src="icons.js?v=20261222a"></script>
-<script defer src="icons-art.js?v=20261222a"></script>
-<script defer src="cover-art.js?v=20261222a"></script>
+<script defer src="store.js?v=20261223g"></script>
+<script defer src="icons.js?v=20261223g"></script>
+<script defer src="icons-art.js?v=20261223g"></script>
+<script defer src="cover-art.js?v=20261223g"></script>
 <script>/* Deferred scripts run after parsing, so this call has to wait for them —
    inline script runs at parse time and would find SB_ICON_MOTION undefined. The old
    try/catch would have swallowed that silently and simply left icon motion off. */
@@ -3606,47 +3613,46 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 </script>
 <!-- Backend config + the real-accounts adapter. Both are inert until sb-config.js
      carries a project URL and anon key, so shipping them changes nothing yet. -->
-<script defer src="sb-config.js?v=20261222a"></script>
-<script defer src="voice-cdn.js?v=20261222a"></script>
-<script>window.SB_ASSET_V="?v=20261222a";</script>
+<script defer src="sb-config.js?v=20261223g"></script>
+<script defer src="voice-cdn.js?v=20261223g"></script>
+<script>window.SB_ASSET_V="?v=20261223g";</script>
+<script>if(window.SB_PRE_SIMPLE){ var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='app3-simple.js'+SB_ASSET_V; document.head.appendChild(l); }</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
-<script defer src="boot-lazy.js?v=20261222a"></script>
-<script defer src="curriculum-data.js?v=20261222a"></script>
-<script defer src="kid-safe.js?v=20261222a"></script>
-<script defer src="wordband.js?v=20261222a"></script>
-<script defer src="themes-data.js?v=20261222a"></script>
-<script defer src="quotes.js?v=20261222a"></script>
-<script defer src="trivia-data.js?v=20261222a"></script>
-<script defer src="tips-data.js?v=20261222a"></script>
-<script defer src="voice-manifest.js?v=20261222a"></script>
-<script defer src="voice-adv-manifest.js?v=20261222a"></script>
-<script defer src="voice-review.js?v=20261222a"></script>
-<script defer src="app.js?v=20261222a"></script>
-<script defer src="avatar-png.js?v=20261222a"></script>
-<script defer src="game-art.js?v=20261222a"></script>
-<script defer src="avatars.js?v=20261222a"></script>
-<script defer src="avatar-greetings.js?v=20261222a"></script>
-<script defer src="avatar-cards.js?v=20261222a"></script>
-<script defer src="app2.js?v=20261222a"></script>
-<script defer src="pricing.js?v=20261222a"></script>
-<script defer src="auth.js?v=20261222a"></script>
-<script defer src="supabase-auth.js?v=20261222a"></script>
-<script defer src="telemetry.js?v=20261222a"></script>
-<script defer src="bizzing-wallet.js?v=20261222a"></script>
-<script defer src="bizzing-avatars.js?v=20261222a"></script>
-<script defer src="bizzing-activity.js?v=20261222a"></script>
-<script defer src="family-shell.js?v=20261222a"></script>
-<script defer src="trail-road.js?v=20261222a"></script>
+<script defer src="boot-lazy.js?v=20261223g"></script>
+<script defer src="curriculum-data.js?v=20261223g"></script>
+<script defer src="kid-safe.js?v=20261223g"></script>
+<script defer src="wordband.js?v=20261223g"></script>
+<script defer src="themes-data.js?v=20261223g"></script>
+<script defer src="trivia-data.js?v=20261223g"></script>
+<script defer src="voice-manifest.js?v=20261223g"></script>
+<script defer src="voice-adv-manifest.js?v=20261223g"></script>
+<script defer src="voice-review.js?v=20261223g"></script>
+<script defer src="app.js?v=20261223g"></script>
+<script defer src="avatar-png.js?v=20261223g"></script>
+<script defer src="game-art.js?v=20261223g"></script>
+<script defer src="avatars.js?v=20261223g"></script>
+<script defer src="avatar-greetings.js?v=20261223g"></script>
+<script defer src="avatar-cards.js?v=20261223g"></script>
+<script defer src="app2.js?v=20261223g"></script>
+<script defer src="pricing.js?v=20261223g"></script>
+<script defer src="auth.js?v=20261223g"></script>
+<script defer src="supabase-auth.js?v=20261223g"></script>
+<script defer src="telemetry.js?v=20261223g"></script>
+<script defer src="bizzing-wallet.js?v=20261223g"></script>
+<script defer src="bizzing-avatars.js?v=20261223g"></script>
+<script defer src="bizzing-activity.js?v=20261223g"></script>
+<script defer src="family-shell.js?v=20261223g"></script>
+<script defer src="trail-road.js?v=20261223g"></script>
 <!-- the Word Atlas itself (trail.js, ~49 KB gz) and its curriculum (trail-data.js, ~75 KB gz) are lazy since the road to
      4.5, P1.13 step 3 (boot-lazy `atlas`): Home's "You are here" and Continue read the ROAD only — trail-home-data.js
      (generated by tools/build-trail-home.cjs) and trail-home.js (the frontier, one copy, which trail.js builds on).
      BEFORE app3.js, so its very first render already knows the child's next stop (the hello picks from it: trust-v2). -->
-<script defer src="trail-home-data.js?v=20261222a"></script>
-<script defer src="trail-home.js?v=20261222a"></script>
-<script defer src="app3.js?v=20261222a"></script>
-<script defer src="worlds4.js?v=20261222a"></script>
+<script defer src="trail-home-data.js?v=20261223g"></script>
+<script defer src="trail-home.js?v=20261223g"></script>
+<script defer src="app3.js?v=20261223g"></script>
+<script defer src="worlds4.js?v=20261223g"></script>
   <!-- saga-art/*.js, saga-art-dom.js and saga2.js (the arcade engines, ~110KB gzipped) are
        NOT boot scripts any more: boot-lazy.js loads them, in order, at the door of a game. -->
   <!-- trivia.js (Bee Trivia, unreachable since the games rebuild), trivia-icons.js (the chapter stickers of Trivia
