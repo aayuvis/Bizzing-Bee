@@ -128,6 +128,8 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **"The original" in a test is a choice, never an absence**: a fixture that left `sb_simple` out to mean the original gets the five tabs now. Write '0', call
   `app.openOriginal()`, or require lib/original.cjs. **A comparison of two pages needs a page**: circuit-halls-board compared Home with the Circuit on and off
   through a selector only the original has, and two empty strings are the same.
+- **Two pages a test compares read ONE clock** (`ctx.clock.setFixedTime(at)`, the same `at` for both): Home's word and quote change on the hour and its hello at 12 and 18, and the
+  launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
 - **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
