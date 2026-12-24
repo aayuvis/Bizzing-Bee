@@ -21,7 +21,7 @@ const fn = (n) => { const i = src.indexOf(n); if (i < 0) return ''; let d = 0, j
   for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) break; } return src.slice(i, j + 1); };
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'analogy-data.js'), 'utf8'), ctx);
-vm.runInContext([line('const an ='), line('const put ='), 'const cap = (x) => x ? x[0].toUpperCase() + x.slice(1) : x;',
+vm.runInContext([line('const MASS ='), line('const ONE_S ='), line('const an ='), line('const PLUR ='), line('const put ='), 'const cap = (x) => x ? x[0].toUpperCase() + x.slice(1) : x;',
   line('const s3 ='), fn('function s3('), fn('function bridge('), 'this.bridge = bridge;'].filter(Boolean).join('\n'), ctx);
 ok(typeof ctx.bridge === 'function', 'analogy.js bridge() runs from its own source');
 const D = ctx.window.SB_ANALOGY, rels = {};

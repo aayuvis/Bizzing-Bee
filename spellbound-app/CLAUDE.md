@@ -42,6 +42,36 @@ handlers. App lives in this folder; open `index.html` to run.
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
 
+## The Analogies are three times the engine (24 Dec 2026) — READ FIRST
+Owner: "We will look at the analogy engine next with new words and old too and make it 3x better". Records: `tools/analogy/README.md` ("More analogies"),
+`analogy-review/more-review.tsv`. Guards: **`tests/analogy-more.cjs`** (@check, node, ~4 s: plays whole rounds through analogy.js in a vm with a clock it can move),
+**`tests/analogy-today.cjs`** (browser), `analogy-data`, `analogy-release`, `analogy-bridge`, `analogies`.
+- **3,386 analogies in 21 kinds of link** (were 1,153 in 9). The twelve new kinds: grows into, one word for many, what belongs where, what it does, worker and tool,
+  people and their work, what it measures, first and next, cause and effect, something missing, known for being, all about. The old ones kept their ids, stops and games.
+- **`more.tsv` + `more-lessons.json` → `node tools/analogy/add-more.cjs`** (idempotent; `--check`). `build-app.cjs` must not be run again: it renumbers ids and every
+  review and every child's record is keyed by them. A new analogy is a row (id `n…`, never reused) and then three passes: `more-review.tsv` holds them against the
+  hash of the item exactly as read, so changing one word or one wrong answer fails analogy-release until it is read again.
+- **A wrong answer is a fault only if it completes the same sentence truthfully.** That is what the readers looked for, and the sentence is what a child is told to
+  run: a miss shows the chosen word IN the link's own sentence. Every sentence goes through `bridge()`; `MASS`, `ONE_S`, `PLUR` there hold the English (chess, jodhpurs, an hour).
+- **What a child slips on is a record** (`rec().kinds`, the last eight first tries a kind; `rec().miss`, due again after 1, 3 and 7 days, gone once right on the third).
+  Written by the tab's rounds and never by the bee or a hall.
+- **Today's links** (over the map; `#/analogies/today`): ten, chosen by `todayIds` — up to four due misses, two each of the two kinds that slip, the rest one a kind.
+  **Your links** (under it): a tile a kind, how it stands in words, a tap practises that kind. No totals, no numbers.
+- **The twin pair** (`twinQ`): "Which pair is linked the same way?" Its wrong pairs come only from `CLEAR`, kinds that can never be said of the pair shown (the test's `BLUR`
+  is the other side of it), and a back-to-front pair only from `ONEWAY` and only on a board of four. In practice every fourth question, in today's ten every third. **Never in a check,
+  a level check, the clock or the bee: those are the evidence, and stay as they were.**
+- **A miss in practice comes back once, three questions on**, asked and never scored: a round can be longer than eight, so a test reads `phase`, never a count.
+  Practice leaves the last eight new questions of a stop for its check.
+- **A board has two sets of places** (`AT`: `w` the 16:9 board, `n` a phone's; the halls' `at` and `n`): below 640px the board is 4:3, the same painting with 200 of its 1600 cut
+  each side, because ten 44px circles cannot stand in a strip 145px high. They were searched, not eyed; a lesson added to a region owes both rows a place, and
+  `tests/analogy-board-fit.cjs` (320 to 1280, the hall and the names too) says so. **#root zooms about 1.09 on a phone and 1.28 at Large text: a board is that much smaller than the glass.**
+- **A long word is whole on its tile** (`.anl-pr` wraps: the second tile goes under the first; an answer whose word does not fit half a row takes the row). `break-word`, never `anywhere`.
+  On a phone a held miss keeps only the right answer and the chosen one, so its why has the room.
+- **A child who walked a region before it had new stops keeps its level check and the next region** (`stopOpen`: walked, or every stop passed).
+- A stem's third field is its RELATION; its fourth names the kinds that are also true of it ("a pup is a kind of seal"), which "name the link" and the twin leave out.
+- Two readers' second and third looks found what the first missed: the reversed link (a maker made by the thing), a synonym through a second meaning (whisper / rumor). **Ask a judge again
+  about anything a blind reader hesitated on**, and compare the notes you wrote with what was applied: 18 of mine had never reached the file.
+
 ## FIX-BEE v2 (2 Oct 2026, family standard v2) — READ FIRST; it overrides the section below
 Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, `family-dropins.cjs`,
 `avatars-engine.cjs`, `music.cjs` (all `@check`, each proved by breaking).

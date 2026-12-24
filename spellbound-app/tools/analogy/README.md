@@ -95,3 +95,20 @@ core is one answer pair C → D with fair wrong answers; an item is a core plus 
   meet plan should draw by relation, not by availability.
 - Item difficulty cannot be learned from children (Bee promises no analytics): expert ratings and
   pilot parents' reported scores.
+
+## More analogies (Dec 2026)
+
+`build-app.cjs` cut the first 1,153 and must not be run again: it renumbers the ids, and every review row and every child's record is keyed by them. What came after is added on top:
+
+```
+node tools/analogy/add-more.cjs           # writes analogy-data.js; idempotent
+node tools/analogy/add-more.cjs --check   # changes nothing, fails if the file is not what it would write
+node tools/build-feed.cjs                 # My Feed carries a card an analogy
+```
+
+- **`more.tsv`** — `id · relation · C · D · wrong|recipe,…`, 2,233 rows, written by hand from the words of the main list (the ones borrowed in Dec 2026 too). Every word has a card there.
+- **`more-lessons.json`** — the twelve new kinds of link: the idea, how to spot it, the trap, the sentence (`bridge`), the plain sentence, two or more near kinds, the hand-written pairs.
+  A pair's fourth field names kinds that are also true of it; they are never offered against it.
+- A stop takes up to 36 of its kind built around its region's word step, a level check up to 12 more, the clock and the bee the rest.
+- **The review** is `analogy-review/more-review.tsv`: a blind reader (question and shuffled answers, no key), a judge (whole statement, wrong answers), an editor. 2,292 were written, 59 left.
+  A row counts only for the item as it was read.

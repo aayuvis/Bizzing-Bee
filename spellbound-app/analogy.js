@@ -44,6 +44,19 @@
   /* ------------------------------------------------------------------ the child's record */
   function rec() { const c = kid(); if (!c) return { stops: {}, regs: {}, seen: {}, bee: {}, n: 0 };
     const r = c.anl || (c.anl = {}); r.stops = r.stops || {}; r.regs = r.regs || {}; r.seen = r.seen || {}; r.bee = r.bee || {}; r.n = r.n || 0; return r; }
+  /* WHAT THIS CHILD SLIPS ON (Dec 2026). kinds[lesson] = the last eight FIRST tries at that kind of link, '1' right and '0' not;
+     miss[item] = [step, day it is due]: a missed analogy comes back after 1 day, then 3, then 7, and is forgotten once right on the
+     third. Written by every round of this tab and never by the bee or a hall (the Circuit is an overlay: circuit/BEE-CIRCUIT.md L1). */
+  const dayNo = () => { const t = new Date(); return Math.floor((t - t.getTimezoneOffset() * 60000) / 864e5); };
+  const GAPS = [1, 3, 7];
+  function noteTry(q, ok) { const k = rec().kinds = rec().kinds || {}, m = rec().miss = rec().miss || {}, n = dayNo();
+    k[q.lesson] = ((k[q.lesson] || '') + (ok ? 1 : 0)).slice(-8); const x = m[q.id];
+    if (!ok) m[q.id] = [0, n + GAPS[0]]; else if (x && x[1] <= n) { if (x[0] >= 2) delete m[q.id]; else m[q.id] = [x[0] + 1, n + GAPS[x[0] + 1]]; } }
+  const isDue = (id) => { const x = (rec().miss || {})[id]; return !!x && x[1] <= dayNo(); };
+  const dueIds = () => { const m = rec().miss || {}; return safeIds(Object.keys(m).filter(isDue)).sort((a, b) => m[a][1] - m[b][1] || (a < b ? -1 : 1)); };
+  /* how a kind of link stands, in words; never a number of all there are */
+  function kindStands(id) { const s = String((rec().kinds || {})[id] || ''), n = s.length, ok = s.split('1').length - 1;
+    return !n ? ['new', 'Not tried yet'] : n < 4 ? ['go', 'Just started'] : ok >= 7 ? ['strong', 'Strong'] : ok / n < 0.75 ? ['slip', 'Slips here lately'] : ['go', 'Getting strong']; }
   const stopRec = (id) => { const r = rec(); return r.stops[id] || (r.stops[id] = {}); };
   const regRec = (id) => { const r = rec(); return r.regs[id] || (r.regs[id] = {}); };
   const passed = (id) => !!(rec().stops[id] || {}).pass;
@@ -59,7 +72,7 @@
   function stopById(id) { for (const r of regions()) { const s = r.stops.find((x) => x.id === id); if (s) return { r, s }; if (r.id + '-check' === id) return { r, s: null }; } return null; }
   function regionOpen(i) { if (dev() || i === 0) return true; const prev = regions()[i - 1]; return !!prev && walked(prev.id); }
   function stopOpen(r, j) { const i = regions().indexOf(r); if (!regionOpen(i)) return false; if (dev() || j === 0) return true;
-    if (j >= r.stops.length) return r.stops.every((s) => passed(s.id)); return passed(r.stops[j - 1].id); }
+    if (j >= r.stops.length) return walked(r.id) || r.stops.every((s) => passed(s.id)); return passed(r.stops[j - 1].id); }
   /* where the child is: the first open stop not yet passed, in the furthest open region */
   function here() { const R = regions(); let at = null;
     R.forEach((r, i) => { if (!regionOpen(i)) return; const j = r.stops.findIndex((s, k) => stopOpen(r, k) && !passed(s.id));
@@ -69,7 +82,12 @@
   /* ------------------------------------------------------------------ words for display */
   const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
   function s3(v) { v = String(v || ''); if (/(s|sh|ch|x|z|o)$/.test(v)) return v + 'es'; if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies'; return v + 's'; }
-  const an = (w) => (/[^s]s$/i.test(w) ? '' : /^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;   // "scissors", not "a scissors"
+  /* the article a pair's word takes in a sentence: none for a plural ("scissors") or for a stuff, a sport, a colour ("bread", "chess", "red"),
+     "the" for the one sun, and a/an by its sound (an hour, a unicorn). A new item whose first or second word is a stuff goes in MASS. */
+  const MASS = new Set('amber armor arthritis bacon barley basil beef brass bread broccoli bronze burrata butter candy cannellini calypso caraway caviar charcoal cheddar cheese chess chicory chocolate ciabatta cider cinnamon cirrus clothing coal coffee copper copy corduroy corn corundum cotton crimson cumin cumulus curry denim diorite diphtheria dough earthenware enamel eternity fashion flamenco flannel flour focaccia food fruit gabardine gasoline ginger glass glue gneiss gold grain granite grass gravel grey guacamole halloumi ham hapkido hay heartwood helium history honey hummus ice jam karate ketchup lace lemonade lettering linen livestock lumber malachite marble marinara marrow marzipan medicine mercury metal milk mistletoe mockery money music night nickel nutmeg obsidian oil ore paper parchment pemmican penicillin perfume pewter popcorn pottery pumpernickel purple putty pyrite quartz raffia ravioli recruitment red ricotta rubber sand sandpaper sandstone satin sauerkraut semolina shellfish shorthand silk skin snow soap software spaghetti steel straw sunlight taekwondo taffeta tahini tapioca taro tarragon tea thunder timpani tofu treacle turmeric turpentine turquoise tweed ultramarine vellum velvet verdigris vermilion vermin wasabi water watercress wheat wood yogurt zinc'.split(' '));
+  const ONE_S = /(us|corps|lens|barracks)$/, THE = /^(sun|earth|moon|sky)$/, AN_H = /^(hour|heir|honou?r|honest)/, A_Y = /^(eu|ewe|uni[^nm]|us[eu]|uke|uro|ute)/;
+  const an = (w) => (THE.test(w) ? 'the ' : MASS.has(w) || (/[^s]s$/i.test(w) && !ONE_S.test(w)) ? '' : AN_H.test(w) || (/^[aeiou]/i.test(w) && !A_Y.test(w)) ? 'an ' : 'a ') + w;
+  const PLUR = /^(scissors|tongs|pliers|shears|jodhpurs|grits|trousers|bellows)$/;   // "jodhpurs are", never "jodhpurs is"
   /* a lesson's bridge sentence, filled: "{A} is a kind of {B}." → "A robin is a kind of bird." */
   /* put(s, ph, w, art): fill a placeholder, with "a/an" when `art` — unless the template already has an article right before
      it ("The {A} is part of the {B}", "We use the {A} to {B}"): those read "the a blade … the a knife" in 41 live items
@@ -77,8 +95,9 @@
   const put = (s, ph, w, art) => s.replace(new RegExp('(\\b(?:the|a|an)\\s+)?' + ph.replace(/[{}]/g, '\\$&'), 'i'), (m, pre) => pre ? pre + w : (art ? an(w) : w));
   function bridge(tpl, a, b, rel) {
     let s = String(tpl || '');
-    if (rel === 'kind' || rel === 'part' || rel === 'material' || rel === 'function') s = put(put(s, '{A}', a, true), '{B}', b, rel === 'part');
-    if (rel === 'agent') s = put(s, '{B}', b, true).replace('{As}', s3(a));
+    const art = ({ kind: 'A', part: 'AB', material: 'A', function: 'A', agent: 'B', young: 'AB', group: 'A', place: 'AB', does: 'A', worker: 'AB', maker: 'AB', measure: 'A', trait: 'A' })[rel];
+    if (art) s = put(put(s, '{A}', a, art[0] === 'A'), '{B}', b, art !== 'A' || /^(curve|earthquake)$/.test(b));
+    if (PLUR.test(a)) s = s.replace(' is ', ' are ');
     s = s.replace('{A}', a).replace('{B}', b).replace('{As}', s3(a));
     return cap(s); }
   const FAMILY_SAYS = { action: '{B} is what you call it when you {A}.', quality: '{B} is what you have when you are {A}.',
@@ -101,29 +120,56 @@
     const st = stemFor(L, rel, words, id + '|' + seed);
     const opts = [d].concat(use.map((x) => x.w)); const ord = perm(id + '#' + seed, opts.length); const shown = ord.map((i) => opts[i]);
     const why = {}; use.forEach((x) => { why[x.w] = x.k; });
-    return { id, rel, lv, c, d, a: st[0], b: st[1], opts: shown, ans: shown.indexOf(d), why, lesson: L.id }; }
+    return { id, rel, lv, c, d, a: st[0], b: st[1], no: st[3] || '', opts: shown, ans: shown.indexOf(d), why, lesson: L.id }; }
   /* the relation-first step: three ways the stem pair could be linked, one of them true. Every option uses the
      same plain wording (no articles, no verb endings), so the right one cannot be picked out by its polish;
      the wrong ones come from the lessons a child is most likely to confuse with this one. */
+  /* a lesson added since Dec 2026 brings its own plain sentence and its own near kinds with it (more-lessons.json) */
+  const plainOf = (id) => PLAIN[id] || (lesson(id) || {}).plain || '';
+  const nearOf = (id, no) => (NEAR[id] || (lesson(id) || {}).near || []).filter((x) => plainOf(x) && String(no || '').split(' ').indexOf(x) < 0);
   const PLAIN = { same: '{A} means about the same as {B}.', opposite: '{A} is the opposite of {B}.', kind: '{A} is a kind of {B}.',
     part: '{A} is part of {B}.', made: '{A} is made from {B}.', use: '{A} is used to {B}.', who: '{A} is what {B} does.',
     family: '{A} and {B} are one idea doing two different jobs.', degree: '{B} is a stronger {A}.' };
   const NEAR = { same: ['opposite', 'degree', 'family'], opposite: ['same', 'degree', 'family'], degree: ['same', 'opposite', 'family'],
     kind: ['part', 'made', 'same'], part: ['kind', 'made', 'same'], made: ['part', 'kind', 'use'], use: ['who', 'made', 'kind'],
     who: ['use', 'family', 'same'], family: ['same', 'opposite', 'who'] };
-  const plain = (id, a, b) => cap(String(PLAIN[id] || '').replace('{A}', a).replace('{B}', b));
-  function bridgeQ(q, seed) { const near = (NEAR[q.lesson] || []).filter((id) => PLAIN[id]);
+  const plain = (id, a, b) => cap(String(plainOf(id)).replace('{A}', a).replace('{B}', b));
+  function bridgeQ(q, seed) { const near = nearOf(q.lesson, q.no);
     const first = near[hash(seed + 'b1') % Math.max(1, near.length)]; const rest = near.filter((id) => id !== first);
     const second = rest[hash(seed + 'b2') % Math.max(1, rest.length)];
     const right = plain(q.lesson, q.a, q.b);
     const lines = [right].concat([first, second].filter(Boolean).map((id) => plain(id, q.a, q.b)));
     const ord = perm(seed + 'bridge', lines.length); const shown = ord.map((i) => lines[i]);
     return { lines: shown, ans: shown.indexOf(right) }; }
+  /* THE TWIN PAIR (Dec 2026), the other way an analogy is asked: here is a pair, which of these pairs is linked the same way? The
+     right one is a hand-written pair of the same lesson. A wrong one is a pair of a lesson CLEAR lists for it — kinds whose link can
+     never be said of this pair too (order and cause are not on each other's list: a cause also comes first) — or, from Orchard Hill
+     on, a right pair written back to front, only where the link runs one way (ONEWAY: "tadpole : frog" does, "big : large" does not). */
+  const CLEAR = { same: ['opposite', 'part', 'kind', 'place'], opposite: ['same', 'kind', 'part', 'worker'], kind: ['opposite', 'part', 'worker', 'young'], part: ['opposite', 'kind', 'worker', 'same'],
+    made: ['opposite', 'worker', 'same', 'place'], use: ['opposite', 'same', 'part', 'young'], who: ['opposite', 'same', 'part', 'place'], family: ['opposite', 'part', 'place', 'worker'],
+    degree: ['opposite', 'part', 'kind', 'worker'], young: ['opposite', 'part', 'worker', 'same'], group: ['opposite', 'same', 'worker', 'use'], place: ['opposite', 'same', 'use', 'young'],
+    does: ['opposite', 'same', 'part', 'place'], worker: ['opposite', 'same', 'kind', 'young'], maker: ['opposite', 'same', 'kind', 'young'], measure: ['opposite', 'same', 'young', 'place'],
+    order: ['same', 'kind', 'part', 'worker'], cause: ['opposite', 'kind', 'part', 'worker'], lack: ['same', 'kind', 'part', 'worker'], trait: ['opposite', 'part', 'worker', 'young'], about: ['opposite', 'part', 'worker', 'young'] };
+  const ONEWAY = ['kind', 'part', 'made', 'use', 'who', 'degree', 'young', 'group', 'place', 'does', 'worker', 'maker', 'measure', 'trait', 'about'];
+  const wordOK = (w) => { if (typeof W.kidSafe !== 'function') return true; try { return !!W.kidSafe({ w, d: (D().gloss || {})[w] || '' }, kid()); } catch (e) { return true; } };
+  function twinQ(id, nOpts, seed) { const it = D().items[id]; if (!it) return null; const [rel, lv, c, d] = it, L = lessonOfRel(rel); if (!L || !CLEAR[L.id]) return null;
+    const used = [c, d], free = (x) => used.indexOf(x[0]) < 0 && used.indexOf(x[1]) < 0 && wordOK(x[0]) && wordOK(x[1]);
+    const take = (pool, k) => { const P = pool.filter(free); if (!P.length) return null; const x = P[hash(seed + '|' + id + '|' + k) % P.length]; used.push(x[0], x[1]); return x; };
+    const mine = (L.stems || []).filter((x) => (x[2] || rel) === rel); const good = take(mine, 'twin'); if (!good) return null;
+    const P = [{ a: good[0], b: good[1], rel, ok: 1 }];
+    if (nOpts >= 4 && ONEWAY.indexOf(L.id) >= 0) { const x = take(mine, 'back'); if (x) P.push({ a: x[1], b: x[0], rel, back: 1 }); }
+    const from = CLEAR[L.id], h = hash(seed + '|' + id + '|from');
+    for (let i = 0; i < from.length && P.length < Math.min(4, nOpts); i++) { const F = lesson(from[(h + i) % from.length]); if (!F) continue;
+      const x = take((F.stems || []).filter((y) => String(y[3] || '').split(' ').indexOf(L.id) < 0), F.id); if (x) P.push({ a: x[0], b: x[1], rel: x[2] || F.rels[0], of: F.id }); }
+    if (P.length < 3) return null;
+    const ord = perm(id + '#twin' + seed, P.length), pr = ord.map((i) => P[i]);
+    return { id, rel, lv, c, d, a: c, b: d, twin: pr, opts: pr.map((x) => x.a + ' is to ' + x.b), ans: pr.findIndex((x) => x.ok), lesson: L.id }; }
   /* why the chosen wrong word tempted, from the recipe that put it there */
   function tempted(q, w) { const k = q.why[w] || 'a'; const C = q.c;
-    if (k === 'a') return '“' + w + '” goes with “' + C + '”, but it is not linked to it the way ' + q.a + ' is linked to ' + q.b + '.';
+    const said = linkLine(q.rel, C, w);   // the test a child can run on any answer: put it in the link's own sentence
+    if (k === 'a') return '“' + w + '” goes with “' + C + '”, but say it in the sentence: “' + said + '” That is not how they are linked.';
     if (k.indexOf('o:') === 0) { const L = lessonOfRel(k.slice(2)); return '“' + w + '” is linked to “' + C + '” another way' + (L ? ' (' + L.title.toLowerCase() + ')' : '') + ', not this way.'; }
-    if (k === 's') return '“' + w + '” is the right kind of answer, but for a different pair.';
+    if (k === 's') return 'Say it in the sentence: “' + said + '” “' + cap(w) + '” is the right kind of answer, but for a different pair.';
     if (k === 'f') return '“' + w + '” is in the same word family as the answer, but it does a different job.';
     return '“' + w + '” is close, but it is not the link.'; }
 
@@ -141,7 +187,7 @@
     if (s.stop && (s.v === 'lesson' || s.v === 'words')) return 'analogies/' + s.stop + '/' + (s.v === 'lesson' ? 'learn' : 'words');
     if (s.v === 'note' && s.reg) return 'analogies/' + s.reg + '/notebook';
     return 'analogies' + (s.reg ? '/' + s.reg : ''); };
-  function openRoute(parts) { open(parts[0] === 'clock' ? 'clock' : null); const s = S();
+  function openRoute(parts) { open(parts[0] === 'clock' ? 'clock' : null); const s = S(); if (parts[0] === 'today') { withKit(() => startOwn('today')); return; }
     if (parts[0] && regionById(parts[0])) { s.reg = parts[0]; if (parts[1] === 'notebook' && noteKept(parts[0])) { aimAt(parts[0]); s.v = 'note'; }
       /* #/analogies/<region>/hall: the hall's own door, for an address (the hall itself runs at #/anlbee — BUILD-reasoning.md) */
       if (parts[1] === 'hall' && HALLS[parts[0]]) { aimAt(parts[0]); openHall(parts[0]); if (state.nav === 'anlbee') return; } }
@@ -184,21 +230,54 @@
   const PER = { practice: 8, check: 8, level: 10 };
   function itemsFor(kind, hit, r) { const all = safeIds(hit && hit.s ? hit.s.items : r.check); const seen = rec().seen;
     const n = PER[kind] || 8; const sr = hit && hit.s ? stopRec(hit.s.id) : regRec(r.id);
-    if (kind === 'practice') { const k = sr.prac = (sr.prac || 0) + 1; const off = (k * n) % Math.max(1, all.length); return [...Array(Math.min(n, all.length))].map((_, i) => all[(off + i) % all.length]); }
     /* evidence is on items this child has not answered before, wherever they can be found */
     const fresh = all.filter((id) => !seen[id]); const old = all.filter((id) => seen[id]).sort((a, b) => seen[a] - seen[b]);
+    /* practice: the ones missed before that are due, then new ones, but never the last eight new ones while the check is still to
+       pass (they are its evidence), then the ones met longest ago */
+    if (kind === 'practice') { sr.prac = (sr.prac || 0) + 1; const due = all.filter(isDue), spare = passed(hit.s.id) ? fresh.length : Math.max(0, fresh.length - PER.check);
+      return [...new Set(due.concat(fresh.slice(0, spare), old, fresh.slice(spare)))].slice(0, n); }
     return fresh.concat(old).slice(0, n); }
   function optsFor(kind, r) { return kind === 'level' ? Math.max(4, r.opts) : kind === 'clock' ? 4 : r.opts; }
   function startRun(kind) { stopClock(); const s = S(); const hit = stopById(s.stop); const r = hit ? hit.r : regionById(s.reg); if (!r) return;
     const ids = itemsFor(kind, hit, r); const seed = day() + '|' + (rec().n++);
     s.run = { kind, ids, seed, i: 0, right: 0, asked: 0, paid: 0, e0: (W.earnedSoFar ? earnedSoFar() : 0), log: [], n: ids.length,
-      opts: optsFor(kind, r), reg: r.id, stop: hit && hit.s ? hit.s.id : null, phase: kind === 'practice' ? 'bridge' : 'pick' };
+      opts: optsFor(kind, r), reg: r.id, stop: hit && hit.s ? hit.s.id : null, phase: 'pick' };
     s.v = 'run'; prep(s.run); store(); render(); }
+  /* the kinds of link in the regions this child has reached, in the road's order */
+  function kindsOpen() { const out = []; regions().forEach((r, i) => { if (regionOpen(i)) r.stops.forEach((st) => { if (out.indexOf(st.lesson) < 0) out.push(st.lesson); }); }); return out; }
+  /* every analogy of these kinds at this child's own word steps, by kind: never met first (a hash of the day), then the longest ago */
+  function byKind(kinds) { const A0 = D(), seen = rec().seen, of = {}, d0 = day(); (A0.lessons || []).forEach((l) => l.rels.forEach((r) => { of[r] = of[r] || l.id; }));
+    const g = {}; kinds.forEach((k) => { g[k] = []; }); Object.keys(A0.items).forEach((id) => { const k = of[A0.items[id][0]]; if (g[k]) g[k].push(id); });
+    kinds.forEach((k) => { g[k] = bandIds(safeIds(g[k]), 'auto').map((id) => [seen[id] || 0, hash(d0 + id), id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); }); return g; }
+  /* TODAY'S LINKS: ten, chosen for this child. Up to four missed before and due today; two each of the two kinds that slip most;
+     the rest one a kind, the kinds taking turns by the day. No two of a kind side by side where that can be helped. */
+  function todayIds() { const kinds = kindsOpen(), g = byKind(kinds), k0 = rec().kinds || {}, out = dueIds().slice(0, 4), n = dayNo();
+    const share = (k) => { const x = String(k0[k] || ''); return x.length < 3 ? 1 : (x.split('1').length - 1) / x.length; };
+    const weak = kinds.filter((k) => share(k) < 0.875).sort((a, b) => share(a) - share(b)).slice(0, 2);
+    const add = (k) => { const x = (g[k] || []).find((id) => out.indexOf(id) < 0); if (x && out.length < TODAY) out.push(x); };
+    weak.forEach((k) => { add(k); add(k); }); const rest = kinds.filter((k) => weak.indexOf(k) < 0), turn = rest.length ? rest : kinds;
+    for (let i = 0; i < TODAY * 3 && out.length < TODAY; i++) add(turn[(n * 3 + i) % turn.length]);
+    const kindOf = (id) => (lessonOfRel(D().items[id][0]) || {}).id, left = out.slice(), mix = [];
+    while (left.length) { const i = left.findIndex((id) => !mix.length || kindOf(id) !== kindOf(mix[mix.length - 1])); mix.push(left.splice(i < 0 ? 0 : i, 1)[0]); }
+    return mix; }
+  const TODAY = 10;
+  function startOwn(kind, L) { stopClock(); const h = here(); if (!h) return; const ids = kind === 'today' ? todayIds() : (() => { const due = dueIds().filter((id) => (lessonOfRel(D().items[id][0]) || {}).id === L); return [...new Set(due.concat(byKind([L])[L]))].slice(0, PER.practice); })();
+    if (!ids.length) return; const s = S(), seed = day() + '|' + kind + '|' + (rec().n++);
+    s.run = { kind, L: L || null, ids, seed, i: 0, right: 0, asked: 0, paid: 0, e0: (W.earnedSoFar ? earnedSoFar() : 0), log: [], n: ids.length, opts: h.r.opts, reg: h.r.id, stop: null, phase: 'pick' };
+    s.v = 'run'; prep(s.run); store(); render(); }
+  /* which way a question is asked. Practice names the link first, and every fourth question is a twin pair; today's ten turns a twin
+     in every third and names the link first only for a kind that slips; one kind on its own has no link to name. A check, a level
+     check and the clock ask the analogy and nothing else: they are the evidence. */
+  function wayOf(g, id, again) { if (again) return 'pick'; const slips = () => kindStands((lessonOfRel((D().items[id] || [])[0]) || {}).id)[0] === 'slip';
+    if (g.kind === 'practice') return g.i % 4 === 3 ? 'twin' : 'bridge'; if (g.kind === 'kind') return g.i % 4 === 3 ? 'twin' : 'pick';
+    if (g.kind === 'today') return g.i % 3 === 2 ? 'twin' : slips() ? 'bridge' : 'pick'; return 'pick'; }
   /* a '~' before an id marks a COMEBACK on the clock (road to 4.5, P1.20) — one '~' a return: the item missed three
      questions ago, asked again with its options in a new order until it is right, three times at most — practice, never
      a first try (pick() neither counts nor pays it) */
   function prep(g) { const raw = String(g.ids[g.i % g.ids.length]), again = (raw.match(/^~*/) || [''])[0].length;
-    g.q = question(raw.slice(again), g.opts, g.seed + '|' + g.i + (again ? '|again' : '')); if (g.q && again) g.q.again = again; g.picked = null; g.bpick = null;
+    const id = raw.slice(again), sd = g.seed + '|' + g.i, way = wayOf(g, id, again);
+    g.q = (way === 'twin' && twinQ(id, g.opts, sd)) || question(id, g.opts, sd + (again ? '|again' : '')); if (g.q && again) g.q.again = again; g.picked = null; g.bpick = null; g.mean = 0;
+    g.phase = g.q && way === 'bridge' ? 'bridge' : 'pick';
     if (g.phase === 'bridge') g.bq = bridgeQ(g.q, g.seed + '|' + g.i);
     g.qAt = Date.now(); g.fx = null; }
   /* pay only above chance: nothing until a round holds 6 right, then every right (the clock: 60% and 15 asked) */
@@ -213,16 +292,18 @@
     if (g.kind === 'clock' && g.held) return;
     /* THE CLOCK COUNTS FIRST-TRY RIGHTS ONLY (road to 4.5, P1.20; rubric W2): a comeback is neither asked nor right,
        and never pays; a miss costs 2 s and brings the item back three questions on, until it is right (three times at most) */
-    const ok = i === q.ans; g.picked = i; if (!q.again) { g.asked++; if (ok) g.right++; }
+    const ok = i === q.ans; g.picked = i; if (!q.again) { g.asked++; if (ok) g.right++; noteTry(q, ok); }
     g.log.push({ c: q.c, d: q.d, rel: q.rel, ok, w: q.opts[i], again: q.again ? 1 : 0 }); rec().seen[q.id] = Date.now(); g.fx = { t: Date.now() };
     ding('analogy', ok);
     if (ok && !q.again) settle(g);
     if (g.kind === 'clock') { if (!ok) { clockAdd(-2000); g.held = true; if ((q.again | 0) < 3 && g.i + 4 < g.ids.length) g.ids.splice(g.i + 4, 0, '~'.repeat((q.again | 0) + 1) + q.id); } else after(g, 380, next); render(); return; }
+    /* in a round that is practice, a missed analogy comes back once, three questions on (at the end if fewer are left): asked, never scored */
+    if (!ok && !q.again && /^(practice|today|kind)$/.test(g.kind)) { g.ids.splice(Math.min(g.i + 4, g.ids.length), 0, '~' + q.id); g.n++; }
     if (ok) after(g, 1500, next); render(); }
   function after(g, ms, fn) { const tok = g.tok = (g.tok || 0) + 1; g.go = () => { if (S().run !== g || g.tok !== tok) return; g.tok++; g.go = null; fn(); };
     setTimeout(() => { if (g.go && g.tok === tok) g.go(); }, ms); }
   function cont() { const s = S(); const g = s.run; if (!g) return;
-    if (g.phase === 'done') { if (g.kind === 'clock') { s.v = 'clock'; s.run = null; render(); } else startRun(g.kind); return; }
+    if (g.phase === 'done') { if (g.kind === 'clock') { s.v = 'clock'; s.run = null; render(); } else if (g.kind === 'today' || g.kind === 'kind') startOwn(g.kind, g.L); else startRun(g.kind); return; }
     if (g.go) { g.go(); return; }
     if (g.phase === 'bridge' && g.bpick != null) { g.phase = 'pick'; render(); return; }
     if (g.picked == null) return;
@@ -230,9 +311,9 @@
     next(); }
   function next() { const s = S(); const g = s.run; if (!g || g.phase === 'done') return; g.i++;
     if (g.kind !== 'clock' && g.i >= g.n) { finish(g); return; }
-    g.phase = g.kind === 'practice' ? 'bridge' : 'pick'; prep(g); render(); }
+    prep(g); render(); }
   function finish(g) { if (g.phase === 'done') return; stopClock(); g.phase = 'done'; settle(g);
-    const pct = g.asked ? g.right / g.asked : 0; g.pct = pct; g.pass = pct >= 0.8;
+    const pct = g.asked ? g.right / g.asked : 0; g.pct = pct; g.pass = pct >= 0.8; g.slips = (g.log || []).filter((x) => !x.ok && !x.again).length;
     if (g.stop) { const sr = stopRec(g.stop); if (g.kind === 'practice') sr.pb = Math.max(sr.pb || 0, g.right);
       if (g.kind === 'check') { sr.cb = Math.max(sr.cb || 0, g.right); if (g.pass) { sr.pass = 1; sr.at = sr.at || day(); } } }
     if (g.kind === 'level') { const rr = regRec(g.reg); rr.best = Math.max(rr.best || 0, g.right);
@@ -242,6 +323,7 @@
         if (pass && rr.paidDay !== d0) { try { addCoins('contest'); } catch (e) {} rr.paidDay = d0; }
         const later = (rr.days || []).length >= 2;
         if (later && !rr.mast) { rr.mast = d0; g.masteredNow = true; try { addCoins('mastery'); } catch (e) {} } } }
+    if (g.kind === 'today') rec().today = { d: day(), r: g.right, n: g.asked };
     if (g.kind === 'clock') { try { if (W.SB_BESTS) g.newBest = SB_BESTS.put('anl/clock', g.right, null) && g.right > 0; } catch (e) {} }
     g.coins = (W.earnedSoFar ? earnedSoFar() : g.e0 + g.paid) - g.e0;
     try { if (W.logActivity) logActivity('analogy', 'Analogies', { done: g.asked, right: g.right, coins: g.coins }, []); } catch (e) {}
@@ -295,6 +377,19 @@
     workshop: { img: 'anl-workshop.webp', road: [[60, 860], [250, 732], [550, 702], [900, 702], [1150, 660], [1220, 560], [1120, 482], [880, 442], [620, 418], [430, 392], [310, 300], [350, 196], [600, 160], [850, 215], [1050, 288], [1300, 262], [1400, 150], [1330, 50]] },
     peaks: { img: 'anl-peaks.webp', road: [[230, 185], [130, 290], [90, 430], [150, 580], [330, 690], [600, 745], [870, 765], [1120, 722], [1330, 652], [1450, 520], [1450, 380], [1400, 230], [1380, 90]] },
   };
+  /* where along its road each stop stands, 0 to 1, the level check last (Dec 2026: up to ten marks and the hall on one board).
+     Searched, not eyed. Two rows a region: `w` for the 16:9 board, `n` for a phone's, which is 4:3 — the same painting with 200 of
+     its 1600 cut from each side — because ten 44px circles cannot stand in a strip 145px high (a 360 phone at Large text). On no
+     board from 250px up does a mark touch another or the hall, and where the names show no name does either. A lesson added to a
+     region owes both rows a place (tests/analogy-board-fit.cjs measures them); a row of the wrong length is not used. */
+  const AT = {
+    ponds: { w: [0.042, 0.170, 0.276, 0.382, 0.490, 0.613, 0.723, 0.835, 0.944], n: [0.135, 0.217, 0.299, 0.381, 0.464, 0.629, 0.733, 0.813, 0.893] },
+    orchard: { w: [0.032, 0.111, 0.183, 0.256, 0.345, 0.455, 0.578, 0.657, 0.809, 0.973], n: [0.074, 0.139, 0.283, 0.395, 0.458, 0.521, 0.586, 0.711, 0.779, 0.841] },
+    workshop: { w: [0.030, 0.127, 0.213, 0.297, 0.462, 0.560, 0.663, 0.748, 0.885, 0.976], n: [0.074, 0.181, 0.247, 0.346, 0.425, 0.526, 0.659, 0.727, 0.794, 0.924] },
+    peaks: { w: [0.026, 0.162, 0.323, 0.444, 0.563, 0.684, 0.843, 0.980], n: [0.030, 0.290, 0.400, 0.494, 0.589, 0.716, 0.873, 0.981] } };
+  const stopAt = (id, j, n, k) => { const a = AT[id] && AT[id][k]; return a && a.length === n ? a[j] : 0.07 + 0.88 * (j / (n - 1)); };
+  /* a place on the painting (1600 by 900) as the CSS reads it: --wx/--wy on the wide board, --nx/--ny on the phone's */
+  const spot = (w, n) => `--wx:${(w[0] / 16).toFixed(2)}%;--wy:${(w[1] / 9).toFixed(2)}%;--nx:${((n[0] - 200) / 12).toFixed(2)}%;--ny:${(n[1] / 9).toFixed(2)}%`;
   const GEO = {};
   function geo(id) { if (GEO[id]) return GEO[id]; const P = (ART[id] && ART[id].road) || ROAD; const pts = crPoints(P, 24);
     const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -354,6 +449,12 @@
     part: '<path d="M5 5h6v3a2 2 0 1 0 0 4v3H5zM13 5h6v10h-6v-3a2 2 0 1 1 0-4z"/>', made: '<path d="M7 4h10l-1 5a5 5 0 0 1-8 0z"/><path d="M6 20h12l-2-8H8z"/>',
     use: '<path d="M14 4l6 6-3 3-6-6zM11 7l-7 7 3 3 7-7"/>', who: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
     family: '<path d="M4 18h5v-5h5V8h5"/><circle cx="19" cy="5" r="2"/>', degree: '<path d="M4 18l5-5 4 3 7-9"/><path d="M15 7h5v5"/>',
+    young: '<path d="M12 21v-9M12 13c0-4-2.6-6-7-6 0 4 2.6 6 7 6zM12 11c0-3.6 2.4-5.6 7-5.6 0 4-2.6 5.6-7 5.6z"/>',
+    group: '<circle cx="7" cy="8" r="2.6"/><circle cx="17" cy="8" r="2.6"/><circle cx="12" cy="14" r="2.6"/><path d="M3 19.5h18"/>', place: '<path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/>',
+    does: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 9.5a4 4 0 0 1 0 5M19 7a7.6 7.6 0 0 1 0 10"/>', worker: '<circle cx="8" cy="7" r="3"/><path d="M3 19c.6-4 2.4-6 5-6 1.6 0 2.9.7 3.8 2M14 20l6-6M17.6 11.6l3.4 3.4"/>',
+    maker: '<path d="M4 20h16M6 20v-6h12v6M9 14V9h6v5M12 9V4M9.5 5.5L12 3.6l2.5 1.9"/>', measure: '<path d="M4 8h16v8H4zM8 8v3M12 8v4M16 8v3"/>',
+    order: '<circle cx="6" cy="12" r="3"/><path d="M11 12h9M16.5 8.5L20 12l-3.5 3.5"/>', cause: '<path d="M13 3L5 13.5h6L10 21l8.5-11H12z"/>', lack: '<path d="M7 5h10l-1.4 14H8.4z" stroke-dasharray="2.6 3"/><path d="M4 20L20 4"/>',
+    trait: '<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.6 4.5 2.6L15 13.5"/>', about: '<path d="M12 6c-2-1.6-4.6-2-8-2v14c3.4 0 6 .4 8 2 2-1.6 4.6-2 8-2V4c-3.4 0-6 .4-8 2zM12 6v14"/>',
     check: '<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/>' };
   const lic = (id, size) => `<svg viewBox="0 0 24 24" width="${size || 22}" height="${size || 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LIC[id] || LIC.check}</svg>`;
 
@@ -379,7 +480,7 @@
     const nStops = reg.stops.length + 1; const g = geo(reg.id);
     const marks = []; const at = here();
     for (let j = 0; j < nStops; j++) { const isChk = j === reg.stops.length; const st = isChk ? null : reg.stops[j]; const id = isChk ? reg.id + '-check' : st.id;
-      const f = 0.07 + 0.88 * (j / (nStops - 1)); const [x, y] = along(g, f); const open = stopOpen(reg, j);
+      const at2 = spot(along(g, stopAt(reg.id, j, nStops, 'w')), along(g, stopAt(reg.id, j, nStops, 'n'))); const open = stopOpen(reg, j);
       const done = isChk ? walked(reg.id) : passed(id); const L = st ? lesson(st.lesson) : null; const cur = at && at.r === reg && at.j === j;
       const label = isChk ? 'Level check' : L.title;
       /* a stop is placed on the road but never past the board's edge (the Atlas's mapPoints rule): --x/--y are its place,
@@ -387,22 +488,32 @@
          wide one (--hxw, the label's width from its letters, generously). Orchard Hill's level check sat 18px below the
          top at 390 and lost the top of its 44px circle; Bridge Peaks' first label ran off the left at 768. */
       const hxw = Math.ceil((16 + 8.6 * label.length) / 2) + 2;
-      marks.push(`<button class="anl-stop${done ? ' done' : ''}${open ? '' : ' locked'}${cur ? ' cur' : ''}${s.stop === id ? ' sel' : ''}${isChk ? ' chk' : ''}" style="--x:${(x / 16).toFixed(2)}%;--y:${(y / 9).toFixed(2)}%;--hxw:${hxw}px" data-act="anl" data-arg="stop:${escA(id)}" aria-label="${escA(label + (done ? ', passed' : open ? '' : ', locked'))}">
+      marks.push(`<button class="anl-stop${done ? ' done' : ''}${open ? '' : ' locked'}${cur ? ' cur' : ''}${s.stop === id ? ' sel' : ''}${isChk ? ' chk' : ''}" style="${at2};--hxw:${hxw}px" data-act="anl" data-arg="stop:${escA(id)}" aria-label="${escA(label + (done ? ', passed' : open ? '' : ', locked'))}">
         <span class="anl-med">${open ? (done && !isChk ? ic('check', 20) : lic(isChk ? 'check' : st.lesson, 22)) : ic('lock', 16)}</span><span class="anl-lab">${esc(label)}</span>
         ${cur && W.SB_AVATAR && c ? `<span class="anl-me" aria-hidden="true">${SB_AVATAR(c.avatar || 'bizzy', 40)}</span>` : ''}</button>`); }
     /* the walked part of the road, solid, up to where the child stands */
-    const reach = (() => { let j = 0; for (let k = 0; k < reg.stops.length; k++) if (passed(reg.stops[k].id)) j = k + 1; return walked(reg.id) ? 1 : 0.07 + 0.88 * (j / (nStops - 1)); })();
-    const walkPts = g.pts.filter((p, i) => g.len[i] <= g.len[g.len.length - 1] * reach);
-    const walkD = walkPts.length > 1 ? 'M' + walkPts.map((p) => p.map((v) => v.toFixed(0)).join(' ')).join(' L') : '';
+    const reach = (k) => { let j = 0; reg.stops.forEach((st, i) => { if (passed(st.id)) j = i + 1; }); return walked(reg.id) ? 1 : stopAt(reg.id, j, nStops, k); };
+    const gold = (k) => { const to = g.len[g.len.length - 1] * reach(k), pts = g.pts.filter((p, i) => g.len[i] <= to);
+      return pts.length > 1 ? `<path class="anl-gold-${k}" d="M${pts.map((p) => p.map((v) => v.toFixed(0)).join(' ')).join(' L')}" fill="none" stroke="#F2A93B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` : ''; };
     const board = `<div class="anl-board${ART[reg.id] ? ' painted' : ''}" role="group" aria-label="${escA(reg.name + ' map')}">${sceneFor(reg.id)}
-      <svg class="anl-walk" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="${g.d}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".9"/>${walkD ? `<path d="${walkD}" fill="none" stroke="#F2A93B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</svg>
+      <svg class="anl-walk" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="${g.d}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".9"/>${gold('w')}${gold('n')}</svg>
       ${marks.join('')}${hallPin(reg, ri)}</div>${hallBar(reg, ri)}`;
     const tabIc = (() => { try { return navIcon('analogy', 24); } catch (e) { return lic('family', 20); } })();
     return `<div class="anl-page">${head('Analogy Atlas', esc(reg.about), 'goHome', 'Home', tabIc)}
+      ${todayCard()}
       <div class="anl-rtabs" role="group" aria-label="Regions">${tabs}</div>
       ${board}
       ${stopCard(reg)}
-      ${gamesRow()}</div>`; }
+      ${gamesRow()}
+      ${yourLinks()}</div>`; }
+  /* one tap to ten questions chosen for this child, over the map; done today, it steps back to a quiet "ten more" */
+  function todayCard() { const t = rec().today, done = !!t && t.d === day(), due = dueIds().length;
+    const line = done ? t.r + ' of ' + t.n + ' right today.' : due ? 'Ten analogies picked for you. ' + (due === 1 ? 'One you missed is' : 'Some you missed are') + ' back.' : 'Ten analogies picked for you.';
+    return `<section class="anl-today${done ? ' done' : ''}" aria-label="Today's links"><span class="anl-tdi" aria-hidden="true">${done ? ic('check', 26) : lic('family', 26)}</span>
+      <div class="anl-tdt"><h2>Today's links</h2><p>${esc(line)}</p></div><button type="button" class="anl-tdb" data-act="anl" data-arg="today">${done ? 'Ten more' : 'Start'}</button></section>`; }
+  /* YOUR LINKS: a tile a kind of link met on the road so far, saying how it stands in words; a tap practises that kind */
+  function yourLinks() { return `<h2 class="anl-h2">Your links</h2><div class="anl-lgrid anl-kinds">${kindsOpen().map((id) => { const L = lesson(id), st = kindStands(id);
+      return `<button type="button" class="anl-kind ${st[0]}" data-act="anl" data-arg="kind:${escA(id)}"><span class="anl-cic">${lic(id, 22)}</span><span class="anl-lct">${esc(L.title)}</span><span class="anl-kst">${st[0] === 'strong' ? ic('check', 14) + ' ' : ''}${esc(st[1])}</span></button>`; }).join('')}</div>`; }
   function stopCard(reg) { const s = S(); const hit = stopById(s.stop); if (!hit || hit.r !== reg) return `<div class="anl-card anl-hint">Tap a stop on the road to begin.</div>`;
     const j = hit.s ? reg.stops.indexOf(hit.s) : reg.stops.length; const open = stopOpen(reg, j);
     if (!hit.s) { const rr = regRec(reg.id);
@@ -441,7 +552,7 @@
     steps.push({ k: 'try', t: 'Try one', need: !!(p0 && p4 && st.length >= 5), gate: true });
     steps.push({ k: 'ready', t: 'Ready', need: true });
     return { st, steps: steps.filter((x) => x.need) }; }
-  function nameOpts(L, p1) { const near = (NEAR[L.id] || []).filter((id) => PLAIN[id]).slice(0, 2);
+  function nameOpts(L, p1) { const near = nearOf(L.id, p1[3]).slice(0, 2);
     const lines = [plain(L.id, p1[0], p1[1])].concat(near.map((id) => plain(id, p1[0], p1[1]))); return { lines, ord: perm('learn|' + L.id + '|name', lines.length) }; }
   function tryOpts(L, st) { const p0 = st[0], target = st[st.length - 1];
     const pool = st.slice(1, -1).map((p) => p[1]).filter((w) => w !== target[1] && w !== target[0] && w !== p0[0] && w !== p0[1]);
@@ -558,7 +669,8 @@
   function ding(game, ok) { try { if (ok && W.SGUI && SGUI.sting && SGUI.sting(game, 'right')) return; sfx(ok ? 'correct' : 'wrong'); } catch (e) {} }
   function fanfare(game, good) { try { if (good && W.SGUI && SGUI.sting && SGUI.sting(game, 'done')) return; sfx(good ? 'win' : 'level'); } catch (e) {} }
 
-  const KIND_NAME = { practice: 'Practice', check: 'Check', level: 'Level check', clock: 'Against the Clock' };
+  const KIND_NAME = { practice: 'Practice', check: 'Check', level: 'Level check', clock: 'Against the Clock', today: 'Today' };
+  const nameOf = (g) => KIND_NAME[g.kind] || (lesson(g.L) || {}).title || 'Practice';
   const KEYS = 'ABCDE';
   function clockIntro() { if (!kit()) return needKit('analogy');
     let best = '–'; try { const b = W.SB_BESTS && SB_BESTS.get('anl/clock'); if (b) best = String(b.right); } catch (e) {}
@@ -569,15 +681,15 @@
       controls: goBtn('anl', 'clockgo', 'Start the clock') }); }
   function hudRun(g) { const clock = g.kind === 'clock';
     return { left: backIn('anl', 'leave', clock ? 'Stop the clock' : 'Leave this round'),
-      center: ttl(KIND_NAME[g.kind], clock ? under(g.right + ' right first try') : SGUI.prog(g.i, g.n)),
+      center: ttl(nameOf(g), clock ? under(g.right + ' right first try') : SGUI.prog(g.i, g.n)),
       right: clock ? stat('seconds left', Math.max(0, Math.ceil(g.left / 1000)) + 's', 'timer', 'anl-time') : stat('right', String(g.right), 'check') }; }
   function runView(g) { if (!kit()) return needKit('analogy');
-    const kindName = KIND_NAME[g.kind];
+    const kindName = nameOf(g);
     if (g.phase === 'done') return doneView(g, kindName);
     const q = g.q; if (!q) return stageAnl({ plate: PLATE.run, hud: hudRun(g), play: `<div class="anl-card sg-panel"><p class="anl-big">This round has no questions yet.</p></div>` }, true);
     const L = lesson(q.lesson);
-    const tag = g.kind === 'practice' && L ? `<span class="anl-tag">${lic(L.id, 18)} ${esc(L.title)}</span>` : '';
-    const stem = pairs(q, g.picked != null, q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?', g.phase === 'bridge');
+    const tag = g.kind === 'practice' && L && !q.twin ? `<span class="anl-tag">${lic(L.id, 18)} ${esc(L.title)}</span>` : '';
+    const stem = q.twin ? pairs(q, false, 'Which pair is linked the same way as ' + q.a + ' is to ' + q.b + '?', true) : pairs(q, g.picked != null, q.a + ' is to ' + q.b + ' as ' + q.c + ' is to what?', g.phase === 'bridge');
     /* a held miss makes room for its why: the ask line steps aside (the stem already shows the answer in its blank) */
     const held = (g.phase === 'bridge' ? g.bpick != null && g.bpick !== (g.bq || {}).ans : g.picked != null && g.picked !== q.ans);
     const card = (ask, after) => `<div class="anl-askrow${held ? ' held' : ''}"><p class="anl-ask">${ask}</p>${hearBtn('anl')}</div><div class="anl-card sg-panel anl-qcard${held ? ' anl-held' : ''}${fresh(g.qAt) ? ' sg-fx-in' : ''}">${held ? '' : tag}${q.again ? `<p class="anl-again">${ic('retry', 16)} Back again for practice. It does not score.</p>` : ''}${stem}${after}</div>${held ? '' : fox()}`;
@@ -588,16 +700,25 @@
       return stageAnl({ plate: PLATE.run, label: kindName, hud: hudRun(g), play: card('How are these two linked?', miss),
         controls: `<div class="sg-anss anl-opts lines" role="group" aria-label="Ways they could be linked">${opts}</div>` }, true); }
     const opts = q.opts.map((o, i) => { const st = g.picked == null ? '' : i === q.ans ? ' ok right' : i === g.picked ? ' no wrong' : ' dim';
-      return optBtn('anl', 'pick:' + i, KEYS[i], o, st, fxOpt(g, i, q.ans, g.picked), g.picked != null); }).join('');
+      return optBtn('anl', 'pick:' + i, KEYS[i], o, st, fxOpt(g, i, q.ans, g.picked), g.picked != null, !!q.twin); }).join('');
     let after = '';
-    if (g.picked != null) { const ok = g.picked === q.ans; const line = linkLine(q.rel, q.c, q.d);
+    /* a twin pair's why: the link of the pair shown, its twin, and what the chosen pair is linked by */
+    if (g.picked != null && q.twin) { const t = q.twin[q.ans], x = q.twin[g.picked], one = linkLine(q.rel, q.c, q.d), two = linkLine(t.rel, t.a, t.b);
+      after = g.picked === q.ans ? `<div class="anl-yes" role="status"><b>Yes.</b> ${esc(one + ' ' + two)}</div>`
+        : `<div class="anl-miss" role="status"><p><b>The link:</b> ${esc(one)}</p><p><b>Its twin:</b> ${esc(two)}</p><p class="anl-why">${esc(x.back ? 'Yours is back to front: ' + linkLine(x.rel, x.b, x.a) + ' The order matters.' : 'Yours is a different link: ' + linkLine(x.rel, x.a, x.b))}</p>
+          ${meanRow(g, [q.c, q.d])}${goBtn('anl', 'cont', 'Continue')}</div>`; }
+    else if (g.picked != null) { const ok = g.picked === q.ans; const line = linkLine(q.rel, q.c, q.d);
       after = ok ? `<div class="anl-yes" role="status"><b>Yes.</b> ${esc(line)}</div>`
         : `<div class="anl-miss" role="status"><p><b>The answer is ${esc(q.d)}.</b> ${esc(line)}</p><p class="anl-why">${esc(tempted(q, q.opts[g.picked]))}</p><p class="anl-why">The first pair: ${esc(linkLine(q.rel, q.a, q.b))}</p>
-          ${goBtn('anl', 'cont', 'Continue')}</div>`; }
+          ${meanRow(g, [q.c, q.d, q.opts[g.picked]])}${goBtn('anl', 'cont', 'Continue')}</div>`; }
     const tight = q.opts.length >= 5 && q.opts.every((o) => String(o).length <= 11) ? ' tight' : '';
     return stageAnl({ plate: g.kind === 'clock' ? PLATE.clock : PLATE.run, label: kindName, hud: hudRun(g),
-      play: card('Which word fits the same way?', after),
-      controls: `<div class="sg-anss anl-opts n${q.opts.length}${tight}" role="group" aria-label="Answers">${opts}</div>` }, true); }
+      play: card(q.twin ? 'Which pair is linked the same way?' : 'Which word fits the same way?', after),
+      controls: `<div class="sg-anss anl-opts ${q.twin ? 'lines' : 'n' + q.opts.length + tight}" role="group" aria-label="Answers">${opts}</div>` }, true); }
+  /* what the words of a missed analogy mean, on a tap (or W): the cards' own meanings, only for the words that have one here */
+  function meanRow(g, ws) { const G = D().gloss || {}, has = [...new Set(ws)].filter((w) => G[w]); if (!has.length) return '';
+    return g.mean ? `<dl class="anl-means">${has.map((w) => `<div><dt>${esc(w)}</dt><dd>${esc(G[w])}</dd></div>`).join('')}</dl>`
+      : `<button type="button" class="anl-mean" data-act="anl" data-arg="mean">${ic('book', 18)} What the words mean <span class="sg-kbd" aria-hidden="true">W</span></button>`; }
   function doneView(g, kindName) {
     const words = g.log.map(logRow).join('');
     const big = g.kind === 'clock' ? g.right + ' right first try' : g.right + ' of ' + g.asked;
@@ -605,12 +726,14 @@
     if (g.kind === 'check') line = g.pass ? 'The next stop is open.' : 'Seven of eight passes. Practise, then check again.';
     if (g.kind === 'level') line = g.masteredNow ? 'Mastered! You passed this level on two different days.' : g.walkedNow ? 'The next region is open.' : g.pass ? 'Passed again. Pass on another day to master it.' : 'Eight of ten passes. Practise the stops, then try again.';
     if (g.kind === 'practice') line = 'Practice keeps nothing back: check when you are ready.';
+    if (g.kind === 'today') line = g.slips ? (g.slips === 1 ? 'The one you missed comes' : 'The ones you missed come') + ' back tomorrow.' : 'Every link found. Ten new ones tomorrow.';
+    if (g.kind === 'kind') line = g.slips ? 'The ones you missed come back on another day.' : 'You know this link.';
     if (g.kind === 'clock') line = g.newBest ? 'A new best!' : 'Every miss you read is a link you will see next time.';
     const head2 = g.newBest ? 'A new best!' : g.pass ? 'Passed!' : 'Round done';
     return stageAnl({ plate: g.kind === 'clock' ? PLATE.clock : PLATE.run, label: kindName, cls: 'sg-end',
       hud: { left: backIn('anl', 'map', 'Back to the Analogy Atlas'), center: ttl(kindName), right: stat('coins', String(g.coins || 0), 'coin') },
       play: endHTML(head2, g.right, g.kind === 'clock' ? 'right<br>first try' : 'of ' + g.asked + '<br>right', line, g.coins, words, fresh(g.doneAt, 900), kindName + ': ' + big + '. ' + line),
-      controls: goBtn('anl', 'cont', g.kind === 'clock' ? 'Play again' : 'Go again') + altBtn('anl', 'map', 'Back to the map') }, true); }
+      controls: goBtn('anl', 'cont', g.kind === 'clock' ? 'Play again' : g.kind === 'today' ? 'Ten more' : 'Go again') + altBtn('anl', 'map', 'Back to the map') }, true); }
   /* the end of any round: what happened, one huge number, the trophy bee, then what it paid and every link met */
   const endHTML = (head, num, unit, line, coins, rows, fx, said) => `<div class="anl-done${fx ? ' sg-fx-done' : ''}" data-live-prompt="${escA(said)}"><div class="anl-dh">${esc(head)}</div><div class="sg-score" aria-hidden="true"><b>${num}</b><span>${unit}</span></div>
       <div class="sg-pal anl-cup" aria-hidden="true">${SGUI.hero('trophy')}</div><p class="anl-line">${esc(line)}</p><div class="anl-card sg-panel">${coinPill(coins)}<ul class="anl-log">${rows}</ul></div></div>`;
@@ -629,12 +752,15 @@
     if (k === 'words') { if (hit && hit.s) { s.v = 'words'; render(); try { window.scrollTo(0, 0); } catch (e) {} } return; }
     if (k === 'practice' || k === 'check') { if (hit && hit.s) withKit(() => startRun(k)); return; }
     if (k === 'level') { if (hit && !hit.s) withKit(() => startRun('level')); return; }
+    if (k === 'today') { withKit(() => startOwn('today')); return; }
+    if (k === 'kind') { if (kindsOpen().indexOf(v) >= 0) withKit(() => startOwn('kind', v)); return; }
+    if (k === 'mean') { const g = s.run; if (g && g.picked != null) { g.mean = 1; g.fx = null; render(); } return; }
     if (k === 'clock') { s.v = 'clock'; s.run = null; render(); return; }
     if (k === 'clockgo') { withKit(startClock); return; }
     if (k === 'bridge') { pickBridge(v); return; }
     if (k === 'pick') { pick(v); return; }
     if (k === 'cont') { cont(); return; }
-    if (k === 'hear') { const g = s.run; if (g && g.q) try { say(g.q.a + ' is to ' + g.q.b + ', as ' + g.q.c + ' is to what?'); } catch (e) {} return; }
+    if (k === 'hear') { const g = s.run; if (g && g.q && g.q.twin) { try { say(g.q.a + ' is to ' + g.q.b + '. Which pair is linked the same way? ' + g.q.opts.join('. ')); } catch (e) {} return; } if (g && g.q) try { say(g.q.a + ' is to ' + g.q.b + ', as ' + g.q.c + ' is to what?'); } catch (e) {} return; }
     if (k === 'say') { try { say(v); } catch (e) {} return; }
     if (k === 'leave' || k === 'map') { stopClock(); if (s.run && s.run.phase !== 'done') s.run.phase = 'left'; s.run = null; s.v = 'map'; render(); return; } }
 
@@ -656,6 +782,7 @@
     if (k === 'Escape' && g && s.v === 'run') { e.preventDefault(); act('leave'); return; }
     if (k === 'Enter') { if (s.v === 'run' && g && (g.phase === 'done' || g.picked != null || g.bpick != null)) { e.preventDefault(); cont(); } else if (s.v === 'clock' && !g) { e.preventDefault(); withKit(startClock); } return; }
     if (!g || s.v !== 'run') return;
+    if ((k === 'w' || k === 'W') && g.picked != null && !g.mean && g.phase !== 'done') { e.preventDefault(); act('mean'); return; }
     const n = /^[1-5]$/.test(k) ? +k - 1 : /^[a-eA-E]$/.test(k) ? KEYS.indexOf(k.toUpperCase()) : -1; if (n < 0) return;
     e.preventDefault(); if (g.phase === 'bridge') pickBridge(n); else pick(n); } catch (err) {} }
   if (!W._anlKeys) { W._anlKeys = 1; W.addEventListener('keydown', onKey); }
@@ -842,8 +969,8 @@
   /* `at` is the pin's place in the board's 1600×900 space, picked by eye on each painting (a cottage row, the bee-hives,
      the water-wheel, the rope bridge) and measured clear of every stop (tests/analogy-halls-stage.cjs: no overlap at 390
      or 1280, every control a 44px target) — repaint a map, re-place its hall */
-  const HALLS = { ponds: { at: [530, 775], short: 'Ponds Hall' }, orchard: { at: [1360, 440], short: 'Orchard Hall' },
-    workshop: { at: [1080, 400], short: 'Workshop Hall' }, peaks: { at: [800, 200], short: 'Peaks Hall' } };
+  const HALLS = { ponds: { at: [177, 427], n: [344, 171], short: 'Ponds Hall' }, orchard: { at: [1110, 145], n: [920, 744], short: 'Orchard Hall' },
+    workshop: { at: [1386, 543], n: [345, 454], short: 'Workshop Hall' }, peaks: { at: [542, 215], n: [838, 405], short: 'Peaks Hall' } };
   const THEO = 'scopey', RAFI = 'beaker', RAFI_FROM = 2;   /* Mock Bee's ids for Theo and Rafi; Rafi from the third region */
   const NOTE_LABELS = { idea: 'The idea', bridge: 'Say the link', spot: 'How to spot it', trap: 'Watch out' };
   const gateOpen = () => { try { return typeof W.SB_ANL_OPEN === 'function' ? !!W.SB_ANL_OPEN() : false; } catch (e) { return false; } };
@@ -890,8 +1017,8 @@
   /* drawn here, no emoji: a bell over a lectern (the hall), a spiral notebook (Theo's) */
   const hallSVG = (size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path d="M12 2.4c-2.3 0-3.7 1.7-3.7 3.9v2.5l-1.3 1.7h10l-1.3-1.7V6.3c0-2.2-1.4-3.9-3.7-3.9z" fill="currentColor"/><circle cx="12" cy="11.6" r="1.1" fill="currentColor"/><path d="M5 13.8h14l-2.2 3H7.2z" fill="currentColor"/><path d="M12 16.8v4.4M8.6 21.4h6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
   const nbIcon = (size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="3" width="13" height="18" rx="2"/><path d="M4 7h3M4 12h3M4 17h3M10 8h6M10 12h6M10 16h4"/></svg>`;
-  function hallPin(reg, i) { if (!HALLS[reg.id] || !hallsOn() || !regionOpen(i)) return ''; const [x, y] = HALLS[reg.id].at;
-    return `<button class="anl-hall${hallGet(reg.id).done ? ' done' : ''}" style="left:${(x / 16).toFixed(2)}%;top:${(y / 9).toFixed(2)}%" data-act="anl" data-arg="hall:${escA(reg.id)}" aria-label="${escA(reg.name + ' Hall: Mock Analogy Bee')}">
+  function hallPin(reg, i) { if (!HALLS[reg.id] || !hallsOn() || !regionOpen(i)) return ''; const h = HALLS[reg.id];
+    return `<button class="anl-hall${hallGet(reg.id).done ? ' done' : ''}" style="${spot(h.at, h.n)}" data-act="anl" data-arg="hall:${escA(reg.id)}" aria-label="${escA(reg.name + ' Hall: Mock Analogy Bee')}">
       <span class="anl-hmed">${hallSVG(26)}</span><span class="anl-lab">Mock Analogy Bee</span></button>`; }
   function hallBar(reg, i) { if (!HALLS[reg.id] || !hallsOn() || !regionOpen(i)) return ''; const h = hallGet(reg.id);
     return `<div class="anl-hallbar"><button class="anl-hallgo" data-act="anl" data-arg="hall:${escA(reg.id)}"><span class="anl-hic">${hallSVG(20)}</span>
@@ -928,10 +1055,10 @@
      Everything comes from analogy-data.js (the items and the lessons' hand-written pairs); nothing is scored or paid. */
   let IDX = null;
   function linkIndex() { if (IDX) return IDX; const A0 = D(); const by = {}, seen = new Set(), byLesson = {};
-    const add = (a, b, rel) => { const L = lessonOfRel(rel); if (!L || !a || !b || a === b) return; const key = a + '|' + b + '|' + rel; if (seen.has(key)) return; seen.add(key);
-      const x = { a, b, rel, L: L.id }; (by[a] = by[a] || []).push(x); (by[b] = by[b] || []).push(x); (byLesson[L.id] = byLesson[L.id] || []).push(x); };
+    const add = (a, b, rel, id) => { const L = lessonOfRel(rel); if (!L || !a || !b || a === b) return; const key = a + '|' + b + '|' + rel; if (seen.has(key)) return; seen.add(key);
+      const x = { a, b, rel, L: L.id, id: id || null }; (by[a] = by[a] || []).push(x); (by[b] = by[b] || []).push(x); (byLesson[L.id] = byLesson[L.id] || []).push(x); };
     (A0.lessons || []).forEach((L) => (L.stems || []).forEach((p) => add(p[0], p[1], p[2] || L.rels[0])));
-    Object.keys(A0.items).forEach((id) => { const it = A0.items[id]; add(it[2], it[3], it[0]); });
+    Object.keys(A0.items).forEach((id) => { const it = A0.items[id]; add(it[2], it[3], it[0], id); });
     IDX = { by, byLesson, words: Object.keys(by).sort() }; return IDX; }
   const T = () => (state.anlTool = state.anlTool || { q: '', w: null, lk: null, ask: null });
   function openTool(w) { stopClock(); const t = T(); t.ask = null; t.lk = null; if (w) { w = String(w).toLowerCase(); t.w = linkIndex().by[w] ? w : null; t.q = t.w ? '' : w; }
@@ -949,7 +1076,9 @@
     const stems = (L.stems || []).filter((p) => (L.id !== 'family' || (p[2] || L.rels[0]) === x.rel) && words.indexOf(p[0]) < 0 && words.indexOf(p[1]) < 0);
     if (!stems.length) return null; const st = stems[hash('tool|' + x.a + '|' + x.b) % stems.length];
     const others = [...new Set((I.byLesson[x.L] || []).map((y) => y.b))].filter((w) => w !== x.b && w !== x.a && w !== st[0] && w !== st[1]);
-    if (others.length < 2) return null; const h = hash('tool-o|' + x.a + '|' + x.b); const wrong = [others[h % others.length], others[(h >>> 8) % others.length]];
+    if (others.length < 2) return null; const h = hash('tool-o|' + x.a + '|' + x.b); /* an analogy's own wrong answers were read three times; a word of another pair may be true of this one too ("ice is slippery") */
+    const own = x.id && itemOK(x.id) ? D().items[x.id].slice(4).map((y) => String(y).split('|')[0]).filter((w) => w !== st[0] && w !== st[1]) : [];
+    const wrong = own.length >= 2 ? own.slice(0, 2) : [others[h % others.length], others[(h >>> 8) % others.length]];
     if (wrong[0] === wrong[1]) wrong[1] = others[(h % others.length + 1) % others.length];
     const opts = [x.b].concat(wrong); const ord = perm('tool|' + x.a + '|' + x.b, opts.length);
     return { x, a: st[0], b: st[1], srel: st[2] || L.rels[0], c: x.a, opts: ord.map((i) => opts[i]), ans: ord.indexOf(0), picked: null }; }
@@ -1011,6 +1140,7 @@
 .anl-scene,.anl-walk{position:absolute;inset:0;width:100%;height:100%;display:block}
 .anl-paint img{width:100%;height:100%;object-fit:cover;display:block}
 .anl-board.painted .anl-walk{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.anl-stop,.anl-hall{--x:var(--wx);--y:var(--wy)}.anl-gold-n{display:none}
 .anl-stop{--hx:max(32px,var(--hxw,32px));--hy:42px;position:absolute;left:clamp(var(--hx),var(--x),calc(100% - var(--hx)));top:clamp(var(--hy),var(--y),calc(100% - var(--hy)));transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px;min-height:48px;background:none;border:0;padding:0;cursor:pointer;z-index:2}
 .anl-med{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#FFFFFF;color:#3A2A5A;border:3px solid #F2A93B;box-shadow:0 3px 10px rgba(0,0,0,.28)}
 .anl-stop.done .anl-med{background:#F2A93B;color:#FFFFFF;border-color:#FFFFFF}
@@ -1020,9 +1150,11 @@
 .anl-stop.sel .anl-med{outline:4px solid rgba(255,255,255,.95);outline-offset:2px}
 .anl-stop:focus-visible .anl-med{outline:4px solid #3B6FE0;outline-offset:2px}
 .anl-lab{font-family:var(--display);font-weight:800;font-size:12px;line-height:1.1;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92);color:#2A2140;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-@container (max-width:560px){.anl-lab{display:none}.anl-med{width:44px;height:44px}.anl-stop{--hx:32px;--hy:32px}}
+@media (max-width:640px){.anl-board{aspect-ratio:4/3}.anl-stop,.anl-hall{--x:var(--nx);--y:var(--ny)}.anl-gold-n{display:inline}.anl-gold-w{display:none}}
+@container (max-width:560px){.anl-lab{display:none}.anl-med{width:44px;height:44px}.anl-stop{--hx:32px;--hy:32px;min-width:44px;min-height:44px}}
 .anl-me{position:absolute;bottom:calc(100% - 4px);left:50%;transform:translate(-50%,0);width:40px;height:40px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));pointer-events:none}
 .anl-me svg,.anl-me img{width:100%;height:100%}
+@media (max-width:640px){.anl-me{width:28px;height:28px;left:88%;bottom:calc(100% - 17px)}}
 .anl-card{background:var(--paper,var(--bg2));border:1px solid var(--line);box-shadow:var(--sh-rest,none);border-radius:18px;padding:16px 18px;margin-top:12px}
 .anl-hint{color:var(--muted);text-align:center}
 .anl-ctop{display:flex;gap:12px;align-items:flex-start}
@@ -1167,6 +1299,20 @@
 .anl-lcard .anl-cic{grid-row:1/4;width:40px;height:40px;border-radius:12px}
 .anl-lct{font-family:var(--display);font-weight:800;font-size:16px}.anl-lcx{font-size:14px;color:var(--muted)}.anl-lcn{font-size:12px;color:var(--muted)}
 .anl-lcard:hover{border-color:var(--accent)}
+/* today's ten over the map, and the kinds of link met so far */
+.anl-today{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:#23305E;color:#FFFFFF}
+.anl-tdi{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:#F6B93B;color:#1C2440}
+.anl-tdt{flex:1 1 0;min-width:0}.anl-tdt h2{margin:0;font:900 clamp(20px,2.6vw,24px)/1.1 var(--display);letter-spacing:-.02em;color:#FFFFFF}.anl-tdt p{margin:4px 0 0;font-size:15px;line-height:1.3;color:#DDE3FF}
+.anl-tdb{flex:none;min-height:52px;min-width:104px;padding:10px 20px;border:0;border-radius:16px;background:#F6B93B;color:#1C2440;font:900 18px/1.1 var(--display);cursor:pointer}
+.anl-tdb:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}.anl-tdb:active{transform:translateY(1px)}
+.anl-today.done .anl-tdi{background:#8BE04E}.anl-today.done .anl-tdb{background:#3A4A86;color:#FFFFFF}
+@media (max-width:480px){.anl-today{gap:11px;padding:12px}.anl-tdi{width:42px;height:42px}.anl-tdb{min-width:84px;padding:10px 14px;font-size:17px}}
+.anl-kinds{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.anl-kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:center;text-align:left;min-height:68px;padding:11px 12px;border:0;border-radius:16px;background:var(--paper,var(--bg2));color:inherit;cursor:pointer}
+.anl-kind .anl-cic{grid-row:1/3;width:44px;height:44px;border-radius:13px}.anl-kind .anl-lct{align-self:end;line-height:1.15}.anl-kst{align-self:start;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.anl-kind.strong .anl-cic{background:#2E9E5B;color:#FFFFFF}.anl-kind.slip .anl-cic{background:#C77800;color:#FFFFFF}
+.anl-kind:hover .anl-lct{text-decoration:underline;text-underline-offset:3px}.anl-kind:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:480px){.anl-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.anl-kind{grid-template-columns:minmax(0,1fr);padding:12px;align-content:start}.anl-kind .anl-cic{grid-row:auto;margin-bottom:7px}}
 /* ON THE ENGINE KIT'S STAGE (road to 4.5, P3.1/P3.2): the plate, the grain, the HUD and the bands are the kit's
    (saga2.css .sb-stage); these rules only seat the analogy parts on it. Panels stay translucent over the painting —
    a solid card would be the flat white the audit saw (T14). */
@@ -1183,11 +1329,13 @@
 .anl-kit .anl-again{justify-content:flex-start;font-size:15px;margin:0 0 10px}
 /* the two pairs: tiles of one colour each, the blank a hollow one until it is filled */
 .anl-kit .anl-q{display:grid;gap:10px;margin:0;font:900 clamp(18px,5.2cqw,30px)/1.05 var(--sans);letter-spacing:-.025em;text-align:center}
-.anl-pr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+/* two tiles of one width while both words fit; a long word takes the room of a short one, and if there still is none the second goes under the
+   first. Never through a word (acknowledgm / ent): break-word, as the "anywhere" value lets a box be narrower than its word */
+.anl-pr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;width:100%}.anl-pr>span{flex:1 1 0}
 .anl-pr i{font:800 15px/1 var(--sans);letter-spacing:0;color:var(--muted)}
-.anl-kit .anl-q .anl-pr span{display:grid;place-items:center;min-height:64px;padding:8px 10px;border:0;border-radius:16px;background:var(--k3);color:#14161A;overflow-wrap:anywhere}
+.anl-kit .anl-q .anl-pr span{display:grid;place-items:center;min-height:64px;padding:8px 10px;border:0;border-radius:16px;background:var(--k3);color:#14161A;overflow-wrap:break-word;text-align:center}
 .anl-kit .anl-q .anl-pr.two span{background:var(--k1)}
-.anl-kit .anl-q .anl-pr.two .anl-blank{min-width:0;border:3px dashed var(--muted)!important;background:none;color:var(--text)}.anl-kit .anl-q .anl-pr.two .anl-blank.in{border:0!important;background:var(--ok);color:#14161A}
+.anl-kit .anl-q .anl-pr.two .anl-blank{min-width:64px;border:3px dashed var(--muted)!important;background:none;color:var(--text)}.anl-kit .anl-q .anl-pr.two .anl-blank.in{min-width:auto;border:0!important;background:var(--ok);color:#14161A}
 .anl-kit .anl-yes,.anl-kit .anl-miss{margin-top:14px;padding:0;background:none;text-align:left;font:600 17px/1.35 var(--sans);display:grid;gap:8px}
 .anl-kit .anl-yes p,.anl-kit .anl-miss p{line-height:1.35}.anl-kit .anl-why{color:var(--muted);font-size:16px}
 .anl-kit .anl-miss .anl-btn,.anl-kit .anl-yes .anl-btn{justify-self:stretch;width:100%;min-height:58px;margin-top:6px;font-size:21px}
@@ -1201,6 +1349,8 @@
 .anl-kit .anl-opt:nth-child(2) .anl-k{background:var(--k2)}.anl-kit .anl-opt:nth-child(3) .anl-k{background:var(--k3)}.anl-kit .anl-opt:nth-child(4) .anl-k{background:var(--k4)}.anl-kit .anl-opt:nth-child(5) .anl-k{background:var(--k5)}
 .anl-kit .anl-opt.ok{background:var(--ok);color:#14161A}.anl-kit .anl-opt.no{background:var(--fix-tint)}.anl-kit .anl-opt.ok .anl-k{background:#14161A;color:#fff}.anl-kit .anl-opt.no .anl-k{background:var(--bad);color:var(--block)}
 .anl-kit .anl-btn{border:0;font-family:var(--display)}.anl-kit .sg-btn.anl-btn{min-height:64px;border-radius:24px;font-size:24px;font-weight:900}.anl-kit .sg-btn.alt.anl-btn{min-height:56px;font-size:19px}.anl-kit .anl-btn.main{background:var(--btn);color:var(--btn-t)}
+.anl-kit .anl-mean{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 11px;border:0;border-radius:14px;background:var(--soft);color:var(--gi);font:800 16px/1.15 var(--sans);cursor:pointer}
+.anl-means{margin:0;display:grid;gap:7px}.anl-means dt{display:inline;font-weight:900}.anl-means dt::after{content:": "}.anl-means dd{display:inline;margin:0}
 .anl-kit .anl-ttl{margin:0}.anl-kit .anl-time{font:inherit;font-weight:900;color:inherit;min-width:0;text-align:center}.anl-kit .anl-time.low{color:var(--k1)}
 /* the doors: the name in the largest type, one line, the fox, and the field or the rule under it */
 .anl-door{width:min(640px,100%);height:100%;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
@@ -1228,9 +1378,9 @@
 @container sgstage (min-width:900px){.anl-kit .anl-door{align-items:center;text-align:center}.anl-kit .anl-opts.n4,.anl-kit .anl-opts.lines{width:min(760px,100%)}.anl-kit .sg-pal{max-width:640px}
   .anl-kit .anl-lobby .anl-field{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @container sgstage (max-width:600px){.anl-kit .anl-opts{gap:10px 8px}.anl-kit .anl-opt{min-height:50px;padding:6px 10px 6px 8px;gap:9px;font-size:16px}.anl-kit .anl-opt.line{font-size:15px;min-height:52px}.anl-kit .anl-k{width:32px;height:32px;font-size:16px}
-  .anl-kit .anl-card{padding:14px}.anl-kit .anl-q .anl-pr span{min-height:56px}.anl-pr{gap:7px}.anl-kit .anl-held .anl-q .anl-pr span{min-height:42px;font-size:18px}.anl-kit .anl-yes,.anl-kit .anl-miss{font-size:16px;margin-top:10px;gap:6px}.anl-kit .anl-why{font-size:15px}}
+  .anl-kit .anl-card{padding:14px}.anl-kit .anl-q .anl-pr span{min-height:56px;padding:8px 7px}.anl-pr{gap:7px}.anl-kit .anl-held .anl-q .anl-pr span{min-height:42px;font-size:18px}.anl-kit .anl-opts:not(.lines){display:flex;flex-wrap:wrap}.anl-kit .anl-opts:not(.lines) .anl-opt{flex:1 1 calc(50% - 4px);min-width:min-content}.anl-kit .anl-ow{overflow-wrap:break-word}.anl-kit .anl-opts:has(.wrong) .dim{display:none}.anl-kit .anl-yes,.anl-kit .anl-miss{font-size:16px;margin-top:10px;gap:6px}.anl-kit .anl-why{font-size:15px}}
 /* THE REASONING ROUNDS: the hall pin on the board, the hall bar under it, the headliner's seat, Theo's notebook */
-.anl-hall{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;background:none;border:0;padding:0;cursor:pointer;z-index:2;color:inherit}
+.anl-hall{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;min-height:52px;background:none;border:0;padding:0;cursor:pointer;z-index:2;color:inherit}
 .anl-hmed{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2B2350;color:#FFD98A;border:3px solid #FFD98A;box-shadow:0 3px 10px rgba(0,0,0,.32)}
 .anl-hall.done .anl-hmed{background:#5B3FB0}
 .anl-hall:focus-visible .anl-hmed{outline:4px solid #3B6FE0;outline-offset:2px}
@@ -1259,7 +1409,7 @@
 
   /* ------------------------------------------------------------------ the door */
   const API = { open, openRoute, view, beeView, openBee, stop, route, act, beeAct, beeBest, toolView, openTool, toolRoute, toolAct, here: () => { const h = here(); return h ? { region: h.r.id, name: h.r.name } : null; },
-    _question: question, _bridge: bridgeQ, _linkLine: linkLine, _safeIds: safeIds, _bandIds: bandIds, _beePool: beePool, _itemBand: itemBand,
+    _question: question, _twin: twinQ, _today: todayIds, _kinds: kindsOpen, _stands: kindStands, _clear: CLEAR, _oneway: ONEWAY, _bridge: bridgeQ, _linkLine: linkLine, _safeIds: safeIds, _bandIds: bandIds, _beePool: beePool, _itemBand: itemBand,
     _hallSeats: hallSeats, _halls: HALLS, _noteLines: noteLines };
   W.SB_ANL = API;
   try { Object.assign(app, { anl: (a) => act(a), anlBee: (a) => beeAct(a), anlTool: (a) => toolAct(a), anlToolType: (v) => toolType(v), anlToolKey: (e) => toolKey(e) }); } catch (e) {}

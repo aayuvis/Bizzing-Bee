@@ -24,7 +24,8 @@ function fitCheck() {
   const label = (e) => { const c = typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : e.tagName.toLowerCase();
     return c + ' "' + (e.innerText || e.value || e.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim().slice(0, 28) + '"'; };
   const shown = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const cs = getComputedStyle(x);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false;
+      if (cs.position === 'absolute' && cs.clip === 'rect(0px, 0px, 0px, 0px)') return false; /* the screen reader's own words, clipped to nothing on purpose */ } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const fixedish = (e) => { for (let x = e; x && x !== root; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
   const isBox = (e) => { if (e === root) return true; const cs = getComputedStyle(e);
     if (/^(BUTTON|INPUT|SECTION|ASIDE|NAV|A)$/.test(e.tagName)) return true;
@@ -33,6 +34,9 @@ function fitCheck() {
       || cs.overflowX !== 'visible' || cs.overflowY !== 'visible'; };
   const boxOf = (e) => { for (let x = e; x; x = x.parentElement) { if (isBox(x)) return x; if (x === root) return root; } return root; };
   const inside = (r, b) => r.left >= b.left - T && r.right <= b.right + T && r.top >= b.top - T && r.bottom <= b.bottom + T;
+  /* the part of a line a scrolling area shows: what is scrolled out of it is on top of nothing */
+  const scrolled = (e, r) => { let q = { ...r }; for (let x = e.parentElement; x && x !== root; x = x.parentElement) { if (!/auto|scroll/.test(getComputedStyle(x).overflowY)) continue; const b = x.getBoundingClientRect();
+      q = { left: q.left, right: q.right, top: Math.max(q.top, b.top), bottom: Math.min(q.bottom, b.bottom) }; if (q.bottom - q.top < 0.5) return null; } return q; };
   const texts = [];
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /\S/.test(n.nodeValue) && n.parentElement && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) ? 1 : 2 });
   let n;
@@ -50,7 +54,7 @@ function fitCheck() {
     for (const r of lines) {
       if (!inside(r, br)) bad.push(`text "${n.nodeValue.trim().slice(0, 30)}" spills out of ${label(box)} (${Math.round(r.left)}–${Math.round(r.right)} × ${Math.round(r.top)}–${Math.round(r.bottom)} in ${Math.round(br.left)}–${Math.round(br.right)} × ${Math.round(br.top)}–${Math.round(br.bottom)})`);
       if (r.right > vw + T || r.left < -T) bad.push(`text "${n.nodeValue.trim().slice(0, 30)}" runs off the screen`);
-      texts.push({ r, n, fixed: fixedish(el) });
+      const seen = scrolled(el, r); if (seen) texts.push({ r: seen, n, fixed: fixedish(el) });
     }
     const re = /\S+/g; let m;
     while ((m = re.exec(n.nodeValue))) {
