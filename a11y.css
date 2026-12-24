@@ -91,9 +91,6 @@ html[data-mode="dusk"] .bz-btn:not(.buy){color:var(--text)}
   a[href="privacy.html"]:not(.bz-dr-row){display:inline-block;padding:13px 6px}
   /* P3.10: a level chip in a game's title keeps its hit area (the title clipped it), and the bee's way out is 44px */
   .sg-st-title:has(.sb-lvchip){overflow:visible}
-  .mb-back,.mb-back2{min-height:44px}
-  .sb-stage.mb-stage .sg-st-stat .mb-back{position:relative}
-  .sb-stage.mb-stage .sg-st-stat .mb-back::after{content:"";position:absolute;inset:-7px -10px}
 }
 /* P3.11, the family top bar on a phone (☰ included): the ☰, the logo, the coins, the look, the lock and the child switcher
    keep the boxes the family's shell-check knows and gain an invisible 44px hit area each; the logo and the lock step aside

@@ -12950,6 +12950,26 @@
   {
    "w": "étouffée",
    "d": "a Cajun dish of shellfish smothered in a rich, buttery, well-seasoned sauce"
+  },
+  {
+   "w": "evert",
+   "d": "to turn something inside out"
+  },
+  {
+   "w": "sills",
+   "d": "the flat ledges along the bottom of windows or doorways"
+  },
+  {
+   "w": "yogi",
+   "d": "a person who has practiced yoga deeply for many years"
+  },
+  {
+   "w": "yogin",
+   "d": "a person devoted to the practice of yoga"
+  },
+  {
+   "w": "yogis",
+   "d": "people who have practiced yoga deeply for many years"
   }
  ],
  "sentences": [
@@ -16044,6 +16064,14 @@
   {
    "w": "zygolith",
    "s": "The scientist found a zygolith among the fossils in the deep-sea mud."
+  },
+  {
+   "w": "sills",
+   "s": "Grandma lined the window sills with pots of basil and mint."
+  },
+  {
+   "w": "yogi",
+   "s": "The old yogi sat perfectly still and breathed slowly for an hour."
   }
  ],
  "partitionHole": "The sweep divided 75,645 words among 76 reviewers BY POSITION, so inflections of one word went to different readers: catamites was struck and catamite kept. These 20 are the survivors of that split, found by a pass over the finished result. Any future sweep partitioned the same way needs the same pass — the packets cannot see each other.",
