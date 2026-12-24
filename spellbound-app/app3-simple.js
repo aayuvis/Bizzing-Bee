@@ -138,10 +138,27 @@ const sbsQuizBar = () => { const q = state.tq, n = (q.items || []).length || 1, 
    list. Now the region's painting stands behind a path of honeycomb cells: gold and ticked where the child has walked, their
    own avatar on the cell they stand at, locked ahead. ONE tap on a cell walks that stop (app3-walk.js) — no page of
    choices between. Same nodes, same locks (sbsRoad). Names stand on solid cards, never on the painting. */
-const SBS_STEP = 124;
-const sbsHex = (cls, inner) => `<span class="sbs-hex ${cls}"><svg viewBox="0 0 76 86" aria-hidden="true"><path d="M38 6 70 24.5v37L38 80 6 61.5v-37z"/></svg><span class="sbs-hi">${inner}</span></span>`;
+/* THE CELLS (owner, 24 Dec 2026: "Make the hexagons smaller and more interesting"). They were flat grey slabs, 84px wide, each with the
+   same lock in it. A cell is 56px now, a solid block with a thick lower edge, and it shows WHAT ITS STOP IS, locked or not: the letters
+   the stop's own title names ("-tion", "ph", "graph"), found by rule. SBS_G has the stops whose title names none: letters their own words
+   carry (al- in algebra and almanac), or a mark after a '*' — one of the app's icons, or a path of its own, which takes the place of the
+   grid iconSVG draws for a name it does not know. THE STATE IS NEVER COLOUR ALONE: a badge at the corner (a tick, a lock, a play mark; the
+   stop the child stands on carries its letters there), honey in a walked cell, wax on a locked one. A checkpoint is a round seal with a
+   flag. The rim wears the region's own colour. SBS_STEP and SBS_NOW are a row's height, in the CSS and in the path. Guard: tests/learn-road.cjs. */
+const SBS_STEP = 80, SBS_NOW = 142;
+const SBS_HUE = [342, 267, 17, 211, 160, 186, 230, 315, 352];   /* the nine regions' own colours: lollipop pink, wisteria, brick, storm blue, patina, sea, slate, paper lilac, curtain red */
+const SBS_G = { u1: '*trophy', u2: 'abc', u3: 'a-e', u4: 'syl·la', u5: 'str', u7: 'oa', u9: '*M4 13v5M11 5v13h2V5zM20 13v5', u10: 'ə', u11: '?', u15: 'tt', u16: 'ce', u21: '*volume', u22: '*M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', u23: '*user',
+  u50: 'tri-', u71: 'mit', u74: 'tain', u80: '-et', u83: '*music', u84: 'al-', u85: '-illa', u86: 'kara-', u87: 'sch-', u88: '-ma', u89: 'sk-', u90: '-een',
+  u91: '*users', u92: '≠', u93: '*user', u94: '*M3 12h7l5-6h5M10 12l5 6h5M17 3l3 3-3 3M17 15l3 3-3 3', u95: 'é', u96: '*eyeoff', u97: '*M2.5 12h4l3-8 5 16 3-8h4', u98: '*M9 3h6M10 3v6L5 20h14L14 9V3M7.5 15h9', u99: '*palette',
+  u100: '*M7 3v18M4 3v4c0 4 6 4 6 0V3M17 21V3c-4 3-4 9 0 10', u101: '*globe', u102: '*M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z', u103: '*bolt', u104: '*timer', u105: '*M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', u106: '*bulb', u107: '*steps',
+  u108: '*quote', u109: '*sun', u110: '*M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4', u111: '*M3 9l9-6 9 6zM6 9v11M12 9v11M18 9v11M3 20h18', u112: '*sprout', u113: 'why?', u117: '*M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8.5 14c2 3 5 3 7 0M9 9v.1M15 9v.1',
+  u118: 'soph', u119: 'fort', u121: 'soci', u122: '*M3 6c6 2 12 2 18 0 0 8-2 13-9 13S3 14 3 6zM7 11h3M14 11h3', u123: '*M4 5h16v11h-9l-5 4v-4H4z', u124: 'ə', u125: '44', u126: '*crown', u127: '*heart', u128: '*globe' };
+const sbsGlyph = (n) => n.kind === 'chk' ? '*flag' : SBS_G[n.id] || ((n.title + ' ' + n.sub).match(/(?:^| )(-[a-z]+-?|[a-z]+-(?![a-z])|[a-z]+(?= [/(=]| as |,))/) || [])[1] || '*book';
+const sbsMark = (g) => g[0] === '*' ? sbsIc(g.slice(1), 28, 2.4).replace(/<rect.*>(?=<)/, `<path d="${g.slice(1)}"/>`) : `<b style="--g:${42 / [...g].reduce((n, x) => n + ('-ilfrt·'.includes(x) ? .38 : .6), .15)}px">${esc(g)}</b>`;
+const sbsHex = (cls, inner, tag, chk) => { const f = (k) => chk ? `<circle class="${k}" cx="28" cy="32" r="23.5"/>` : `<path class="${k}" d="M28 4.3 52 18.2v27.6L28 59.7 4 45.8V18.2z"/>`;
+  return `<span class="sbs-hex ${cls}${chk ? ' chk' : ''}"><svg viewBox="0 0 56 70" aria-hidden="true">${f('e') + f('f') + f('i')}<path class="s" d="M12 21.5 24 14.6"/><path class="d" d="M15.5 56v8M24 59v3M42 56v5"/></svg><span class="sbs-hi">${inner}</span><span class="sbs-bd">${tag}</span></span>`; };
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
-const sbsRoadName = (t) => { let s = String(t || ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); const L = s.split(' / '); return stopName(L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s); };
+const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
 const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
 function sbsLearn(c){
@@ -152,12 +169,12 @@ function sbsLearn(c){
   const act = R.acts.find((a) => a.id === sel) || R.acts[0] || {};
   const ns = R.nodes.filter((n) => n.act === act.id), half = sbsHalf(c);
   /* the path: from cell to cell, one on each side of the road, in the road's own 0–100 width */
-  const X = (i) => (i % 2 ? 80 : 20), Y = (i) => SBS_STEP * (i + .5), H = SBS_STEP * ns.length;
-  const line = (to) => ns.slice(0, to + 1).map((n, i) => i ? `C${X(i - 1)} ${Y(i - 1) + SBS_STEP * .62} ${X(i)} ${Y(i) - SBS_STEP * .62} ${X(i)} ${Y(i)}` : `M${X(0)} ${Y(0)}`).join(' ');
+  let H = 0; const X = (i) => (i % 2 ? 80 : 20), Y = ns.map((n) => { const h = n.now ? SBS_NOW : SBS_STEP; H += h; return H - h / 2; });
+  const line = (to) => ns.slice(0, to + 1).map((n, i) => { const d = i ? (Y[i] - Y[i - 1]) * .62 : 0; return i ? `C${X(i - 1)} ${Y[i - 1] + d} ${X(i)} ${Y[i] - d} ${X(i)} ${Y[i]}` : `M${X(0)} ${Y[0]}`; }).join(' ');
   let done = -1; ns.forEach((n, i) => { if((n.walked || n.now) && done === i - 1) done = i; });
   const rows = ns.map((n, i) => { const chk = n.kind === 'chk', name = sbsRoadName(n.title), side = i % 2 ? ' r' : '';
-    const hex = n.now ? sbsHex('now', `<span class="sbs-hav">${(() => { try{ return avatarSVG(c.avatar, 46); }catch(e){ return ''; } })()}</span>`)
-      : sbsHex(n.walked ? 'walked' : !n.open ? 'locked' : chk ? 'chk' : 'open', n.walked ? sbsIc('check', 30, 3) : !n.open ? sbsIc('lock', 24, 2.2) : chk ? sbsIc('flag', 26, 2.2) : `<b>${i + 1}</b>`);
+    const mark = sbsMark(sbsGlyph(n)), hex = n.now ? sbsHex('now', `<span class="sbs-hav">${(() => { try{ return avatarSVG(c.avatar, 46); }catch(e){ return ''; } })()}</span>`, mark, chk)
+      : sbsHex(n.walked ? 'walked' : n.open ? 'open' : 'locked', mark, sbsIc(n.walked ? 'check' : n.open ? 'play' : 'lock', 14, 3), chk);
     if(n.now){ const on = half && half.uid === n.id; return `<div class="sbs-row sbs-now${side}" data-k="${n.k}">
       <button class="sbs-cell" data-act="simpleStop" data-arg="${n.k}" tabindex="-1" aria-hidden="true">${hex}</button>
       <div class="sbs-name"><b>${esc(name)}</b>${sbsGo(on ? 'Carry on' : 'Start', 'simpleStop', n.k, (on ? 'Carry on: ' : 'Start: ') + name)}</div></div>`; }
@@ -172,7 +189,7 @@ function sbsLearn(c){
   if(state.sSpot !== false){ state.sSpot = false; Promise.resolve().then(sbsSpot); }
   return `<div class="sbs-page">
     ${sbsLearnHead()}
-    <section class="sbs-road" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
+    <section class="sbs-road" style="--ra:hsl(${SBS_HUE[R.acts.indexOf(act)]} 50% 46%)" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
       <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy"></div>
       <p class="sbs-place"><b>${esc(sbsActName(act))}</b></p>
       <div class="sbs-path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(ns.length - 1)}"/>${done > 0 ? `<path class="gold" d="${line(done)}"/>` : ''}</svg>${rows}</div>
@@ -214,15 +231,14 @@ function sbsReview(c){
 /* A tile is a door: the picture its full-app card wears, its name, one quiet word. A door that comes with the plan says
    so quietly (never a price); the tap is the full app's own, so its lock, gate or PIN stands. */
 function sbsTile(o){
-  const lock = !!o.lock, V = window.SB_ASSET_V ? '?v=' + window.SB_ASSET_V : '';
-  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
+  const lock = !!o.lock, V = window.SB_ASSET_V || '';
+  const top = `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">`;
   const sub = lock ? 'Family plan' : o.sub || '';
   return `<button class="sbs-tile${lock ? ' locked' : ''}" data-act="${o.act}"${o.arg ? ` data-arg="${escA(o.arg)}"` : ''} data-door="${escA(o.k)}"${lock ? ` aria-label="${escA(o.name + ' — comes with the family plan')}"` : ''}>
     <span class="sbs-tp" aria-hidden="true">${top}</span><span class="sbs-tt"><b>${esc(o.name)}</b>${sub ? `<span>${lock ? sbsIc('lock', 14) : ''}${esc(sub)}</span>` : ''}</span></button>`; }
 function sbsExplore(){
   const has = (f) => { try{ return !window.SB_ENT || SB_ENT.has(f); }catch(e){ return true; } };
-  const games = playCardsShown().map((o) => { const pic = playCardPicture(o, false), live = playCardLive(o);
-    return sbsTile({ k: o.k, name: playCardName(o.k), act: 'playCard', arg: o.k, sub: live ? o.tag : 'Coming', pic, grad: (PLAY_ART[o.k] || {}).grad, face: pic ? '' : playCardFace(o, 76, 64) }); }).join('');
+  const games = playCardsShown().map((o) => sbsTile({ k: o.k, name: playCardName(o.k), act: 'playCard', arg: o.k, sub: playCardLive(o) ? o.tag : 'Coming', pic: playCardPicture(o) })).join('');
   const lib = LIB_DOORS.map(([name, act, arg, art, plan]) => sbsTile({ k: 'lib-' + art, name, act, arg, pic: 'app-art/lib-' + art + '.webp', lock: !!plan && !has('trainTools') }));
   lib.push(sbsTile({ k: 'books', name: 'The Book Series', act: 'openBooks', pic: 'app-art/lib-books.webp', lock: !has('books') }));
   if(anlOpen()) lib.push(sbsTile({ k: 'analogy', name: 'Analogies', act: 'setNav', arg: 'analogy', pic: 'app-art/anl-ponds.webp' }));
@@ -381,21 +397,26 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs[data-sbs-look="dusk"] .sbs-paint img{filter:brightness(.55) saturate(.9)}
 .sbs-place{position:relative;display:flex;justify-content:center;margin:0;padding:18px 16px 4px}.sbs-place b{max-width:100%;padding:9px 18px;border-radius:14px;background:var(--s-surf);font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:21px;line-height:1.15;text-align:center}
 .sbs-path{container-type:inline-size;position:relative;max-width:560px;margin:0 auto 14px}.sbs-path>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.sbs-path path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.sbs-path .bed{stroke:#fff;stroke-opacity:.82;stroke-width:15}.sbs[data-sbs-look="dusk"] .sbs-path .bed{stroke:#2A2E37;stroke-opacity:.9}.sbs-path .gold{stroke:var(--s-acc);stroke-width:9}
-.sbs-row{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:124px;padding:0 10px 0 calc(20% - 42px);border:0;background:none;color:var(--s-ink);font:inherit;text-align:left;cursor:pointer}
-.sbs-row.r{flex-direction:row-reverse;padding:0 calc(20% - 42px) 0 10px;text-align:right}
+.sbs-path path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.sbs-path .bed{stroke:#FFF6DC;stroke-opacity:.85;stroke-width:8;stroke-dasharray:0 17}.sbs-path .gold{stroke:var(--s-acc);stroke-width:10}
+.sbs-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:${SBS_STEP}px;padding:0 10px 0 calc(20% - 28px);border:0;background:none;color:var(--s-ink);font:inherit;text-align:left;cursor:pointer}
+.sbs-row.r{flex-direction:row-reverse;padding:0 calc(20% - 28px) 0 10px;text-align:right}
 .sbs-cell{flex-shrink:0;display:block;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-.sbs-hex{position:relative;display:block;width:84px;height:95px}.sbs-hex svg{display:block;width:100%;height:100%}.sbs-hex>svg path{fill:var(--s-surf);stroke:var(--s-surf);stroke-width:9;stroke-linejoin:round;vector-effect:none}
-.sbs-hi{position:absolute;inset:0;display:grid;place-items:center;color:var(--s-ink)}.sbs-hi svg{width:auto;height:auto}.sbs-hi b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:30px;line-height:1}
-.sbs-hex.walked>svg path{fill:#F5B01A;stroke:#F5B01A}.sbs-hex.walked .sbs-hi{color:#3A2100}
-.sbs-hex.chk>svg path{fill:#4A35B8;stroke:#4A35B8}.sbs-hex.chk .sbs-hi{color:#fff}
-.sbs-hex.locked>svg path{fill:#D9DDE4;stroke:#D9DDE4}.sbs-hex.locked .sbs-hi{color:#5A6270}.sbs[data-sbs-look="dusk"] .sbs-hex.locked>svg path{fill:#2A2E37;stroke:#2A2E37}.sbs[data-sbs-look="dusk"] .sbs-hex.locked .sbs-hi{color:#A6ADB8}
-.sbs-hex.now{width:94px;height:106px}.sbs-now .sbs-cell{margin:0 -5px}.sbs-hex.now>svg path{fill:var(--s-surf);stroke:var(--s-acc)}.sbs-hav{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
+.sbs-hex{--rim:var(--ra);--wall:color-mix(in srgb,var(--rim) 66%,#2A1500);--in:#FFF9EA;--gl:#2B1A08;position:relative;display:block;width:56px;height:70px;color:var(--gl)}.sbs-hex>svg{display:block;width:100%;height:100%;overflow:visible}
+.sbs-hex>svg>*{fill:currentColor;stroke:currentColor;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}.sbs-hex .e{color:var(--wall);transform:translateY(6px)}.sbs-hex .f{color:var(--rim)}.sbs-hex .i{color:var(--in);transform:translate(6.7px,7.7px) scale(.76)}
+.sbs-hex circle:is(.e,.f){stroke-width:9;stroke-dasharray:0 9.23}.sbs-hex .s{color:#fff;opacity:.8;stroke-width:3}.sbs-hex .d{color:#0000;stroke-width:5}.sbs-hex.walked .d{color:var(--rim)}
+.sbs-hi{position:absolute;inset:0 0 6px;display:grid;place-items:center}.sbs-hex b{font-family:var(--s-display);font-size:clamp(13px,var(--g),27px);font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap}:root[data-font="easy"] .sbs-hex b{font-weight:500;letter-spacing:-.05em}
+.sbs-hex.chk .sbs-hi path{fill:currentColor}
+.sbs-bd{position:absolute;left:var(--o,-6px);bottom:3px;display:grid;place-items:center;min-width:23px;height:23px;border-radius:12px;background:#fff;color:#85601F;box-shadow:0 2px 0 var(--wall)}.sbs-row.r .sbs-bd{left:auto;right:var(--o,-6px)}
+.sbs-hex.walked{--rim:#F5B01A;--in:#FFCB45;--gl:#3A2100}.sbs-hex.walked .sbs-bd{color:#1B7C44}
+.sbs-hex.locked{--rim:#F4D793;--wall:color-mix(in srgb,var(--ra) 60%,#B98A3C);--in:#FBEBC2;--gl:#85601F}
+.sbs[data-sbs-look="dusk"] .sbs-hex.locked{--rim:#DDBD78;--in:#EBD6A4;--gl:#6B4B10}
+.sbs-hex.now{--rim:var(--s-acc);--in:var(--s-surf);width:74px;height:92px}.sbs-now .sbs-cell{margin:0 -9px}.sbs-hav{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
+.sbs-now .sbs-bd{--o:0px;bottom:0;min-width:30px;height:28px;padding:0 6px;border-radius:14px;color:#2B1A08}.sbs-now .sbs-bd b{font-size:16px}.sbs-now .sbs-bd svg{width:18px;height:18px}
 .sbs-name{display:block;min-width:0;padding:9px 14px;border-radius:14px;background:var(--s-surf)}.sbs-name b{display:block;text-wrap:balance;font-size:17px;line-height:1.2;font-weight:800}
-@container (max-width:290px){.sbs-row:not(.sbs-now) .sbs-name{padding:8px 9px}}
 .sbs-row.locked{cursor:default}.sbs-row.locked .sbs-name{background:color-mix(in srgb,var(--s-surf) 88%,var(--s-surf2))}.sbs-row.locked .sbs-name b{color:var(--s-muted);font-weight:700}
-.sbs-row.sbs-now{cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
+.sbs-row.sbs-now{height:${SBS_NOW}px;cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
 .sbs-row.sbs-now .sbs-go{min-height:50px;padding:0 24px}
+@container (max-width:290px){.sbs-row .sbs-name.sbs-name{padding:7px 9px}.sbs-row .sbs-name.sbs-name b{font-size:15.5px}}
 .sbs-row:focus-visible{outline:none}.sbs-row:focus-visible .sbs-name{outline:3px solid var(--s-acc);outline-offset:3px}
 @media (min-width:700px){.sbs-name b{font-size:19px}.sbs-row.sbs-now .sbs-name b{font-size:22px}}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-hex.now{animation:sbs-hop 2.4s ease-in-out infinite}}@keyframes sbs-hop{50%{transform:translateY(-6px)}}
@@ -409,7 +430,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 @media (min-width:600px){.sbs-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}}
 .sbs-tile{display:flex;flex-direction:column;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--s-surf);color:var(--s-ink);text-align:left;font:inherit;cursor:pointer}
 .sbs-tp{display:block;width:100%;aspect-ratio:16/9;background:var(--s-surf2);overflow:hidden}.sbs-tp img{display:block;width:100%;height:100%;object-fit:cover}
-.sbs-tp{position:relative}.sbs-face{position:absolute;inset:0;display:grid;place-items:center}.sbs-tp .sbs-face img{position:absolute;inset:6px 0;height:calc(100% - 12px);object-fit:contain}.sbs-tile.locked .sbs-tp{filter:saturate(.45) brightness(.86)}
+.sbs-tile.locked .sbs-tp{filter:saturate(.45) brightness(.86)}
 .sbs-tt{display:flex;flex-direction:column;gap:2px;padding:11px 12px 13px}.sbs-tt b{font-size:16px;line-height:1.2;font-weight:800}
 .sbs-tt span{display:flex;align-items:center;gap:5px;color:var(--s-muted);font-size:14px;line-height:1.3}
 .sbs-chips{display:flex;flex-wrap:wrap;gap:8px}

@@ -23,7 +23,10 @@
    H hears, Enter goes on, Esc closes. A miss holds on its card, like every drill. No Math.random. No streak: the week's
    bars show what was done, and an empty day is just an empty day.
 
-   Guard: tests/swipe-cards.cjs. */
+   THE HAND AND THE LOOK ARE LENT to the cards of a child's own list (app3-lists.js, `SB_SWIPE.lend`): the same push, buttons, keys and
+   fit, over a pile that is not the day's. While the host's pile is up none of the round's own code runs, and c.swipe is not read or made.
+
+   Guard: tests/swipe-cards.cjs; the lent pile: tests/my-lists.cjs. */
 
 const SW_N = 12, SW_MAX = 4, SW_BACK = 3;
 /* every line a spelling card prints: a word among them is never asked (today.js's rule) */
@@ -34,6 +37,9 @@ const SW_ASK = ['quiz', 'play'], SW_WORD = ['hook', 'origin', 'word', 'spotlight
 /* the order of a round: a thing to read, a thing to do; the first is the word of the hour, the last is one to do */
 const SW_PLAN = 'RSQRSQRSQRSQ';
 
+/* the pile on the screen that is not the day's: { on, can(d), turn(d), hear } (SB_SWIPE.lend) */
+let _swLent = null;
+const swLent = () => (state.nav !== 'swipe' && _swLent && _swLent.on() ? _swLent : null), swShown = () => state.nav === 'swipe' || !!swLent();
 const swKid = () => { try{ return active(); }catch(e){ return null; } };
 const swSave = () => { try{ save(); }catch(e){} };
 const swDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
@@ -106,15 +112,17 @@ function swPick(i){ const S = swRec(), x = swCard(S); i = +i; if(!swAsks(x) || !
   swSave(); render(); if(x.g) setTimeout(() => { if(state.nav === 'swipe' && swCard(swRec()) === x) try{ say(x.w); }catch(e){} }, 350); swFocus(); }
 let _swFly = 0;
 /* the card leaves the pile the way it was pushed, then the next one is on top */
-function swTurn(d, way){ const S = swRec(); if(!swOpen(S) || _swFly) return; if(d < 0 && S.at === 0) { swRest(); return; }
-  const go = () => { _swFly = 0; const x = swCard(S); if(!x || state.nav !== 'swipe') return;
+function swTurn(d, way){ const H = swLent(); if(H){ if(_swFly) return; if(!H.can(d)){ swRest(); return; } swLeave(d, way, () => { if(swLent() === H) H.turn(d); }); return; }
+  const S = swRec(); if(!swOpen(S) || _swFly) return; if(d < 0 && S.at === 0) { swRest(); return; }
+  const go = () => { const x = swCard(S); if(!x || state.nav !== 'swipe') return;
     if(d > 0){ if(!x.done){ x.done = 1; S.n = (S.n || 0) + 1; } S.at++; if(S.at >= S.cards.length) swEnd(S); } else S.at--;
     _swNew = d > 0 ? 'up' : 'back'; swSave(); render(); swFocus(); };
-  const el = document.querySelector('.sw-top'), still = !el || state.a11yMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+  swLeave(d, way, go); }
+function swLeave(d, way, then){ const go = () => { _swFly = 0; then(); }, el = document.querySelector('.sw-top'), still = !el || state.a11yMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
   if(still){ go(); return; } _swFly = 1; el.style.transform = ''; el.classList.remove('sw-in', 'sw-back'); el.classList.add('sw-out-' + (way || (d > 0 ? 'u' : 'd'))); setTimeout(go, 190); }
 function swEnd(S){ if(S.end) return; S.end = 1; const q = S.cards.filter((x) => x.o && x.a != null), right = q.filter((x) => x.r).length; swBuzz('level');
   if(q.length) try{ logActivity('swipe', 'Swipe cards', { done: q.length, right, coins: S.coins || 0 }, []); }catch(e){} }
-function swFocus(){ setTimeout(() => { try{ if(state.nav !== 'swipe' || state.settingsOpen) return; const b = document.querySelector('.sw .sw-next'); if(b) b.focus({ preventScroll: true }); }catch(e){} }, 30); }
+function swFocus(){ setTimeout(() => { try{ if(!swShown() || state.settingsOpen) return; const b = document.querySelector('.sw .sw-next'); if(b) b.focus({ preventScroll: true }); }catch(e){} }, 30); }
 
 /* ------------------------------------------------------------------ drawing */
 let _swNew = 'up', _swSeen = '';
@@ -182,24 +190,24 @@ function swFit(){ try{ document.querySelectorAll('.sw-top').forEach((el) => { co
 let _swD = null, _swAte = 0;
 const swTopEl = () => document.querySelector('.sw-top:not(.sw-fin)');
 function swRest(){ const el = swTopEl(); if(el){ el.classList.add('sw-rest'); el.style.transform = ''; el.classList.remove('lean-0', 'lean-1'); setTimeout(() => { try{ el.classList.remove('sw-rest'); }catch(e){} }, 220); } }
-window.addEventListener('pointerdown', (e) => { _swD = null; if(state.nav !== 'swipe' || state.settingsOpen || (e.button && e.button > 0) || !e.isPrimary) return; const el = swTopEl(), pile = el && el.closest('.sw'); if(!pile || !pile.contains(e.target)) return; _swD = { x: e.clientX, y: e.clientY, t: Date.now(), on: 0, id: e.pointerId }; }, true);
+window.addEventListener('pointerdown', (e) => { _swD = null; if(!swShown() || state.settingsOpen || (e.button && e.button > 0) || !e.isPrimary) return; const el = swTopEl(), pile = el && el.closest('.sw'); if(!pile || !pile.contains(e.target)) return; _swD = { x: e.clientX, y: e.clientY, t: Date.now(), on: 0, id: e.pointerId }; }, true);
 window.addEventListener('pointermove', (e) => { const D = _swD; if(!D || e.pointerId !== D.id) return; const dx = e.clientX - D.x, dy = e.clientY - D.y; if(!D.on && Math.hypot(dx, dy) < 9) return; D.on = 1;
-  const el = swTopEl(); if(!el || _swFly) return; const two = swAsks(swCard(swRec())) && el.dataset.k === 'two', z = parseFloat(getComputedStyle(document.getElementById('root')).zoom) || 1; el.classList.remove('sw-in', 'sw-back');
+  const el = swTopEl(); if(!el || _swFly) return; const two = !swLent() && swAsks(swCard(swRec())) && el.dataset.k === 'two', z = parseFloat(getComputedStyle(document.getElementById('root')).zoom) || 1; el.classList.remove('sw-in', 'sw-back');
   el.style.transform = `translate(${dx / z}px,${dy / z}px) rotate(${Math.max(-9, Math.min(9, dx / 22))}deg)`;
   el.classList.toggle('lean-0', two && dx < -40 && Math.abs(dx) > Math.abs(dy)); el.classList.toggle('lean-1', two && dx > 40 && Math.abs(dx) > Math.abs(dy)); }, true);
 function swUp(e){ const D = _swD; _swD = null; if(!D || !D.on || e.pointerId !== D.id) return; _swAte = Date.now(); const dx = e.clientX - D.x, dy = e.clientY - D.y, fast = Date.now() - D.t < 300, far = (v) => Math.abs(v) > (fast ? 45 : 85), side = Math.abs(dx) > Math.abs(dy);
   if(e.type === 'pointercancel' || !far(side ? dx : dy)){ swRest(); return; }
-  const x = swCard(swRec()); if(side && x && x.k === 'two' && swAsks(x)){ swRest(); swPick(dx < 0 ? 0 : 1); return; }
+  const x = swLent() ? null : swCard(swRec()); if(side && x && x.k === 'two' && swAsks(x)){ swRest(); swPick(dx < 0 ? 0 : 1); return; }
   const on = side ? dx < 0 : dy < 0; swTurn(on ? 1 : -1, side ? (on ? 'l' : 'r') : (on ? 'u' : 'd')); }
 window.addEventListener('pointerup', swUp, true); window.addEventListener('pointercancel', swUp, true);
 /* the end of a drag that began on a button is not a tap on it */
-window.addEventListener('click', (e) => { if(_swAte && Date.now() - _swAte < 350 && state.nav === 'swipe'){ _swAte = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+window.addEventListener('click', (e) => { if(_swAte && Date.now() - _swAte < 350 && swShown()){ _swAte = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 /* a wheel or a trackpad turns one card a push */
 let _swWheel = 0;
-window.addEventListener('wheel', (e) => { if(state.nav !== 'swipe' || !swTopEl() || Math.abs(e.deltaY) < 24 || Date.now() - _swWheel < 520) return; _swWheel = Date.now(); swTurn(e.deltaY > 0 ? 1 : -1); }, { passive: true });
-window.addEventListener('keydown', (e) => { try{ if(state.nav !== 'swipe' || state.screen !== 'app' || state.settingsOpen || state.pinDlg || document.querySelector('[data-trap]') || e.ctrlKey || e.metaKey || e.altKey) return;
-  const S = swRec(), x = swCard(S), k = e.key, own = () => e.preventDefault();
-  if(k === 'Escape'){ own(); app.simpleBack(); return; } if(!x) return; const ask = swAsks(x);
+window.addEventListener('wheel', (e) => { if(!swShown() || !swTopEl() || Math.abs(e.deltaY) < 24 || Date.now() - _swWheel < 520) return; _swWheel = Date.now(); swTurn(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+window.addEventListener('keydown', (e) => { try{ if(!swShown() || state.screen !== 'app' || state.settingsOpen || state.pinDlg || document.querySelector('[data-trap]') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const H = swLent(), k = e.key, own = () => e.preventDefault(); if(k === 'Escape'){ own(); app.simpleBack(); return; }
+  if(H && !swTopEl()) return; const x = H ? null : swCard(swRec()); if(!H && !x) return; const ask = swAsks(x);
   if(ask && x.k === 'two' && (k === 'ArrowLeft' || k === 'ArrowRight')){ own(); swPick(k === 'ArrowLeft' ? 0 : 1); return; }
   if(/^[1-4]$/.test(k)){ own(); swPick(+k - 1); return; }
   if(k === 'h' || k === 'H'){ own(); app.swHear(); return; }
@@ -209,10 +217,10 @@ window.addEventListener('keydown', (e) => { try{ if(state.nav !== 'swipe' || sta
 
 /* ------------------------------------------------------------------ the look */
 function swCss(){ if(document.getElementById('sw-css')) return; const st = document.createElement('style'); st.id = 'sw-css'; st.textContent = `
-.sbs.sbs-deck{position:fixed;inset:0;display:flex!important;flex-direction:column;min-height:0;overflow:hidden}
-html:has(.sbs-deck){overflow:hidden}html:has(.sbs-deck) body,html:has(.sbs-deck) #root{min-height:0!important;height:0!important}html:has(.sbs-deck) #root{overflow:hidden}
-.sbs.sbs-deck .sbs-mainf{flex:1;min-height:0;display:flex;width:100%;max-width:none;padding:4px 14px calc(14px + env(safe-area-inset-bottom))!important}
-.sbs.sbs-deck .sbs-fbar{position:relative;background:none;backdrop-filter:none}.sbs-deck .sbs-x{background:var(--s-surf)}
+.sbs.sbs-deck,.sbs:has(.sw-own){position:fixed;inset:0;display:flex!important;flex-direction:column;min-height:0;overflow:hidden}
+html:has(.sbs-deck,.sw-own){overflow:hidden}html:has(.sbs-deck,.sw-own) body,html:has(.sbs-deck,.sw-own) #root{min-height:0!important;height:0!important}html:has(.sbs-deck,.sw-own) #root{overflow:hidden}
+.sbs.sbs-deck .sbs-mainf,.sbs:has(.sw-own) .sbs-mainf{flex:1;min-height:0;display:flex;width:100%;max-width:none;padding:4px 14px calc(14px + env(safe-area-inset-bottom))!important}
+.sbs.sbs-deck .sbs-fbar,.sbs:has(.sw-own) .sbs-fbar{position:relative;background:none;backdrop-filter:none}.sbs-deck .sbs-x,.sbs:has(.sw-own) .sbs-x{background:var(--s-surf)}
 .sw{touch-action:none;position:relative;flex:1;min-height:0;height:100%;width:100%;max-width:520px;max-height:760px;margin:auto;--accent:var(--s-hi);--w-hi:var(--s-hi)}
 .sw-card{position:absolute;inset:0 0 18px;z-index:3;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:var(--s-surf);color:var(--s-ink)}
 .sw-top{touch-action:none;-webkit-user-select:none;user-select:none;will-change:transform;cursor:grab;box-shadow:0 12px 34px rgba(20,14,40,.22)}
@@ -260,13 +268,13 @@ html:has(.sbs-deck){overflow:hidden}html:has(.sbs-deck) body,html:has(.sbs-deck)
 /* a phone on its side: the card is as wide as the glass, a list stands two by two, and the foot is one low row */
 @media (max-height:480px) and (min-width:560px){.sw{max-width:none}.sw-top .sw-art{display:none}.sw-list{display:grid;grid-template-columns:1fr 1fr}.sw-pairs{flex-direction:row}.sw-pairs>*{flex:1 1 0;min-width:0}.sw-foot .sw-next,.sw-foot .sbs-btn{min-height:calc(48px / var(--rz,1))}.sw-ear{width:48px;height:48px}.sw-top .sw-in-c{gap:7px}.sw-top .sw-o{min-height:calc(46px / var(--rz,1));padding-block:4px}.sw-o:not(.sw-line){font-size:22px}.sw-side{min-height:56px}.sw-w{font-size:32px}.sw-h{font-size:24px}}
 @media (max-height:560px){.sw-art{flex-basis:16%}.sw-in-c{padding-top:10px;gap:8px}.sw-foot{padding:6px 16px 12px}}`; document.head.appendChild(st); }
-window.addEventListener('resize', () => { if(state.nav === 'swipe') swFit(); }); try{ document.fonts.addEventListener('loadingdone', swFit); }catch(e){}
+window.addEventListener('resize', () => { if(swShown()) swFit(); }); try{ document.fonts.addEventListener('loadingdone', swFit); }catch(e){}
 
 /* ------------------------------------------------------------------ actions */
 Object.assign(app, {
   openSwipe: () => { if(state.feedOff) return; _swNew = 'up'; set({ sTab: 'today', nav: 'swipe', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} },
   swNext: () => swTurn(1), swPick,
-  swHear: () => { const x = swCard(swRec()); if(x && x.w) try{ say(x.w); }catch(e){} },
+  swHear: () => { const H = swLent(); if(H){ H.hear(); return; } const x = swCard(swRec()); if(x && x.w) try{ say(x.w); }catch(e){} },
   swMore: () => { const S = swRec(); if(swOpen(S) || S.r >= SW_MAX) return; S.cards = []; S.at = 0; _swNew = 'up'; set({ nav: 'swipe', screen: 'app' }); }
 });
-window.SB_SWIPE = { bar: swBar, rec: swRec, card: () => swCard(swRec()), fits: swFitsQ };
+window.SB_SWIPE = { bar: swBar, rec: swRec, card: () => swCard(swRec()), fits: swFitsQ, lend: (h) => { _swLent = h; }, css: swCss, fit: swFit, turn: swTurn, focus: swFocus };

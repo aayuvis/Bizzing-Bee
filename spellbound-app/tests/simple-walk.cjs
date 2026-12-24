@@ -165,7 +165,7 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
     ok(fin.next !== 'u3' && fin.btn.includes(fin.title) && fin.chips === 10 && fin.full === 9, `the next stop is one tap away ("${fin.btn}"), the comb holds what was spelled, and every word can be heard again`);
     /* on: u3's next is a stop or a checkpoint; either way the road has moved */
     await tap(pg, '[data-act="wkRoad"]'); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-now'), null, 8000); await pg.waitForTimeout(300);
-    const rd = await pg.evaluate(() => { const r = document.querySelector('.sbs-now').getBoundingClientRect(); return { now: document.querySelector('.sbs-now b').textContent, walked: document.querySelectorAll('.sbs-hex.walked').length, seen: r.top >= 0 && r.bottom <= innerHeight }; });
+    const rd = await pg.evaluate(() => { const r = document.querySelector('.sbs-now').getBoundingClientRect(); return { now: document.querySelector('.sbs-now .sbs-name b').textContent, walked: document.querySelectorAll('.sbs-hex.walked').length, seen: r.top >= 0 && r.bottom <= innerHeight }; });
     ok(rd.now === fin.title && rd.walked === 3 && rd.seen, `back on the road the child has moved one cell on (${rd.now})`);
     /* the BAIT: the words those screens print are offered to the draw before the stop's own */
     const bait = await pg.evaluate((words) => { const c = active(), T = SB_TRAIL_WALK, was = T.stop, ix = wordIndex(); const can = words.filter((w) => ix[w] && /^[a-z]{3,14}$/.test(w) && kidSafe(ix[w], c));

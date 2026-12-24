@@ -111,8 +111,9 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   old stop page until new-default asked.
 - **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
   nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.
-- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
-  them changes ("Not a mock-up. This is what your child opens").
+- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller, the games' too: retake them when
+  a screen in them changes ("Not a mock-up. This is what your child opens"). `node qa/app-shots.cjs mockbee` takes one. On 24 Dec 2026 the page still
+  showed four games as they were before their redesign, under those words.
 - Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
 - **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
   - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
@@ -145,6 +146,9 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
 - **The parts are the kit's**: `SGUI.exit` (the one X, 48px), `SGUI.prog(i, n, label)` (segments; a bar past 20), `.sg-st-n` (the number pill, right),
   `.sg-ans` (white answer blocks), `.sg-btn` (ONE dark button; `.alt` is the quieter one), `.sg-panel`, `.sg-key`, `SGUI.hero(look)`, `sg-end` +
   `.sg-score` + `.sg-pay` (a round's end: the score is the biggest thing on it). Colours are variables (`--g --gi --soft --block --btn --ok --bad …`), never a hex.
+- **A game's picture on Explore IS the game**: `app-art/play/<card key>[-night].webp`, drawn by `tools/art/play-cards.cjs` from the look's own colour and
+  character (no generated art, no words). Changing a look's colour or a character means running it again; `tests/play-pictures.cjs` reads the colour
+  back out of all 22 and that every tile draws its own, day and dusk. `playCardPicture(card, big)`: `big` is the original Play page's wide card only.
 - **An arcade round ends on ONE card.** `SGUI.result` is it: it saves the best the moment it is drawn (`SB_ARC_ROUND.end`; Play again used to lose it), prints
   what the round paid and offers the missed words for Review. app3's second card (`arcadeResult`) is deleted.
 - **Honeycomb Run**: the next gate's flower wears a ring and arrows show the way (`GUIDE`: always on Easy, after 6 s / 12 s without a gate on Medium /
@@ -257,6 +261,13 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     the child has walked, their avatar standing on the next stop with the one honey button (Start / Carry on). A locked cell opens
     nothing. Names go through `stopName` (app3-shared.js: no bracketed note, hyphens that never end a line). The road shows a long one short
     (`sbsRoadName`: "Medical Suffixes", "neuro- / cardio- / osteo- …"); the walk opens with all of it.
+    **The cells are small and each shows its subject** (owner, 24 Dec: "Make the hexagons smaller and more interesting"): 56px, seven in view
+    on a phone. Guard: **`tests/learn-road.cjs`** (19 breaks in its header; `ONLY=` never exits 0).
+    - A stop's mark comes from its title by rule (`sbsGlyph`: -tion, ph, graph); `SBS_G` holds the exceptions (letters, `*icon`, or `*M…` for a
+      path). A new stop whose title names no letters needs an `SBS_G` entry, and a drawn one a line in the test's `MEANS`.
+    - The state is always a badge (tick, play, lock, the next stop's letters), never colour alone; the region's colour is on the rims only.
+    - Letters are sized by the variable `--g`, never an inline font-size (`sbsFit` wipes those). `SBS_STEP` / `SBS_NOW` set the rows AND the path:
+      never type a row height in the CSS. In a test, the next stop's name is `.sbs-now .sbs-name b` (its letters tag comes first).
   - **One tap is INSIDE the stop: THE WALK** (app3-walk.js, boot-lazy `scrWalk`, nav `walk`, `#/walk`). No menu of steps. Ten words in
     about five minutes, one thing a screen: a scene of the stop's own explainer (its picture, its recorded narrator) · look at a word,
     hide it, BUILD it from pieces · pick its missing letters · tap the word you hear · hear it and TYPE it, never on the screen
@@ -285,8 +296,17 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   is left out of the comparison); a redraw the child caused always draws. boot-lazy counts page scrolling as "busy". A tab's
   below-the-fold pictures are asked for 400 ms after it opens (`sbsWarm`; not on a data-saver line). In this layout: never size a
   picture in dvh or svh, never put `decoding="async"` on one. The render guard helps the full app too. Guard: `tests/scroll-steady.cjs`.
+- **PICTURES ARRIVE** (owner, 24 Dec, their iPhone's front page: "Images not loading"). Guard: **`tests/pictures-arrive.cjs`** (browser, ~25 s; 15 breaks and
+  the reason for every line in its header; `ONLY=<part>` never exits 0). What cut the request on the phone is not known (it was Safari; the tests are Chromium): the fix
+  covers every way a request could be made to fail here. Nothing ever asked a second time, and since `render()` skips a soft redraw with the same HTML, **nothing heals
+  by accident any more: whatever can fail must retry itself.**
+  - **One listener block in index.html serves every `<img>`** (`?again=n`: 0.4, 2.5 and 9 s, counted per address, then once more when the phone is online or the tab is back).
+    Never write retry code for one picture. A picture's own `onerror` hears only the last failure; `img[data-lost]` is the clean empty frame while it waits.
+  - **sw.js: the cache is a convenience, never a condition.** `look()` / `soon()` / `keep()` / `net()`; never a bare `caches.open` in the path of an answer.
+  - Not covered: CSS backgrounds and the canvas games' sprites (the worker's one second try only). In a test, a promise inside `until()` is true at once.
+  - **OPEN: after a deploy the app does not open offline until the second visit online** (index.html hands its warm-up list to the OLD worker, whose cache is then dropped).
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
-  the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
+  the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2.5 min; `ONLY=<part>` for a proof; its breaks are in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
     the page would be scrolled away). The screen is app3-lists.js (boot-lazy `scrLists`, nav `mylists`, `#/mylists`): a form (name + words),
     the shelf, and Pick from Bee's words (the List Builder; `state.mlBld` sends its X and its new list back here).
@@ -299,9 +319,18 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
   - **The corpus is not a dictionary of English**: it has no "their", "because", "would've" … so "not in Bee's words" is not "misspelled".
     `OWN_REAL` (read off the 12,000 commonest words) is never flagged, `OWN_FIX` holds slips no `m` records, and a capitalised word is a name.
     Bee's data even records "their" as a misspelling of "there": a slip is offered only for a word that is not itself a word.
-  - **Practising is THE WALK** (`state.wkAsk = 'list:<key>'`, record `c.lwalk` beside `c.walk`, `#/walk/mine`): ten at a time, never spelled →
-    slipped → longest ago; no scenes, gate or stop coin. A phrase or a capitalised word is looked at (`lo`), not cut up. A word Bee has a
-    card for is scored as anywhere; **one it has not (`x.n`) writes nothing to `mast` / `missed` (the cloud's keys) and pays once.**
+  - **A LIST IS A PATH OF TWO THINGS** (owner, 24 Dec: "In my list there should be only two things. 10 word cards at a time to practice in swipe fashion and a
+    spelling test of the 10 word. Then at 50 words mark a test of 50 again and at the end of the list a full mock spelling bee style test"). `ownPath(c, key)`
+    (app3-shared.js) is the ONLY place that decides what is next: ten cards → test of ten → … → test of 50 at every 50 → the bee. The record is `L.p`, written word by
+    word and never as a position, so an edited list repeats and skips nothing. Edit, the words and Remove sit behind Edit.
+    - **Cards** are `state.wkCards` on nav `walk` (`#/walk/cards`); they borrow the swipe hand through `SB_SWIPE.lend({on, can, turn, hear})`. Never read `c.swipe` there.
+    - **A test** is `state.wkAsk = 'list:<key>|<part>'` (`t0…` a ten, `f0…` a fifty, `m` the missed ones), typed steps only. The half-done one is `c.lwalk`, and waits on its
+      own list as `L.w` while another list's is open. `~due` lists (Review) still use `wkBuildList`.
+    - **The bee** is `app.mbOpen({ list: { key, label, words(), done(result) } })`: every word the child is asked is the list's, slipped ones first, and no rival is given
+      one. It moves neither the Mock Bee's level nor its record. **The podium pays from ten words up** (a one-word list paid ten coins a go). A line added to its
+      screens goes in `LIST_COPY` (mockbee.js). `MB_ONLY=LIST` (and `MB_SRC=<copy>` for a break) runs its part of mockbee-sim in seconds.
+    - Known: a reload in the middle of the list's bee lands on the ordinary Mock Bee lobby; the list still says the bee is next.
+  - A word Bee has a card for is scored as anywhere; **one it has not (`x.n`) writes nothing to `mast` / `missed` (the cloud's keys) and pays once.**
   - **The words cannot be chosen around the screen here, so the screen steps aside**: `wkT(k)` gives the other label (`WK_ALT`) when the
     asked word is in the first, the X says "Exit". The test walks a list made of every word those screens print. **Found by it, in a stop's walk
     too: the last word's toast ("Stage up in … Journey") was still up when its word was asked** — `viewWalk` clears it (`wkHas`).
@@ -1481,7 +1510,7 @@ reads the boot word shard at first paint, the files app3 splits into and in what
     - **`app-art/lib-books.jpg`**: the og:image / twitter:image card stays a JPEG for crawlers. `SOCIAL_CARDS` in
       the tool lists it, and `lib-books.webp` is the app's own copy.
   - **The pipeline still writes JPEG.** `act-maps.py`, `saga-worlds.py`, `app-banners.py`, `atlas-art.py`,
-    `analogy-maps.py` and `qa/shots.cjs` still write JPEG; their headers say to run `tools/art/webp.py <file>` after.
+    `analogy-maps.py` and `qa/app-shots.cjs` still write JPEG; their headers say to run `tools/art/webp.py <file>` after.
   - **Every reference now says `.webp`.** That covers trail.js (`LIV` panoramas, `ACT` maps, banners), the Library
     tiles, the landing shots, `SB_PLATE`'s neighbours (`sgw-*`, the arcade tiles), analogy `ART`, mockbee's stage,
     the reader's fallback and the splash. The parse-time Home preload now takes only `.png`/`.webp`, so a stale
@@ -2384,6 +2413,11 @@ Mock Rounds (→ Mock Bee · Champ; `advGo('mock')` opens it).
   - **The finish is seen**: `finish()` works everything out on the line, `coast()` rolls on 2.6 s, then the card. At once for a bot, reduced motion or a hidden tab.
   - **A slow device gets fewer pixels, not fewer frames**: after five slow seconds the canvas drops to 70% once, behind a closing word card.
   - Hills are to look at only (`HILL`); landmarks and tufts come from their own seeded stream, so a track's boxes and bends did not move.
+  - **WHAT THE RACE KNOWS, THE ROAD SHOWS** (24 Dec 2026, owner: "i cannot see oil police or power ups on the road"). `drawBand` reads a band's own
+    `haz` and `box`, and the rebuilt road shipped without the line that puts them there: every race test asked the race and none asked the picture.
+    Guard **`tests/gp-items.cjs`** (all 16 tracks have oil, police and boxes; each one is found in the canvas's pixels). Kinds are dealt in turn, a
+    police car every fourth hazard (rolled, Easy's Sunny Meadow had none); places are still the seed's. Each has a drawn stand-in, and `sgTex` asks
+    again for a picture that was lost.
 - **Spelling Gym** (`gym.js`, lazy `gym`; `#/gym[/<mode>]`) — the Word Gym TAB is `#/practice` only.
   Word Doctor discharges only on a later day (`c.gym.doc`). `spelling-gym.cjs`, `gym-clock.cjs`, `gym-source.cjs`.
 - **Word Lore / Hive Mind** (`lore.js`, lazy `quizhubs`, `SB_QHUB`): distractors share the part of speech

@@ -244,7 +244,7 @@
     c4: '<path d="M30 80l10-34h20l10 34" fill="none" stroke="#6B4A2A" stroke-width="3"/><path d="M34 46h32l-4-8H38z" fill="#8A6236" stroke="#3B2A12" stroke-width="1.6"/><rect x="38" y="30" width="24" height="8" fill="none" stroke="#E8DCC0" stroke-width="1.6" stroke-dasharray="3 2"/>',
     c5: '<path d="M18 74l32-20 32 20z" fill="#EFE3C4" stroke="#4A3A22" stroke-width="2"/><rect x="18" y="54" width="64" height="20" fill="#E4D3A8" stroke="#4A3A22" stroke-width="2"/><path d="M18 54l32 14 32-14" fill="none" stroke="#4A3A22" stroke-width="1.6"/><circle cx="50" cy="66" r="4" fill="#B0161F"/>'
   };
-  const plate = k => 'app-art/map-' + k.act + '.webp' + (W.SB_ASSET_V ? '?v=' + W.SB_ASSET_V : '');
+  const plate = k => 'app-art/map-' + k.act + '.webp' + (W.SB_ASSET_V || '');
   const face = (w, s) => { if (RIVALS.indexOf(w) >= 0 || w === 'pixel' || w === 'comet' || w === 'goldlegend') { try { if (W.SB_AVATAR) return '<span class="cc-face" aria-hidden="true">' + SB_AVATAR(w, s || 30) + '</span>'; } catch (e) {} }
     return '<span class="cc-face cc-mono" aria-hidden="true">' + E(castName(w).replace(/^the /i, '').charAt(0).toUpperCase()) + '</span>'; };
   const readBtn = (t, lbl) => '<button type="button" class="cc-read" data-cc="read" data-say-i="' + R.ui.sayN + '" aria-label="' + E(lbl || 'Read aloud') + '" title="Read aloud">' + ic('volume', 18) + '</button>';

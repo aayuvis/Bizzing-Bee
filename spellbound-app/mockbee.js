@@ -390,7 +390,7 @@
     const t = [MB_COPY, names], walk = (x) => { if (typeof x === 'string') t.push(x.replace(/\{[^}]*\}/g, ' ')); else if (x && typeof x === 'object') Object.keys(x).forEach(k => walk(x[k])); };
     walk(SAY); walk(STAGE_OPEN); walk(STAGE_NAMES); walk(NUMERAL); CHAIR.forEach(x => t.push(x[1])); walk(CHAIR_NAME);
     for (let i = 0; i < 10; i++) { const r = roundAt(i, g); t.push(r.name, r.sub, r.line); }
-    _mbShown = { k: names, set: new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []) };
+    _mbShown = { k: names, all: t.join(' '), set: new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []) };
     return _mbShown.set;
   }
   function drawPlain(n, R, who, extra) {
@@ -400,7 +400,7 @@
     const take = (arr, loose) => {
       for (const w of arr || []) {
         if (out.length >= n) break;
-        if (!w || !w.w || !w.d || !/^[a-z][a-z-]{2,}$/i.test(w.w) || onScreen.has(w.w.toLowerCase())) continue;
+        if (!w || !w.w || !w.d || !/^[a-z][a-z-]{2,}$/i.test(w.w) || onScreen.has(w.w.toLowerCase()) || (g.list && g.listHas.has(nkey(w.w)))) continue;
         if (extra && !extra(w)) continue;
         const k = nkey(w.w); if ((used.has(k) && !loose) || out.some(x => nkey(x.w) === k)) continue;
         used.add(k); out.push(w);
@@ -416,6 +416,42 @@
     if (out.length < n) take(nw(n + 6, { purpose: 'contest', key: 'mockbee', level, needDef: true, filter: fin || undefined }), true);
     if (out.length < n) take(nw(n + 6, { purpose: 'contest', needDef: true }), true);
     return out;
+  }
+
+  /* ---------------- THE BEE AT THE END OF A CHILD'S OWN LIST (My lists, app3-lists.js; owner, 24 Dec 2026) ----------------
+     app.mbOpen({ list: { key, label, words(), done(result) } }): the ordinary bee, its rivals, rounds, clock, Chair and pay, with every word
+     the CHILD is asked taken from their list — the ones they slipped on first, then spread across it. words() gives Bee's own records;
+     `n` marks a word Bee has no card for: it is asked and paid like the rest and writes nothing to the child's word record.
+     · A rival never draws a word of the list, so no word is asked of the child after a rival has spelled it aloud, and none is asked twice.
+     · A word the stage prints is not asked (MB_COPY's rule), nor one its letter keys cannot spell. Spaces, hyphens and apostrophes are not
+       judged: at a bee only the letters are said.
+     · A child still standing when the list has no word left has outlasted it: the rivals sit down and the bee is theirs (listOut).
+     · It moves neither the Mock Bee's level nor its record: the words are not that level's. */
+  const LIST_COPY = 'Close back to Today Learn Review Explore Me My lists. The bee. Your words come from your list. Another bee. Two words from your list now. Spell both, and the bee is yours. One word from your list now. Spell it, and the bee is yours. ' +
+    'That was the last word on your list, and you are still standing.';
+  const letters = v => { try { return (typeof spellKey === 'function' ? spellKey(v) : String(v || '').toLowerCase()).replace(/[^\p{L}]/gu, ''); } catch (e) { return ''; } };
+  const flat = t => ' ' + String(t || '').toLowerCase().replace(/\u2019/g, "'").replace(/[^\p{L}']+/gu, ' ').trim() + ' ';
+  function listAsks(g) {
+    mbShown(g); const all = flat(_mbShown.all + ' ' + LIST_COPY);   /* the running text, so a phrase is found as well as a word */
+    return (g.list.words() || []).filter(w => w && w.w && /^[a-z]+$/.test(letters(w.w)) && !all.includes(flat(w.w)));
+  }
+  /* slipped last time, then slipped before, then the rest; inside each, spread: halves, quarters, eighths of the list from a seeded place */
+  function listOrder(ws, r) {
+    const spread = a => { const n = a.length, at = Math.floor(r() * n), out = [], had = new Set();
+      for (let d = 1; out.length < n; d *= 2) for (let i = 0; i < d && out.length < n; i++) { const k = (at + Math.floor((i + (d > 1 ? .5 : 0)) * n / d)) % n; if (!had.has(k)) { had.add(k); out.push(a[k]); } if (d > 4 * n) a.forEach((x, j) => { if (!had.has(j)) { had.add(j); out.push(x); } }); }
+      return out; };
+    return [2, 1, 0].reduce((o, s) => o.concat(spread(ws.filter(w => (w.slip || 0) === s))), []);
+  }
+  function listNext(g) {
+    if (!g.listQ) g.listQ = listOrder(listAsks(g), g.rnd);
+    const w = g.listQ.shift() || null; if (w) g.used = (g.used || new Set()).add(nkey(w.w)); return w;
+  }
+  function listOut(g, me) {
+    const right = g.mine.some(m => m.ok), rest = alive().filter(s => s !== me).sort((a, b) => ((a.bot && a.bot.skill) || 0) - ((b.bot && b.bot.skill) || 0));
+    g.phase = 'call';
+    if (!right) { me.in = false; g.outSeq = (g.outSeq || []).concat([me]); announce('That was the last word on your list.', 'That was the last word.'); after(900, resolveRest); return; }   /* not one right: the rivals finish it */
+    rest.forEach(s => { s.in = false; }); g.outSeq = (g.outSeq || []).concat(rest);
+    announce('That was the last word on your list, and you are still standing.'); after(900, finish);
   }
 
   /* ---------------- the vocabulary round (Champ) ----------------
@@ -626,6 +662,9 @@
     if (roundAt(g.round).sudden) return false;
     const rival = g.field.find(s => s.in && s !== misser);
     if (!rival || !missedWord || !missedWord.w) return false;
+    if (g.list && isProfile(rival)) {                       /* the child's two championship words are their list's, never the one just spelled wrong aloud */
+      const a = listNext(g), b = a && listNext(g); if (!a) return false;
+      g.c2 = { rival, misser, words: b ? [a, b] : [a], step: 0 }; after(900, champRun); return true; }
     const extra = drawWords(1, roundAt(g.round), rival)[0] || missedWord;
     g.c2 = { rival, misser, words: [missedWord, extra], step: 0 };
     after(900, champRun);
@@ -637,7 +676,8 @@
     g.word = c2.words[c2.step];
     if (!g.word || !g.word.w) { g.c2 = null; return finish(); }
     g.typed = ''; g.asked = {}; g.atMic = s; g.lastPractice = null; g.turnAsks = []; g.botAsk = null; g.botAskFor = null;
-    announce(fill(pick(c2.step === 0 ? SAY.c2First : SAY.c2Champ, g.seed + c2.step * 3), { name: nameOf(s) }));
+    if (g.list && isProfile(s) && c2.step === 0) announce(c2.words.length > 1 ? 'Two words from your list now. Spell both, and the bee is yours.' : 'One word from your list now. Spell it, and the bee is yours.');
+    else announce(fill(pick(c2.step === 0 ? SAY.c2First : SAY.c2Champ, g.seed + c2.step * 3), { name: nameOf(s) }));
     if (isHuman(s)) return humanTurn(s, true);
     g.phase = 'bot'; g.botOut = '';
     callBotToMic(s, clamp(s.bot.pace * .5, 600, 1200));
@@ -675,6 +715,7 @@
     const m = MODES.indexOf(mode) >= 0 ? mode : (!circOpen && state.mb && MODES.indexOf(state.mb.mode) >= 0 ? state.mb.mode : 'bee');
     state.nav = 'mockbee'; state.screen = 'app';
     if (circOpen && mode.team) teamOpen(mode);
+    else if (circOpen && mode.list) state.mb = { view: 'lobby', mode: 'bee', list: mode.list, field: null, round: 0 };
     else if (circOpen && (CIRC[mode.venue] || CIRC[mode.act])) venueOpen(mode);
     else state.mb = { view: m === 'family' ? 'family' : 'lobby', mode: m, field: null, round: 0 };
     /* what the Chair reads: sentences, alternate pronunciations, the Coach's rulebook — and
@@ -730,6 +771,7 @@
     order.forEach((s, i) => { s.n = i + 1; s.in = true; s.hist = []; });
     g.field = order;
     g.myN = (order.find(isProfile) || {}).n || 1;
+    if (prev && prev.list && mode === 'bee') { g.list = prev.list; g.listHas = new Set((g.list.words() || []).map(w => nkey(w.w))); }
     state.mb = g;
     /* open-1: open-0's recording names a field of eleven (see SAY.open) */
     announce(pick(SAY.open, 1));
@@ -802,9 +844,10 @@
     g.atMic = s; g.typed = ''; g.asked = {}; g.lastPractice = null; g.turnAsks = []; g.botAsk = null; g.botAskFor = null;
     if (R.kind === 'vocab') return vocTurn(s, R);
     g.word = (g.words && g.words.length) ? g.words[g.turn % g.words.length] : null;
+    if (g.list && isProfile(s)) { g.word = listNext(g); if (!g.word) return listOut(g, s); }
     if (hallN(g) && !isHuman(s)) { const sw = circTurnWord(g, s); if (sw) g.word = sw; }
     if (!g.word || !g.word.w) return finish();
-    try { if (isProfile(s)) logGameWord(nkey(g.word.w)); } catch (e) {}
+    try { if (isProfile(s) && !g.word.n) logGameWord(nkey(g.word.w)); } catch (e) {}
     if (isHuman(s)) return humanTurn(s);
     g.phase = 'bot'; g.botOut = '';
     if (g.speed > 1) {                                        /* watching: the card, the word, the letters */
@@ -863,13 +906,14 @@
   function turnMs() { try { return state.calmMode ? CALM_TURN_MS : TURN_MS; } catch (e) { return TURN_MS; } }
   function startMeTurn(s) {
     const g = mb();
+    try { if (state.toast && flat(state.toast).includes(flat(g.word.w))) state.toast = ''; } catch (e) {}   /* a toast that is still up never holds the word */
     g.lastHuman = s;
     g.phase = 'me'; g.typed = ''; g.asked = {}; g.turnAsks = [];
     const tok = (g.clockTok = (g.clockTok || 0) + 1);
     g.clock = { tok, ms: turnMs(), deadline: Date.now() + turnMs(), cost: 0 };
     announce(fill(pick(SAY.callMe, g.seed + g.turn), { n: s.n }), 'Number ' + s.n + '.');
     speakName(nameOf(s), () => aqWord(g.word.w));
-    meTick(tok);
+    meTick(tok); if (g.list && !kitKeys()) keepCaret();   /* the list's own test had the box ready: so has its bee */
   }
   /* The turn clock is patched in place, never re-rendered (a render every second drops a phone
      keyboard's focus). Running out grades whatever is typed — an empty box is a miss. */
@@ -985,7 +1029,7 @@
     if (g.mode === 'team') return teamSpell();
     const s = g.atMic && isHuman(g.atMic) ? g.atMic : alive().find(isProfile);
     if (!s || !g.word) return;
-    const ok = sameSpelling(g.typed || '', g.word.w);
+    const ok = sameSpelling(g.typed || '', g.word.w) || (!!g.list && letters(g.typed) === letters(g.word.w));
     g.phase = 'meDone'; g.meOk = ok; g.meTry = g.typed || ''; g.clock = null;
     record(s, g.word, ok, g.meTry, 'oral', g.turnAsks || []);
     /* A MISS HOLDS (FIX-BEE D3): the letters and the why stay at the microphone until
@@ -1004,6 +1048,7 @@
     const g = mb();
     if (!isProfile(s)) { (g.guests = g.guests || []).push({ pid: s.pid, w: w.w, ok }); return; }
     g.mine.push({ w: w.w, ok, typed: typed || '', kind, asks: (asks || []).slice(), rec: w });
+    if (w.n) { if (ok) try { payG(g); } catch (e) {} return; }   /* a word of the child's own list that Bee has no card for */
     try { logBand(w, ok, 1); } catch (e) {}
     if (ok) { try { markMastered(nkey(w.w)); } catch (e) {} try { payG(g); } catch (e) {} }
     else { try { mastEvidence(w.w, false); } catch (e) {} }
@@ -1467,13 +1512,14 @@
     g.pct = given ? right / given : 0;
     let contest = 0;
     const podium = !!me && given > 0 && g.pct >= .7 && place <= 3 && place < size;
-    if (podium) contest = addCoins('contest') || 0;
+    /* a child's own list pays the podium from ten words up: a list of one word would be ten coins for spelling it once */
+    if (podium && !(g.list && g.listHas.size < 10)) contest = addCoins('contest') || 0;
     g.contest = contest;
     g.pay = (g.bonus || 0) + contest;
     /* the level rule (§1.7): one Bee is one round; words right ÷ words given */
     g.lvlNote = '';
     const hall = hallN(g);
-    if (g.mode === 'bee' && given) {
+    if (g.mode === 'bee' && given && !g.list) {
       try {
         if (window.SB_LEVEL && typeof SB_LEVEL.after === 'function') {
           const r = SB_LEVEL.after('mockbee', g.pct) || {};
@@ -1485,7 +1531,8 @@
         }
       } catch (e) {}
     }
-    if (g.mode !== 'family' && !hall) {             /* a hall's result is the Circuit's, never the Mock Bee's record */
+    if (g.list) try { g.list.done({ won: meIn, place, right, of: given, mine: g.mine.map(m => ({ w: m.w, ok: m.ok })) }); } catch (e) {}
+    if (g.mode !== 'family' && !hall && !g.list) {             /* a hall's result is the Circuit's, never the Mock Bee's record */
       const p = prog();
       p.played = (p.played || 0) + 1;
       p.best = p.best ? Math.min(p.best, place) : place;
@@ -1507,8 +1554,10 @@
   }
   const ordinal = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 
-  app2.mbQuit = () => { if (circ(state.mb)) return circQuit(state.mb);
-    aqStop(); dropMiss(state.mb); if (_kb) { try { _kb.destroy(); } catch (e) {} _kb = null; } state.mb = null; state.nav = 'games'; render(); };
+  app2.mbQuit = () => { if (circ(state.mb)) return circQuit(state.mb); const own = state.mb && state.mb.list;
+    aqStop(); dropMiss(state.mb); if (_kb) { try { _kb.destroy(); } catch (e) {} _kb = null; } state.mb = null; if (own) return app2.openMyLists(); state.nav = 'games'; render(); };
+  /* a list the stage cannot ask one word of is finished without it */
+  app2.mbListOver = () => { const g = mb(); if (!g || !g.list || g.view !== 'lobby') return; try { g.list.done({ won: false, place: 0, right: 0, of: 0, mine: [] }); } catch (e) {} app2.mbQuit(); };
   app2.mbAgain = () => { app2.mbStart(); };
   app2.mbLobby = () => { const g = mb(); app2.mbOpen(g && g.mode); };
   /* the old chip, kept only for a build without SB_LEVEL */
@@ -1519,7 +1568,7 @@
   app2.mbAddMissed = () => {
     const g = mb(); if (!g || g.addedMissed) return;
     const seen = new Set();
-    g.mine.filter(m => !m.ok).forEach(m => { const k = nkey(m.w); if (seen.has(k)) return; seen.add(k); try { addMiss(m.rec || { w: m.w }, 'mark'); } catch (e) {} });
+    g.mine.filter(m => !m.ok && !(m.rec && m.rec.n)).forEach(m => { const k = nkey(m.w); if (seen.has(k)) return; seen.add(k); try { addMiss(m.rec || { w: m.w }, 'mark'); } catch (e) {} });
     g.addedMissed = seen.size || -1;
     try { save(); } catch (e) {}
     /* a hall's bee file reads "On your revision pile" once the recap has filed them (build[bee-file-button]) */
@@ -2477,6 +2526,16 @@
     return `<div class="mb-wrap">${stageHTML({ plate: plate(), play, controls: goBtn('mbStart', 'Take the stage'),
       hud: hudOf('Close the Mock Spelling Bee', 'Mock Spelling Bee', '', p.played ? ordinal(p.best || (B.rivals + 1)) : B.rivals + 1, p.played ? 'best' : 'spellers') })}</div>`;
   }
+  /* the bee of a child's own list: one kind, one button */
+  function viewListLobby() {
+    const g = mb(), c = active() || {}, band = bandKey(c), B = BANDS[band], bots = B.ids.map(botById);
+    const n = listAsks({ list: g.list, mode: 'bee', band, name: (c && c.name) || '', field: bots.map(b => ({ kind: 'bot', bot: b })) }).length;
+    const play = `<div class="mb-lobby mb-listlobby"><div class="sg-big">${n ? 'Take the mic' : 'All done'}</div>${micPal('sg-herobox')}
+        <p class="sg-lead mb-what">${n ? 'Every word you are asked comes from your list. Last one standing wins.' : 'The stage cannot ask these words, so your list is finished.'}</p>
+        ${n ? castHTML(bots, [], 'The field', false) : ''}</div>`;
+    return `<div class="mb-wrap">${stageHTML({ plate: plate(), play, controls: n ? goBtn('mbStart', 'Take the stage') : goBtn('mbListOver', 'Back to my list'),
+      hud: hudOf('Back to my list', 'The bee', esc(g.list.label || ''), B.rivals + 1, 'spellers') })}</div>`;
+  }
   /* who is seated: faces and names on one card; on a wide screen what each is known for as well */
   const castHTML = (bots, heads, title, lvl) => `<div class="sg-panel mb-castcard"><div class="mb-field-h"><span>${esc(title)}</span>${lvl ? `<span class="mb-lvlrow">${lvlChip()}</span>` : ''}</div>
       <div class="mb-cards">${bots.map(b => { const h = heads.indexOf(b.id) >= 0; return `<div class="mb-card${h ? ' head' : ''}">
@@ -2943,11 +3002,11 @@
           ${g.lvlNote ? `<p class="mb-lvlnote">${esc(g.lvlNote)}</p>` : ''}
           ${g.lvlUp ? `<p class="mb-lvlnote">Ready for ${LVL_NAME[g.lvlUp]}? <button data-act="mbLevelUp" data-arg="${g.lvlUp}" class="mb-lvl">Move up to ${LVL_NAME[g.lvlUp]}</button></p>` : ''}
         </div></div>`;
-    const hall = circ(g);
-    const controls = (hall ? goBtn('mbQuit', 'Back to the map') : goBtn('mbAgain', 'Another bee'))
+    const hall = circ(g), own = g.list;
+    const controls = own ? goBtn('mbQuit', 'Back to my list') + `<div class="mb-alts">${altBtn('mbAgain', 'Another bee')}${missedBtn(g, miss.filter(m => !(m.rec && m.rec.n)))}</div>` : (hall ? goBtn('mbQuit', 'Back to the map') : goBtn('mbAgain', 'Another bee'))
       + `<div class="mb-alts">${hall ? altBtn('mbAgain', 'Play the hall again') : altBtn('mbLobby', 'Change the bee')}${missedBtn(g, miss)}</div>`;
     return `<div class="mb-wrap">${stageHTML({ plate: plate(), cls: stageCls(g) + ' sg-end', label: hall ? 'Bee Hall, ' + CIRC[hall.act].venue : '', play, controls,
-      hud: hudOf(hall ? 'Back to the map' : 'Close the Mock Spelling Bee', title, '', p.wins || 0, 'won') })}</div>`;
+      hud: own ? hudOf('Back to my list', title, '', right.length, 'right') : hudOf(hall ? 'Back to the map' : 'Close the Mock Spelling Bee', title, '', p.wins || 0, 'won') })}</div>`;
   }
 
   window.MOCKBEE = {
@@ -2955,6 +3014,7 @@
     view: () => { const g = mb(); if (!g) return viewLobby();
       if (g.mode === 'team') return g.view === 'stage' ? viewTeamStage() : g.view === 'result' ? viewTeamResult() : viewTeamLobby();
       if (g.mode === 'venue' && g.view === 'lobby') return viewVenueLobby();
+      if (g.list && g.view === 'lobby') return viewListLobby();
       return g.view === 'stage' ? viewStage() : g.view === 'result' ? viewResult() : g.view === 'family' ? viewFamily() : viewLobby(); },
     stats: () => prog(),
     /* THE CAST — one table of rivals, not a copy (games spec §2.5/§4.7): the Atlas duel (trail.js) and Mock Analogy Bee

@@ -2331,7 +2331,7 @@ Object.assign(app, {
     c.builtLists[key]={ label:label, ws:words.map(w=>w.w), at:Date.now() };
     state.bldNaming=false; state.bldNameVal='';
     save(); sfx('win'); burstConfetti(60);
-    if(state.simple) app.openMyLists('shelf');            // Bee Simple keeps a child's lists on My lists (app3-lists.js), the new one on top
+    if(state.simple) app.openMyLists(key);                // Bee Simple keeps a child's lists on My lists (app3-lists.js): the new one's page
     else app.selectList(key);                             // lands on Practice with this list active
     flash('“'+label+'” is ready — '+words.length+' words · '+bldLevels(words.length)
       +' Level'+(bldLevels(words.length)>1?'s':'')+' to mastery 🛠️'); },

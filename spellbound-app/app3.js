@@ -3737,7 +3737,7 @@ const SCR_ACTS = {
   scrSwipe: 'openSwipe swNext swPick swHear swMore',
   scrSimCoach: 'scTrap scTip',
   scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
-  scrLists: 'openMyLists mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPractise mlPick'
+  scrLists: 'openMyLists mlOpen mlSet mlCards mlTest mlNext mlMissed mlBack mlAgain mlBee mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPick'
 };
 for (const g in SCR_ACTS) for (const k of SCR_ACTS[g].split(' ')) if (!(k in app)) app[k] = scrStub(g, k);
 /* THE WORD ATLAS'S ACTIONS (P1.13 step 3): trail.js is lazy (boot-lazy `atlas`, with its curriculum) and registers these
@@ -4073,14 +4073,9 @@ function viewLanding() {
     ['game-beeGrandPrix',   'Bee Grand Prix',   'A racer with {gpPowers:word} power-ups — each one unlocked by spelling.'],
     ['game-honeycombRun',   'Honeycomb Run',    'A maze through the hive. Spell a word to open every gate.'],
     ['game-typeBlaster',    'Type Blaster',     'A typing shooter. The words are your ammunition.'],
-    ['game-keepFlying',     'Keep Flying',      'Fly, bank every honey pot, then home through the gates.'],
-    ['game-wordSnake',      'Word Snake',       'The trail is a word — eat the letters in order and grow.'],
-    ['game-unscrambleStars','Unscramble Stars', 'Pull the word back out of the scrambled constellation.'],
-    ['game-spellScene',     'Spell Scene',      'Spell the word that finishes the scene.'],
-  ].filter(([f]) => (window.SB_ARCADE_GAMES || []).some(g => 'game-' + g.k === f))   /* only games the arcade still has (Keep Flying was cut, FIX-BEE v2 G11) */
-   .map(([f, name, hook], i) => `<figure style="margin:0;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column">
+  ].map(([f, name, hook], i) => `<figure style="margin:0;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column">
       <span style="position:relative;display:block;aspect-ratio:16/11;overflow:hidden;background:#241E33">
-        <img data-lsrc="app-art/shots/${f}.webp" alt="${escA(name)} — gameplay from Bizzing Bee"
+        <img ${lsrc(`app-art/shots/${f}.webp`)} alt="${escA(name)} — gameplay from Bizzing Bee"
              loading="lazy" decoding="async"
              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block">
       </span>
@@ -4210,8 +4205,8 @@ const SB_FAQ = [
    The commercial point sits underneath: none of them can be bought. */
 /* REAL SCREENS, NOT SCENERY. This page used to show the painted backdrops the games
    are drawn ON — eight pictures of empty meadow. A child cannot tell what any of that
-   is. These are photographs of the running app, captured by qa/shots.cjs (the games)
-   and qa/app-shots.cjs (the app itself, in the layout every child opens), which also
+   is. These are photographs of the running app, captured by qa/app-shots.cjs
+   (the games and the app itself, in the layout every child opens), which also
    suppresses the build banner and the first-run tour so a screenshot shows the product
    rather than the scaffolding around it. */
 const SB_SHOTS = [
@@ -4230,6 +4225,7 @@ const SB_SHOTS = [
    the page ~40px two more crossed that margin: the landing's first screen went 1274 → 1488 KB
    (tests/first-load.cjs). The <img>s carry data-lsrc and this hands them their src 600px ahead. */
 const _lsrcSeen=new Set();   /* a picture shown once is drawn with its src on the next render (no blink on a redraw) */
+const lsrc=u=>`${_lsrcSeen.has(u)?'src':'data-lsrc'}="${u}"`;
 function landShots(margin){ try{ const imgs=document.querySelectorAll('img[data-lsrc]'); if(!imgs.length) return;
     const show=i=>{ const u=i.getAttribute('data-lsrc'); i.src=u; i.removeAttribute('data-lsrc'); _lsrcSeen.add(u); };
     if(!('IntersectionObserver' in window)){ imgs.forEach(show); return; }
@@ -4241,7 +4237,7 @@ function landShowcase(){
         <h3 style="font-family:var(--display);font-weight:800;font-size:clamp(21px,3.2vw,30px);line-height:1.15;margin:0 0 10px">${esc(t)}</h3>
         <p style="font-size:15px;line-height:1.6;color:var(--muted);margin:0;max-width:32em">${esc(b)}</p></div>
       <div style="border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 44px rgba(20,12,50,.16);background:var(--bg2)">
-        <img data-lsrc="app-art/shots/${f}.webp" alt="${escA(t)} — a screen from Bizzing Bee"
+        <img ${lsrc(`app-art/shots/${f}.webp`)} alt="${escA(t)} — a screen from Bizzing Bee"
              loading="lazy" decoding="async"
              style="display:block;width:100%;height:auto;aspect-ratio:1200/834"></div>
     </div>`).join('');
@@ -7712,7 +7708,7 @@ const ARC_CFG = {
      or goes"); a champion picked from thirty would have been a face on a chip and nothing more */
   typeBlaster:{ noHero:true, groups:[] },
 };
-function arcGart(img){ return 'app-art/gart/'+img+'.webp'+(window.SB_ASSET_V?('?v='+window.SB_ASSET_V):''); }
+function arcGart(img){ return 'app-art/gart/'+img+'.webp'+(window.SB_ASSET_V||''); }
 function arcadeMenu(k){
   const g=(window.SB_ARCADE_GAMES||[]).find(x=>x.k===k); if(!g) return;
   const c=active(); ensureLists(c); arcadeClose();
@@ -7766,7 +7762,7 @@ function arcadeMenu(k){
            (SB_KART_ART) — the picked kart and the raced kart are one drawing */
         if(o.imgs) return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><span class="arcm-four">${o.imgs.map(im=>`<img src="${arcGart(im)}" alt="" loading="lazy">`).join('')}</span><span>${esc(o.n)}</span></button>`;
         const kt=(gr.kind==='kart'&&window.SB_KART_ART)?SB_KART_ART.thumb(o.v,168):'';
-        const src=kt||(gr.kind==='world'?('app-art/sgw-'+o.img+'.webp'+(window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'')):arcGart(o.img));
+        const src=kt||(gr.kind==='world'?('app-art/sgw-'+o.img+'.webp'+(window.SB_ASSET_V||'')):arcGart(o.img));
         return `<button class="arcm-opt arcm-opt-img${on}" data-v="${escA(o.v)}" title="${escA(o.n)}"><img src="${src}" alt="${escA(o.n)}" loading="lazy"><span>${esc(o.n)}</span></button>`; }
       return `<button class="arcm-opt arcm-opt-chip${on}" data-v="${escA(o.v)}">${esc(o.n)}</button>`;
     }).join('');
@@ -7860,18 +7856,13 @@ function playCardShown(card){ if(card.k==='wordForge') return !!((window.SB_FORG
   if(card.k==='mockAnalogy') return anlOpen();
   return true; }
 function playCardsShown(){ return SB_PLAY_CARDS.filter(playCardShown); }
-/* A Play card's picture, and the drawn face of a card with none (the two bees' avatars, a game's glyph): the Play tab and
-   Bee Simple's Explore draw the same cards. */
-function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
+/* A game's picture (24 Dec 2026): its own colour, its character and what is played, drawn once by tools/art/play-cards.cjs in day and
+   dusk. Explore and the Play page's small cards wear it; the Play page's wide cards print their words over the picture, so they keep the painting made for that (`big`). */
+function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}, V=window.SB_ASSET_V||'', dusk=document.documentElement.getAttribute('data-mode')==='dusk';
+  if(!big) return 'app-art/play/'+card.k+(dusk?'-night':'')+'.webp'+V;
   if(A.img) return A.img+V;
   if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;
-  if(A.plate){ try{ if(typeof window.SB_PLATE==='function'){ const u=SB_PLATE(A.plate); if(u) return u; } }catch(e){}
-    /* saga2 (and SB_PLATE) loads with the arcade, after this tab first draws: the same rule, here */
-    return 'app-art/stage/'+A.plate+'-'+(document.documentElement.getAttribute('data-mode')==='dusk'?'night':'day')+'.webp'; }
-  return ''; }
-function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
-  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
-  return A.game?gameArtSVG(A.game,ga):''; }
+  return A.plate?'app-art/stage/'+A.plate+'-'+(dusk?'night':'day')+'.webp':''; }
 /* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
    hyphen that never ends a line ("-tion") */
 function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }
