@@ -148,7 +148,8 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
 - **An arcade round ends on ONE card.** `SGUI.result` is it: it saves the best the moment it is drawn (`SB_ARC_ROUND.end`; Play again used to lose it), prints
   what the round paid and offers the missed words for Review. app3's second card (`arcadeResult`) is deleted.
 - **Honeycomb Run**: the next gate's flower wears a ring and arrows show the way (`GUIDE`: always on Easy, after 6 s / 12 s without a gate on Medium /
-  Hard, never on Champ); gates carry their number; the bee flies about a third faster and the moths keep their share of it (`CFG`); the comb is
+  Hard, never on Champ); gates carry their number; the bee flies faster and the moths keep
+  their share of it (`CFG`: Easy by a third, Medium a fifth, Hard a tenth; Champ sits at arcade-geometry's 3.5 cells a second, a limit that stays); the comb is
   solid cells on a light floor by day.
 - **Type Blaster**: every fourth glitch is golden and mends a lost shield (`f.gold`); a right word goes off in chips (`burst`, still under Calm). Its
   **combo is gone** (score = 50 + 10 a letter): the house has no run counters, and it had one.

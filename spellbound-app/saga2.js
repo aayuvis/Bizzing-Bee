@@ -937,8 +937,8 @@
     /* SPEED IS IN CELLS PER SECOND; the bee runs at speed x 1.25. `moth` is the chasers' own
        speed, and it climbs with the level faster than the bee's does. `time` is the round's
        fixed clock in seconds: 3:00 on Easy down to 2:00 on Champ. */
-    const CFG=calmCFG({easy:{moths:2,speed:2.05,moth:1.45,time:180},medium:{moths:3,speed:2.45,moth:1.95,time:160},
-               hard:{moths:4,speed:2.8,moth:2.45,time:140},champ:{moths:5,speed:3.2,moth:3,time:120}}[diff]||{moths:3,speed:2.45,moth:1.95,time:160});
+    const CFG=calmCFG({easy:{moths:2,speed:2.05,moth:1.45,time:180},medium:{moths:3,speed:2.35,moth:1.9,time:160},
+               hard:{moths:4,speed:2.6,moth:2.3,time:140},champ:{moths:5,speed:2.8,moth:2.65,time:120}}[diff]||{moths:3,speed:2.35,moth:1.9,time:160});
     if(window.SB_CALM) CFG.moth=+(CFG.moth*0.66).toFixed(2);
     /* how often a moth at a junction turns toward the bee instead of wandering — and
        only within CHASE_R cells, so pressure means "that moth noticed you", never the
