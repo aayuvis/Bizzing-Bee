@@ -47,8 +47,8 @@ const swCard = (S) => (swOpen(S) ? S.cards[S.at] : null);
 const swAsks = (x) => !!x && x.a == null && !!(x.o);
 
 /* ------------------------------------------------------------------ dealing a round */
-/* it fits a phone: a question short enough to read at a glance, four answers that are not paragraphs */
-const swFitsQ = (x) => x.play && x.play.opts && x.play.opts.length > 1 && String(x.play.q).length <= 130 && x.play.opts.every((o) => String(o).length <= 58) && String(x.play.after || '').length <= 230;
+/* it fits a phone: a question short enough to read at a glance, four answers that are not paragraphs; and it stands alone: "this chapter's family" asks about a page that is not here */
+const swFitsQ = (x) => x.play && x.play.opts && x.play.opts.length > 1 && !/\bthis (chapter|stop|lesson|set|region)\b/i.test(x.play.q) && String(x.play.q).length <= 130 && x.play.opts.every((o) => String(o).length <= 58) && String(x.play.after || '').length <= 230;
 const swFitsR = (x) => !x.play && x.body && String(x.body).length <= 240 && String(x.title || '').length <= 70;
 const swText = (x) => ' ' + [x.t, x.q, x.b, x.s, x.after, x.w].concat(x.o || []).join(' ').toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
 /* a feed card, as the round keeps it: whole, so it opens again with no file and no network */
@@ -164,10 +164,16 @@ function swBar(){ const S = swRec(); if(!S || !S.cards.length) return ''; const 
   return `<div class="sw-edge" role="progressbar" aria-label="How far you are" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Math.min(S.at, n)}">${swEdge(S)}</div>`; }
 const swEdge = (S) => S.cards.map((x, i) => `<i class="${i === S.at ? 'at ' : ''}${x.a != null ? (x.r ? 'ok' : 'no') : x.done ? 'seen' : ''}"></i>`).join('');
 /* WHATEVER THE CARD SAYS, IT FITS: the picture gives way first, then the air between things, then the letters (never under 14px); nothing on a card scrolls */
-function swFit(){ try{ document.querySelectorAll('.sw-top').forEach((el) => { const b = el.querySelector('.sw-in-c'); if(!b) return; el.classList.remove('sw-tight', 'sw-noart', 'sw-snug'); b.style.fontSize = '';
+function swFit(){ try{ document.querySelectorAll('.sw-top').forEach((el) => { const b = el.querySelector('.sw-in-c'); if(!b) return; el.classList.remove('sw-tight', 'sw-noart', 'sw-snug', 'sw-last'); b.style.fontSize = '';
     const over = () => b.scrollHeight > b.clientHeight + 1; if(over()) el.classList.add('sw-tight'); if(over()) el.classList.add('sw-noart'); if(over()) el.classList.add('sw-snug');
-    let f = parseFloat(getComputedStyle(b).fontSize) || 18; while(over() && f > 14){ f -= .5; b.style.fontSize = f + 'px'; }
-    el.querySelectorAll('.sw-w,.sw-h,.sw-o span,.sw-pairs b').forEach((e) => { e.style.fontSize = ''; let g = parseFloat(getComputedStyle(e).fontSize); while(g > 15 && e.scrollWidth > e.clientWidth + 1){ g -= .5; e.style.fontSize = g + 'px'; } }); }); }catch(e){} }
+    const small = () => { let f = parseFloat(getComputedStyle(b).fontSize) || 18; while(over() && f > 14){ f -= .5; b.style.fontSize = f + 'px'; } }; small();
+    /* letters at their smallest and still no room (a small phone, Large text, the easy font: 575 of the feed's 21,213 faces): the last gaps close, the kind's label
+       steps out, and the letters are sized again in the room that gives */
+    if(over()){ b.style.fontSize = ''; el.classList.add('sw-last'); small(); }
+    el.querySelectorAll('.sw-w,.sw-h,.sw-o span,.sw-pairs b').forEach((e) => { e.style.fontSize = ''; e.classList.remove('sw-thin'); let g = parseFloat(getComputedStyle(e).fontSize); const wide = () => e.scrollWidth > e.clientWidth + 1, less = (min) => { while(g > min && wide()){ g -= .5; e.style.fontSize = g + 'px'; } };
+      less(15); if(wide()){ e.classList.add('sw-thin'); less(13); } });
+    /* two spellings side by side are the same size: the longer one sets it */
+    const two = [...el.querySelectorAll('.sw-side>span')], g = Math.min(...two.map((e) => parseFloat(getComputedStyle(e).fontSize))); if(two.length > 1) two.forEach((e) => { e.style.fontSize = g + 'px'; }); }); }catch(e){} }
 
 /* ------------------------------------------------------------------ the finger */
 /* heard on the window and read from the page each time: a render under the finger replaces the card, and the drag goes on.
@@ -216,6 +222,9 @@ html:has(.sbs-deck){overflow:hidden}html:has(.sbs-deck) body,html:has(.sbs-deck)
 .sw-tight .sw-art{flex-basis:18%}.sw-noart .sw-art{display:none}.sw-snug .sw-in-c{gap:7px;padding:10px 16px 4px}.sw-snug .sw-list{gap:6px}.sw-snug .sw-line{min-height:41px;padding:5px 14px}.sw-snug .sw-q{line-height:1.2}.sw-snug .sw-foot{padding:6px 16px 12px}.sw-snug .sw-foot .sbs-go,.sw-snug .sw-foot .sbs-btn{min-height:50px}.sw-snug .sw-ear{width:50px;height:50px}.sw-snug .sw-pairs{gap:6px}.sw-snug .sw-say{min-height:50px;padding:6px 12px;gap:10px}.sw-snug .sw-say b{font-size:20px}
 /* no room left on an answered card: the answers nobody chose step out, the right one and the child's stay */
 .sw-snug .sw-line.dim{display:none}
+.sw-thin{letter-spacing:-.01em}.sw-two:has(.sw-thin){gap:6px;max-width:none;margin-inline:-10px}.sw-side:has(.sw-thin){padding-inline:3px}
+.sw-last .sw-in-c{gap:5px;padding:8px 14px 2px;line-height:1.3}.sw-last .sw-tag{display:none}.sw-last .sw-list{gap:5px}.sw-last .sw-line{min-height:calc(44.5px / var(--rz,1));padding:3px 12px;line-height:1.2}.sw-last .sw-foot{padding:4px 14px 9px}
+.sw-last .sw-foot .sw-next,.sw-last .sw-foot .sbs-btn{min-height:calc(45px / var(--rz,1))}.sw-last .sw-ear{width:calc(45px / var(--rz,1));height:calc(45px / var(--rz,1))}.sw-last .sw-h{font-size:22px}.sw-last .sw-say{min-height:calc(44.5px / var(--rz,1));padding:3px 12px}
 .sw-in-c{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:18px 20px 8px;overflow:hidden;font-size:18px;line-height:1.4;text-align:center}
 .sw-in-c>*{margin:0;min-width:0;max-width:100%}
 .sw-tag{font-size:15px;line-height:1.2;font-weight:800;color:var(--s-muted)}
@@ -248,6 +257,8 @@ html:has(.sbs-deck){overflow:hidden}html:has(.sbs-deck) body,html:has(.sbs-deck)
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sw-in{animation:sw-in .24s cubic-bezier(.2,.9,.3,1.1)}:root:not([data-motion="off"]) .sw-back{animation:sw-bk .22s ease-out}
 .sw-out-u,.sw-out-d,.sw-out-l,.sw-out-r{transition:transform .19s ease-in,opacity .19s ease-in;opacity:.25}.sw-out-u{transform:translateY(-115%) rotate(-4deg)!important}.sw-out-d{transform:translateY(60%)!important;opacity:0}.sw-out-l{transform:translateX(-120%) rotate(-12deg)!important}.sw-out-r{transform:translateX(120%) rotate(12deg)!important}}
 @keyframes sw-in{from{transform:translateY(10px) scale(.95)}}@keyframes sw-bk{from{transform:translateY(-40%) rotate(-4deg);opacity:.3}}
+/* a phone on its side: the card is as wide as the glass, a list stands two by two, and the foot is one low row */
+@media (max-height:480px) and (min-width:560px){.sw{max-width:none}.sw-top .sw-art{display:none}.sw-list{display:grid;grid-template-columns:1fr 1fr}.sw-pairs{flex-direction:row}.sw-pairs>*{flex:1 1 0;min-width:0}.sw-foot .sw-next,.sw-foot .sbs-btn{min-height:calc(48px / var(--rz,1))}.sw-ear{width:48px;height:48px}.sw-top .sw-in-c{gap:7px}.sw-top .sw-o{min-height:calc(46px / var(--rz,1));padding-block:4px}.sw-o:not(.sw-line){font-size:22px}.sw-side{min-height:56px}.sw-w{font-size:32px}.sw-h{font-size:24px}}
 @media (max-height:560px){.sw-art{flex-basis:16%}.sw-in-c{padding-top:10px;gap:8px}.sw-foot{padding:6px 16px 12px}}`; document.head.appendChild(st); }
 window.addEventListener('resize', () => { if(state.nav === 'swipe') swFit(); }); try{ document.fonts.addEventListener('loadingdone', swFit); }catch(e){}
 

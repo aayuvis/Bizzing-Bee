@@ -306,6 +306,11 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     again after 3 days (`c.swipe.miss`). A word asked on a card is printed on no other card of its round (`busy` in `swWords`).
   - **A card never scrolls and never cuts**: `swFit` closes the gaps (`sw-tight`, `sw-snug`), drops the picture (`sw-noart`), then steps the
     letters down (never under 14px; 13 on a source line).
+  - **A round is a draw, so a round is not a test of the deck** (23 Dec, the launch's own full run): two rounds a screen passed for days, then the day's deal held a
+    four-answer question 8px too tall at 360×640 with Large text and the easy font. `ONLY=every` draws EVERY card the feed could deal and 3,000 spelling cards, asked, right and
+    wrong, at three tight screens: 1,111 faces did not fit there and 15,649 on a phone held sideways. `sw-last` closes the last gaps, `sw-thin` a long word in half a card (both
+    halves always the same size), a sideways phone gets a wide card with its answers two by two. **A new kind of card is measured there, not in a round.**
+  - **A question stands alone** (`swFitsQ`): "this chapter's family" (five of the feed's quizzes) asked about a page that was not there.
 - **THE WORLDS COLOUR IT** (the picker on Me; `simpleWorld` wears an owned one, opens the Shop for the rest). `sbsPalette(world, look)` works
   every colour out from the world's own two in `THEMES`: a new world needs nothing here. **Honey stays for the bee's own world.** Pictures of the
   world (`app-art/wt/`) are a strip over Today and the picker, nowhere else. `--s-hi` / `--s-accd` are the colours that may be TEXT;

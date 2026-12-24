@@ -28,7 +28,9 @@
    TWO THINGS THE PROOFS FOUND. (1) `until` answers true or false and never throws: a `.catch` on it is dead, and `ok(true)` after it says
      nothing. Read its answer. (2) A push "lost" now and then was no slow machine: a quick finger landed on the card BEHIND the one sliding in,
      whose touch-action was the browser's, and the push was taken for a scroll. The whole pile listens now.
-   Run: node tests/swipe-cards.cjs   (ONLY=door|deal|touch|keys|half|end|fit runs one part, for a proof; AT="360 640" with fit, one phone; neither ever exits 0) */
+   Run: node tests/swipe-cards.cjs   (ONLY=door|deal|touch|keys|half|end|fit runs one part, for a proof; AT="360 640" with fit, one phone; neither ever exits 0)
+     EVERY CARD THERE IS (section 8, `ONLY=every`, ~3 min): all the feed could deal and 3,000 to spell, asked, right and wrong, at three tight screens. Breaks (23 Dec 2026): app3-swipe.js
+     without `sw-last`, `sw-thin` and the sideways rules → 1,111 and 15,649 faces do not fit; without the "this chapter" clause in swFitsQ → 5 questions nobody could answer. */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -185,6 +187,26 @@ const AT = () => { const S = active().swipe, x = SB_SWIPE.card(); return { at: S
       for (let r = 0; r < 2; r++) { for (let i = 0; i < 12; i++) { const s = await at(pg); await look(s.k + ' ' + i); if (s.o) { await pg.evaluate((i) => { const x = SB_SWIPE.card(); app.swPick(i % 3 ? x.ok : (x.ok + 1) % x.o.length); }, i); await look(s.k + ' ' + i + ' answered'); } await pg.evaluate(() => app.swNext()); await until(pg, (i) => active().swipe.at === i, i + 1, 4000); } await look('the end'); if (!r) { await pg.evaluate(() => app.swMore()); await until(pg, () => active().swipe.r === 2 && active().swipe.at === 0, null, 8000); } }
       await ctx.close(); } }));
     ok(!bad.length, `every card fits, asked and answered: ${shots} screens` + (bad.length ? '\n         ' + bad.slice(0, 6).join('\n         ') : '')); }
+
+  /* ================= 8. every card there is ================= */
+  /* A ROUND IS A DRAW: section 7 walks two of them, and a day's deal decided whether it met a card that did not fit (it passed for days, then the full run of
+     23 Dec 2026 drew two: a four-answer question, 8px too tall at 360×640 with Large text and the easy font). So every feed card the deck could ever deal, asked,
+     right and wrong, and a spread of the spelling cards, are drawn at the tightest screens and measured. */
+  if (part('every')) for (const [w, h, size, font] of [[360, 640, 'large', 'easy'], [360, 640, 'normal', 'std'], [740, 360, 'normal', 'std']]) { const { ctx, pg } = await open([KID({ name: 'Maximiliana' })], { w, h, m: 1 }, { hash: '#/swipe', size, font }); await deck(pg);
+    for (const f of require('fs').readdirSync(path.join(ROOT, 'feed')).filter((f) => /^f[bi]\d/.test(f))) await pg.addScriptTag({ url: srv.url + 'feed/' + f });
+    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('words2', r)));
+    const e = await pg.evaluate(async () => { const K = SB_FEED_META.keys, cards = [], S = active().swipe, bad = []; let faces = 0, low = 99, small = 99, spell = 0;
+      for (const g in SB_FEED_IDX) for (const r of SB_FEED_IDX[g]) { const o = {}; K.forEach((k, i) => { if (r[i] != null) o[k] = r[i]; }); const it = Object.assign(o, SB_FEED_BODY[o.id] || {}); if (SW_ASK.includes(it.kind) ? swFitsQ(it) : SW_WORD.concat(SW_FUN).includes(it.kind) && swFitsR(it)) cards.push(swFeed(Object.assign(it, { art: SB_FEED.artFor(it) }))); }
+      const feed = cards.length, W = wordIndex(), ks = Object.keys(W).filter((k) => /^[a-z]{4,12}$/.test(k) && W[k].d && kidSafe(W[k], active()));
+      for (let i = 0; i < ks.length && spell < 3000; i += 2) { const x = W[ks[i]], g = SB_WALK.gap(ks[i], ''); if (g && g.o.length > 1) cards.push(swSpell({ w: ks[i], d: x.d, h: x.h || '', p: x.p || '', g }, spell++, 'every')); }
+      const draw = (x) => { S.cards = [x, x]; S.at = 0; const d = document.createElement('div'); d.innerHTML = viewSwipe(); const t = d.querySelector('.sw-top'); t.querySelector('.sw-art').removeAttribute('src'); document.querySelector('.sw-top').replaceWith(t); swFit(); faces++;
+        const b = t.querySelector('.sw-in-c'), cut = b.scrollHeight - b.clientHeight, wide = [...t.querySelectorAll('.sw-w,.sw-h,.sw-o span')].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
+        for (const e of t.querySelectorAll('button')) if (e.getClientRects().length) low = Math.min(low, e.getBoundingClientRect().height); for (const e of t.querySelectorAll('p,button,button span')) if (e.getClientRects().length) small = Math.min(small, parseFloat(getComputedStyle(e).fontSize));
+        if (cut > 1 || wide) bad.push(`${x.k} "${String(x.q || x.w || x.t).slice(0, 40)}" ${wide ? 'wide' : cut + 'px'}`); };
+      for (const x of cards) { draw(x); if (x.o) for (const a of [x.ok, (x.ok + 1) % x.o.length]) draw(Object.assign({}, x, { a, r: a === x.ok ? 1 : 0 })); if (faces % 600 < 3) await new Promise((r) => setTimeout(r, 0)); }
+      return { feed, spell, faces, low, small, lost: cards.filter((x) => x.q && /\bthis (chapter|stop|lesson|set|region|page)\b/i.test(x.q)).length, n: bad.length, bad: bad.slice(0, 5) }; });
+    if (h === 640 && size === 'large') ok(!e.lost, `every question stands alone: none asks about a chapter or a stop the card does not show (${e.lost})`);
+    ok(e.feed > 12000 && e.spell > 2000 && !e.n && e.low >= 44 && e.small >= 13, `${w}×${h}${size === 'large' ? ' large' : ''}${font === 'easy' ? ' easy' : ''}: every card there is fits (${e.feed} of the feed's, ${e.spell} to spell, ${e.faces} faces; lowest control ${e.low.toFixed(1)}px, smallest text ${e.small.toFixed(1)}px)${e.n ? ': ' + e.n + ' do not · ' + e.bad.join(' · ') : ''}`); await ctx.close(); }
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close && srv.close();
