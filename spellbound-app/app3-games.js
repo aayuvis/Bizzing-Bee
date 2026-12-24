@@ -178,6 +178,10 @@ function magicView(){ const g=state.game; const S=state;
       ? `<button data-act="magicNew" style="flex:1;padding:13px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Round ${(g.round||1)+1} — 9 new cells →</button><button data-act="exitGame" style="padding:13px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:15px">Done</button>`
       : `<button data-act="magicBoard" style="flex:1;padding:13px;border-radius:14px;background:${r.win?'var(--accent)':'var(--surface2)'};color:${r.win?'#fff':'var(--text)'};font-weight:800;font-size:15px;${r.win?'box-shadow:var(--edge)':'border:1px solid var(--line)'}">Back to the board</button>`}</div>
   </div>`; }
+/* the drawn face of a wide card with no painting: the two bees' avatars, a game's glyph */
+function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
+  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
+  return A.game?gameArtSVG(A.game,ga):''; }
 const PLAY_DOORS = [['compete','Compete'],['train','Train'],['play','Play']];
 function gamesHub(){ const c=active();
   const shown=playCardsShown();
@@ -200,10 +204,10 @@ function gamesHub(){ const c=active();
             <span class="arc-hero-cta"><span class="arc-hero-go">${esc(go)}${live?' →':''}</span>${best?`<span class="arc-hero-sub">${esc(best)}</span>`:''}</span>
           </span></button>
         <span class="pl-chip">${chip}</span></div>`; }
-    const top=pic?`linear-gradient(180deg,rgba(20,14,42,0),rgba(20,14,42,.14)),url('${pic}') center/cover`:(A.grad||'var(--accent)');
+    const top=`url('${pic}') center/cover`;
     return `<div class="arc-tile pl-card" data-card="${o.k}"${span>1?` style="grid-column:span ${span}"`:''}>
       <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-tile-play${live?'':' pl-coming'}">
-        <span class="arc-tile-top" style="background:${top}"><span class="arc-badge">${esc(live?o.tag:'Coming')}</span>${(!pic||A.plate)&&A.game?`<span style="filter:drop-shadow(0 3px 7px rgba(0,0,0,.38))">${gameArtSVG(A.game,48)}</span>`:''}</span>
+        <span class="arc-tile-top" style="background:${top}"><span class="arc-badge">${esc(live?o.tag:'Coming')}</span></span>
         <span class="arc-tile-body">
           <span class="arc-tile-title" style="display:block">${esc(name)}</span>
           <span class="arc-tile-blurb" style="display:block">${esc(promise)}</span>

@@ -4073,12 +4073,7 @@ function viewLanding() {
     ['game-beeGrandPrix',   'Bee Grand Prix',   'A racer with {gpPowers:word} power-ups — each one unlocked by spelling.'],
     ['game-honeycombRun',   'Honeycomb Run',    'A maze through the hive. Spell a word to open every gate.'],
     ['game-typeBlaster',    'Type Blaster',     'A typing shooter. The words are your ammunition.'],
-    ['game-keepFlying',     'Keep Flying',      'Fly, bank every honey pot, then home through the gates.'],
-    ['game-wordSnake',      'Word Snake',       'The trail is a word — eat the letters in order and grow.'],
-    ['game-unscrambleStars','Unscramble Stars', 'Pull the word back out of the scrambled constellation.'],
-    ['game-spellScene',     'Spell Scene',      'Spell the word that finishes the scene.'],
-  ].filter(([f]) => (window.SB_ARCADE_GAMES || []).some(g => 'game-' + g.k === f))   /* only games the arcade still has (Keep Flying was cut, FIX-BEE v2 G11) */
-   .map(([f, name, hook], i) => `<figure style="margin:0;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column">
+  ].map(([f, name, hook], i) => `<figure style="margin:0;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column">
       <span style="position:relative;display:block;aspect-ratio:16/11;overflow:hidden;background:#241E33">
         <img data-lsrc="app-art/shots/${f}.webp" alt="${escA(name)} — gameplay from Bizzing Bee"
              loading="lazy" decoding="async"
@@ -4210,8 +4205,8 @@ const SB_FAQ = [
    The commercial point sits underneath: none of them can be bought. */
 /* REAL SCREENS, NOT SCENERY. This page used to show the painted backdrops the games
    are drawn ON — eight pictures of empty meadow. A child cannot tell what any of that
-   is. These are photographs of the running app, captured by qa/shots.cjs (the games)
-   and qa/app-shots.cjs (the app itself, in the layout every child opens), which also
+   is. These are photographs of the running app, captured by qa/app-shots.cjs
+   (the games and the app itself, in the layout every child opens), which also
    suppresses the build banner and the first-run tour so a screenshot shows the product
    rather than the scaffolding around it. */
 const SB_SHOTS = [
@@ -7860,18 +7855,13 @@ function playCardShown(card){ if(card.k==='wordForge') return !!((window.SB_FORG
   if(card.k==='mockAnalogy') return anlOpen();
   return true; }
 function playCardsShown(){ return SB_PLAY_CARDS.filter(playCardShown); }
-/* A Play card's picture, and the drawn face of a card with none (the two bees' avatars, a game's glyph): the Play tab and
-   Bee Simple's Explore draw the same cards. */
-function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
+/* A game's picture (24 Dec 2026): its own colour, its character and what is played, drawn once by tools/art/play-cards.cjs in day and
+   dusk. Explore and the Play page's small cards wear it; the Play page's wide cards print their words over the picture, so they keep the painting made for that (`big`). */
+function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}, V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'', dusk=document.documentElement.getAttribute('data-mode')==='dusk';
+  if(!big) return 'app-art/play/'+card.k+(dusk?'-night':'')+'.webp'+V;
   if(A.img) return A.img+V;
   if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;
-  if(A.plate){ try{ if(typeof window.SB_PLATE==='function'){ const u=SB_PLATE(A.plate); if(u) return u; } }catch(e){}
-    /* saga2 (and SB_PLATE) loads with the arcade, after this tab first draws: the same rule, here */
-    return 'app-art/stage/'+A.plate+'-'+(document.documentElement.getAttribute('data-mode')==='dusk'?'night':'day')+'.webp'; }
-  return ''; }
-function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
-  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
-  return A.game?gameArtSVG(A.game,ga):''; }
+  return A.plate?'app-art/stage/'+A.plate+'-'+(dusk?'night':'day')+'.webp':''; }
 /* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
    hyphen that never ends a line ("-tion") */
 function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }

@@ -215,14 +215,13 @@ function sbsReview(c){
    so quietly (never a price); the tap is the full app's own, so its lock, gate or PIN stands. */
 function sbsTile(o){
   const lock = !!o.lock, V = window.SB_ASSET_V ? '?v=' + window.SB_ASSET_V : '';
-  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
+  const top = `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">`;
   const sub = lock ? 'Family plan' : o.sub || '';
   return `<button class="sbs-tile${lock ? ' locked' : ''}" data-act="${o.act}"${o.arg ? ` data-arg="${escA(o.arg)}"` : ''} data-door="${escA(o.k)}"${lock ? ` aria-label="${escA(o.name + ' — comes with the family plan')}"` : ''}>
     <span class="sbs-tp" aria-hidden="true">${top}</span><span class="sbs-tt"><b>${esc(o.name)}</b>${sub ? `<span>${lock ? sbsIc('lock', 14) : ''}${esc(sub)}</span>` : ''}</span></button>`; }
 function sbsExplore(){
   const has = (f) => { try{ return !window.SB_ENT || SB_ENT.has(f); }catch(e){ return true; } };
-  const games = playCardsShown().map((o) => { const pic = playCardPicture(o, false), live = playCardLive(o);
-    return sbsTile({ k: o.k, name: playCardName(o.k), act: 'playCard', arg: o.k, sub: live ? o.tag : 'Coming', pic, grad: (PLAY_ART[o.k] || {}).grad, face: pic ? '' : playCardFace(o, 76, 64) }); }).join('');
+  const games = playCardsShown().map((o) => sbsTile({ k: o.k, name: playCardName(o.k), act: 'playCard', arg: o.k, sub: playCardLive(o) ? o.tag : 'Coming', pic: playCardPicture(o) })).join('');
   const lib = LIB_DOORS.map(([name, act, arg, art, plan]) => sbsTile({ k: 'lib-' + art, name, act, arg, pic: 'app-art/lib-' + art + '.webp', lock: !!plan && !has('trainTools') }));
   lib.push(sbsTile({ k: 'books', name: 'The Book Series', act: 'openBooks', pic: 'app-art/lib-books.webp', lock: !has('books') }));
   if(anlOpen()) lib.push(sbsTile({ k: 'analogy', name: 'Analogies', act: 'setNav', arg: 'analogy', pic: 'app-art/anl-ponds.webp' }));
@@ -409,7 +408,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 @media (min-width:600px){.sbs-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}}
 .sbs-tile{display:flex;flex-direction:column;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--s-surf);color:var(--s-ink);text-align:left;font:inherit;cursor:pointer}
 .sbs-tp{display:block;width:100%;aspect-ratio:16/9;background:var(--s-surf2);overflow:hidden}.sbs-tp img{display:block;width:100%;height:100%;object-fit:cover}
-.sbs-tp{position:relative}.sbs-face{position:absolute;inset:0;display:grid;place-items:center}.sbs-tp .sbs-face img{position:absolute;inset:6px 0;height:calc(100% - 12px);object-fit:contain}.sbs-tile.locked .sbs-tp{filter:saturate(.45) brightness(.86)}
+.sbs-tile.locked .sbs-tp{filter:saturate(.45) brightness(.86)}
 .sbs-tt{display:flex;flex-direction:column;gap:2px;padding:11px 12px 13px}.sbs-tt b{font-size:16px;line-height:1.2;font-weight:800}
 .sbs-tt span{display:flex;align-items:center;gap:5px;color:var(--s-muted);font-size:14px;line-height:1.3}
 .sbs-chips{display:flex;flex-wrap:wrap;gap:8px}
