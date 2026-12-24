@@ -82,6 +82,7 @@ const SOURCE_TEXT = {
    Times are from the full sequential run on a shared 4-core box; the limit is ~2.5x that. */
 const DEFAULT_TIMEOUT = 300;
 const TIMEOUT = {
+  'swipe-cards.cjs': 900,              // draws every card the feed could deal at three screens (~4.5 min)
   'ux-826.cjs': 900,
   'living-cast.cjs': 900,
   'living-atlas.cjs': 900,

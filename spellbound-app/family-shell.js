@@ -72,6 +72,8 @@
      is first (trail.js trailHere: the same lock a tap on the region meets). A new speller is at
      the first region's first stop. Every stop of the tier walked: the Atlas itself, saying so. */
   function goNext() {
+    /* in the five-tab layout the next step is the stop itself, or whatever was left half way (app3-simple.js simpleGo) */
+    if (state.simple && app.simpleGo) { leaveDrill(); app.simpleGo(); return; }
     /* P1.15 (road to 4.5): an Atlas drill left unfinished is where Continue goes first — back to the very card
        (app3 resumeOf / app.resumeDrill). Only when there is none does Continue open the map on the stop. */
     try {
@@ -198,7 +200,7 @@
     if (n === 'games' && S.game) return 'play/game';
     if (n === 'gym') return 'gym' + (S.gymMode ? '/' + S.gymMode : '');   // the Spelling Gym hub, and each of its modes
     if (n === 'simple') return 'simple' + (S.sTab && S.sTab !== 'today' ? '/' + S.sTab : '');   // Bee Simple and its tab (app3-simple.js)
-    if (n === 'walk') return 'walk' + ((S.wkAsk ? /^list:/.test(S.wkAsk) : S.wkOwn) ? '/mine' : '');   // a stop's walk, or a walk of the child's own list
+    if (n === 'walk') return 'walk' + ((S.wkAsk ? /^list:~/.test(S.wkAsk) : S.wkOwn === 'due') ? '/due' : (S.wkAsk ? /^list:/.test(S.wkAsk) : S.wkOwn) ? '/mine' : '');   // a stop's walk, a walk of the words to revise, or one of the child's own list
     if (n === 'homework') return 'homework' + (S.hwTab ? '/' + S.hwTab : '');   // My Homework and its tab (TEACHER-HOMEWORK.md)
     if (n === 'analogy') return (window.SB_ANL && SB_ANL.route) ? SB_ANL.route() : 'analogies';   // the Analogies tab (9 Oct 2026)
     if (n === 'anltool') return (window.SB_ANL && SB_ANL.toolRoute) ? SB_ANL.toolRoute() : 'links';   // the Library's Link Finder (10 Oct 2026)
@@ -256,7 +258,7 @@
     } catch (e) {}
   }
   /* Map a route back onto the openers the UI itself uses — the same gates apply. */
-  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', 'simple', ''];
+  var ROUTE_WORDLESS = ['home', 'settings', 'continue', 'hive', 'shop', 'simple', 'original', ''];
   function applyRoute(r, held) {
     var p = String(r || '').split('/'), head = p[0];
     var kids = !!(state.children && state.children.length);
@@ -332,7 +334,9 @@
     if (head === 'daily' && typeof app.openDailyBee === 'function') { app.openDailyBee('route'); return; }   // Daily Bee (games spec §5.2) replaces Daily Buzz here
     if (head === 'buzz' && typeof app.openDailyBuzz === 'function') { app.openDailyBuzz(); return; }   // Daily Buzz, back as it was (owner, 5 Oct 2026)
     if (head === 'simple' && typeof app.openSimple === 'function') { app.openSimple(p[1] || null); return; }   // Bee Simple, #/simple[/<tab>]
-    if (head === 'walk') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} state.wkOwn = p[1] === 'mine'; app.setNav('walk'); return; }   // a walk (app3-walk.js) is Bee Simple's: it resumes where it stands, else opens the next stop (#/walk/mine: the child's own list)
+    if (head === 'original' && typeof app.openOriginal === 'function') { app.openOriginal(); return; }   // the layout from before 23 Dec 2026, kept: this device opens it until #/simple
+    if (head === 'walk') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} state.wkOwn = p[1] === 'due' ? 'due' : p[1] === 'mine'; app.setNav('walk'); return; }   // a walk (app3-walk.js) is Bee Simple's: it resumes where it stands, else opens the next stop (#/walk/mine: the child's own list)
+    if (head === 'swipe') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openSwipe(); return; }   // the swipe cards (app3-swipe.js), off Bee Simple's Today
     if (head === 'mylists') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openMyLists(); return; }   // My lists (app3-lists.js), off Bee Simple's Learn
     if (head === 'today' && typeof app.openToday === 'function') { app.openToday(); return; }   // Today's ten (road to 4.5, P1.16): it resumes where the day's session stands
     if (head === 'homework' && typeof app.openHomework === 'function') { app.openHomework(p[1] || null); return; }   // My Homework, #/homework[/<tab>]
@@ -401,8 +405,9 @@
     /* a deep link (the Hive's #/continue, a shared #/atlas) is applied once the first
        screen has painted, through the same openers as a tap */
     if (incoming && incoming !== top && kids) R.pending = incoming;
-    /* #/simple on a device with no speller yet: setup comes first, and it ends in the layout that was asked for */
-    if (!kids && /^(simple|walk)(\/|$)/.test(incoming)) { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} }
+    /* #/simple or #/original on a device with no speller yet: setup comes first, and it ends in the layout that was asked for */
+    if (!kids && incoming === 'original') { state.simple = false; try { SB_STORE.set('simple', '0'); } catch (e) {} }
+    if (!kids && /^(simple|walk|swipe)(\/|$)/.test(incoming)) { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} }
     if (TESTER_Q && kids) R.tester = { on: TESTER_Q === '1', route: incoming && incoming !== top ? incoming : null };
   }
   /* the query, out of the address bar (the hash and the history entry stay as they are) */
@@ -625,7 +630,7 @@
   }
   function demoBar() {
     if (!DEMO) return '';
-    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span><i class="sb-demo-x">A made-up speller with a few weeks of progress, to look around. </i>Nothing here is saved<i class="sb-demo-x">, and nothing reaches the Hive</i>.</span><a href="index.html' + (state.simple ? '#/simple' : '') + '">Leave<i class="sb-demo-x"> the sample</i></a></div>';
+    return '<div class="sb-demo-bar" role="note"><b>Sample</b><span><i class="sb-demo-x">A made-up speller with a few weeks of progress, to look around. </i>Nothing here is saved<i class="sb-demo-x">, and nothing reaches the Hive</i>.</span><a href="index.html">Leave<i class="sb-demo-x"> the sample</i></a></div>';
   }
 
   /* ------------------------------------------------------------------ 5. DEMO */

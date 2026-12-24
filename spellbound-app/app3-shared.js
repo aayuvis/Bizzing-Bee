@@ -7,11 +7,6 @@
    bare name and app3 never reads its names except through those three doors. The code is app3's, moved verbatim.
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
-/* A Play card's picture, and the drawn face of a card with none (the two bees' avatars, a game's glyph): the Play tab and
-   Bee Simple's Explore draw the same cards. */
-/* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
-   hyphen that never ends a line ("-tion") */
-function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }
 /* ---- A CHILD'S OWN LIST (My lists, app3-lists.js; the Word Gym's paste box): read and kept in one place ----
    Kept where the List Builder keeps its lists: c.builtLists[key] = { label, ws:[strings], own:1, at, t }. `t` is the list's
    own record of practice (word → [times spelled, right last time, day]), written by app3-walk.js. */
@@ -81,16 +76,6 @@ function ownSave(c, key, name, ws){ if(!c.builtLists) c.builtLists = {}; const B
   B[key] = Object.assign({}, was || {}, { label, ws: ws.slice(), own: 1, at: Date.now(), t });
   if(c.lwalk && c.lwalk.list === key && !c.lwalk.done){ const in2 = new Set(ws.map(nkey)); if((c.lwalk.ws || []).some((w) => !in2.has(nkey(w.w)))) delete c.lwalk; }
   save(); return key; }
-function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
-  if(A.img) return A.img+V;
-  if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;
-  if(A.plate){ try{ if(typeof window.SB_PLATE==='function'){ const u=SB_PLATE(A.plate); if(u) return u; } }catch(e){}
-    /* saga2 (and SB_PLATE) loads with the arcade, after this tab first draws: the same rule, here */
-    return 'app-art/stage/'+A.plate+'-'+(document.documentElement.getAttribute('data-mode')==='dusk'?'night':'day')+'.webp'; }
-  return ''; }
-function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
-  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
-  return A.game?gameArtSVG(A.game,ga):''; }
 function lessonUnits(){ return (window.SB_LESSONS&&SB_LESSONS.units)||[]; }
 function lessonComplete(L){ const ms=state.luMastered||{}; const ws=(L.words||[]).filter(w=>w&&w.w); if(!ws.length) return false; const m=ws.filter(w=>ms[nkey(w.w)]).length; return m/ws.length>=PATTERN_DONE_PCT; }
 function lessonsDoneCount(){ return lessonsAll().filter(L=>lessonComplete(L)).length; }

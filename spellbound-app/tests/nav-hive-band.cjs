@@ -4,6 +4,7 @@
    "Find your level" pulsed a shadow ring and hopped 1.5px twice every four seconds, then
    only sheened; since FIX-BEE B2 it is not on Home at all (placement is in onboarding).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/nav-hive-band.cjs */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const root = require('path').resolve(__dirname, '..');
 (async () => {

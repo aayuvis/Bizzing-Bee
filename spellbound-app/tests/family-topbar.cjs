@@ -15,6 +15,7 @@
        one's mastery; it travels with the child now.)
      · Settings and the appearance button keep working from their new places.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/family-topbar.cjs                     */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { booted, until, frames } = require('./lib/wait.cjs');

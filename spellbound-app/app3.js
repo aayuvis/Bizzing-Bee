@@ -228,8 +228,8 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
-const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists', scrSwipe:'scrSwipe', scrSimCoach:'scrSimCoach' };
 /* Bee Simple (app3-simple.js): its five tabs, read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
 function scrReady(g){ try{ return !window.SB_LAZY||SB_LAZY.ready(g); }catch(e){ return true; } }
@@ -2065,7 +2065,7 @@ function wordOfHour(){
     const h=((hr*2654435761)>>>0)%pool.length; return pool[h]||pool[0]||null; }); }
 // Quote of the hour — same deterministic hourly rotation, a different mixing constant so the
 // quote and the word never move in lockstep. Returns the quote plus its index into SB_QUOTES.
-function quoteOfHour(){
+function quoteOfHour(){ if(!(window.SB_QUOTES||[]).length&&!scrReady('quoteSeed')) lazyNeed('quoteSeed');   /* quotes.js left the first screen (23 Dec 2026): only this tile and the Library read it */
   const hr=Math.floor(Date.now()/3600000);
   const q=settled('qoh',hr,()=>{ const all=(window.SB_QUOTES||[]); if(!all.length) return null;
     return all[((hr*40503+1013904223)>>>0)%all.length]||null; });
@@ -2245,7 +2245,7 @@ function realAcc(c){ c=c||active(); const at=(c.attempts||[]).slice(-120); const
    "Practice time" deliberately means words only — the clock stops in the Arcade, the saga,
    trivia and every other feature, so the number can't be inflated by playing games. */
 const TGT_DEF={app:30, prac:15};                       // minutes/day out of the box
-const PRACTICE_NAVS=['coach','train','levelup','revisions','today','homework','walk'];
+const PRACTICE_NAVS=['coach','train','levelup','revisions','today','homework','walk','swipe'];
 /* A DRILL THAT CAME FROM A STOP BELONGS TO THE ATLAS, NOT TO PRACTICE.
    startTrain sets nav:'train', and both nav bars counted 'train' as the Practice
    tab — so walking a stop on the Word Atlas visibly threw the child into another
@@ -2752,7 +2752,7 @@ const app = {
   vtClear:(k)=>{ const f=vtLoad(); k=nkey(k); delete f.ok[k]; delete f.bad[k]; vtSave(f); render(); },
 
   goHome:()=>app.setNav('home'),
-  /* Bee Simple on (app3-simple.js): the same child and records in the simpler layout; its Me tab turns it off */
+  /* the five-tab layout (app3-simple.js): what a device opens unless it is on the original one */
   openSimple:(t)=>{ state.simple=true; try{ SB_STORE.set('simple','1'); }catch(e){} state.sTab=SIMPLE_TABS.some(x=>x[0]===t)?t:'today'; set({nav:'simple', screen:'app'}); },
   // 🎲 Surprise me — jump into a random learning resource
   surpriseMe:()=>{ const R=a=>a[Math.floor(Math.random()*a.length)]; const opts=[];
@@ -3302,7 +3302,9 @@ const app = {
   setGrownOpen:()=>pinGate(()=>{ state._setGrown=true; render(); },'Grown-ups settings'),
   /* the 6-second world splash on app open — a device switch (SB_STORE 'splash'), because the
      splash runs from an inline script long before this file has parsed */
-  toggleSimple:()=>{ state.settingsOpen=false; if(state.simple){ state.simple=false; try{ SB_STORE.set('simple','0'); }catch(e){} state.sTab=null; app.setNav('home'); } else app.openSimple(); },
+  /* the original layout, kept whole behind Settings → Grown-ups (and #/original) */
+  openOriginal:()=>{ state.simple=false; try{ SB_STORE.set('simple','0'); }catch(e){} state.sTab=null; app.setNav('home'); },
+  toggleOriginal:()=>{ app.closeSettings(); if(state.simple) app.openOriginal(); else app.openSimple(); },
   toggleSplash:()=>{ let on=false; try{ on=SB_STORE.get('splash')==='1'; }catch(e){}
     try{ SB_STORE.set('splash',on?'0':'1'); }catch(e){}
     flash(on?'Opening splash off — straight to the app':'✨ Opening splash on — see you at the next launch'); render(); },
@@ -3724,7 +3726,9 @@ const SCR_ACTS = {
   scrTools: 'dbgSaga vtExport vtTab vtBad vtPlay vtOk evoExport evoSelect evoClearTile evoNote evoRate',
   scrTeach: 'teachBack tcKid tcSrc tcLv tcTheme tcSize tcNew tcDrop tcDue tcAssignWords tcStop tcAssignStops tcFam tcCh tcAssignChs tcRemove tcPrint tcPrintGo tcPrintBack',
   scrHw: 'hwTab hwConcept hwStop hwStudy hwDeckTog hwSpell hwType hwCheck hwNext hwHear hwSlow hwSent hwLeave',
-  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleOff',
+  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld',
+  scrSwipe: 'openSwipe swNext swPick swHear swMore',
+  scrSimCoach: 'scTrap scTip',
   scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
   scrLists: 'openMyLists mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPractise mlPick'
 };
@@ -4199,16 +4203,19 @@ const SB_FAQ = [
    The commercial point sits underneath: none of them can be bought. */
 /* REAL SCREENS, NOT SCENERY. This page used to show the painted backdrops the games
    are drawn ON — eight pictures of empty meadow. A child cannot tell what any of that
-   is. These are photographs of the running app, captured by qa/shots.cjs, which also
+   is. These are photographs of the running app, captured by qa/shots.cjs (the games)
+   and qa/app-shots.cjs (the app itself, in the layout every child opens), which also
    suppresses the build banner and the first-run tour so a screenshot shows the product
    rather than the scaffolding around it. */
 const SB_SHOTS = [
+  ['app-today', 'One clear next step',
+   'Swipe cards, ten words to spell, then the next stop on the road. About fifteen minutes in all, and the honey button always shows what to do next.'],
+  ['app-learn', 'The whole journey, painted',
+   '{regions:Word} painted regions, from the Meadow to the Big Stage. Every stop teaches something, and every one is a place on the road.'],
+  ['app-word', 'Every word, spoken properly',
+   'The word said aloud in a clear voice, with what it means. Its card adds a sentence, the language it came from, and a hint for the letters that catch people out.'],
   ['mockbee', 'A real bee, up to {mbSpellers:word} spellers',
    'Preliminaries, quarterfinals, semifinals, finals — the Scripps format, with up to {mbRivals:word} rivals who each have their own nerve, speciality and tell — the field grows with your child\u2019s age. Your child draws a number and waits their turn like everybody else.'],
-  ['atlas', 'The whole journey, mapped',
-   '{regions:Word} painted regions, from the Meadow to the Big Stage. Every stop teaches something and every one is a place, not a progress bar.'],
-  ['card', 'Every word, spoken properly',
-   'The word said aloud in a real recorded voice, its meaning, a sentence, the language it came from, and a hint for the letter that catches people out.'],
 ];
 /* THE LANDING'S SCREENSHOTS LOAD AS THE VISITOR SCROLLS TO THEM. `loading="lazy"` still fetches
    anything inside the browser's own margin — thousands of pixels on a phone — so a first visit
@@ -4690,7 +4697,7 @@ function homeVign(src){ return `<span class="sb-vign" aria-hidden="true" style="
 // Tip of the day — pithy, rotating daily, banded to the speller's proven Bee Band:
 // Bands 1–2 draw only from the Spelling Bee Basics concepts + gentle habit tips;
 // 3–5 widen to easy/medium concepts and practice tips; 6+ open the full library + lore.
-function tipOfDay(kid,asCard){ const pool=[]; let band=2; try{ band=beeBand(active()).band; }catch(e){} if(kid) band=Math.min(band,2);
+function tipOfDay(kid,asCard){ if(!scrReady('tips')) lazyNeed('tips'); const pool=[]; let band=2; try{ band=beeBand(active()).band; }catch(e){} if(kid) band=Math.min(band,2);
   try{ const chs=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]);
     const basics=chs.filter(ch=>ch.category==='Spelling Bee Basics');
     const rest=band<=2?[]:chs.filter(ch=>ch.category!=='Spelling Bee Basics'&&(band>5||ch.difficulty!=='hard'));
@@ -4746,8 +4753,10 @@ function missTraps(){ const c=active(); const ms=(c.missed||[]); if(!ms.length) 
   const L={double:'Double letters',silent:'Silent letters',ieei:'ie / ei',schwa:'Schwa endings',endings:'Suffix endings',french:'French origin',greek:'Greek origin',latin:'Latin origin'};
   return Object.keys(b).map(k=>({k,label:L[k],n:b[k]})).sort((a,x)=>x.n-a.n); }
 function topTraps(n){ return missTraps().slice(0,n||3); }
-function trapWords(k){ const c=active(); const idx=wordIndex(); const def=TRAP_DEFS.find(t=>t[0]===k);
-  const hit=(w)=>{ if(def) return def[1].test(w.w); const o=(w.o||'').toLowerCase(); return k==='french'?/french/.test(o):k==='greek'?/greek/.test(o):/latin/.test(o); };
+/* does a word carry the pattern? (trapWords, and the Coach's walk in Bee Simple: app3-walk.js wkTrap) */
+function trapHit(k){ const def=TRAP_DEFS.find(t=>t[0]===k);
+  return (w)=>{ if(def) return def[1].test(w.w); const o=(w.o||'').toLowerCase(); return k==='french'?/french/.test(o):k==='greek'?/greek/.test(o):/latin/.test(o); }; }
+function trapWords(k){ const c=active(); const idx=wordIndex(), hit=trapHit(k);
   const mine=(c.missed||[]).map(m=>idx[nkey(m.w)]||{w:m.w}).filter(hit);
   const extra=journeySorted().filter(w=>hit(w)&&!state.luMastered[nkey(w.w)]&&!mine.some(x=>nkey(x.w)===nkey(w.w))).slice(0,Math.max(0,12-mine.length));
   return mine.concat(extra).slice(0,12); }
@@ -5290,6 +5299,7 @@ function viewApp(){
   else if(S.nav==='home') content=viewHome();
   else if(S.nav==='simple') content=viewSimple();
   else if(S.nav==='mylists') content=viewMyLists();
+  else if(S.nav==='swipe') content=viewSwipe();   /* Bee Simple's swipe cards (app3-swipe.js) */
   else if(S.nav==='walk') content=viewWalk();   /* one Atlas stop, walked in one go (app3-walk.js) */
   else if(S.nav==='concepts') content = S.conceptSel ? viewConceptDetail() : viewConceptList();
   else if(S.nav==='levelup') content=viewLevelUp();
@@ -5401,7 +5411,8 @@ function viewApp(){
         <button data-act="celebrateClose" style="width:100%;padding:15px;border-radius:12px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:16px;box-shadow:var(--edge)">Keep climbing →</button>
         <div style="font-size:12px;color:var(--muted);margin-top:10px">Screenshot this card to share it!</div>`); })():'';
   const bandUp='';
-  if(S.simple){ const sh=scrDraw('scrSimple',()=>viewSimpleShell(content,celebrate)); if(sh) return sh; }
+  /* until its file is in: a bare page (a slow line gets the hive loader after a beat), never the original shell */
+  if(S.simple) return scrDraw('scrSimple',()=>viewSimpleShell(content,celebrate))||`<div class="sb-late">${hiveLoader('opening…')}</div>`;
 
   return `<div style="min-height:100dvh;display:flex;flex-direction:column">${celebrate}${bandUp}
     <!-- The top nav is never collapsed or hidden on desktop. Focus mode used to tuck it
@@ -7119,7 +7130,6 @@ function viewSettings(){
     + seg('Light or dark','setModePref',[['light','Light'],['white','White'],['dusk','Dark'],['auto','Match device']],modePref)
     + seg('Text size','setTextSize',[['small','S'],['normal','M'],['large','L']],S.textSize||'normal')
     + seg('Style','setAgeMode',[['playful','Playful'],['focused','Focused']],(c.ageMode||((c.age||9)<=11?'playful':'focused')),'Playful has more colour and confetti; Focused is quieter.')
-    + sw('toggleSimple','Simple layout',!!S.simple,'Five tabs and one next step: Today, Learn, Review, Explore, Me. The same words and progress.')
     + sw('toggleSplash','Opening splash',(function(){try{return SB_STORE.get('splash')==='1';}catch(e){return false;}})(),'A short world opening when the app starts. Off unless you turn it on.');
 
   /* ---- 4. Comfort ---- */
@@ -7142,7 +7152,7 @@ function viewSettings(){
     const voiceOpts=['<option value="">Auto · best available</option>'].concat(_voices.map(v=>`<option value="${escA(v.name)}"${VOICE.name===v.name?' selected':''}>${esc(v.name)}</option>`)).join('');
     grown=`<div class="bz-row bz-row-col"><span class="bz-row-l">Age range</span><span class="bz-row-s">Sets how hard the words start.</span>
         <div class="bz-seg" role="radiogroup" aria-label="Age range">${AGE_BANDS.map(b=>`<button data-act="setAgeBand" data-arg="${b.k}" role="radio" aria-checked="${b.k===_band.k?'true':'false'}" class="${b.k===_band.k?'on':''}">${b.n}</button>`).join('')}</div></div>
-      <div class="bz-row bz-row-col"><span class="bz-row-l">Daily targets</span><span class="bz-row-s">They draw the three rings on Home. Going past one is fine.</span>
+      <div class="bz-row bz-row-col"><span class="bz-row-l">Daily targets</span><span class="bz-row-s">${S.simple?'Progress and the report card show each day against them.':'They draw the three rings on Home.'} Going past one is fine.</span>
         <div class="bz-nums">${num('Time on the app','setTgtApp',t.app,'min')}${num('Time practising','setTgtPrac',t.prac,'min')}${num('Words practised','setTgtWords',t.words,'words')}</div></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Plan</span><span class="bz-row-s">${esc(_tier.name)}${_parent?(' · signed in as '+esc(_parent.email)):' · playing offline'}</span></div>
         <button data-act="openTiers" class="bz-btn">Manage plan</button></div>
@@ -7154,7 +7164,8 @@ function viewSettings(){
         <button data-act="setNav" data-arg="progress" class="bz-btn">Open</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Teacher's Corner</span><span class="bz-row-s">Set homework for the spellers on this device: word lists, Atlas stops and chapters.</span></div>
         <button data-act="openTeacher" class="bz-btn">Open</button></div>
-      ${sw('toggleFeed','My Feed',!state.feedOff,'A short feed of cards from across the app, picked from what your child is learning. Off removes the tab and the menu row.')}
+      ${sw('toggleOriginal','Original layout',!S.simple,'The Bizzing Bee from before December 2026: the top menu and its pages. Words, coins and progress are the same in both.')}
+      ${sw('toggleFeed','My Feed',!state.feedOff,'A short feed of cards from across the app, picked from what your child is learning. '+(S.simple?'Off removes it from Explore, and the swipe cards from Today.':'Off removes the tab and the menu row.'))}
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Grown-up PIN</span><span class="bz-row-s">${pinSet()?'Set. Change it any time.':'Not set yet.'}</span></div>
         <button data-act="pinSetup" class="bz-btn">${pinSet()?'Change':'Set PIN'}</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Add a child</span><span class="bz-row-s">Each child keeps their own words, coins and collection.</span></div>
@@ -7641,12 +7652,13 @@ const SB_ARCADE_GAMES = [
 ];
 window.SB_ARCADE_GAMES = SB_ARCADE_GAMES;
 const _arcDiffLabel = {auto:'My level',easy:'Easy',medium:'Medium',hard:'Hard',champ:'Champ'};
-let _arcHandle=null, _arcEl=null;
+let _arcHandle=null, _arcEl=null, _arcOwed=false;   // _arcOwed: a file landed under a running game; the page behind it is drawn when the game closes
 function arcadeLeave(){ arcadeClose(); try{ if(window.SB_SHELL&&SB_SHELL.leaveOverlay){ SB_SHELL.leaveOverlay(); return; } }catch(e){} }
 function arcadeClose(){
   if(_arcHandle){ try{ _arcHandle.destroy(); }catch(e){} _arcHandle=null; }
   if(_arcEl){ try{ if(_arcEl._liveMo) _arcEl._liveMo.disconnect(); }catch(e){} _arcEl.remove(); _arcEl=null; }
   try{ if(window.SB_W4_MUSIC) SB_W4_MUSIC.sync(); }catch(e){}
+  if(_arcOwed){ _arcOwed=false; try{ render(); }catch(e){} }
 }
 /* ============================================================================
    ARCADE START MENU — a per-game launch screen: explains the game, lets you pick
@@ -7905,6 +7917,21 @@ function playCardShown(card){ if(card.k==='wordForge') return !!((window.SB_FORG
   if(card.k==='mockAnalogy') return anlOpen();
   return true; }
 function playCardsShown(){ return SB_PLAY_CARDS.filter(playCardShown); }
+/* A Play card's picture, and the drawn face of a card with none (the two bees' avatars, a game's glyph): the Play tab and
+   Bee Simple's Explore draw the same cards. */
+function playCardPicture(card,big){ const A=PLAY_ART[card.k]||{}; const V=window.SB_ASSET_V?('?v='+window.SB_ASSET_V):'';
+  if(A.img) return A.img+V;
+  if(A.shot) return 'app-art/shots/game-'+A.shot+'.webp'+V;
+  if(A.plate){ try{ if(typeof window.SB_PLATE==='function'){ const u=SB_PLATE(A.plate); if(u) return u; } }catch(e){}
+    /* saga2 (and SB_PLATE) loads with the arcade, after this tab first draws: the same rule, here */
+    return 'app-art/stage/'+A.plate+'-'+(document.documentElement.getAttribute('data-mode')==='dusk'?'night':'day')+'.webp'; }
+  return ''; }
+function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
+  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
+  return A.game?gameArtSVG(A.game,ga):''; }
+/* a stop's name as a child reads it, on the road and on its walk: without its bracketed note ("(not / reverse action)"), and a
+   hyphen that never ends a line ("-tion") */
+function stopName(t){ const s = String(t || ''); return (s.replace(/\s*\([^)]*\)/g, '').trim() || s).replace(/-(?=[a-z])/g, '\u2011'); }
 /* the child's own best on a card, quietly — a number they set, never a target the card sets (G9) */
 function playCardBest(card,c){
   if(card.arcade){ const v=Math.round(+arcBestMap()[card.k]||0); return v>0?'Best '+fmtN(v):''; }
@@ -8171,7 +8198,9 @@ function viewKey(){
   catch(e){ return ''; }
 }
 var _lastViewKey = null;
+let _drawn;
 function render(){
+  if(window.SB_RENDER_SOFT&&_arcHandle){ _arcOwed=true; return; }   // a file landing never costs a running arcade game a frame
   try{
     var k = viewKey();
     document.body.classList.toggle('sb-norise', k === _lastViewKey);
@@ -8226,7 +8255,13 @@ function render(){
     <button data-act="devBannerHide" aria-label="Hide this notice"
       style="flex-shrink:0;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
       background:rgba(58,42,0,.14);color:#3A2A00;font-weight:800;line-height:1">${iconSVG('close',12)}</button></div>`;
-  root.innerHTML = devBanner + `<div style="min-height:100dvh;position:relative;z-index:1">${view()}</div>` + overlays();
+  /* A FILE LANDING THAT CHANGES NOTHING TOUCHES NOTHING (23 Dec 2026, owner: "When I scroll the photos glitch"). Every
+     background file redraws the app, and each redraw threw away every picture on the page and drew it again: 19 times in
+     16 s of scrolling, with the same HTML every time. On such a redraw the page is left alone unless its HTML differs (the
+     mascot's clip-path number apart). A redraw the child caused is always drawn. Guard: tests/scroll-steady.cjs. */
+  const html = devBanner + `<div style="min-height:100dvh;position:relative;z-index:1">${view()}</div>` + overlays(), same = html.replace(/\bbc\d+/g,'');
+  if(!window.SB_RENDER_SOFT||same!==_drawn||!root.firstChild) root.innerHTML = html;
+  _drawn = same;
   _screenTop();
   if(state.nav==='daily'&&state.screen==='app'){ try{ const h=document.getElementById('db-host'); if(h&&window.SB_DAILY&&SB_DAILY.mount) SB_DAILY.mount(h); }catch(e){} }   /* Daily Bee draws its own stage into the shell */
   else if(window.SB_DAILY&&SB_DAILY.close){ try{ SB_DAILY.close(); }catch(e){} }   /* …and lets its keyboard go the moment it is not the screen */
@@ -8235,8 +8270,8 @@ function render(){
   try{ document.body.classList.toggle('sb-forge-on', state.nav==='forge'&&state.screen==='app'); }catch(e){}
   if(state.nav==='forge'&&state.screen==='app'){ try{ const h=document.getElementById('fg-host'); if(h){ if(window.SB_FORGE_UI) SB_FORGE_UI.mount(h); else lazyNeed('forge', ()=>{ const h2=document.getElementById('fg-host'); if(h2&&window.SB_FORGE_UI) SB_FORGE_UI.mount(h2); }); } }catch(e){} }   /* Word Forge draws its own stage into the shell */
   if(state.nav==='gym'&&state.screen==='app'){ try{ const h=document.getElementById('gym-host'); if(h&&window.SB_GYM) SB_GYM.mount(h); }catch(e){} }   /* the Spelling Gym keeps its own DOM and is re-attached, so a render never wipes a half-typed word */
-  if(state.nav==='home'&&state.screen==='app') homeArtHint();
-  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='dailybuzz'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||state.nav==='forge'||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
+  if((state.nav==='home'||state.nav==='simple')&&state.screen==='app') homeArtHint();
+  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='swipe'||state.nav==='dailybuzz'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||state.nav==='forge'||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
   _toastVsMiss();   // a toast never sits on the letter-by-letter miss panel
   if(state.screen==='landing') landShots(); else if(state.screen==='app'&&state.nav==='home') landShots('60px 0px');   /* Home's tip and quote pictures wait until they are nearly on screen (P3.22: the first-load image ratchet) */
   /* First real paint — take the loading screen down. Called on every render; the
@@ -8287,7 +8322,8 @@ function _screenTop(){ try{
    added to a first load: the same files, asked for sooner, and only for a speller who has been here. */
 let _homeArtWas=null;
 function homeArtHint(){ try{
-  const urls=[...document.querySelectorAll('#root .sb-home-greet img, #root .sb-home-r2 img')].filter(i=>i.getBoundingClientRect().top<innerHeight).map(i=>i.getAttribute('src')||'')
+  if(state.simple&&(!scrReady('scrSimple')||(state.sTab||'today')!=='today'||state.sFind)) return;   /* Today's pictures, in the five-tab layout */
+  const urls=[...document.querySelectorAll('#root .sb-home-greet img, #root .sb-home-r2 img, #root .sbs-page img')].filter(i=>i.getBoundingClientRect().top<innerHeight).map(i=>i.getAttribute('src')||'')
     .filter(u=>/^(avatars|app-art)\/[a-z0-9\/._-]+\.(png|webp|jpe?g)$/i.test(u)).filter((u,i,a)=>a.indexOf(u)===i).slice(0,5);
   if(!urls.length) return; const k=JSON.stringify(urls);
   if(_homeArtWas==null) _homeArtWas=JSON.stringify(SB_STORE.getJSON('homeArt',[]));
@@ -8337,6 +8373,7 @@ function callAct(act, arg, ev){ const fn=app[act]; if(typeof fn==='function') fn
 const WORDLESS=new Set(['noop','openDrawer','closeDrawer','muteAll','openWallet','closeWallet','cycleMode','pinKey','pinCancel',
   'openSettings','closeSettings','setGrownOpen','setSwitchChild','setOpenCollection','pinSetup','devTap','devBannerHide','goHome','celebrateClose',
   'famMenu','famMenuClose','famSwitch','famSettings','famMine','famAdd','hqClear','nextTip','openAvDeck','openTeacher',
+  'simpleTab','simpleSwipe','simpleBack','simpleRegion','simpleFind',   /* the five tabs read no word record (tests/simple-layout.cjs draws them without the tier) */
   'hivePost']);   /* the Hive Post reads no word record: a tap there never waits on the word tier (Bee Circuit core) */
 let _wordsHeld=null;
 function wordsHold(fn){ if(wordsIn()){ fn(); return true; }
@@ -8551,7 +8588,9 @@ window.addEventListener('sb-lazy', e => { const name = e && e.detail;
   } }catch(e){}
   try{ if(SB_STORE.get('devunlock')==='1'){ state.devUnlock=true; state.premium=true; } }catch(e){}
   try{ if(SB_STORE.get('tester')==='1') state.tester=true; }catch(e){}   /* tester mode, the grown-up's (the analogy gate) */
-  try{ if(SB_STORE.get('simple')==='1') state.simple=true; }catch(e){}   /* Bee Simple, per device (app3-simple.js) */
+  /* THE NEW LAYOUT IS WHAT OPENS (owner, 23 Dec 2026: "Wire the new app into bizzing bee.com"). The original one is kept: '0' (Settings →
+     Grown-ups → Original layout, or the address #/original) brings it back on this device. */
+  state.simple=window.SB_LAYOUT!=='original'; try{ const v=SB_STORE.get('simple'); if(v==='1'||v==='0') state.simple=v==='1'; }catch(e){}
   /* (the test-coin reset and the accessory, world-cut and Aurora refunds are store.js steps
      v2_to_v3 … v5_to_v6 now; the flashes below still read the receipts they leave on a child) */
   /* FIX-BEE: Bee coins become Bizzing coins, 1:1, once per child (walletSync). It runs AFTER

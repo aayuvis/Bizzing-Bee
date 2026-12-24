@@ -15,6 +15,7 @@
    no load handler on a laid book's picture (never marked `.in`) → check 2 fails (titles never show).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/shelf-titles.cjs                                             */
 'use strict';
+require('./lib/original.cjs');   // the painted shelf is the original layout's Library page
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');

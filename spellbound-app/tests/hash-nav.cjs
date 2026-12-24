@@ -21,6 +21,7 @@
        is 6 × the length of the day's word (not 6 × 5), the file and the corpus are lazy (so the
        checks wait on the board, not on 700ms), and the same five promises are held for it.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/hash-nav.cjs                         */
+require('./lib/original.cjs');   // the original layout is the subject here (lib/original.cjs)
 const { chromium } = require('playwright');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';

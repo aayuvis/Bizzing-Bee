@@ -25,6 +25,7 @@
    the first screen always shows. Proved by breaking: that line taken out of index.html → 1 fails, and the failure says
    why it matters — at the card's first paint the map was NOT there ("-app-art/atlas-map.webp").
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/home-first-paint.cjs                  */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path');
 const { serve } = require('./lib/serve.cjs');

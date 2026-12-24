@@ -268,10 +268,29 @@
     if (P.st) return;
     if (o === 0) {
       play[id] = { st: 'right', o: o };
-      var F = rec();
-      if (!F.paid[id]) { F.paid[id] = Math.floor(Date.now() / DAY); try { addCoins('answer'); } catch (e) {} try { save(); } catch (e) {} }
+      pay(id);
     } else play[id] = { st: 'wrong', o: o };
   }
+  /* a right answer to a card pays the standard 'answer' once per card, whichever surface asked it; returns the coins that arrived */
+  function pay(id) { var F = rec(), n = 0; if (F.paid[id]) return 0; F.paid[id] = Math.floor(Date.now() / DAY); try { n = addCoins('answer') || 0; } catch (e) {} try { save(); } catch (e) {} return n; }
+  /* A HAND OF CARDS FOR ANOTHER SURFACE (Bee Simple's swipe cards, app3-swipe.js): this feed's own ranking — the child's level,
+     word band, signals, what slipped and what was seen this week — over the kinds asked for. The whole card comes back (words,
+     question, picture), so the surface can keep it. null while the files are on their way: they are asked for, and the app renders
+     when they land. Nothing is marked shown until the surface says so (`shown`), so a hand that is not dealt costs nothing. */
+  function hand(o) {
+    if (!D() || !window.BZ_FEED || !on()) return null;
+    var c = kid(), now = Date.now(), again = function () { render(); }, nx = null; try { nx = SB_SHELL.nextStep(); if (nx && !nx.ready) nx = null; } catch (e) {}
+    var L = levelOf(nx), miss = missingIdx(L);
+    if (miss.length) { lazyNeed(miss.map(function (g) { return reg('index', g); }), again); return null; }
+    var B = wordBand(c), items = pool(L, B).filter(function (it) { return o.kinds.indexOf(it.kind) >= 0 && (!it.play || !ANL_ROUTE.test(it.route || '') || anlOk()); });
+    var top = function (it) { var e = extra(it); return it.wb && it.wb === B ? { s: ((e && e.s) || 0) + TOP, why: e && e.why } : e; };
+    var list = BZ_FEED.feedFor({ items: items, band: bandOf(c), now: now, signals: signals(c, nx, L), due: dueOf(c, now), seen: rec(c).seen, extra: top,
+      level: L, levelName: levelName, limit: o.n, maxPlay: o.n, maxKind: o.each || o.n, maxWhy: o.n });
+    var need = []; list.forEach(function (x) { var g = (rows[x.id] || {}).g; if (g && !(window.SB_FEED_BODY && SB_FEED_BODY[x.id]) && need.indexOf(g) < 0) need.push(g); });
+    if (need.length) { lazyNeed(need.map(function (g) { return reg('body', g); }), again); return null; }
+    return list.map(function (x) { var it = bodyOf(x.id); return it && Object.assign({}, lapCut(it), { why: x.why, art: artFor(it) }); }).filter(Boolean);
+  }
+  function shown(ids) { var F = rec(), day = Math.floor(Date.now() / DAY); (ids || []).forEach(function (id) { F.seen[id] = day; }); try { save(); } catch (e) {} }
   /* KEYBOARD FOCUS SURVIVES A RENDER. render() rebuilds the page from strings, and other things
      re-render on their own (a lazy file landing, the hash sync), so a child answering by keyboard
      would be thrown back to <body> a moment after each answer. Where focus was inside a feed card
@@ -314,5 +333,5 @@
   });
 
   window.SB_FEED = { view: view, levelOf: levelOf, levelName: levelName, session: session, dueOf: dueOf, signals: signals, answer: answer,
-    groupsFor: groupsFor, lapCut: lapCut, pool: pool, artFor: artFor, KIND_ART: KIND_ART, wordBand: wordBand, bandWin: bandWin, _play: play, reset: function () { for (var k in play) delete play[k]; } };
+    groupsFor: groupsFor, lapCut: lapCut, pool: pool, artFor: artFor, KIND_ART: KIND_ART, wordBand: wordBand, bandWin: bandWin, hand: hand, shown: shown, pay: pay, _play: play, reset: function () { for (var k in play) delete play[k]; } };
 })();

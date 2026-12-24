@@ -21,11 +21,12 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   { name: 'Ravi', age: 12, ageBand: '11-13', avatar: 'froggy', theme: 'spellbound', coins: 5, lists: { journey: { xp: 1 } }, activeList: 'journey', trail: { lap: 1, done: {}, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} } } ] };
 
 function filledPrimaries() {   // the same measure as tests/home-continue.cjs
-  const probe = document.createElement('span');
+  const home0 = document.querySelector('.sb-content'); const probe = document.createElement('span');
   probe.style.cssText = 'position:absolute;left:-99px;background:var(--action,var(--accent))';
   document.body.appendChild(probe); const act = getComputedStyle(probe).backgroundColor;
-  probe.style.background = 'var(--accent)'; const acc = getComputedStyle(probe).backgroundColor; probe.remove();
-  const paint = el => { const c = getComputedStyle(el).backgroundColor; return c === act || c === acc; };
+  probe.style.background = 'var(--accent)'; const acc = getComputedStyle(probe).backgroundColor;
+  if (home0) home0.appendChild(probe); probe.style.background = 'var(--s-acc, var(--accent))'; const sac = getComputedStyle(probe).backgroundColor; probe.remove();   // the five tabs' own honey
+  const paint = el => { const c = getComputedStyle(el).backgroundColor; return c === act || c === acc || c === sac; };
   const home = document.querySelector('.sb-content'); if (!home) return ['no home'];
   const ctrls = [...home.querySelectorAll('button,a[href],[data-act]')].filter(e => !e.parentElement.closest('button,a[href],[data-act]'));
   const out = [];
@@ -56,16 +57,16 @@ function lowContrast() {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined) });
   const errs = [];
-  for (const vp of [{ n: 'desktop', width: 1280, height: 860 }, { n: 'phone', width: 390, height: 844, mobile: true }]) {
+  for (const L of ['five tabs', 'original']) for (const vp of [{ n: 'desktop', width: 1280, height: 860 }, { n: 'phone', width: 390, height: 844, mobile: true }]) {   // the family's contract holds on both layouts
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile, deviceScaleFactor: vp.mobile ? 2 : 1 });
-    await ctx.clock.install();
+    await ctx.clock.install(); if (L === 'original') await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
     await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, SEED);
     const ext = [];
     ctx.on('request', r => { const u = r.url(); if (!/^(file|data|blob|about):/.test(u)) ext.push(u.slice(0, 80)); });
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(vp.n + ': ' + e.message));
     await pg.goto(URL); await pg.clock.runFor(3000);
     await pg.evaluate(() => { state.screen = 'app'; app.setNav('home'); }); await pg.clock.runFor(800);
-    const T = vp.n;
+    const T = L + ' · ' + vp.n;
 
     /* transitions off before anything is measured by its colour: the Continue pill carries
        `transition: all`, and one caught mid-fade on a loaded machine is no colour at all (the gate
@@ -74,7 +75,7 @@ function lowContrast() {
     await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
     /* 1. Continue is the only primary on Home */
     const prim = await pg.evaluate(filledPrimaries);
-    ok(prim.length === 1 && /^goNext:/.test(prim[0]), `${T}: Continue is the only filled primary on Home (${prim.join(' | ')})`);
+    ok(prim.length === 1 && (L !== 'original' || /^goNext:/.test(prim[0])), `${T}: one filled primary on the first screen, the next thing to do (${prim.join(' | ')})`);
     /* 2. no overflow at the device width */
     const ov = await pg.evaluate(w => ({ sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, w }), vp.width);
     ok(Math.max(ov.sw, ov.bw) <= vp.width, `${T}: nothing runs past the screen edge (${Math.max(ov.sw, ov.bw)}px in a ${vp.width}px viewport)`);
@@ -84,7 +85,9 @@ function lowContrast() {
     await pg.evaluate(() => { state.mode = 'light'; render(); });
     ok(Object.values(contrast).every(a => a.length === 0), `${T}: every line of text on Home clears WCAG AA in light, white and dusk` + (Object.values(contrast).some(a => a.length) ? ' — ' + JSON.stringify(contrast).slice(0, 300) : ''));
     /* 4. the grown-ups area needs the PIN */
-    await pg.click('.sb-fam-lock'); await pg.clock.runFor(300);
+    if (L === 'original') await pg.click('.sb-fam-lock');
+    else { await pg.evaluate(() => app.simpleTab('me')); await pg.clock.runFor(300); await pg.click('.sbs-main [data-act="setNav"][data-arg="parent"]'); }
+    await pg.clock.runFor(300);
     const gate = await pg.evaluate(() => ({ dlg: !!state.pinDlg, parent: state.progTab === 'parent' && state.nav === 'progress' }));
     for (const k of '1234') await pg.evaluate(k => app.pinKey(k), k); await pg.clock.runFor(300);
     const opened = await pg.evaluate(() => state.progTab === 'parent' && !state.pinDlg);

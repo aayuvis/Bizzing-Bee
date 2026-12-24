@@ -137,7 +137,7 @@
       <h4 class="td-fl">${ic('retry', 15)} To practise</h4>
       <div class="td-chips">${no.length ? no.map(chip).join('') : '<span class="td-none">Nothing — every word right first try.</span>'}</div>
       ${no.length ? '<p class="td-fs">They are on your revision list, and they come back first on a later day.</p>' : ''}
-      <div class="td-fbtns"><button class="bz-btn" data-act="goHome">Home</button>${no.length ? '<button class="bz-btn out" data-act="openRevisions">Revise these</button>' : ''}</div></div>`; }
+      <div class="td-fbtns"><button class="bz-btn" data-act="goHome">${state.simple ? 'Today' : 'Home'}</button>${no.length ? '<button class="bz-btn out" data-act="openRevisions">Revise these</button>' : ''}</div></div>`; }
   function view() { const c = kid(); if (!c) return ''; css();
     const T = rec(c) || build(c); fill(T);
     if (!T.ws.length) return `<div class="td-page">${pageHead("Today's ten", '', '', null, 'goHome', 'Home', null, ic('sun', 20))}<div class="sb-card td-card"><p>Today's words are still arriving — try again in a moment.</p><button class="bz-btn out" data-act="goHome">Home</button></div></div>`;

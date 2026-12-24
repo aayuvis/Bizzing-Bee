@@ -29,6 +29,7 @@
    - (audit v4 G9) a game the child has scored in shows their best, quietly; none where they have not
    - renaming a hub (SB_HUB_NAMES) renames its card
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/arcade-hub.cjs                       */
+require('./lib/original.cjs');   // the Play page with its three doors is the original layout's own (the five-tab layout parks every card on Explore: simple-layout.cjs)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { booted, until, still } = require('./lib/wait.cjs');

@@ -77,9 +77,9 @@ async function measure(pg) {
   await W.lazy(pg, 'forge');
   const signed = await pg.evaluate(() => !!(window.SB_FORGE && SB_FORGE.signedOff));
   if (!signed) {
-    await W.until(pg, () => state.nav === 'games', null, 8000);
-    ok(await pg.evaluate(() => state.nav === 'games' && !document.querySelector('#fg-host')), `#/forge with the table unsigned lands on Play, no stage (${await pg.evaluate(() => state.nav + ' ' + location.hash)})`);
-    await pg.evaluate(() => app.openForge()); await W.until(pg, () => state.nav === 'games', null, 4000);
+    await W.until(pg, () => state.nav === 'games' || (state.nav === 'simple' && state.sTab === 'explore'), null, 8000);
+    ok(await pg.evaluate(() => (state.nav === 'games' || (state.nav === 'simple' && state.sTab === 'explore')) && !document.querySelector('#fg-host')), `#/forge with the table unsigned lands on Play, no stage (${await pg.evaluate(() => state.nav + ' ' + location.hash)})`);
+    await pg.evaluate(() => app.openForge()); await W.until(pg, () => state.nav === 'games' || (state.nav === 'simple' && state.sTab === 'explore'), null, 4000);
     ok(await pg.evaluate(() => state.nav !== 'forge'), 'app.openForge() refuses too — a tap on any stray card cannot open it');
     const card = await pg.evaluate(() => [...document.querySelectorAll('.sb-content [data-act]')].filter(e => /wordForge|openForge/.test((e.dataset.arg || '') + (e.dataset.act || '')) || /Word Forge/.test(e.textContent)).filter(e => e.offsetParent).length);
     ok(card === 0, `the Play tab shows no Word Forge card while unsigned (${card} visible)`);
@@ -137,7 +137,7 @@ async function measure(pg) {
   await pg.evaluate(() => app.openGames()); await W.until(pg, () => location.hash === '#/play', null, 4000);
   await pg.evaluate(() => app.openForge()); await W.until(pg, () => state.nav === 'forge' && location.hash === '#/forge', null, 6000);
   await pg.goBack(); await W.until(pg, () => state.nav !== 'forge', null, 5000);
-  ok(await pg.evaluate(() => state.nav === 'games'), `Back from the forge returns to Play (${await pg.evaluate(() => state.nav)})`);
+  ok(await pg.evaluate(() => state.nav === 'games' || (state.nav === 'simple' && state.sTab === 'explore')), `Back from the forge returns to Play (${await pg.evaluate(() => state.nav)})`);
   await ctx.close();
 
   /* ---------------------------------------------------------------- 3. touch */

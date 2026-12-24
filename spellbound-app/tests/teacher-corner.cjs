@@ -90,18 +90,19 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
     ok(await settledList(pg), 'the right PIN opens the Corner (#/teacher, its list drawn)');
     ok((await pg.evaluate(() => location.hash)) === '#/teacher', 'the Corner has its own address, #/teacher');
     /* the pass ends when the screen is left */
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
+    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'simple');
     await pg.evaluate(() => { state.nav = 'teacher'; render(); });
     ok(await until(pg, () => !!document.querySelector('[data-tc-locked]'), null, 10000) && !(await corner(pg)), 'left for Home, the pass is over: the Corner is locked again');
     /* by tap: the lock → the PIN → the Parent Zone → its door, no second PIN */
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
-    await pg.click('.sb-fam-lock'); await until(pg, () => !!state.pinDlg);
+    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'simple');
+    await pg.evaluate(() => app.simpleTab('me')); await until(pg, () => !!document.querySelector('.sbs-main [data-act="setNav"][data-arg="parent"]'));
+    await pg.click('.sbs-main [data-act="setNav"][data-arg="parent"]'); await until(pg, () => !!state.pinDlg);
     for (const d of '1234') await pg.click(`[data-pin-dlg] [data-act="pinKey"][data-arg="${d}"]`);
     await until(pg, () => !!document.querySelector('[data-pz-teach] [data-act="openTeacher"]'), null, 30000);
     await pg.click('[data-pz-teach] [data-act="openTeacher"]');
     ok(await settledList(pg) && !(await pg.evaluate(() => !!state.pinDlg)), 'by tap: the lock, the PIN, the Parent Zone\'s Teacher\'s Corner door — the Corner opens without asking twice');
     /* Settings → Grown-ups → its row */
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
+    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'simple');
     await pg.evaluate(() => app.openSettings()); await until(pg, () => !!document.querySelector('[data-act="setGrownOpen"]'));
     await pg.click('[data-act="setGrownOpen"]'); await pin(pg, '1234');
     await until(pg, () => !!document.querySelector('[data-sec="grownups"] [data-act="openTeacher"]'), null, 10000);
@@ -220,12 +221,12 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
     ok(G.it && G.it.grant === 1 && G.it.t === G.title, 'assigning it writes a homework item carrying the grant and the chapter\'s title');
     ok(G.me === true && G.sib === false && G.sibHw === undefined, 'the concept lock opens it for Ahana — and not for Ravi');
     /* the library's own opener, as each child */
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
+    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'simple');
     const asA = await pg.evaluate(async (ci) => { app.openConcept(ci); await new Promise((r) => setTimeout(r, 200)); const r = { nav: state.nav, sel: state.conceptSel && state.conceptSel.title }; app.goHome(); return r; }, C.pick);
-    await pg.evaluate(() => SB_SHELL.switchChild(1)); await until(pg, () => state.activeIdx === 1 && state.nav === 'home');
+    await pg.evaluate(() => SB_SHELL.switchChild(1)); await until(pg, () => state.activeIdx === 1 && state.nav === 'simple');
     const asR = await pg.evaluate(async (ci) => { app.openConcept(ci); await new Promise((r) => setTimeout(r, 200)); return { nav: state.nav, sel: state.conceptSel && state.conceptSel.title }; }, C.pick);
     ok(asA.nav === 'concepts' && asA.sel === C.title && !(asR.nav === 'concepts' && asR.sel === C.title), `the library's opener (openConcept) opens it for Ahana ("${C.title.split(' — ')[0]}") and not for Ravi (${asR.nav})`);
-    await pg.evaluate(() => { state.pinDlg = null; state.showTiers = false; SB_SHELL.switchChild(0); }); await until(pg, () => state.activeIdx === 0 && state.nav === 'home');
+    await pg.evaluate(() => { state.pinDlg = null; state.showTiers = false; SB_SHELL.switchChild(0); }); await until(pg, () => state.activeIdx === 0 && state.nav === 'simple');
   }
 
   /* ================= 5. print: the answer key, the chapter's text, the stop's grade-map line ================= */
@@ -245,9 +246,9 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
     await pg.click('[data-act="tcPrintGo"]');
     ok((await pg.evaluate(() => window.__printed)) === 1, 'Print calls window.print once — nothing is downloaded or sent');
     await pg.emulateMedia({ media: 'print' });
-    const pm = await pg.evaluate(() => ({ head: getComputedStyle(document.querySelector('.sb-header-sticky')).display, bar: getComputedStyle(document.querySelector('.tc-pbar')).display }));
+    const pm = await pg.evaluate(() => ({ head: getComputedStyle(document.querySelector('.sb-header-sticky,.sbs-fbar')).display, page: [...document.querySelectorAll('.sbs')].every((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)'), bar: getComputedStyle(document.querySelector('.tc-pbar')).display }));
     await pg.emulateMedia({ media: 'screen' });
-    ok(pm.head === 'none' && pm.bar === 'none', 'printed, the app\'s top bar and the print view\'s own buttons are hidden');
+    ok(pm.head === 'none' && pm.bar === 'none' && pm.page, 'printed, the app\'s top bar (the X\'s bar in the five-tab layout) and the print view\'s own buttons are hidden, on white paper');
     await pg.click('[data-act="tcPrintBack"]'); await settledList(pg);
     await pg.click('[data-act="tcPrint"][data-arg="all"]');
     await until(pg, () => !!document.querySelector('.tc-print') && !/Loading the grade map/.test(document.querySelector('.tc-print').innerText), null, 20000);
@@ -273,9 +274,9 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
   /* ================= 7. keyboard only: Tab and Enter from Home ================= */
   {
     const { ctx, pg } = await open({ n: 'keyboard', w: 1280, h: 900 });
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-lock'));
+    await pg.evaluate(() => { app.goHome(); app.simpleTab('me'); }); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-act="setNav"][data-arg="parent"]'));
     const tabTo = async (sel, max) => { for (let i = 0; i < (max || 200); i++) { if (await pg.evaluate((s) => { const a = document.activeElement; return !!a && a.matches(s); }, sel)) return true; await pg.keyboard.press('Tab'); } return false; };
-    let k = await tabTo('.sb-fam-lock'); await pg.keyboard.press('Enter');
+    let k = await tabTo('.sbs-main [data-act="setNav"][data-arg="parent"]'); await pg.keyboard.press('Enter');
     k = k && await until(pg, () => !!state.pinDlg, null, 5000);
     for (const d of '1234') await pg.keyboard.press(d);
     k = k && await until(pg, () => !!document.querySelector('[data-pz-teach] [data-act="openTeacher"]'), null, 30000);
@@ -296,8 +297,8 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
   /* ================= 8. touch only, on a phone ================= */
   {
     const { ctx, pg } = await open({ n: 'phone', w: 390, h: 844, m: 1 });
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-lock'));
-    await pg.tap('.sb-fam-lock'); await until(pg, () => !!state.pinDlg);
+    await pg.evaluate(() => { app.goHome(); app.simpleTab('me'); }); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-act="setNav"][data-arg="parent"]'));
+    await pg.tap('.sbs-main [data-act="setNav"][data-arg="parent"]'); await until(pg, () => !!state.pinDlg);
     for (const d of '1234') await pg.tap(`[data-pin-dlg] [data-act="pinKey"][data-arg="${d}"]`);
     await until(pg, () => !!document.querySelector('[data-pz-teach] [data-act="openTeacher"]'), null, 30000);
     await pg.tap('[data-pz-teach] [data-act="openTeacher"]');

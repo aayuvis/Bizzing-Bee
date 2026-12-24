@@ -3,10 +3,11 @@
    Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating
    new"; then, while it was being built: "Check the UI and see if text fits in the boxes". Driven for real, over http:
      THE FRAME — #/simple opens it and the address follows the tabs; the five tabs are a bar on a phone and a rail on a
-       desktop; the family top bar is not drawn; Settings → Look switches it on, Me switches it off and the full shell
-       comes back; the switch is there on the next visit (a device key, `simple`);
-     ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn;
-     THE SAME APP UNDERNEATH — Start on Today opens Today's ten (today.js) with NO tab on the page and one close button;
+       desktop; the family top bar is not drawn; openOriginal and toggleOriginal go to the original and back, kept on the device (`simple`; the
+       grown-ups' row and the default are new-default.cjs's); a page that fits does not scroll and the rail ends at the window's foot;
+     ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn; Today opens on the swipe cards,
+       then Today's ten, then the next stop, and the honey button is the first of them not done;
+     THE SAME APP UNDERNEATH — Start beside Today's ten opens Today's ten (today.js) with NO tab on the page and one close button;
        a right answer pays exactly one `answer` coin and writes the mastery record, a miss HOLDS on the miss panel until
        Next (today.js's own scoring, unchanged); the X comes back to Today; the tab labels are in Today's ten's
        shownWords (a word the page prints is never drawn); Learn's Start opens the stop the Atlas's own frontier names,
@@ -74,7 +75,8 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, mode, simple, size, font]) => { try { if (!localStorage.getItem('t_seed')) {
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode, pin: '1234', tz: size || 'normal', af: font || 'std', activeIdx: 0, children: ks }));
-      if (simple) localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
+      localStorage.setItem('sb_simple', simple ? '1' : '0');   /* '0': the original, chosen on this device */
+      localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
     if (opts.hold) await ctx.route(/words-data\.js/, () => {});   /* the boot word tier never arrives */
     let free = null; if (opts.late) { const gate = new Promise((r) => { free = r; }); await ctx.route(/words-data-2\.js/, async (r) => { await gate; r.continue(); }); }
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
@@ -95,12 +97,13 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     /* ?demo#/simple is the link a grown-up is handed: it opens the layout at once, with the sample's label above it */
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
     await pg.goto(URL + '?demo#/simple'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
+    await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });   /* as open() does: the next stop's cell hops, and a box read mid-hop is out of its cell */
     const bad = [], seen = async (what) => { await pg.waitForTimeout(250); const f = await pg.evaluate(fitCheck);
       const g = await pg.evaluate(() => { const q = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; }; window.scrollTo(0, 0);
         const B = q('.sb-demo-bar'), R = q('.sbs-rail'), M = q('.sbs-main'), a = q('.sb-demo-bar a'), vw = document.documentElement.clientWidth;
         return { say: (document.querySelector('.sb-demo-bar') || {}).innerText || '', wide: !!B && B.left <= 0 && B.right >= vw - 1 && B.height <= 60, over: !!B && document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2).closest('.sb-demo-bar') !== null,
           rail: !R || (R.width <= 300 && R.top >= B.bottom - 1 && M.left >= R.right - 1), main: M.width >= (R ? vw - 301 : Math.min(vw, 1000) - 1), href: document.querySelector('.sb-demo-bar a').getAttribute('href') }; });
-      if (f.bad.length) bad.push(what + ': ' + f.bad.slice(0, 2).join('; ')); if (!/Sample/.test(g.say) || !/Nothing here is saved/.test(g.say) || !g.wide || !g.over || !g.rail || !g.main || g.href !== 'index.html#/simple') bad.push(what + ': ' + JSON.stringify(g)); };
+      if (f.bad.length) bad.push(what + ': ' + f.bad.slice(0, 2).join('; ')); if (!/Sample/.test(g.say) || !/Nothing here is saved/.test(g.say) || !g.wide || !g.over || !g.rail || !g.main || g.href !== 'index.html') bad.push(what + ': ' + JSON.stringify(g)); };
     for (const t of ['today', 'learn', 'review', 'explore', 'me']) { await tab(pg, t); await seen(t); }
     await tab(pg, 'learn'); await pg.click('.sbs-now .sbs-go'); await until(pg, () => !!document.querySelector('.wk-card .wk-next'), null, 30000); await seen('a stop\'s walk');
     ok(!bad.length, `${vp.n}: ?demo#/simple opens the layout with the sample speller; her label is one line across the whole width, above the tabs and never over or under them, on five tabs and in a walk` + (bad.length ? '\n         ' + bad.slice(0, 4).join('\n         ') : ''));
@@ -144,6 +147,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       ok(rv.n === rv.due && rv.chips === rv.due && rv.due === 2, `Review: the number and the chips are Home's homeDueWords (${rv.n} · ${rv.chips} chips · ${rv.due} due)`);
       /* Learn is a road: the child stands on the Atlas's frontier; a locked cell under a real finger opens nothing and says why */
       await tab(pg, 'learn');
+      await until(pg, () => ((document.querySelector('.sbs-paint img') || {}).naturalWidth || 0) > 0, null, 8000);   /* the painting is a file on its way: under the suite's load it had not landed when it was read. One that never lands still fails below */
       const ln = await pg.evaluate(() => { const s = [...document.querySelectorAll('.sbs-row')];
         return { now: s.findIndex((e) => e.classList.contains('sbs-now')), locked: s.filter((e) => e.classList.contains('locked')).length, said: s.filter((e) => e.classList.contains('locked') && e.getAttribute('aria-disabled') === 'true' && /opens when/.test(e.getAttribute('aria-label'))).length,
           walked: s.filter((e) => e.querySelector('.sbs-hex.walked')).length, me: !!document.querySelector('.sbs-now .sbs-hav svg, .sbs-now .sbs-hav img'), art: (document.querySelector('.sbs-paint img') || {}).naturalWidth > 0 }; });
@@ -163,9 +167,11 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple', null, 8000);
       ok(await pg.evaluate(() => state.sTab === 'learn' && !!document.querySelector('.sbs-bar .sbs-tab[aria-current="page"]')), 'the X comes back to the tab it left (Learn)');
     }
-    /* Today's ten from Today */
+    /* the honey button on Today is the pile of swipe cards; the ten stand right under it with a quiet Start */
     await tab(pg, 'today');
-    await pg.click('.sbs-block.sbs-now .sbs-go');
+    const td = await pg.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1; }; return { go: document.querySelector('.sbs-block.sbs-now .sbs-go').dataset.act, a: y('.sbs-pile'), b: y('[data-act="openToday"]'), c: y('.sbs-learn') }; });
+    ok(td.go === 'openSwipe' && td.a > 0 && td.a < td.b && td.b < td.c, `${vp.n}: Today opens on the swipe cards, then Today's ten, then the next stop (tests/swipe-cards.cjs plays them)`);
+    await pg.click('.sbs-block [data-act="openToday"]');
     await until(pg, () => state.nav === 'today' && !!document.querySelector('.td-in'), null, 20000);
     const t0 = await pg.evaluate(() => ({ tabs: document.querySelectorAll('.sbs-tab').length, x: !!document.querySelector('.sbs-x'), back: [...document.querySelectorAll('.sbs .td-page .sb-phead')].filter((e) => e.getBoundingClientRect().height).length,
       shown: (() => { const s = SB_TODAY.shownWords(active()); return ['today', 'learn', 'review', 'explore', 'me'].filter((w) => w.length < 3 || s.has(w)).length; })(), coins: active().coins }));
@@ -186,27 +192,33 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     ok(m1.st === 'miss' && m1.i === 1 && m1.next && m1.coins === r1.coins, `${vp.n}: a miss holds on the miss panel until Next, and pays nothing`);
     if (vp.n === 'phone') { const f = await pg.evaluate(fitCheck); ok(!f.bad.length, `phone: Today's ten with a miss held fits (${f.n} lines) ${f.bad.slice(0, 4).join('; ')}`); }
     await pg.click('.sbs-x'); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-page'), null, 8000);
-    const back = await pg.evaluate(() => ({ tab: state.sTab, txt: document.querySelector('.sbs-block.sbs-now') && document.querySelector('.sbs-block.sbs-now').innerText.replace(/\s+/g, ' ') }));
+    const back = await pg.evaluate(() => ({ tab: state.sTab, txt: (document.querySelector('.sbs-block [data-act="openToday"]') || document.body).closest('.sbs-block,body').innerText.replace(/\s+/g, ' ') }));
     ok(back.tab === 'today' && /Carry on/.test(back.txt || '') && /words done/.test(back.txt || ''), `${vp.n}: the X comes back to Today, which says the ten are under way (${back.txt})`);
     if (vp.n === 'desk') {
-      /* Me switches it off; Settings → Look switches it on again; it survives a reload */
-      await tab(pg, 'me'); await pg.click('[data-act="simpleOff"]');
+      /* the original and back (the grown-ups' switch itself, behind its PIN, is new-default.cjs's) */
+      await pg.evaluate(() => app.openOriginal());
       await until(pg, () => !!document.querySelector('.sb-fam-bar'), null, 8000);
-      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: Me → "Use the full Bizzing Bee" brings the full shell back, and remembers it');
-      await pg.evaluate(() => app.openSettings()); await until(pg, () => !!document.querySelector('[data-act="toggleSimple"]'), null, 8000);
-      await pg.click('[data-act="toggleSimple"]'); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
-      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: Settings → Look → Simple layout switches it on');
+      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: the original layout comes back whole, and is remembered');
+      await pg.evaluate(() => app.toggleOriginal()); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
+      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: and the same switch brings this one back');
+      /* a page that fits does not scroll, and the rail ends where the window does: #root is drawn at 1.09, and a frame sized to a bare 100dvh
+         scrolled every short page 72px into nothing and hung the rail's foot below the glass */
+      { const out = []; for (const [n, go] of [['Review', () => app.simpleTab('review')], ['a tool', () => app.setNav('quotes')], ['a game on its stage', () => app.mbOpen()]]) { await pg.evaluate(go); await until(pg, () => state.nav !== 'mockbee' || !!document.querySelector('.sb-stage'), null, 20000); await pg.waitForTimeout(500);
+          const z = await pg.evaluate(() => { const m = document.querySelector('.sbs-main'), l = m && m.lastElementChild, r = document.querySelector('.sbs-rail'); return { over: document.scrollingElement.scrollHeight - innerHeight, fits: !!document.querySelector('.sb-stage') || !l || l.getBoundingClientRect().bottom + scrollY < innerHeight - 60, rail: r ? Math.round(r.getBoundingClientRect().bottom - innerHeight) : 0 }; });
+          if ((z.fits && z.over > 1) || z.rail > 1 || (n === 'Review' && !z.fits)) out.push(n + ' ' + JSON.stringify(z)); await pg.evaluate(() => app.simpleBack()); await until(pg, () => state.nav === 'simple', null, 8000); }
+        ok(!out.length, 'desk: a page that fits does not scroll, and the rail ends at the window’s foot ' + out.join('; ')); }
+      await pg.evaluate(() => app.simpleTab('today'));
       /* the next visit: a fresh browser started from exactly what this one saved, at the plain address (never a same-tab reload here) */
       const kept = await pg.evaluate(() => Object.assign({}, localStorage)), c2 = await b.newContext({ viewport: { width: vp.w, height: vp.h } });
       await c2.addInitScript((k) => { for (const x in k) localStorage.setItem(x, k[x]); }, kept);
       const p2 = await c2.newPage(); p2.on('pageerror', (e) => errs.push(e.message)); await p2.goto(URL);
       await until(p2, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
       ok(await p2.evaluate(() => state.nav === 'simple' && !document.querySelector('.sb-fam-bar')), 'desk: the next visit opens in the simple layout'); await c2.close();
-      /* keyboard: Tab to Today's ten's Start, Enter opens it */
+      /* keyboard: Tab to the one honey button, Enter opens what it names */
       await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); });
-      let hit = false; for (let i = 0; i < 20 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
-      if (hit) { await pg.keyboard.press('Enter'); await until(pg, () => state.nav === 'today', null, 8000).catch(() => {}); }
-      ok(hit && await pg.evaluate(() => state.nav === 'today'), 'desk: the keyboard reaches the one honey button and Enter opens it');
+      let hit = false; for (let i = 0; i < 24 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
+      if (hit) { await pg.keyboard.press('Enter'); await until(pg, () => state.nav === 'swipe' && !!document.querySelector('.sw-top'), null, 15000).catch(() => {}); }
+      ok(hit && await pg.evaluate(() => state.nav === 'swipe'), 'desk: the keyboard reaches the one honey button and Enter opens it');
     }
     await ctx.close();
   }
@@ -344,6 +356,11 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-in'), null, 15000);
     for (const w of ['cat', 'incomprehensibilities']) { await pg.fill('.td-in', w); await pg.waitForTimeout(40); const f = await pg.evaluate(wordFit); if (f.over > 1 || f.size < (w === 'cat' ? 29 : 13)) fitBad.push(`${tag} · typing "${w}": ${f.over}px over at ${f.size}px`); }
     await check("today's ten · a long word typed"); await pg.press('.td-in', 'Enter'); await until(pg, () => !!document.querySelector('.sb-miss'), null, 8000); await check("today's ten · a miss"); await pg.evaluate(() => app.simpleBack());
+    /* the pile half way, the day's rounds done, and a week with bars */
+    await pg.evaluate(() => { const c = active(), C = Array.from({ length: 12 }, (_, i) => ({ k: 'word', art: 'app-art/feed/word.webp', w: 'x', done: i < 5 ? 1 : 0 })); c.swipe = { d: todayKey(), r: 1, at: 5, n: 5, cards: C, seen: {}, miss: {} };
+      c.activity = Array.from({ length: 7 }, (_, i) => ({ kind: 'swipe', label: 'Swipe cards', ts: Date.now() - i * 864e5, done: 12, right: 128 })); state.nav = 'simple'; app.simpleTab('today'); }); await check('today · cards half way');
+    await pg.evaluate(() => { const S = active().swipe; S.r = 4; S.at = 12; S.n = 48; render(); }); await check('today · cards all done');
+    await pg.evaluate(() => { app.simpleFind(); app.hqType('incomprehensib'); }); await check('search · a long word'); await pg.evaluate(() => { app.hqType('qzx'); }); await check('search · nothing'); await pg.evaluate(() => app.simpleTab('today'));
     await pg.evaluate(() => { const T = active().today; T.res = T.ws.map((w, i) => ({ w: w.w, ok: i % 3 !== 0 })); T.i = T.ws.length; T.done = true; render(); }); await check('today · done');
     /* Today's ten finished, full screen; and none due on Review */
     await pg.evaluate(() => app.openToday()); await until(pg, () => !!document.querySelector('.td-fin'), null, 15000); await check("today's ten · finished");

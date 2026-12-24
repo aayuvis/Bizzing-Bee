@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Capture REAL screenshots of the app for the landing page.
+/* Capture REAL screenshots of the GAMES for the landing page. (The app's own screens there are qa/app-shots.cjs's, 23 Dec 2026.)
    The landing page was showing painted world backdrops — the art the games are drawn
    ON, with no game on it. To a child that is eight pictures of empty scenery. This
    drives the actual app and photographs what it actually looks like.
@@ -53,37 +53,7 @@ const seed = p => p.evaluate(k => {
     console.log(`  ${name.padEnd(20)} ${kb}KB`);
   };
 
-  /* ---- 1. the word card: the single most self-selling screen in the app ---- */
-  await p.evaluate(() => {
-    state.nav='coach'; try{ ensureCoachWords(); }catch(e){}
-    try{ state.coachTab='cards'; }catch(e){} render();
-  });
-  await p.waitForTimeout(1200);
-  const card = await p.evaluate(() => {
-    const el=[...document.querySelectorAll('#root *')]
-      .filter(e=>{const r=e.getBoundingClientRect(); return r.width>320&&r.width<760&&r.height>380;})
-      .sort((a,b)=>b.getBoundingClientRect().height-a.getBoundingClientRect().height)[0];
-    if(!el) return null; const r=el.getBoundingClientRect();
-    return { x:Math.max(0,r.x-8), y:Math.max(0,r.y-8), width:Math.min(r.width+16,1180), height:Math.min(r.height+16,820) };
-  });
-  await shot('card', 300, card);
-
-  /* ---- 2. the mock bee, mid-round ---- */
-  await p.evaluate(async () => {
-    state.nav='mockbee'; render(); await new Promise(r=>setTimeout(r,300));
-    try{ app.mbStart(); }catch(e){}
-  });
-  await shot('mockbee', 3200);
-
-  /* ---- 3. the journey, mapped ---- */
-  await p.evaluate(() => { state.nav='trail'; state.trailAct=null; render(); });
-  await shot('atlas', 1800);
-
-  /* ---- 4. the collection ---- */
-  await p.evaluate(() => { state.nav='collection'; render(); });
-  await shot('collection', 1400);
-
-  /* ---- 5. the games, actually being played ----
+  /* ---- the games, actually being played ----
      Each engine is mounted full-bleed and driven past its how-to card, then given a
      couple of seconds to reach a frame with something happening in it. */
   /* The arcade's eight games (matches SB_ARCADE_GAMES), so the landing shows what a

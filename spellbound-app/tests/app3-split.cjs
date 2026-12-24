@@ -14,6 +14,8 @@
         Anywhere else it would throw before the file landed.
      4. THE LAZY FILES' REACH: a screen file names app3's names, app3-shared.js's and its own — never another screen
         file's; app3-shared.js names only app3's and its own. (Each runs after app3.js; shared runs before the rest.)
+        app3-simple.js IS the first screen (23 Dec 2026), so it names only app3's and its own: with app3-shared.js under it a
+        returning speller's first load passed the 400 KB line.
      5. NO OTHER FILE reaches into a lazy file by bare name: every other shipped script, saga-art/, and index.html's
         inline scripts (they run before any door has opened).
      6. THE ACTIONS: each lazy file's Object.assign(app, {…}) defines exactly the actions SCR_ACTS names for its group,
@@ -66,7 +68,7 @@ new Function('window', 'document', 'navigator', 'requestAnimationFrame', 'Custom
 const REG = G.SB_LAZY.reg, GROUP = G.SB_LAZY.group;
 const regOf = {}; for (const [k, v] of Object.entries(REG)) if (typeof v === 'string' && /^app3-/.test(v)) regOf[v] = k;
 const fileOfReg = {}; for (const [f, k] of Object.entries(regOf)) fileOfReg[k] = f;
-const SHARED = 'app3-shared.js';
+const SHARED = 'app3-shared.js', FIRST = 'app3-simple.js';
 
 /* 1 — files */
 const html = read('index.html');
@@ -77,8 +79,9 @@ ok(!tags.some((t) => /^app3-/.test(t)) && tags.includes('app3.js'), 'index.html 
 const missReg = LAZY.filter((f) => !regOf[f]);
 ok(!missReg.length, 'boot-lazy registers every lazy file (REG)' + some(missReg));
 const lazyDeps = /var DEPS = (\{[\s\S]*?\});/.exec(lazyBoot); const DEPS = lazyDeps ? vm.runInNewContext('(' + lazyDeps[1] + ')', {}) : {};
-const noShared = LAZY.filter((f) => f !== SHARED && !((DEPS[regOf[f]] || []).includes(regOf[SHARED])));
-ok(!noShared.length, 'every screen file runs after app3-shared.js (DEPS)' + some(noShared));
+const noShared = LAZY.filter((f) => f !== SHARED && f !== FIRST && !((DEPS[regOf[f]] || []).includes(regOf[SHARED])));
+ok(!noShared.length, 'every screen file but the first screen\'s runs after app3-shared.js (DEPS)' + some(noShared));
+ok(JSON.stringify(GROUP[regOf[FIRST]]) === JSON.stringify([regOf[FIRST]]) && !(DEPS[regOf[FIRST]] || []).length, 'the first screen (' + FIRST + ') asks for its own file and nothing else');
 const scrGroups = Object.keys(SCR_GROUP);
 const badGroup = scrGroups.filter((g) => !(GROUP[g] || []).includes(g) && !(GROUP[g] || []).some((n) => fileOfReg[n]));
 ok(scrGroups.length >= 6 && !badGroup.length, 'every SCR_GROUP is a boot-lazy group that fetches its file' + some(badGroup));
@@ -141,7 +144,7 @@ ok(guard, 'viewApp holds a lazy screen with the hive loader until its group is i
 /* 4 — the lazy files' reach */
 const bad4 = [];
 for (const f of LAZY) {
-  const others = new Set([...lazyNames.entries()].filter(([, g]) => g !== f && !(f !== SHARED && g === SHARED)).map(([k]) => k));
+  const others = new Set([...lazyNames.entries()].filter(([, g]) => g !== f && !(f !== SHARED && f !== FIRST && g === SHARED)).map(([k]) => k));
   for (const id of refs(f, others)) bad4.push(id.text + ' (' + lazyNames.get(id.text) + ') in ' + f + ':' + (P[f].sf.getLineAndCharacterOfPosition(id.getStart(P[f].sf)).line + 1));
 }
 ok(!bad4.length, 'a screen file reaches only app3.js, app3-shared.js and itself; app3-shared.js only app3.js and itself' + some(bad4));

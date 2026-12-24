@@ -35,8 +35,9 @@ const kid = () => ({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', th
   const srv = await serve(SRC, {});
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => fs.existsSync(p)) });
   const errs = [];
-  const open = async (mode, hash) => {
+  const open = async (mode, hash, layout) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    if (layout) await ctx.addInitScript((l) => { window.SB_LAYOUT = l; }, layout);
     await ctx.addInitScript((s) => { try { if (!localStorage.getItem('t_p3s')) { localStorage.clear(); localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_p3s', '1'); } } catch (e) {} },
       { theme: 'spellbound', mode, pin: '2468', activeIdx: 0, children: [kid()] });
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message.slice(0, 160)));
@@ -121,9 +122,9 @@ const kid = () => ({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', th
       ok(at.join() === 'bronze,silver,gold,platinum', `${mode}: within a group the metal climbs (Atlas: ${at.join(' → ')})`);
       await ctx.close();
     }
-    /* ---- home ---- */
+    /* ---- home: the tip and the quote are on the ORIGINAL layout's Home only (owner, 23 Dec 2026: not carried over) ---- */
     {
-      const { ctx, pg, asked } = await open(mode);
+      const { ctx, pg, asked } = await open(mode, '', 'original');
       await until(pg, () => document.querySelectorAll('img[data-lsrc^="app-art/home/"]').length === 2, null, 20000);
       await pg.waitForTimeout(1500);
       const early = asked.filter((u) => /^app-art\/home\//.test(u));

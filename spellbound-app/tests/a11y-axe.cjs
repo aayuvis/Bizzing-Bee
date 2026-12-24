@@ -1,9 +1,12 @@
 /* ACCESSIBILITY — an automated axe-core pass (FIX-BEE L5, family standard §12/§15).
 
    axe-core (a devDependency; `npm install` in spellbound-app/) is injected into the live app
-   and run against WCAG 2.1 A + AA on six screens — Home, the Word Atlas, Practice, the
-   Library, the Arcade and Settings — in all three looks (light, white, dusk) at a phone
-   (390×844) and a desktop (1280×900) width. That is 36 passes.
+   and run against WCAG 2.1 A + AA on eleven screens in all three looks (light, white, dusk)
+   at a phone (390×844) and a desktop (1280×900) width. That is 66 passes:
+   · the five tabs a child opens since 23 Dec 2026 — Today, Learn, Review, Explore, Me — and,
+     inside that layout, the Word Atlas, Practice and Settings;
+   · the original layout's own Home, Library and Play (Settings → Grown-ups still opens them).
+   Focus and reduced motion are asked of Today and of the original Home.
 
    It also checks the three things axe cannot see from a static snapshot:
    · focus is VISIBLE — tabbing to a control changes its outline or box-shadow;
@@ -42,18 +45,26 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   children: [{ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'spellbound', coins: 50, xp: 40, level: 3,
     lists: { default: { xp: 30 } }, activeList: 'default', missed: [], unlockedThemes: ['spellbound'] }] };
 const SCREENS = {
-  home: () => app.setNav('home'),
-  atlas: () => app.setNav('trail'),
-  practice: () => app.setNav('coach'),
-  library: () => app.setNav('explore'),
-  arcade: () => app.setNav('games'),
-  settings: () => { app.setNav('home'); state.pinDlg = null; app.openSettings(); },
+  today: () => app.openSimple('today'),
+  learn: () => app.openSimple('learn'),
+  review: () => app.openSimple('review'),
+  explore: () => app.openSimple('explore'),
+  me: () => app.openSimple('me'),
+  atlas: () => { app.openSimple(); app.setNav('trail'); },
+  practice: () => { app.openSimple(); app.setNav('coach'); },
+  settings: () => { app.openSimple(); state.pinDlg = null; app.openSettings(); },
+  home: () => app.openOriginal(),
+  library: () => { app.openOriginal(); app.setNav('explore'); },
+  arcade: () => { app.openOriginal(); app.setNav('games'); },
 };
 /* what each screen must show before axe reads it — waited on, never slept for (tests/lib/wait.cjs).
    Home waits for the Quote of the hour card itself: its quotes arrive on the idle queue, and until
    they do the card is a shimmer (cardHold) that has no text for axe to measure — so the dusk kicker
    that was brown on purple at 1.5:1 (P0.20) was never read at all. */
+const TAB = (t, sel) => new Function(`return state.nav==='simple'&&(state.sTab||'today')==='${t}'&&!!document.querySelector('#root .sbs-main ${sel}')`);
 const READY = {
+  today: TAB('today', '.sbs-now'), learn: TAB('learn', '[data-act="simpleStop"]'), review: TAB('review', '.sbs-block'),
+  explore: TAB('explore', '[data-shelf="games"] .sbs-tile'), me: TAB('me', '.sbs-block'),
   home: () => state.nav === 'home' && !!document.querySelector('#root .sb-home .sb-qoh-k'),
   atlas: () => state.nav === 'trail' && !!document.querySelector('#root .atlas-board'),
   practice: () => (state.nav === 'coach' || state.nav === 'quest') && !!document.querySelector('#root [data-act]'),
@@ -130,9 +141,11 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
         }
       }
     }
-    /* focus is visible: tab to the first few controls on Home and look at the ring */
-    await pg.evaluate(() => { state.screen = 'app'; app.setMode('light'); app.setNav('home'); });
-    await until(pg, READY.home, null, 30000); await frames(pg, 2);
+    /* focus is visible: tab to the first few controls and look at the ring — on Today, then on the original Home */
+    for (const front of ['today', 'home']) {
+    if (only.length && !only.includes(front)) continue;
+    await pg.evaluate(`(()=>{ state.screen='app'; state.settingsOpen=false; app.setMode('light'); (${SCREENS[front].toString()})(); })()`);
+    if (!(await until(pg, READY[front], null, 30000))) errs.push(`${size}: ${front} never drew for the focus walk`); await frames(pg, 2);
     await pg.evaluate(() => document.activeElement && document.activeElement.blur());
     let ringless = [], tabbed = 0;
     for (let i = 0; i < 8; i++) {
@@ -146,7 +159,7 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
       if (!r) continue; tabbed++;
       if (!r.ring) ringless.push(r.tag);
     }
-    ok(tabbed >= 4 && !ringless.length, `${size}: keyboard focus is visible on every control tabbed to (${tabbed} tabbed)` + (ringless.length ? ' — no ring on ' + ringless.join(', ') : ''));
+    ok(tabbed >= 4 && !ringless.length, `${size} ${front}: keyboard focus is visible on every control tabbed to (${tabbed} tabbed)` + (ringless.length ? ' — no ring on ' + ringless.join(', ') : ''));
     /* reduced motion: nothing long-running is animating */
     const moving = await pg.evaluate(() => {
       const out = [];
@@ -160,7 +173,8 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
       });
       return [...new Set(out)];
     });
-    ok(!moving.length, `${size}: with reduced motion asked for, nothing on Home runs a long animation` + (moving.length ? ' — ' + moving.slice(0, 8).join(', ') : ''));
+    ok(!moving.length, `${size} ${front}: with reduced motion asked for, nothing on it runs a long animation` + (moving.length ? ' — ' + moving.slice(0, 8).join(', ') : ''));
+    }
     await ctx.close();
   }
   await b.close();

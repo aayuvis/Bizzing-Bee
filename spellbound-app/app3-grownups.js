@@ -237,7 +237,7 @@ function kudosCard(c){ const me=state.children.indexOf(c);
 /* the Parent Zone's sender: one fixed line to any child in the household */
 function kudosParent(){ const K=state.children.filter(k=>!k.sample); if(!K.length) return '';
   return `<div class="sb-card sb-kudos" data-kudos-parent style="margin-bottom:16px"><h3>${iconSVG('heart',17,2.4)} Send a kind word</h3>
-    <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page, with a quiet note on Home. The words are set, so nothing typed reaches a child.</p>
+    <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page${state.simple?'':', with a quiet note on Home'}. The words are set, so nothing typed reaches a child.</p>
     ${K.map(k=>{ const i=state.children.indexOf(k); return `<details class="sb-kudos-send"><summary class="sb-cs" style="cursor:pointer;min-height:44px;display:flex;align-items:center">To ${esc(k.name||'Speller')}<span aria-hidden="true" style="margin-left:auto;font-size:13px">▾</span></summary>${kudosOpts('kudosGrown',i)}</details>`; }).join('')}</div>`; }
 /* a child's page never says how long the road is ("0 of 102 stops" — tests/no-big-totals.cjs): what is walked, or that the
    walk has just begun (review, 19 Dec 2026). The report card behind the PIN keeps the totals. */

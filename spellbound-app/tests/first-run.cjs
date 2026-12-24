@@ -27,6 +27,7 @@ const LEARNING = () => {
   if (S.screen !== 'app') return null;
   if (S.nav === 'firstword' && S.fw && !S.fw.done) return 'firstword';
   if (S.nav === 'concepts' && S.conceptSel && S.trailReturn) return 'lesson:' + S.trailReturn;
+  if (S.nav === 'walk' && document.querySelector('.wk-card')) return 'lesson:' + (active().walk || {}).uid;   // the five-tab layout: the first lesson is the stop's own walk
   if (S.nav === 'trail' && S.trailView === 'quiz' && S.tq && S.tq.items && S.tq.items.length) return 'quiz';
   if (S.nav === 'train' && S.sessionWords && S.sessionWords.length && !S.sessionOver) return 'drill';
   if (S.nav === 'leveltest' && S.lt && S.lt.words && S.lt.words.length && !S.lt.done) return 'placement';
@@ -114,8 +115,8 @@ async function walkSetup(pg, stopAtLast, band) {
   await require('./lib/wait.cjs').reloadSettled(pg); await pg.waitForTimeout(1500);
   ok(await pg.evaluate(() => state.screen === 'app' && !document.querySelector('#sb-splash')), 'reopened on the first day, the splash stays away');
   /* the reload put the child back on the lesson they were reading (the hash); go Home to look at it */
-  await pg.click('.sb-tabbar [data-act="setNav"][data-arg="home"]'); await pg.waitForTimeout(500);
-  ok(await pg.evaluate(() => state.nav === 'home' && !!document.querySelector('.sb-content [data-act="goNext"]') && !document.querySelector('.sb-content [data-act="startLevelTest"],.sb-content .sb-band-call')), 'and Home carries no "Find your level" call to action');
+  await pg.click('.sbs-x'); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-act="simpleGo"]') && !document.querySelector('.sb-content [data-act="startLevelTest"],.sb-content .sb-band-call')), 'and Home carries no "Find your level" call to action');
   await ctx.close(); fs.rmSync(dir, { recursive: true, force: true });
 
   /* ---- 2. a returning child the next day gets the welcome back ---- */

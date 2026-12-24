@@ -58,8 +58,14 @@ function sbsGo(label, act, arg, aria){
   return `<button class="sbs-go" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}${aria ? ` aria-label="${escA(aria)}"` : ''}>${esc(label)}</button>`; }
 function sbsBtn(label, act, arg, ic){
   return `<button class="sbs-btn" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic ? sbsIc(ic, 18) : ''}<span>${esc(label)}</span></button>`; }
+/* every tab's title carries the search: words, games, stops and lessons (the top bar's own search, app3 headerSuggest) */
+const sbsSeek = () => `<button class="sbs-seek" data-act="simpleFind" aria-label="Search">${sbsIc('search', 24, 2.4)}</button>`;
+const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>`;
 const sbsStat = (n, label) => `<div class="sbs-stat"><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`;
-const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy" decoding="async">`;
+const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
+/* the next stop's card on Today, a first screen: its region's banner (880 × 244, ~30 KB), not the whole map (~140 KB) */
+const sbsBand = (act) => { const D = window.SB_TRAIL_HOME || window.SB_TRAIL || {}, a = [].concat((D.honey || {}).acts || [], (D.expedition || {}).acts || []).find((x) => x.id === act);
+  return a && a.world ? `<img class="sbs-art" src="app-art/w-${escA(a.world)}-r2.webp" alt="" loading="lazy">` : sbsArt(act); };
 
 /* ------------------------------------------------------------------ Today */
 function sbsToday(c){
@@ -71,23 +77,52 @@ function sbsToday(c){
   const walk = sbsHalf(c), half = !!walk || (() => { try{ return !!(window.SB_RESUME && SB_RESUME()); }catch(e){ return false; } })(), go = half ? 'Carry on' : 'Start';
   /* THE ONE NEXT STEP: Today's ten until it is done (not on day one — Home's rule: day one starts on the Atlas), then
      the next stop on the road. Whichever it is wears the honey button; the other is a quiet one. */
-  const tenFirst = !first && !done;
+  /* SWIPE CARDS COME FIRST (owner, 23 Dec 2026: "swipe cards are needed"): the day opens on the pile, and the honey button walks down
+     the page as each thing is done — the first round of cards, Today's ten, the next stop. On day one the first stop leads. */
+  const P = sbsPile(c, first), swipeFirst = P.first, tenFirst = !first && !done && !swipeFirst;
   const ten = first
     ? `<section class="sbs-block"><div class="sbs-num">10</div><div class="sbs-bt"><b>Today's ten</b><span>Starts tomorrow</span></div></section>`
     : `<section class="sbs-block${tenFirst ? ' sbs-now' : ''}">
         <div class="sbs-num">${done ? ok : n ? n : 10}</div>
         <div class="sbs-bt"><b>Today's ten</b><span>${done ? 'spelled right today' : n ? 'words done' : 'words · about 5 min'}</span></div>
-        ${done ? sbsBtn('See it', 'openToday') : tenFirst ? sbsGo(n ? 'Carry on' : 'Start', 'openToday', null, "Today's ten: " + (n ? 'carry on' : 'start')) : ''}</section>`;
-  const nextStop = nx && nx.ready && !nx.allDone ? `<section class="sbs-block sbs-learn${tenFirst ? '' : ' sbs-now'}">
-      ${sbsArt(nx.actId)}
+        ${done ? sbsBtn('See it', 'openToday') : (tenFirst ? sbsGo : sbsBtn)(n ? 'Carry on' : 'Start', 'openToday', null, tenFirst ? "Today's ten: " + (n ? 'carry on' : 'start') : null)}</section>`;
+  const nextStop = nx && nx.ready && !nx.allDone ? `<section class="sbs-block sbs-learn${tenFirst || swipeFirst ? '' : ' sbs-now'}">
+      ${sbsBand(nx.actId)}
       <div class="sbs-learn-t"><span class="sbs-tag">${walk ? 'You are half way through' : 'Up next to learn'}</span><b>${esc(walk ? walk.title : nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
-      ${tenFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
+      ${tenFirst || swipeFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
   return `<div class="sbs-page">
+    ${sbsSky()}
     <p class="sbs-tag">Hi, ${esc(c.name || 'speller')}</p>
-    <h1 class="sbs-h">Today</h1>
-    ${ten}${sbsHomework(c)}${nextStop}
+    ${sbsHead('Today')}
+    ${window.SB_SHELL && SB_SHELL.fromHive ? `<section class="sbs-list">${sbsHive('Back to my day')}</section>` : ''}
+    ${first ? nextStop + P.html : P.html}${ten}${sbsHomework(c)}${first ? '' : nextStop}
+    ${sbsWeek(c)}
     <section class="sbs-stats">${sbsStat(week, 'mastered this week')}${sbsStat(due, due === 1 ? 'word to revise' : 'words to revise')}${sbsStat(lv.level, 'your level')}</section>
   </div>`; }
+
+/* the pile of swipe cards (app3-swipe.js): what is on top, how far today's round has got, and its edge — a stroke a card. Read
+   from the child's record alone, so Today still draws with no word and no card file on the page. A grown-up who switched the
+   feed off switched this off too: it is dealt from the same cards. */
+function sbsPile(c, first){ if(state.feedOff) return { first: false, html: '' };
+  const S = c.swipe && c.swipe.d === todayKey() && Array.isArray(c.swipe.cards) ? c.swipe : null, C = S ? S.cards : [], on = C.length > 0 && S.at < C.length, n = (S && S.n) || 0, fin = !!S && S.r > 0 && !on, last = fin && S.r >= 4;
+  const lead = !first && !fin && !(S && S.r > 1), top = on ? C[S.at] : null, label = on ? 'Carry on' : fin ? '12 more' : 'Start';
+  const edge = on ? `<span class="sbs-edge" aria-hidden="true">${C.map((x, i) => `<i class="${x.a != null ? (x.r ? 'ok' : 'no') : x.done ? 'seen' : i === S.at ? 'at' : ''}"></i>`).join('')}</span>` : '';
+  return { first: lead, html: `<section class="sbs-block sbs-pile${lead ? ' sbs-now' : ''}">
+      <button class="sbs-deck3" data-act="openSwipe" tabindex="-1" aria-hidden="true"><i></i><i></i><img src="${escA((top && top.art) || 'app-art/feed/' + (fin ? 'story' : 'word') + '.webp')}" alt=""></button>
+      <div class="sbs-pile-b"><div class="sbs-bt"><b>Swipe cards</b><span>${on ? `Card ${S.at + 1} of ${C.length}` : fin ? `${n} done today${last ? ' · more tomorrow' : ''}` : '12 cards · about 4 min'}</span>${edge}</div>
+      ${last ? '' : lead ? sbsGo(label, 'openSwipe', null, 'Swipe cards: ' + label.toLowerCase()) : `<button class="sbs-btn" data-act="${fin ? 'swMore' : 'openSwipe'}" aria-label="${escA('Swipe cards: ' + label.toLowerCase())}"><span>${label}</span></button>`}</div></section>` }; }
+/* THE WEEK, AS BARS: right answers on each day, from the child's own activity (Today's ten, walks, cards, games). It says what was done;
+   an empty day is an empty day — nothing is lost by one, nothing counts days in a row (FAMILY-STANDARD §8). */
+function sbsWeek(c){ const t0 = weekStartTs(), D = [0, 0, 0, 0, 0, 0, 0], N = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; const now = (new Date().getDay() + 6) % 7;
+  (c.activity || []).forEach((a) => { if(!a || !(a.ts >= t0)) return; const i = (new Date(a.ts).getDay() + 6) % 7; if(i <= now) D[i] += +a.right || 0; });
+  const all = D.reduce((x, y) => x + y, 0), top = Math.max(...D); if(!all) return '';
+  return `<section class="sbs-block sbs-week"><div class="sbs-bt"><b class="sbs-wn">${all}</b><span>right ${all === 1 ? 'answer' : 'answers'} this week</span></div>
+    <div class="sbs-bars" role="img" aria-label="${escA(N.slice(0, now + 1).map((d, i) => d + ' ' + D[i]).join(', '))}">${D.map((v, i) => `<span class="${i === now ? 'on' : ''}"><i style="height:${v ? Math.max(8, Math.round(v / top * 64)) : 4}px"></i><em>${N[i][0]}</em></span>`).join('')}</div></section>`; }
+/* the child's world, over the top of Today (the painting its card in the Shop wears) */
+const sbsSky = () => { const id = state.theme || 'spellbound'; return id !== 'spellbound' && WORLD_PLATE[id] ? `<img class="sbs-sky${/^(aurora|science|avatar|godly)$/.test(id) ? ' low' : ''}" src="app-art/wt/${escA(id)}.webp" alt="">` : ''; };
+
+/* the way back to the family's Hive: a row on Me, and on Today for a child who came from their day there (?from=hive) */
+const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hive', 18)}<span>${esc(t)}</span></a>` : '';
 
 /* homework a grown-up set, while any of it is open: the top bar carries this door in the full app, and there is no top bar here */
 function sbsHomework(c){
@@ -108,7 +143,7 @@ const sbsHex = (cls, inner) => `<span class="sbs-hex ${cls}"><svg viewBox="0 0 7
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
 const sbsRoadName = (t) => { let s = String(t || ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); const L = s.split(' / '); return stopName(L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s); };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
-const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}</div>`;
+const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
 function sbsLearn(c){
   const R = sbsRoad(c);
   if(!R) return `<div class="sbs-page">${sbsLearnHead()}<section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
@@ -138,13 +173,13 @@ function sbsLearn(c){
   return `<div class="sbs-page">
     ${sbsLearnHead()}
     <section class="sbs-road" aria-label="${escA('The road through ' + sbsActName(act))}" data-region="${escA(act.id || '')}">
-      <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="sbs-paint"><img src="app-art/map-${escA(act.id || 'meadow')}.webp" alt="" loading="lazy"></div>
       <p class="sbs-place"><b>${esc(sbsActName(act))}</b></p>
       <div class="sbs-path" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bed" d="${line(ns.length - 1)}"/>${done > 0 ? `<path class="gold" d="${line(done)}"/>` : ''}</svg>${rows}</div>
     </section>
     <h2 class="sbs-h2">Every region</h2>
     <section class="sbs-regions">${regions}</section>
-    <section class="sbs-list">${sbsBtn('See the painted map', 'openTrail', null, 'flag')}</section>
+    <section class="sbs-list">${sbsBtn('Words by theme', 'setNav', 'themes', 'grid')}${sbsBtn('See the painted map', 'openTrail', null, 'flag')}</section>
   </div>`; }
 /* a child who opens Learn sees the cell they stand on, wherever it is on the road */
 function sbsSpot(){ try{ const e = document.querySelector('.sbs-row.sbs-now'); if(!e || state.nav !== 'simple' || state.sTab !== 'learn') return;
@@ -157,15 +192,22 @@ function sbsReview(c){
   const due = homeDueWords(c), DAY = 864e5, now = Date.now(), dueSet = new Set(due);
   const soon = (c.missed || []).filter((m) => m && m.w && m.ts && now - m.ts < DAY && !dueSet.has(nkey(m.w))).map((m) => nkey(m.w));
   const chip = (w) => `<button class="sbs-chip" data-act="say" data-arg="${escA(w)}" aria-label="${escA('Hear ' + w)}">${sbsIc('volume', 16)}<span>${esc(w)}</span></button>`;
+  /* TWO PILLS (owner, 23 Dec 2026: "an advanced coach but that is a separate pill in revise"): Revise, and the Coach (app3-simcoach.js) */
+  const coach = state.sRev === 'coach', pill = (k, l, ic) => `<button class="sbs-pill" data-act="simpleRev" data-arg="${k}" aria-pressed="${coach === (k === 'coach')}">${sbsIc(ic, 20, 2.2)}<span>${l}</span></button>`;
+  const head = `${sbsHead('Review')}<div class="sbs-pills" role="group" aria-label="Review">${pill('revise', 'Revise', 'retry')}${pill('coach', 'Coach', 'bulb')}</div>`;
+  if(coach) return `<div class="sbs-page">${head}${scrDraw('scrSimCoach', () => window.SB_SIMCOACH(c)) || hiveLoader('waking the coach…')}</div>`;
+  /* words spelled right before whose gap is over: a plain check, never one that is already to revise */
+  const M = c.mast || {}, today = mastDay(), ready = Object.keys(M).filter((k) => mastIsDue(M[k], today) && !dueSet.has(k)).length, half = c.dwalk && !c.dwalk.done && c.dwalk.i > 0 && c.dwalk.list === '~due' && Date.now() - (c.dwalk.at || 0) < 14 * 864e5;
   return `<div class="sbs-page">
-    <h1 class="sbs-h">Review</h1>
+    ${head}
     <section class="sbs-block${due.length ? ' sbs-now' : ''}">
       <div class="sbs-num">${due.length}</div>
       <div class="sbs-bt"><b>${due.length === 1 ? 'Word to revise' : 'Words to revise'}</b><span>${due.length ? 'missed on an earlier day' : 'nothing due today'}</span></div>
-      ${due.length ? sbsGo('Revise', 'openRevisions', null, 'Revise ' + due.length + (due.length === 1 ? ' word' : ' words')) : ''}</section>
+      ${due.length ? sbsGo(half ? 'Carry on' : 'Revise', 'simpleRevise', null, (half ? 'Carry on: ' : 'Revise ') + due.length + (due.length === 1 ? ' word' : ' words')) : ''}</section>
     ${due.length ? `<section class="sbs-chips">${due.slice(0, 30).map(chip).join('')}</section>` : ''}
     ${soon.length ? `<h2 class="sbs-h2">Back tomorrow</h2><section class="sbs-chips">${[...new Set(soon)].slice(0, 30).map(chip).join('')}</section>` : ''}
-    <section class="sbs-list">${sbsBtn('More practice in the Word Gym', 'openCoach', null, 'pencil')}</section>
+    ${ready ? `<section class="sbs-block"><div class="sbs-num">${Math.min(10, ready)}</div><div class="sbs-bt"><b>Quick check</b><span>${ready === 1 ? 'a word' : 'words'} you spelled right before</span></div>${sbsBtn('Check', 'simpleCheck')}</section>` : ''}
+    <section class="sbs-list">${sbsBtn('My missed words', 'openRevisions', null, 'cards')}${sbsBtn('More practice in the Word Gym', 'openCoach', null, 'pencil')}</section>
   </div>`; }
 
 /* ------------------------------------------------------------------ Explore: the games, the Library and the rest, parked */
@@ -173,7 +215,7 @@ function sbsReview(c){
    so quietly (never a price); the tap is the full app's own, so its lock, gate or PIN stands. */
 function sbsTile(o){
   const lock = !!o.lock, V = window.SB_ASSET_V ? '?v=' + window.SB_ASSET_V : '';
-  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy" decoding="async">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
+  const top = o.pic ? `<img src="${escA(o.pic.indexOf('?') < 0 ? o.pic + V : o.pic)}" alt="" loading="lazy">` : `<span class="sbs-face" style="background:${escA(o.grad || 'var(--s-surf2)')}">${o.face || ''}</span>`;
   const sub = lock ? 'Family plan' : o.sub || '';
   return `<button class="sbs-tile${lock ? ' locked' : ''}" data-act="${o.act}"${o.arg ? ` data-arg="${escA(o.arg)}"` : ''} data-door="${escA(o.k)}"${lock ? ` aria-label="${escA(o.name + ' — comes with the family plan')}"` : ''}>
     <span class="sbs-tp" aria-hidden="true">${top}</span><span class="sbs-tt"><b>${esc(o.name)}</b>${sub ? `<span>${lock ? sbsIc('lock', 14) : ''}${esc(sub)}</span>` : ''}</span></button>`; }
@@ -185,7 +227,7 @@ function sbsExplore(){
   lib.push(sbsTile({ k: 'books', name: 'The Book Series', act: 'openBooks', pic: 'app-art/lib-books.webp', lock: !has('books') }));
   if(anlOpen()) lib.push(sbsTile({ k: 'analogy', name: 'Analogies', act: 'setNav', arg: 'analogy', pic: 'app-art/anl-ponds.webp' }));
   return `<div class="sbs-page">
-    <h1 class="sbs-h">Explore</h1>
+    ${sbsHead('Explore')}
     <section class="sbs-list">${sbsBtn('Look up any word', 'openFinder', null, 'search')}${state.feedOff ? '' : sbsBtn('My Feed', 'setNav', 'feed', 'feed')}</section>
     <h2 class="sbs-h2">Games</h2>
     <section class="sbs-tiles" data-shelf="games">${games}</section>
@@ -198,15 +240,24 @@ function sbsMe(c){
   const lv = oneLevel(c), kids = state.children || [];
   let stops = 0; try{ stops = window.SB_TRAIL_STOPS ? SB_TRAIL_STOPS(c) : 0; }catch(e){}
   const others = kids.map((k, i) => i === state.activeIdx ? '' : `<button class="sbs-btn" data-act="famSwitch" data-arg="${i}">${sbsIc('user', 18)}<span>${esc(k.name || 'Speller')}</span></button>`).join('');
+  /* THE WORLDS ARE CHOSEN HERE (owner: "swipe cards are needed as so are themes"): an open world recolours everything at the tap; a
+     closed one says where it opens — the Shop's own page, at its own price. */
+  const worlds = THEMES.map((t) => { const on = t.id === state.theme, open = isThemeUnlocked(t.id);
+    return `<button class="sbs-tile sbs-world${on ? ' on' : ''}${open ? '' : ' locked'}" data-act="simpleWorld" data-arg="${t.id}" aria-pressed="${on}" data-door="world-${t.id}"><span class="sbs-tp" aria-hidden="true"><img src="app-art/wt/${t.id}.webp" alt="" loading="lazy"></span>
+      <span class="sbs-tt"><b>${esc(t.label)}</b><span>${on ? sbsIc('check', 14, 3) + 'Your world' : open ? 'Open' : sbsIc('lock', 14) + 'In the Shop'}</span></span></button>`; }).join('');
   return `<div class="sbs-page">
-    <h1 class="sbs-h">Me</h1>
+    ${sbsHead('Me')}
     <section class="sbs-block sbs-me">
-      <div class="sbs-av">${(() => { try{ return avatarSVG(c.avatar, 72); }catch(e){ return ''; } })()}</div>
-      <div class="sbs-bt"><b>${esc(c.name || 'Speller')}</b><span>${esc(lv.label)}</span></div></section>
+      <div class="sbs-av${cardBg(c)}">${(() => { try{ return framed(avatarSVG(c.avatar, 72), c, 72); }catch(e){ return ''; } })()}</div>
+      <div class="sbs-bt"><b>${plated(esc(c.name || 'Speller'), c)}</b><span>${esc(lv.label)}</span></div></section>
     <section class="sbs-stats">${sbsStat(masteredCount(), 'words mastered')}${sbsStat(stops, stops === 1 ? 'stop walked' : 'stops walked')}${sbsStat(c.coins || 0, 'coins')}</section>
     ${others ? `<h2 class="sbs-h2">Switch speller</h2><section class="sbs-list">${others}</section>` : ''}
+    <h2 class="sbs-h2">My world</h2>
+    <section class="sbs-tiles" data-shelf="worlds">${worlds}</section>
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">
+      ${sbsBtn('My page', 'drawer', 'mypage', 'chart')}
+      ${sbsBtn('My bee', 'openEvo', null, 'sparkle')}
       ${sbsBtn('Avatars', 'drawer', 'collection', 'user')}
       ${sbsBtn('Medals', 'drawer', 'medals', 'medal')}
       ${sbsBtn('Shop', 'setNav', 'shop', 'shop')}
@@ -214,13 +265,23 @@ function sbsMe(c){
     <h2 class="sbs-h2">Settings</h2>
     <section class="sbs-list">
       ${sbsBtn('Sound, look and comfort', 'openSettings', null, 'gear')}
+      ${sbsBtn('Help', 'drawer', 'help', 'help')}
       ${sbsBtn('Grown-ups', 'setNav', 'parent', 'lock')}
-      ${sbsBtn('Use the full Bizzing Bee', 'simpleOff', null, 'home')}
+      ${sbsHive('Bizzing Hive')}
     </section>
   </div>`; }
 
 /* ------------------------------------------------------------------ the screen and the shell */
-function viewSimple(){ const c = active(); if(!c) return '';
+/* THE SEARCH, over whichever tab it was opened from: type, and words, games, stops and lessons come; a tap opens one. */
+let _sbsFindAsk = '';
+function sbsFind(){ const want = ['words1', 'trail', 'concepts'].filter((g) => !scrReady(g)); if(want.join() !== _sbsFindAsk){ _sbsFindAsk = want.join(); if(want.length) lazyNeed(want, render); } const q = state.hq || '', L = q.trim().length > 1 ? headerSuggest(q) : [], sel = state.hqSel == null ? -1 : state.hqSel;
+  const kind = (r) => { const d = String(r.d || ''); return r.place || d.length <= 70 ? d : d.slice(0, 70).replace(/\s+\S*$/, '') + '…'; };
+  return `<div class="sbs-page sb-hsearch-in"><div class="sbs-head"><h1 class="sbs-h">Search</h1><button class="sbs-seek" data-act="simpleFind" data-arg="close" aria-label="Close search">${sbsIc('close', 22, 2.4)}</button></div>
+    <div class="sbs-fbox sb-hsearch">${sbsIc('search', 22, 2.4)}<input data-inp="hqType" data-key="hqKey" data-fkey="hq" value="${escA(q)}" role="combobox" aria-expanded="${L.length ? 'true' : 'false'}" aria-autocomplete="list" aria-label="Search words, games and lessons" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="A word, a game, a lesson"></div>
+    ${L.length ? `<section class="sbs-hits" role="listbox">${L.map((r, i) => `<button class="sbs-hit${i === sel ? ' on' : ''}" role="option" aria-selected="${i === sel}" data-act="${r.place ? 'hqPlace' : 'hqPick'}" data-arg="${escA(r.place || r.w)}"><b${r.place ? '' : ' class="w"'}>${esc(r.w)}</b>${kind(r) ? `<span>${esc(kind(r))}</span>` : ''}</button>`).join('')}</section>
+      <section class="sbs-list">${sbsBtn('See every match', 'simpleAll', q, 'search')}</section>`
+    : `<p class="sbs-tag">${q.trim().length > 1 ? 'Nothing with those letters yet' : q ? 'One more letter' : 'Two letters are enough'}</p>`}</div>`; }
+function viewSimple(){ const c = active(); if(!c) return ''; if(state.sFind) return sbsFind();
   const t = state.sTab;
   return t === 'learn' ? sbsLearn(c) : t === 'review' ? sbsReview(c) : t === 'explore' ? sbsExplore() : t === 'me' ? sbsMe(c) : sbsToday(c); }
 /* viewApp hands every screen to this while Bee Simple is on. The five tabs' own screen (nav `simple`) gets the rail
@@ -228,31 +289,50 @@ function viewSimple(){ const c = active(); if(!c) return '';
    one close button, as a Bizzing Path lesson does: no tab can be tapped by accident mid-word, and no tab label is on
    the page while a word is asked. */
 /* the walk of a child's own list, and the List Builder opened from My lists: their X goes back to My lists */
-const sbsOwn = () => (state.nav === 'walk' && (state.wkAsk ? /^list:/.test(state.wkAsk) : !!state.wkOwn)) || (state.nav === 'builder' && !!state.mlBld);
+const sbsOwn = () => (state.nav === 'walk' && (state.wkAsk ? /^list:(?!~)/.test(state.wkAsk) : state.wkOwn === true)) || (state.nav === 'builder' && !!state.mlBld);
 function viewSimpleShell(content, extra){
   sbsCss(); Promise.resolve().then(sbsFit);   /* after this render's HTML is in, before it is painted */
+  clearTimeout(_sbsWarm); if(state.nav === 'simple') _sbsWarm = setTimeout(sbsWarm, 400);
   const S = state, tab = S.sTab || 'today', look = SBS_LOOK[S.mode] || 'light';
   const brand = `<span class="sbs-brand"><span class="sbs-logo">${(() => { try{ return mascotSVG('happy'); }catch(e){ return ''; } })()}</span><span><i>Bizzing</i> Bee</span></span>`;
   if(S.nav !== 'simple'){
     const back = sbsOwn() ? 'My lists' : (SIMPLE_TABS.find((x) => x[0] === tab) || SIMPLE_TABS[0])[1], close = 'Close — back to ' + back;
     const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
-    return `<div class="sbs sbs-focus" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
-      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy" decoding="async">` : ''}
+    const deck = S.nav === 'swipe' && !!window.SB_SWIPE;
+    return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
       <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
-  return `<div class="sbs" data-sbs-look="${look}">${extra || ''}${SB_SHELL.demoBar()}
+  return `<div class="sbs" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
     <aside class="sbs-rail">${brand}<nav class="sbs-tabs" aria-label="Primary">${tabs}</nav></aside>
     <div class="sbs-top">${brand}</div>
     <div class="sb-content sbs-main" data-swipe="simple">${content}</div>
     <nav class="sbs-bar" aria-label="Primary">${tabs}</nav></div>`; }
 
+/* THE WORLD A CHILD CHOSE COLOURS THIS LAYOUT TOO (owner, 23 Dec 2026). Every colour is worked out from the world's own two
+   (THEMES c1, c2), so a world added there is coloured here, and each is moved until its text reads: 4.5 to 1 for a label on
+   the button, both looks. The bee's own world keeps the honey look it was drawn in. Guard: tests/simple-worlds.cjs. */
+const sbsRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), sbsHx = (a) => '#' + a.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+const sbsBlend = (a, b, t) => { const A = sbsRgb(a), B = sbsRgb(b); return sbsHx(A.map((v, i) => v * t + B[i] * (1 - t))); };
+const sbsLum = (h) => { const L = sbsRgb(h).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * L[0] + .7152 * L[1] + .0722 * L[2]; };
+const sbsRatio = (a, b) => { const x = sbsLum(a), y = sbsLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const _sbsWorlds = {};
+function sbsPalette(id, look){ const key = id + look; if(_sbsWorlds[key]) return _sbsWorlds[key]; const t = (typeof THEMES !== 'undefined' ? THEMES : []).find((x) => x.id === id); if(!t || id === 'spellbound') return null;
+  const c = t.c1; let acc = c, P;
+  if(look === 'light'){ while(sbsRatio(acc, '#FFFFFF') < 4.6) acc = sbsBlend(acc, '#000000', .95);
+    P = { bg: sbsBlend(c, '#FFFFFF', .07), rail: '#FFFFFF', surf: '#FFFFFF', surf2: sbsBlend(c, '#FFFFFF', .12), ink: '#15171B', muted: '#535B69', acc, 'acc-ink': '#FFFFFF', tint: sbsBlend(c, '#FFFFFF', .17), accd: acc, hi: acc }; }
+  else { const surf = sbsBlend(c, '#12151A', .13), ink = '#0B0D10'; while(sbsRatio(acc, surf) < 7 || sbsRatio(acc, ink) < 7) acc = sbsBlend(acc, '#FFFFFF', .93);
+    P = { bg: sbsBlend(c, '#0B0D10', .09), rail: sbsBlend(c, '#000000', .06), surf, surf2: sbsBlend(c, '#1C2027', .2), ink: '#F4F5F6', muted: '#B4BAC5', acc, 'acc-ink': ink, tint: sbsBlend(c, '#12151A', .3), accd: acc, hi: acc }; }
+  return (_sbsWorlds[key] = P); }
+const sbsWorld = (id, look) => { const P = sbsPalette(id, look); return P ? ` data-world="${escA(id)}" style="${Object.keys(P).map((k) => '--s-' + k + ':' + P[k]).join(';')}"` : ''; };
+
 function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
-.sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1F8A4C;
-  --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);
-  position:relative;z-index:1;min-height:100dvh;background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
-.sbs[data-sbs-look="dusk"]{--s-bg:#0B0D10;--s-rail:#000000;--s-surf:#15181D;--s-surf2:#1F232A;--s-ink:#F4F5F6;--s-muted:#A6ADB8;--s-acc:#FFC233;--s-acc-ink:#0B0D10;--s-tint:#2A2310;--s-good:#5BD08A}
+.sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1B7C44;--s-accd:#B57900;--s-hi:#4A35B8;
+  --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);--s-vh:calc(100dvh / var(--rz,1));
+  position:relative;z-index:1;min-height:var(--s-vh);background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
+.sbs[data-sbs-look="dusk"]{--s-bg:#0B0D10;--s-rail:#000000;--s-surf:#15181D;--s-surf2:#1F232A;--s-ink:#F4F5F6;--s-muted:#A6ADB8;--s-acc:#FFC233;--s-acc-ink:#0B0D10;--s-tint:#2A2310;--s-good:#5BD08A;--s-accd:#FFC233;--s-hi:#B5A6FF}
 /* THE FONTS: one family in three roles, so a child sees one a, one g and one l everywhere — titles and numbers (Hanken 900,
    set tight), text (400–800), spelled words (700, open spacing). Sono stays for the miss panel's letter-by-letter compare,
    where equal widths line the letters up. The easy-to-read font (Settings) wins over all three, as in the full app. */
@@ -261,8 +341,25 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs .sbs-main{max-width:1000px;margin:0 auto;padding:20px 20px 110px}
 .sbs-page{display:flex;flex-direction:column;gap:14px}
 .sbs-h{margin:2px 0 6px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,10vw,60px);line-height:1;color:var(--s-ink)}
-.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0;background:var(--s-bg)}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:8px}.sbs-hrow .sbs-btn{padding:0 12px;gap:7px}}
+.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0;background:var(--s-bg)}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:7px}.sbs-hrow .sbs-btn{padding:0 11px}.sbs-hrow .sbs-btn svg{display:none}.sbs-hrow .sbs-seek{width:44px;height:44px}.sbs .sbs-pill{padding:0 6px;gap:5px;font-size:17px;min-width:0}}
 .sbs-h2{margin:18px 0 0;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:26px;line-height:1.05;color:var(--s-ink)}
+.sbs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sbs-head .sbs-h{min-width:0}
+.sbs-seek{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border:0;border-radius:50%;background:var(--s-surf);color:var(--s-ink);cursor:pointer}
+.sbs-seek:focus-visible,.sbs-pill:focus-visible,.sbs-hit:focus-visible,.sbs-deck3:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
+.sbs-sky{display:block;width:100%;height:clamp(96px,18vw,168px);object-fit:cover;object-position:50% 50%;border-radius:22px}.sbs-sky.low{object-position:50% 100%}.sbs[data-sbs-look="dusk"] .sbs-sky{filter:brightness(.8)}
+.sbs-pills{display:flex;gap:8px}.sbs-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:220px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--s-surf2);color:var(--s-ink);font:800 18px/1 var(--s-text);cursor:pointer}
+.sbs-pill[aria-pressed="true"]{background:var(--s-ink);color:var(--s-bg)}
+.sbs-pile{align-items:stretch;gap:20px;padding:20px}.sbs-deck3{position:relative;flex:0 0 42%;max-width:300px;min-height:150px;padding:0;border:0;background:none;cursor:pointer}
+.sbs-deck3 img{position:absolute;inset:0 0 16px;width:100%;height:calc(100% - 16px);object-fit:cover;border-radius:18px;z-index:2}.sbs[data-sbs-look="dusk"] .sbs-deck3 img{filter:brightness(.85)}
+.sbs-deck3 i{position:absolute;left:5%;right:5%;bottom:8px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--s-ink) 26%,var(--s-surf))}.sbs-deck3 i:first-child{left:11%;right:11%;bottom:0;background:color-mix(in srgb,var(--s-ink) 14%,var(--s-surf))}
+.sbs-pile-b{display:flex;flex-direction:column;justify-content:center;gap:16px;flex:1;min-width:0}.sbs-pile .sbs-bt{flex:0 1 auto}.sbs-pile .sbs-bt b{font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:28px;line-height:1.05}.sbs-pile .sbs-go,.sbs-pile .sbs-btn{align-self:stretch}
+.sbs-edge{display:flex;gap:4px;margin-top:10px}.sbs-edge i{flex:1 1 0;height:7px;border-radius:4px;background:color-mix(in srgb,var(--s-ink) 16%,transparent)}.sbs-edge i.ok{background:var(--s-acc)}.sbs-edge i.no{background:var(--s-ink)}.sbs-edge i.seen{background:var(--s-muted)}.sbs-edge i.at{background:color-mix(in srgb,var(--s-ink) 40%,transparent)}
+.sbs-week .sbs-wn.sbs-wn{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:44px;line-height:1}.sbs-bars{display:flex;align-items:flex-end;gap:7px;flex:1.4;max-width:340px}
+.sbs-bars span{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}.sbs-bars i{display:block;width:100%;max-width:26px;border-radius:7px;background:color-mix(in srgb,var(--s-ink) 22%,transparent)}.sbs-bars .on i{background:var(--s-acc)}.sbs-bars em{font-style:normal;font-size:14px;line-height:1;font-weight:700;color:var(--s-muted)}.sbs-bars .on em{color:var(--s-ink)}
+.sbs .sbs-fbox{order:0;flex:none;min-width:0;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:18px;background:var(--s-surf);max-width:none;width:100%;margin:0;position:static}.sbs-fbox:focus-within{outline:3px solid var(--s-accd);outline-offset:2px}.sbs-fbox svg{flex-shrink:0;color:var(--s-muted)}
+.sbs .sbs-fbox input{flex:1;min-width:0;width:100%;height:64px;padding:0;border:0;outline:0!important;box-shadow:none;border-radius:0;background:none;color:var(--s-ink);font:700 21px/1.2 var(--s-text)}.sbs-fbox input::placeholder{color:var(--s-muted);opacity:1;font-weight:500}
+.sbs-hits{display:flex;flex-direction:column;gap:8px}.sbs-hit{display:flex;flex-direction:column;gap:2px;min-height:60px;padding:11px 16px;border:0;border-radius:16px;background:var(--s-surf);color:var(--s-ink);font:inherit;text-align:left;cursor:pointer}.sbs-hit b{font-size:19px;line-height:1.25}.sbs-hit b.w{font-family:var(--s-word);letter-spacing:.02em}.sbs-hit span{font-size:15px;line-height:1.35;color:var(--s-muted)}.sbs-hit.on{box-shadow:inset 0 0 0 3px var(--s-acc)}
+.sbs-world.on{box-shadow:inset 0 0 0 4px var(--s-acc)}.sbs-world .sbs-tp{aspect-ratio:2/1}.sbs-world.on .sbs-tp{margin:4px 4px 0;width:auto;border-radius:14px 14px 0 0}
 .sbs-tag{margin:0;font-size:15px;line-height:1.3;font-weight:700;color:var(--s-muted)}
 .sbs-block{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--s-surf);min-height:96px}
 .sbs-block.sbs-now{background:var(--s-tint)}
@@ -280,7 +377,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:var(--s-surf)}
 .sbs-stat b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:44px;line-height:1}.sbs-stat span{color:var(--s-muted);font-size:15px;line-height:1.3}
 .sbs-road{position:relative;border-radius:26px;background:var(--s-surf2);overflow:clip}
-.sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100dvh);object-fit:cover}
+.sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100vh);height:min(100%,100lvh);object-fit:cover}
 .sbs[data-sbs-look="dusk"] .sbs-paint img{filter:brightness(.55) saturate(.9)}
 .sbs-place{position:relative;display:flex;justify-content:center;margin:0;padding:18px 16px 4px}.sbs-place b{max-width:100%;padding:9px 18px;border-radius:14px;background:var(--s-surf);font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:21px;line-height:1.15;text-align:center}
 .sbs-path{container-type:inline-size;position:relative;max-width:560px;margin:0 auto 14px}.sbs-path>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -317,9 +414,9 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-tt span{display:flex;align-items:center;gap:5px;color:var(--s-muted);font-size:14px;line-height:1.3}
 .sbs-chips{display:flex;flex-wrap:wrap;gap:8px}
 .sbs-chip{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--s-surf);color:var(--s-ink);font:700 17px/1 var(--s-text);text-transform:lowercase;cursor:pointer}
-.sbs-list{display:flex;flex-direction:column;gap:8px}.sbs-list .sbs-btn{justify-content:flex-start;min-height:56px;background:var(--s-surf)}
-.sbs-me .sbs-av{width:72px;height:72px;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--s-surf2);display:grid;place-items:center}
-.sbs-me .sbs-av svg,.sbs-me .sbs-av img{width:100%;height:100%}
+.sbs-list{display:flex;flex-direction:column;gap:8px}.sbs-list .sbs-btn{justify-content:flex-start;min-height:56px;background:var(--s-surf);text-align:left}
+.sbs-me .sbs-av{width:92px;height:92px;flex-shrink:0;border-radius:26px;overflow:hidden;background:var(--s-surf2);display:grid;place-items:center}
+.sbs-me .sbs-av>svg,.sbs-me .sbs-av>img{width:72px;height:72px;border-radius:50%}
 .sbs-brand{display:flex;align-items:center;gap:10px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:22px;line-height:1;color:var(--s-ink)}
 .sbs-brand i{font-style:normal;color:var(--s-ink)}.sbs-brand>span:last-child{white-space:nowrap}
 .sbs-logo{display:block;width:32px;height:36px;flex-shrink:0}.sbs-logo svg{width:100%;height:100%}
@@ -329,7 +426,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;border-radius:12px;background:transparent;color:var(--s-muted);font:700 13px/1.1 var(--s-text);cursor:pointer}
 .sbs-tab[aria-current="page"]{color:var(--s-ink)}
 .sbs-tab[aria-current="page"] svg{color:var(--s-acc)}
-.sbs[data-sbs-look="light"] .sbs-tab[aria-current="page"] svg{color:#B57900}
+.sbs .sbs-tab[aria-current="page"] svg{color:var(--s-accd)}
 .sbs-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}.sbs[data-sbs-look="dusk"] .sbs-bg{filter:brightness(.55) saturate(.9)}
 .sbs-qbar{flex:1;height:14px;max-width:420px;margin:0 auto;border-radius:999px;background:color-mix(in srgb,var(--s-muted) 30%,transparent);overflow:hidden}.sbs-qbar i{display:block;height:100%;border-radius:999px;background:var(--s-acc);transition:width .3s}
 .sbs .tq{--bg2:var(--s-surf);--surface:var(--s-surf2);--surface2:var(--s-surf2);--text:var(--s-ink);--muted:var(--s-muted);--good:var(--s-good);--accent:#4A35B8;--chip:var(--s-surf);--line:transparent;--display:var(--s-display);position:relative;z-index:1;max-width:620px!important;padding-top:20px;color:var(--s-ink);font-family:var(--s-text)}
@@ -352,6 +449,15 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-focus .sbs-fbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--s-bg) 88%,transparent);backdrop-filter:blur(8px)}
 .sbs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sbs .sbs-mainf{padding-top:4px;padding-bottom:40px}
+/* a painted board (the Analogy Atlas, a region of the Word Atlas) was laid out at the full app's 14px gutter on a phone: at 20 its pins,
+   which do not shrink with it, ran into the stops */
+@media (max-width:560px){.sbs .sbs-mainf:has(.anl-page,.act-pan){padding-left:14px;padding-right:14px}}
+/* the Atlas's name labels are measured in ch units (16 of them): this layout's face has a narrower 0, so long names took a second line and pushed a top pin off its board */
+@media (min-width:641px){.sbs .atlas-chip{max-width:19ch}}
+/* #root is drawn at --rz (index.html: 1.09, more with Large text), so a window's height in here is --s-vh; a bare 100dvh made every short page
+   scroll 75px into nothing. Under a game's stage the frame is only its close bar. */
+:root.sb-stage-on .sbs{min-height:0}
+#root>div:has(.sbs){min-height:0!important}
 .sbs .fw-in::placeholder{font-size:19px;letter-spacing:.02em}
 /* ?demo's label (family-shell demoBar): one short line above everything. In the desktop grid it spans both columns — left to
    itself it took the rail's column and squeezed the page into a strip */
@@ -362,9 +468,11 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-main[data-swipe]{touch-action:pan-y pinch-zoom;overflow-x:clip}
 /* a finger sliding right on a page that cannot scroll sideways is the browser's Back on a touch-screen laptop: it threw a child out of a word */
 html:has(.sbs-focus){overscroll-behavior-x:none}
+html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#fff!important;font-size:16px!important}html:has(.sbs[data-sbs-look="dusk"]) .sb-toast{background:#F4F5F6!important;color:#0B0D10!important}
+.sbs :focus-visible{outline-color:var(--s-hi)}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-in-r{animation:sbs-r .18s ease-out}:root:not([data-motion="off"]) .sbs-in-l{animation:sbs-l .18s ease-out}}
 @keyframes sbs-r{from{transform:translateX(32px);opacity:.3}}@keyframes sbs-l{from{transform:translateX(-32px);opacity:.3}}
-@media (max-width:560px){.sbs-block{flex-wrap:wrap}.sbs-block>.sbs-go,.sbs-block>.sbs-btn{width:100%}
+@media (max-width:560px){.sbs-pile{gap:14px;padding:16px}.sbs-deck3{flex-basis:100%;max-width:none;min-height:132px}.sbs-pile-b{flex:1 1 100%;gap:12px}.sbs-week{flex-wrap:nowrap;gap:12px}.sbs-week .sbs-bt{flex:0 1 112px}.sbs-block{flex-wrap:wrap}.sbs-block.sbs-week,.sbs-block.sc-tip{flex-wrap:nowrap}.sbs-block>.sbs-go,.sbs-block>.sbs-btn{width:100%}
   .sbs-learn{flex-direction:column;gap:0}.sbs-learn .sbs-art{width:100%;max-width:none;height:112px}.sbs-learn-t{padding:14px 18px 12px}
   .sbs-block.sbs-learn>.sbs-go,.sbs-block.sbs-learn>.sbs-btn{width:auto;align-self:stretch;margin:0 18px 18px}.sbs-stat{padding:12px}.sbs-stat b{font-size:36px}.sbs-stat span{font-size:14px}}
 /* Today's ten inside the frame: today.js draws it, unchanged; only its look is the simple one. The X is its way out, so its own
@@ -387,7 +495,8 @@ html:has(.sbs-focus){overscroll-behavior-x:none}
 @media (min-width:900px){
   .sbs{display:grid;grid-template-columns:240px 1fr}
   .sbs.sbs-focus{display:block}
-  .sbs-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100dvh;padding:24px 16px;background:var(--s-rail)}
+  .sbs-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:var(--s-vh);padding:24px 16px;background:var(--s-rail)}
+  .sbs:has(>.sb-demo-bar) .sbs-rail{height:calc(var(--s-vh) - 44px)}
   .sbs-tabs{display:flex;flex-direction:column;gap:4px}
   .sbs-rail .sbs-tab{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
   .sbs-rail .sbs-tab[aria-current="page"]{background:var(--s-surf2)}
@@ -400,10 +509,17 @@ html:has(.sbs-focus){overscroll-behavior-x:none}
    glass: with Large text the page is drawn 1.28 times its size, so the floor is 16 / 1.28). Read from
    the box itself, so the easy font and Large text are measured too; after every key and every render. */
 let _sbsCx = null;
+/* PICTURES ARE IN BEFORE THE CHILD SCROLLS TO THEM (owner, 23 Dec 2026: "When I scroll the photos glitch"): a tab's pictures are asked
+   for lazily while it opens, then all of them, so none pops into a grey tile under the finger. Not on a data-saver connection.
+   They carry no decoding="async" (that lets a browser paint the page without them), and the road's painting is sized in lvh:
+   in dvh it swelled 16% as the phone's address bar slid away. Guard: tests/scroll-steady.cjs. */
+let _sbsWarm = 0;
+function sbsWarm(){ try{ if(navigator.connection && navigator.connection.saveData) return;
+  document.querySelectorAll('.sbs-page img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; }); }catch(e){} }
 /* TEXT THAT WOULD OVERFLOW GETS SMALLER (owner, 23 Dec 2026: "if it overflows reduce font size") — the layout never gives way to
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
-const SBS_FIT = '.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.ml-w,.ml-ask,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
+const SBS_FIT = '.sc-word>span,.sc-name,.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.ml-w,.ml-ask,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
 function sbsFit(){ try{
   const over = [...document.querySelectorAll('.sbs')].flatMap((r) => [...r.querySelectorAll(SBS_FIT)]).filter((e) => { e.style.fontSize = ''; return true; })
     .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth);
@@ -427,16 +543,16 @@ document.addEventListener('input', (e) => { if(e.target && e.target.matches && e
 window.addEventListener('keydown', (e) => { try{
   if((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.ctrlKey || e.altKey) return;
   if(!state.simple || state.nav !== 'simple' || state.screen !== 'app' || document.querySelector('[data-trap],.arc-play,.arc-menu')) return;
-  if(e.target && e.target.closest && e.target.closest('input,textarea,select')) return;
+  if(state.sFind || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
   e.preventDefault(); app.simpleSwipe(e.key === 'ArrowRight' ? 1 : -1); }catch(_){} });
 
 Object.assign(app, {
-  simpleTab: (t) => { state.sTab = SIMPLE_TABS.some((x) => x[0] === t) ? t : 'today'; if(t !== 'learn') state.sRegion = null; state.sSpot = true;
+  simpleTab: (t) => { state.sFind = false; state.hq = ''; state.sTab = SIMPLE_TABS.some((x) => x[0] === t) ? t : 'today'; if(t !== 'learn') state.sRegion = null; state.sSpot = true;
     set({ nav: 'simple', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} },
   /* a swipe on the tabs' screen, or ← → from the keyboard: the tab beside this one, none past either end */
-  simpleSwipe: (d) => { const i = SIMPLE_TABS.findIndex((x) => x[0] === (state.sTab || 'today')), to = SIMPLE_TABS[i + (+d)]; if(!to) return;
+  simpleSwipe: (d) => { if(state.sFind) return; const i = SIMPLE_TABS.findIndex((x) => x[0] === (state.sTab || 'today')), to = SIMPLE_TABS[i + (+d)]; if(!to) return;
     app.simpleTab(to[0]); const p = document.querySelector('.sbs-page'); if(p) p.classList.add(+d > 0 ? 'sbs-in-r' : 'sbs-in-l'); },
-  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} try{ if(window.SB_WALK) SB_WALK.hush(); }catch(e){} if(sbsOwn()){ state.mlBld = 0; app.openMyLists(); return; } state.mlBld = 0; state.sSpot = true; set({ nav: 'simple', screen: 'app', game: null }); },
+  simpleBack: () => { try{ SB_SHELL.leaveDrill(); }catch(e){} try{ if(window.SB_WALK) SB_WALK.hush(); }catch(e){} if(sbsOwn()){ state.mlBld = 0; app.openMyLists(); return; } state.mlBld = 0; state.sSpot = true; state.sFind = false; set({ nav: 'simple', screen: 'app', game: null }); },
   simpleRegion: (id) => { state.sRegion = String(id || ''); render(); },
   /* a stop on the list: re-read the road at the tap, so a stale list can never open a locked stop */
   simpleStop: (k) => { const R = sbsRoad(active()), n = R && R.nodes[+k];
@@ -449,5 +565,14 @@ Object.assign(app, {
     if(W){ walk(W.uid); return; }
     try{ if(window.SB_RESUME && SB_RESUME() && app.resumeDrill){ app.resumeDrill(); return; } }catch(e){}
     if(nx && nx.ready && !nx.allDone && nx.kind === 'unit' && nx.crs === 'honey') walk(nx.arg); else app.goStep(); },
-  simpleOff: () => { state.simple = false; try{ SB_STORE.set('simple', '0'); }catch(e){} state.sTab = null; app.setNav('home'); },
+  /* Review: its two pills; Revise goes straight into the words (a walk of them, app3-walk.js), or into the words of the Coach's pattern */
+  simpleRev: (k) => { set({ sRev: k === 'coach' ? 'coach' : 'revise' }); },
+  simpleRevise: (k) => { state.wkAsk = 'list:' + (/^~trap-\w+$/.test(k || '') ? k : '~due'); set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} },
+  simpleCheck: () => { state.wkAsk = 'list:~check'; set({ nav: 'walk', screen: 'app' }); try{ window.scrollTo(0, 0); }catch(e){} },
+  simpleFind: (x) => { state.hq = ''; state.hqSel = -1; set({ sFind: x !== 'close' }); try{ window.scrollTo(0, 0); const i = document.querySelector('.sbs-fbox input'); if(i) i.focus(); }catch(e){} },
+  /* a tap outside the box empties the search first (app3's own rule), so this one carries what was typed */
+  simpleAll: (q) => { state.hq = String(q || ''); app.hqGo(); },
+  simpleWorld: (id) => { if(isThemeUnlocked(id)) app.pickTheme(id); else app.openShop('worlds'); },
 });
+/* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
+window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple };

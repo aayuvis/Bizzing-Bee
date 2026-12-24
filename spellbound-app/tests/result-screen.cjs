@@ -87,7 +87,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
             if (go) { try { go.click(); } catch (e) {} return; }
           }
           for (const ch of target.toLowerCase()) {     // keyboard engines: type it
-            try { document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); } catch (e) {}
+            try { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); } catch (e) {}
           }
         }
         const hit = [...host.querySelectorAll('.sg-dbtn,.sg-sbtn,.sg-cell,.ss-kb,button')]
@@ -95,7 +95,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
             !/\bgo\b/.test(x.className));
         if (hit.length) { try { hit[Math.floor(Math.random() * hit.length)].click(); } catch (e) {} }
         for (const k of ['ArrowRight', 'ArrowUp', ' ']) {
-          try { document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); } catch (e) {}
+          try { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); } catch (e) {}
         }
       };
       const iv = setInterval(drive, 160);

@@ -61,7 +61,7 @@ const HONEY = () => [...document.querySelectorAll('.sbs .sbs-go')].filter((e) =>
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, o]) => { try { if (localStorage.getItem('t_seed')) return; if (o.kept) { for (const x in o.kept) localStorage.setItem(x, o.kept[x]); return; }
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: ks }));
-      if (!o.full) localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
+      localStorage.setItem('sb_simple', o.full ? '0' : '1'); localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(URL + (o.hash || ''));
     await until(pg, () => typeof app === 'object' && !!document.querySelector('#root > div'), null, 20000);
     await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' + (o.font === 'easy' ? EASY : '') });
@@ -212,7 +212,7 @@ const HONEY = () => [...document.querySelectorAll('.sbs .sbs-go')].filter((e) =>
       if (s.k === 'ga') { await pg.keyboard.press(String(q.g.o.indexOf(q.g.g) + 1)); await moved(pg, s); continue; } if (s.k === 'he') { await pg.keyboard.press(String(q.o.indexOf(s.w) + 1)); await moved(pg, s, 5000); continue; }
       await until(pg, () => document.activeElement && document.activeElement.matches('.wk-in'), null, 4000); await pg.keyboard.type(s.w); await pg.keyboard.press('Enter'); await moved(pg, s); }
     const e = await pg.evaluate(() => ({ r: active().lwalk.res.filter((r) => r.ok).length, n: active().lwalk.ws.length, b: [...document.querySelectorAll('.wk-fin .wk-foot button')].map((x) => x.textContent.trim()).join('|') })); ok(e.r === 4 && e.n === 4 && e.b === 'Back to my lists|Once more', `a list of four walked with the keyboard alone; all right, it goes back to the lists (${e.b})`);
-    await until(pg, () => document.activeElement === document.querySelector('.wk-fin .wk-next'), null, 3000); await pg.keyboard.press('Enter'); await lists(pg); ok(true, 'and Enter does'); await ctx.close(); }
+    await until(pg, () => document.activeElement === document.querySelector('.wk-fin .wk-next'), null, 3000); await pg.keyboard.press('Enter'); ok(await lists(pg), 'and Enter does'); await ctx.close(); }
 
   /* ================= 6. two walks, two places ================= */
   if (part('half')) { const { ctx, pg } = await open([KID({ trail: { lap: 1, done: { u1: { 1: 90 }, u2: { 1: 90 } }, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} }, builtLists: { o1: LIST('Week 1', WS.slice(0, 6)), o2: LIST('Week 2', ['garden', 'ladder'], { at: 2e12 }) } })], { w: 390, h: 844, m: 1 }); await until(pg, () => !!document.querySelector('.sbs-page'), null, 20000); await words2(pg);

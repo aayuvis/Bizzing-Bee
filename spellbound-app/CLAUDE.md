@@ -89,18 +89,62 @@ Brief: `Bizzing_Schedule/docs/family/FIX-BEE.md`. Guards: `tests/trust-v2.cjs`, 
 - UI icons are the `iconSVG` set; `tests/trust-v2` and the emoji scan hold buttons, tabs and
   headings free of emoji.
 
-## Bee Simple — a simpler layout over the same app (23 Dec 2026) — READ FIRST
+## THE FIVE-TAB LAYOUT IS THE APP; THE ORIGINAL IS KEPT (23 Dec 2026) — READ FIRST
+Owner: "then i would go ahead and replace originial with the new one and put original in archive somewhere", then "Wire the new app into
+bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<part>`; its breaks are in its header).
+- **Every device opens the five-tab layout** ("Bee Simple" below) unless it says otherwise: `state.simple = window.SB_LAYOUT !== 'original'`, then the
+  device's own choice (`SB_STORE` key `simple`, '1' or '0'). Same household, words, coins, stops: nothing was migrated.
+- **THE ORIGINAL IS KEPT TWO WAYS.** In the app: Settings → Grown-ups 🔒 → "Original layout" (`toggleOriginal`) or `#/original`
+  (`openOriginal`), kept on the device. In git: commit **`6f78e1bbe`** (stamp 20261222a), the exact code that was live on bizzingbee.com
+  that day; it is in this branch's pushed history (this session may not push tags, so there is none on GitHub: `git worktree add <dir> 6f78e1bbe`).
+  A build whose default is the original is one line before app3.js: `window.SB_LAYOUT='original'`.
+- **Work goes into the five-tab layout.** The original gets fixes, not features. Its screens below a tab (games, drills, lessons, the Shop, the Atlas,
+  the Parent Zone) ARE the new one's, drawn in `.sbs-focus`; only its top bar, Home, Library and Play pages are its own.
+- **No frame of the original is ever drawn on the way in**: index.html's parse-time peek (`SB_PRE_SIMPLE`) preloads `app3-simple.js` for a speller who
+  has been here, and until it is in, viewApp draws `.sb-late` (a wait that fades in after half a second), never the other shell.
+- **`app3-simple.js` stands on app3.js alone** (its group is itself; app3-split §FIRST holds it): it is on the first screen, so a name it needs from
+  app3-shared.js moves to app3.js (`stopName`, `playCardPicture`, `playCardFace` did). `quotes.js` and `tips-data.js` left the boot scripts to pay for
+  it (boot-lazy `quoteSeed`, `tips`). First load: new visitor 359 KB of JS (ceiling 366), returning speller 375 (377; the hard line is 400).
+- **A test of the original's own chrome starts with `require('./lib/original.cjs')`**; every other test runs in the layout a child has. Never add that
+  line to turn a red test green.
+- **Continue is the stop itself here**: family-shell `goNext` (`#/continue`, the Hive's link) calls `simpleGo` in this layout. It opened the Atlas's
+  old stop page until new-default asked.
+- **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
+  nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.
+- **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller: retake them when a screen in
+  them changes ("Not a mock-up. This is what your child opens").
+- Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
+- **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
+  - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
+    first tap on a cold phone stood behind the full-screen loader until the word file had landed;
+  - a nav or a tab goes in **music.js `want()`** (Review is silent, Explore plays the games' tune, Learn its world's, Today and Me Home's; `QUIET` holds the walk,
+    the swipe cards and My lists);
+  - a bar goes in **the Teacher's Corner's print rule** (app3-teach.js): the printed homework carried the X and the page's colour;
+  - a page that needs data **asks for it itself** (`lazyNeed` when `!scrReady`): `#/journeys` said "loading" until the first tap, because nobody had asked;
+  - a tab goes in **touch-targets** (it walks all five, then the original's own three pages). Daily Buzz's keys were 41px in the frame's 20px gutter (8px now), and
+    Magic Squares left a bare floor in a stage with no tab bar under it (a third `@container sgplay` step: the board fills the height).
+- **The font file's name is 'Hanken Grotesk'.** 41 rules of saga2.css asked for 'Hanken' and every game's small print was Arial, for months; a rule takes
+  `var(--body,'Hanken Grotesk',sans-serif)` (the easy-to-read setting then holds too). Guard: `tests/font-names.cjs` (@check, node; two breaks).
+- **"The original" in a test is a choice, never an absence**: a fixture that left `sb_simple` out to mean the original gets the five tabs now. Write '0', call
+  `app.openOriginal()`, or require lib/original.cjs. **A comparison of two pages needs a page**: circuit-halls-board compared Home with the Circuit on and off
+  through a selector only the original has, and two empty strings are the same.
+- **Two pages a test compares read ONE clock** (`ctx.clock.setFixedTime(at)`, the same `at` for both): Home's word and quote change on the hour and its hello at 12 and 18, and the
+  launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
+- **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
+  that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
+- **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
+  `tools/books-pdf.cjs` makes them (it bakes the page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+
+## Bee Simple — the five-tab layout's own notes (23 Dec 2026) — READ FIRST
 Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating new
 … it also simplifies the ui in terms of how kids learn spelling … then I can decide what to keep in current bizzing bee and
 what to change with the new layout learned from bizzingpath"; then "Check the UI and see if text fits in the boxes",
 "Ensure the fonts are good and well chosen", "Ensure there is a place to park assets that are critical, like the games and
 library … find where they fit" and "swipe must be there".
-**NOT DEPLOYED** — the owner decides what to keep first. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
-- **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, group `scrShared` + itself, on the idle
-  queue; nav `simple`; `#/simple[/learn|review|explore|me]`). Switched on by `#/simple` or Settings → Look → "Simple layout"
-  (`app.openSimple` / `toggleSimple`, core), off from its Me tab (`simpleOff`); kept per device (`SB_STORE` key
-  `simple` = `sb_simple`). While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
-  celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`, so the full shell draws once while the
+The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-staging/) carries every build before bizzingbee.com does. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
+- **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, its group is itself; nav `simple`;
+  `#/simple[/learn|review|explore|me]`, `app.openSimple`); the switch is in the section above. While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
+  celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`; a wait while the
   file lands). Same household, child, words, clips, art, mastery, coins, Atlas — nothing was written for it.
 - **Five tabs** (`SIMPLE_TABS`, core: Today · Learn · Review · Explore · Me) — a bar on a phone, a rail from 900px. **Any other nav
   (a drill, a stop, Today's ten, revisions) is drawn full screen with ONE close button** (`simpleBack` → the tab it left)
@@ -109,8 +153,8 @@ library … find where they fit" and "swipe must be there".
   `resumeDrill` if an Atlas drill was, else the next stop's walk; `simpleStop` → the stop's walk, or the Atlas's own
   `trailChk` (their locks hold; a locked cell opens nothing); `openRevisions`; `openSettings`; `setNav('parent')`. The road is
   read through `SB_TRAIL_FRONT` (honey course), never copied; the numbers are app3's (`weekProgress`, `homeDueWords`,
-  `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today's ten until it is done, then the
-  next stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
+  `oneLevel`, `masteredCount`, `SB_TRAIL_STOPS`). **ONE honey button a screen** (Today: the swipe cards, then
+  Today's ten, then the next stop, as each is done; on a first day the first stop; Learn's "now" stop; Review's Revise); counters say what is done, never totals.
 - **Its tabs read no word record** (a due word is its key), so `scrSimple` is the second word-free group in app3-split's
   `wordless` list; simple-layout proves it by drawing all five tabs with `words-data.js` held back. **Its tab labels are in
   today.js `shownWords`** (`SIMPLE_TABS`) — a word the page prints is never drawn.
@@ -198,6 +242,13 @@ library … find where they fit" and "swipe must be there".
   - "More at this stop" opens the Atlas's own stop page (chapter, cards, sets, quiz). The explainer's letters and part labels are
     13px at least now (app3 `aTile`, `renderStage`), in the full app too.
   - `tests/lib/fit.cjs` is the one text measure for both simple tests.
+- **PICTURES HOLD STILL WHILE A CHILD SCROLLS** (owner, 23 Dec: "When I scroll the photos glitch"). Two faults, both measured on
+  a phone: every background file that landed redrew the whole page with the SAME HTML (19 times in 16 s of scrolling, every
+  picture thrown away each time), and Learn's painting was sized in `dvh`, so it swelled 16% as the address bar slid away.
+  `render()` now skips a SOFT redraw (`SB_RENDER_SOFT`) whose HTML is what is already drawn (the mascot's `bcN` clip-path number
+  is left out of the comparison); a redraw the child caused always draws. boot-lazy counts page scrolling as "busy". A tab's
+  below-the-fold pictures are asked for 400 ms after it opens (`sbsWarm`; not on a data-saver line). In this layout: never size a
+  picture in dvh or svh, never put `decoding="async"` on one. The render guard helps the full app too. Guard: `tests/scroll-steady.cjs`.
 - **MY LISTS** (owner, 23 Dec: "If I want to go on my own journey to create and practice a word list where do I do that?", then "Add
   the my list button on learn tab"). Guard: **`tests/my-lists.cjs`** (browser, ~2 min; `ONLY=<part>` for a proof; 30 breaks in its header).
   - **The door is beside "Learn"** (`sbsLearnHead`, a sticky row: Learn opens at the stop the child stands on, so a button at the top of
@@ -227,10 +278,41 @@ library … find where they fit" and "swipe must be there".
   `boot`), so setup, the first word (`fw-*` classes, no X: it owns the screen) and "Start your first lesson" (`goStep` → the
   walk) all stay in this layout. Proof runs: `ONLY=ways node tests/simple-layout.cjs`. **Open the link as a new device before
   handing it over**: every earlier check had a child already on the device.
-- **OPEN: a world (theme) changes nothing on the simple layout's own screens** (measured 23 Dec with Galaxy worn: `.sbs` has its own light/dusk palette),
-  so the Shop sells one that this layout does not show. Avatars do show (Me, the road).
-- **Left for the owner**: what to keep. Not carried over: Home's word of the hour, tip and quote, and the header's switcher
-  (the speller switch is on Me).
+- **SWIPE CARDS OPEN TODAY** (owner, 23 Dec: "Don't bring kudos and bee day countdown … swipe cards are needed as so are themes … I can add
+  the word of the hour in the swipes"). app3-swipe.js (boot-lazy `scrSwipe`, nav `swipe`, `#/swipe`). Guard: **`tests/swipe-cards.cjs`** (browser;
+  `ONLY=<part>`).
+  - **A round is twelve and then it ends**; four rounds a day; the pile on Today says "6 of 12" when left half way. A thing to read, a
+    word to spell, a question, in turn; the word of the hour opens the day's first round. Four ways to move, each with a button and a key.
+  - **Nothing was written for it.** Cards are My Feed's own (`SB_FEED.hand` ranks them for this child, `.shown` marks them seen, `.pay` pays
+    one); a spelling card's wrong letters are the walk's (`SB_WALK.gap`), so a wrong spelling is never a word or rude.
+  - **Choosing is not spelling**: no card writes `mast` or `missed`. A right answer pays one `answer` coin once a card; a missed word is dealt
+    again after 3 days (`c.swipe.miss`). A word asked on a card is printed on no other card of its round (`busy` in `swWords`).
+  - **A card never scrolls and never cuts**: `swFit` closes the gaps (`sw-tight`, `sw-snug`), drops the picture (`sw-noart`), then steps the
+    letters down (never under 14px; 13 on a source line).
+  - **A round is a draw, so a round is not a test of the deck** (23 Dec, the launch's own full run): two rounds a screen passed for days, then the day's deal held a
+    four-answer question 8px too tall at 360×640 with Large text and the easy font. `ONLY=every` draws EVERY card the feed could deal and 3,000 spelling cards, asked, right and
+    wrong, at three tight screens: 1,111 faces did not fit there and 15,649 on a phone held sideways. `sw-last` closes the last gaps, `sw-thin` a long word in half a card (both
+    halves always the same size), a sideways phone gets a wide card with its answers two by two. **A new kind of card is measured there, not in a round.**
+  - **A question stands alone** (`swFitsQ`): "this chapter's family" (five of the feed's quizzes) asked about a page that was not there.
+- **THE WORLDS COLOUR IT** (the picker on Me; `simpleWorld` wears an owned one, opens the Shop for the rest). `sbsPalette(world, look)` works
+  every colour out from the world's own two in `THEMES`: a new world needs nothing here. **Honey stays for the bee's own world.** Pictures of the
+  world (`app-art/wt/`) are a strip over Today and the picker, nowhere else. `--s-hi` / `--s-accd` are the colours that may be TEXT;
+  `--s-acc` is a surface. Guard: **`tests/simple-worlds.cjs`** (contrast of every pair, eight worlds × two looks, as the page resolves it). The honey
+  look's own green was 4.38 to 1 on a card and is darker now.
+- **REVIEW HAS TWO PILLS** (owner: "an advanced coach but that is a separate pill in revise"): **Words** and **Coach**. Guard: **`tests/simple-review.cjs`**
+  (`ONLY=<part>`).
+  - **Revise and Quick check start the words at once**, through the walk's own list door (`~due`, `~check` in app3-walk.js `wkDueList`; `#/walk/due`): there is
+    no list of words to open first. A quick check asks words that were right before and whose gap is over: right opens the next gap.
+  - **Coach is app3-simcoach.js** (`window.SB_SIMCOACH`): the child's own patterns (`missTraps`), their miss beside the word, the pattern's
+    trick (the Word Gym's, `SB_COACH_KIT`), its lesson, and "Beat it" (`~trap-<k>`). **`wkTrap` draws "Beat it" from the child's own band**: `trapWords` fills
+    up from the easiest word of the road, and offered "rev, art, cap" as Latin practice.
+- **SEARCH IS ON EVERY TAB** (`sbsFind`; the header search's own finders, `headerSuggest` / `openPlace`). It asks once for `words1`, `trail` and `concepts`.
+  **Never call `lazyNeed(x, render)` bare in a view**: it calls back at once when `x` is in, and the page redraws for ever (it hung so when
+  first written). "Words by theme" is a door on Learn; My page, My bee and Help are rows on Me; the bought frame, name plate and background are on
+  Me's card.
+- **A lazy screen may use another's only through its export**: `SB_SIMPLE`, `SB_COACH_KIT`, `SB_SIMCOACH`, `SB_WALK`, `SB_SWIPE` (app3-split holds it; add to an
+  export, never to the guard).
+- **Left out on purpose (owner)**: kudos and the bee-day countdown. Not carried over either: Home's tip and quote.
 
 ## The commonest cards are rewritten in our own words (20 Dec 2026, the word audit) — READ FIRST
 Owner: "yes" to rewriting bands 1–4's meanings and sentences after the sweep; "We cannot copy merriam Webster but can get
@@ -2247,6 +2329,25 @@ Mock Rounds (→ Mock Bee · Champ; `advGo('mock')` opens it).
   or lap lengths (laps are §2.6 × 1.2 so a Medium race is 3–4 min). Headless always drops draw distance to
   70 (`_race.pinDraw(100)` in scale tests). The Cup is `GP_CUP` (Meadow · Sunset · City · Bazaar).
   Ghost lap: device key `gpGhost`. A finish-card coin number carries `data-gp-coins`.
+- **THE GRAND PRIX WAS REBUILT INSIDE (23 Dec 2026)** — owner: "improve it 100x … it is not the best and it glitches". The rules,
+  power-ups, words, stars, coins and hooks are unchanged; the picture, the rivals, the grid and the finish are new. Guard:
+  **`tests/gp-smooth.cjs`** (browser, ~45 s; `GP_ONLY=<n>` for one part; its breaks are in its header). What it was, and the rule:
+  - **The camera rides `CAMZ` BEHIND the kart.** It used to sit ON the kart while the kart was drawn at the bottom of the screen, so a
+    rival level with you on screen was 21 bands (0.45 s) ahead in the race, and every box, slick and overtake landed after it had gone by.
+    Anything placed on the road is placed by `z` from the kart; never draw something at the kart's line by hand.
+  - **Every band read is `% N`** (`segs[floor((pos%trackLen)/segLen)%N]`): the unwrapped one gave lap 2 no bend push at all.
+  - **Physics steps at 1/120 s, the picture is drawn BETWEEN steps** (`keep()`, `render(alpha)`): pos, x, camera, yaw and rivals. A new moving
+    thing needs a kept value, or it judders. Bands are snapped to whole device pixels, and so is the shake: part of one opens a hairline between all of them.
+  - **`drawDist` decides only the FINE detail** (tufts, the worn line), and moves half a band a frame. Rivals, boxes and landmarks fade by their
+    own distance; tied to it they blinked out and back 16 times in 40 s.
+  - **The HUD is built once** (`HUD`, `put1`, `slide`): a race makes no nodes (it made 1,820 in 40 s). Messages are `ban(text, kind, ms, priority)`, never `flash()`.
+  - **A file landing never redraws under a running arcade game**: `render()` returns on a SOFT redraw while `_arcHandle` is set, and `arcadeClose` pays it.
+  - **Rivals drive** (`moveRivals`): accelerate, pick a lane, go round each other, a slick and you, and nudge side to side. Behind you they press by
+    1%, ahead they ease by 2%, and the tow does not stack on that, so an earned lead holds (GP3). Paces are `CFG.rival`: re-run gp-race.
+  - **A right word is not a stop**: the card goes, the race comes back through 1.1 s of slow motion, no second countdown. A miss still holds, then counts in.
+  - **The finish is seen**: `finish()` works everything out on the line, `coast()` rolls on 2.6 s, then the card. At once for a bot, reduced motion or a hidden tab.
+  - **A slow device gets fewer pixels, not fewer frames**: after five slow seconds the canvas drops to 70% once, behind a closing word card.
+  - Hills are to look at only (`HILL`); landmarks and tufts come from their own seeded stream, so a track's boxes and bends did not move.
 - **Spelling Gym** (`gym.js`, lazy `gym`; `#/gym[/<mode>]`) — the Word Gym TAB is `#/practice` only.
   Word Doctor discharges only on a later day (`c.gym.doc`). `spelling-gym.cjs`, `gym-clock.cjs`, `gym-source.cjs`.
 - **Word Lore / Hive Mind** (`lore.js`, lazy `quizhubs`, `SB_QHUB`): distractors share the part of speech

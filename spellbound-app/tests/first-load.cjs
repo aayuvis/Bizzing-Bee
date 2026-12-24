@@ -82,7 +82,10 @@ const TARGET = { total: 1.5 * MB, js: 400 * KB };
    two-in-flight loader). THE 400 KB GZIP LINE IS
    MET ON BOTH FIRST SCREENS and is now a hard limit too (below): the ratchet may only come down, and whatever it says,
    neither first screen may cross 400 KB of JavaScript again. */
-const CEILING = { 'new visitor': { total: 665 * KB, js: 377 * KB, img: 90 * KB }, 'returning speller': { total: 680 * KB, js: 377 * KB, img: 105 * KB } };
+/* THE FIVE-TAB LAYOUT IS THE RETURNING SPELLER'S FIRST SCREEN (23 Dec 2026, owner: "Wire the new app into bizzing bee.com"): its code
+   (app3-simple.js, 15.5 KB gz) is the one lazy screen file allowed there — preloaded, and standing on app3.js alone. quotes.js and
+   tips-data.js left both first screens to pay for it. Measured: new visitor 642 KB / JS 359, returning ~600 / JS 375. */
+const CEILING = { 'new visitor': { total: 665 * KB, js: 366 * KB, img: 90 * KB }, 'returning speller': { total: 680 * KB, js: 377 * KB, img: 105 * KB } };
 /* Scripts that LEFT the boot list (P1.13) or never belonged on it. One coming back to a first screen fails, by name:
    the boot word tier and the ladder that rides with it are among them (step 1), app3's lazy screen files (step 2), and
    the Word Atlas's code and curriculum (step 3 — on BOTH first screens now; it used to be the opening page only, as
@@ -96,6 +99,7 @@ const weigh = (rel) => { const f = path.join(SRC, rel.split('?')[0]); let raw = 
   try { const t = fs.readFileSync(f, 'utf8'); raw = Buffer.byteLength(t); let m = t; try { m = minifyJs(t, path.basename(f)); } catch (e) {}
     min = Buffer.byteLength(m); gz = zlib.gzipSync(m, { level: 6 }).length; } catch (e) {}
   return { raw, min, gz }; };
+const seededScreen = (name) => name === 'returning speller';
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0, pin: '1234',
@@ -152,7 +156,7 @@ const fmt = n => (n / KB).toFixed(1).padStart(8) + ' KB';
     ok(m.by.image <= C.img, `${name}: images on the first screen ${(m.by.image / KB).toFixed(0)} KB — ceiling ${C.img / KB} KB` + (m.rows.filter(r => r.kind === 'image').length ? ' (' + m.rows.filter(r => r.kind === 'image').sort((a, b) => b.bytes - a.bytes).slice(0, 3).map(r => r.short.split('?')[0] + ' ' + (r.bytes / KB).toFixed(0) + ' KB').join(', ') + ')' : ''));
     /* THE FAMILY'S LINE, HARD (P1.13 step 3): met on both first screens, so it is a limit now, not a target */
     ok(m.by.js <= TARGET.js, `${name}: initial JavaScript ${(m.by.js / KB).toFixed(0)} KB gzipped — the family's hard line is ${TARGET.js / KB} KB, whatever the ratchet says`);
-    const back = m.rows.filter(r => OFF_BOOT.test(r.short.split('?')[0]));
+    const back = m.rows.filter(r => OFF_BOOT.test(r.short.split('?')[0]) && !(seededScreen(name) && /(^|\/)app3-simple\.js/.test(r.short)));
     ok(!back.length, `${name}: nothing that left the boot list comes back (the voice tester's lists, trivia, the Advanced Pack, the library, the boot word tier, app3's screen files, the Word Atlas and its curriculum)` + (back.length ? ' — ' + back.map(r => r.short).join(', ') : ''));
     console.log(`  TARGET family §11: ${(m.total / KB).toFixed(0)}/${TARGET.total / KB} KB total` + (m.total > TARGET.total ? ` — ${((m.total - TARGET.total) / KB).toFixed(0)} KB to go` : ' — MET') +
       `; ${(m.by.js / KB).toFixed(0)}/${TARGET.js / KB} KB JS` + (m.by.js > TARGET.js ? ` — ${((m.by.js - TARGET.js) / KB).toFixed(0)} KB to go` : ' — MET'));
@@ -168,8 +172,8 @@ const fmt = n => (n / KB).toFixed(1).padStart(8) + ' KB';
     ok(!m.off.length, `${name}: nothing fetched from another host` + (m.off.length ? ' — ' + m.off.slice(0, 3).join(', ') : ''));
     ok(!m.errs.length, `${name}: no page errors` + (m.errs.length ? ' — ' + m.errs.slice(0, 3).join(' | ') : ''));
   }
-  ok(out['new visitor'].screen.screen === 'landing' && out['returning speller'].screen.screen === 'app' && out['returning speller'].screen.nav === 'home',
-    'the two first screens are the ones measured (new → landing, returning → home)');
+  ok(out['new visitor'].screen.screen === 'landing' && out['returning speller'].screen.screen === 'app' && out['returning speller'].screen.nav === 'simple',
+    'the two first screens are the ones measured (new → landing, returning → Today in the five-tab layout)');
   await b.close(); await srv.close(); if (raw) await raw.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall first-load budgets hold');
   process.exit(fails ? 1 : 0);

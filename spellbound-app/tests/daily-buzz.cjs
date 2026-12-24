@@ -44,6 +44,7 @@ async function open(b, o) {
   o = o || {};
   const vp = o.vp || { width: 1180, height: 900 }, phone = vp.width < 500;
   const ctx = await b.newContext({ viewport: vp, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
+  if (o.layout) await ctx.addInitScript(l => { window.SB_LAYOUT = l; }, o.layout);
   await ctx.addInitScript(([k, rec]) => { if (!localStorage.getItem('t_seed')) {
     localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] }));
     localStorage.setItem('sb_splash', '0'); if (rec) localStorage.setItem('sb_daily', JSON.stringify(rec)); localStorage.setItem('t_seed', '1'); } }, [KID, o.rec || null]);
@@ -76,7 +77,7 @@ async function loseAndLearn(pg, tap) {
 
   /* ---- 1. the card, the address, Back ---- */
   {
-    const { ctx, pg, errs: e } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/play', time: TODAY }); errs.push(...e);
+    const { ctx, pg, errs: e } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/play', time: TODAY, layout: 'original' }); errs.push(...e);   // the Play page and the frame round a game are the original's own; every other part runs in the layout a child has
     const look = () => pg.evaluate(() => { const tab = document.querySelector('nav.sb-tabbar [data-arg="games"]');
       return { h: location.hash, nav: state.nav, board: !!document.querySelector('#root #dz-host .dz-grid'), bar: !!document.querySelector('#root .sb-fam-bar'),
         tabbar: !!document.querySelector('#root nav.sb-tabbar'), play: !!tab && tab.getAttribute('aria-current') === 'page',

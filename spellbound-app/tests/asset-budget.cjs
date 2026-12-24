@@ -95,6 +95,9 @@ const ABOVE = [
   ['index.html', 'spl-art', 'the opening splash is the whole screen'],
   ['saga2.js', 'tb-glitch', 'a sprite inside a running game'],
   ['saga2.js', 'ss-sprite', 'a sprite inside a running game'],
+  ['app3-simple.js', "app-art/feed/' + (fin", 'the pile of swipe cards is the first picture of the first screen (Bee Simple\'s Today); index.html preloads it'],
+  ['app3-simple.js', 'sbs-sky', 'the worn world\'s strip is the top of Bee Simple\'s Today'],
+  ['app3-swipe.js', 'sw-art', 'the picture of the one card on the screen (Bee Simple\'s swipe cards)'],
 ];
 const eager = [];
 for (const [f, t] of Object.entries(src)) {

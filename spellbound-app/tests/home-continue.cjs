@@ -21,6 +21,7 @@
    "Filled primary" is measured, not declared: a control counts when it, or a labelled part
    of it, is painted in the app's action colour.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/home-continue.cjs                     */
+require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

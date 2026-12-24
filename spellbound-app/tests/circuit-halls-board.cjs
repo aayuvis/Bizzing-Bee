@@ -50,6 +50,9 @@
      trail.js  the Team Night pin by the Round IX record, not teamOpen() ..... the teamOpen check fails
      mockbee   onHall never told ............................................. both REAL checks after the hall fail (nothing
                                                                              recorded; Round II's hall never stands)
+     (test)    CHB_HOUR=1: the second page's clock an hour on .............. FAMILY fails, desk and phone (the word of the hour)
+   TWO PAGES THAT ARE COMPARED READ ONE CLOCK (23 Dec 2026): the launch's full run opened Home with the Circuit at 4:59 PM and without
+   it at 5:00, and the word of the hour had turned between them. OVERLAY and FAMILY hold both pages at the moment the section began.
    Before the breaks, the first run caught two of its own faults: lobby geometry read during a lazy file's redraw
    (now quietRender first) and innerText under text-transform (the side headings read "THE CIRCUIT"). On the tree merged
    with CORE (more files landing on the idle queue, each a soft redraw) two checks raced a redraw — a board snapshot and a
@@ -92,6 +95,7 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
   const errs = [];
   async function open(o) {
     const ctx = await b.newContext({ viewport: o.phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: !!o.phone, hasTouch: !!o.phone, deviceScaleFactor: 1, serviceWorkers: 'block' });
+    if (o.at) await ctx.clock.setFixedTime(o.at);   /* two pages that are compared read ONE clock (see the header) */
     const seed = { theme: 'spellbound', mode: 'light', pin: '2468', activeIdx: 0, children: [kidAt(o.upto || 'strait', o.band)] };
     await ctx.addInitScript(([s, cfg, dev]) => {
       if (/storage-probe\.html$/.test(location.pathname)) return;
@@ -147,7 +151,7 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
 
   /* ---------------- OVERLAY (t1) and STORY ORDER ---------------- */
   if (run('overlay')) {
-    const off = await open({ cfg: null }), on = await open({ cfg: Object.assign({}, ALL, { halls: { meadow: { done: 1 } }, visit: { [firstUnit('strait')]: 'Janus' } }) });
+    const at = new Date(); const off = await open({ cfg: null, at }), on = await open({ at, cfg: Object.assign({}, ALL, { halls: { meadow: { done: 1 } }, visit: { [firstUnit('strait')]: 'Janus' } }) });
     const diff = [], pins = {}; let extras = 0, inStop = 0;
     for (const act of ACTS) {
       const a1 = await board(off.pg, act), a2 = await board(on.pg, act);
@@ -160,10 +164,10 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
     const atlas = async pg => { await pg.evaluate(() => app.trailToMap()); await until(pg, () => state.trailView === 'map' && document.querySelectorAll('.atlas-pin').length > 0);
       return pg.evaluate(() => [...document.querySelectorAll('.atlas-pin')].map(x => x.className + '|' + x.textContent.replace(/\s+/g, ''))); };
     const pa = await atlas(off.pg), pb = await atlas(on.pg);
-    const home = async pg => { await pg.evaluate(() => app.setNav('home')); await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-home-r2'));
-      return pg.evaluate(() => { const s = SB_NEXT_STEP(); return JSON.stringify({ go: s.go, arg: s.arg }) + '|' + ((document.querySelector('.sb-home-r2') || {}).innerText || '').replace(/\s+/g, ' '); }); };
+    const home = async pg => { await pg.evaluate(() => app.openSimple('today')); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-main .sbs-next, .sbs-main [data-act="simpleGo"]'));
+      return pg.evaluate(() => { const s = SB_NEXT_STEP(); return JSON.stringify({ go: s.go, arg: s.arg }) + '|' + ((document.querySelector('.sbs-main') || {}).innerText || 'no Today').replace(/\s+/g, ' '); }); };
     const ha = await home(off.pg), hb = await home(on.pg);
-    ok(!diff.length && JSON.stringify(pa) === JSON.stringify(pb) && ha === hb, `OVERLAY (t1): on all nine boards the stops, "n of N stops", the stop card, SB_TRAIL_NEXT and Continue are the same with the Circuit on as off; so are the Atlas's region pins and Home's journey row` + (diff.length ? ' — ' + diff.slice(0, 3).join(' · ') : '') + (ha !== hb ? ' — Home differs' : ''));
+    ok(!diff.length && JSON.stringify(pa) === JSON.stringify(pb) && ha === hb && !/no Today/.test(ha) && ha.length > 80, `OVERLAY (t1): on all nine boards the stops, "n of N stops", the stop card, SB_TRAIL_NEXT and Continue are the same with the Circuit on as off; so are the Atlas's region pins and Home's journey row` + (diff.length ? ' — ' + diff.slice(0, 3).join(' · ') : '') + (ha !== hb ? ' — Home differs' : ''));
     const withHall = ACTS.filter(a => pins[a].some(p => p.startsWith('hallOpen:')));
     ok(withHall.join() === ACTS.filter(a => REACH[a]).join() && inStop === 0, `OVERLAY: a hall pin stands on exactly the reached regions (${withHall.join(', ')}), none of them a stop or inside one`);
     ok(extras === 9, `OVERLAY: SB_CIRCUIT.boardExtras(act) is dropped into each region board's overlay (${extras} of 9)`);
@@ -302,13 +306,14 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
   /* ---------------- FAMILY (t14) ---------------- */
   for (const phone of [false, true]) {
     if (!run('family')) continue;
-    const on = await open({ phone, cfg: ALL }), off = await open({ phone, cfg: null });
-    const homeOf = async pg => { await pg.evaluate(() => app.setNav('home'));
+    const at = new Date(); const on = await open({ phone, cfg: ALL, at }), off = await open({ phone, cfg: null, at: process.env.CHB_HOUR ? new Date(+at + 36e5) : at });
+    /* the family's shell measurement is of the original's own bar and Home (kept behind the grown-ups' switch since 23 Dec 2026) */
+    const homeOf = async pg => { await pg.evaluate(() => app.openOriginal());
       await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-bar') && !!document.querySelector('.sb-content .sb-home-second')); await frames(pg, 2);
       return pg.evaluate(() => document.querySelector('.sb-content').innerText.replace(/\s+/g, ' ')); };
     const hOn = await homeOf(on.pg), hOff = await homeOf(off.pg);
     const f = await checkShell(on.pg, { phone, bee: true });
-    ok(!f.length && hOn === hOff, `FAMILY (t14) ${phone ? 'phone' : 'desktop'}: checkShell on Home with the Circuit on the page returns [] ${f.length ? JSON.stringify(f) : ''}, and Home says the same with it and without it`);
+    ok(!f.length && hOn === hOff, `FAMILY (t14) ${phone ? 'phone' : 'desktop'}: checkShell on Home with the Circuit on the page returns [] ${f.length ? JSON.stringify(f) : ''}, and Home says the same with it and without it${hOn === hOff ? '' : (() => { let k = 0; while (hOn[k] === hOff[k]) k++; return ` — with it "${hOn.slice(Math.max(0, k - 30), k + 60)}", without "${hOff.slice(Math.max(0, k - 30), k + 60)}"`; })()}`);
     await on.ctx.close(); await off.ctx.close();
   }
   /* ---------------- REAL: the real Circuit on the page, nothing stubbed (only once circuit.js is in the tree) ---------------- */

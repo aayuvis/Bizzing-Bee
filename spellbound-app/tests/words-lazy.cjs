@@ -47,7 +47,9 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
 
   /* ---- 1. Home without the tier, and when it lands ---- */
   {
-    const ctx = await ctxFor(KID); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('home: ' + e.message));
+    /* the original's Home, card by card; the five tabs are drawn with the word file held back in simple-layout.cjs */
+    const ctx = await ctxFor(KID); await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
+    const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('home: ' + e.message));
     const asked = []; pg.on('request', r => { if (WORD_FILES.test(r.url())) asked.push(r.url().replace(/^.*\//, '').replace(/\?.*/, '')); });
     await pg.goto(srv.url + 'index.html');
     await booted(pg);
@@ -103,15 +105,15 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
     let release; const gate = new Promise(r => { release = r; });
     await pg.route(/\/words-data\.js/, async route => { await gate; route.continue(); });
     await pg.goto(srv.url + 'index.html'); await booted(pg);
-    await until(pg, () => !!document.querySelector('#root [data-act="openDrawer"]'));
-    await pg.click('#root [data-act="openDrawer"]');
-    const drawer = await until(pg, () => state.drawerOpen === true, null, 3000);
-    ok(drawer, 'the shell answers at once before the tier — the drawer opens (it reads no word)');
-    await pg.evaluate(() => app.closeDrawer && app.closeDrawer());
+    await until(pg, () => !!document.querySelector('.sbs-tab[data-arg="me"]'));
+    await pg.click('.sbs-tab[data-arg="me"]');
+    const turned = await until(pg, () => state.sTab === 'me' && !!document.querySelector('.sbs-main [data-arg="parent"]'), null, 3000);
+    ok(turned, 'the shell answers at once before the tier — a tab turns (it reads no word)');
+    await pg.click('.sbs-tab[data-arg="today"]');
     await until(pg, () => !!document.querySelector('#root [data-act="openToday"]'));
     await pg.click('#root [data-act="openToday"]');
-    const held = await until(pg, () => state.wordsWait === true && !!document.querySelector('.sb-words-wait .sb-hive') && state.nav === 'home', null, 3000);
-    ok(held, "a tap on Today's ten before the tier is HELD: the hive loader covers the screen, Home stays under it");
+    const held = await until(pg, () => state.wordsWait === true && !!document.querySelector('.sb-words-wait .sb-hive') && state.nav === 'simple', null, 3000);
+    ok(held, "a tap on Today's ten before the tier is HELD: the hive loader covers the screen, Today stays under it");
     await pg.mouse.click(640, 450).catch(() => {});
     release();
     const ran = await until(pg, () => state.nav === 'today' && !state.wordsWait && SB_LAZY.ready('words1') && ((active().today || {}).ws || []).length > 0, null, 30000);
