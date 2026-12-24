@@ -3732,7 +3732,7 @@ const SCR_ACTS = {
   scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld',
   scrSwipe: 'openSwipe swNext swPick swHear swMore',
   scrSimCoach: 'scTrap scTip',
-  scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
+  scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkSkip wkLes wkWords wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
   scrLists: 'openMyLists mlOpen mlSet mlCards mlTest mlNext mlMissed mlBack mlAgain mlBee mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPick'
 };
 for (const g in SCR_ACTS) for (const k of SCR_ACTS[g].split(' ')) if (!(k in app)) app[k] = scrStub(g, k);

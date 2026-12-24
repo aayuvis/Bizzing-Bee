@@ -175,8 +175,8 @@ function sbsLearn(c){
     if(n.now){ const on = half && half.uid === n.id; return `<div class="sbs-row sbs-now${side}" data-k="${n.k}">
       <button class="sbs-cell" data-act="simpleStop" data-arg="${n.k}" tabindex="-1" aria-hidden="true">${hex}</button>
       <div class="sbs-name"><b>${esc(name)}</b>${sbsGo(on ? 'Carry on' : 'Start', 'simpleStop', n.k, (on ? 'Carry on: ' : 'Start: ') + name)}</div></div>`; }
-    const say = name + (n.walked ? ' — walked. Walk it again' : !n.open ? ' — opens when the stop before it is walked' : '');
-    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b></span></button>`; }).join('');
+    const say = name + (n.walked ? ' — walked. Do the lesson again' : !n.open ? ' — opens when the stop before it is walked' : '');
+    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b>${n.walked && !chk ? `<small>${sbsIc('retry', 14, 2.6)}Lesson again</small>` : ''}</span></button>`; }).join('');
   const regions = R.acts.map((a, i) => {
     const an = R.nodes.filter((n) => n.act === a.id), w = an.filter((n) => n.walked).length;
     const isHere = a.id === here, open = an.some((n) => n.open);
@@ -409,6 +409,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-hex.now{--rim:var(--s-acc);--in:var(--s-surf);width:74px;height:92px}.sbs-now .sbs-cell{margin:0 -9px}.sbs-hav{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
 .sbs-now .sbs-bd{--o:0px;bottom:0;min-width:30px;height:28px;padding:0 6px;border-radius:14px;color:#2B1A08}.sbs-now .sbs-bd b{font-size:16px}.sbs-now .sbs-bd svg{width:18px;height:18px}
 .sbs-name{display:block;min-width:0;padding:9px 14px;border-radius:14px;background:var(--s-surf)}.sbs-name b{display:block;text-wrap:balance;font-size:17px;line-height:1.2;font-weight:800}
+.sbs-name small{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:14px;line-height:1.2;font-weight:700;color:var(--s-muted)}.sbs-row.r .sbs-name small{justify-content:flex-end}
 .sbs-row.locked{cursor:default}.sbs-row.locked .sbs-name{background:color-mix(in srgb,var(--s-surf) 88%,var(--s-surf2))}.sbs-row.locked .sbs-name b{color:var(--s-muted);font-weight:700}
 .sbs-row.sbs-now{height:${SBS_NOW}px;cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
 .sbs-row.sbs-now .sbs-go{min-height:50px;padding:0 24px}

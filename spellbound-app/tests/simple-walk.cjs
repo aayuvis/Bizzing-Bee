@@ -20,6 +20,10 @@
        missed ones first, with no scenes; the stop's own coins are paid once;
      HALF WAY — the X keeps the place, Today says "Carry on", and the next visit opens at the same step with the same words;
        another speller sees nothing of it; a stop not reached opens nothing;
+     THE LESSON AGAIN — a walked stop on the road says so, and one tap brings every scene of its lesson back with the next ten words, or
+       "Skip to the words"; while a stop is walked, "Lesson" in the bar plays all the scenes and comes back to the very same screen, by touch
+       and by keyboard, writing nothing; it is away while a word is typed, over a right answer that moves on, and for the word "lesson"; the
+       end of the walk has it too; the X out of a lesson keeps the place;
      A CHECKPOINT is the Atlas's own quiz in the same clothes: one close button, back to the road; the full app's quiz keeps
        its own Quit;
      TEXT FITS (tests/lib/fit.cjs) — every kind of screen, the longest words of three stops, 360 · 390 · 768 · 1280, light and
@@ -30,9 +34,11 @@
      touch — the word in the ear button's label · the typing screen's own words not kept out · a miss that pays · a miss that
        moves on · a second look that masters · two honey buttons after a second miss · no glow after two wrong pieces;
      keys — 1 typed into the box · a second walk planned like the first;   gate — one right word too many reported · the stop paid
-       every time;   half — the unfinished walk forgotten;   chk — the way out to the Atlas map · the quiz's own Quit left on;
+       every time;   half — the unfinished walk forgotten;
+     lesson — no scenes once a stop is read · the road silent about it · the bar's door over the typing screen · a replay that moves the walk on ·
+       one that comes back to the first step · a right answer moving on under the lesson · the skip leaving the scenes in;   chk — the way out to the Atlas map · the quiz's own Quit left on;
      fit — the voice buttons' narrow rule out · the explainer's 13px floor out (app3.js).
-   Run: node tests/simple-walk.cjs   (ONLY=plans|touch|keys|gate|half|chk|fit runs one part, for a proof; it never exits 0) */
+   Run: node tests/simple-walk.cjs   (ONLY=plans|touch|keys|gate|half|lesson|chk|fit runs one part, for a proof; it never exits 0) */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -214,7 +220,51 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
     const lab = await n.pg.evaluate(() => document.querySelector('.sbs-now .sbs-go').innerText); await tap(n.pg, '.sbs-now .sbs-go'); await until(n.pg, () => state.nav === 'walk' && !!document.querySelector('.wk-card'), null, 60000);
     const s1 = await at(n.pg), w1 = await n.pg.evaluate(() => active().walk.ws.map((w) => w.w).join()); ok(/Carry on/.test(lab) && s1.i === s0.i && s1.w === s0.w && w1 === ws, `the next visit carries on at the same step, with the same words ("${lab}", step ${s0.i} → ${s1.i})`); await n.ctx.close(); }
 
-  /* ================= 6. a checkpoint ================= */
+  /* ================= 6. the lesson again ================= */
+  if (part('lesson')) { const { ctx, pg } = await open([KID(2)], { w: 390, h: 844, m: 1 }); await until(pg, () => !!document.querySelector('.sbs-page'), null, 20000);
+    const see = () => pg.evaluate(() => { const c = active(), W = c.walk, b = document.querySelector('.sbs-fbar button.wk-les'), r = b && b.getBoundingClientRect(), k = document.querySelector('.wk'); return { kind: k && k.dataset.wk, i: W.i, ph: W.ph, put: W.put, les: W.les == null ? -1 : W.les, res: W.res.length, coins: c.coins, n: W.steps.length, sc: W.steps.filter((s) => s[0] === 'sc').length,
+      cap: (document.querySelector('.wk-cap') || {}).textContent || '', btn: b ? b.innerText.trim() : '', size: r ? Math.min(r.width, r.height) : 0, go: (document.querySelector('.wk .wk-next') || {}).innerText || '', skip: !!document.querySelector('[data-act="wkSkip"]'), html: k ? k.querySelector('.wk-card').innerText : '' }; });
+    const goTo = (kind, ph) => pg.evaluate(([kind, ph]) => { const W = active().walk; let g = 0; while (W.steps[W.i][0] !== kind && g++ < 60) { W.ph = 'got'; if (W.steps[W.i][0] === 'sc') app.wkNext(); else if (W.steps[W.i][0] === 'sp') { W.ph = 'ask'; W.typed = W.ws[W.steps[W.i][1]].w; app.wkCheck(); app.wkNext(); } else app.wkNext(); } if (ph) { W.ph = ph; render(); } }, [kind, ph]);
+    await ask(pg, 'u2'); const first = await see(), all = await pg.evaluate(() => conceptAnim(SB_TRAIL_WALK.stop('u2').ch).scenes.map((s) => s.cap));
+    ok(all.length === 5 && first.sc === 5 && first.kind === 'sc' && !first.skip && !first.btn, `the first visit: ${first.sc} scenes among the words, nothing to skip`);
+    /* in the middle of a word, by touch: the lesson, all of it, and back to the same screen */
+    await goTo('bu', 'look'); await tap(pg, '.wk-next'); await until(pg, () => active().walk.ph === 'do'); await pg.evaluate(() => { const W = active().walk, P = SB_WALK.pieces(W.ws[W.steps[W.i][1]]); app.wkPut(P.t.indexOf(P.p[0])); });
+    const was = await see(); await tap(pg, '.sbs-fbar .wk-les'); const caps = []; let s = await see(), before = JSON.stringify(await pg.evaluate(() => active().walk.steps)), back = '', fit = [];
+    for (let k = 0; k < 8 && s.les >= 0; k++) { caps.push(s.cap); back = s.go; const f = await pg.evaluate(fitCheck); if (f.bad.length) fit.push(...f.bad.slice(0, 2)); await tap(pg, '.wk-next'); await until(pg, (l) => (active().walk.les == null ? -1 : active().walk.les) !== l, s.les, 3000); s = await see(); }
+    ok(was.btn === 'Lesson' && was.size >= 44 && was.put === 1 && caps.join('|') === all.join('|') && /back to my words/i.test(back) && !fit.length, `"${was.btn}" in the bar plays all ${caps.length} scenes of this stop's lesson, from the first (the last button: "${back}")` + (fit.length ? ': ' + fit.join('; ') : ''));
+    ok(s.les === -1 && ['i', 'ph', 'put', 'res', 'coins', 'n', 'html'].every((k) => s[k] === was[k]) && before === JSON.stringify(await pg.evaluate(() => active().walk.steps)), `and comes back to the very same screen, one piece in, nothing written (step ${was.i} → ${s.i}, ${was.ph} → ${s.ph})`);
+    await tap(pg, '.sbs-fbar .wk-les'); await until(pg, () => active().walk.les === 0); await tap(pg, '.wk-next'); await until(pg, () => active().walk.les === 1); const mid = await see(); await tap(pg, '.sbs-fbar .wk-les'); await until(pg, () => active().walk.les == null); const out = await see();
+    ok(/my words/i.test(mid.btn) && out.html === was.html, `part of it is enough: "${mid.btn}" goes back at any scene`);
+    /* a right answer that is about to move on */
+    await pg.evaluate(() => { const W = active().walk, P = SB_WALK.pieces(W.ws[W.steps[W.i][1]]); let g = 0; while (W.ph === 'do' && g++ < 9) { const free = [...document.querySelectorAll('.wk-tile')]; app.wkPut(P.t.findIndex((t, i) => t === P.p[W.put] && !free[i].disabled)); } }); const right = await see(); await pg.evaluate(() => app.wkLes()); const no = await see();
+    ok(right.ph === 'right' && !right.btn && no.les === -1, 'it is away while a right answer moves on'); await moved(pg, right, 5000);
+    /* while a word is typed, and for the word the button itself says */
+    await goTo('sp'); const ty = await see(); await pg.evaluate(() => app.wkLes()); const ty2 = await see(), bar = await pg.evaluate(() => document.querySelector('.sbs-fbar').innerText.trim());
+    ok(ty.ph === 'ask' && !ty.btn && ty2.les === -1 && !bar, 'and while a word is typed: no button, no word of it on the page');
+    const wd = await pg.evaluate(() => { const W = active().walk, i = W.steps.findIndex((s) => s[0] === 'ga'), k = W.steps[i][1], o = W.ws[k], at = W.i; W.i = i; W.ph = 'ask'; W.ws[k] = { w: 'lesson', d: 'a time when you are taught', s: '', p: '', h: '', g: SB_WALK.gap('lesson', '') }; render(); const t = document.querySelector('.sbs').innerText; W.ws[k] = o; W.i = at; render(); return /lesson/i.test(t); });
+    ok(!wd, 'nor on the screen that asks for "lesson"');
+    /* the X out of a lesson keeps the place */
+    await goTo('bu', 'look'); const p0 = await see(); await tap(pg, '.sbs-fbar .wk-les'); await until(pg, () => active().walk.les === 0); await tap(pg, '.sbs-x'); await until(pg, () => state.nav === 'simple', null, 8000); await pg.evaluate(() => { state.wkAsk = 'u2'; set({ nav: 'walk' }); }); await until(pg, () => !!document.querySelector('.wk-card')); const p1 = await see();
+    ok(p1.les === -1 && p1.i === p0.i && p1.kind === 'bu', 'the X out of a lesson keeps the place in the words');
+    /* the end of the walk */
+    await rush(pg, 0); const fin = await pg.evaluate(() => ({ t: document.querySelector('.wk-fin').innerText, b: (document.querySelector('.wk-fin [data-act="wkLes"]') || {}).innerText || '', c: active().coins })); await tap(pg, '.wk-fin [data-act="wkLes"]'); s = await see(); const f0 = s.cap; for (let k = 0; k < 8 && s.les >= 0; k++) { back = s.go; await tap(pg, '.wk-next'); await until(pg, (l) => (active().walk.les == null ? -1 : active().walk.les) !== l, s.les, 3000); s = await see(); }
+    const fin2 = await pg.evaluate(() => ({ t: (document.querySelector('.wk-fin') || {}).innerText || '', c: active().coins })); ok(/the lesson again/i.test(fin.b) && f0 === all[0] && /^done$/i.test(back) && fin2.t === fin.t && fin2.c === fin.c, `the end of the walk has "${fin.b.trim()}" too, and "${back}" goes back to it`);
+    /* back on the road: the stop says it, and one tap is the lesson with the next ten */
+    const ten = await pg.evaluate(() => active().walk.ws.map((w) => w.w).join()); await pg.evaluate(() => app.simpleTab('learn')); await pg.waitForSelector('.sbs-row .walked');
+    const road = await pg.evaluate(() => [...document.querySelectorAll('.sbs-row')].map((e) => ({ k: e.dataset.k, w: !!e.querySelector('.walked'), chk: !!e.querySelector('.chk'), t: e.innerText, a: e.getAttribute('aria-label') || '' }))), W0 = road.filter((x) => x.w && !x.chk);
+    ok(W0.length === 2 && W0.every((x) => /Lesson again/.test(x.t) && /lesson again/i.test(x.a)) && !road.some((x) => !W0.includes(x) && /Lesson again/.test(x.t)), `on the road the ${W0.length} walked stops say "Lesson again", and no other does`);
+    await tap(pg, `.sbs-row[data-k="${W0[1].k}"]`); await until(pg, () => state.nav === 'walk' && !!document.querySelector('.wk-card'), null, 20000); const again = await see(), ten2 = await pg.evaluate(() => active().walk.ws.map((w) => w.w).join());
+    ok(again.kind === 'sc' && again.cap === all[0] && again.sc === 5 && again.skip && ten2 !== ten, 'a tap there is its lesson again, all five scenes, with the next ten words');
+    await tap(pg, '[data-act="wkSkip"]'); await until(pg, () => active().walk.i === 1); const sk = await see(); ok(sk.kind !== 'sc' && sk.sc === 1, `or "Skip to the words" (${sk.sc - 1} scenes left)`); await ctx.close();
+    /* by keyboard */
+    const K = await open([KID(2)], { w: 1280, h: 800 }); await until(K.pg, () => !!document.querySelector('.sbs-page'), null, 20000); await ask(K.pg, 'u2'); await K.pg.keyboard.press('Enter'); await until(K.pg, () => active().walk.i === 1); const k0 = await K.pg.evaluate(() => document.querySelector('.wk-card').innerText); await K.pg.focus('.sbs-fbar .wk-les'); await K.pg.keyboard.press('Enter'); const kin = await until(K.pg, () => active().walk.les === 0, null, 3000);
+    for (let k = 0; k < 5; k++) { await K.pg.keyboard.press('Enter'); await K.pg.waitForTimeout(60); } const k1 = await K.pg.evaluate(() => [active().walk.les == null, active().walk.i, document.querySelector('.wk-card').innerText]); ok(kin && k1[0] && k1[1] === 1 && k1[2] === k0, 'by keyboard: Enter on Lesson, Enter through its five scenes, and the same word again'); await K.ctx.close();
+    /* the bar on the smallest phone at Large text, and the road's names there */
+    const N = await open([KID(2)], { w: 320, h: 640, m: 1 }, { size: 'large' }); await until(N.pg, () => !!document.querySelector('.sbs-page'), null, 20000); await ask(N.pg, 'u2'); await N.pg.evaluate(() => { app.wkNext(); }); await N.pg.waitForTimeout(100);
+    const nb = await N.pg.evaluate(() => { const B = (s) => document.querySelector('.sbs-fbar ' + s).getBoundingClientRect(), x = B('.sbs-x'), c = B('.wk-comb'), l = B('.wk-les'); return { l: [l.width, l.height, l.right], c: c.width, apart: x.right <= c.left + 1 && c.right <= l.left + 1, vw: innerWidth }; }); ok(nb.l[0] >= 44 && nb.l[1] >= 44 && nb.l[2] <= nb.vw && nb.apart && nb.c > 80, `on a 320px phone at Large text the close button, the comb and the lesson stand side by side (${nb.l.map(Math.round).join(' ')}, comb ${Math.round(nb.c)}px)`);
+    await N.ctx.close(); }
+
+  /* ================= 7. a checkpoint ================= */
   if (part('chk')) { const { ctx, pg } = await open([KID(4)], { w: 390, h: 844, m: 1 }); await until(pg, () => !!document.querySelector('.sbs-page'), null, 20000); await pg.evaluate(() => app.simpleTab('learn')); await pg.waitForSelector('.sbs-now .sbs-go');
     const nm = await pg.evaluate(() => document.querySelector('.sbs-now b').textContent); await tap(pg, '.sbs-now .sbs-go'); await until(pg, () => !!document.querySelector('.tq .tq-card'), null, 60000);
     const fits = []; let leak = []; const q = () => pg.evaluate(() => { const q = state.tq, it = q.over ? null : q.items[q.i]; return { over: q.over, i: q.i, ty: it && it.ty, w: it && it.w, ans: it && it.ans, p: q.picked, x: document.querySelectorAll('.sbs-x').length, quit: [...document.querySelectorAll('.tq-quit')].filter((e) => e.getClientRects().length).length }; });
@@ -228,7 +278,7 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
     const F = await open([KID(4)], { w: 1280, h: 800 }, { full: true }); await F.pg.evaluate(() => new Promise((r) => SB_LAZY.need('atlas', r))); await F.pg.evaluate(() => { const n = SB_TRAIL_NEXT(); app[n.go](n.arg); }); await until(F.pg, () => !!document.querySelector('.tq'), null, 30000);
     ok(await F.pg.evaluate(() => { const b = document.querySelector('.tq-quit'); return !document.querySelector('.sbs') && !!b && b.getClientRects().length > 0 && b.dataset.act === 'trailBack' && getComputedStyle(document.querySelector('.tq-keys')).display !== 'none'; }), 'the full app\'s own quiz keeps its Quit, its counter and its keys line'); await F.ctx.close(); }
 
-  /* ================= 7. text fits ================= */
+  /* ================= 8. text fits ================= */
   if (part('fit')) { const bad = []; let n = 0; const P = { w: 360, h: 740, m: 1 }, Q = { w: 390, h: 844, m: 1 };
     for (const [vp, o] of [[P, {}], [P, { mode: 'dusk' }], [Q, {}], [Q, { mode: 'dusk' }], [{ w: 768, h: 1024, m: 1 }, {}], [{ w: 1280, h: 800 }, {}], [{ w: 1280, h: 800 }, { mode: 'dusk' }], [P, { size: 'large' }], [Q, { size: 'large', mode: 'dusk' }], [P, { font: 'easy' }], [P, { font: 'easy', size: 'large' }]]) {
       const tag = vp.w + (o.mode ? ' dusk' : '') + (o.size ? ' large' : '') + (o.font ? ' easy' : ''), { ctx, pg } = await open([KID(2, { name: 'Maximiliana' })], vp, o); await until(pg, () => !!document.querySelector('.sbs-page'), null, 20000); await pg.evaluate(() => { state.devUnlock = true; state.sound = false; });

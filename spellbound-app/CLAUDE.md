@@ -334,6 +334,12 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     the walk learns which stop is next (home-continue fails on a second reader).
   - **The record is `c.walk`** (per child, no store step): an unfinished walk is carried on for 14 days; a second go at a stop
     not yet opened is the same ten words, the slipped ones first, no scenes.
+  - **A lesson can always be done again** (owner, 24 Dec 2026: "there must just be a way for the kids to go back to the stop and do the lesson
+    again"). A walked stop on the road says "Lesson again" and opens with every scene ("Skip to the words" on the first, `W.read`); "Lesson" in
+    the frame's bar plays the scenes over the screen a child is on and comes back to that very screen (`W.les`: `wkStep` answers the scene while
+    it is set, and `wkOn` / `wkSoon` stand still); the end has "The lesson again". A replay writes nothing. The bar's door is away while a word is
+    typed, while a right answer moves on, and while the word is "lesson"; its place is kept. Never plan a stop's walk without its scenes again
+    (`P.read && P.set > 0` did, and a child who came back found "just exercises no lessons").
   - **`WK_T` holds every line the typing screen prints** (the comb's label too) and a word among them is never asked; the test offers
     them all to the draw first. **`WK_RUDE` + `wkTileOk`**: a wrong choice or a lone tile is READ by a child. The test screens
     all 17,335 (word, stop) pairs any set or tier can bring with miss-screen.cjs: hospice offered "hospiss", raccoon a "coon" tile.
