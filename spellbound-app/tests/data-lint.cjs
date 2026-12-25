@@ -93,7 +93,7 @@ const gb = Q.filter(groupBad);
 ok(Q.length > 4000 && gb.length === 0, `no quotation is credited to a whole people or to "Chief Seattle" without a source — ${gb.length}` + (gb.length ? ': ' + gb.slice(0, 4).map(q => `${q.a} — "${q.q.slice(0, 40)}…"`).join('; ') : ''));
 const srcBad = Q.filter(q => q.src != null && !(typeof q.src === 'string' && q.src.trim().length > 8));
 ok(srcBad.length === 0, `every src that is given is a real citation, not a placeholder (${srcBad.length} bad)`);
-const UNSOURCED_MAX = 5189;   // the ratchet: lower it, never raise it
+const UNSOURCED_MAX = 5188;   // the ratchet: lower it, never raise it
 const unsourced = Q.filter(q => !q.src).length;
 ok(unsourced <= UNSOURCED_MAX, `unsourced quotations may only fall — ${unsourced} (ceiling ${UNSOURCED_MAX})`);
 if (unsourced < UNSOURCED_MAX - 25) console.log(`  NOTE unsourced is ${unsourced}: lower UNSOURCED_MAX to lock in the gain`);

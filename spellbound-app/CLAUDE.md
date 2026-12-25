@@ -209,6 +209,12 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   do (the narrator, `concept-scripts.js`, always said it right, so no clip changed). `trail-data.js` carries a copy of a chapter's cards in its quiz
   choices and its generator is not in the repo: correct both, then build-trail-home → build-feed. *obstinate* and *emaciated* are adjectives now
   (`tools/word-review/cards.tsv`, 66 rows). A book on the shelf whose cover has no picture shows its title on the board (`.rd-ct`, tests/reader.cjs).
+- **The name under a quote (stamp 20261225b; owner, 25 Dec 2026: "Correct the crediting").** 473 quotes and 100 trivia questions gave a famous person
+  words that are not theirs. `tools/quotes/credits.json` is the ledger (old credit → new); `tools/quotes/credit.cjs` applies it, `tests/quote-credits.cjs` holds it.
+  Three credits: the real author; **Author unknown** (+ "often credited to X") where the reference says the name is wrong; **Attributed to X** where no source was
+  found under a much-misquoted name (Einstein, Twain, Lincoln, Gandhi, Buddha …). A question asks who is GIVEN THE CREDIT, never who said it. The ~2,300 other
+  lines with no source under less-quoted names were not placed either: they keep their credit and stay in data-lint's unsourced count (5,188; one adult joke went).
+  A new quote under a famous name needs a place where the person said it, or one of the three credits.
 - **THE PRINTED BOOKS ARE NOT PUBLIC** (owner, 24 Dec 2026: "take the books off the public site and repo"; 23 volumes, 2,123 pages, for a later
   Amazon edition). The print PDFs and ALL the source (pages, 488 plates, `mkbooks.js`, the quiz bank, the design kit) are in the owner's private
   Drive folder as "Book source" zips; unpack them over `books/` to work on a volume, and git ignores them there. This repo is public: they never come
