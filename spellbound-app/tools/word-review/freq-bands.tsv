@@ -2125,3 +2125,5 @@ zephyr	SET	3	5	7	literary word; f has brand and name uses
 zigzag	KEEP	3	5	3	zigzag lines; children meet it early
 zit	KEEP	4	6	4	slang children and teens use a lot
 zucchini	SET	7	4	3	children meet it at meals
+emaciated	KEEP	5	5	5	card rewritten as the adjective children read (cards.tsv)
+obstinate	KEEP	6	5	6	card rewritten as the adjective children read (cards.tsv)

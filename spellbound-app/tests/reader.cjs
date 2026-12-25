@@ -107,6 +107,11 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.openBooks(); await W(500);
     const bk = [...document.querySelectorAll('.rd-book')]; out.shelfN = bk.length + ' books, nav ' + state.nav;
     out.shelf = state.nav === 'reader' && bk.length === SB_SHELF.length - 1 && !bk.some(x => x.dataset.arg === 'book-quiz') && bk.every(x => x.querySelector('.rd-bt').textContent.trim());
+    // a cover that has no picture (Lines Worth Keeping has none) still says its title: it is under the picture, on the board
+    const lw = document.querySelector('.rd-book[data-arg="book-lines"]'), ct = lw && lw.querySelector('.rd-ct'), im = lw && lw.querySelector('img');
+    if (im) im.style.display = 'none';
+    if (ct) { lw.scrollIntoView({ block: 'center', behavior: 'instant' }); await W(300); const c = ct.getBoundingClientRect(), v = lw.querySelector('.rd-cv').getBoundingClientRect(), e = document.elementsFromPoint((c.left + c.right) / 2, (c.top + c.bottom) / 2).find(x => x.closest('.rd-book'));
+      out.plain = ct.textContent.trim() === 'Lines Worth Keeping' && c.height > 60 && c.left >= v.left && c.right <= v.right && c.bottom <= v.bottom && ct.scrollWidth <= ct.clientWidth + 1 && !!e && e.closest('.rd-ct') === ct; }
     if (bk[0]) bk[0].click(); await W(250); const picked = state.readerBook;
     app.readerBack(); await W(150); const shelfAgain = state.nav === 'reader' && !state.readerBook && !!document.querySelector('.rd-book');
     app.readerBack(); await W(150);
@@ -117,6 +122,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(r.home, 'the volume home shows the title and a real table of chapters');
   ok(r.noPrint, 'no button or line sends anyone to a printed volume');
   ok(r.shelf, 'the shelf opens IN the app: every volume that reads on a screen, each a button with its title, and the paper quiz is not one' + (r.shelf ? '' : ' — ' + r.shelfN));
+  ok(r.plain, 'a book with no cover picture shows its title on the cover, whole and inside it');
   ok(r.shelfBack, 'a book picked off the shelf goes back to the shelf, and the shelf back to the Library');
   ok(r.opened === 0, 'and no tap opened a window outside the app');
   ok(r.cover, 'the cover art comes from the painted covers');
