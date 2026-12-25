@@ -45,7 +45,7 @@ const SUBJ = new Set(T.subjects(ROOT));
 /* 1 — the ledger */
 const shape = rows.filter((r) => r.length !== 6 || !PS.has(r[1]) || !r[2] || !r[3] || !(r[4] === '-' || r[4].split(',').every((k) => SUBJ.has(k))));
 const words = rows.map((r) => r[0]);
-ok(rows.length === 64 && !shape.length && new Set(words).size === words.length,
+ok(rows.length === 66 && !shape.length && new Set(words).size === words.length,
   `cards.tsv: ${rows.length} rows, one a word, six columns, a real part of speech, subject themes that exist` + show(shape.map((r) => r[0])));
 
 /* 2 — the card rules */

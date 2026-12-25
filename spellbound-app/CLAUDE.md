@@ -205,6 +205,10 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
+- **Three small corrections (stamp 20261225a).** *Stress — find the loud beat*, card 4, said the last TWO a's of "banana" mumble; the first and the LAST
+  do (the narrator, `concept-scripts.js`, always said it right, so no clip changed). `trail-data.js` carries a copy of a chapter's cards in its quiz
+  choices and its generator is not in the repo: correct both, then build-trail-home → build-feed. *obstinate* and *emaciated* are adjectives now
+  (`tools/word-review/cards.tsv`, 66 rows). A book on the shelf whose cover has no picture shows its title on the board (`.rd-ct`, tests/reader.cjs).
 - **THE PRINTED BOOKS ARE NOT PUBLIC** (owner, 24 Dec 2026: "take the books off the public site and repo"; 23 volumes, 2,123 pages, for a later
   Amazon edition). The print PDFs and ALL the source (pages, 488 plates, `mkbooks.js`, the quiz bank, the design kit) are in the owner's private
   Drive folder as "Book source" zips; unpack them over `books/` to work on a volume, and git ignores them there. This repo is public: they never come
