@@ -32,7 +32,7 @@ const rows = fs.readFileSync(path.join(__dirname, 'more.tsv'), 'utf8').split('\n
 const C = require('../feed-corpus.cjs').load(APP);
 const BAND = (() => { const win = { }; win.window = win; const vm = require('vm'), ctx = vm.createContext(win);
   for (const f of ['wordband-data.js', 'wordband.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), ctx, { filename: f }); return win.SB_BAND; })();
-const stepOf = (w) => BAND.of(w);
+const stepOf = (w) => BAND.mean(w);   /* by meaning: an analogy asks no spelling */
 const fnv = (s) => { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 15; x = Math.imul(x, 2246822507); x ^= x >>> 13; return x >>> 0; };
 const clip = (s) => { s = String(s || '').trim(); s = s.charAt(0).toUpperCase() + s.slice(1); return s.length > 110 ? s.slice(0, 108).replace(/\s+\S*$/, '') + '…' : s; };
 const die = (m) => { console.error('add-more: ' + m); process.exit(1); };

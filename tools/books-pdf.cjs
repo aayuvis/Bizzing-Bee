@@ -4,14 +4,16 @@
 
    Each volume is an HTML file of fixed 8.5 × 11 in pages (books/book-*.html). This prints it with the page size it asks for,
    its backgrounds and its own fonts embedded, waits for every picture and font first, and FAILS on a volume whose PDF
-   has more or fewer sheets than the HTML has pages, or a picture that did not load. The HTML stays the source: books/mkbooks.js
-   cannot rebuild it today (it stops in comicOpener), so never delete books/*.html. */
+   has more or fewer sheets than the HTML has pages, or a picture that did not load. The HTML is the source: books/mkbooks.js
+   cannot rebuild it today (it stops in comicOpener). NEITHER IS IN THIS REPO, which is public: unpack the "Book source" zips
+   from the owner's private Drive folder over books/ first (git ignores them there). */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), out = process.argv[2];
 if (!out) { console.error('usage: node tools/books-pdf.cjs <out folder> [volume …]'); process.exit(1); }
 const all = fs.readdirSync(path.join(ROOT, 'books')).filter((f) => /^book-.*\.html$/.test(f)).map((f) => f.slice(0, -5)).sort(), want = process.argv.length > 3 ? process.argv.slice(3) : all;
+if (!all.length) { console.error('no books/book-*.html here: unpack the "Book source" zips from the private Drive folder first'); process.exit(1); }
 fs.mkdirSync(out, { recursive: true });
 (async () => {
   const srv = await require('../tests/lib/serve.cjs').serve(ROOT), b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium' }); let bad = 0;
