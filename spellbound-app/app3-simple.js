@@ -543,8 +543,10 @@ function sbsWarm(){ try{ if(navigator.connection && navigator.connection.saveDat
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
 const SBS_FIT = '.sc-word>span,.sc-name,.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.ml-w,.ml-ask,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
-/* a pixel over is not over: the iPhone's engine rounds the two widths apart under #root's zoom (364 against 363), and "My world" went down to 13px there */
-const sbsOver = (e) => e.scrollWidth > e.clientWidth + 1;
+/* ONE PIXEL OVER is asked again of the letters themselves: the iPhone's engine rounds the two widths apart under #root's zoom (364 against 363), and
+   "My world" went down to 13px there, while a 21-letter word in Large text and the easy font is truly a pixel out of its chip */
+const sbsOver = (e) => { const d = e.scrollWidth - e.clientWidth; if(d !== 1) return d > 1;
+  const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.right > b.right || t.left < b.left; };
 function sbsFit(){ try{
   const over = [...document.querySelectorAll('.sbs')].flatMap((r) => [...r.querySelectorAll(SBS_FIT)]).filter((e) => { e.style.fontSize = ''; return true; })
     .filter((e) => e.clientWidth > 0 && sbsOver(e));
