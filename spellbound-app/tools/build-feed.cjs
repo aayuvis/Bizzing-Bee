@@ -172,7 +172,7 @@ C.ACTS.forEach((a, ai) => {
     if (!GLOSS_OK(r.d, w)) return;                                                       // a raw gloss
     avail++; if (n >= SPOT_WORDS) return;
     usedWord.add(w); n++;
-    const t = ['stop:' + u.id, 'word:' + w], key = 'word:' + w, rt = '#/word/' + w, bands = (r.y || 1) >= 4 ? from('11-13') : undefined, clipOk = C.VOICED.has(w) ? 1 : 0;
+    const t = ['stop:' + u.id, 'word:' + w], key = 'word:' + w, rt = '#/word/' + w, bands = WB.of(w) >= 4 ? from('11-13') : undefined, clipOk = C.VOICED.has(w) ? 1 : 0;
     put({ id: 'ws-' + w, kind: 'spotlight', bands, topics: t, key, src: 'library:' + w + ':d', route: rt, cta: 'Open the word card', title: 'Word spotlight · ' + w, roman: r.p, body: r.d, clip: clipOk });
     if (r.s && r.s.toLowerCase().includes(w)) put({ id: 'wu-' + w, kind: 'usage', bands, topics: t, key, src: 'library:' + w + ':s', route: rt, cta: 'Open the word card', title: 'In a sentence · ' + w, body: r.s, clip: clipOk });
     const lore = C.LORE[w];

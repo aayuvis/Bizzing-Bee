@@ -69,9 +69,10 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
     ok(after.greet === before.greet && after.r2 === before.r2, 'nor does the hello, "You are here", the second card or the ribbon');
 
     /* ---- 2. the live curriculum ---- */
+    await lazy(pg, 'wordband');   /* the algorithm sorts by the six steps, which are their own lazy file; the data was cut with them in hand */
     const live = await pg.evaluate(() => {
       const C = SB_CURRICULUM, nsf = SB_DATA.nsf;
-      const ds = defaultStages(), algo = buildDefaultStages(nsf);   /* (sorts by y/length only: no score is computed here) */
+      const ds = defaultStages(), algo = buildDefaultStages(nsf);   /* (sorts by step and length: no trickiness score is computed here) */
       const js = journeySorted(), ja = buildJourneySorted(nsf);
       return { stagesKeys: JSON.stringify(ds.map(s => s.words.map(w => w.w))) === JSON.stringify(C.stages),
         stagesObj: ds.every((s, i) => s.words.length === algo[i].words.length && s.words.every((w, j) => w === algo[i].words[j])),

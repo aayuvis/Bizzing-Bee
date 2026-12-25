@@ -500,8 +500,8 @@
       return { w, answer: A, choices: shuffle([A].concat(shuffle(O.slice(0, 6)).slice(0, 3))) };
     };
     if (pool.length >= 8) {
-      const y = w.y || 3;
-      let near = pool.filter(x => nkey(x.w) !== nkey(w.w) && Math.abs((x.y || 3) - y) <= 1);
+      const y = SB_BAND.of(w);   /* words of about its step */
+      let near = pool.filter(x => nkey(x.w) !== nkey(w.w) && Math.abs(SB_BAND.of(x) - y) <= 1);
       if (near.length < 6) near = pool.filter(x => nkey(x.w) !== nkey(w.w));
       const q = mk(w.d, shuffle(near.slice()).slice(0, 40).map(x => x.d));
       if (q) return q;

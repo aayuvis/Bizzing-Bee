@@ -220,7 +220,7 @@
   function itemBand(id) { const A0 = D(), it = A0 && A0.items[id]; return it && W.SB_BAND ? SB_BAND.most(itemWords(it)) : 1; }
   function bandIds(ids, level) {
     if (!W.SB_BAND || typeof SB_BAND.win !== 'function') return ids;
-    const w = SB_BAND.win(kid(), level || 'auto', 0), hi = w.level === 'champ' ? Math.min(SB_BAND.TOP, w.hi + 1) : w.hi, at = (lo) => ids.filter((id) => { const b = itemBand(id); return b >= lo && b <= hi; });
+    const w = SB_BAND.win(kid(), level || 'auto', 0), hi = w.level === 'champ' ? Math.min(SB_BAND.TOP, w.hi + 1) : Math.min(w.hi, w.level === 'auto' ? w.band : 9), at = (lo) => ids.filter((id) => { const b = itemBand(id); return b >= lo && b <= hi; });
     let lo = /^(medium|hard|champ)$/.test(w.level) ? w.lo : 1, inb = at(lo); while (lo > 1 && inb.length < 16) inb = at(--lo);
     if (inb.length >= 8) return inb;
     return ids.slice().sort((a, b) => itemBand(a) - itemBand(b)).slice(0, Math.max(8, inb.length));

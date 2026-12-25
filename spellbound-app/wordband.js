@@ -20,6 +20,9 @@
    A LEVEL IS ONE STEP (win): Easy → band − 1 · Medium → band · Hard → band + 1 · Champ → band + 2 · Auto → Easy's and Medium's together (Easy's
    alone for a child at 2 who is getting fewer than 60% right).
      8–10   Easy 1 · Medium 2 · Hard 3 · Champ 4      11–13   2 · 3 · 4 · 5      14–18   3 · 4 · 5 · 6
+   WORD DIFFICULTY is the step the child has PROVEN (c.dial, 1–6: 80% right on words of that step — app3.js beeBand; the one the level page, My page
+   and the grown-ups' reports print, by the names in NAME, which the Library's "How hard" chips carry too). It is what Auto plays: a game that needs a
+   level's name asks levelAt, and nextWords' Auto reaches up to it (the step below comes along).
    AND THE TOP TWO ASK FOR A SPELLING (need). Owner, 24 Dec 2026: "Omen is not hard", "there are too many words in champ level". Every word has a KIND:
    0 spelled as it sounds · 1 one ordinary choice · 2 a real trap (a silent or doubled letter, a hidden vowel, a foreign pattern) · 3 rare. Hard takes
    its step's 1s and 2s, Champ only its 2s — about 2,500 words at any age. No level deals a rare word; the Library and a word's card still show it.
@@ -37,6 +40,7 @@
   'use strict';
   var W = window, TOP = 6, LOW = 2, HIGH = 4;
   var K = { EV_MIN: 30, EV_WIN: 120, UP: 0.9, DOWN: 0.6 };
+  var NAME = ['', 'First words', 'Everyday', 'Stretch', 'Tricky', 'Expert', 'Championship'];   /* the six steps, as a child reads them */
   function AGE_BAND(a) { return a <= 10 ? 2 : a <= 13 ? 3 : 4; }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function key(w) { return String(w && typeof w === 'object' ? w.w : w || '').toLowerCase().trim(); }
@@ -45,6 +49,7 @@
   var map = null, mapV = '', means = {};
   function data() { var D = W.SB_WORDBAND; return D && D.b ? D : null; }
   function ready() { return !!data(); }
+  function v() { return ready() ? data().v : ''; }   /* a list cut or sorted by step is kept under this */
   /* a step's list is sorted and front-coded: a capital says how many letters a word shares with the one before it (A none, B one …), then the rest */
   function words(s, fn) { var p = ''; String(s || '').replace(/([A-Z])([^A-Z]*)/g, function (_, n, r) { fn(p = p.slice(0, n.charCodeAt(0) - 65) + r); return ''; }); }
   function idx() {
@@ -99,9 +104,11 @@
   function win(c, level, tier) {
     var C = child(c), B = C.band, lv = /^(easy|medium|hard|champ)$/.test(level) ? level : 'auto';
     var lo = lv === 'medium' ? B : lv === 'hard' ? B + 1 : lv === 'champ' ? B + 2 : B - 1;
-    var hi = lv === 'auto' && !C.low ? B : lo;
+    var hi = lv === 'auto' ? Math.max(C.low ? lo : B, Math.min(c && c.dial || 0, B + 2)) : lo; if (lv === 'auto' && hi > B) lo = hi - 1;
     return { lo: lo, hi: hi, band: B, level: lv, need: lv === 'champ' ? 2 : lv === 'hard' ? 1 : 0, half: clamp(Math.round(+tier || 0), -1, 1) };
   }
+  /* the level that asks step s, for this child: what Auto plays */
+  function levelAt(c, s) { var g = s - child(c).band; return g < 0 ? 'easy' : g < 1 ? 'medium' : g < 2 ? 'hard' : 'champ'; }
   function tricky(w) { try { if (W.SB_TRICK && typeof SB_TRICK.diff === 'function') return SB_TRICK.diff(w); } catch (e) {} return String(w && w.w || '').length; }
   /* pick(child, pool, n): the words of `pool` in this child's steps for o.level and o.tier. n > 0 → the first n; 0 → all of them (nextWords samples).
      o.min: fewer than that → the nearest steps join, below first (Champ: above first), never more than one above. */
@@ -123,7 +130,7 @@
     return n ? out.slice(0, n) : out;
   }
 
-  W.SB_BAND = { K: K, TOP: TOP, AGE_BAND: AGE_BAND, ready: ready, words: words, guess: guess, of: of, kind: kind, mean: mean, most: most,
+  W.SB_BAND = { K: K, TOP: TOP, NAME: NAME, AGE_BAND: AGE_BAND, ready: ready, v: v, levelAt: levelAt, words: words, guess: guess, of: of, kind: kind, mean: mean, most: most,
     child: child, region: region, win: win, pick: pick,
     need: function (cb) { try { if (W.SB_LAZY) return SB_LAZY.need('wordband', cb); } catch (e) {} if (cb) cb(); } };
 })();

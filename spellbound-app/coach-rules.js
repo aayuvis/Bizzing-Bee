@@ -137,28 +137,22 @@ window.SB_COACH_RULES = {
   },
 };
 
-/* What changes at each Bee Band. Used for "what to expect next" — the child sees the step
-   ahead of them, not the whole ladder, because the whole ladder is discouraging at band 2. */
+/* What changes at each of the six steps of word difficulty (SB_BAND, named by SB_BAND.NAME). Used for "what to expect next" — the child sees the
+   step ahead of them, not the whole ladder, because the whole ladder is discouraging at step 1. */
 window.SB_COACH_BANDS = [
   null,
-  { name: 'Classroom Speller',  words: 'Everyday words, spelled the way they sound.',
-    next: 'Words start keeping letters you cannot hear. Silent k, silent w, silent b.' },
-  { name: 'Classroom Speller',  words: 'Common words, a few silent letters, first double letters.',
-    next: 'Suffix endings arrive: -able against -ible, -ance against -ence.' },
-  { name: 'School-Bee Ready',   words: 'Suffixes, doubles, and the first schwa traps.',
-    next: 'Origins start to matter. You will be asked where a word comes from, and the answer will change how you spell it.' },
-  { name: 'School-Bee Ready',   words: 'Language of origin becomes a real tool. French and Greek patterns appear.',
-    next: 'Greek swaps in force — ph, ch, y, rh — and longer Latin builds.' },
-  { name: 'Regional Ready',     words: 'Greek and Latin roots, prefixes that assimilate at the join.',
-    next: 'Words nobody spells by ear. Roots and origin questions become the main route to an answer.' },
-  { name: 'Regional Ready',     words: 'Root families, eponyms, and sound-alikes decided only by meaning.',
-    next: 'Rarer loanwords — Italian, Spanish, German, Japanese — each with its own habits.' },
-  { name: 'State & National',   words: 'Loanwords from many languages; the schwa is everywhere.',
-    next: 'Championship-level rarity, where the routine matters as much as the knowledge.' },
-  { name: 'State & National',   words: 'Rare words, long builds, and multi-part questions.',
-    next: 'The last band: words chosen because they resist every rule.' },
-  { name: 'Championship',       words: 'Words chosen to defeat pattern-matching. Origin, roots and routine are all you have.',
-    next: 'You are at the top band. From here it is depth, calm and the routine — not new categories.' },
+  { words: 'Everyday words, most of them spelled the way they sound.',
+    next: 'Words start keeping letters you cannot hear. Silent k, silent w, silent b, and the first double letters.' },
+  { words: 'Common words, a few silent letters, first double letters.',
+    next: 'Suffix endings arrive: -able against -ible, -ance against -ence. Vowels start to hide.' },
+  { words: 'Suffixes, doubles, and the first schwa traps.',
+    next: 'Origins start to matter. Where a word comes from will change how you spell it: French and Greek patterns appear.' },
+  { words: 'Language of origin becomes a real tool. Greek ph, ch, y and rh, and longer Latin builds.',
+    next: 'Words nobody spells by ear. Root families, and loanwords from Italian, Spanish, German and Japanese, each with its own habits.' },
+  { words: 'Loanwords from many languages; the schwa is everywhere.',
+    next: 'The last step: words chosen because they resist every rule, where the routine matters as much as the knowledge.' },
+  { words: 'Words chosen to defeat pattern-matching. Origin, roots and routine are all you have.',
+    next: 'You are at the top step. From here it is depth, calm and the routine — not new categories.' },
 ];
 
 /* The routine and the habits. Deliberately short: a child reads five of these, not forty. */

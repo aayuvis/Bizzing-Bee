@@ -82,8 +82,7 @@
 
   /* ------------------------------------------------------------------ levels (SB_LEVEL contract) */
   function lvResolve(l) { if (LV.indexOf(l) >= 0) return l;
-    let band = 4; try { band = beeBand(kid()).band; } catch (e) {}
-    return band <= 3 ? 'easy' : band <= 6 ? 'medium' : band <= 8 ? 'hard' : 'champ'; }
+    try { return SB_BAND.levelAt(kid(), beeBand(kid()).band); } catch (e) { return 'medium'; } }
   const shiftLv = (l, t) => LV[Math.max(0, Math.min(LV.length - 1, LV.indexOf(lvResolve(l)) + (t | 0)))];
   /* the tiny local stand-in until g-found's SB_LEVEL is merged: the owner's rule, nothing more —
      50% or more keeps the level, under 50% drops one (floor Easy), a hand-set level sticks */

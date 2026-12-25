@@ -292,7 +292,7 @@ function buildFigQs(mode,n){ const pool=figPool(); if(pool.length<8) return [];
 function buildVocabQs(n){ const pool=nextWords.pool(null,{purpose:'drill',needDef:true}); if(pool.length<8) return [];
   const cand=pickFresh(pool,n); const ws=cand.length>=Math.min(n,5)?cand:sample(pool,Math.min(n,pool.length));
   return ws.map(w=>{ logGameWord(nkey(w.w));
-    const near=pool.filter(x=>nkey(x.w)!==nkey(w.w)&&x.d&&Math.abs((x.y||3)-(w.y||3))<=1);
+    const near=pool.filter(x=>nkey(x.w)!==nkey(w.w)&&x.d&&Math.abs(SB_BAND.of(x)-SB_BAND.of(w))<=1);
     /* the word is ON screen in a meaning round, so every option is masked against it: a
        definition that names its own headword would point straight at the answer */
     const ans=maskTxt(w.d,w.w);

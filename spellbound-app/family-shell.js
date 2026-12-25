@@ -649,7 +649,7 @@
     var done = {}, st = {}, sc = [93, 88, 90, 84, 91, 86, 89];
     ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'].forEach(function (u, i) { done[u] = { 1: sc[i] }; st[u + ':1'] = { l: 1, w: 1, p: sc[i], q: sc[i], ss: { 0: sc[i] } }; });
     var kid = { name: 'Mira', sample: 1, age: 9, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', goal: 10,
-      level: 4, acc: 87, xp: 260, coins: 164, band: 3, bandSeed: 3, streak: 0,
+      level: 4, acc: 87, xp: 260, coins: 164, dial: 2, dialSeed: 2, streak: 0,
       lists: { journey: { xp: 180, stage: 2 }, default: { xp: 40 } }, activeList: 'journey', questPath: 'journey',
       missed: [{ w: 'rhythm', n: 2, ts: now - 2 * day }, { w: 'necessary', n: 1, ts: now - day }, { w: 'separate', n: 1, ts: now - 4 * day }],
       unlockedThemes: [], unlockedConcepts: {}, unlockedLists: {}, pow: {}, daysPlayed: days,

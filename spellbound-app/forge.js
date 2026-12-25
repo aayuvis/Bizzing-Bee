@@ -52,7 +52,8 @@
   function reduced() { try { return document.documentElement.getAttribute('data-motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 
   /* ------------------------------------------------------------------ level */
-  function autoLevel() { var c = kid() || {}; var b = c.band || 3; return b <= 2 ? 'easy' : b <= 5 ? 'medium' : b <= 7 ? 'hard' : 'champ'; }
+  /* the Forge's levels are ways to build a word, not word steps: Auto reads the step the child has proven (c.dial, 1–6), else the old nine-step band, else Medium */
+  function autoLevel() { var c = kid() || {}, b = c.band || 3, d = c.dial || (b <= 2 ? 1 : b <= 5 ? 2 : b <= 7 ? 4 : 6); return d <= 1 ? 'easy' : d <= 3 ? 'medium' : d <= 5 ? 'hard' : 'champ'; }
   function level() {
     var v = null;
     try { if (window.SB_LEVEL && SB_LEVEL.get) v = SB_LEVEL.get('wordForge'); } catch (e) {}

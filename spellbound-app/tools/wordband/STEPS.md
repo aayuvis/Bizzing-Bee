@@ -59,14 +59,29 @@ plain compound to 0, *certificates* to 1, *musically* to 1 as the readers have m
    line above as the spelling part, the trap once more, and `-` (or `r` if hardly anyone has met it). (`able 1 1 1 0.5 1 -`)
 2. `node tools/wordband/build.cjs`: a served word or an analogy's word with no row stops it by name. Never give a word a row nobody read, and never edit
    `wordband-data.js`.
-3. Then `build-curriculum` → `build-feed` → `build-placement`, and `node tests/word-band.cjs`.
+3. Then `node tools/wordband/laps.cjs` (the Atlas stops' word order) → `build-curriculum` → `build-feed` → `build-placement` → `tools/analogy/add-more.cjs`, and
+   `node tests/word-band.cjs`, `node tests/word-dial.cjs`, `node tests/curriculum.cjs`, `node tests/placement.cjs`.
 
 A row for a word that is not served yet is allowed.
 
-## What still reads the old rarity `y` (1–9), on purpose
+## Everything that says how hard a word is reads the step
 
-The journey's stages and the order of a theme's stages, the "Word difficulty N of 9" dial and its ladder, and placement. They were outside the change the
-owner approved. `y` keeps its own rules (tools/word-review/BANDS.md).
+Owner, 24 Dec 2026: "Now test other features that rely on word hardness and ensure they have captured the new hardness scale". Moved that evening, from the old
+rarity `y` (1–9), measured before and after:
+
+| Feature | Before | Now |
+|---|---|---|
+| A child's word difficulty (what Auto plays) | a number of nine from rarity; rarity band 4 held steps 1 to 6 | the step they have proven, 1–6, same six names as the Library's chips |
+| Default list, 20 stages | stage 1 averaged step 4.75 (iridescent, buoyant) | stage 1 is all step 1; no stage easier than the one before |
+| The Bizzing Bee Journey | stages 1.25 to 2.83, not in order; the Library restarted at step 1 | 1 to 4.25 in order; the Library carries on from step 3 |
+| Themes, eponyms, every other list | order agreed with the steps .64 | step first, then trickiness inside a step |
+| Atlas stops | 27 of 127 had a set harder than the next one | every stop's five sets climb (2.0, 2.9, 3.7, 4.5, 5.4 on average) |
+| Find my word difficulty | nine rarity bands | six steps, no rare word, no inflected form |
+| First-visit placement | rarity 1 to 9, rare words among them | nine regions evenly from step 1 to a step-6 trap, no rare word |
+| Advanced Pack's hardest list | began with rare words (Llanfairpwll…) | step-6 traps first |
+
+`y` stays on the record as a rarity, for its own rules (tools/word-review/BANDS.md). **It decides no difficulty anywhere**, and `tests/word-dial.cjs` fails on code that
+reads it for one. The exceptions it lists: the guess `SB_BAND.of` makes before the step file lands, and a tie between two words on one step.
 
 ## Sources
 

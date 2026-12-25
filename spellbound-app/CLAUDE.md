@@ -140,7 +140,16 @@ Records: **`tools/wordband/STEPS.md`** (the scale), **`tools/word-review/BORROWE
 - Of the words most children of an age already know, Hard holds 4–6% and Champ none (it was up to 57% on a nine-year-old's Hard).
 - **Champ Dictation** ranks the whole library trickiest first, so it keeps the words on the level and then the trickier half of them (`hardOn`, gym.js). Never cut the
   ranking first: its top 2,000 hold 136 words a nine-year-old's Champ may ask.
-- **Still on the old rarity `y`, on purpose**: the journey's stages, a theme's order, the "Word difficulty N of 9" page and placement.
+- **WORD DIFFICULTY IS THE STEP, IN EVERY FEATURE** (owner, the same night: "test other features that rely on word hardness and ensure they have captured the new
+  hardness scale"). Nothing decides how hard a word is by the rarity `y` any more; `tests/word-dial.cjs` fails on code that does. Before-and-after table: STEPS.md.
+  - **The dial** is `c.dial` 1–6 = the step the child has proven (80% right; 17 of 20 right on their own step tries the next; under 65% comes down one). Read it
+    through `beeBand(c).band`, name it with `SB_BAND.NAME`, turn it into a level with `SB_BAND.levelAt(c, step)`. The old nine-step `c.band` stays on the record, never
+    written: it places a returning child where Auto had them, and keeps the medals and the Advanced Pack signal it won. An answer in `c.attempts` carries `s`, its word's step.
+  - **Any list to be climbed is sorted with `bySpell(ws)`** (app3.js): step first, trickiness inside a step. A cache of such a list is keyed on `SB_BAND.v()`, and the lazy
+    group of a screen that sorts by step brings `wordband`.
+  - **An Atlas stop's words are in step order** (`tools/wordband/laps.cjs`; run it after `trail-build.js` or a step change), so its sets climb.
+  - **A thin level sends for the library.** An older child's Hard and Champ live in `words2` (a fifteen-year-old's Champ: 12 words in the boot tier, 2,458 in all). The
+    door asks for it when a pool holds under 60, and Word Lore waits for it; it used to say "not enough questions at this level".
 - **A test that needs a level's words loads `tests/lib/word-scale.cjs`** (the door's own rule over the real scale). Never write a rarity window in a test again.
 - **`borrowed.tsv` → `node tools/word-review/apply-borrowed.cjs` only ADDS.** Once a word is in, change its card through `rewrite.tsv`, its sentence through
   `sentences.tsv`, its step through `steps.tsv`. A new word owes a row in steps.tsv first, then a recording.
@@ -1825,8 +1834,8 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   letters, sound-alike endings, donor-language patterns, name-based spellings — not a
   rare or long one. `trickAnal(w)` (app3.js) scores this from the word itself plus its
   recorded common misspelling, and names the concept family (`epon/silent/fr/gk/end/
-  dbl/vow/plain`). `spellDiff(w)` is the ramp key: trickiness dominates; rarity `y` and
-  length are minor terms. Exposed as `window.SB_TRICK` for other files (advanced.js
+  dbl/vow/plain`). `spellDiff(w)` is the ramp key: the word's STEP first (24 Dec 2026), then
+  trickiness, then length. Exposed as `window.SB_TRICK` for other files (advanced.js
   `hardWord` uses it — the Ultra Champions Journey is trickiest-first, not longest-first).
 - The Bizzing Bee Journey ramps its Levels by `spellDiff`, and `clusterLevel` sits
   concept-mates together inside each Level (study order `TRICK_RANK`: phonics-adjacent
@@ -1951,6 +1960,7 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   so the band cannot nest inside it: card and pill are SIBLINGS in one flex column.
   `tests/nav-hive-band.cjs` asserts no `button button` anywhere, because a nested button
   is invalid and the inner one silently never fires.
+  (The band is six steps since 24 Dec 2026, and `BAND_STAGE`/`bandStage`/`bandTier` below are gone: `SB_BAND.NAME`.)
 - **"Find your level" SHEENS, it does not flash.** It used to pulse a shadow ring outward
   and hop the pill 1.5px twice every four seconds, on a card a speller is trying to read.
   Only `sb-band-sheen` survives — a highlight travelling across the tile, no movement.
@@ -2160,7 +2170,8 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   Beat the Buzzer (modes: Sprint / Warm-Up / Level Challenge / Duel / ◆ Rapid
   Dictation) and Word Quiz (+ ◆ Memory Match). Curriculum lives in `trail-data.js`
   (`SB_TRAIL`: 9 acts / 128 Honey units incl. 6 inline Trickster chapters; 6 expeditions / 54 units), word pools in `trail-map-data.js` (**lazy-loaded** by the engine — never
-  add it to index.html). Regenerate both with `voice/pipeline/trail-build.js`.
+  add it to index.html). Regenerate both with `voice/pipeline/trail-build.js`,
+  then `tools/wordband/laps.cjs`.
 - **A stop resolves its chapter three ways** (`chOf` in trail.js): `gi` -> `SB_CONCEPTS`,
   `ai` -> `SB_ADV_CONCEPTS`, `sa` -> **`SB_SOUTHASIA`** (`southasia-data.js`, lazy, in the
   `atlas` and `advanced` groups), plus `neu` units that carry their chapter inline. `sa`

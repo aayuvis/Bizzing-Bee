@@ -1177,7 +1177,7 @@ const B2_SIZES = [10,15,20,25,30,50,100,250];
            makes it trustworthy: mean bp runs Open 30.8 → Primary 39.4 →
            Junior 48.1 → Advanced 54.2 → Senior 65.1 → North South Finals 71.1.
 --------------------------------------------------------------------------- */
-const B2_DIFF = ['First words','Everyday','Stretch','Tricky','Expert','Championship'].map(lab=>({lab}));   // steps 1–6
+const B2_DIFF = SB_BAND.NAME.slice(1).map(lab=>({lab}));   // steps 1–6
 const B2_ODDS = [
   { lab:'Long shot',   hi:40  },
   { lab:'Sometimes',   hi:55  },
@@ -1862,7 +1862,7 @@ function viewThemeDetail(){
   const world=(WORLDS[t.hero]?t.hero:null)||THEME_WORLD[t.cluster]||'meadow';
   const tab=S.themeTab||'learn';
   /* six real examples, easiest first, so the page shows the family rather than describing it */
-  const samples=ws.slice().sort((a,b)=>(spellDiff(a)-spellDiff(b))||((b.bp||0)-(a.bp||0))).slice(0,6);
+  const samples=bySpell(ws).slice(0,6);
   const sampleHTML=samples.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${samples.map(w=>`
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
