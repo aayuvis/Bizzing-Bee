@@ -18,7 +18,7 @@
 require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
-const { booted, until, frames } = require('./lib/wait.cjs');
+const { booted, until, frames, storageLinked } = require('./lib/wait.cjs');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
 const HIVE = 'https://aayuvis.github.io/Bizzing_Schedule/';
 let fails = 0;
@@ -35,15 +35,24 @@ async function open(b, vp, errs, o) {
   /* o.persist: a PERSISTENT profile (13 Oct 2026) for the walk that reloads and reads each child's book back. An off-the-record
      context can start a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72).
      NOT a cure here yet: this walk's own reload, beside six busy loops at 4x, came back empty 2 of 30 on disk and 0 of 20 off the record. */
+  /* AND ITS STORAGE LINK IS CHECKED FIRST (25 Dec 2026: a full run lost Ravi's zebra at the reload, "a broken storage link"): about one boot in
+     eight of a fresh profile never passes the page's writes to the browser (CLAUDE.md, 13 Oct; the same guard as hive-minutes). Such a profile is
+     thrown away before anything is judged; three attempts at most, and the checks always judge the one that runs. */
+  for (let attempt = 1; ; attempt++) {
   const dir = o && o.persist ? fs.mkdtempSync(path.join(os.tmpdir(), 'sb-topbar-profile-')) : null;
   const ctx = dir ? await chromium.launchPersistentContext(dir, { viewport: vp, hasTouch: vp.width < 640, executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' })
     : await b.newContext({ viewport: vp, hasTouch: vp.width < 640 });
   await ctx.addInitScript(s => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, SEED);
   const pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(URL); await booted(pg);
+  if (dir && !(await storageLinked(pg))) {
+    if (attempt < 3) { console.log(`  note attempt ${attempt}: the storage link broke at boot — a fresh profile`); errs.length = 0; await ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); continue; }
+    console.log('  note the storage link broke at boot in three fresh profiles — judging this one anyway');
+  }
   await pg.evaluate(() => new Promise(r => SB_LAZY.need('atlas', r)));   // the Atlas curriculum is lazy
   await frames(pg, 2);
   return { ctx, pg, dir };
+  }
 }
 const bar = pg => pg.evaluate(() => {
   const B = document.querySelector('.sb-fam-bar'); const br = B.getBoundingClientRect();
