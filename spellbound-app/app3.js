@@ -2030,7 +2030,7 @@ function wohBandPool(src,b,B){ const p=[], inf=wohInfl(src);
   for(const e of src){ if(!e||!e.w||!e.d||!e.p||/[^a-zA-Z]/.test(e.w)) continue; const len=e.w.length; if(len<5||len>13||!wohFit(e)) continue;
     if(inf.has(e.w.toLowerCase())) continue;
     if(window.SB_KID_SAFE&&!SB_KID_SAFE.check(e,8)) continue;
-    if(B.of(e)===b) p.push(e); }
+    if(B.of(e)===b&&B.kind(e)<3) p.push(e); }
   return p; }
 /* THE SEED (road to 4.5, P1.13 step 1). Home's first screen no longer carries the boot word tier, so until it lands the
    word of the hour draws from SB_CURRICULUM.woh: for each step a child can be on, the pool wohBandPool gives over that
@@ -2117,7 +2117,7 @@ function catStatic(){ if(_catStatic) return _catStatic; const nsf=SB_DATA.nsf||[
     nsf500:((window.SB_NSF500&&SB_NSF500.words)||[]),
     vocab26:((window.SB_VOCAB26&&SB_VOCAB26.words)||[]),
     likely:nsf.slice().sort((a,b)=>(b.bp||0)-(a.bp||0)),
-    hardest:nsf.filter(r=>SB_BAND.of(r)>5),
+    hardest:nsf.filter(r=>SB_BAND.of(r)>5&&SB_BAND.kind(r)===2),
     trickiest:nsf.filter(r=>trickScore(r)>=20).sort((a,b)=>(trickScore(b)-trickScore(a))||((b.bp||0)-(a.bp||0))),
     latin:byOrigin('latin'), greek:byOrigin('greek'), french:byOrigin('french'), oe:byOrigin('old english'), norse:byOrigin('norse'),
     spanish:byOrigin('spanish'), italian:byOrigin('italian'), german:byOrigin('german'), arabic:byOrigin('arabic'), japanese:byOrigin('japanese'),
@@ -6930,7 +6930,7 @@ function parentSignals(){ const c=active(); const played=(c.daysPlayed||[]).slic
 function genTip(kind,idx){ const T=window.SB_TIPS||{};
   if(kind==='pattern'){ const chs=state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]; if(!chs.length) return null; const ch=chs[idx%chs.length]; return 'Pattern coaching — '+conceptShort(ch.title)+': '+ch.concept; }
   if(kind==='theme'){ const ts=themeDefs(); if(!ts.length) return null; const t=ts[idx%ts.length]; return 'Interest is memory glue: if '+t.label.toLowerCase()+' excites your child, add the “'+t.label+'” Theme Journey — its words will stick twice as fast as neutral lists.'; }
-  if(kind==='champword'){ const pool=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>4); if(!pool.length) return null; const w=pool[idx%pool.length]; return 'Champion word of the day — “'+w.w+'”: '+w.h; }
+  if(kind==='champword'){ const pool=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>3&&SB_BAND.kind(w)===2); if(!pool.length) return null; const w=pool[idx%pool.length]; return 'Champion word of the day — “'+w.w+'”: '+w.h; }
   if(kind==='trap'){ const t=(function(){ try{ return missTraps()[0]; }catch(e){ return null; } })(); if(!t) return null;
     const how=(typeof TRAP_TIP!=='undefined'&&TRAP_TIP[t.k])||'';
     return 'Their misses cluster in one place — '+t.label.toLowerCase()+' ('+t.n+' of them). '+(how?how+' ':'')+'Coach the PATTERN for a week rather than the words: fixing one pattern retires a dozen words at once.'; }
@@ -7385,6 +7385,8 @@ function pickFresh(pool, n){ const c=active(); const recent=recentGameKeys(c); c
        for every child in that band, and it neither reads nor writes the window. `review` reads the
        child's own missed and due words (the Leitner gap is up) and ignores the window, because a
        word is due BECAUSE it was met; it still logs what it serves.
+     `word`: one word by NAME, on any step (kid-safe still) — a rival's scripted word in the Mock Bee, never one
+       the child is asked.
      nextWords.pool(child, opts) → the whole candidate pool, unpicked (distractors, previews).
    T7 (tests/word-door.cjs) fails on any game that reads corpusBands, the 130k library or a theme
    list itself; tests/next-words.cjs holds the contract in the page. ============================ */
@@ -7439,7 +7441,7 @@ function nwReview(c){ const idx=nwIndex(), out=[]; let wi=null; try{ wi=wordInde
   const M=c.mast||{}; for(const k of Object.keys(M)){ const e=M[k]; if(e&&typeof e==='object'&&(e.due==null||e.due<=today)&&(e.b|0)<=2){ const r=rec(k); if(r) out.push(r); } }
   return nwDedupe(out); }
 /* THE WORD SCALE lives inside this door (the 4.5 brief, P1.1–P1.3; owner: "there is no second door"). SB_BAND
-   (wordband.js) is the model: six steps, and a level is its OWN steps around the child's (Easy one below, Hard one above;
+   (wordband.js) is the model: six steps, and a level is its OWN step by the child's (Easy one below, Hard one above and never as it sounds, Champ two above and only real traps;
    no level repeats another). nwBand() keeps a pool to them (SB_BAND.pick, which filters what it is handed and reads no
    corpus); the corpus comes by step (nwBandSlice), never by rarity. Fewer than ten words (an origin in a small step): the
    nearest steps join, one above at most. Review is the child's own words and is not filtered. Guard: tests/word-band.cjs. */
@@ -7453,6 +7455,7 @@ function nwBandSlice(lo,hi){ const by=corpusBands(), v=(window.SB_WORDBAND&&SB_W
   let out=[]; for(let b=lo;b<=hi;b++) out=out.concat(_nwBy[b]||[]); return out; }
 function nwPool(c,o){ const purpose=NW_PURPOSES[o.purpose]?o.purpose:'drill'; const keep=nwFilters(c,o);
   if(purpose==='review') return nwReview(c).filter(keep);
+  if(o.word) return nwBandSlice(1,6).filter(w=>nkey(w.w)===nkey(o.word)&&keep(w));   /* one word asked for BY NAME (a rival's scripted word in the Mock Bee): any step, as no child is asked it */
   if(purpose==='forge') return nwTable(window.SB_FORGE_TABLE).filter(keep);
   if(purpose==='paths') return nwTable(window.SB_PATHS_TABLE).filter(keep);
   if(o.theme) return themeOpen(themeOf(o.theme),c)?nwBand(c,o,themeWords(o.theme).filter(keep),10):[];
@@ -7472,7 +7475,7 @@ function nwDaily(c,n,o){ const band=(ageBandOf(c)||{}).k||'8-10'; const d=o.date
   const safe=w=>(window.SB_KID_SAFE?SB_KID_SAFE.check(w,age):safeWord(w));
   const fit=w=>w.d&&w.d.length>4&&w.s&&/[a-z]/i.test(w.s)&&w.w.length>=4&&safe(w);
   const B=SB_BAND.child(c).band, k=B+'|'+age+'|'+((window.SB_DATA&&SB_DATA.nsf)||[]).length+'|'+((window.SB_WORDBAND&&SB_WORDBAND.v)||'');
-  let pool=_nwDaily[k]; if(!pool){ const all=nwBandSlice(1,B).filter(fit); pool=all.filter(w=>SB_BAND.of(w)===B); if(pool.length<50) pool=all; _nwDaily[k]=pool; }
+  let pool=_nwDaily[k]; if(!pool){ const all=nwBandSlice(1,B).filter(fit); pool=all.filter(w=>SB_BAND.of(w)===B&&SB_BAND.kind(w)<3); if(pool.length<50) pool=all; _nwDaily[k]=pool; }
   /* the n lowest hashes (ties by word) — what sorting the whole pool and slicing gave, without the sort */
   const top=[], pre=d+'|band'+B+'|', lt=(h,w,x)=>h<x.h||(h===x.h&&w.w<x.w.w);
   for(const w of pool){ const h=nwHash(pre+nkey(w.w)); if(top.length>=n&&!lt(h,w,top[top.length-1])) continue;

@@ -18,7 +18,7 @@ exports.load = function (root, records) {
     let a = seed >>> 0; const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     return (c, n, o) => { o = o || {}; const age = kid(c).age, lv = /^(auto|easy|medium|hard|champ)$/.test(o.level) ? o.level : age < 8 ? 'easy' : age < 11 ? 'medium' : 'hard', w = S.win(kid(c), lv, 0);
       const from = (lo, hi, min) => { let p = []; for (let s = lo; s <= hi; s++) p = p.concat(by[s]); if (typeof o.filter === 'function') p = p.filter(o.filter); return S.pick(kid(c), p, 0, { level: lv, tier: o.tier, min }); };
-      let pool = from(w.lo, w.hi); if (pool.length < 10) pool = from(1, Math.min(6, w.hi + 1), 10);   /* the door's own rule for a narrow ask */
+      let pool = o.word ? [].concat(...Object.values(by)).filter((x) => x.w === o.word) : from(w.lo, w.hi); if (!o.word && pool.length < 10) pool = from(1, Math.min(6, w.hi + 1), 10);   /* the door's own rule for a narrow ask */
       const out = [], seen = new Set(); let guard = 0;
       while (out.length < n && pool.length && guard++ < n * 30) { const x = pool[Math.floor(r() * pool.length)]; if (!seen.has(x.w)) { seen.add(x.w); out.push(x); } }
       return out; };

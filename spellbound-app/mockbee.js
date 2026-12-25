@@ -1601,13 +1601,10 @@
   /* Dax fades in a later round (never round one): the band's own late round, or as soon as the field is down to the
      last two with him in it */
   const fadeRound = g => Math.max(1, roundsFor(g) - 2);
-  /* a word the script names, from the one door: tried at every level, so the band window cannot hide it */
-  function circWord(key) {
-    for (const level of ['champ', 'hard', 'medium', 'auto', 'easy']) {
-      const r = nw(2, { purpose: 'contest', key: 'mockbee', level, needDef: true, filter: w => nkey(w.w) === key });
-      if (r && r[0] && nkey(r[0].w) === key) return r[0];
-    }
-    return null;
+  function circWord(key) {   /* a word the script names, from the one door */
+    /* by name, whatever its step: a rival spells it, never the child (triskaidekaphobia is step 6, two above a nine-year-old's Champ) */
+    const r = nw(1, { purpose: 'contest', key: 'mockbee', word: key, needDef: true });
+    return r && r[0] && nkey(r[0].w) === key ? r[0] : null;
   }
   /* the first language an origin names: "French, from Latin" is French (script.json build[team-night]) */
   function firstLang(o) { const t = txt(o); if (!t) return ''; return t.split(/\s*(?:[\/,;(]|\bfrom\b|\bvia\b|\band\b)\s*/i)[0].trim(); }

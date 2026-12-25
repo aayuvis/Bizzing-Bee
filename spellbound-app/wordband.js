@@ -7,7 +7,7 @@
    THE WORDS. Every word has a STEP, 1 (first words) to 6 (championship): the school grade that knows the word plus how hard it is to spell.
    wordband-data.js (lazy, boot-lazy `wordband`) carries them; tools/wordband/build.cjs writes it from tools/wordband/steps.tsv, where 21,600 of
    the words were read one by one. How a step is made, and how a new word gets one: tools/wordband/STEPS.md. A word the file does not list is step 6
-   (no evidence, never Easy). Until the file lands, of() answers with a careful guess from the record (`guess`): too hard rather than too easy.
+   and rare (no evidence, never dealt by a level). Until the file lands, of() answers with a careful guess from the record (`guess`): too hard rather than too easy.
 
    THE CHILD. child(c) is the ONE difficulty model the games, My Feed and the word of the hour share. `band` is the child's own step, the one
    Medium asks:
@@ -17,12 +17,17 @@
      accuracy the last 120 graded answers (c.attempts), once there are 30: 90% or better moves the step up one, under 60% down one.
      band = clamp(max(age, Atlas floor) + accuracy, 2, 4). Two is the lowest because Easy needs a step below it: no level ever repeats another.
 
-   A LEVEL IS ITS OWN STEPS (win): Easy → band − 1 · Medium → band · Hard → band + 1 · Champ → band + 2 and band + 3 (6 is the top) · Auto →
-   Easy's and Medium's together (Easy's alone for a child at 2 who is getting fewer than 60% right).
-     8–10   Easy 1 · Medium 2 · Hard 3 · Champ 4–5      11–13   2 · 3 · 4 · 5–6      14–18   3 · 4 · 5 · 6
+   A LEVEL IS ONE STEP (win): Easy → band − 1 · Medium → band · Hard → band + 1 · Champ → band + 2 · Auto → Easy's and Medium's together (Easy's
+   alone for a child at 2 who is getting fewer than 60% right).
+     8–10   Easy 1 · Medium 2 · Hard 3 · Champ 4      11–13   2 · 3 · 4 · 5      14–18   3 · 4 · 5 · 6
+   AND THE TOP TWO ASK FOR A SPELLING (need). Owner, 24 Dec 2026: "Omen is not hard", "there are too many words in champ level". Every word has a KIND:
+   0 spelled as it sounds · 1 one ordinary choice · 2 a real trap (a silent or doubled letter, a hidden vowel, a foreign pattern) · 3 rare. Hard takes
+   its step's 1s and 2s, Champ only its 2s — about 2,500 words at any age. No level deals a rare word; the Library and a word's card still show it.
    THE IN-ROUND CLIMB (3 right → tier +1, 2 misses → tier −1) stays inside the level: it takes the trickier or the gentler half of the level's words
    by spelling trickiness (SB_TRICK.diff). A child who asked for Easy is never climbed into Medium.
-   TOO FEW WORDS (pick's o.min; a small theme): the pool borrows from the nearest step, below first, then ONE above, then further below.
+   TOO FEW WORDS (pick's o.min; a small theme): the pool borrows from the nearest step, below first (Champ: above first), then ONE above, then further
+   below, words of the same need first; only then does the need give way.
+   MEANING (most): an analogy asks what a word means, not its letters, so its words are read by mean() — the step before "as it sounds" lowers it.
 
    ONE DOOR (owner, 10 Oct 2026: "the band model lives INSIDE nextWords — there is no second door"). pick() FILTERS a pool it is handed and never
    reads the corpus. nextWords (app3 nwPool / nwDaily), the word of the hour, bee-feed.js and analogy.js call it; tools/build-feed.cjs tags each
@@ -37,7 +42,7 @@
   function key(w) { return String(w && typeof w === 'object' ? w.w : w || '').toLowerCase().trim(); }
 
   /* ---------------------------------------------------------------- the words */
-  var map = null, mapV = '';
+  var map = null, mapV = '', means = {};
   function data() { var D = W.SB_WORDBAND; return D && D.b ? D : null; }
   function ready() { return !!data(); }
   /* a step's list is sorted and front-coded: a capital says how many letters a word shares with the one before it (A none, B one …), then the rest */
@@ -46,7 +51,8 @@
     var D = data(); if (!D) return null;
     if (map && mapV === D.v) return map;
     var m = Object.create(null);                 /* 'constructor' is a library word: nothing on a prototype may match */
-    for (var b = 1; b < TOP; b++) words(D.b[b], function (w) { m[w] = b; });
+    Object.keys(D.b).forEach(function (k) { var v = +k[0] + 10 * 'abcr'.indexOf(k[1]); words(D.b[k], function (w) { m[w] = v; }); });
+    means = Object.create(null); Object.keys(D.m || {}).forEach(function (k) { words(D.m[k], function (w) { means[w] = +k; }); });
     map = m; mapV = D.v; return m;
   }
   /* before the file lands: nine words in ten are at or below this (tests/word-band.cjs measures it) */
@@ -54,10 +60,13 @@
   /* a word's step, 1–6 */
   function of(w) {
     var M = idx(), k = key(w); if (!k) return TOP;
-    return M ? M[k] || TOP : w && typeof w === 'object' && w.y != null ? guess(w) : TOP;
+    return M ? M[k] % 10 || TOP : w && typeof w === 'object' && w.y != null ? guess(w) : TOP;
   }
-  /* several words shown together (an analogy item): the highest of their steps */
-  function most(ws) { var b = 1; (ws || []).forEach(function (x) { b = Math.max(b, of(x)); }); return b; }
+  /* a word's kind, 0–3 (see above); 3 where the file does not list it, 2 before it lands (nothing is held back on a guess) */
+  function kind(w) { var M = idx(), v = M && M[key(w)]; return M ? (v ? Math.floor(v / 10) : 3) : 2; }
+  /* the step by meaning, and the highest of several words shown together (an analogy item) */
+  function mean(w) { return idx() && means[key(w)] || of(w); }
+  function most(ws) { var b = 1; (ws || []).forEach(function (x) { b = Math.max(b, mean(x)); }); return b; }
 
   /* ---------------------------------------------------------------- the child */
   function ageLo(c) {
@@ -90,18 +99,22 @@
   function win(c, level, tier) {
     var C = child(c), B = C.band, lv = /^(easy|medium|hard|champ)$/.test(level) ? level : 'auto';
     var lo = lv === 'medium' ? B : lv === 'hard' ? B + 1 : lv === 'champ' ? B + 2 : B - 1;
-    var hi = lv === 'champ' ? Math.min(TOP, B + 3) : lv === 'auto' && !C.low ? B : lo;
-    return { lo: lo, hi: hi, band: B, level: lv, half: clamp(Math.round(+tier || 0), -1, 1) };
+    var hi = lv === 'auto' && !C.low ? B : lo;
+    return { lo: lo, hi: hi, band: B, level: lv, need: lv === 'champ' ? 2 : lv === 'hard' ? 1 : 0, half: clamp(Math.round(+tier || 0), -1, 1) };
   }
   function tricky(w) { try { if (W.SB_TRICK && typeof SB_TRICK.diff === 'function') return SB_TRICK.diff(w); } catch (e) {} return String(w && w.w || '').length; }
   /* pick(child, pool, n): the words of `pool` in this child's steps for o.level and o.tier. n > 0 → the first n; 0 → all of them (nextWords samples).
-     o.min: fewer than that → the nearest steps join, below first, never more than one above. */
+     o.min: fewer than that → the nearest steps join, below first (Champ: above first), never more than one above. */
   function pick(c, pool, n, o) {
     o = o || {};
-    var w = win(c, o.level, o.tier), lo = w.lo, hi = w.hi, top = Math.min(TOP, hi + 1);
-    var take = function () { return (pool || []).filter(function (x) { if (!x || !x.w) return false; var b = of(x); return b >= lo && b <= hi; }); };
-    var out = take();
-    while (o.min && out.length < o.min && (lo > 1 || hi < top)) { if (lo > 1 && (lo === w.lo || hi === top)) lo--; else hi = top; out = take(); }
+    var w = win(c, o.level, o.tier), top = Math.min(TOP, w.hi + 1);
+    var draw = function (need) {
+      var lo = w.lo, hi = w.hi, out, take = function () { return (pool || []).filter(function (x) { if (!x || !x.w) return false; var b = of(x), k; return b >= lo && b <= hi && (k = kind(x)) >= need && k < 3; }); };
+      out = take();
+      while (o.min && out.length < o.min && (lo > 1 || hi < top)) { if (lo > 1 && ((lo === w.lo && w.need < 2) || hi === top)) lo--; else hi = top; out = take(); }
+      return out;
+    };
+    var out = draw(w.need); if (w.need && o.min && out.length < o.min) out = draw(0);
     if (w.half && out.length >= 16) {
       var s = out.map(function (x, i) { return { i: i, d: tricky(x) }; }).sort(function (a, b) { return a.d - b.d || a.i - b.i; });
       var m = Math.floor(s.length / 2), keep = (w.half > 0 ? s.slice(m) : s.slice(0, m)).map(function (e) { return e.i; }).sort(function (a, b) { return a - b; });
@@ -110,7 +123,7 @@
     return n ? out.slice(0, n) : out;
   }
 
-  W.SB_BAND = { K: K, TOP: TOP, AGE_BAND: AGE_BAND, ready: ready, words: words, guess: guess, of: of, most: most,
+  W.SB_BAND = { K: K, TOP: TOP, AGE_BAND: AGE_BAND, ready: ready, words: words, guess: guess, of: of, kind: kind, mean: mean, most: most,
     child: child, region: region, win: win, pick: pick,
     need: function (cb) { try { if (W.SB_LAZY) return SB_LAZY.need('wordband', cb); } catch (e) {} if (cb) cb(); } };
 })();

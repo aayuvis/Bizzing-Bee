@@ -4,7 +4,14 @@ Owner, 24 Dec 2026: "Check and validate the difficulty level of words, feels lik
 proposed by the artifact and ensure that these changes are reflected across". Six steps replaced four rarity bands: rarity is not difficulty
 (giraffe and zipper are rare in print and first-grade words; statute is common and a ninth-grade one).
 
-**step = cut(grade + spelling) at 3 · 5.5 · 8 · 10.5 · 13**, then no higher than a sourced grade list allows (`formula.cjs`).
+**step = cut(grade + spelling) at 3 · 5.5 · 8 · 10.5 · 13**, then **one step lower when the word is spelled as it sounds** (never below 2), then no higher
+than a sourced grade list allows (`formula.cjs`).
+
+The middle rule came that same evening, when the owner read the report: **"Omen is not hard"** and **"I still think there are too many words in champ
+level"**. A spelling level asks for a spelling. *omen*, *midrib*, *packhorse* are learned late and written as they are said.
+
+Every word also has a **kind**, from the trap reading below: 0 as it sounds · 1 one ordinary choice · 2 a real trap · **3 rare** (step 4 or later, met less
+than about once in thirty million words, on no bee level's list, not one of the borrowed words). `SB_BAND.of(w)` is the step, `SB_BAND.kind(w)` the kind.
 
 | step | | asked on |
 |---|---|---|
@@ -12,13 +19,20 @@ proposed by the artifact and ensure that these changes are reflected across". Si
 | 2 | Everyday | Medium at 8–10 · Easy at 11–13 |
 | 3 | Stretch | Hard at 8–10 · Medium at 11–13 · Easy at 14–18 |
 | 4 | Tricky | Champ at 8–10 · Hard at 11–13 · Medium at 14–18 |
-| 5 | Expert | Champ at 8–10 and 11–13 · Hard at 14–18 |
-| 6 | Championship | Champ at 11–13 and 14–18 |
+| 5 | Expert | Champ at 11–13 · Hard at 14–18 |
+| 6 | Championship | Champ at 14–18 |
+
+**A level is one step.** Easy and Medium ask kinds 0 to 2, **Hard asks 1 and 2, Champ only 2**, and no level deals a rare word (the Library, Search and its
+card still have it). That makes Champ a list a child can work through, about 2,100 to 2,500 words at each age, where it had been 18,600, 19,000 and 11,200.
+A small theme that cannot fill a level borrows from the next step with the same need first (Champ above, the others below), then lets the need go, never the rare rule.
+
+**An analogy asks for a meaning, not a spelling**, so analogy.js and add-more.cjs read `SB_BAND.mean(w)`, the step before the drop (*omen* is 3 there), and
+their Champ still spans two steps. wordband-data.js carries it as `m`, for the analogies' own words only.
 
 ## The ledger: `steps.tsv`
 
-One row a word, lower case: `word TAB grade read TAB trap read TAB grade used TAB spelling part`. "-" = the word was not read, and its grade is the
-model's. 21,671 words were read one by one against their card, by readers asked two questions and shown neither the old band nor any word list:
+One row a word, lower case, seven columns: `word TAB grade read TAB trap read TAB grade used TAB spelling part TAB trap used (0–3) TAB rare (r or -)`.
+"-" under a reading = nobody read it, and that number is the model's. 21,671 words were read one by one against their card, by readers asked two questions and shown neither the old band nor any word list:
 
 - **grade**: the US school grade in which most children first know what the word MEANS when they read or hear it, in the sense the card shows: 1 to 12,
   14 (college), 16 (specialists only). Judge the word, not how rare it is in print. A compound of two easy words that explains itself is easy.
@@ -33,10 +47,16 @@ with the reader, within one step 89% of the time. A plain -s, -ed or -ing form t
 **spelling part**, −1.6 to +3.5 grades: how surprising the letters are given the respelling (.4 × (bits − 6), at most 3.5), averaged with the trap
 where one was read (0 → −.3 · 1 → .5 · 2 → 1.7 · 3 → 3).
 
+**trap used** is the reader's, or for an unread word a second model's: gradient-boosted trees fitted to the 18,600 read words whose sounds are known, on
+which letters the sounds do not give away, doubled and silent letters, weak vowels, ending, origin and frequency. Held-out AUC .88 for "any choice at all" and
+.92 for "a real trap". At its cut, seven words in ten it calls a real trap are one by the reader too, and one in fifty is spelled as it sounds. The 3,600
+unread words nearest that cut on Hard, and every unread word on a nine- or a twelve-year-old's Champ, were then looked through by eye and 656 set by hand (a
+plain compound to 0, *certificates* to 1, *musically* to 1 as the readers have most -ically words); those rows carry a trap reading.
+
 ## Adding or changing a word
 
 1. Answer the two questions for the sense the card shows. Row: the word, grade, trap, the same grade again as "grade used", and the trap's number from the
-   line above as the spelling part. (`able 1 1 1 0.5`)
+   line above as the spelling part, the trap once more, and `-` (or `r` if hardly anyone has met it). (`able 1 1 1 0.5 1 -`)
 2. `node tools/wordband/build.cjs`: a served word or an analogy's word with no row stops it by name. Never give a word a row nobody read, and never edit
    `wordband-data.js`.
 3. Then `build-curriculum` → `build-feed` → `build-placement`, and `node tests/word-band.cjs`.

@@ -37,7 +37,7 @@ function paintedTileArt(world,h,eager){   /* eager: Home's first screen — a la
 }
 function tipLibraryCount(){ const T=window.SB_TIPS||{}; let n=0; Object.keys(T).forEach(k=>n+=T[k].length);
   const chs=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]).length; const ths=themeDefs().length;
-  let champ=0; try{ champ=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>4).length; }catch(e){}
+  let champ=0; try{ champ=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>3&&SB_BAND.kind(w)===2).length; }catch(e){}
   return n+chs+ths+champ; }
 const TIP_CAT_LABEL={trap:'Their pattern',atlas:'The Atlas',vocab:'Vocabulary',themes:'Theme Journeys',arcade:'The Arcade',advanced:'Advanced Pack',placement:'Finding their level',reengage:'Re-engage',consistency:'Consistency',difficult:'Hard words',memory:'Memory science',accuracy:'Accuracy',oral:'Oral rounds',written:'Written rounds',beeday:'Bee day',nerves:'Nerves',motivation:'Motivation',parenting:'Parenting',young:'Young spellers',plateau:'Plateau',review:'Review',coverage:'Coverage',origin:'Origins',pattern:'Patterns',champword:'Champion words',theme:'Themes',miss:'Their words'};
 function reportCardHTML(c){ c=c||active(); let R; try{ R=reportCard(c); }catch(e){ return ''; } const m=R.mastery, T=R.time, P=R.progress||{};

@@ -128,11 +128,18 @@ Records: **`tools/wordband/STEPS.md`** (the scale), **`tools/word-review/BORROWE
 **`tests/borrowed-words.cjs`**, **`tests/voice-new.cjs`**, `rewrite-cards`. This replaces every "band 1–4" of a WORD below; a record's `y` (1–9 rarity) is unchanged.
 - **Every served word has a STEP, 1 (first words) to 6 (championship)** = the school grade that knows it + how hard it is to spell, cut at 3 · 5.5 · 8 · 10.5 · 13.
   21,671 words were read one by one, the rest come from a model checked against them (one step off at most, nine times in ten). Ledger `tools/wordband/steps.tsv` →
-  `node tools/wordband/build.cjs` → `wordband-data.js`. **Never type a step in the page's file**; change the ledger's row and rebuild. An unlisted word is step 6.
+  `node tools/wordband/build.cjs` → `wordband-data.js`. **Never type a step in the page's file**; change the ledger's row and rebuild. An unlisted word is step 6 and rare.
+- **A SPELLING LEVEL ASKS FOR A SPELLING** (owner, the same evening, on the report: "Omen is not hard", "I still think there are too many words in champ
+  level"). A word spelled as it sounds stands one step lower (never below 2). Every word has a kind (`SB_BAND.kind`): 0 as it sounds, 1 one choice, 2 a real
+  trap, 3 rare. **Hard asks 1 and 2, Champ only 2, no level a 3.** Champ is about 2,100–2,500 words at each age (it was 11,000–19,000). A level is ONE step now.
+  A word the script asks for by name (`nextWords … {word}`, a rival's in the Mock Bee) is found on any step: triskaidekaphobia is two above a nine-year-old's Champ.
+- **Meaning is separate**: an analogy reads `SB_BAND.mean(w)`, the step before that drop, so its difficulty did not move. Never read `mean` for a spelling.
 - **A child's own step is what Medium asks**: 8–10 → 2 · 11–13 → 3 · 14–18 → 4 (the Atlas floor and the last 120 answers move it, never outside 2–4). **Easy** is the
-  step below, **Hard** the step above, **Champ** the two after that, **Auto** Easy's and Medium's. No level repeats another. The in-round climb takes the trickier or the
-  gentler half of the SAME level (`SB_BAND.pick`); a pool too small borrows the step below first, then one above, never two.
+  step below, **Hard** the step above, **Champ** the one after that, **Auto** Easy's and Medium's. No level repeats another. The in-round climb takes the trickier or the
+  gentler half of the SAME level (`SB_BAND.pick`); a pool too small borrows the step below first (Champ: above first), then one above, never two, and keeps the level's kind as long as it can.
 - Of the words most children of an age already know, Hard holds 4–6% and Champ none (it was up to 57% on a nine-year-old's Hard).
+- **Champ Dictation** ranks the whole library trickiest first, so it keeps the words on the level and then the trickier half of them (`hardOn`, gym.js). Never cut the
+  ranking first: its top 2,000 hold 136 words a nine-year-old's Champ may ask.
 - **Still on the old rarity `y`, on purpose**: the journey's stages, a theme's order, the "Word difficulty N of 9" page and placement.
 - **A test that needs a level's words loads `tests/lib/word-scale.cjs`** (the door's own rule over the real scale). Never write a rarity window in a test again.
 - **`borrowed.tsv` → `node tools/word-review/apply-borrowed.cjs` only ADDS.** Once a word is in, change its card through `rewrite.tsv`, its sentence through
