@@ -43,6 +43,8 @@ ok(U(true, [...all3('a'), ...all3('b'), { item: 'b', round: 2, verdict: 'fail', 
 ok(U(true, [...all3('a'), ...all3('b').map((r) => Object.assign(r, { sig: JSON.stringify(['antonym', 2, 'hot', 'cold', 'cool|a']) }))]).join() === 'b',
   'a pass for the item as it USED to be (its sig) does not count for the item as it is now');
 ok(U(true, [...all3('a'), ...all3('b').map((r) => Object.assign(r, { sig: JSON.stringify(items.b) }))]).length === 0, 'three passes on every item, sig matching: it ships');
+ok(U(true, [...all3('a'), ...all3('b').map((r) => Object.assign(r, { sh: R.sigHash(items.b) }))]).length === 0 && U(true, [...all3('a'), ...all3('b').map((r) => Object.assign(r, { sh: R.sigHash(items.a) }))]).join() === 'b',
+  'a short row (more-review.tsv) counts for the item it was read as, and for no other');
 ok(U(true, []).length === 2 && U(false, []).length === 0, 'no ledger is zero passes; gated, nothing is reachable to need one');
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good');

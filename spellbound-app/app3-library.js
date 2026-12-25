@@ -1093,7 +1093,7 @@ function viewConceptList(){
 }
 function b2Idx(){
   const src = (window.SB_DATA && SB_DATA.nsf) || [];
-  const key = src.length + '|' + (window.SB_HOM?1:0) + (window.SB_WVOICE?1:0) + (window.SB_SCRIPPS?1:0);
+  const key = src.length + '|' + (window.SB_HOM?1:0) + (window.SB_WVOICE?1:0) + (window.SB_SCRIPPS?1:0) + (SB_BAND.ready()?1:0);
   if (_b2Idx && _b2Idx.key === key) return _b2Idx;
   const W=[], Y=[], L=[], O=[], P=[], C=[], NT=[], TG=[], REC=[], SY=[], FL=[], F=[], DF=[], BP=[];
   /* the sound tables and the voice manifest arrive on the lazy queue, so the index
@@ -1119,9 +1119,7 @@ function b2Idx(){
     if(!/^[a-z][a-z]*$/.test(s) || s.length<3) continue;   // no proper nouns, no fragments
     W.push(s); Y.push(w.y||3); L.push(s.length); REC.push(w);
     FL.push(s.charCodeAt(0)-97);
-    /* the two real bands. spellDiff memoises its trickAnal on the record (w._tk),
-       so this costs one pass here and nothing on every later re-count. */
-    DF.push(b2Band(B2_DIFF, spellDiff(w)));
+    DF.push(SB_BAND.of(w)-1);          // the word's step, the same one every game reads
     BP.push(b2Band(B2_ODDS, +w.bp||0));
     /* syllables: the sy field is dot-separated ("aar.on"); the respelling's hyphens
        are the fallback, and a word with neither counts as one */
@@ -1163,15 +1161,14 @@ const B2_SIZES = [10,15,20,25,30,50,100,250];
 
    The builder used to offer a "Spelling level" facet labelled with the app's own
    rank names. It filtered on `y`, which is RARITY, not spelling difficulty —
-   this file's own header says so ("rarity `y` and length are minor terms") and
-   `corpusSlice` by `y` is what "puts dictionary tail on a championship stage".
+   this file's own header says so ("rarity `y` and length are minor terms").
    So the facet promised a spelling level and delivered a frequency band under a
    game name. Two honest facets replace it, both from data the app already trusts:
 
-     diff  spellDiff(w) — trickiness-dominant, the key this file tells every new
-           difficulty ramp to use. Edges are the measured quintiles of the served
-           corpus (32.5 / 42 / 50 / 60.5 over a 6.5–128 range), so each band is
-           about a fifth of the library rather than a guess.
+     diff  the word's STEP (SB_BAND, 24 Dec 2026): how early children know it plus how
+           hard it is to spell — the one scale the games' levels, the feed and the
+           printed lists read. It was spellDiff's quintiles, whose "Hard" was full of
+           easy words.
      odds  `bp`, the bee-probability score already shown on every word card as
            beeOdds() dots — but never filterable until now. Its edges are NOT
            quintiles: the distribution piles 88% of the corpus into 20–40, and the
@@ -1180,12 +1177,7 @@ const B2_SIZES = [10,15,20,25,30,50,100,250];
            makes it trustworthy: mean bp runs Open 30.8 → Primary 39.4 →
            Junior 48.1 → Advanced 54.2 → Senior 65.1 → North South Finals 71.1.
 --------------------------------------------------------------------------- */
-const B2_DIFF = [
-  { lab:'Gentle',      hi:32.5 },
-  { lab:'Steady',      hi:42   },
-  { lab:'Testing',     hi:50   },
-  { lab:'Hard',        hi:60.5 },
-  { lab:'Brutal',      hi:1e9  }];
+const B2_DIFF = ['First words','Everyday','Stretch','Tricky','Expert','Championship'].map(lab=>({lab}));   // steps 1–6
 const B2_ODDS = [
   { lab:'Long shot',   hi:40  },
   { lab:'Sometimes',   hi:55  },
@@ -1355,7 +1347,7 @@ function b2Pick(){
   const a=hits.slice();
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
   const cut=(S.size==='all')?a:a.slice(0,S.size);
-  return cut.map(i=>X.REC[i]).sort((p,q)=>((p.y||3)-(q.y||3))||(String(p.w).length-String(q.w).length)||String(p.w).localeCompare(String(q.w)));
+  return cut.map(i=>X.REC[i]).sort((p,q)=>SB_BAND.of(p)-SB_BAND.of(q)||((p.y||3)-(q.y||3))||(String(p.w).length-String(q.w).length)||String(p.w).localeCompare(String(q.w)));
 }
 /* how many Levels a list of n words becomes on the way to mastery */
 function bldLevels(n){ return n<=WORK_MAX?1:Math.max(2,Math.min(24,Math.round(n/50))); }
@@ -1406,7 +1398,7 @@ function viewBuilder(){
     </button>
     ${on?`<div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 13px">${body}</div>`:''}</div>`; };
 
-  /* 1 · the two spelling bands (see B2_DIFF / B2_ODDS for why these and not `y`) */
+  /* 1 · the word's step and its bee odds (see B2_DIFF / B2_ODDS for why these and not `y`) */
   const cDiff=b2Counts('diff',B2_DIFF.length);
   const diffChips=B2_DIFF.map((b,i)=>({b,i,c:cDiff[i]})).filter(x=>x.c||b2Has('diff',x.i))
     .map(x=>chip('diff',x.i,x.b.lab,x.c,b2Has('diff',x.i))).join('');
@@ -1533,7 +1525,7 @@ function viewBuilder(){
         <h2 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0;font-weight:800">Build from</h2></div>
       ${nSel?`<button data-act="b2Clear" style="display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--action,var(--accent));font-weight:800;font-size:12px;padding:0">${iconSVG('x',13)} Clear ${nSel}</button>`:''}
     </div>
-    ${sec('diff','How hard to spell', B.diff.length?B.diff.length+' chosen':'any', diffChips, B.diff.length)}
+    ${sec('diff','How hard', B.diff.length?B.diff.length+' chosen':'any', diffChips, B.diff.length)}
     ${sec('odds','How likely at a bee', B.odds.length?B.odds.length+' chosen':'any', oddsChips, B.odds.length)}
     ${sec('size','How many words', B.size==='all'?'every match':B.size+' words', sizeChips)}
     ${sec('wl','Word length', (B.wlmin>3||B.wlmax<24)?(B.wlmin+'–'+(B.wlmax>=24?'24+':B.wlmax)+' letters'):'any', lenBody, (B.wlmin>3||B.wlmax<24))}
@@ -1989,20 +1981,20 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
     const full=(w.d&&w.d.length>3)?w:(idx[k]||w); all.push(full); }
   const total=all.length;
   const q=(S.lvQuery||''); const yf=(S.lvY||'');
-  let list=all.filter(w=>(!yf||String(w.y||3)===yf) && (!q||((w.w||'')+' '+(w.d||'')+' '+(w.h||'')+' '+(w.o||'')).toLowerCase().includes(q)));
-  // sort by difficulty then alpha for a stable, studyable order
-  list=list.slice().sort((a,b)=>((a.y||3)-(b.y||3))||String(a.w).localeCompare(String(b.w)));
+  let list=all.filter(w=>(!yf||String(SB_BAND.of(w))===yf) && (!q||((w.w||'')+' '+(w.d||'')+' '+(w.h||'')+' '+(w.o||'')).toLowerCase().includes(q)));
+  // by step (wordband.js), then how rare, then alpha: a stable, studyable order
+  list=list.slice().sort((a,b)=>SB_BAND.of(a)-SB_BAND.of(b)||((a.y||3)-(b.y||3))||String(a.w).localeCompare(String(b.w)));
   const shown=Math.min(S.lvShown||80, list.length);
   const mastered=(w)=>!!state.luMastered[nkey(w.w)];
   const yPill=(v,l)=>`<button data-act="lvY" data-arg="${v}" style="padding:7px 12px;border-radius:999px;font-weight:800;font-size:12.5px;${yf===String(v)?'background:var(--accent);color:#fff;box-shadow:var(--edge)':'background:var(--surface2);color:var(--muted);border:1px solid var(--line)'}">${l}</button>`;
-  const ylevels=[...new Set(all.map(w=>w.y||3))].sort();
-  const cards=list.slice(0,shown).map(w=>{ const done=mastered(w); const y=w.y||3;
+  const ylevels=[...new Set(all.map(w=>SB_BAND.of(w)))].sort();
+  const cards=list.slice(0,shown).map(w=>{ const done=mastered(w); const y=SB_BAND.of(w);
     return `<div style="background:var(--paper,var(--bg2));border:1px solid ${done?'var(--good,#1f9d57)':'var(--line)'};border-radius:14px;padding:13px 15px">
       <div style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap">
         <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:18px;font-weight:800;letter-spacing:.01em">${esc(w.w)}</span>
         ${w.p?`<span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);font-weight:700">${esc(w.p)}</span>`:''}
         <button data-act="lvSay" data-arg="${escA(w.w)}" title="Hear it" style="width:28px;height:28px;border-radius:8px;background:var(--chip);color:var(--accent);display:grid;place-items:center">${iconSVG('volume',14)}</button>
-        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px">${done?`<span style="font-size:11px;font-weight:800;color:var(--good,#1f9d57)">✓ mastered</span>`:''}<span style="font-size:11px;font-weight:800;color:var(--muted);font-family:var(--display);font-variant-numeric:tabular-nums">L${y}</span></span>
+        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px">${done?`<span style="font-size:11px;font-weight:800;color:var(--good,#1f9d57)">✓ mastered</span>`:''}<span style="font-size:11px;font-weight:800;color:var(--muted);font-family:var(--display);font-variant-numeric:tabular-nums">Step ${y}</span></span>
       </div>
       ${w.d?`<div style="font-size:13.5px;color:var(--text);margin-top:6px;line-height:1.45">${esc(w.d)}</div>`:''}
       <div style="font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:13px;flex-wrap:wrap">${w.o?`<span>${esc(w.o)}${w.ps?' · '+esc(w.ps):''}</span>`:''}${w.bp?`<span>bee-prob ${w.bp}</span>`:''}</div>
@@ -2014,7 +2006,7 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-family:var(--display);font-weight:800;font-size:18px">${esc(label)}</span><span style="font-size:12px;color:var(--muted);font-weight:700">${fmtN(total)} words</span><button data-act="closeListView" style="margin-left:auto;width:32px;height:32px;border-radius:9px;background:var(--surface2);color:var(--muted);font-weight:800;font-size:16px">✕</button></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <input data-inp="lvSearch" data-fkey="lvSearch" value="${escA(q)}" placeholder="Search words, meanings, hints…" autocomplete="off" style="flex:1;min-width:160px;padding:9px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px;outline:none">
-          ${ylevels.length>1?('<div style="display:flex;gap:6px;flex-wrap:wrap">'+yPill('','All')+ylevels.map(y=>yPill(y,'L'+y)).join('')+'</div>'):''}
+          ${ylevels.length>1?('<div style="display:flex;gap:6px;flex-wrap:wrap">'+yPill('','All')+ylevels.map(y=>yPill(y,'Step '+y)).join('')+'</div>'):''}
         </div>
       </div>
       <div style="flex:1;overflow-y:auto;padding:14px clamp(14px,4vw,26px) 30px">

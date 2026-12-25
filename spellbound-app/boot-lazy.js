@@ -73,9 +73,9 @@
        the door of every screen that shows a card. voice/pipeline/split-sentences.js writes it. */
     sents: 'words-data-s.js',
     words2: 'words-data-2.js',          // the rest of the core library (32,944 words)
-    /* THE WORD BANDS (the 4.5 brief, P1.1): every served word's band 1–4, cut by tools/wordband/build.cjs. Read only
-       through wordband.js (SB_BAND, a boot script — the model and each record's own ceiling); every game's group
-       and the feed's bring it, so a game never draws on the ceiling alone. 75 KB gzipped, never on the first screen. */
+    /* THE WORD SCALE (the 4.5 brief, P1.1; six steps since 24 Dec 2026): every served word's step, cut by
+       tools/wordband/build.cjs. Read only through wordband.js (SB_BAND, a boot script); every game's group, the
+       feed's, the Library's and the Word Gym's bring it. Never on the first screen. */
     wordband: 'wordband-data.js',
     lore: 'words-lore.js',              // etymology + memory hint, merged onto SB_DATA
     concepts: 'concepts-data.js',       // the 121-chapter course
@@ -273,19 +273,20 @@
     scrShared: ['words1', 'scrShared'],
     /* the Library (a concept's lock is its Atlas stop: SB_TRAIL_OPEN / TAUGHT), the Word Gym (a drill reports to its stop:
        SB_TRAIL_BEST / WHERE / SETS / PRACTICED) and the report card read the Atlas's code and curriculum (P1.13 step 3) */
-    scrLib: ['words1', 'scrShared', 'scrLib', 'trail', 'trailCode'],
+    scrLib: ['words1', 'wordband', 'scrShared', 'scrLib', 'trail', 'trailCode'],
     /* the Word Finder draws without the word tier (its KICK brings the words while it is open, and every library word
        comes from the lettered chunks): a child can type the moment its code is in (tests/dictionary.cjs times it) */
     scrFinder: ['scrShared', 'scrLib'],
-    scrGym: ['words1', 'scrShared', 'scrGym', 'trail', 'trailCode'],
-    scrGrown: ['words1', 'scrShared', 'tips', 'scrGrown', 'trail', 'trailCode'],
-    scrGames: ['words1', 'scrShared', 'scrGames'],
+    scrGym: ['words1', 'wordband', 'scrShared', 'scrGym', 'trail', 'trailCode'],
+    scrGrown: ['words1', 'wordband', 'scrShared', 'tips', 'scrGrown', 'trail', 'trailCode'],
+    scrGames: ['words1', 'wordband', 'scrShared', 'scrGames'],
     scrMe: ['scrShared', 'scrMe'],
     /* the first screen a child sees, so it stands on app3.js alone: nothing it draws is in app3-shared.js (app3-split §4) */
     scrSimple: ['scrSimple'],
     /* the walk reads the stop (trail, trailCode), its narrated chapter (concepts, cscript), the sentences it speaks and the
-       rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's */
-    scrWalk: ['words1', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
+       rulebook its miss panel's tip comes from; its sheet of clothes is Bee Simple's. The Coach's "Beat it" walks words of the
+       child's own steps (wordband): without them it dealt the easiest words of the road, rev and art */
+    scrWalk: ['words1', 'wordband', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
     scrLists: ['words1', 'scrShared', 'scrSimple', 'scrLists'],
     /* the swipe cards deal from My Feed (its engine and its list of card files), the walk's tricky letters and the next stop's words */
     scrSwipe: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'scrWalk', 'feedEngine', 'feedMeta', 'feedView', 'wordband', 'scrSwipe'],

@@ -456,8 +456,9 @@ const VOICE = new Set(String(vw.SB_WVOICE || '').split('|').filter(Boolean));
 let voicedLive = 0; for (const k of live) if (VOICE.has(k)) voicedLive++;
 ok(FACTS.library % 5000 === 0 && FACTS.library < live.size && live.size - FACTS.library < 5000,
   `the LIBRARY claim is the live library's floor to 5,000s — over ${FACTS.library} for ${live.size} words`);
-ok(FACTS.voiced % 1000 === 0 && FACTS.voiced < voicedLive && voicedLive - FACTS.voiced < 1000,
-  `the VOICE claim is the floor to 1,000s of the library words with a recorded clip — over ${FACTS.voiced} for ${voicedLive} of ${VOICE.size} clips`);
+/* the floor to 1,000s, or the library's own printed figure where that is lower (24 Dec 2026: 126,192 voiced words beside a library that says "over 125,000") */
+ok(FACTS.voiced < voicedLive && FACTS.voiced === Math.min(Math.floor((voicedLive - 1) / 1000) * 1000, FACTS.library),
+  `the VOICE claim is the floor to 1,000s of the library words with a recorded clip, never above the library's own figure — over ${FACTS.voiced} for ${voicedLive} of ${VOICE.size} clips`);
 ok(FACTS.voiced <= FACTS.library, 'and the voice never claims more than the library holds');
 /* every surface prints them through SB_COUNT — no typed library or voice figure is left */
 const typedFig = /\b\d{3},000(-word| words?\b| ·)/;

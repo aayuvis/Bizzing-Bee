@@ -14,7 +14,13 @@
       cache is deleted on activation;
    3. THEN THE NETWORK GOES — the context is set offline AND the server is shut — and a
       reload still boots to Home with the speller's name on it; the opening page boots too;
-   4. under file:// nothing is registered and nothing throws.
+   4. under file:// nothing is registered and nothing throws;
+   5. A DEPLOY (24 Dec 2026): a device that has the app opens it once after the stamp moved, and then it opens offline.
+      The new worker starts an empty cache as it drops the old one, and the page used to hand its files to the OLD one:
+      after every deploy the app did not open offline until the second visit. Proved by breaking: index.html without
+      its controllerchange line → "the new worker holds the page" and "offline, right after a deploy" both fail.
+      And the outgoing worker is given NO work: with the list handed to whatever worker was active, the new one was still
+      waiting to take over after 15 s in 3 runs of 6 (this check failed on it); 12 of 12 took over in under 2 s without.
    Run: node tests/offline-pwa.cjs                                                        */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -122,7 +128,25 @@ const pngSize = f => { const b = fs.readFileSync(f); return b.slice(1, 4).toStri
   await p3.goto('file://' + SRC + '/index.html'); await p3.waitForTimeout(3200);
   const fr = await p3.evaluate(async () => ({ sw: !!(navigator.serviceWorker && (await navigator.serviceWorker.getRegistrations()).length) })).catch(() => ({ sw: false }));
   ok(!fr.sw && !ferrs.length, 'under file:// no worker is registered and nothing throws' + (ferrs.length ? ' — ' + ferrs[0] : ''));
-  await c2.close(); await b.close();
+  await c2.close();
+
+  /* ---- 5. a deploy, one visit, then no network ---- */
+  { let now = stamp; const s5 = await serve(SRC, { html: t => t.split('?v=' + stamp).join('?v=' + now) });
+    const dir5 = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-offline-deploy-'));   /* it reloads: a profile on disk, as above */
+    const c5 = await chromium.launchPersistentContext(dir5, { viewport: { width: 390, height: 844 }, executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
+    const p5 = c5.pages()[0] || await c5.newPage(); p5.on('pageerror', e => errs.push(e.message));
+    const holds = async v => { const t = Date.now(); let r = {}; while (Date.now() - t < 20000) {
+      r = await p5.evaluate(async v => { const has = (await caches.keys()).includes('bee-core-' + v), us = has ? (await (await caches.open('bee-core-' + v)).keys()).map(q => q.url) : [];
+        return { n: us.length, page: us.some(u => /\/(index\.html)?$/.test(u)), app3: us.some(u => u.includes('/app3.js?v=' + v)), ctrl: ((navigator.serviceWorker.controller || {}).scriptURL || '').endsWith('v=' + v) }; }, v).catch(() => ({}));
+      if (r.page && r.app3 && r.ctrl && r.n > 20) return r; await p5.waitForTimeout(400); } return r; };
+    await p5.goto(s5.url + 'index.html'); const h1 = await holds(stamp);
+    now = 'nextdeploy1'; await p5.reload({ waitUntil: 'load' }); const h2 = await holds(now);
+    ok(h1.page && h2.page && h2.app3 && h2.ctrl && h2.n > 20, `one visit after a deploy the new worker holds the page and its files (${JSON.stringify(h2)})`);
+    await c5.setOffline(true); await s5.close(); await p5.reload({ waitUntil: 'load' }).catch(e => errs.push('reload: ' + e.message)); await p5.waitForTimeout(3000);
+    const up = await p5.evaluate(() => ({ screen: typeof state !== 'undefined' && state.screen, v: window.SB_ASSET_V })).catch(e => ({ err: e.message }));
+    ok(up.screen === 'landing' && up.v === '?v=nextdeploy1', 'and offline, right after a deploy, the app opens (' + JSON.stringify(up) + ')');
+    await c5.close(); fs.rmSync(dir5, { recursive: true, force: true }); }
+  await b.close();
   const real = errs.filter(e => !/Failed to fetch|NetworkError|ERR_INTERNET_DISCONNECTED|net::/.test(e));
   ok(!real.length, 'no page errors' + (real.length ? ' — ' + real.slice(0, 3).join(' | ') : ''));
   console.log(fails ? `\n${fails} FAILED` : '\noffline and installable');

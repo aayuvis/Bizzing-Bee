@@ -178,10 +178,9 @@ function vocDeckWords(k){
     if(!cat) return [];
     /* hardest-first so a long list front-loads the words worth learning, then a stable
        order — vocBuildSet does the slicing and remembers what has been served */
-    return cat.words.slice().sort((a,b)=>(b.y||3)-(a.y||3)||a.w.localeCompare(b.w)); }
+    return cat.words.slice().sort((a,b)=>SB_BAND.of(b)-SB_BAND.of(a)||(b.y||3)-(a.y||3)||a.w.localeCompare(b.w)); }
   if(['easy','medium','hard','champ'].indexOf(k)>=0){
-    const r=diffRange(active(),k); const ws=corpusSlice(r[0],r[1],600);
-    return sample(ws, Math.min(VOC_SET,ws.length)); }
+    const ws=gameWordsD({needDef:true,level:k}); return sample(ws, Math.min(VOC_SET,ws.length)); }
   const pool=gameWordsD({needDef:true});
   if(k==='mix'){ const f=pickFresh(pool,VOC_SET); return f.length?f:sample(pool,Math.min(VOC_SET,pool.length)); }
   if(k.slice(0,3)==='th:'){ const ws=themeWords(k.slice(3)).filter(w=>w.d&&w.d.length>4); return sample(ws,Math.min(VOC_SET,ws.length)); }

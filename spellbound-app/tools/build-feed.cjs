@@ -320,7 +320,7 @@ fs.writeFileSync(path.join(DIR, 'feed-meta.js'), head + 'window.SB_FEED_META = '
   units: Object.fromEntries(Object.values(C.UNITS).map((u) => [u.id, u.level])), index: files.index, body: files.body }) + ';\n');
 
 const byKind = {}, byLevel = {}, byBand = {}; let agnostic = 0;
-kept.forEach((it) => { if (it.wb) { const k = it.level == null ? 0 : it.level; (byBand[k] = byBand[k] || [0, 0, 0, 0, 0])[it.wb]++; } });
+kept.forEach((it) => { if (it.wb) { const k = it.level == null ? 0 : it.level; (byBand[k] = byBand[k] || [0, 0, 0, 0, 0, 0, 0])[it.wb]++; } });
 kept.forEach((it) => { byKind[it.kind] = (byKind[it.kind] || 0) + 1; if (it.level == null) agnostic++; else byLevel[it.level] = (byLevel[it.level] || 0) + 1; });
 fs.writeFileSync(path.join(__dirname, 'feed-manifest.json'), JSON.stringify({ total: kept.length, agnostic, byKind,
   byLevel: LEVELS.map((l) => [l.n, l.name, byLevel[l.n] || 0]), wordCardsByBand: [0].concat(LEVELS.map((l) => l.n)).map((n) => [n, (byBand[n] || [0, 0, 0, 0, 0]).slice(1)]), stigmaDropped, nearDuplicatesDropped: nd.pairs.length, nearDuplicateExamples: nd.pairs.slice(0, 12),

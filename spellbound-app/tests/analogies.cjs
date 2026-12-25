@@ -145,7 +145,8 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     ok(held.miss && held.i === 0 && held.txt.toLowerCase().indexOf(q.d) >= 0 && /goes with|another way|different pair|word family|close/i.test(held.txt), 'a miss (by a tap) holds with the answer, its link and why the chosen word tempted');
     await pg.keyboard.press('Enter'); await W.until(pg, () => state.anl.run.i === 1, null, 4000);
     ok(true, 'Enter continues past a miss');
-    for (let i = 1; i < 8; i++) { await answer(pg, i < 5); await next(pg); }
+    /* a missed one comes back once in a practice, three questions on (Dec 2026): asked, never scored, so eight are still the round's eight */
+    for (let i = 1, seen = 1; (await run(pg)).phase !== 'done' && i < 20; i++) { const again = !!(await run(pg)).q.again; await answer(pg, again || seen < 5); if (!again) seen++; await next(pg); }
     await W.until(pg, () => state.anl.run && state.anl.run.phase === 'done', null, 6000);
     g = await run(pg);
     ok(g.right === 4 && g.paid === 0, `a practice round of ${g.right}/8 pays nothing (pay starts at the sixth right)`);
@@ -249,7 +250,7 @@ async function round(pg, rights) { const n = (await run(pg)).n;
       const grid = document.querySelector('.lib-grid').getBoundingClientRect(); return { h: bn.height, w: bn.width, shW: sh.width, under: bn.top >= sh.bottom - 1, aboveTiles: bn.bottom <= grid.top + 1 }; });
     ok(band.under && band.aboveTiles && Math.abs(band.w - band.shW) < 4 && band.h <= 96, `the Link Finder banner sits under the book shelf, as wide as it (${Math.round(band.w)}px) and thin (${Math.round(band.h)}px)`);
     await pg.click('.lib-anlband'); await W.until(pg, () => !!document.querySelector('.anl-tbox input'), null, 15000);
-    ok(/^#\/links$/.test(await pg.evaluate(() => location.hash)) && (await pg.evaluate(() => document.querySelectorAll('.anl-lcard').length)) === 9, 'it opens the Link Finder at #/links, with the nine links to browse');
+    ok(/^#\/links$/.test(await pg.evaluate(() => location.hash)) && (await pg.evaluate(() => document.querySelectorAll('.anl-lcard').length)) === (await pg.evaluate(() => SB_ANALOGY.lessons.length)), 'it opens the Link Finder at #/links, with every kind of link to browse');
     await pg.click('.anl-tbox input'); await pg.keyboard.type('bi'); await W.until(pg, () => document.querySelectorAll('.anl-sugs.typed .anl-sug').length > 0, null, 4000);
     const sugs = await pg.evaluate(() => [...document.querySelectorAll('.anl-sugs.typed .anl-sug')].map((x) => x.textContent));
     ok(sugs.length && sugs.every((w) => w.startsWith('bi')) && !(await pg.$('.anl-lcard')), 'typing suggests words that start with what was typed, and nothing else: ' + sugs.slice(0, 4).join(', '));

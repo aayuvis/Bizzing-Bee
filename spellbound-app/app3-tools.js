@@ -127,7 +127,7 @@ Object.assign(app, {
     if(last && last.k===k && (now-last.t)<400){ window._vtLastPlay=null; app.vtOk(k); return; }
     window._vtLastPlay={k:k,t:now};
     if(typeof WV_BAD!=='undefined' && WV_BAD.has(k)){ try{ if(typeof deviceSpeak==='function') deviceSpeak(k,0.9); }catch(e){} return; }  // blocklisted → device voice, exactly what the app plays
-    if(window._vtA){ try{window._vtA.pause();}catch(e){} } const a=new Audio('voice/w/'+String(k).replace(/[^a-z0-9]/g,'-')+'.mp3'); window._vtA=a; a.play().catch(()=>{ try{ if(typeof deviceSpeak==='function') deviceSpeak(k,0.9); }catch(e){} }); }catch(e){} },
+    if(window._vtA){ try{window._vtA.pause();}catch(e){} } const a=new Audio(wordClip(k)||'voice/w/'+String(k).replace(/[^a-z0-9]/g,'-')+'.mp3'); window._vtA=a; a.play().catch(()=>{ try{ if(typeof deviceSpeak==='function') deviceSpeak(k,0.9); }catch(e){} }); }catch(e){} },
   vtOk:(k)=>{ const f=vtLoad(); k=nkey(k); delete f.bad[k]; f.ok[k]=1; vtSave(f); try{ flash('✓ '+k+' sounds right'); }catch(e){} render(); },
   vtBad:(k)=>{ const f=vtLoad(); k=nkey(k); delete f.ok[k];
     if(f.bad[k] && !f.bad[k].h){ delete f.bad[k]; }      // ✗ again on an un-annotated flag = undo

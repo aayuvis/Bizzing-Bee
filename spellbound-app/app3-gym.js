@@ -818,11 +818,13 @@ function viewLevelUp(){
     ${S.coachCardView?'':wordsPanel}${body}${liveHeatmap(lw, {anon:S.luTab==='practice'})}</div>`;
 }
 /* ===================== Print a word list ===================== */
+/* easiest first: the word's step (wordband.js), then how rare it is, then how likely at a bee */
+const byStep=(a,b)=>SB_BAND.of(a)-SB_BAND.of(b)||((a.y||3)-(b.y||3))||((a.bp||0)-(b.bp||0))||a.w.localeCompare(b.w);
 function printDoc(key){ const p=(state.prn&&state.prn.inc)?state.prn:{inc:{w:1,p:1,d:1},page:'letter',scope:'level',sort:'level',size:'normal'};
   const inc=p.inc, page=p.page||'letter', scope=p.scope||'level', sort=p.sort||'level', compact=p.size==='compact';
   const c=active(); let words=(scope==='level'?listWords(key):listFullWords(key)).filter(w=>w&&w.w);
   if(sort==='alpha') words=words.slice().sort((a,b)=>a.w.localeCompare(b.w));
-  else if(sort==='diff') words=words.slice().sort((a,b)=>((a.y||3)-(b.y||3))||((a.bp||0)-(b.bp||0))||a.w.localeCompare(b.w));
+  else if(sort==='diff') words=words.slice().sort(byStep);
   const PRINT_CAP=2400; const total=words.length; if(words.length>PRINT_CAP) words=words.slice(0,PRINT_CAP);   // giant lists would hang the browser
   const label=listLabel(key).split(' · ')[0]; const sizes={letter:'letter',a4:'A4',a5:'A5'};
   const wide = inc.d || inc.s;                       // meanings or sentences need the full row
@@ -862,14 +864,14 @@ function printCards(key){ const p=(state.prn&&state.prn.inc)?state.prn:{inc:{w:1
   const scope=p.scope||'level', sort=p.sort||'level'; const c=active();
   let words=(scope==='level'?listWords(key):listFullWords(key)).filter(w=>w&&w.w);
   if(sort==='alpha') words=words.slice().sort((a,b)=>a.w.localeCompare(b.w));
-  else if(sort==='diff') words=words.slice().sort((a,b)=>((a.y||3)-(b.y||3))||((a.bp||0)-(b.bp||0))||a.w.localeCompare(b.w));
+  else if(sort==='diff') words=words.slice().sort(byStep);
   const CAP=400; const total=words.length; if(words.length>CAP) words=words.slice(0,CAP);
   const label=listLabel(key).split(' · ')[0]; const sizes={letter:'letter',a4:'A4',a5:'A5'};
-  const LC=(y)=>{ y=y||3; return y<=1?['#35B6E8','#1E8FC4']:y===2?['#6C7CF0','#4F5CD8']:y===3?['#9B5CF0','#7C3FD8']:y===4?['#E45CB0','#C43A92']:y===5?['#F0913C','#D4711C']:['#E8503E','#C43222']; };
+  const LC=(y)=>{ return y<=1?['#35B6E8','#1E8FC4']:y===2?['#6C7CF0','#4F5CD8']:y===3?['#9B5CF0','#7C3FD8']:y===4?['#E45CB0','#C43A92']:y===5?['#F0913C','#D4711C']:['#E8503E','#C43222']; };
   // a different avatar per card, picked deterministically from the word so it's stable
   const AVL=(window.SB_AVATARS&&SB_AVATARS.list)||[];
   const cardAv=(word)=>{ if(!AVL.length) return ''; let h=0; const s=String(word); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; const id=AVL[h%AVL.length].id; try{ return avatarSVG(id,46); }catch(e){ return ''; } };
-  const front=(w)=>{ const pron=w.p||w.sy||''; const cc=LC(w.y); const meta=[pron?esc(pron):'',w.ps?esc(w.ps):''].filter(Boolean).join(' · '); const av=cardAv(w.w);
+  const front=(w)=>{ const pron=w.p||w.sy||''; const cc=LC(SB_BAND.of(w)); const meta=[pron?esc(pron):'',w.ps?esc(w.ps):''].filter(Boolean).join(' · '); const av=cardAv(w.w);
     return `<div class="card front" style="--c1:${cc[0]};--c2:${cc[1]}">
       <div class="fbanner"><span class="cbox"></span><div class="fw">${esc(w.w)}</div>${meta?`<div class="fmeta">${meta}</div>`:''}</div>
       <div class="fbody">
@@ -1133,7 +1135,7 @@ const LIST_COVER={
   nsf_advanced:{c:'#7B52E0',c2:'#5E39C4',tex:'grid',hero:'Boss',tag:'Level'},
   nsf        :{c:'#C8901B',c2:'#A8760E',tex:'rings',hero:'Vault',tag:'Champion’s'},
   all        :{c:'#7B52E0',c2:'#5E39C4',tex:'cross',hero:'Hive',tag:Math.floor(SB_COUNT.library()/1000)+'k+ words'},
-  hardest    :{c:'#D6453A',c2:'#B8322A',tex:'cross',hero:'Beastly',tag:'Tier 6+'},
+  hardest    :{c:'#D6453A',c2:'#B8322A',tex:'cross',hero:'Beastly',tag:'Top step'},
   latin      :{c:'#7C5CFF',c2:'#6A47F5',tex:'stripes',hero:'Latin',tag:'Origin'},
   greek      :{c:'#13A892',c2:'#0E8A78',tex:'rings',hero:'Greek',tag:'Origin'},
   french     :{c:'#E8458C',c2:'#CC2E72',tex:'dots',hero:'French',tag:'Origin'},
@@ -1326,8 +1328,7 @@ function coachOrGone(){
 function challengePool(){ const c=active(); const key=state.challengeKey||activeListKey(); const band=state.chBand||'level';
   if(band==='level') return (curStage(c,key).words||[]).slice();
   if(band==='missed') return (state.missedWords||[]).concat((c.missed)||[]);
-  const tier={ easy:w=>(w.y||3)<=2, medium:w=>(w.y||3)===3, hard:w=>(w.y||3)===4, champion:w=>(w.y||3)>=5 }[band]||(()=>true);
-  return journeySorted().filter(w=>w&&w.w&&tier(w)); }
+  return SB_BAND.pick(c,journeySorted(),0,{level:band==='champion'?'champ':band,min:10}); }
 function challengeConfig(){ const S=state; const key=S.challengeKey||activeListKey(); const lvl=listStageIdx(active(),key)+1;
   const seg=(f,v,label,cur)=>`<button data-act="chSet" data-arg="${f}:${v}" style="flex:1;min-width:64px;padding:11px 8px;border-radius:10px;font-weight:800;font-size:13px;border:1px solid ${cur?'var(--accent)':'var(--line)'};${cur?'background:var(--accent);color:#fff':'background:var(--surface2);color:var(--text)'}">${label}</button>`;
   const fmtRow=`<div style="display:flex;gap:8px;margin-bottom:14px">${seg('fmt','count','🔢 Set number',S.chFmt==='count')}${seg('fmt','timed','⏱️ Beat the clock',S.chFmt==='timed')}</div>`;

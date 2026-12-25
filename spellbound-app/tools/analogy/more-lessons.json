@@ -1,0 +1,912 @@
+{
+ "v": "2026-12-24",
+ "lessons": [
+  {
+   "id": "young",
+   "title": "Grows into",
+   "ic": "sprout",
+   "rels": [
+    "young"
+   ],
+   "idea": "Some pairs are the same thing at two ages. A calf grows into a cow. An acorn grows into an oak. Dough turns into bread.",
+   "bridge": "{A} turns into {B}.",
+   "plain": "{A} turns into {B}.",
+   "spot": "Ask what the first word will be later on. If the second word is the answer, you have found the link.",
+   "trap": "Watch the order. The young one comes first here, so a parent beside its baby is the link the wrong way round. And another young animal is a trap: a calf does not turn into a foal.",
+   "near": [
+    "kind",
+    "part",
+    "opposite",
+    "made"
+   ],
+   "stems": [
+    [
+     "baby",
+     "adult",
+     null,
+     "opposite"
+    ],
+    [
+     "boy",
+     "man",
+     null,
+     "opposite"
+    ],
+    [
+     "girl",
+     "woman",
+     null,
+     "opposite"
+    ],
+    [
+     "seed",
+     "plant",
+     null,
+     "part made"
+    ],
+    [
+     "bulb",
+     "tulip",
+     null,
+     "part made"
+    ],
+    [
+     "ember",
+     "fire",
+     null,
+     "part made"
+    ],
+    [
+     "pup",
+     "seal",
+     null,
+     "kind"
+    ],
+    [
+     "larva",
+     "beetle",
+     null,
+     "kind"
+    ],
+    [
+     "village",
+     "city",
+     null,
+     "kind opposite"
+    ],
+    [
+     "cub",
+     "bear",
+     null,
+     "kind"
+    ],
+    [
+     "kitten",
+     "cat",
+     null,
+     "kind"
+    ],
+    [
+     "bud",
+     "flower",
+     null,
+     "part kind"
+    ]
+   ]
+  },
+  {
+   "id": "group",
+   "title": "One word for many",
+   "ic": "grid",
+   "rels": [
+    "group"
+   ],
+   "idea": "Some words name a whole group. A herd is a group of cattle. A choir is a group of singers. Each group has its own name.",
+   "bridge": "{A} is a group of {B}.",
+   "plain": "{A} is a group of {B}.",
+   "spot": "Say \"is a group of\" between the two words. The first word is always the group.",
+   "trap": "The place where they live or work is a trap. Bees live in a hive, but a group of bees is a swarm.",
+   "near": [
+    "part",
+    "kind",
+    "same"
+   ],
+   "stems": [
+    [
+     "class",
+     "pupils"
+    ],
+    [
+     "pile",
+     "leaves"
+    ],
+    [
+     "bundle",
+     "sticks"
+    ],
+    [
+     "club",
+     "members"
+    ],
+    [
+     "stack",
+     "plates"
+    ],
+    [
+     "forest",
+     "trees"
+    ],
+    [
+     "family",
+     "relatives",
+     null,
+     "same"
+    ],
+    [
+     "chain",
+     "links"
+    ],
+    [
+     "parade",
+     "marchers"
+    ],
+    [
+     "string",
+     "pearls"
+    ],
+    [
+     "team",
+     "players"
+    ],
+    [
+     "crew",
+     "sailors"
+    ]
+   ]
+  },
+  {
+   "id": "place",
+   "title": "What belongs where",
+   "ic": "home",
+   "rels": [
+    "place"
+   ],
+   "idea": "Some pairs are a place and what you find there. Bread comes from a bakery. Medicine is kept in a pharmacy.",
+   "bridge": "{A} is where you find {B}.",
+   "plain": "{A} is where you find {B}.",
+   "spot": "Say \"is where you find\" between the two words. The place always comes first.",
+   "trap": "Something you might see near the place is not enough. A garage may have a door and tools, but it is built for a car.",
+   "near": [
+    "part",
+    "made",
+    "kind"
+   ],
+   "stems": [
+    [
+     "zoo",
+     "animals"
+    ],
+    [
+     "farm",
+     "barn"
+    ],
+    [
+     "closet",
+     "coats"
+    ],
+    [
+     "school",
+     "classroom"
+    ],
+    [
+     "beach",
+     "sand",
+     null,
+     "made"
+    ],
+    [
+     "bank",
+     "money"
+    ],
+    [
+     "airport",
+     "airplanes"
+    ],
+    [
+     "fridge",
+     "milk"
+    ],
+    [
+     "purse",
+     "coins"
+    ],
+    [
+     "museum",
+     "paintings"
+    ],
+    [
+     "hospital",
+     "patients"
+    ],
+    [
+     "freezer",
+     "ice"
+    ],
+    [
+     "jail",
+     "prisoners"
+    ],
+    [
+     "nursery",
+     "babies"
+    ]
+   ]
+  },
+  {
+   "id": "does",
+   "title": "What it does",
+   "ic": "target",
+   "rels": [
+    "does"
+   ],
+   "idea": "Some pairs name a thing and the one action or sound that is all its own. Lions roar. Snakes slither. Clocks tick.",
+   "bridge": "To {B} is what {A} does.",
+   "plain": "To {B} is what {A} does.",
+   "spot": "Ask what the first word is known for doing. The second word is an action or a sound.",
+   "trap": "An action that belongs to another animal is the trap. A duck and an eagle both move, but only the eagle soars.",
+   "near": [
+    "use",
+    "who",
+    "same"
+   ],
+   "stems": [
+    [
+     "dog",
+     "bark"
+    ],
+    [
+     "rooster",
+     "crow"
+    ],
+    [
+     "pig",
+     "grunt"
+    ],
+    [
+     "rabbit",
+     "hop"
+    ],
+    [
+     "fish",
+     "swim"
+    ],
+    [
+     "star",
+     "shine"
+    ],
+    [
+     "balloon",
+     "float",
+     null,
+     "use"
+    ],
+    [
+     "singer",
+     "sing",
+     null,
+     "use"
+    ],
+    [
+     "kite",
+     "fly",
+     null,
+     "use"
+    ],
+    [
+     "ship",
+     "sail",
+     null,
+     "use"
+    ],
+    [
+     "wheel",
+     "spin",
+     null,
+     "use"
+    ],
+    [
+     "monkey",
+     "climb"
+    ],
+    [
+     "ball",
+     "bounce",
+     null,
+     "use"
+    ]
+   ]
+  },
+  {
+   "id": "worker",
+   "title": "Worker and tool",
+   "ic": "build",
+   "rels": [
+    "worker"
+   ],
+   "idea": "Many jobs have a tool that goes with them. A carpenter works with a hammer. A painter works with a brush.",
+   "bridge": "{A} works with {B}.",
+   "plain": "{A} works with {B}.",
+   "spot": "Say \"works with\" between the two words. The person comes first and the tool second.",
+   "trap": "What the worker makes, or where they work, is the trap. A baker makes bread and works in a kitchen, but the tool is the oven.",
+   "near": [
+    "part",
+    "same",
+    "kind"
+   ],
+   "stems": [
+    [
+     "writer",
+     "pencil"
+    ],
+    [
+     "drummer",
+     "drum"
+    ],
+    [
+     "skier",
+     "skis"
+    ],
+    [
+     "pilot",
+     "airplane"
+    ],
+    [
+     "cook",
+     "pan"
+    ],
+    [
+     "firefighter",
+     "hose"
+    ],
+    [
+     "knight",
+     "sword"
+    ],
+    [
+     "guitarist",
+     "guitar"
+    ],
+    [
+     "cowboy",
+     "rope"
+    ],
+    [
+     "butcher",
+     "knife"
+    ],
+    [
+     "golfer",
+     "club"
+    ],
+    [
+     "logger",
+     "saw"
+    ]
+   ]
+  },
+  {
+   "id": "maker",
+   "title": "People and their work",
+   "ic": "build",
+   "rels": [
+    "maker"
+   ],
+   "idea": "Some people are known by the thing they make or work on. A baker works on bread. A tailor works on a suit. A legislator works on laws.",
+   "bridge": "{A} works on {B}.",
+   "plain": "{A} works on {B}.",
+   "spot": "Ask what the person spends the day making or working on. The person comes first and the work second.",
+   "trap": "The tool they use, or the place they work, is the trap. A painter works with a brush, in a studio, but works on a painting.",
+   "near": [
+    "part",
+    "same",
+    "kind"
+   ],
+   "stems": [
+    [
+     "writer",
+     "story"
+    ],
+    [
+     "builder",
+     "house"
+    ],
+    [
+     "artist",
+     "painting"
+    ],
+    [
+     "cook",
+     "meal"
+    ],
+    [
+     "gardener",
+     "garden"
+    ],
+    [
+     "farmer",
+     "crops"
+    ],
+    [
+     "photographer",
+     "photo"
+    ],
+    [
+     "editor",
+     "book"
+    ],
+    [
+     "mechanic",
+     "engine"
+    ],
+    [
+     "programmer",
+     "software"
+    ],
+    [
+     "florist",
+     "bouquet"
+    ],
+    [
+     "novelist",
+     "novel"
+    ]
+   ]
+  },
+  {
+   "id": "measure",
+   "title": "What it measures",
+   "ic": "clock",
+   "rels": [
+    "measure"
+   ],
+   "idea": "Some words are there to measure one thing. A thermometer measures temperature. A mile measures distance.",
+   "bridge": "{A} measures {B}.",
+   "plain": "{A} measures {B}.",
+   "spot": "Ask what the first word counts or measures. The second word is the thing being measured.",
+   "trap": "A word from the same subject is the trap. A clock goes with a wall and an alarm, but what it measures is time.",
+   "near": [
+    "same",
+    "opposite",
+    "cause"
+   ],
+   "stems": [
+    [
+     "inch",
+     "length"
+    ],
+    [
+     "hour",
+     "time"
+    ],
+    [
+     "pound",
+     "weight"
+    ],
+    [
+     "cup",
+     "volume"
+    ],
+    [
+     "yard",
+     "distance"
+    ],
+    [
+     "stopwatch",
+     "time"
+    ],
+    [
+     "pint",
+     "volume"
+    ],
+    [
+     "scoreboard",
+     "points"
+    ],
+    [
+     "gram",
+     "weight"
+    ],
+    [
+     "meter",
+     "length"
+    ],
+    [
+     "ton",
+     "weight"
+    ]
+   ]
+  },
+  {
+   "id": "order",
+   "title": "First and next",
+   "ic": "swap",
+   "rels": [
+    "order"
+   ],
+   "idea": "Some pairs happen in order. Dawn comes before dusk. Planting comes before the harvest.",
+   "bridge": "{A} comes before {B}.",
+   "plain": "{A} comes before {B}.",
+   "spot": "Say \"comes before\" between the two words. If the order feels right, you have found the link.",
+   "trap": "Watch the order. The later one first is the same link the wrong way round. And something that happens at the same time is not the link.",
+   "near": [
+    "same",
+    "opposite",
+    "kind"
+   ],
+   "stems": [
+    [
+     "lunch",
+     "dinner"
+    ],
+    [
+     "winter",
+     "spring"
+    ],
+    [
+     "first",
+     "second"
+    ],
+    [
+     "egg",
+     "chick"
+    ],
+    [
+     "dawn",
+     "noon"
+    ],
+    [
+     "practice",
+     "game"
+    ],
+    [
+     "afternoon",
+     "evening"
+    ],
+    [
+     "breakfast",
+     "lunch"
+    ],
+    [
+     "lightning",
+     "thunder"
+    ],
+    [
+     "november",
+     "december"
+    ],
+    [
+     "question",
+     "answer",
+     null,
+     "opposite"
+    ],
+    [
+     "october",
+     "november"
+    ],
+    [
+     "spring",
+     "summer"
+    ]
+   ]
+  },
+  {
+   "id": "cause",
+   "title": "Cause and effect",
+   "ic": "zap",
+   "rels": [
+    "cause"
+   ],
+   "idea": "One thing makes the other happen. A spark leads to a fire. Exercise leads to fitness.",
+   "bridge": "{A} leads to {B}.",
+   "plain": "{A} leads to {B}.",
+   "spot": "Say \"leads to\" between the two words. The cause always comes first.",
+   "trap": "Something that stops it, or fixes it, is the trap. Medicine goes with a virus, but a virus leads to an illness.",
+   "near": [
+    "same",
+    "opposite",
+    "kind"
+   ],
+   "stems": [
+    [
+     "snow",
+     "slush"
+    ],
+    [
+     "smile",
+     "friendship"
+    ],
+    [
+     "cold",
+     "shiver"
+    ],
+    [
+     "fall",
+     "bruise"
+    ],
+    [
+     "study",
+     "success"
+    ],
+    [
+     "cut",
+     "bleeding"
+    ],
+    [
+     "wind",
+     "waves"
+    ],
+    [
+     "onion",
+     "crying"
+    ],
+    [
+     "fire",
+     "ash"
+    ],
+    [
+     "sugar",
+     "cavity"
+    ],
+    [
+     "sun",
+     "warmth"
+    ],
+    [
+     "race",
+     "sweat"
+    ]
+   ]
+  },
+  {
+   "id": "lack",
+   "title": "Something missing",
+   "ic": "minus",
+   "rels": [
+    "lack"
+   ],
+   "idea": "Some words mean that a thing is missing. Darkness is a lack of light. Silence is a lack of sound.",
+   "bridge": "{A} is a lack of {B}.",
+   "plain": "{A} is a lack of {B}.",
+   "spot": "Say \"is a lack of\" between the two words. The second word is the thing that is not there.",
+   "trap": "A word that means the same as the first is the trap. Gloom is close to darkness, but darkness is a lack of light.",
+   "near": [
+    "same",
+    "cause",
+    "kind"
+   ],
+   "stems": [
+    [
+     "emptiness",
+     "contents"
+    ],
+    [
+     "loneliness",
+     "company"
+    ],
+    [
+     "sadness",
+     "joy"
+    ],
+    [
+     "weakness",
+     "strength"
+    ],
+    [
+     "shyness",
+     "confidence"
+    ],
+    [
+     "rudeness",
+     "manners"
+    ],
+    [
+     "shade",
+     "sunlight"
+    ],
+    [
+     "fear",
+     "bravery"
+    ],
+    [
+     "messiness",
+     "neatness"
+    ],
+    [
+     "tiredness",
+     "energy"
+    ],
+    [
+     "dryness",
+     "water"
+    ]
+   ]
+  },
+  {
+   "id": "trait",
+   "title": "Known for being",
+   "ic": "star",
+   "rels": [
+    "trait"
+   ],
+   "idea": "Some pairs give a thing and the word that describes it best. A desert is arid. A miser is stingy. Steel is strong.",
+   "bridge": "{A} is known for being {B}.",
+   "plain": "{A} is known for being {B}.",
+   "spot": "Ask for the one word that always fits the first one. The second word is a describing word.",
+   "trap": "A word that could be true some of the time is the trap. A judge may be old or kind, but a judge has to be impartial.",
+   "near": [
+    "same",
+    "opposite",
+    "kind"
+   ],
+   "stems": [
+    [
+     "snow",
+     "white"
+    ],
+    [
+     "fox",
+     "sly"
+    ],
+    [
+     "turtle",
+     "slow"
+    ],
+    [
+     "sun",
+     "hot"
+    ],
+    [
+     "giraffe",
+     "tall"
+    ],
+    [
+     "candy",
+     "sweet"
+    ],
+    [
+     "night",
+     "dark"
+    ],
+    [
+     "pillow",
+     "soft"
+    ],
+    [
+     "ghost",
+     "scary"
+    ],
+    [
+     "lamb",
+     "gentle"
+    ],
+    [
+     "mouse",
+     "quiet"
+    ],
+    [
+     "bee",
+     "busy"
+    ],
+    [
+     "king",
+     "royal"
+    ],
+    [
+     "grass",
+     "green"
+    ]
+   ]
+  },
+  {
+   "id": "about",
+   "title": "All about",
+   "ic": "book",
+   "rels": [
+    "about"
+   ],
+   "idea": "Many hard words from Latin and Greek are built around one simple idea. Feline is about cats. Solar is about the sun. Biology is about life.",
+   "bridge": "Think \"{B}\" when you see \"{A}\".",
+   "plain": "{A} is all about {B}.",
+   "spot": "Look for the root inside the long word. It names the thing the word is about.",
+   "trap": "A word that only sounds like the first one is the trap. Urban sounds like turban, but urban is all about the city.",
+   "near": [
+    "opposite",
+    "part",
+    "kind"
+   ],
+   "stems": [
+    [
+     "electrical",
+     "electricity"
+    ],
+    [
+     "poetic",
+     "poetry"
+    ],
+    [
+     "medical",
+     "medicine"
+    ],
+    [
+     "musical",
+     "music"
+    ],
+    [
+     "magical",
+     "magic"
+    ],
+    [
+     "national",
+     "nation"
+    ],
+    [
+     "tropical",
+     "tropics"
+    ],
+    [
+     "royal",
+     "king"
+    ],
+    [
+     "seasonal",
+     "seasons"
+    ],
+    [
+     "criminal",
+     "crime"
+    ],
+    [
+     "historical",
+     "history"
+    ],
+    [
+     "wooden",
+     "wood"
+    ],
+    [
+     "educational",
+     "education"
+    ]
+   ]
+  }
+ ],
+ "stops": {
+  "ponds": [
+   "part",
+   "young",
+   "does",
+   "place"
+  ],
+  "orchard": [
+   "group",
+   "trait",
+   "cause",
+   "opposite",
+   "order"
+  ],
+  "workshop": [
+   "worker",
+   "maker",
+   "same",
+   "measure",
+   "lack"
+  ],
+  "peaks": [
+   "about",
+   "trait",
+   "kind",
+   "cause"
+  ]
+ }
+}

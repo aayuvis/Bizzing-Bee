@@ -116,7 +116,7 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
       due: +document.querySelector('[data-tc-due]').dataset.tcDue, front: n.title, txt: document.querySelector('[data-tc-where]').innerText, wantBand: SB_BAND.child(active()).band, wantDue: homeDueWords(active()).length,
       objs: document.querySelectorAll('[data-tc-where] [data-tc-obj]').length }; });
     ok(/Meadow/.test(W.region) && W.txt.indexOf(W.front) >= 0 && +W.band === W.wantBand && W.due === W.wantDue && W.objs > 0,
-      `where Ahana is: ${W.region}, next "${W.front}", band ${W.band}, ${W.due} word(s) due again, ${W.objs} "I can…" line(s) of her region`);
+      `where Ahana is: ${W.region}, next "${W.front}", step ${W.band}, ${W.due} word(s) due again, ${W.objs} "I can…" line(s) of her region`);
     /* the door, spied on: what the pool handed back, word by word */
     await pg.evaluate(() => { window.__pool = new Set(); window.__calls = 0; const f = window.nextWords, P = f.pool;
       const g = function () { return f.apply(this, arguments); }; g.pool = function () { window.__calls++; const out = P.apply(this, arguments); (out || []).forEach((w) => window.__pool.add(String(w.w).toLowerCase())); return out; }; window.nextWords = g; render(); });

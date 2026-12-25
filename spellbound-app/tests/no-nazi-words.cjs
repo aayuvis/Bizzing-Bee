@@ -50,7 +50,7 @@ for (const [name, o] of [['lore', ctx.SB_LORE], ['synonyms', ctx.SB_SYN], ['alte
 const vw = new Set(String(ctx.SB_WVOICE || '').split('|'));
 const vbad = GONE.filter(w => vw.has(w));
 ok(vw.size > 1000 && vbad.length === 0, 'the voice index lists none of them' + (vbad.length ? ' — ' + vbad.join(' ') : ''));
-let clips = null; try { clips = cp.execSync('git ls-files voice/w', { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n'); } catch (e) {}
+let clips = null; try { clips = cp.execSync('git ls-files voice/w voice/n', { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n'); } catch (e) {}
 if (clips && clips.length > 1000) { const c = clips.filter(f => GONE_SET.has(path.basename(f, '.mp3').toLowerCase())); ok(c.length === 0, 'no recorded clip of them is in the repo' + (c.length ? ' — ' + c.join(' ') : '')); }
 else console.log('  skip clips: no git index here (a deploy tree)');
 const tq = trivia.filter(q => TEXT.test(JSON.stringify(q))).map(q => q.id);

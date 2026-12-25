@@ -91,7 +91,6 @@ function sbsToday(c){
       <div class="sbs-learn-t"><span class="sbs-tag">${walk ? 'You are half way through' : 'Up next to learn'}</span><b>${esc(walk ? walk.title : nx.title)}</b><span>${esc(sbsActName({ title: nx.act }))}</span></div>
       ${tenFirst || swipeFirst ? sbsBtn(go, 'simpleGo') : sbsGo(go, 'simpleGo', null, go + ': ' + (walk ? walk.title : nx.title))}</section>` : '';
   return `<div class="sbs-page">
-    ${sbsSky()}
     <p class="sbs-tag">Hi, ${esc(c.name || 'speller')}</p>
     ${sbsHead('Today')}
     ${window.SB_SHELL && SB_SHELL.fromHive ? `<section class="sbs-list">${sbsHive('Back to my day')}</section>` : ''}
@@ -118,8 +117,6 @@ function sbsWeek(c){ const t0 = weekStartTs(), D = [0, 0, 0, 0, 0, 0, 0], N = ['
   const all = D.reduce((x, y) => x + y, 0), top = Math.max(...D); if(!all) return '';
   return `<section class="sbs-block sbs-week"><div class="sbs-bt"><b class="sbs-wn">${all}</b><span>right ${all === 1 ? 'answer' : 'answers'} this week</span></div>
     <div class="sbs-bars" role="img" aria-label="${escA(N.slice(0, now + 1).map((d, i) => d + ' ' + D[i]).join(', '))}">${D.map((v, i) => `<span class="${i === now ? 'on' : ''}"><i style="height:${v ? Math.max(8, Math.round(v / top * 64)) : 4}px"></i><em>${N[i][0]}</em></span>`).join('')}</div></section>`; }
-/* the child's world, over the top of Today (the painting its card in the Shop wears) */
-const sbsSky = () => { const id = state.theme || 'spellbound'; return id !== 'spellbound' && WORLD_PLATE[id] ? `<img class="sbs-sky${/^(aurora|science|avatar|godly)$/.test(id) ? ' low' : ''}" src="app-art/wt/${escA(id)}.webp" alt="">` : ''; };
 
 /* the way back to the family's Hive: a row on Me, and on Today for a child who came from their day there (?from=hive) */
 const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn" data-door="hive" href="${escA(SB_SHELL.HIVE_URL)}">${sbsIc('hive', 18)}<span>${esc(t)}</span></a>` : '';
@@ -158,7 +155,7 @@ const sbsMark = (g) => g[0] === '*' ? sbsIc(g.slice(1), 28, 2.4).replace(/<rect.
 const sbsHex = (cls, inner, tag, chk) => { const f = (k) => chk ? `<circle class="${k}" cx="28" cy="32" r="23.5"/>` : `<path class="${k}" d="M28 4.3 52 18.2v27.6L28 59.7 4 45.8V18.2z"/>`;
   return `<span class="sbs-hex ${cls}${chk ? ' chk' : ''}"><svg viewBox="0 0 56 70" aria-hidden="true">${f('e') + f('f') + f('i')}<path class="s" d="M12 21.5 24 14.6"/><path class="d" d="M15.5 56v8M24 59v3M42 56v5"/></svg><span class="sbs-hi">${inner}</span><span class="sbs-bd">${tag}</span></span>`; };
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
-const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
+const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); if(s.length > 34) s = s.split(' & ')[0]; const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
 const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
 function sbsLearn(c){
@@ -178,8 +175,8 @@ function sbsLearn(c){
     if(n.now){ const on = half && half.uid === n.id; return `<div class="sbs-row sbs-now${side}" data-k="${n.k}">
       <button class="sbs-cell" data-act="simpleStop" data-arg="${n.k}" tabindex="-1" aria-hidden="true">${hex}</button>
       <div class="sbs-name"><b>${esc(name)}</b>${sbsGo(on ? 'Carry on' : 'Start', 'simpleStop', n.k, (on ? 'Carry on: ' : 'Start: ') + name)}</div></div>`; }
-    const say = name + (n.walked ? ' — walked. Walk it again' : !n.open ? ' — opens when the stop before it is walked' : '');
-    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b></span></button>`; }).join('');
+    const say = name + (n.walked ? ' — walked. Do the lesson again' : !n.open ? ' — opens when the stop before it is walked' : '');
+    return `<button class="sbs-row${side}${n.open ? '' : ' locked'}" data-act="simpleStop" data-arg="${n.k}" data-k="${n.k}"${n.open ? '' : ' aria-disabled="true"'} aria-label="${escA(say)}"><span class="sbs-cell">${hex}</span><span class="sbs-name"><b>${esc(name)}</b>${n.walked && n.open && !chk ? `<small>${sbsIc('retry', 14, 2.6)}Lesson again</small>` : ''}</span></button>`; }).join('');
   const regions = R.acts.map((a, i) => {
     const an = R.nodes.filter((n) => n.act === a.id), w = an.filter((n) => n.walked).length;
     const isHere = a.id === here, open = an.some((n) => n.open);
@@ -362,7 +359,6 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sbs-head .sbs-h{min-width:0}
 .sbs-seek{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border:0;border-radius:50%;background:var(--s-surf);color:var(--s-ink);cursor:pointer}
 .sbs-seek:focus-visible,.sbs-pill:focus-visible,.sbs-hit:focus-visible,.sbs-deck3:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
-.sbs-sky{display:block;width:100%;height:clamp(96px,18vw,168px);object-fit:cover;object-position:50% 50%;border-radius:22px}.sbs-sky.low{object-position:50% 100%}.sbs[data-sbs-look="dusk"] .sbs-sky{filter:brightness(.8)}
 .sbs-pills{display:flex;gap:8px}.sbs-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:220px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--s-surf2);color:var(--s-ink);font:800 18px/1 var(--s-text);cursor:pointer}
 .sbs-pill[aria-pressed="true"]{background:var(--s-ink);color:var(--s-bg)}
 .sbs-pile{align-items:stretch;gap:20px;padding:20px}.sbs-deck3{position:relative;flex:0 0 42%;max-width:300px;min-height:150px;padding:0;border:0;background:none;cursor:pointer}
@@ -413,10 +409,11 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
 .sbs-hex.now{--rim:var(--s-acc);--in:var(--s-surf);width:74px;height:92px}.sbs-now .sbs-cell{margin:0 -9px}.sbs-hav{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;overflow:hidden}.sbs-hav svg,.sbs-hav img{width:100%;height:100%}
 .sbs-now .sbs-bd{--o:0px;bottom:0;min-width:30px;height:28px;padding:0 6px;border-radius:14px;color:#2B1A08}.sbs-now .sbs-bd b{font-size:16px}.sbs-now .sbs-bd svg{width:18px;height:18px}
 .sbs-name{display:block;min-width:0;padding:9px 14px;border-radius:14px;background:var(--s-surf)}.sbs-name b{display:block;text-wrap:balance;font-size:17px;line-height:1.2;font-weight:800}
+.sbs-row .sbs-name:has(small){padding-top:6px;padding-bottom:6px}.sbs-name small{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1.1;font-weight:700;color:var(--s-muted)}.sbs-row.r .sbs-name small{justify-content:flex-end}
 .sbs-row.locked{cursor:default}.sbs-row.locked .sbs-name{background:color-mix(in srgb,var(--s-surf) 88%,var(--s-surf2))}.sbs-row.locked .sbs-name b{color:var(--s-muted);font-weight:700}
 .sbs-row.sbs-now{height:${SBS_NOW}px;cursor:default;z-index:2}.sbs-row.sbs-now .sbs-name{display:flex;flex-direction:column;gap:9px;padding:12px 12px 12px;border-radius:18px;text-align:left;box-shadow:0 6px 20px rgba(20,14,40,.18)}.sbs-row.sbs-now .sbs-name b{font-size:19px}
 .sbs-row.sbs-now .sbs-go{min-height:50px;padding:0 24px}
-@container (max-width:290px){.sbs-row .sbs-name.sbs-name{padding:7px 9px}.sbs-row .sbs-name.sbs-name b{font-size:15.5px}}
+@container (max-width:290px){.sbs-row .sbs-name.sbs-name{padding:7px 9px}.sbs-row .sbs-name.sbs-name:has(small){padding:4px 9px}.sbs-row .sbs-name.sbs-name b{font-size:15.5px}.sbs-name small{font-size:13px}}
 .sbs-row:focus-visible{outline:none}.sbs-row:focus-visible .sbs-name{outline:3px solid var(--s-acc);outline-offset:3px}
 @media (min-width:700px){.sbs-name b{font-size:19px}.sbs-row.sbs-now .sbs-name b{font-size:22px}}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-hex.now{animation:sbs-hop 2.4s ease-in-out infinite}}@keyframes sbs-hop{50%{transform:translateY(-6px)}}

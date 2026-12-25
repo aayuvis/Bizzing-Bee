@@ -11,7 +11,7 @@
      THE PICKER — Me shows every world the Shop has; an open one recolours the page at the tap, on every tab, in the walk's and
        the deck's frame, and at the next visit; a closed one opens the Shop's page and spends nothing; it is the full
        app's world too; bought frame, name plate and card background are on the child's card;
-     TEXT FITS the picker and the strip over Today: 360 · 390 · 1280, light and dusk, Large text, the easy font.
+     TEXT FITS the picker and Today: 360 · 390 · 1280, light and dusk, Large text, the easy font.
    Proved by breaking (each one line in a scratch root, SB_ROOT; every one failed): the old green, 4.38 to 1; a button colour light
      enough to lose its label; a closed world worn for nothing; the world left off the deck and the walk; the name plate not drawn.
    Run: node tests/simple-worlds.cjs */
@@ -63,9 +63,9 @@ const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', a
     const press = async (sel) => { await pg.locator(sel).scrollIntoViewIfNeeded(); if (vp.m) { await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); const r = await pg.locator(sel).boundingBox(); await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); } else { await pg.locator(sel).focus(); await pg.keyboard.press('Enter'); } };
     const bg = () => pg.evaluate(() => getComputedStyle(document.querySelector('.sbs')).backgroundColor), was = await bg(); await press('.sbs-world[data-arg="science"]'); await until(pg, () => state.theme === 'science', null, 5000); const now = await bg();
     ok(now !== was && await pg.evaluate(() => document.querySelector('.sbs').dataset.world === 'science' && document.querySelector('.sbs-world.on').dataset.arg === 'science'), `${tag}: an open world recolours the page at the ${vp.m ? 'tap' : 'key'} (${was} → ${now})`);
-    const all = []; for (const t of ['today', 'learn', 'review', 'explore']) { await pg.evaluate((t) => app.simpleTab(t), t); all.push(await bg()); } await pg.evaluate(() => app.simpleTab('today')); const sky = await pg.evaluate(() => (document.querySelector('.sbs-sky') || {}).src || '');
+    const all = []; for (const t of ['today', 'learn', 'review', 'explore']) { await pg.evaluate((t) => app.simpleTab(t), t); all.push(await bg()); } await pg.evaluate(() => app.simpleTab('today')); const top = await pg.evaluate(() => { const e = document.querySelector('.sbs-page').firstElementChild; return { t: e.innerText.trim(), img: e.tagName === 'IMG' || !!e.querySelector('img') }; });
     await pg.evaluate(() => app.openSwipe()); await until(pg, () => !!document.querySelector('.sw-top'), null, 20000); all.push(await bg()); await pg.evaluate(() => { app.simpleBack(); app.simpleGo(); }); await until(pg, () => !!document.querySelector('.wk-card'), null, 30000); all.push(await bg()); await pg.evaluate(() => app.simpleBack());
-    ok(all.every((x) => x === now) && /wt\/science/.test(sky), `${tag}: every tab, the deck and a walk wear it, and its painting stands over Today`);
+    ok(all.every((x) => x === now) && /^Hi, /.test(top.t) && !top.img, `${tag}: every tab, the deck and a walk wear it, and Today still opens on the greeting, no picture over it ("${top.t}")`);
     await pg.evaluate(() => app.simpleTab('me')); const lock = await pg.evaluate(() => document.querySelector('.sbs-world.locked').dataset.arg), coins = await pg.evaluate(() => active().coins); await press(`.sbs-world[data-arg="${lock}"]`); await until(pg, () => state.nav !== 'simple', null, 8000); await pg.waitForTimeout(500);
     const shop = await pg.evaluate(() => ({ nav: state.nav, theme: state.theme, coins: active().coins, hash: location.hash })); ok(/shop/.test(shop.nav + shop.hash) && shop.theme === 'science' && shop.coins === coins, `${tag}: a closed world opens the Shop and spends nothing (${shop.hash}, ${shop.coins} coins)`);
     await pg.evaluate(() => app.simpleBack()); const kept = await pg.evaluate(() => Object.assign({}, localStorage)); await ctx.close();

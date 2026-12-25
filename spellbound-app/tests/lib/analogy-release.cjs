@@ -20,9 +20,12 @@
    a wrong answer was swapped), the row does not count — a pass is for the item as it now stands. A missing or
    unreadable ledger is zero passes.
 
+   THE ANALOGIES ADDED IN DEC 2026 keep theirs in analogy-review/more-review.tsv, a line each: id, `sh` (the first 10 hex of the
+   sha1 of the item exactly as it was read, always required there), and the three rounds' verdicts. Same rule, same counting.
+
    Used by tests/analogy-release.cjs (node, the deploy's data gate) and tests/analogy-gate.cjs (browser). */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 
 /* the shipped scripts: every .js at the app's root (tests, tools and generated data folders are not the app's code) */
 function shippedJs(root) { return fs.readdirSync(root).filter((f) => /\.js$/.test(f) && fs.statSync(path.join(root, f)).isFile()); }
@@ -48,10 +51,16 @@ function loadItems(root) {
 }
 
 /* the ledger's rows, or [] when there is none (zero passes) */
+function loadMore(root) {
+  const f = path.join(root, 'analogy-review', 'more-review.tsv'); if (!fs.existsSync(f)) return [];
+  return fs.readFileSync(f, 'utf8').split('\n').filter((l) => l && l[0] !== '#').flatMap((l) => { const q = l.split('\t');
+    return [1, 2, 3].map((round) => ({ item: q[0], sh: q[1] || 'none', round, verdict: q[1 + round] || '' })); });
+}
+const sigHash = (it) => crypto.createHash('sha1').update(JSON.stringify(it)).digest('hex').slice(0, 10);
 function loadLedger(root) {
   const f = path.join(root, 'analogy-review', 'analogy-review.json');
   if (!fs.existsSync(f)) return { rows: [], missing: true };
-  try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); const rows = Array.isArray(j) ? j : (j && Array.isArray(j.rows) ? j.rows : []); return { rows, missing: false }; }
+  try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); const rows = Array.isArray(j) ? j : (j && Array.isArray(j.rows) ? j.rows : []); return { rows: rows.concat(loadMore(root)), missing: false }; }
   catch (e) { return { rows: [], missing: true, err: e.message }; }
 }
 
@@ -64,6 +73,7 @@ function passes(items, rows) {
     if (id == null || !items[id]) continue;
     const rd = +r.round; if (!(rd >= 1 && rd <= 3)) continue;
     if (r.sig != null && r.sig !== JSON.stringify(items[id])) continue;   // reviewed as something else: not this item's pass
+    if (r.sh != null && r.sh !== sigHash(items[id])) continue;
     last[id + '|' + rd] = String(r.verdict || '').trim().toLowerCase();
   }
   const out = {};
@@ -84,4 +94,4 @@ function check(root) {
   return { flag, items, ledger: led, bad, total: Object.keys(items).length };
 }
 
-module.exports = { readFlag, loadItems, loadLedger, passes, unreviewedReachable, check };
+module.exports = { sigHash, readFlag, loadItems, loadLedger, passes, unreviewedReachable, check };

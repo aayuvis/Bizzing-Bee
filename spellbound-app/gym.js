@@ -122,15 +122,15 @@
     return out; }
   /* Champ Dictation is Rapid Dictation's hard list: the 130k library ranked trickiest-first
      (advanced.js hardPool, read through ADV.pool()). The level picks a window of that ranking
-     (Champ is its top 2,000) and the tier moves it one step. */
+     (Champ is its top 2,000); the climb stays inside the level (SB_BAND.pick: its trickier or gentler half). */
   const CHAMP_WIN = { champ: [0, 2000], hard: [0, 6000], medium: [3000, 9000], easy: [6000, 12000] };
   function champDraw(level, tier, skip) { let P = []; try { if (W.ADV && typeof ADV.pool === 'function') P = ADV.pool() || []; } catch (e) {}
     if (!P.length) return draw(1, { level: 'champ', tier, skip });
-    const [lo, hi] = CHAMP_WIN[shiftLv(level, tier)];
+    const [lo, hi] = CHAMP_WIN[lvResolve(level)];
     let slice = P.slice(lo, hi).filter(w => typable(w) && !skip.has(K(w)));
-    /* the word bands (the 4.5 brief, P1.2): the hard list keeps only the words inside this child's window for the
-       level — a dictionary-tail word is band 4, so on Easy (band 1) nothing passes and the word comes through the
-       door below, never from the championship list */
+    /* the word scale (wordband.js): the hard list keeps only the words on this child's steps for the level — a
+       dictionary-tail word is step 6, so on Easy nothing passes and the word comes through the door below, never from
+       the championship list */
     try { if (W.SB_BAND && typeof SB_BAND.pick === 'function') slice = SB_BAND.pick(kid(), slice, 0, { level: lvResolve(level), tier: tier }) || []; } catch (e) {}
     if (!slice.length) return draw(1, { level: level, tier, skip });
     const pick = (typeof pickFresh === 'function' ? pickFresh(slice, 1) : slice.slice(0, 1));
@@ -235,8 +235,6 @@
     if (R.mode !== 'spot') setTimeout(() => { if (R && R.cur === w) say1(w.w); }, 220);
     live(R.mode === 'spot' ? 'Find the word that is spelt wrong.' : ('Word ' + (R.asked + 1) + (R.m.n ? ' of ' + R.m.n : '') + '. Listen, then spell it.')); }
 
-  /* the word level the next draw comes from, for the chip */
-  const tierLevel = () => R ? shiftLv(R.level, R.m.adapt ? R.tier : 0) : 'medium';
   function adapt(ok) { if (!R || !R.m.adapt) return;
     if (ok) { R.misses = 0; if (++R.streak >= 3) { R.streak = 0; R.tier = Math.min(1, R.tier + 1); } }
     else { R.streak = 0; if (++R.misses >= 2) { R.misses = 0; R.tier = Math.max(-1, R.tier - 1); } } }

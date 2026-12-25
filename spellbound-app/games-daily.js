@@ -137,7 +137,7 @@
   function pick(c, date, band) { var pool = fallbackPool(c); return pool.length ? pool[fnv(String(date) + '|' + band) % pool.length] : null; }
   function levelNow() { try { if (window.SB_LEVEL && typeof SB_LEVEL.get === 'function') return SB_LEVEL.get(KEY) || 'auto'; } catch (e) {} return 'auto'; }
   function bandFor(c, lvl) {
-    try { if (typeof diffRange === 'function') { var r = diffRange(c, lvl || 'auto'); return r[0] + '-' + r[1]; } } catch (e) {}
+    try { var r = SB_BAND.win(c, lvl || 'auto', 0); return r.lo + '-' + r.hi; } catch (e) {}
     return '1-3';
   }
   function today() { try { if (typeof todayKey === 'function') return todayKey(); } catch (e) {} var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }

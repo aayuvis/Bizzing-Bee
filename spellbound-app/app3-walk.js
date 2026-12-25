@@ -30,6 +30,14 @@
    the child's own record, c.walk: leave half way and Today says "Carry on". No word, clip or picture was made for it.
    Guard: tests/simple-walk.cjs.
 
+   A LESSON CAN ALWAYS BE DONE AGAIN (owner, 24 Dec 2026: "I like the way you have redesigned the lessons … there must just be a way for the
+   kids to go back to the stop and do the lesson again"). Until then a stop whose chapter was once read gave ten words and no lesson at all,
+   and nothing on the screen led back to it. Three doors now: a walked stop on the road says "Lesson again" and opens with its scenes, the
+   first of them with "Skip to the words" beside it (W.read, wkSkip); while a stop is being walked, "Lesson" stands in the frame's bar and plays
+   the scenes from the first, then the child is back on the very screen they left (W.les, wkLes, wkWords); and the end of the walk has "The
+   lesson again". A replay writes nothing: no step, no score, no coin. The bar's door is away while a word is typed (the lesson may show it),
+   while a right answer moves on, and while the word is "lesson" itself; its place is kept, so the comb never jumps.
+
    A TEST OF A CHILD'S OWN LIST IS TYPED ON THIS SCREEN (My lists, app3-lists.js; app3-shared.js ownPath): `state.wkAsk = 'list:<key>|<part>'`,
    where the part is a ten (t0, t1 …), a fifty (f0 …) or the words just missed (m, state.mlMiss). Nothing but typing: hear it, type it, the
    next one; a missed word is shown and does not come round again. Its record is c.lwalk, beside a stop's c.walk, so neither ever
@@ -231,8 +239,8 @@ function wkBuild(c, uid){ const P = window.SB_TRAIL_WALK && SB_TRAIL_WALK.stop(u
   let ws, steps;
   if(again){ ws = was.ws; steps = wkPlanAgain(ws, new Set(was.res.filter((r) => !r.ok).map((r) => r.w))); }
   else { ws = wkTen(c, P); if(ws.length < WK_N && !wkFull()) return 'words2'; if(ws.length < 4) return null; const title = P.title + ' ' + P.sub; ws.forEach((w) => { const g = wkGap(w.w, title); if(g) w.g = g; });
-    steps = wkPlan(ws, P.read && P.set > 0 ? 0 : wkScenes(P).length); }
-  c.walk = { uid, lap: P.lap, set: again ? was.set : P.set, act: P.act, title: P.title, ws, steps, i: 0, ph: '', res: [], met: [], got: [], coins: 0, at: Date.now(), done: 0 };
+    steps = wkPlan(ws, wkScenes(P).length); }
+  c.walk = { uid, read: P.read ? 1 : 0, lap: P.lap, set: again ? was.set : P.set, act: P.act, title: P.title, ws, steps, i: 0, ph: '', res: [], met: [], got: [], coins: 0, at: Date.now(), done: 0 };
   SB_TRAIL_WALK.begin(uid, c.walk.set); try{ save(); }catch(e){} return c.walk; }
 
 /* ------------------------------------------------------------------ ten words of the child's own list */
@@ -288,7 +296,7 @@ let _wkTalk = false;
 function wkHush(){ _wkTalk = false; try{ stopNarration(); }catch(e){} }
 /* the narrator's own recording of the scene, or the device's voice where there is none; when it ends, the Next button wakes */
 function wkNarrate(W, i){ wkHush(); if(state.sound === false) return; const P = wkStop(W), sc = wkScenes(P)[i]; if(!sc) return;
-  const at = W.i, end = () => { _wkTalk = false; const c = wkRec(); if(state.nav !== 'walk' || !c || c.i !== at) return;
+  const at = W.i, les = W.les, end = () => { _wkTalk = false; const c = wkRec(); if(state.nav !== 'walk' || !c || c.i !== at || c.les !== les) return;
     const b = document.querySelector('.wk-bee'); if(b) b.classList.remove('talk'); const n = document.querySelector('.wk .wk-next'); if(n) n.classList.add('wake'); };
   _wkTalk = true; const text = sc.an ? spokenScene(sc.an.scenes[i]) : sc.head + '. ' + sc.cap, clip = sc.an ? voiceClip(P.ch, i) : null;
   const tts = () => { if(canSpeak()) narrate(text, end); else end(); };
@@ -298,7 +306,7 @@ function wkNarrate(W, i){ wkHush(); if(state.sound === false) return; const P = 
     a.onended = end; a.onerror = no; const p = a.play(); if(p && p.catch) p.catch(no); }catch(e){ tts(); } }
 
 /* ------------------------------------------------------------------ moving */
-const wkStep = (W) => (W && !W.done ? W.steps[W.i] || null : null);
+const wkStep = (W) => (!W ? null : W.les != null ? ['sc', W.les] : W.done ? null : W.steps[W.i] || null);   /* the lesson played again stands over the step it was opened from */
 const wkWord = (W) => { const s = wkStep(W); return s && s[0] !== 'sc' ? W.ws[s[1]] : null; };
 const wkTyping = (W) => { const s = wkStep(W); return !!s && ((s[0] === 'sp' && W.ph === 'ask') || (s[0] === 're' && W.ph === 'ask')); };
 function wkLive(){ return state.nav === 'walk' && state.screen === 'app' && wkTyping(wkRec()); }
@@ -307,13 +315,13 @@ function wkEnter(W){ const s = wkStep(W); if(!s) return; W.err = 0; W.pick = nul
   W.ph = s[0] === 'bu' || s[0] === 'lo' || s[0] === 're' ? 'look' : 'ask'; if(s[0] === 'bu') W.put = 0; }
 /* what a step says when it appears */
 function wkArrive(){ const W = wkRec(), s = wkStep(W); if(!s || state.nav !== 'walk') return; const at = W.i, ph = W.ph;
-  setTimeout(() => { const X = wkRec(); if(state.nav !== 'walk' || state.settingsOpen || !X || X.i !== at || X.ph !== ph) return;
+  setTimeout(() => { const X = wkRec(), now = wkStep(X); if(state.nav !== 'walk' || state.settingsOpen || !now || X.i !== at || X.ph !== ph || now[0] !== s[0] || now[1] !== s[1]) return;
     if(s[0] === 'sc') wkNarrate(X, s[1]); else if(ph !== 'right' && ph !== 'miss') wkSay(X.ws[s[1]].w, X); }, 380);
   wkFocus(); }
 function wkFocus(){ setTimeout(() => { try{ const W = wkRec(); if(state.nav !== 'walk' || !W) return;
     const el = wkTyping(W) ? document.querySelector('[data-fkey="wkTyped"]') : W.ph === 'miss' || W.ph === 'got' ? document.querySelector('.wk .wk-next') : null; if(el && !el.disabled) el.focus({ preventScroll: el.tagName !== 'INPUT' }); }catch(e){} }, 60); }
 const wkSave = () => { try{ save(); }catch(e){} };
-function wkOn(){ const W = wkRec(); if(!W || W.done) return; wkHush();
+function wkOn(){ const W = wkRec(); if(!W || W.done || W.les != null) return; wkHush();
   const s = wkStep(W); if(s && s[0] === 'sc' && !W.steps.slice(W.i + 1).some((x) => x[0] === 'sc')) try{ SB_TRAIL_WALK.read(W.uid); }catch(e){}
   if(s && (s[0] === 'bu' || s[0] === 'ga' || s[0] === 'lo') && !W.met.includes(s[1])) W.met.push(s[1]);
   W.i++;
@@ -322,8 +330,16 @@ function wkOn(){ const W = wkRec(); if(!W || W.done) return; wkHush();
     if(owe.length && !W.re && !W.part){ W.re = 1; owe.forEach((i) => W.steps.push(['re', i])); } else { wkFinish(W); return; } }
   wkEnter(W); wkSave(); render(); wkTop(); wkArrive(); }
 function wkTop(){ try{ window.scrollTo(0, 0); }catch(e){} }
+/* THE LESSON AGAIN: its scenes from the first, over the screen the child is on; `n` past the last one, or the bar's "My words", goes back to it */
+function wkLes(n){ const W = wkRec(); if(!W || !W.uid) return; const all = wkScenes(wkStop(W)).length; n = +n || 0; if(!all || (W.les == null && !W.done && !wkLesOk(W))) return;
+  wkHush(); if(n < all) W.les = n; else { delete W.les; try{ SB_TRAIL_WALK.read(W.uid); }catch(e){} }
+  wkSave(); render(); wkTop(); if(W.done && W.les == null) wkFinFocus(); else wkArrive(); }
+/* never over a word being typed, a right answer that is moving on, or a scene; nor while the word asked is the one the button says */
+const wkLesOk = (W) => { const s = wkStep(W), w = wkWord(W); return !!w && !wkTyping(W) && W.ph !== 'right' && !/^lessons?$/.test(w.w) && !!s; };
+/* a child who has had this lesson may go straight to the words */
+function wkSkip(){ const W = wkRec(), s = wkStep(W); if(!s || s[0] !== 'sc' || !W.read || W.les != null) return; W.steps = W.steps.filter((x, i) => i <= W.i || x[0] !== 'sc'); wkOn(); }
 /* move on by itself after a right answer; a miss never does */
-function wkSoon(W, ms){ const at = W.i, ph = W.ph; setTimeout(() => { const X = wkRec(); if(X && X.i === at && X.ph === ph && state.nav === 'walk' && !state.settingsOpen) wkOn(); }, ms); }
+function wkSoon(W, ms){ const at = W.i, ph = W.ph; setTimeout(() => { const X = wkRec(); if(X && X.i === at && X.ph === ph && X.les == null && state.nav === 'walk' && !state.settingsOpen) wkOn(); }, ms); }
 
 /* ------------------------------------------------------------------ the answers */
 function wkHide(){ const W = wkRec(), s = wkStep(W); if(!s || W.ph !== 'look') return; if(s[0] === 'lo'){ wkOn(); return; } W.ph = s[0] === 'bu' ? 'do' : 'ask'; W.typed = ''; wkSave(); render(); wkArrive(); }
@@ -359,7 +375,7 @@ function wkCheck(){ const c = wkKid(), W = wkRec(c), s = wkStep(W), w = wkWord(W
 function wkTyped(W, s, w, ok, typed){ W.res.push({ w: w.w, ok: ok ? 1 : 0, t: typed }); if(ok && !W.got.includes(s[1])) W.got.push(s[1]); W.ph = ok ? 'right' : 'miss'; W.typed = '';
   wkSave(); render(); if(ok) wkSoon(W, 1000); else wkFocus(); }
 /* on from a held screen: a second look goes back to the word until it is right; everything else goes on */
-function wkNext(){ const W = wkRec(), s = wkStep(W); if(!s) return;
+function wkNext(){ const W = wkRec(), s = wkStep(W); if(!s) return; if(W.les != null){ wkLes(W.les + 1); return; }
   if(s[0] === 'sc'){ wkOn(); return; } if(W.ph === 'look'){ wkHide(); return; }
   if(s[0] === 're' && W.ph === 'miss'){ W.ph = 'look'; W.typed = ''; wkSave(); render(); wkArrive(); return; }
   if(W.ph === 'miss' || W.ph === 'got' || W.ph === 'right') wkOn(); }
@@ -385,7 +401,10 @@ function wkComb(W){ return W.ws.map((w, i) => { const at = wkStep(W), here = at 
 /* a test of fifty has a bar a ten, not fifty cells */
 const wkLong = (W) => { const n = W.res.length; return Array.from({ length: Math.ceil(W.ws.length / WK_N) }, (_, i) => { const of = Math.min(WK_N, W.ws.length - i * WK_N); return `<i style="flex:${of}"><b style="width:${Math.round(100 * Math.max(0, Math.min(of, n - i * WK_N)) / of)}%"></b></i>`; }).join(''); };
 function wkBar(){ if(state.wkCards) return window.SB_LISTS ? SB_LISTS.bar() : ''; const W = wkRec(); if(!W || state.wkAsk || (W.part && W.done)) return ''; const long = W.part && W.ws.length > 12;
-  return `<div class="wk-comb${long ? ' long' : ''}" role="progressbar" aria-label="${escA(wkT('comb'))}" aria-valuemin="0" aria-valuemax="${W.ws.length}" aria-valuenow="${W.part ? W.res.length : W.got.length}">${long ? wkLong(W) : wkComb(W)}</div>`; }
+  return `<div class="wk-comb${long ? ' long' : ''}" role="progressbar" aria-label="${escA(wkT('comb'))}" aria-valuemin="0" aria-valuemax="${W.ws.length}" aria-valuenow="${W.part ? W.res.length : W.got.length}">${long ? wkLong(W) : wkComb(W)}</div>${wkLesBtn(W)}`; }
+/* the door back to the lesson, in the frame's bar */
+function wkLesBtn(W){ if(!W.uid || (W.done && W.les == null)) return ''; const on = W.les != null; if(!on && !wkLesOk(W)) return '<span class="wk-les" aria-hidden="true"></span>';
+  const t = on ? (W.done ? 'Done' : 'My words') : 'Lesson'; return `<button class="wk-les on" data-act="${on ? 'wkWords' : 'wkLes'}" aria-label="${escA(on ? (W.done ? 'Done with the lesson' : 'Back to my words') : 'The lesson again')}">${wkIc(on ? 'check' : 'book', 20, 2.2)}<span>${t}</span></button>`; }
 const wkBtn = (label, act, arg, cls, ic) => `<button class="${cls || 'wk-soft'}" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic || ''}<span>${esc(label)}</span></button>`;
 const wkGo = (label, act) => `<button class="sbs-go wk-next" data-act="${act || 'wkNext'}">${esc(label)}</button>`;
 /* a word with its tricky letters in colour */
@@ -395,10 +414,12 @@ const wkMean = (w) => (w.d ? `<p class="wk-mean">${esc(wkCap(w.d))}</p>` : '');
 const wkHook = (w) => (w.h ? `<p class="wk-hook">${wkIc('bulb', 20)}<span>${esc(w.h)}</span></p>` : '');
 
 function wkSceneView(W, s){ const P = wkStop(W), all = wkScenes(P), sc = all[s[1]]; if(!sc) return { say: '', html: wkGo('Next') };
+  const les = W.les != null, last = les && s[1] === all.length - 1;
   const pic = sc.an ? `<div class="wk-stage ca-fit">${conceptAnimStage(sc.an, sc.i)}</div>` : `<h2 class="wk-h">${esc(sc.head || '')}</h2>`;
   return { mood: sc.mood === 'oops' ? 'think' : sc.mood || 'happy', talk: true, say: sc.cap, html:
     `${s[1] === 0 ? `<h1 class="wk-h">${esc(stopName(W.title))}</h1>` : ''}${pic}<p class="wk-cap">${esc(sc.cap || '')}</p>
-     <div class="wk-foot">${wkBtn('Again', 'wkHear', null, 'wk-soft', wkIc('volume', 20))}${wkGo('Next')}</div>` }; }
+     <div class="wk-foot">${wkBtn('Again', 'wkHear', null, 'wk-soft', wkIc('volume', 20))}${wkGo(last ? (W.done ? 'Done' : 'Back to my words') : 'Next')}</div>
+     ${W.read && !les && s[1] === 0 ? `<div class="wk-foot wk-quiet">${wkBtn('Skip to the words', 'wkSkip')}</div>` : ''}` }; }
 function wkLookView(w, line, go){ return { mood: 'happy', say: line + ': ' + w.w, html:
     `<p class="wk-do">${esc(line)}</p><div class="wk-line"><b class="wk-word">${wkMark(w)}</b>${wkEar()}</div>${wkMean(w)}${wkHook(w)}
      <div class="wk-foot">${wkGo(go || 'Hide it')}</div>` }; }
@@ -466,7 +487,7 @@ function wkFinView(W){ if(W.list) return wkFinList(W); const kit = (wkStop(W) ||
     ${on ? `<div class="wk-hop" aria-hidden="true">${wkCell(0, 'full')}<span class="wk-dots"></span>${wkCell(0, 'here')}<span class="wk-hbee">${mascotSVG('excited')}</span></div>` : ''}
     <div class="wk-foot">${on ? wkGo('Next: ' + to, 'wkNextStop') : O.open ? wkGo('Back to the road', 'wkRoad') : wkGo('Walk it once more', 'wkAgain')}</div>
     ${O.open ? '' : `<p class="wk-cap">Go again to open the next stop. The tricky words come first.</p>`}
-    <div class="wk-foot wk-quiet">${on || !O.open ? wkBtn('Done for now', 'wkRoad') : ''}${wkBtn('More at this stop', 'wkMore', null, 'wk-soft', wkIc('book', 20))}</div>
+    <div class="wk-foot wk-quiet">${wkBtn('The lesson again', 'wkLes', null, 'wk-soft', wkIc('retry', 20))}${on || !O.open ? wkBtn('Done for now', 'wkRoad') : ''}${wkBtn('More at this stop', 'wkMore', null, 'wk-soft', wkIc('book', 20))}</div>
     ${ok.length ? `<h2 class="wk-h3">Spelled first time</h2><div class="sbs-chips">${ok.map(wkChip).join('')}</div>` : ''}
     ${no.length ? `<h2 class="wk-h3">Back tomorrow</h2><div class="sbs-chips">${no.map(wkChip).join('')}</div>` : ''}
   </div>`; }
@@ -487,18 +508,18 @@ function viewWalk(){ const c = wkKid(); if(!c) return ''; wkCss(); const asked =
     if(!window.SB_TRAIL_MAP || !window.SB_CONCEPTS || !window.SB_CSCRIPT){ if(!_wkNeed && window.SB_TRAIL_NEEDMAP){ _wkNeed = 1; SB_TRAIL_NEEDMAP(() => { _wkNeed = 0; if(state.nav === 'walk') render(); }); } return hiveLoader('getting the stop ready…'); }
     try{ loadConcepts(); }catch(e){}
     const half = wkOpen(c); state.wkAsk = null;
-    if(half && half.uid === uid) W = half; else W = wkBuild(c, uid);
+    if(half && half.uid === uid){ W = half; delete W.les; } else W = wkBuild(c, uid);
     if(W === 'words2'){ state.wkAsk = uid; lazyNeed('words2', render); return hiveLoader('getting the stop ready…'); }
     if(!W) return wkEmpty();
     if(!W.ph) wkEnter(W);
     Promise.resolve().then(wkArrive); }
-  if(W.done) return `<div class="wk${W.list ? ' own' : ''}" data-wk="fin">${wkArt(W)}${wkFinView(W)}</div>`;
+  if(W.done && W.les == null) return `<div class="wk${W.list ? ' own' : ''}" data-wk="fin">${wkArt(W)}${wkFinView(W)}</div>`;
   const s = wkStep(W), w = wkWord(W); if(!W.ph) wkEnter(W);
   if(state.toast && wkHas(state.toast)) state.toast = '';   /* "Stage up in your Journey" is still up when "journey" is asked */
-  const v = s[0] === 'sc' ? wkSceneView(W, s) : W.ph === 'look' ? wkLookView(w, s[0] === 're' ? 'One more look' : w.g ? 'Watch the purple letters' : 'Look at every letter', s[0] === 'lo' ? 'Got it' : '')
+  const les = W.les != null, v = s[0] === 'sc' ? wkSceneView(W, s) : W.ph === 'look' ? wkLookView(w, s[0] === 're' ? 'One more look' : w.g ? 'Watch the purple letters' : 'Look at every letter', s[0] === 'lo' ? 'Got it' : '')
     : s[0] === 'bu' ? wkBuildView(W, w) : s[0] === 'ga' ? wkGapView(W, w) : s[0] === 'he' ? wkHearView(W, s, w) : wkSpellView(W, s, w);
-  const key = (W.uid || W.list) + ':' + W.at + ':' + W.i + (W.ph === 'look' ? 'l' : ''), fresh = _wkSeen !== key; _wkSeen = key;
-  return `<div class="wk${W.list ? ' own' : ''}" data-wk="${s[0]}" data-ph="${W.ph}">${wkArt(W)}<div class="wk-card${fresh ? ' wk-new' : ''}"${v.say ? ` data-live-prompt="${escA(v.say)}"` : ''}>
+  const key = (W.uid || W.list) + ':' + W.at + ':' + W.i + (les ? 's' + W.les : W.ph === 'look' ? 'l' : ''), fresh = _wkSeen !== key; _wkSeen = key;
+  return `<div class="wk${W.list ? ' own' : ''}" data-wk="${s[0]}" data-ph="${les ? 'ask' : W.ph}">${wkArt(W)}<div class="wk-card${fresh ? ' wk-new' : ''}"${v.say ? ` data-live-prompt="${escA(v.say)}"` : ''}>
       <span class="wk-bee${v.talk && _wkTalk ? ' talk' : ''}${v.mood === 'excited' ? ' jump' : ''}" aria-hidden="true">${mascotSVG(v.mood)}</span>${v.html}</div></div>`; }
 const wkArt = (W) => `<img class="wk-bg" src="app-art/map-${escA(W.act)}.webp" alt="" loading="lazy" decoding="async">`;
 const wkEmpty = () => `<div class="wk"><div class="wk-card"><p class="wk-do">${state.wkOwn === 'due' ? 'Nothing to revise just now.' : state.wkOwn ? 'Pick a list to practise.' : 'Pick a stop on the road to walk.'}</p><div class="wk-foot">${wkGo(state.wkOwn === 'due' ? 'Back to Review' : state.wkOwn ? 'To my lists' : 'To the road', 'wkRoad')}</div></div></div>`;
@@ -506,7 +527,7 @@ const wkEmpty = () => `<div class="wk"><div class="wk-card"><p class="wk-do">${s
 /* ------------------------------------------------------------------ keys */
 window.addEventListener('keydown', (e) => { try{
   if(state.nav !== 'walk' || state.screen !== 'app' || state.settingsOpen || state.drawerOpen || state.pinDlg || e.ctrlKey || e.metaKey || e.altKey) return;
-  const W = wkRec(); if(!W || W.done) return; const s = wkStep(W), t = e.target, onBtn = t && t.tagName === 'BUTTON' && !t.classList.contains('wk-next');
+  const W = wkRec(), s = wkStep(W); if(!s) return; const t = e.target, onBtn = t && t.tagName === 'BUTTON' && !t.classList.contains('wk-next');
   if(e.key === 'Enter'){ if(onBtn) return; if(wkTyping(W)){ e.preventDefault(); wkCheck(); return; } const n = document.querySelector('.wk .wk-next'); if(n){ e.preventDefault(); wkNext(); } return; }
   if(/^[1-9]$/.test(e.key)){ const k = +e.key - 1;
     if(wkTyping(W)){ if(k < 3){ e.preventDefault(); wkHear(k === 0 ? '' : k === 1 ? 'slow' : 'sent'); } return; }
@@ -565,6 +586,10 @@ function wkCss(){ if(document.getElementById('wk-css')) return; const st = docum
 .sbs .wk .sb-miss{margin:0;padding-right:15px}.sbs .wk .sb-miss>div:first-child{padding-right:64px}
 .wk-ear:focus-visible,.wk-soft:focus-visible,.wk-tile:focus-visible,.wk-opt:focus-visible{outline:3px solid var(--w-hi);outline-offset:2px}
 .wk-comb{display:flex;flex:1;justify-content:center;gap:3px;min-width:0;padding:0 10px;max-width:420px;margin:0 auto}.wk-comb .wk-cell{flex:1 1 0;min-width:0;max-width:32px;height:auto}
+.sbs-fbar:has(.wk-les){container-type:inline-size}
+.wk-les{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:88px;height:44px;padding:0;border:0;background:none}
+.wk-les.on{border-radius:22px;background:var(--s-surf2);color:var(--s-ink);font:800 15px/1 var(--s-text);cursor:pointer}.wk-les svg{display:none!important}.wk-les.on:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
+@container (max-width:290px){.wk-les{width:44px}.wk-les svg{display:block!important}.wk-les span{display:none}}
 .wk-ce{fill:none;stroke:color-mix(in srgb,var(--s-muted) 60%,transparent);stroke-width:2.2;stroke-linejoin:round}.wk-cf{fill:transparent}
 .wk-cell.met .wk-cf{fill:color-mix(in srgb,var(--s-acc) 34%,transparent)}.wk-cell.full .wk-cf{fill:var(--s-acc)}.wk-cell.full .wk-ce{stroke:#C98A00}.wk-cell.here .wk-ce{stroke:var(--s-ink);stroke-width:3}
 .wk-combbig{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:250px;margin:0 auto}.wk-combbig .wk-cell{width:46px;height:53px;margin-bottom:-9px}
@@ -593,7 +618,8 @@ function wkCss(){ if(document.getElementById('wk-css')) return; const st = docum
 
 /* ------------------------------------------------------------------ actions */
 Object.assign(app, {
-  wkNext, wkPut, wkPick, wkPeek, wkCheck, wkLater,
+  wkNext, wkPut, wkPick, wkPeek, wkCheck, wkLater, wkSkip,
+  wkLes: () => wkLes(0), wkWords: () => { const W = wkRec(); if(!W || W.les == null) return; wkHush(); delete W.les; wkSave(); render(); wkTop(); if(W.done) wkFinFocus(); else wkArrive(); },
   wkHear: () => wkHear(''), wkSlow: () => wkHear('slow'), wkSent: () => wkHear('sent'),
   wkType: (v) => { const W = wkRec(); if(W && !W.done) W.typed = String(v || ''); },
   wkAgain: () => { const W = wkRec(); if(!W) return; wkHush(); state.wkAsk = W.list ? 'list:' + W.list : W.uid; set({ nav: 'walk', screen: 'app' }); wkTop(); },

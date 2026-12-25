@@ -1,56 +1,31 @@
-/* THE WORD BANDS — ONE MODEL, INSIDE THE ONE DOOR (the 4.5 brief, P1.1–P1.6 and P1.11, 10 Oct 2026) — @check
+/* THE WORD SCALE — SIX STEPS, ONE MODEL, INSIDE THE ONE DOOR — @check
 
-   The audit saw Easy serve adult words ("premiers", "microbial", "bel", "throes"), the feed and the word of the
-   hour ignore the child's band, and every game choose its own window. Now every served word has a band 1–4
-   (wordband-data.js, cut by tools/wordband/build.cjs from tools/wordband/formula.cjs), every child has a band
-   (SB_BAND.child: age band, Atlas region, recent accuracy), and every pool that puts a word in front of a child
-   draws through it — inside nextWords, the one door (owner, 10 Oct 2026). This runs the real code:
+   Owner, 24 Dec 2026: "Check and validate the difficulty level of words, feels like lots of easy words in the hard category", then "Make changes as
+   proposed by the artifact and ensure that these changes are reflected across". Every word has a step 1–6 (wordband-data.js, cut by
+   tools/wordband/build.cjs from steps.tsv), every child has a step (SB_BAND.child), a level is its OWN steps around it (SB_BAND.win), and every pool
+   that puts a word in front of a child draws through it — inside nextWords, the one door (owner, 10 Oct 2026). This runs the real code:
 
-     data      wordband-data.js is exactly what the formula says today (every word recomputed), the per-record
-               half of the formula is wordband.js's own (one copy), every band is deep enough to play, each word
-               on a sourced grade list sits at or below its list's band, every word sits at or below its record's
-               own ceiling (what the page uses before the file lands), the Atlas floors are the grade map's
-     words     premiers, microbial, bel, throes, racially and maggots are each above band 1
-     child     the four bands from the age band; the Atlas raising an 8–10 child who reached The Sprints; recent
-               accuracy moving a band up and down
-     door      nextWords cut out of app3.js by its own first and last lines and run over the served corpus with the
-               real kid-safe.js, wordband.js and the band file: for a child of each band, 1,000 Easy draws for the
-               Spelling Gym (the in-round climb running −1/0/+1), Word Lore, Bee Grand Prix (its origin asks too),
-               Type Blaster, the Mock Bee and a Theme Journey draw, and 1,000 words of Daily Bee's day lists — 0 above the
-               child's band, and the six words never — then Medium, Hard and Champ for the record
-     games     the Analogies clock and the Mock Analogy Bee (analogy.js run in a sandbox) at the same rule; Champ
-               Dictation's hard list keeps nothing on Easy and falls back to the door
-     hour      the word of the hour (app3's own code) for 1,000 hours a band: in the child's band, never above; over
-               every pool: none of the six in band 1's, and no inflection (a plural with its singular's meaning) in any
-     feed      My Feed (bee-feed.js run in a sandbox over the built cards): every word card carries its word's
-               band, a child's pool holds nothing above their band, and the top band's sessions are mostly
-               top-band words (P1.5); the feed's levels are the Atlas's regions read from the same source (P1.11)
-     wiring    every game's lazy group brings the band file; wordband.js is a boot script and reads no corpus
-   Prints the distribution per game and band.
+     data      wordband-data.js is exactly what the formula says today, every served word has a row in the ledger, every step is deep enough to play,
+               no word is above the step its sourced grade list allows, the Atlas floors are the grade map's, and the answer given before the file
+               lands is hardly ever too easy
+     words     the audit's six (premiers, microbial, bel, throes, racially, maggots) are each above step 1, an 8–10 child's Easy
+     child     the step from the age band, the Atlas region and recent accuracy
+     levels    NO LEVEL REPEATS ANOTHER for any child, and the owner's complaint as a number: of the words a reader graded, how many on each
+               child's Hard and Champ are ones most children of that age already know and can spell
+     door      nextWords cut out of app3.js by its own first and last lines and run over the served corpus with the real kid-safe.js, wordband.js and
+               the step file, through the call each game makes: every word drawn is on the level's own steps
+     games     the Analogies clock and the Mock Analogy Bee (analogy.js in a sandbox); Champ Dictation's hard list keeps nothing on Easy
+     hour      the word of the hour (app3's own code): always the child's own step, and no inflection in any pool
+     feed      My Feed (bee-feed.js in a sandbox over the built cards): every word card carries its word's step, nothing above the child's
+     wiring    every game's lazy group brings the file; wordband.js is a boot script and reads no corpus
+   Prints the distribution per game, child and level.
 
-   Proved by breaking (10 Oct 2026, each applied, run and put back by a script; failing checks in brackets):
-     · nwPool returning its pool without nwBand()              → 4 fail [door: band-3/4 words on Easy for every
-                                                                  game · the six words drawn from the child's own
-                                                                  words · the band window moves the draw · wiring]
-     · SB_BAND.win giving Easy the window 1 … band             → 2 fail [door: anzac… on Easy at band 2 · the Mock
-                                                                  Analogy Bee on Easy above band 1]
-     · nwDaily keyed on the age band's y-window again          → 2 fail [vocalists (band 3) at band 1 · Daily Bee
-                                                                  14/1000 in band at band 1]
-     · bee-feed.js pool() without its band filter              → 2 fail [feed: sound-alike cards above band 1 ·
-                                                                  wiring]
-     · wohPool(b) by band ≤ b instead of == b                  → 2 fail [hour: 560/1000 in band at band 2 · wiring]
-     · (19 Dec 2026) wohInfl returning an empty set               → 1 fails [hour: no inflection — adults, agencies,
-                                                                  amazing … at band 1]
-     · (19 Dec 2026) wohBandPool(…, 1) given the six words         → 3 fail [hour: 998/1000 in band at band 1 · the six
-                                                                  in the band-1 pool · premiers and maggots are
-                                                                  inflections]
-     · (20 Dec 2026) app3.js's wohInfl as it was before the rewrite  → 1 fails [hour: no inflection — according,
-       (inflection = same meaning as the base only)                  actions, added, adding … at band 1; premiers is
-                                                                  one again once its card has its own words]
-     · analogy.js startClock without bandIds()                 → 1 fail [the wiring check names the clock]
-     · throes moved by hand from band 3 to band 1 in the file  → 3 fail [the stamp · "throes 1→3" · throes drawn
-                                                                  on Easy]
-   Run: node tests/word-band.cjs   (~1 minute: about 900 calls into the real door)                          */
+   Proved by breaking (24 Dec 2026, one file each in a scratch root, SB_ROOT):
+     wordband.js: Hard asks the child's own step again (levels, easy words, Analogies: 3 fail) · Champ starts on Hard's step (2) · an eleven-year-old on step 2 (6) ·
+     the climb gives the gentler half (1) · a thin pool borrows two steps above (1) · the guess calls a common word step 1 (1);
+     wordband-data.js edited by hand (1); steps.tsv: giraffe re-graded without a build (2); app3.js: the door takes its pool without the scale (3);
+     boot-lazy.js: a game's group without the step file (1).
+   Run: node tests/word-band.cjs   (~1 minute)                          */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
@@ -76,26 +51,28 @@ const PW = C.win; vm.createContext(PW); const S = withBand(PW);
 
 /* ================================================================ 1. the data */
 const BUILD = require(path.join(ROOT, 'tools', 'wordband', 'build.cjs')), F = require(path.join(ROOT, 'tools', 'wordband', 'formula.cjs'));
-const { out } = BUILD.compute(ROOT), fresh = BUILD.encode(out, ROOT), SH = PW.SB_WORDBAND;
+const { out, ctx } = BUILD.compute(ROOT), fresh = BUILD.encode(out, ROOT), SH = PW.SB_WORDBAND, STEPS = [1, 2, 3, 4, 5, 6];
 ok(S.ready() && SH.n === fresh.n && SH.v === fresh.v, `wordband-data.js is what the formula says today (${SH.n} words, v ${SH.v}${SH.v === fresh.v ? '' : ' — fresh v ' + fresh.v + ': run node tools/wordband/build.cjs'})`);
-ok(BUILD.stamp(SH.b, SH.atlas) === SH.v && [1, 2, 3].every((b) => SH.b[b].split('|').length === SH.counts[b]) && !SH.b[1].split('|').some((w) => SH.b[2].indexOf('|' + w + '|') >= 0),
-  'the shipped lists are the ones it was stamped with — a hand edit to the file changes its stamp');
+const lists = STEPS.slice(0, 5).map((b) => { const l = []; S.words(SH.b[b], (w) => l.push(w)); return l; }), inTwo = new Set(), twice = [];
+lists.forEach((l) => l.forEach((w) => { if (inTwo.has(w)) twice.push(w); inTwo.add(w); }));
+ok(BUILD.stamp(SH.b, SH.atlas) === SH.v && lists.every((l, i) => l.length === SH.counts[i + 1]) && !twice.length,
+  'the shipped lists are the ones it was stamped with, each word in one — a hand edit to the file changes its stamp' + some(twice));
 const off = []; out.forEach((s, w) => { if (S.of(w) !== s.band) off.push(w + ' ' + S.of(w) + '→' + s.band); });
-ok(!off.length, `every one of the ${out.size} words reads the band the formula gives it` + some(off));
-ok([1, 2, 3, 4].every((b) => SH.counts[b] >= 5000), 'every band is deep enough to play: ' + [1, 2, 3, 4].map((b) => 'band ' + b + ' ' + SH.counts[b]).join(' · '));
-const fsrc = read('tools/wordband/formula.cjs');
-ok(/PB\.local\(r\)/.test(fsrc) && !/LEN_STEP\s*=\s*0/.test(fsrc) && /K\.CUT/.test(read('wordband.js')), 'the formula\'s per-record half is wordband.js\'s own (formula.cjs runs the page file; no second copy of a constant)');
+ok(!off.length, `every one of the ${out.size} words reads the step the formula gives it` + some(off));
+ok(STEPS.every((b) => SH.counts[b] >= 5000), 'every step is deep enough to play: ' + STEPS.map((b) => b + ': ' + SH.counts[b]).join(' · '));
+const lost = [...new Set(C.DATA.map((r) => String((r && r.w) || '').toLowerCase()))].filter((w) => w && !ctx.rows.has(w));
+ok(!lost.length && S.of('zzunlisted') === 6, `every served word has its row in tools/wordband/steps.tsv (${ctx.rows.size} rows, ${[...ctx.rows.values()].filter((r) => r.read != null).length} read one by one); a word with none would read as step 6, never as an easy one` + some(lost));
 const anchors = F.gradeAnchors(ROOT), badA = [];
-anchors.forEach((a, w) => { const s = out.get(w); if (s && s.band > a.band) badA.push(w + ' ' + s.band + '>' + a.band); });
-ok(anchors.size >= 40 && !badA.length, `each of the ${anchors.size} words on a sourced grade list (England's statutory lists, the Common Core's example words — grade-map.json) is at or below its list's band` + some(badA));
-const ceil = []; const seen = new Set();
-for (const r of C.DATA) { const k = String(r.w || '').toLowerCase(); if (!k || seen.has(k)) continue; seen.add(k); if (S.of(k) > S.bounds(r).hi) ceil.push(k); }
-ok(!ceil.length, `every word is at or below its own record's ceiling — the page's careful answer before the file lands (${seen.size} records)` + some(ceil));
-ok(JSON.stringify(SH.atlas) === JSON.stringify(F.atlasFloors(ROOT)) && SH.atlas.sprints === 2 && SH.atlas.meadow === 1, 'the Atlas floors are the grade map\'s: ' + JSON.stringify(SH.atlas));
+anchors.forEach((a, w) => { if (out.has(w) && S.of(w) > a.step) badA.push(w + ' ' + S.of(w) + '>' + a.step); });
+ok(anchors.size >= 40 && !badA.length, `each of the ${anchors.size} words on a sourced grade list (England's statutory lists, the Common Core's example words — grade-map.json) is at or below its list's step` + some(badA));
+{ let n = 0, easy = 0; const seen = new Set(), ex = [];
+  for (const r of C.DATA) { const k = String(r.w || '').toLowerCase(); if (!k || seen.has(k)) continue; seen.add(k); n++; if (S.guess(r) < S.of(k)) { easy++; if (ex.length < 6) ex.push(k); } }
+  ok(easy / n <= 0.02 && !seen.has('') && C.DATA.every((r) => S.guess(r) > 1), `before the file lands a word is hardly ever guessed too easy (${easy} of ${n}, ${(100 * easy / n).toFixed(1)}% — ceiling 2%) and never step 1` + some(ex)); }
+ok(JSON.stringify(SH.atlas) === JSON.stringify(F.atlasFloors(ROOT)) && SH.atlas.sprints === 3 && SH.atlas.stage === 3 && SH.atlas.meadow <= 2, 'the Atlas floors are the grade map\'s: ' + JSON.stringify(SH.atlas));
 
 /* ================================================================ 2. the six words */
 const six = SIX.map((w) => { const s = out.get(w); return { w, band: s ? s.band : null, s }; });
-ok(six.every((x) => x.band >= 2), 'the six words the audit saw on Easy are each above band 1: ' + six.map((x) => x.w + ' ' + x.band + ' (S ' + (x.s && x.s.S) + (x.s && x.s.layers.length ? ', ' + x.s.layers.map((l) => l.rule + '>' + l.stem).join(' ') : '') + ')').join(' · '));
+ok(six.every((x) => x.band >= 2) && six.filter((x) => x.band >= 3).length >= 5, 'the six words the audit saw on Easy are each above step 1, and all but maggots (a grade 5 word) above step 2: ' + six.map((x) => x.w + ' ' + x.band + ' (' + (x.s && x.s.at) + ')').join(' · '));
 
 /* ================================================================ 3. children */
 const AGE = app3.slice(app3.indexOf('const AGE_BANDS=['), app3.indexOf('function setAgeBand('));
@@ -103,19 +80,40 @@ const att = (n, acc) => Array.from({ length: n }, (_, i) => ({ b: 3, ok: i < Mat
 /* the units of the Word Atlas up to (not including) a region: a child who has walked them is IN that region */
 const roadTo = (actId) => { const ns = PW.SB_TRAIL_ROAD.nodes(PW.SB_TRAIL, 'honey', 1), d = {}; for (const n of ns) { if (n.act === actId) break; if (n.kind === 'unit') d[n.u.id] = 1; } return d; };
 const KIDS = {
-  1: { name: 'Band One', ageBand: '8-10', age: 9 },
-  2: { name: 'Band Two', ageBand: '11-13', age: 12 },
-  3: { name: 'Band Three', ageBand: '11-13', age: 12, attempts: att(40, 0.95) },
-  4: { name: 'Band Four', ageBand: '14-18', age: 16 } };
-let cur = KIDS[1];
+  2: { name: 'Step Two', ageBand: '8-10', age: 9 },
+  3: { name: 'Step Three', ageBand: '11-13', age: 12 },
+  4: { name: 'Step Four', ageBand: '14-18', age: 16 } };
+const BANDS = [2, 3, 4], AGES = { 2: '8–10', 3: '11–13', 4: '14–18' };
+let cur = KIDS[2];
 vm.runInContext(AGE + ';this.ageBandOf=ageBandOf;', PW);
 PW.active = () => cur;
-const checks = [[KIDS[1], 1, '8–10'], [KIDS[2], 2, '11–13'], [KIDS[3], 3, '11–13 with 95% of 40 answers right'], [KIDS[4], 4, '14–18'],
-  [{ ageBand: '8-10', age: 9, trail: { done: roadTo('sprints'), lap: 1 } }, 2, '8–10 who has reached The Sprints'],
-  [{ ageBand: '11-13', age: 12, attempts: att(40, 0.45) }, 1, '11–13 with 45% of 40 answers right'],
+const checks = [[KIDS[2], 2, '8–10'], [KIDS[3], 3, '11–13'], [KIDS[4], 4, '14–18'],
+  [{ ageBand: '8-10', age: 9, trail: { done: roadTo('sprints'), lap: 1 } }, 3, '8–10 who has reached The Sprints'],
+  [{ ageBand: '8-10', age: 9, attempts: att(40, 0.95) }, 3, '8–10 with 95% of 40 answers right'],
+  [{ ageBand: '11-13', age: 12, attempts: att(40, 0.45) }, 2, '11–13 with 45% of 40 answers right'],
+  [{ ageBand: '8-10', age: 9, attempts: att(40, 0.45) }, 2, '8–10 with 45% (two is the lowest: Easy needs a step below it)'],
+  [{ ageBand: '14-18', age: 16, attempts: att(40, 0.95) }, 4, '14–18 with 95% (four is the highest: Champ needs two above it)'],
   [{ ageBand: '14-18', age: 16, attempts: att(20, 0.2) }, 4, '14–18 with only 20 answers (too few to move)']];
 const got = checks.map(([c, want, what]) => { const ch = S.child(c); return { what, want, band: ch.band, ok: ch.band === want }; });
-ok(got.every((g) => g.ok), 'the child\'s band — age band, Atlas region, recent accuracy: ' + got.map((g) => g.what + ' → ' + g.band + (g.ok ? '' : ' (want ' + g.want + ')')).join(' · '));
+ok(got.every((g) => g.ok), 'the child\'s step — age band, Atlas region, recent accuracy: ' + got.map((g) => g.what + ' → ' + g.band + (g.ok ? '' : ' (want ' + g.want + ')')).join(' · '));
+
+/* ================================================================ 3b. the levels */
+{
+  const LV4 = ['easy', 'medium', 'hard', 'champ'], bad = [], rows = [];
+  BANDS.forEach((B) => { const ws = LV4.map((l) => S.win(KIDS[B], l, 0)); ws.forEach((w, i) => { if (!(w.lo >= 1 && w.hi <= 6 && w.lo <= w.hi) || (i && w.lo <= ws[i - 1].hi)) bad.push(AGES[B] + ' ' + LV4[i]); });
+    LV4.forEach((l) => [1, -1].forEach((t) => { const a = S.win(KIDS[B], l, 0), b = S.win(KIDS[B], l, t); if (a.lo !== b.lo || a.hi !== b.hi) bad.push(AGES[B] + ' ' + l + ' tier ' + t); }));
+    const au = S.win(KIDS[B], 'auto', 0); if (au.lo !== ws[0].lo || au.hi !== ws[1].hi) bad.push(AGES[B] + ' auto');
+    rows.push(AGES[B] + ' ' + ws.map((w) => (w.lo === w.hi ? w.lo : w.lo + '–' + w.hi)).join(' · ')); });
+  const low = S.win({ ageBand: '8-10', age: 9, attempts: att(40, 0.45) }, 'auto', 0); if (low.lo !== 1 || low.hi !== 1) bad.push('Auto for a child getting 45% right');
+  ok(!bad.length, 'no level repeats another, for any child (Easy · Medium · Hard · Champ): ' + rows.join(' | ') + '; the in-round climb never leaves its level; Auto is Easy\'s and Medium\'s steps' + some(bad));
+  /* the owner's complaint, as a number: over the words a reader graded, the ones most children of that age know (their school grade: 4, 6, 8) and
+     that hide no real spelling trap. Measured on the four rarity bands before: 57%, 49% and 23% of Hard. */
+  const KNOWS = { 2: 4, 3: 6, 4: 8 }, MAX = { hard: 0.10, champ: 0.02 }, line = [], over = [];
+  const read = [...ctx.rows].filter(([w, r]) => r.read != null && out.has(w)).map(([w, r]) => ({ b: S.of(w), g: r.read, t: r.trap || 0 }));
+  BANDS.forEach((B) => LV4.forEach((l) => { const w = S.win(KIDS[B], l, 0), at = read.filter((x) => x.b >= w.lo && x.b <= w.hi), e = at.filter((x) => x.g <= KNOWS[B] && x.t <= 1).length / Math.max(1, at.length);
+    line.push((l === 'easy' ? AGES[B] + ' ' : '') + l + ' ' + Math.round(100 * e) + '%'); if (MAX[l] != null && (e > MAX[l] || at.length < 500)) over.push(AGES[B] + ' ' + l + ' ' + (100 * e).toFixed(1) + '%'); }));
+  ok(!over.length, `easy words on each level, of the ${read.length} read one by one: ${line.join(' · ')} — Hard may hold 10%, Champ 2%` + some(over));
+}
 
 /* ================================================================ 4. the door, run */
 const A = app3.indexOf('let _corpusBands = null;'), B = app3.indexOf('window.nextWords=nextWords;');
@@ -139,7 +137,7 @@ const DS = withBand(DW);
 /* the child's own words (gameWords): six of them are the audit's six, which the band must still keep off Easy */
 const PERSONAL = SIX.map((w) => C.WORD[w]).filter(Boolean).concat(shuffle(C.DATA.filter((r) => r && /^[a-z]+$/.test(r.w))).slice(0, 30));
 Object.assign(DW, { active: () => cur, state: { missedWords: [] }, nkey: (w) => String(w || '').toLowerCase().trim(), sample: (a, n) => (n ? shuffle(a).slice(0, n) : shuffle(a)),
-  safeWord: (w) => !!(w && w.w), beeBand: (c) => ({ band: (c || cur).band || 2 }), gameWords: () => PERSONAL.slice(), wordIndex: () => null, mastDay: () => 0,
+  safeWord: (w) => !!(w && w.w), gameWords: () => PERSONAL.slice(), wordIndex: () => null, mastDay: () => 0,
   themeOf: (id) => (id === 'zz' ? { id: 'zz', name: 'A seeded theme' } : null), themeWords: (id) => (id === 'zz' ? THEME.slice() : []),
   SB_LEVEL: { get: (key) => ((cur.levels || {})[key] || {}).level || 'auto' } });
 vm.runInContext(AGE + ';this.ageBandOf=ageBandOf;', DW);
@@ -164,7 +162,7 @@ const LV = ['easy', 'medium', 'hard', 'champ'];
    three tiers in turn for the Gym and a theme — so the Easy check covers a round that climbs */
 const N = 50, TIER = (i) => [-1, 0, 1][i % 3], CLIMBS = { 'Spelling Gym': 1, 'Theme Journey': 1, 'Bee Grand Prix': 1 };
 const dist = {}, above = [], sixSeen = [];
-function draws(game, b, lv, n) {
+function draws(game, lv, n) {
   const words = [], fn = GAMES[game]; let i = 0, idle = 0;
   while (words.length < n && idle < 30) { const got = fn(lv, i++) || []; if (!got.length) idle++; words.push(...got); }
   return words.slice(0, n);
@@ -172,38 +170,36 @@ function draws(game, b, lv, n) {
 const t0 = Date.now();
 for (const game of Object.keys(GAMES)) {
   dist[game] = {};
-  for (const b of [1, 2, 3, 4]) {
+  for (const b of BANDS) {
     cur = Object.assign({ gameLog: [] }, KIDS[b]); cur.gameLog = [];
-    const levels = game === 'Daily Bee' ? ['easy'] : LV;
-    for (const lv of levels) {
-      const ws = draws(game, b, lv, lv === 'easy' ? 1000 : 200), row = [0, 0, 0, 0];
-      ws.forEach((w) => { row[bandOf(w) - 1]++; });
-      dist[game]['b' + b + ' ' + lv] = { n: ws.length, row };
-      const hi = DS.win(cur, lv, CLIMBS[game] ? 1 : 0).hi;   /* a climbing game's top tier is its ceiling; Easy's never moves */
-      if (lv === 'easy' || game === 'Daily Bee') {
-        ws.filter((w) => bandOf(w) > b).forEach((w) => above.push(game + '@' + b + ':' + w.w + '(' + bandOf(w) + ')'));
-        if (lv === 'easy' && game !== 'Daily Bee') ws.filter((w) => bandOf(w) > 1).forEach((w) => above.push(game + '@' + b + ' easy:' + w.w));
-        if (game !== 'Daily Bee') ws.filter((w) => SIX.includes(w.w)).forEach((w) => sixSeen.push(game + '@' + b + ':' + w.w));
-        if (ws.length < (game === 'Theme Journey' ? 100 : 1000)) above.push(game + '@' + b + ' drew only ' + ws.length);
-      } else ws.filter((w) => bandOf(w) > hi).forEach((w) => above.push(game + '@' + b + ' ' + lv + ':' + w.w));
+    for (const lv of game === 'Daily Bee' ? ['medium'] : LV) {
+      const want = lv === 'easy' || game === 'Daily Bee' ? 1000 : 200, ws = draws(game, lv, want), row = [0, 0, 0, 0, 0, 0], w = DS.win(cur, lv, 0);
+      ws.forEach((x) => { row[bandOf(x) - 1]++; });
+      dist[game][AGES[b] + ' ' + lv] = { n: ws.length, row };
+      ws.filter((x) => bandOf(x) < w.lo || bandOf(x) > w.hi).forEach((x) => above.push(game + ' ' + AGES[b] + ' ' + lv + ':' + x.w + '(' + bandOf(x) + ')'));
+      if (b === 2 && lv === 'easy') ws.filter((x) => SIX.includes(x.w)).forEach((x) => sixSeen.push(game + ' ' + lv + ':' + x.w));
+      if (ws.length < (game === 'Theme Journey' ? 100 : want)) above.push(game + ' ' + AGES[b] + ' ' + lv + ' drew only ' + ws.length);
     }
   }
 }
-console.log('\n  distribution — words drawn by band [b1 b2 b3 b4], per game, child band and level (' + ((Date.now() - t0) / 1000).toFixed(1) + 's):');
+console.log('\n  distribution — words drawn by step [1 2 3 4 5 6], per game, child and level (' + ((Date.now() - t0) / 1000).toFixed(1) + 's):');
 for (const game of Object.keys(dist)) console.log('    ' + game.padEnd(14) + Object.entries(dist[game]).map(([k, v]) => k.replace(/ (easy|medium|hard|champ)/, (m, l) => ' ' + l[0].toUpperCase()) + ' [' + v.row.join(' ') + ']').join('  '));
 console.log('');
-ok(!above.length, '1,000 Easy draws per band per game (Daily Bee: 1,000 words of its daily lists) — 0 words above the child\'s band, and Easy is band 1 for every child; Medium/Hard/Champ never above their own window' + some(above));
-ok(!sixSeen.length, 'premiers, microbial, bel, throes, racially and maggots never appear on Easy at any band — and they were in the child\'s own words every time (Daily Bee has no Easy: its word is its own band\'s, and the check above holds it to never above the band)' + some(sixSeen));
-ok(['Spelling Gym', 'Word Lore', 'Bee Grand Prix', 'Type Blaster', 'Mock Bee'].every((g) => dist[g]['b4 champ'].row[3] > dist[g]['b4 champ'].row[0] && dist[g]['b1 easy'].row[0] === 1000),
-  'the band window moves the draw: band-1 Easy is all band 1, band-4 Champ is mostly band 4');
-const dB = dist['Daily Bee'];
-ok([1, 2, 3, 4].every((b) => dB['b' + b + ' easy'].row[b - 1] >= 950) && /window\.nextWords\(c, 24, \{ purpose: 'daily', minLen: MINL, maxLen: MAXL, lemmaOnly: true, date: date \}\)/.test(read('games-daily.js')),
-  'Daily Bee draws its band\'s words (the same list for every child of a band on a date), through the call games-daily.js makes: ' + [1, 2, 3, 4].map((b) => 'band ' + b + ' ' + dB['b' + b + ' easy'].row[b - 1] + '/1000').join(' · '));
+ok(!above.length, 'every word every game drew is on the level\'s own steps — 1,000 Easy draws and 200 of Medium, Hard and Champ per child and game (Daily Bee: 1,000 words of its daily lists, the child\'s own step)' + some(above));
+ok(!sixSeen.length, 'premiers, microbial, bel, throes, racially and maggots never came on an 8–10 child\'s Easy — and they were in the child\'s own words every time' + some(sixSeen));
+ok(/window\.nextWords\(c, 24, \{ purpose: 'daily', minLen: MINL, maxLen: MAXL, lemmaOnly: true, date: date \}\)/.test(read('games-daily.js')), 'and Daily Bee\'s draw is the call games-daily.js makes');
+/* the climb: the same steps, the trickier or the gentler half of their words */
+{ cur = Object.assign({}, KIDS[3], { gameLog: [] }); const P = (t) => DW.nextWords.pool(cur, { purpose: 'drill', level: 'medium', tier: t }), mean = (a) => a.reduce((n, w) => n + DW.SB_TRICK.diff(w), 0) / a.length, a = P(0), up = P(1), dn = P(-1);
+  ok(Math.abs(up.length + dn.length - a.length) <= 1 && mean(up) > mean(a) && mean(a) > mean(dn) && !up.some((w) => dn.includes(w)), `three right in a round brings the trickier half of the same level (${up.length} words, trickiness ${mean(up).toFixed(0)}), two misses the gentler half (${dn.length}, ${mean(dn).toFixed(0)})`); }
+/* a pool too small to play borrows below first, then one step above, never further up */
+{ cur = KIDS[3]; const mk = (n, y) => C.DATA.filter((r) => S.of(r) === y).slice(0, n), P = (o, pool) => DS.pick(cur, pool, 0, Object.assign({ level: 'medium' }, o)).map((w) => S.of(w)).sort().join('');
+  const t = [P({ min: 10 }, mk(4, 3).concat(mk(8, 2), mk(9, 4))), P({ min: 10 }, mk(4, 3).concat(mk(2, 2), mk(6, 4), mk(9, 5))), P({ min: 10 }, mk(4, 3).concat(mk(9, 5))), P({}, mk(4, 3).concat(mk(8, 2)))];
+  ok(t[0] === '222222223333' && t[1] === '223333444444' && t[2] === '3333' && t[3] === '3333', 'too few words: the step below joins first, then one above, never two above; a pool that asks for no minimum borrows nothing (' + t.join(' · ') + ')'); }
 /* the brief's pick(child, pool, n) itself: a dictionary-tail list (no entry in the band file) gives Easy nothing */
-cur = KIDS[2];
+cur = KIDS[3];
 const tail = Array.from({ length: 300 }, (_, i) => ({ w: 'zztail' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26)), y: 9 }));
 ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0, { level: 'champ' }).length === 300 && DS.pick(cur, C.DATA.slice(0, 2000), 5, { level: 'easy' }).length === 5,
-  'pick(child, pool, n): a word with no band is band 4 — Champ Dictation\'s list gives Easy nothing (the Gym then draws through the door) and Champ all of it; n caps the pick');
+  'pick(child, pool, n): a word with no row is step 6 — Champ Dictation\'s list gives Easy nothing (the Gym then draws through the door) and Champ all of it; n caps the pick');
 
 /* ================================================================ 5. the analogy games */
 {
@@ -218,17 +214,18 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   const AB = withBand(W);
   W.SB_LEVEL = { get: (key) => ((cur.levels || {})[key] || {}).level || 'auto' };
   vm.runInContext(read('analogy.js'), W, { filename: 'analogy.js' });
-  const ids = Object.keys(W.SB_ANALOGY.items), bad = [], rows = [];
-  for (const b of [1, 2, 3, 4]) {
+  const ids = Object.keys(W.SB_ANALOGY.items), bad = [], rows = [], IB = W.SB_ANL._itemBand;
+  for (const b of BANDS) {
     cur = Object.assign({ anl: {} }, KIDS[b]);
-    const clock = W.SB_ANL._bandIds(W.SB_ANL._safeIds(ids), 'auto');
-    cur.levels = { mockAnalogy: { level: 'easy' } }; const bee = W.SB_ANL._beePool();
-    clock.filter((id) => W.SB_ANL._itemBand(id) > b).forEach((id) => bad.push('clock@' + b + ':' + id));
-    bee.filter((id) => W.SB_ANL._itemBand(id) > 1).forEach((id) => bad.push('bee easy@' + b + ':' + id));
-    if (clock.length < 8 || bee.length < 8) bad.push('band ' + b + ': clock ' + clock.length + ', bee ' + bee.length);
-    rows.push('band ' + b + ': clock ' + clock.length + ' items, Easy bee ' + bee.length);
+    const clock = W.SB_ANL._bandIds(W.SB_ANL._safeIds(ids), 'auto'); if (clock.some((id) => IB(id) > b)) bad.push('clock ' + AGES[b]);
+    const bee = LV.map((l) => { cur.levels = { mockAnalogy: { level: l } }; const P = W.SB_ANL._beePool(), w = AB.win(cur, l, 0); if (P.some((id) => IB(id) > w.hi)) bad.push('bee ' + AGES[b] + ' ' + l + ' above its steps');
+      return { n: P.length, m: P.reduce((n, id) => n + IB(id), 0) / P.length }; });
+    if (clock.length < 8 || bee.some((x) => x.n < 16)) bad.push(AGES[b] + ' too thin');
+    if (!(bee[0].m < bee[1].m && bee[1].m < bee[2].m && bee[2].m < bee[3].m)) bad.push(AGES[b] + ': the levels do not climb');
+    rows.push(AGES[b] + ': clock ' + clock.length + ' items, bee ' + bee.map((x) => x.n + ' (step ' + x.m.toFixed(1) + ')').join(' · '));
   }
-  ok(!bad.length && AB.ready(), 'Analogies: Against the Clock asks no item above the child\'s band and the Mock Analogy Bee on Easy none above band 1 — ' + rows.join(' · ') + some(bad));
+  const noRow = [...new Set(BUILD.analogyWords(ROOT).map((w) => w.toLowerCase()))].filter((w) => !ctx.rows.has(w));
+  ok(!bad.length && !noRow.length && AB.ready(), 'Analogies: the clock asks nothing above the child\'s own step, and the Mock Analogy Bee\'s four levels climb and never pass their top step — ' + rows.join(' | ') + some(bad.concat(noRow)));
 }
 
 /* ================================================================ 6. the word of the hour */
@@ -245,22 +242,18 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   let T = 0; H.Date = { now: () => T };
   vm.runInContext(app3.slice(a, b) + ';this.__woh=wordOfHour;this.__pool=wohPool;', H);
   const bad = [], rows = [];
-  for (const band of [1, 2, 3, 4]) {
+  for (const band of BANDS) {
     cur = KIDS[band]; const got = [];
     for (let h = 0; h < 1000; h++) { T = (500000 + h) * 3600000; const e = H.__woh(); if (e) got.push(e); }
     const at = got.filter((e) => S.of(e) === band).length;
     got.filter((e) => S.of(e) > band).forEach((e) => bad.push(band + ':' + e.w));
-    if (got.length < 1000 || at < 1000) bad.push('band ' + band + ': ' + got.length + ' hours, ' + at + ' in band');
-    rows.push('band ' + band + ' ' + at + '/1000 (pool ' + H.__pool(band).length + ')');
+    if (got.length < 1000 || at < 1000) bad.push(AGES[band] + ': ' + got.length + ' hours, ' + at + ' on the step');
+    rows.push(AGES[band] + ' ' + at + '/1000 (pool ' + H.__pool(band).length + ')');
   }
-  ok(!bad.length, 'the word of the hour, 1,000 hours a band, is always a word of the child\'s band, with the kid-gloss rule: ' + rows.join(' · ') + some(bad));
-  /* the six, over every word the hour CAN draw (not a sample of hours): none in the band-1 pool, the one Easy's child sees.
-     Until 19 Dec 2026 this asked that none of the six was ever DRAWN at any band in the 1,000 hours — but premiers is a
-     band-2 word and microbial a band-3 one by the band model this test holds, both sat in those bands' pools, and the
-     check passed only because the fixed hours missed them (measured on the tree before the band pass). Owner, 19 Dec:
-     hold the band rule, and keep inflections off the hour (below). */
-  const six1 = H.__pool(1).filter((e) => SIX.includes(e.w)).map((e) => e.w);
-  ok(!six1.length, 'none of the audit\'s six is in the band-1 hour\'s pool, over the whole pool (each sits in its own band: ' + SIX.map((w) => w + ' ' + S.of(C.WORD[w] || { w })).join(', ') + ')' + some(six1));
+  ok(!bad.length, 'the word of the hour, 1,000 hours a child, is always on the child\'s own step, with the kid-gloss rule: ' + rows.join(' · ') + some(bad));
+  /* over every word the hour CAN draw, not a sample of hours */
+  const six1 = H.__pool(2).filter((e) => SIX.includes(e.w)).map((e) => e.w);
+  ok(!six1.length, 'none of the audit\'s six is in the youngest child\'s hour, over the whole pool' + some(six1));
   /* an inflection is never the word of the hour: a pool word whose meaning is its base word's own, or a "plural of …" gloss */
   /* Since the bands 1–4 rewrite (20 Dec 2026) a plural's card has its own wording ("leaders of governments"), so "its
      meaning is its base's" no longer finds it: an inflection is also a word whose base is in the corpus and whose card
@@ -274,29 +267,23 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
     if (/ing$/.test(k) && /verb/.test(p) && hasB(k, [k.replace(/ing$/, ''), k.replace(/ing$/, 'e'), k.replace(/([b-df-hj-np-tv-z])\1ing$/, '$1')])) return true;
     return [k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, ''), k.replace(/ed$/, ''), k.replace(/ed$/, 'e'), k.replace(/ing$/, ''), k.replace(/ing$/, 'e')]
       .some((b) => b !== k && b.length >= 3 && b in D && D[b] === g); };
-  const inPools = [1, 2, 3, 4].flatMap((b) => H.__pool(b).filter((e) => infl(e.w)).map((e) => b + ':' + e.w));
+  const inPools = BANDS.flatMap((b) => H.__pool(b).filter((e) => infl(e.w)).map((e) => b + ':' + e.w));
   const allInfl = H.__pool().filter((e) => infl(e.w)).map((e) => e.w);
-  ok(!inPools.length && !allInfl.length && ![1, 2, 3, 4].some((b) => H.__pool(b).some((e) => e.w === 'premiers')),
-    'no inflection is ever the word of the hour — no plural, he/she form, past tense or -ing form whose card is its base\'s, in any band\'s pool or the unbanded one (premiers among them)' + some(inPools.concat(allInfl)));
-  /* before the band file lands Home reads each record's ceiling: never above, still the band's */
-  const H2 = Object.assign({}, H); delete H2.SB_WORDBAND; vm.createContext(H2); H2.window = H2;
-  vm.runInContext('this.SB_WORDBAND=null;', H2);
-  vm.runInContext(read('wordband.js'), H2); vm.runInContext(app3.slice(a, b) + ';this.__woh=wordOfHour;', H2);
-  const pre = []; for (const band of [1, 2, 3, 4]) { cur = KIDS[band]; for (let h = 0; h < 200; h++) { T = (700000 + h) * 3600000; const e = H2.__woh(); if (e && S.of(e) > band) pre.push(band + ':' + e.w); } }
-  ok(!pre.length, 'and before wordband-data.js lands, by each record\'s own ceiling — still never above the band (200 hours a band)' + some(pre));
+  ok(!inPools.length && !allInfl.length && !BANDS.some((b) => H.__pool(b).some((e) => e.w === 'premiers')),
+    'no inflection is ever the word of the hour — no plural, he/she form, past tense or -ing form whose card is its base\'s, in any step\'s pool or the whole one (premiers among them)' + some(inPools.concat(allInfl)));
   /* 6c. before the BOOT WORD TIER lands (P1.13 step 1: words-data.js is lazy), Home draws from the generated seed
-     (curriculum-data.js) — still the child's band, never above it, never one of the six */
+     (curriculum-data.js) — the child's own step, never one of the six */
   const H3 = Object.assign({}, H); vm.createContext(H3); H3.window = H3; H3.wordsIn = () => false;
   vm.runInContext('this.SB_WORDBAND=null;', H3); vm.runInContext(read('wordband.js'), H3);
   vm.runInContext(read('curriculum-data.js'), H3, { filename: 'curriculum-data.js' });
   vm.runInContext(app3.slice(a, b) + ';this.__woh=wordOfHour;this.__pool=wohPool;', H3);
   const seedBad = [], seedRows = [];
-  for (const band of [1, 2, 3, 4]) { cur = KIDS[band]; let n = 0;
+  for (const band of BANDS) { cur = KIDS[band]; let n = 0;
     for (let h = 0; h < 1000; h++) { T = (900000 + h) * 3600000; const e = H3.__woh(); if (!e) continue; n++;
-      if (!e._seed || S.of(e.w) > band || SIX.includes(e.w)) seedBad.push(band + ':' + e.w); }
-    if (n < 1000) seedBad.push('band ' + band + ': ' + n + ' hours');
-    seedRows.push('band ' + band + ' (seed ' + H3.__pool(band).length + ')'); }
-  ok(!seedBad.length, 'and before the boot word tier lands, from the generated seed: 1,000 hours a band, never above the band: ' + seedRows.join(' · ') + some(seedBad));
+      if (!e._seed || S.of(e.w) !== band || SIX.includes(e.w)) seedBad.push(band + ':' + e.w); }
+    if (n < 1000) seedBad.push(AGES[band] + ': ' + n + ' hours');
+    seedRows.push(AGES[band] + ' (seed ' + H3.__pool(band).length + ')'); }
+  ok(!seedBad.length, 'and before the boot word tier lands, from the generated seed: 1,000 hours a child, each on their own step: ' + seedRows.join(' · ') + some(seedBad));
 }
 
 /* ================================================================ 7. My Feed */
@@ -310,7 +297,7 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   const wrong = [], missing = [];
   rows.forEach((r) => { const k = r[keyAt]; if (k && /^word:/.test(k)) { if (r[wbAt] == null) missing.push(r[0]); else if (r[wbAt] !== S.of(k.slice(5))) wrong.push(r[0] + ' ' + r[wbAt] + '≠' + S.of(k.slice(5))); }
     if (r[kindAt] === 'analogy' && /^aq-/.test(r[0]) && r[wbAt] == null) missing.push(r[0]); });
-  ok(wbAt >= 0 && !wrong.length && !missing.length, `every card about a word carries its word's band (${rows.filter((r) => r[wbAt] != null).length} of ${rows.length} cards)` + some(wrong.concat(missing)));
+  ok(wbAt >= 0 && !wrong.length && !missing.length, `every card about a word carries its word's step (${rows.filter((r) => r[wbAt] != null).length} of ${rows.length} cards)` + some(wrong.concat(missing)));
   /* bee-feed.js, run */
   Object.assign(W, { document: { addEventListener() {}, querySelector: () => null, createElement: () => ({ setAttribute() {} }), head: { appendChild() {} } },
     state: {}, active: () => cur, SB_TRAIL: PW.SB_TRAIL, SB_TRAIL_ROAD: PW.SB_TRAIL_ROAD, SB_ANL_OPEN: () => true });
@@ -319,7 +306,7 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   vm.runInContext(read('bizzing-feed.js'), W, { filename: 'bizzing-feed.js' });
   vm.runInContext(read('bee-feed.js'), W, { filename: 'bee-feed.js' });
   const FEED = W.SB_FEED, bad = [], lines = [];
-  for (const b of [1, 2, 3, 4]) {
+  for (const b of BANDS) {
     cur = KIDS[b]; const row = [0, 0, 0, 0]; let n = 0;
     for (let L = 1; L <= 9; L++) {
       const items = FEED.pool(L, b);
@@ -330,11 +317,11 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
         list.forEach((x) => { const it = items.find((i) => i.id === x.id); if (it && it.wb) { row[it.wb - 1]++; n++; if (it.wb > b) bad.push('session L' + L + '@' + b + ':' + it.id); } });
       }
     }
-    lines.push('band ' + b + ' [' + row.join(' ') + '] of ' + n + ' word cards');
-    if (b === 4 && !(row[3] > row[2] && row[3] > row[1] + row[0])) bad.push('the top band\'s sessions are not mostly top-band words');
+    lines.push(AGES[b] + ' [' + row.join(' ') + '] of ' + n + ' word cards');
+    if (!(row[b - 1] > n / 2)) bad.push(AGES[b] + ': their own step is not most of the word cards');
   }
-  console.log('    My Feed (54 sessions a band, word cards by band):  ' + lines.join('  '));
-  ok(!bad.length, 'My Feed holds no word card above the child\'s band, and the top band reads top-band words first (P1.5)' + some(bad));
+  console.log('    My Feed (54 sessions a child, word cards by step):  ' + lines.join('  '));
+  ok(!bad.length, 'My Feed holds no word card above the child\'s step, and most of every child\'s word cards are on it (P1.5)' + some(bad));
   ok(W.SB_FEED_META.levels.map((l) => l.id).join() === PW.SB_TRAIL.honey.acts.map((a) => a.id).join() && /R = W\.SB_TRAIL_ROAD/.test(read('wordband.js')) && /R\.nodes\(T, 'honey', 1\)/.test(read('wordband.js')),
     'the feed\'s levels are the Atlas regions, in road order, and the child\'s region is read from the board\'s own road (trail-road.js) — P1.11');
 }
@@ -344,17 +331,21 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
   const idx = read('index.html'), lazy = read('boot-lazy.js'), wb = read('wordband.js');
   ok(/<script defer src="wordband\.js\?v=[^"]+"><\/script>/.test(idx) && idx.indexOf('src="wordband.js') < idx.indexOf('src="app3.js') && !/wordband-data\.js/.test(idx),
     'wordband.js is a boot script before app3.js; wordband-data.js is never in index.html');
-  const groups = ['arcade', 'feed', 'quizhubs', 'gym', 'mockbee', 'daily', 'analogy'].filter((g) => !new RegExp('\\b' + g + ": \\[[^\\]]*'wordband'").test(lazy));
-  ok(/wordband: 'wordband-data\.js'/.test(lazy) && !groups.length, 'every game\'s lazy group and the feed\'s brings the band file (arcade, feed, quizhubs, gym, mockbee, daily, analogy)' + some(groups));
+  const GR = ['arcade', 'feed', 'quizhubs', 'gym', 'mockbee', 'daily', 'analogy', 'scrLib', 'scrGym', 'scrGrown', 'scrGames'], groups = GR.filter((g) => !new RegExp('\\b' + g + ": \\[[^\\]]*'wordband'").test(lazy));
+  ok(/wordband: 'wordband-data\.js'/.test(lazy) && !groups.length, 'every game\'s lazy group, the feed\'s and every word screen\'s brings the step file (' + GR.join(', ') + ')' + some(groups));
   ok(!/SB_DATA|corpusSlice|corpusBands|SB_FULL|words-full|nextWords\(/.test(wb.replace(/\/\*[\s\S]*?\*\//g, '')), 'wordband.js reads no corpus and draws no word — it filters what the one door hands it');
   const door = DOOR;
-  ok(/return BW\?nwBand\(c,o,pool\):pool;/.test(door) && /if\(BW\) return nwBand\(c,o,all,10\);/.test(door) && /SB_BAND\.child\(c\)\.band/.test(door),
-    'nextWords: the pool, a theme\'s pool and Daily Bee\'s word all go through the band model');
+  ok(/return nwBand\(c,o,pool,min\); \};/.test(door) && /nwBand\(c,o,themeWords\(o\.theme\)\.filter\(keep\),10\)/.test(door) && /SB_BAND\.child\(c\)\.band/.test(door),
+    'nextWords: the pool, a theme\'s pool and Daily Bee\'s word all go through the scale');
+  /* one scale: nothing that ships cuts a level or a "hard" list by the old rarity again */
+  const old = ['app3.js', 'app3-games.js', 'app3-gym.js', 'app3-library.js', 'app3-shared.js', 'gym.js', 'mockbee.js', 'games-daily.js', 'lore.js', 'saga2.js'].filter((f) => /\b(diffRange|corpusSlice|nwRange|nwBandOn)\b/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+  ok(!old.length && /SB_BAND\.of\(w\)/.test(read('app3-library.js')) && /SB_BAND\.pick\(/.test(read('app3-gym.js')) && /SB_BAND\.win\(c, lvl \|\| 'auto', 0\)/.test(read('games-daily.js')) && /SB_BAND\.of\(w\)/.test(read('mockbee.js')),
+    'the list builder, the Champ Challenge, the Mock Bee and the Daily Bee read the same scale; the old rarity windows are gone' + some(old));
   const gym = read('gym.js'), anl = read('analogy.js'), feed = read('bee-feed.js'), bf = read('tools/build-feed.cjs');
-  ok(/SB_BAND\.pick\(kid\(\), slice, 0, \{ level: lvResolve\(level\), tier: tier \}\)/.test(gym) && /if \(!slice\.length\) return draw\(1,/.test(gym), 'Champ Dictation\'s hard list is banded, and an empty window draws through the door');
+  ok(/SB_BAND\.pick\(kid\(\), slice, 0, \{ level: lvResolve\(level\), tier: tier \}\)/.test(gym) && /if \(!slice\.length\) return draw\(1,/.test(gym), 'Champ Dictation\'s hard list keeps to the level\'s steps, and an empty one draws through the door');
   ok(/const safe = bandIds\(safeIds\(pool\), 'auto'\)/.test(anl) && /return bandIds\(safeIds\(\[\.\.\.ids\]\), L\)/.test(anl), 'the Analogies clock and the Mock Analogy Bee pools are banded');
   ok(/it\.wb >= w\.lo && it\.wb <= w\.hi/.test(feed) && /WB\.of\(it\.key\.slice\(5\)\)/.test(bf), 'My Feed filters by the band the build cut onto each card');
-  ok(/if\(window\.SB_BAND\)\{ const b=wohBandNow\(\)/.test(app3) && /\(on\?B\.of\(e\):B\.bounds\(e\)\.hi\)===b/.test(app3), 'the word of the hour is picked for the child\'s band');
+  ok(/if\(window\.SB_BAND\)\{ const b=wohBandNow\(\)/.test(app3) && /B\.of\(e\)===b/.test(app3), 'the word of the hour is picked for the child\'s step');
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);

@@ -1,7 +1,7 @@
 /* T7 — NO CORPUS READ EXCEPT THROUGH nextWords; THE KID-SAFE LIST HOLDS (games spec §1.1–1.2, §8) — @check
 
    ONE DOOR. Every word a game asks for comes through nextWords() (app3.js), which is where kidSafe()
-   and the 150-word window live. A game that reads the corpus itself — corpusSlice, corpusBands, a
+   and the 150-word window live. A game that reads the corpus itself — corpusBands, a
    theme list, the 130k library (SB_FULL / SB_HARD / words-full / words-hard) or the served shards
    (SB_DATA.nsf) — skips both. This reads every shipped script with tests/lib/js-scan.cjs, finds each
    such read and the FUNCTION it sits in, and fails unless that function is one of the named non-game
@@ -13,7 +13,7 @@
      · the audit's two words, doping and stupid, fail for a nine-year-old and for a teenager
      · the v4 brief's list fails by headword (idiot · moron · cretin · retard · mongolism · negro ·
        negroid · gypsy · heathen) and its glosses fail by definition
-     · 1,000 words a band (y 1–9), drawn the way corpusSlice draws them, pass kidSafe for a
+     · 1,000 words a band (y 1–9), drawn from corpusBands' lists, pass kidSafe for a
        nine-year-old — and the list blocks under 2% of any band, so it guards without gutting
      · corpusBands and the picker both call it; the three gated themes carry minBand '11-15'
    Proved by breaking: (a) Magic Squares reading themeWords() again → the grep names magicCellWords;
@@ -31,7 +31,7 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
 const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|trivia-icons|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|game-art|kid-safe|word-|saga-art)/;
 const DOOR = 'the door itself (games spec §1.1)';
 const ALLOW = {
-  'app3.js': { corpusBands: DOOR, corpusSlice: DOOR, nwIndex: DOOR, nwPool: DOOR, nwDaily: DOOR, nwBandSlice: DOOR + ' — the corpus by word band (P1.1)',
+  'app3.js': { corpusBands: DOOR, nwIndex: DOOR, nwPool: DOOR, nwDaily: DOOR, nwBandSlice: DOOR + ' — the corpus by step (wordband.js)',
     mergeHard: 'loads the 130k library', fullWords: 'loads the 130k library', loadFullLibrary: 'loads the 130k library', openAdvanced: 'loads the library for the Advanced Pack',
     fullAdopt: 'loads the 130k library (P1.12: cleans it and merges the shard)', fullFor: 'search looks a word up in its letter’s chunk (P1.12)',
     defaultStages: 'the Word Gym’s study lists', journeySorted: 'the Word Gym’s study lists', rawListWords: 'the Word Gym’s study lists',
@@ -107,7 +107,7 @@ const rows = [];
 for (let y = 1; y <= 9; y++) { const all = bands[y] || []; const kept = all.filter(r => K.checkAll(r));
   const step = kept.length / Math.min(1000, kept.length); const drawn = []; for (let i = 0; i < Math.min(1000, kept.length); i++) drawn.push(kept[Math.floor(i * step)]);
   rows.push({ y, all: all.length, blocked: all.length - kept.length, drawn: drawn.length, fail: drawn.filter(r => !K.check(r, 8)).length }); }
-ok(rows.every(r => r.drawn >= Math.min(1000, r.all - r.blocked) && r.drawn >= 300), '1,000 words a band (or the whole band) drawn as corpusSlice draws them: ' + rows.map(r => 'y' + r.y + ' ' + r.drawn).join(' · '));
+ok(rows.every(r => r.drawn >= Math.min(1000, r.all - r.blocked) && r.drawn >= 300), '1,000 words a band (or the whole band) drawn: ' + rows.map(r => 'y' + r.y + ' ' + r.drawn).join(' · '));
 ok(rows.every(r => r.fail <= r.drawn * 0.01), 'and at most 1% of a draw falls to the under-eleven rule, which the picker then removes: ' + rows.map(r => r.fail).join('/'));
 ok(rows.every(r => r.blocked <= r.all * 0.02), 'the list blocks under 2% of any band — it guards without gutting the library: ' + rows.map(r => (100 * r.blocked / r.all).toFixed(2) + '%').join(' · '));
 const T = fs.readFileSync(path.join(ROOT, 'themes-data.js'), 'utf8');

@@ -81,27 +81,27 @@ const DATA = (() => {
 })();
 const HOMS = (() => { const m = new Map(); for (const grp of (DATA.SB_HOM || [])) for (const w of grp) m.set(w, grp.filter(x => x !== w)); return m; })();
 /* nextWords as the door draws for these purposes, on its OWN seeded generator (the bee's Math.random count stays the
-   bee's): a y window per level, one tier up or down, the caller's filter; 'review' is the child's own pile. Every
+   bee's): the level's own steps (the page's word scale), its trickier or gentler half, the caller's filter; 'review' is the child's own pile. Every
    call is logged, so WORDS can see that nothing reached the bee any other way. */
-const BY_Y = (() => { const by = {}; for (const w of DATA.SB_DATA.nsf || []) { if (!w || !w.w || !w.d || w.d.length <= 4 || !/^[a-z]{3,}$/.test(w.w)) continue;
-  (by[w.y || 3] = by[w.y || 3] || []).push(w); } return by; })();
-const Y_OF = { easy: [1, 3], medium: [3, 5], hard: [4, 7], champ: [6, 9], auto: [1, 6] };
+const { SB_BAND, byStep: BY_STEP } = require('./lib/word-scale.cjs').load(APP, DATA.SB_DATA.nsf);
 const WIN = {};
 function mkNextWords(seed, log, review) {
   let a = seed >>> 0; const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   return (c, n, o) => { o = o || {}; log.push(o);
-    let pool;
+    let pool, borrow = null;
     if (o.purpose === 'review') pool = review.slice();
-    else { const band = (c && c.ageBand) || '8-10';
-      const lv = Y_OF[o.level] ? o.level : band === '5-7' ? 'easy' : band === '8-10' ? 'medium' : 'hard';
-      const t = Math.max(-1, Math.min(1, o.tier | 0)); const lo = Math.max(1, Y_OF[lv][0] + t), hi = Math.min(9, Y_OF[lv][1] + t);
-      pool = WIN[lo + '-' + hi] || (WIN[lo + '-' + hi] = [].concat(...Array.from({ length: hi - lo + 1 }, (_, i) => BY_Y[lo + i] || []))); }
+    else { const band = (c && c.ageBand) || '8-10', kid = { age: parseInt(band, 10) || 9 };
+      const lv = /^(auto|easy|medium|hard|champ)$/.test(o.level) ? o.level : band === '5-7' ? 'easy' : band === '8-10' ? 'medium' : 'hard';
+      const { lo, hi } = SB_BAND.win(kid, lv, 0), all = [].concat(...Array.from({ length: hi - lo + 1 }, (_, i) => BY_STEP[lo + i])), key = lo + '-' + hi + '/' + (o.tier | 0);
+      pool = WIN[key] || (WIN[key] = SB_BAND.pick(kid, all, 0, { level: lv, tier: o.tier }));
+      borrow = () => SB_BAND.pick(kid, [].concat(...[1, 2, 3, 4, 5, 6].filter(s => s <= hi + 1).map(s => BY_STEP[s])).filter(keep), 0, { level: lv, tier: o.tier, min: 10 }); }
     const keep = w => (typeof o.filter !== 'function' || o.filter(w)) && (!o.needDef || (w.d && w.d.length > 4));
     const out = []; const seen = new Set(); let guard = 0;
     /* the door filters, then samples; sampling first and filtering what it meets is the same draw, faster — and when
        the filter is narrow the whole pool is filtered after all */
     while (out.length < n && pool.length && guard++ < 300) { const w = pool[Math.floor(r() * pool.length)]; if (!seen.has(w.w) && keep(w)) { seen.add(w.w); out.push(w); } }
-    if (out.length < n) { const rest = pool.filter(w => !seen.has(w.w) && keep(w)); guard = 0;
+    if (out.length < n) { let rest = pool.filter(w => !seen.has(w.w) && keep(w)); guard = 0;
+      if (borrow && rest.length + out.length < 10) rest = borrow().filter(w => !seen.has(w.w));   /* fewer than ten words: the door lets the nearest steps join, one above at most */
       while (out.length < n && rest.length && guard++ < n * 40) { const w = rest[Math.floor(r() * rest.length)]; if (!seen.has(w.w)) { seen.add(w.w); out.push(w); } } }
     return out; };
 }
@@ -126,7 +126,7 @@ function world(opts) {
   ctx.Math.random = () => { randomCalls++; return Math.random(); };
   ctx.window = ctx; ctx.SGUI = require('./lib/kit-stub.cjs').SGUI;   // the hall is drawn, not the loader
   Object.assign(ctx, {
-    SB_DATA: DATA.SB_DATA, SB_COACH_RULES: DATA.SB_COACH_RULES, SB_ALT_PRON: DATA.SB_ALT_PRON, SB_HOM: DATA.SB_HOM, SB_VOCAB26: DATA.SB_VOCAB26,
+    SB_BAND, SB_DATA: DATA.SB_DATA, SB_COACH_RULES: DATA.SB_COACH_RULES, SB_ALT_PRON: DATA.SB_ALT_PRON, SB_HOM: DATA.SB_HOM, SB_VOCAB26: DATA.SB_VOCAB26,
     state: { nav: 'home', screen: 'app', voiceRate: 1, calmMode: false, children: [child] },
     app: {},
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },

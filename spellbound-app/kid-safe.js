@@ -1,7 +1,7 @@
 /* kid-safe.js — THE KID-SAFE LIST (games spec §1.2, 4 Oct 2026). Data, not code: one list a person can read.
 
    WHAT IT IS FOR. Every word a game puts in front of a child comes through one door, nextWords()
-   in app3.js, and that door asks kidSafe(word) first; so does corpusSlice. The audit saw Bee Grand
+   in app3.js, and that door asks kidSafe(word) first; so does corpusBands. The audit saw Bee Grand
    Prix serve "doping" and "stupid" at Medium to a nine-year-old. Both are words a dictionary may
    hold and a children's game should not ask for: one is a drug word, the other an insult. This file
    is the record of what a game may not serve, and why, so the list is reviewed as data.
@@ -25,7 +25,7 @@
    negroid · gypsy · heathen, and the old autism gloss "an abnormal absorption with the self"), so it
    holds even if a library regeneration brings one back.
    Guard: tests/word-door.cjs (node, @check) — doping and stupid fail, the v4 list fails, and 1,000
-   words a band drawn the way corpusSlice draws them all pass. */
+   words a band drawn from corpusBands all pass. */
 (function () {
   var L = window.SB_KID_SAFE = {
     purpose: 'Words a GAME may not serve a child (games spec §1.2). Not a deletion list: see CORE_STRIKE for that.',
@@ -214,6 +214,6 @@
     return null;
   };
   L.check = function (w, age) { return L.why(w, age) === null; };
-  /* the age-independent half — what corpusSlice can cache once for everyone */
+  /* the age-independent half — what corpusBands can cache once for everyone */
   L.checkAll = function (w) { var y = L.why(w, 99); return y === null; };
 })();
