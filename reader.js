@@ -90,10 +90,11 @@
       <div style="text-align:center;font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:18px">← → keys turn the pages too</div>
       ${S()}
     </div>`}const N=(e,t)=>(e=String(e||""),e.length<=t?e:e.slice(0,t-1).replace(/\s+\S*$/,"")+"…");window.SB_READER={open:e=>l.readerOpen(e),shelf:()=>l.readerShelf(),vols:p,view:()=>{const e=state.readerBook;if(!e||!p[e])return q();const t=p[e];return state.readerCh!=null&&!u(t)?_(e):w(e)}};function q(){const e=Object.keys(p).filter(t=>p[t].kind!=="quizbook").map(t=>{const r=p[t],o=u(r),a=Object.keys(m()[t]||{}).length;return`<button class="rd-book" data-act="readerPick" data-arg="${t}" aria-label="${escA(r.t+(o?" — reads with the Advanced Pack":""))}">
-        <span class="rd-cv" style="background:${r.a}"><img src="${f}${h(t)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${o?`<span class="rd-lk">${iconSVG("lock",14)}</span>`:""}</span>
+        <span class="rd-cv" style="background:${r.a}"><span class="rd-ct" aria-hidden="true">${esc(r.t)}</span><img src="${f}${h(t)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${o?`<span class="rd-lk">${iconSVG("lock",14)}</span>`:""}</span>
         <span class="rd-bt">${esc(r.t)}</span><span class="rd-bs">${a?a+(a===1?" chapter read":" chapters read"):r.n?"Book "+r.n:"Companion"}</span></button>`}).join("");return`<style>.rd-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 14px}
       .rd-book{padding:0;display:flex;flex-direction:column;text-align:left;gap:3px;min-width:0;color:var(--text)}
       .rd-cv{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:6px 14px 14px 6px;overflow:hidden;box-shadow:inset 5px 0 0 rgba(0,0,0,.14),0 3px 0 var(--line)}
+      .rd-ct{position:absolute;inset:14px 12px 14px 18px;display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.2;color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:8px;padding:8px;background:rgba(20,14,34,.45)}
       .rd-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       .rd-lk{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,14,34,.78);color:#fff}
       .rd-bt{margin-top:7px;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.2}.rd-bs{font-size:13px;color:var(--muted);font-weight:600}</style>

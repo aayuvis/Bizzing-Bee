@@ -116266,6 +116266,14 @@
   {
    "w": "zymology",
    "d": "the study of fermentation, the change that makes bread dough bubble and rise"
+  },
+  {
+   "w": "emaciated",
+   "d": "very thin and weak, usually from hunger or illness"
+  },
+  {
+   "w": "obstinate",
+   "d": "refusing to change your mind, whatever anyone says"
   }
  ],
  "sentences": [
@@ -121383,7 +121391,7 @@
   },
   {
    "w": "emaciated",
-   "s": "The long drought emaciated the cattle, so the farmers drove them to greener fields by the river."
+   "s": "The rescue team gave the emaciated dog food, water and a warm bed."
   },
   {
    "w": "embolus",
@@ -215352,6 +215360,10 @@
   {
    "w": "zymology",
    "s": "The baker's interest in zymology began with a jar of bubbly sourdough starter."
+  },
+  {
+   "w": "obstinate",
+   "s": "The obstinate goat would not move, no matter how hard they pulled."
   }
  ],
  "sentencesDeleted": [
