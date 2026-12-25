@@ -66,10 +66,10 @@ const DOOR = app3.slice(A, B + 'window.nextWords=nextWords;'.length);
    level by standing on that level's step */
 const BB = require(path.join(ROOT, 'tools', 'wordband', 'build.cjs'));
 const SCALE = (() => { const W = { console }; W.window = W; vm.createContext(W); vm.runInContext(read('wordband.js'), W); vm.runInContext(read('wordband-data.js'), W); return W; })();
-const LISTS = {}; for (const b of [1, 2, 3, 4, 5]) { LISTS[b] = []; SCALE.SB_BAND.words(SCALE.SB_WORDBAND.b[b], (w) => { if (!seedKey(w)) LISTS[b].push(w); }); }
+const LISTS = {}; for (const b of Object.keys(SCALE.SB_WORDBAND.b)) { LISTS[b] = []; SCALE.SB_BAND.words(SCALE.SB_WORDBAND.b[b], (w) => { if (!seedKey(w)) LISTS[b].push(w); }); }   /* '3c' = step 3, a real trap: the seeds go on as traps, so every level may ask them */
 const seedWords = [...new Set(seeds.map((s) => s.w))];
 const seededOn = {}; const scaleOn = (step) => seededOn[step] || (seededOn[step] = { v: 'seeds on ' + step, atlas: SCALE.SB_WORDBAND.atlas,
-  b: Object.fromEntries([1, 2, 3, 4, 5].map((b) => [b, BB.code(b === step ? LISTS[b].concat(seedWords) : LISTS[b])])) });   /* a seed that is a library word leaves its own step */
+  b: Object.fromEntries(Object.keys(LISTS).map((b) => [b, BB.code(b === step + 'c' ? LISTS[b].concat(seedWords) : LISTS[b])])) });   /* a seed that is a library word leaves its own step */
 const stepOf = (age, level) => SCALE.SB_BAND.win({ age }, level, 0).lo;
 function door(withList, age, step) {
   const child = { age, gameDiff: 'auto', gameLog: [], ageBand: age < 11 ? '8-10' : '11-13' };

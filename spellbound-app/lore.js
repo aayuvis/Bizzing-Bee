@@ -124,7 +124,7 @@
     const tier = (x) => { const t = topical(x); return t.some((id) => mine.has(id)) ? 0 : t.some((id) => myCl.has(clusterOf(id))) ? 1 : 2; };
     const cands = pool.filter((x) => x && x.w && x !== w && nkey(x.w) !== nkey(w.w) && posOf(x) === P && x.d && x.d.length > 4
       && nkey(x.d) !== nkey(w.d) && !syn.has(nkey(x.w)) && !String(x.d).toLowerCase().includes(nkey(w.w)))
-      .map((x) => ({ x, t: tier(x), dy: Math.abs((x.y || 3) - (w.y || 3)) }))
+      .map((x) => ({ x, t: tier(x), dy: Math.abs(SB_BAND.of(x) - SB_BAND.of(w)) }))
       .filter((o) => o.t < 2 || !mine.size);
     cands.sort((a, b) => a.t - b.t || a.dy - b.dy);
     const out = [], seenD = new Set([nkey(maskOf(w.d, w.w))]);
@@ -258,15 +258,19 @@
     state.nav = h; state.screen = 'app'; state.game = null;
     try { render(); } catch (e) {}
     const lv = trivLv(h, m);
-    const go = (fn) => () => { if (G() !== g) return; try { fn(); } catch (e) { try { console.error(e); } catch (_) {} g.phase = 'empty'; } if (G() === g) { render(); afterStart(g); } };
+    const go = (fn) => () => { if (G() !== g) return; try { fn(); } catch (e) { try { console.error(e); } catch (_) {} g.phase = 'empty'; }
+      /* Hard and Champ for an older child live in the rest of the library (a fifteen-year-old's Champ: 12 words in the boot tier, 2,458 in all). A child
+         quick enough to be here before it lands waits for it; they were told there were not enough questions at their level */
+      if (g.phase === 'empty' && !g.more && W.SB_LAZY && !SB_LAZY.ready('words2')) { g.more = 1; g.phase = 'loading'; SB_LAZY.need('words2', go(fn)); }
+      if (G() === g) { render(); afterStart(g); } };
     if (h === 'hive') {
       if (m === 'squares') { needAll([needTriv(lv)], go(() => buildSquares(g, lv))); return; }
       g.phase = 'intro'; g.ths = (rec(h).ths || []).filter((id) => generalThemes().indexOf(id) >= 0);
       needAll([needTriv(lv)], go(() => {})); return; }
     if (m === 'meanings') { needAll([needLazy('sents')], go(() => setQs(g, meaningRound(h, m, 10)))); return; }
     if (m === 'roots') { needAll([needTriv(lv), needLazy('sents')], go(() => setQs(g, trivDraw(ROOT_TH, lv, 10, true).map(fromTriv)))); return; }
-    if (m === 'origins') { needAll([needLazy('lore')], go(() => setQs(g, originRound(pool(h, m), 10,
-      (L, used) => draw(h, m, 1, { filter: (w) => langOf(w) === L && !used.has(w.w) && /^[a-z]+$/.test(w.w) })[0])))); return; }
+    if (m === 'origins') { needAll([needLazy('lore')], go(() => { const P = pool(h, m), on = new Set(P.map((w) => w.w));   /* a language with few words at this level gives those few: the door would top it up from easier steps */
+      setQs(g, originRound(P, 10, (L, used) => draw(h, m, 1, { filter: (w) => on.has(w.w) && langOf(w) === L && !used.has(w.w) && /^[a-z]+$/.test(w.w) })[0])); })); return; }
     if (m === 'idioms') { needAll([needLazy('fig')], go(() => setQs(g, figRound(h, m, 10)))); return; }
     if (m === 'ladder') { needAll([needTriv(Math.max(1, lv - 1)), needTriv(lv), needTriv(Math.min(5, lv + 1)), needLazy('sents')], go(() => buildLadder(g, lv))); return; }
     if (m === 'squares') { needAll([needTriv(lv), needLazy('fig')], go(() => buildSquares(g, lv))); return; }

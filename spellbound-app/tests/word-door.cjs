@@ -39,6 +39,7 @@ const ALLOW = {
     themePool: 'Theme Journeys (themeDefs gates minBand)', themeWords: 'Theme Journeys (themeDefs gates minBand)',
     finderResults: 'search looks a word up, never serves one to spell', suggestWords: 'search suggestions look a word up', wordDB: 'search and the word card look a word up',
     wohPool: 'Home’s word of the hour (wohFit)',
+    isInfl: 'is this one word an inflected form of another — a yes or no about a word the door has already dealt',
     trickSeal: 'scores the boot word tier the moment it lands (P1.13 step 1) — a score on each record, never a word served' },
   /* the P1.13 split moved these readers, verbatim and with the same reasons, into app3's lazy files */
   'app3-library.js': { themeStat: 'Theme Journeys', viewThemeDetail: 'Theme Journeys (themeDefs gates minBand)', ipaPool: 'the Sound Alphabet trainer',

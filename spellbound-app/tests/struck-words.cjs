@@ -236,6 +236,8 @@ ok(!bad.length, 'feed: no meaning card carries a raw gloss' + some(bad));
 
 /* the word of the hour, by app3's own pool */
 const H = { window: W, CORE_STRIKE, CORE_CUT, SB_DATA: W.SB_DATA, SB_GLOSS_OK: W.SB_GLOSS_OK }; vm.createContext(H);
+['wordband.js', 'wordband-data.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), H, { filename: f }));   // the six steps: what the pool calls a rare word
+vm.runInContext('var SB_BAND = window.SB_BAND;', H);
 const sent = {}; (W.SB_SENT_BOOT || []).forEach(([w, s]) => { sent[w] = s; });
 W.SB_DATA.nsf.forEach((r) => { if (!r.s && sent[r.w]) r.s = sent[r.w]; });          // boot-lazy merges these on the page
 const a = app3.indexOf('function wohFit('), b = app3.indexOf('function wordOfHour(');
@@ -247,7 +249,7 @@ bad = pool.filter((e) => gone(e.w) || HELD.has(e.w.toLowerCase())).map((e) => e.
 ok(!bad.length, 'hour: nothing struck, deleted or held' + some(bad));
 bad = pool.filter((e) => !W.SB_GLOSS_OK(e.d, e.w)).map((e) => e.w);
 ok(!bad.length, 'hour: every gloss passes the check' + some(bad));
-bad = pool.filter((e) => e.y > 6 || /^[A-Z]/.test(e.w)).map((e) => e.w + ':' + e.y);
-ok(!bad.length && !pool.some((e) => e.w === 'schizophrenia'), 'hour: nothing above rarity band 6, no capitalised headword, no schizophrenia' + some(bad));
+bad = pool.filter((e) => H.window.SB_BAND.kind(e) > 2 || /^[A-Z]/.test(e.w)).map((e) => e.w);
+ok(H.window.SB_BAND.ready() && !bad.length && !pool.some((e) => e.w === 'schizophrenia'), 'hour: no rare word (kind 3 on the six steps), no capitalised headword, no schizophrenia' + some(bad));
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);

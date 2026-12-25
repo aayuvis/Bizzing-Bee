@@ -38,7 +38,16 @@ const read = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 const C = B.build(), T = B.write(C);
 ok(T.data === read('curriculum-data.js'), 'curriculum-data.js is exactly what tools/build-curriculum.cjs writes' + (T.data === read('curriculum-data.js') ? '' : ' — run node tools/build-curriculum.cjs'));
 ok(T.ladder === read('curriculum-ladder.js'), 'curriculum-ladder.js is exactly what tools/build-curriculum.cjs writes' + (T.ladder === read('curriculum-ladder.js') ? '' : ' — run node tools/build-curriculum.cjs'));
-ok(C.stages.length === 20 && C.stages.every((s, i) => s.length === (i ? 14 + i * 2 : 16)), 'twenty stages, 16 then 16 → 52 words (' + C.stages.map((s) => s.length).join(',') + ')');
+ok(C.stages.length === 20 && C.stages.every((s, i) => s.length === 14 + i * 2), 'twenty stages, 14 → 52 words (' + C.stages.map((s) => s.length).join(',') + ')');
+
+/* 1b — on the six steps (owner, 24 Dec 2026: every list that relies on word hardness on the new scale). The lists open on what a new speller can
+   spell and climb: no stage easier than the one before it, no rare word in the default stages, the Journey's champ levels and then its Library. */
+{ const g = {}; g.window = g; const cx = vm.createContext(g); for (const f of ['wordband.js', 'wordband-data.js']) vm.runInContext(read(f), cx, { filename: f });
+  const SB = g.SB_BAND, mean = (a) => a.reduce((t, w) => t + SB.of(w), 0) / a.length, climbs = (m) => m.every((x, i) => !i || x >= m[i - 1] - 1e-9), dm = C.stages.map(mean);
+  ok(climbs(dm) && dm[0] === 1 && dm[19] > 3, 'the twenty default stages climb the six steps: ' + dm.map((x) => x.toFixed(1)).join(' '));
+  const rare = [].concat(...C.stages).filter((w) => SB.kind(w) > 2); ok(!rare.length, 'no rare word in a default stage' + (rare.length ? ' — ' + rare.slice(0, 5).join(', ') : ''));
+  const st = C.ladder.map(SB.of); ok(climbs(st), `the Journey ladder is in step order from end to end (${st.length} words)`);
+  ok(C.ladder3 > 1000 && st[C.ladder3] >= 3 && st[C.ladder3 - 1] < 3, 'ladder3 is where step 3 starts: ' + C.ladder3 + ' (' + C.ladder[C.ladder3] + ')'); }
 
 /* 2 — the runtime, through the data, against the algorithm */
 /* the build's context already holds the algorithms; the runtime functions are added by name (a const declared twice in

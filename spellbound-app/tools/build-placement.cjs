@@ -10,9 +10,10 @@
    decent eleven-year-old "passes" the last regions of the road and is told to start at the end. The Atlas
    is ordered by concept, but it is also meant to climb — its round grows from 15 words in the Meadow to 50
    on the Big Stage — so placement reads the road as a DIFFICULTY ladder: region r's words are taken at
-   the library's own difficulty band (`y`, the calibrated 1–9 band every game already draws by)
-   TARGET(r) = r + 1 — nine regions, nine bands: the Meadow at 1, the Great Library at 2 … the Big Stage
-   at 9 — nearest band first where a region is short. Asking "can you spell the Forum's words at the Forum's place on the
+   its own place on the six steps every game draws by (wordband.js SB_BAND: the word's step, plus a third for one spelling
+   choice and two thirds for a real trap — AT(w), 1 to 6⅔): TARGET(r) climbs evenly from 1 at the Meadow to 6⅔ at the Big
+   Stage — nearest first where a region is short. Until 24 Dec 2026 it read the old rarity band `y`, 1–9.
+   A rare word (kind 3) is never asked. Asking "can you spell the Forum's words at the Forum's place on the
    road" is the question a start stop needs answered, and it is one ladder a level can be read from.
 
    Nothing is typed: every word, its meaning, its band and its stop come out of trail-data.js,
@@ -32,7 +33,7 @@
      · no two of a region's words share their first six letters (tableau / tableaux is one word asked twice);
      · it passes the kid-safe list at the strictest age (SB_KID_SAFE.check(record, 9)) — placement is for 11+,
        but a word that would be held from a nine-year-old has no business being the one a child is tested on.
-   Within a region, words are taken nearest-band first, stop by stop round-robin, ties broken by a fixed
+   Within a region, words are taken nearest first, stop by stop round-robin, ties broken by a fixed
    hash of the word — so the items walk across the region's patterns and the same build always picks the
    same words. No Math.random anywhere.
 
@@ -43,7 +44,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const { load, APP } = require('./feed-corpus.cjs');
 const OUT = path.join(APP, 'placement-data.js');
 const PER_REGION = 6;   // the engine asks one region at most four times; six gives it room
-const TARGET = r => r + 1;
+const TARGET = r => Math.round((1 + r * (17 / 3) / 8) * 100) / 100;
 /* a meaning that names a faith or its figures: a placement word is a measurement, and a faith's word belongs in
    a lesson that can say whose it is (Bizzing India's editorial rule, which the family keeps) */
 const FAITH = /\b(gods?|goddess\w*|christ\w*|soul|souls|church\w*|holy|sacred|relig\w*|pray\w*|heaven\w*|hell|saints?|bible|biblical|scripture\w*|worship\w*|deit(y|ies)|divine|spirit\w*|crucif\w*|rebirth|reincarnat\w*)\b/i;
@@ -52,18 +53,18 @@ const shortTitle = t => { t = String(t || ''); const i = t.indexOf(' — '); if 
 
 function corpus() {
   const C = load();
-  vm.runInContext(fs.readFileSync(path.join(APP, 'kid-safe.js'), 'utf8'), C.win, { filename: 'kid-safe.js' });
+  for (const f of ['kid-safe.js', 'wordband.js', 'wordband-data.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), C.win, { filename: f });
   return C;
 }
 
 function build(C) {
   C = C || corpus();
-  const W = C.win, KS = W.SB_KID_SAFE, GLOSS = W.SB_GLOSS_OK;
+  const W = C.win, KS = W.SB_KID_SAFE, GLOSS = W.SB_GLOSS_OK, B = W.SB_BAND, AT = w => B.of(w) + B.kind(w) / 3;
   const hom = new Set(); (C.HOM || []).forEach(g => (Array.isArray(g) ? g : (g && g.w) || []).forEach(w => hom.add(String(w).toLowerCase())));
   const alt = C.ALT || {}, dia = W.SB_DIACRITICS || {};
   const ok = w => {
     if (!/^[a-z]{4,14}$/.test(w)) return false;
-    const r = C.WORD[w]; if (!r || !r.d || !(r.y >= 1)) return false;
+    const r = C.WORD[w]; if (!r || !r.d || B.kind(w) > 2) return false;
     const d = String(r.d).trim();
     if (d.length < 12 || d.length > 150) return false;
     if (!C.VOICED.has(w)) return false;
@@ -81,14 +82,14 @@ function build(C) {
     const twins = u => /homophone|homonym|accent mark/i.test(String(u.title || ''));
     units.forEach((u, si) => { if (twins(u)) return; const p = C.MAP[u.id] || {};
       const ws = [...new Set((p[1] || []).concat(p[2] || [], p[3] || []))].filter(ok)
-        .map(w => ({ w, dy: Math.abs(C.WORD[w].y - t), h: fnv(w) }))
+        .map(w => ({ w, dy: Math.abs(AT(w) - t), h: fnv(w) }))
         .sort((a, b) => a.dy - b.dy || a.h - b.h || (a.w < b.w ? -1 : 1));
       ws.forEach((x, rank) => cand.push({ w: x.w, dy: x.dy, rank, si, h: x.h, u: u.id })); });
-    /* nearest band first; inside a band, one from each stop in turn */
+    /* nearest first; among equals, one from each stop in turn */
     cand.sort((a, b) => a.dy - b.dy || a.rank - b.rank || a.si - b.si || a.h - b.h);
     const items = [], seen = new Set();
     for (const x of cand) { if (items.length >= PER_REGION) break; if (seen.has(x.w) || items.some(it => it.w.slice(0, 6) === x.w.slice(0, 6))) continue; seen.add(x.w);
-      items.push({ w: x.w, d: String(C.WORD[x.w].d).trim(), y: C.WORD[x.w].y, u: x.u }); }
+      items.push({ w: x.w, d: String(C.WORD[x.w].d).trim(), s: Math.round(AT(x.w) * 100) / 100, u: x.u }); }
     const u0 = units[0];
     return { act: act.id, title: act.title, name: String(act.title || '').replace(/^Act [IVX]+ · /, ''), target: t,
       entry: { u: u0.id, t: shortTitle(u0.title) }, items };

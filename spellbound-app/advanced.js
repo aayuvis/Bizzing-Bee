@@ -1,5 +1,5 @@
 /* ===== Advanced Mode — National Spelling Bee prep =====
-   Unlocks at Level 12, Bee Band 7–8, or by unlocking. Source: the full 130k library.
+   Pitched at Level 12 or word difficulty 5 of 6; the pack unlocks it. Source: the full 130k library.
    Four segments: ① Ultra Champions Journey (2-year daily sprint), ② Mock Spelling Bee
    (benchmark rounds), ③ Advanced Tips & Tricks (memory / speed / roots / tactics),
    ④ Advanced Games (memory match, rapid dictation). Data: adv-tips-data.js. */
@@ -11,17 +11,17 @@
 
   /* ---- unlock ---- */
   function advLevel() { try { return listStageIdx(active(), 'journey') + 1; } catch (e) { return 1; } }
-  function advBand() { try { return beeBand(active()).band; } catch (e) { return 2; } }
+  function advBand() { try { return beeBand(active()).band; } catch (e) { return 1; } }
   /* Advanced Mode IS the Advanced Pack add-on: $299/yr in pricing.js, sitting on top of any
      tier. No tier grants it — not even Regional Speller — and it is not purchasable with
      coins, which are earned by playing and would undercut the price. So ownership of the
      add-on is the only gate, and SB_ENT.hasAddon is the only place that is decided.
        owned  the add-on is paid for (or dev unlock). This is what gates everything.
-       ready  Level 12 / Bee Band 7 — a READINESS signal used only to change how the offer
+       ready  Level 12 / word difficulty 5 (Expert) — a READINESS signal used only to change how the offer
               is pitched. It never grants access. */
   function advOwned() { try { if (window.SB_ENT) return !!SB_ENT.hasAddon('advanced'); }catch(e){}
     return !!state.devUnlock; }
-  function advReady() { return advLevel() >= 12 || advBand() >= 7; }
+  function advReady() { return advLevel() >= 12 || advBand() >= 5 || (active().band || 0) >= 7; }   /* 7 on the old nine-step band still counts */
   /* c.advOn / c.advPaid grandfather anyone who unlocked under the old coin rule. */
   function advActive() { const c = active(); return advOwned() || !!(c && (c.advOn || c.advPaid)); }
   function advUnlocked() { return advActive(); }
@@ -34,10 +34,12 @@
     return true; }
 
   /* ---- the hardest-word library, built once from the 130k corpus ---- */
-  let _hard = null, _hardFull = false, _hardN = -1;
-  function hardWord(w) { const L = (w.w || '').length; const rare = 100 - Math.min(100, w.bp || 0);
-    const trick = (window.SB_TRICK ? SB_TRICK.score(w) : 0);
-    return trick * 3 + L * 2 + rare * 0.4 + (w.y || 3) * 4; }  // tricky-to-spell first; long/rare/high-tier follow
+  let _hard = null, _hardFull = false, _hardN = -1, _hardV = '';
+  /* HARDEST FIRST ON THE SIX STEPS (24 Dec 2026): the words a bee asks lead — championship words with a real trap, then expert ones, then the
+     steps below — and a rare word (kind 3: nobody is asked it, the 130k library's long tail) comes after them, before the easy words at the end.
+     It used to be trickiness and length alone, whose first page was "psychoneuroendocrinological". Within a group: trickier, then longer, first. */
+  function hardWord(w) { const k = SB_BAND.kind(w), s = SB_BAND.of(w), t = window.SB_TRICK ? SB_TRICK.score(w) : 0;
+    return (k === 3 ? 440 : s * 100 + k * 75) + Math.min(74, t + (w.w || '').length * 0.8); }
   function hardPool() {
     // SB_FULL arrives as a JSON string; fullWords() parses and caches it as an array.
     // Without that this iterated the string's characters and built an empty pool.
@@ -49,14 +51,14 @@
        the hardest in the whole bank, and the whole point of the shard — never
        reached the Ultra road or the Daily Buzz. */
     const srcN = haveFull ? full.length : (((window.SB_DATA && SB_DATA.nsf) || []).length);
-    if (_hard && _hardFull === haveFull && _hardN === srcN) return _hard;
-    _hardFull = haveFull; _hardN = srcN;
+    if (_hard && _hardFull === haveFull && _hardN === srcN && _hardV === SB_BAND.v()) return _hard;
+    _hardFull = haveFull; _hardN = srcN; _hardV = SB_BAND.v();
     const src = haveFull ? full : ((window.SB_DATA && SB_DATA.nsf) || []);
     const seen = new Set(); const pool = [];
     for (const w of src) { if (!w || !w.w) continue; if (!/^[a-z]+$/i.test(w.w)) continue; if (w.w.length < 6) continue;
       if (!(w.d && w.d.length > 6)) continue; const k = nkey(w.w); if (seen.has(k)) continue; seen.add(k); pool.push(w); }
-    pool.sort((a, b) => hardWord(b) - hardWord(a));         // hardest first
-    _hard = pool; return pool; }
+    _hard = pool.map(w => [hardWord(w), w]).sort((a, b) => b[0] - a[0]).map(x => x[1]);   // hardest first
+    return _hard; }
   function dayWords(day, size) { const pool = hardPool(); const start = ((day - 1) * size) % Math.max(1, pool.length);
     const slice = pool.slice(start, start + size); if (slice.length < size) return slice.concat(pool.slice(0, size - slice.length)); return slice; }
   function totalDays(size) { return Math.max(1, Math.floor(hardPool().length / size)); }
@@ -259,7 +261,7 @@
 
     /* The gate is the only way in, and the only way through it is owning the add-on.
        Two faces, and neither of them grants access:
-         READY   Level 12 or Bee Band 7 reached — pitch it as earned, still $299/yr.
+         READY   Level 12 or word difficulty 5 reached — pitch it as earned, still $299/yr.
          EARLY   not there yet — show the progress, and let a parent buy anyway. */
     _gate() { const lvl = advLevel(); const band = advBand();
       const ready = advReady(); const price = ADV_PRICE;
@@ -294,7 +296,7 @@
         ${ready ? '' : `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px 18px;text-align:left;margin-bottom:14px">
           <div style="font-weight:800;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Recommended once you reach</div>
           ${progRow('trophy', 'Level 12 on the Journey', 'Level ' + lvl + ' / 12', lvl >= 12)}
-          ${progRow('target', 'Bee Band 7', 'Band ' + band + ' / 7', band >= 7)}
+          ${progRow('target', 'Expert words (word difficulty 5)', 'Step ' + band + ' of 6', band >= 5)}
           <div style="font-size:11.5px;color:var(--muted);font-weight:650;line-height:1.45;padding-top:9px">These are guidance, not gates. The pack works at any level &mdash; it is simply hardest-first material.</div></div>`}
         <button data-act="advBuy" style="width:100%;padding:16px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;box-shadow:var(--edge)">Ask a grown-up about the Advanced Pack</button>
         <p style="text-align:center;color:var(--muted);font-size:11.5px;font-weight:650;margin:10px 0 0;line-height:1.5">A grown-up completes the purchase. Nothing in the app changes until the pack is active.</p>

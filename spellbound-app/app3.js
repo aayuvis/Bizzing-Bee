@@ -48,10 +48,10 @@ const DEFAULT_STAGE_COUNT = 20;
 function buildDefaultStages(nsf){
   const seen=new Set(); const pool=[];
   for(const w of nsf){ if(!w||!w.w) continue; const k=nkey(w.w); if(seen.has(k)) continue;
-    if(!(w.d&&w.d.length>4)) continue; if(!/^[a-z]+$/i.test(w.w)) continue; if(w.w.length<3||w.w.length>16) continue;
+    if(!(w.d&&w.d.length>4)) continue; if(!/^[a-z]+$/i.test(w.w)) continue; if(w.w.length<3||w.w.length>16||SB_BAND.kind(w)>2) continue;   /* never a rare word */
     seen.add(k); pool.push(w); }
-  // ascending difficulty: tier (y) → length → more-common first (higher bp earlier)
-  pool.sort((a,b)=> ((a.y||3)-(b.y||3)) || (a.w.length-b.w.length) || ((b.bp||0)-(a.bp||0)) );
+  // ascending difficulty: the word's step (SB_BAND) → length → more-common first (higher bp earlier)
+  pool.sort((a,b)=> (SB_BAND.of(a)-SB_BAND.of(b)) || (a.w.length-b.w.length) || ((b.bp||0)-(a.bp||0)) );
   const B=DEFAULT_STAGE_COUNT; const chunk=Math.max(1,Math.floor(pool.length/B)); const stages=[];
   for(let i=0;i<B;i++){ const count=14+i*2; // 14 → 52
     const slice=pool.slice(i*chunk, i*chunk+chunk);
@@ -59,10 +59,6 @@ function buildDefaultStages(nsf){
     if(slice.length){ const step=slice.length/count;
       for(let j=0;j<count;j++){ const w=slice[Math.floor(j*step)]; if(w){ const k=nkey(w.w); if(!ps.has(k)){ ps.add(k); picked.push(w); } } } }
     stages.push({ n:i+1, label:STAGE_NAMES[i]||('Stage '+(i+1)), words:picked }); }
-  // Stage 1 leads with the friendly curated starter words, then fills from the easy pool.
-  if(stages[0]){ const cur=[]; const cs=new Set();
-    for(const w of WORDS.concat(stages[0].words)){ const k=nkey(w.w); if(!cs.has(k)){ cs.add(k); cur.push(w); } }
-    stages[0].words=cur.slice(0,16); }
   return stages; }
 let _defStages = null;
 /* THE CURRICULUM IS GENERATED DATA (road to 4.5, P1.13 step 1). The 20 stages used to be built HERE, once, from
@@ -71,8 +67,8 @@ let _defStages = null;
    build them from 41,000 words. The boot tier is lazy now (boot-lazy group `words1`), so that first call could come
    at any moment — and the stages are the steady state every returning child has been climbing: SB_CURRICULUM.stages
    (curriculum-data.js, written by tools/build-curriculum.cjs from buildDefaultStages over the boot tier, never typed).
-   The words map back to the SAME record objects the algorithm picks (stage 1 leads with app2's WORDS; every other key
-   is its first record in the shard that passes the filter), so a card, a drill and a count read exactly what they
+   The words map back to the SAME record objects the algorithm picks (each key is its first record in the shard that passes
+   the filter), so a card, a drill and a count read exactly what they
    read before. Before the shard is in, the stages are their keys as thin records ({w}) — counts and keys only, never
    memoised; nothing that shows a meaning or starts a drill runs before the shard (callAct's gate, wordsIn). */
 function defaultStages(){ if(_defStages) return _defStages;
@@ -80,13 +76,10 @@ function defaultStages(){ if(_defStages) return _defStages;
   const mk=(by)=>(C.stages||[]).map((ks,i)=>({ n:i+1, label:STAGE_NAMES[i]||('Stage '+(i+1)), words:ks.map(w=>by(w)||{w}) }));
   if(!wordsIn()) return mk(()=>null);   /* keys only, before the shard: never memoised */
   if(!C.stages) return (_defStages=buildDefaultStages((window.SB_DATA&&SB_DATA.nsf)||[]));
-  const first=new Map(), starter=new Map();
-  for(const w of WORDS){ const k=nkey(w.w); if(!starter.has(k)) starter.set(k,w); }
+  const first=new Map();
   for(const w of (SB_DATA.nsf||[])){ if(!w||!w.w) continue; const k=nkey(w.w); if(first.has(k)) continue;
     if(!(w.d&&w.d.length>4)) continue; if(!/^[a-z]+$/i.test(w.w)) continue; if(w.w.length<3||w.w.length>16) continue; first.set(k,w); }
-  const stages=mk(w=>first.get(nkey(w))||null);
-  if(stages[0]) stages[0].words=C.stages[0].map(w=>starter.get(nkey(w))||first.get(nkey(w))||{w});
-  _defStages=stages; return _defStages; }
+  return (_defStages=mk(w=>first.get(nkey(w))||null)); }
 /* ---- Generalized staging: EVERY list is split into difficulty-sorted stages you climb
    through until the whole list is mastered. Default uses the 20 curated stages above;
    other lists are auto-chunked (≤16 stages) by difficulty. ---- */
@@ -168,31 +161,29 @@ const EPON_CLUSTERS=[
   ['English & Celtic names',    /english|scots|irish/i] ];
 let _eponStages=null;
 function eponymStages(){ const ws=catStatic().eponyms||[];
-  if(_eponStages&&_eponStages._n===ws.length) return _eponStages;
+  if(_eponStages&&_eponStages._n===ws.length&&_eponStages._v===SB_BAND.v()) return _eponStages;
   const used=new Set(); const stages=[];
   for(const [label,re] of EPON_CLUSTERS){
     const grp=ws.filter(w=>!used.has(nkey(w.w))&&re.test(w.o||''));
     if(grp.length>=8){ grp.forEach(w=>used.add(nkey(w.w)));
-      grp.sort((a,b)=>(spellDiff(a)-spellDiff(b))||((b.bp||0)-(a.bp||0)));
-      stages.push({ n:stages.length+1, label, words:grp }); } }
+      stages.push({ n:stages.length+1, label, words:bySpell(grp) }); } }
   const rest=ws.filter(w=>!used.has(nkey(w.w)));   // unknown or tiny origins gather here
-  if(rest.length){ rest.sort((a,b)=>(spellDiff(a)-spellDiff(b))||((b.bp||0)-(a.bp||0)));
-    stages.push({ n:stages.length+1, label:'World names', words:rest }); }
+  if(rest.length) stages.push({ n:stages.length+1, label:'World names', words:bySpell(rest) });
   if(!stages.length) stages.push({ n:1, label:'Eponyms', words:[] });
-  stages._n=ws.length; _eponStages=stages; return stages; }
+  stages._n=ws.length; stages._v=SB_BAND.v(); _eponStages=stages; return stages; }
 function listStages(key){
   if(key==='default') return defaultStages();
   if(key==='journey') return journeyStages();
   if(key==='ultra') return ultraStages();
   if(key==='eponyms') return eponymStages();
-  const raw=rawListWords(key); const cached=_stageCache[key];
-  if(!_DYNAMIC_LISTS[key] && cached && cached._n===raw.length) return cached;
-  const sorted=raw.filter(w=>w&&w.w).sort((a,b)=> (spellDiff(a)-spellDiff(b)) || ((b.bp||0)-(a.bp||0)) );
+  const raw=rawListWords(key); const cached=_stageCache[key], v=SB_BAND.v();   /* cut by the steps: cut again when they land */
+  if(!_DYNAMIC_LISTS[key] && cached && cached._n===raw.length && cached._v===v) return cached;
+  const sorted=bySpell(raw.filter(w=>w&&w.w));
   const n=sorted.length; let stages;
   if(n<=WORK_MAX){ stages=[{ n:1, label:'Stage 1', words:sorted }]; }
   else { const N=Math.max(2,Math.min(24,Math.round(n/50))); const size=Math.ceil(n/N); stages=[];
     for(let i=0;i<N;i++){ const words=sorted.slice(i*size,(i+1)*size); if(words.length) stages.push({ n:stages.length+1, label:'Stage '+(stages.length+1), words }); } }
-  stages._n=raw.length; if(!_DYNAMIC_LISTS[key]) _stageCache[key]=stages; return stages; }
+  stages._n=raw.length; stages._v=v; if(!_DYNAMIC_LISTS[key]) _stageCache[key]=stages; return stages; }
 function listStageIdx(c,key){ c=c||active(); const N=listStages(key).length; return Math.max(0, Math.min(N-1, (getList(c,key).stage||0))); }
 function curStage(c,key){ return listStages(key)[listStageIdx(c,key)]; }
 function stageWords(key){ const s=curStage(active(),key); return (s&&s.words)||WORDS; }
@@ -204,8 +195,9 @@ function stagesDone(c,key){ c=c||active(); return listStageIdx(c,key) + (stageCo
    not give away — silent letters, sound-alike endings, donor-language patterns, spellings
    inherited from a person's name. trickAnal reads only the word itself (plus its recorded
    common misspelling) and returns how much of the spelling must be KNOWN rather than
-   heard, and which concept family explains it. Ramps and clusters are built on this;
-   rarity (y) and length survive only as minor terms inside spellDiff. */
+   heard, and which concept family explains it. Clusters are built on this, and spellDiff (what every list is sorted
+   and staged by) puts a word's STEP first (SB_BAND, the six steps), then how much of it must be known, then its length.
+   Until 24 Dec 2026 its first term was the old rarity number, so a list's early stages held steps 1 to 6 together. */
 const TRICK_LABELS={ epon:'Named after someone', silent:'Silent letters', fr:'French patterns', gk:'Greek patterns', end:'Sound-alike ending', dbl:'Double letters', vow:'Tricky vowels', hom:'Sound-alike word', plain:'Straight spelling' };
 const TRICK_RANK={plain:0,dbl:1,vow:2,end:3,hom:4,silent:5,gk:6,fr:7,epon:8};   // study order: phonics-adjacent first, story-words last
 
@@ -289,14 +281,16 @@ function trickRaw(w,keep){
   return {score,cls}; }
 function trickScore(w){ return trickAnal(w).score; }
 function trickLabel(w){ const a=trickAnal(w); return (a.cls!=='plain'&&a.score>=10)?TRICK_LABELS[a.cls]:null; }
-function spellDiff(w){ return trickAnal(w).score*2 + (w.y||3)*5 + Math.min(14,String(w.w||'').length)*0.5; }
+function spellDiff(w){ return SB_BAND.of(w)*100 + SB_BAND.kind(w)*15 + trickAnal(w).score*.75 + Math.min(14,String(w.w||'').length)*.5; }   /* the last three stay under 100: the step decides */
+/* easy → hard, the likelier bee word first among equals (each word is scored once) */
+function bySpell(ws){ return ws.map(w=>[spellDiff(w),w]).sort((a,b)=>(a[0]-b[0])||((b[1].bp||0)-(a[1].bp||0))).map(x=>x[1]); }
 // inside one Level, sit concept-mates together (stable within each cluster, so the ramp holds)
 function clusterLevel(ws){ return ws.map((w,i)=>({w,i,r:TRICK_RANK[trickAnal(w).cls]||0})).sort((a,b)=>(a.r-b.r)||(a.i-b.i)).map(x=>x.w); }
 window.SB_TRICK={score:trickScore,label:trickLabel,diff:spellDiff,anal:trickAnal};
 
 /* ===== The Bizzing Bee Journey — ONE Level ladder.
    Levels 1–20 = "Bizzing Bee Champ": the ~1,600 highest-value bee words, ramped easy→hard
-   by spelling trickiness (see above), not rarity.
+   by the six steps, then by spelling trickiness (see above).
    Levels 21+  = "The Champion's Library": the rest of the 40,000, 120 a level (Premium).
    You climb a Level by mastering its words OR passing its Champ Challenge (test-out). ===== */
 const CHAMP_LEVELS = 20;
@@ -307,8 +301,7 @@ function champWordCount(){ if(_champWordCount!=null) return _champWordCount; let
 /* THE ALGORITHM, over a word source (tools/build-curriculum.cjs runs it over the boot tier; tests/curriculum.cjs again) */
 function buildJourneySorted(src){ const seen=new Set(); const pool=[];
   for(const w of src){ if(!w||!w.w) continue; const k=nkey(w.w); if(seen.has(k)) continue; seen.add(k); pool.push(w); }
-  pool.sort((a,b)=> (spellDiff(a)-spellDiff(b)) || ((b.bp||0)-(a.bp||0)) ); // easy→hard by trickiness
-  return pool; }
+  return bySpell(pool); }
 let _journeySorted = null;
 /* THE LADDER IS GENERATED DATA too (road to 4.5, P1.13 step 1): SB_CURRICULUM.ladder, the order buildJourneySorted
    gives the boot word tier — which is what a returning speller's first render built and kept (_journeySorted was never
@@ -324,11 +317,11 @@ function journeySorted(){ if(_journeySorted) return _journeySorted;
 let _journeyOrder = null;
 function journeyOrder(){ if(_journeyOrder) return _journeyOrder;
   const all=journeySorted();
-  const byBp=all.slice().sort((a,b)=> ((b.bp||0)-(a.bp||0)) || (spellDiff(b)-spellDiff(a)) ); // most bee-relevant first
-  const champ=byBp.slice(0, champWordCount());
-  champ.sort((a,b)=> (spellDiff(a)-spellDiff(b)) || ((b.bp||0)-(a.bp||0)) ); // ramp the champ band easy→hard by trickiness
-  const champSet=new Set(champ.map(w=>nkey(w.w)));
-  const rest=all.filter(w=>!champSet.has(nkey(w.w)));     // already easy→hard
+  /* the ladder is already easy→hard (generated data, cut with the steps in hand), so nothing is scored here: the climb is the same whether or not the steps have landed */
+  const champSet=new Set(all.slice().reverse().sort((a,b)=>(b.bp||0)-(a.bp||0)).slice(0, champWordCount()).map(w=>nkey(w.w))); // most bee-relevant, the harder of equals
+  /* the Library carries on from there: step 3 and up first (C.ladder3, where they start on the ladder), and the easy words nobody needs after twenty stages last */
+  const from3=(window.SB_CURRICULUM||{}).ladder3|0, lib=w=>!champSet.has(nkey(w.w));
+  const champ=all.filter(w=>champSet.has(nkey(w.w))), rest=all.slice(from3).filter(lib).concat(all.slice(0,from3).filter(lib));
   _journeyOrder={champ,rest}; return _journeyOrder; }
 let _journeyStages = null;
 function journeyStages(){ if(_journeyStages) return _journeyStages;
@@ -1990,8 +1983,8 @@ function settled(key,period,pick){
    `schizophrenia` were in this pool). A gloss must pass SB_GLOSS_OK (words-patch.js — no
    "(domain)" label, no "is …" fragment, no WordNet quote marks, no spelling of its own word);
    nothing struck (CORE_STRIKE / CORE_CUT) or held for the owner (SB_WORDS_HELD); no
-   capitalised headword; and rarity band `y` 6 or under — the bands above that are dictionary
-   tail (abdominoscopy, adscititious) that no eight-year-old's Home should open on. The pool is
+   capitalised headword; and no rare word (kind 3 on the six steps: abdominoscopy, adscititious),
+   which no eight-year-old's Home should open on. The pool is
    ~700 words, a month of hours. No definition is written here. Guard: tests/struck-words.cjs. */
 function wohFit(e){ if(!e||!e.w||!e.d||!e.p) return false; const k=String(e.w).toLowerCase();
   if(/^[A-Z]/.test(e.w)||CORE_STRIKE.has(k)||CORE_CUT.has(k)) return false;
@@ -2001,7 +1994,7 @@ function wohFit(e){ if(!e||!e.w||!e.d||!e.p) return false; const k=String(e.w).t
      berries (peppercorns) when fully ripe; southern India and…") is a grown-up's entry cut mid-sentence (review, 19 Dec
      2026). About 7 in 10 candidates pass; every band keeps a deep pool. */
   if(String(e.d).length>WOH_D_MAX||/[;(]/.test(e.d)) return false;
-  return !(e.y>6); }
+  return SB_BAND.ready()?SB_BAND.kind(e)<3:!(e.y>6); }   /* never a rare word (its step's kind; the old rarity until the steps land) */
 const WOH_D_MAX=84;   /* the word of the hour's meaning is shown whole: wohFit takes none longer  (it sits inside the wohFit..wordOfHour slice tests/struck-words.cjs runs) */
 let _wohPool=null, _wohBand={};
 /* AN INFLECTION IS NEVER THE WORD OF THE HOUR (owner, 19 Dec 2026). A plural, a he/she form, a past tense or an -ing
@@ -2030,7 +2023,7 @@ function wohBandPool(src,b,B){ const p=[], inf=wohInfl(src);
   for(const e of src){ if(!e||!e.w||!e.d||!e.p||/[^a-zA-Z]/.test(e.w)) continue; const len=e.w.length; if(len<5||len>13||!wohFit(e)) continue;
     if(inf.has(e.w.toLowerCase())) continue;
     if(window.SB_KID_SAFE&&!SB_KID_SAFE.check(e,8)) continue;
-    if(B.of(e)===b) p.push(e); }
+    if(B.of(e)===b&&B.kind(e)<3) p.push(e); }
   return p; }
 /* THE SEED (road to 4.5, P1.13 step 1). Home's first screen no longer carries the boot word tier, so until it lands the
    word of the hour draws from SB_CURRICULUM.woh: for each step a child can be on, the pool wohBandPool gives over that
@@ -2039,6 +2032,8 @@ function wohBandPool(src,b,B){ const p=[], inf=wohInfl(src);
 function wohSeed(b){ const C=window.SB_CURRICULUM, S=C&&C.woh&&C.woh[b]; if(!S) return null;
   const m=_wohBand['seed'+b]; if(m) return m.p;
   const p=S.map(r=>({w:r[0],d:r[1],p:r[2],_seed:1})); _wohBand['seed'+b]={k:'seed',p}; return p; }
+/* an inflected form of a served word (walks, digs), for a pool the door has already dealt */
+function isInfl(w){ return wohInfl((window.SB_DATA&&SB_DATA.nsf)||[]).has(String(w&&w.w||'').toLowerCase()); }
 function wohPool(b){ const src=(window.SB_DATA&&SB_DATA.nsf)||[];
   if(b){ const B=window.SB_BAND, on=B.ready(), k=src.length+'|'+on; if(!on||!wordsIn()){ const sd=wohSeed(b); if(sd) return sd; }
     const m=_wohBand[b]; if(m&&m.k===k) return m.p; const p=wohBandPool(src,b,B);
@@ -2117,7 +2112,7 @@ function catStatic(){ if(_catStatic) return _catStatic; const nsf=SB_DATA.nsf||[
     nsf500:((window.SB_NSF500&&SB_NSF500.words)||[]),
     vocab26:((window.SB_VOCAB26&&SB_VOCAB26.words)||[]),
     likely:nsf.slice().sort((a,b)=>(b.bp||0)-(a.bp||0)),
-    hardest:nsf.filter(r=>SB_BAND.of(r)>5),
+    hardest:nsf.filter(r=>SB_BAND.of(r)>5&&SB_BAND.kind(r)===2),
     trickiest:nsf.filter(r=>trickScore(r)>=20).sort((a,b)=>(trickScore(b)-trickScore(a))||((b.bp||0)-(a.bp||0))),
     latin:byOrigin('latin'), greek:byOrigin('greek'), french:byOrigin('french'), oe:byOrigin('old english'), norse:byOrigin('norse'),
     spanish:byOrigin('spanish'), italian:byOrigin('italian'), german:byOrigin('german'), arabic:byOrigin('arabic'), japanese:byOrigin('japanese'),
@@ -2210,7 +2205,7 @@ const coachActiveCat = () => { const c=coachCatalog(); return c.find(x=>x.key===
 /* Readiness is judged against the WHOLE target list (not just the current stage) —
    for the Journey that means the ~1,620-word Champ ladder, the real bee target. */
 const coachPool = () => { const key=activeListKey();
-  let w = key==='journey' ? journeySorted().slice(0, champWordCount()) : listFullWords(key);
+  let w = key==='journey' ? journeyOrder().champ : listFullWords(key);
   if(!(w&&w.length)) w=(coachActiveCat().words||[]);
   return w.slice(); };
 function recordCoach(word,ok){ const srs={...(state.coachSrs||{})}; const k=nkey(word);
@@ -2224,10 +2219,9 @@ function recordCoach(word,ok){ const srs={...(state.coachSrs||{})}; const k=nkey
    evidence is there and demotes only on a sustained slide; below ~30 weighted attempts
    it reports "calibrating" and leans on the placement-test seed. ---- */
 const BAND_MIN_EV=30, BAND_WIN=30, BAND_UP=0.8, BAND_DOWN=0.65;
-function bandOfWord(w){ if(!w) return 3; if(typeof w==='string'){ const x=wordIndex()[nkey(w)]; return (x&&x.y)||3; } return w.y||3; }
 function logBand(w, ok, wt){ try{ wt=(wt==null)?1:wt; if(!wt) return; const c=active(); if(!c||!w) return;
-  const b=Math.max(1,Math.min(9,bandOfWord(w)));
-  (c.attempts=c.attempts||[]).push({b, ok:ok?1:0, wt});
+  const a={ok:ok?1:0, wt}; if(SB_BAND.ready()) a.s=SB_BAND.of(w);   /* the word's step; the answers logged before 24 Dec 2026 carry b, the old band, and count for accuracy only */
+  (c.attempts=c.attempts||[]).push(a);
   if(c.attempts.length>600) c.attempts=c.attempts.slice(-480);
   const ra=realAcc(c); if(ra!=null) c.acc=ra;      // honest accuracy: measured, not massaged
   if(ok) goalBump();                                // every real correct answer counts toward today's goal — practice, games, quests
@@ -2302,38 +2296,29 @@ function goalToday(){ try{ return goalState().n||0; }catch(e){ return 0; } }
 function goalBump(){ try{ const g=goalState(); g.n=(g.n||0)+1; state.goalDone=g.n;
   const c=active(); if(c){ dayLog(c).words=g.n; }                    // keep the 30-day history in step
 }catch(e){} }
-function _bandAcc(c,b){ const at=(c.attempts||[]).filter(a=>a.b===b).slice(-BAND_WIN);
+function _bandAcc(c,s){ const at=(c.attempts||[]).slice(-240).filter(a=>a.s===s).slice(-BAND_WIN);   /* recent words only: a step that was too hard a month ago is tried again */
   const W=at.reduce((s,a)=>s+a.wt,0); return { w:W, acc:W?at.reduce((s,a)=>s+a.ok*a.wt,0)/W:0 }; }
 function bandEvidence(c){ return (c.attempts||[]).reduce((s,a)=>s+a.wt,0); }
 function _bandUpdate(c){ if(bandEvidence(c)<BAND_MIN_EV) return;
-  let cur=c.band||c.bandSeed||2; let raw=0;
-  for(let b=1;b<=9;b++){ const s=_bandAcc(c,b); if(s.w>=8 && s.acc>=BAND_UP) raw=b; }
-  if(raw>cur) cur=raw; /* climb fast: proof promotes immediately */
-  else { const s=_bandAcc(c,cur); if(s.w>=12 && s.acc<BAND_DOWN) cur=Math.max(1,cur-1); } /* fall slow: one bad game never demotes */
-  const was=c.band||0;
-  if(cur>was && was>0){ try{ state.toast='📈 Word difficulty '+cur+' — '+bandTier(cur)+'! Proven on level '+cur+' words.'; scheduleToast(3600); sfx('win'); burstConfetti(120); }catch(e){} }
-  c.band=cur; }
-function bandTier(b){ return b<=2?'Classroom Speller':b<=4?'School-Bee Ready':b<=6?'Regional Ready':b<=8?'State & National':'Championship'; }
-/* The Bee Band is YOUR SPELLING LEVEL, and it is now the only ladder a child is shown.
-   It used to sit in the header as "Word difficulty 3" beside a second pill reading
-   "Level 1 · Egg", and a third quantity called Karma that nothing read — three numbers
-   for what a child experiences as one question: how good am I, and how do I get better?
-   One named stage per band, each saying plainly what a speller at that stage can do. */
-const BAND_STAGE=[null,
-  {n:'Egg',       s:'Beginner speller',  d:'Everyday words, spelled the way they sound.'},
-  {n:'Hatchling', s:'Finding your feet', d:'Common words, and the first letters you cannot hear.'},
-  {n:'Forager',   s:'Building patterns', d:'Double letters and suffix endings start to appear.'},
-  {n:'Worker',    s:'School-bee ready',  d:'Where a word comes from starts to decide how it is spelled.'},
-  {n:'Scout',     s:'Reading origins',   d:'French and Greek patterns, recognised on sight.'},
-  {n:'Ranger',    s:'Regional ready',    d:'Roots and prefixes that hold their spelling at the joins.'},
-  {n:'Guardian',  s:'State level',       d:'Loanwords from many languages, and the schwa everywhere.'},
-  {n:'Champion',  s:'National level',    d:'Rare words, long builds, multi-part questions.'},
-  {n:'Legend',    s:'Championship',      d:'Words chosen to defeat every rule you know.'}];
-const bandStage=(b)=>BAND_STAGE[Math.max(1,Math.min(9,b|0))]||BAND_STAGE[1];
-function beeBand(c){ c=c||active(); const band=Math.max(1,Math.min(9,c.band||c.bandSeed||2));
-  const cal=bandEvidence(c)<BAND_MIN_EV && !c.bandSeed; /* a placement result IS evidence — never call it calibrating */
+  const was=dialOf(c), E=[0,1,2,3,4,5,6,7].map(s=>_bandAcc(c,s)), at=E[was]; let cur=was;
+  for(let s=1;s<=6;s++){ if(s>was && E[s].w>=12 && E[s].acc<BAND_DOWN) break;   /* a step that is still too hard stops the climb */
+    if(E[s].w>=8 && E[s].acc>=BAND_UP){ if(s>cur) cur=s; if(s>(c.proven||0)) c.proven=s; } }   /* climb fast: proof promotes immediately (c.proven: the highest ever, for the badges) */
+  if(cur===was){ const up=E[was+1];
+    if(at.w>=12 && at.acc<BAND_DOWN) cur=Math.max(1,was-1);   /* fall slow: one bad game never demotes */
+    else if(was<Math.min(6,SB_BAND.child(c).band+2) && at.w>=20 && at.acc>=.85 && !(up.w>=12 && up.acc<BAND_DOWN)) cur=was+1; }   /* 17 of 20 right here: try the next step, or Auto would ask this one for ever (never past the highest step a level can ask this child) */
+  if(cur>was && c.dial){ try{ state.toast='📈 Harder words now: '+SB_BAND.NAME[cur]+', step '+cur+' of 6.'; scheduleToast(3600); sfx('win'); burstConfetti(120); }catch(e){} }
+  c.dial=cur; }
+/* WORD DIFFICULTY IS THE SIX STEPS (owner, 24 Dec 2026: "ensure they have captured the new hardness scale"). It is the step the child has PROVEN: 80%
+   right on words of that step (SB_BAND.of, the same step the levels, the Library's chips and a word's card read), by the same six names everywhere
+   (SB_BAND.NAME). It was a number of nine cut from how rare a word is. It is what Auto plays (SB_LEVEL.resolve, SB_BAND.win). Nobody is moved by the
+   change: until the new step has its own evidence, a child stands on the step their old band's level asks (c.band 1–3 Easy · 4–6 Medium · 7–8 Hard ·
+   9 Champ), so Auto plays the level it played; and c.band stays on the record, for the badges it earned. */
+function dialOf(c){ if(c.dial>=1) return Math.min(6,c.dial|0); const o=c.band||c.bandSeed||2;
+  return Math.max(1,Math.min(6,SB_BAND.child(c).band+(o<=3?-1:o<=6?0:o<=8?1:2))); }
+function beeBand(c){ c=c||active(); const band=dialOf(c);
+  const cal=bandEvidence(c)<BAND_MIN_EV && !c.bandSeed && !c.dialSeed; /* a placement result IS evidence — never call it calibrating */
   const s=_bandAcc(c,band);
-  return { band, tier:bandTier(band), calibrating:cal, acc:Math.round((s.acc||0)*100), n:s.w }; }
+  return { band, tier:SB_BAND.NAME[band], calibrating:cal, acc:Math.round((s.acc||0)*100), n:s.w }; }
 /* AGE IS A RANGE, NOT A NUMBER. We ask a child for a band, never their birthday-exact
    age: it is less to hold about a real child, and nothing in the app needed the precision
    — every reader (ttBand, diffRange, ageMode, the tips engine) buckets it anyway. `c.age`
@@ -3403,8 +3388,7 @@ const app = {
        the engine sees it, or CFG['auto'].time throws. The word pool is happy with the
        resolved level too. */
     const pick=gameDiffFor(c,k);
-    const band=(function(){ try{ return beeBand(c).band; }catch(e){ return 4; } })();
-    const eDiff = pick!=='auto' ? pick : (band<=3?'easy':band<=6?'medium':band<=8?'hard':'champ');
+    const eDiff = pick!=='auto' ? pick : SB_LEVEL.resolve('',c);
     c.gameDiff=eDiff; clearGTimer(); arcadeClose();
     const el=document.createElement('div'); el.className='arc-play'; el.setAttribute('data-look',ARC_LOOK[k]||'blaster'); _arcEl=el;
     const heroAvId=extra.hero||((c.arcGame&&c.arcGame[k]&&c.arcGame[k].av))||c.avatar||'bizzy';
@@ -3790,9 +3774,8 @@ function view(){
 /* Counted from the shipping build 2026-08-08 by qa/claims.cjs — re-run and edit
    HERE, never inline in the copy, so a claim cannot drift from the product.
    Stated as "over" figures in the copy, per the platform's own caution. */
-/* Where the book series is published. It is a SEPARATE Pages site in a separate
-   repo — this repo keeps only redirect stubs under books/ so old links still land.
-   Change this one line to move the shelf (e.g. to https://books.bizzingbee.com/). */
+/* Where the in-app reader's pictures (covers, chapter openers, poem plates) come from: a separate Pages site.
+   PICTURES ONLY — the printed volumes came off it on 24 Dec 2026, before they go on sale. Never open it as a page. */
 const SB_BOOKS_URL = 'https://aayuvis.github.io/bizzing-bee-books/books/';
 
 /* The shelf. One entry per published volume, in shelf order: the nineteen numbered
@@ -4693,22 +4676,22 @@ function journeyOpen(n){ if(state.devUnlock) return true; try{ if(window.SB_ENT 
    and shown only as it nears the screen (landShots, 60px): both cards sit below a phone's first screen, so the
    first-load image ratchet pays nothing for them. Once shown, a redraw keeps its src (no blink). */
 function homeVign(src){ return `<span class="sb-vign" aria-hidden="true" style="flex-shrink:0;width:56px;height:56px;border-radius:14px;overflow:hidden;align-self:center;background:color-mix(in srgb,var(--treasure,#F0B429) 24%,var(--surface2,#f3eee3))"><img ${_lsrcSeen.has(src)?'src':'data-lsrc'}="${src}" alt="" width="56" height="56" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover"></span>`; }
-// Tip of the day — pithy, rotating daily, banded to the speller's proven Bee Band:
-// Bands 1–2 draw only from the Spelling Bee Basics concepts + gentle habit tips;
-// 3–5 widen to easy/medium concepts and practice tips; 6+ open the full library + lore.
-function tipOfDay(kid,asCard){ if(!scrReady('tips')) lazyNeed('tips'); const pool=[]; let band=2; try{ band=beeBand(active()).band; }catch(e){} if(kid) band=Math.min(band,2);
+// Tip of the day — pithy, rotating daily, cut to the speller's word difficulty (the six steps):
+// step 1 draws only from the Spelling Bee Basics concepts + gentle habit tips;
+// 2–3 widen to easy/medium concepts and practice tips; 4+ open the full library + lore.
+function tipOfDay(kid,asCard){ if(!scrReady('tips')) lazyNeed('tips'); const pool=[]; let band=1; try{ band=beeBand(active()).band; }catch(e){} if(kid) band=1;
   try{ const chs=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]);
     const basics=chs.filter(ch=>ch.category==='Spelling Bee Basics');
-    const rest=band<=2?[]:chs.filter(ch=>ch.category!=='Spelling Bee Basics'&&(band>5||ch.difficulty!=='hard'));
+    const rest=band<=1?[]:chs.filter(ch=>ch.category!=='Spelling Bee Basics'&&(band>3||ch.difficulty!=='hard'));
     basics.concat(rest).forEach(ch=>{ const first=String(ch.concept||'').split(/(?<=[.!?])\s/)[0]; if(first&&first.length>30) pool.push(first); });
   }catch(e){}
   try{ const T=window.SB_TIPS||{}; if(!kid){
-    const cats=band<=2?['young','memory','motivation','review']
-      :band<=5?['memory','motivation','review','accuracy','consistency','oral']
+    const cats=band<=1?['young','memory','motivation','review']
+      :band<=3?['memory','motivation','review','accuracy','consistency','oral']
       :['memory','accuracy','oral','written','origin','difficult','nerves','beeday','plateau','review'];
     cats.forEach(k=>(T[k]||[]).forEach(t=>pool.push(t))); }
   }catch(e){}
-  try{ if(band>2) lessonsAll().slice(0,40).forEach(L=>{ if(L.hook) pool.push(L.hook); }); }catch(e){}
+  try{ if(band>1) lessonsAll().slice(0,40).forEach(L=>{ if(L.hook) pool.push(L.hook); }); }catch(e){}
   /* the course chapters now wait for the first tap (boot-lazy, FIX-BEE N2), so a young speller's
      pool is empty at first paint — the bundled young tips stand in rather than a shimmer that
      never resolves until someone touches the screen */
@@ -4880,7 +4863,7 @@ const WAYFIND={ quest:{c:'var(--action,#6C4FE0)',ic:'steps',sb:null,label:'Pract
    levels into. advanced.js says so plainly ("READINESS ... never grants access"), but this
    fallback — the one that runs in the window before that module lazy-loads, which is
    exactly when Practice draws the Ultra pill — handed the pack to any free child at
-   level 12 or band 7, and to anyone on Premium. It now mirrors advUnlocked() instead. */
+   level 12 or word difficulty 5, and to anyone on Premium. It now mirrors advUnlocked() instead. */
 function advModeOn(c){ c=c||active(); if(!c) return false;
   try{ if(window.ADV&&ADV.unlocked) return !!ADV.unlocked(); }catch(e){}
   try{ if(state.devUnlock) return true; }catch(e){}
@@ -4931,7 +4914,7 @@ function focusAutoSync(){ try{ const F=window.SB_W4_FOCUS; if(!F) return;
 
 /* ---- Advanced Mode activation ----------------------------------------------------
    Advanced Mode can switch on three ways: paying coins, reaching Level 12, or reaching
-   Bee Band 7. The last two happen mid-session with no ceremony at all, and five things
+   word difficulty 5. The last two happen mid-session with no ceremony at all, and five things
    appear in five different places, so the speller needs telling. Fire once per child. */
 /* One step per upgrade. `screen`/`rows`/`at` describe the destination well enough to
    redraw it in miniature, so the tour SHOWS where each feature landed rather than
@@ -5053,7 +5036,7 @@ function vocFinishCheck(){ const g=state.vocCheck; if(!g) return;
 
 function vocBuildCheck(words){ const pool=gameWordsD({needDef:true});
   return (words||[]).filter(w=>w&&w.d).map(w=>{
-    const near=pool.filter(x=>nkey(x.w)!==nkey(w.w)&&x.d&&Math.abs((x.y||3)-(w.y||3))<=1);
+    const near=pool.filter(x=>nkey(x.w)!==nkey(w.w)&&x.d&&Math.abs(SB_BAND.of(x)-SB_BAND.of(w))<=1);
     const src=near.length>=3?near:pool.filter(x=>nkey(x.w)!==nkey(w.w)&&x.d);
     const others=mcDistinct(w.d, sample(src).slice(0,24).map(x=>x.d).filter(Boolean), 3);   // distinct, never a second copy of the answer (FIX-BEE D8)
     return { w, answer:w.d, choices:sample([w.d].concat(others)) }; }); }
@@ -5739,7 +5722,6 @@ function viewHome(){
            is a <div> now and each half is its own control: the rings and their three lines
            open the Coach, the level strip along the foot opens the Bee Band page. Both keep
            a real hit area, and neither is nested inside the other. */
-        const bb=beeBand(c); const st=bandStage(bb.band);
         return `<div class="sb-card sb-home-rings" style="display:flex;flex-direction:column;gap:0;min-height:178px;padding:0;overflow:hidden">
           <button data-act="openCoachDesk" title="Bizzy’s tips — what Bizzy makes of today" style="display:flex;align-items:center;gap:13px;flex:1;padding:14px;text-align:left;cursor:pointer;width:100%;background:none;border:0">
             <span style="flex-shrink:0;width:104px;height:104px;display:grid;place-items:center">${ringsSVG(104,[m.pApp,m.pPrac,m.pWords])}</span>
@@ -6090,7 +6072,7 @@ function avGive(c,id,n){ c.avOwned=c.avOwned||{}; c.avOwned[id]=avCount(c,id)+(n
 /* Spare copies: everything above the one you keep. This is what the Sell button trades. */
 function avDupes(c,id){ return Math.max(0, avCount(c,id)-1); }
 function avOwnedCount(c){ return SB_AVATARS.list.filter(a=>avOwned(c,a.id)).length; }
-function badgeDefs(){ const c=active(); const bb=beeBand(c); const jl=listStageIdx(c,'journey')+1;
+function badgeDefs(){ const c=active(); const bb=beeBand(c); const jl=listStageIdx(c,'journey')+1; const proven=(s,old)=>(c.proven||0)>=s||(c.band||0)>=old;
   let concepts=0; try{ if(state.conceptData || (window.SB_CONCEPTS&&SB_CONCEPTS.chapters&&SB_CONCEPTS.chapters.length)){ loadConcepts(); concepts=(state.conceptData||[]).filter(ch=>conceptStat(ch).done).length; } }catch(e){}   /* never trigger the file:// fetch fallback from the medal shelf */
   /* Streak medals are RETIRED, not re-locked: one already earned stays on the shelf under
      "Kept from before" (its id is a storage key in badgesSeen, like the karma* ones); one not
@@ -6139,12 +6121,12 @@ function badgeDefs(){ const c=active(); const bb=beeBand(c); const jl=listStageI
     { g:'Word mastery', id:'mast500', name:'Word Wizard', desc:'Master 500 words', ic:'spark', done:mast>=500 },
     { g:'Word mastery', id:'mast1000', name:'Walking Dictionary', desc:'Master 1,000 words', ic:'crown', done:mast>=1000 },
     { g:'Word mastery', id:'acc90', name:'Sharp Speller', desc:'Keep accuracy at 90%+', ic:'target', done:(c.acc||0)>=90 },
-    // Bee Band
+    // Word difficulty: the step proven (80% right on its words), or the old nine-step band that earned the same medal
     { g:'Word difficulty', id:'placed', name:'On the Map', desc:'Finish your placement — find your word difficulty', ic:'search', done:!bb.calibrating },
-    { g:'Word difficulty', id:'band3', name:'Classroom Champ', desc:'Spell right at word difficulty 3', ic:'target', done:bb.band>=3 },
-    { g:'Word difficulty', id:'band5', name:'Regional Ready', desc:'Spell right at word difficulty 5', ic:'target', done:bb.band>=5 },
-    { g:'Word difficulty', id:'band7', name:'State & National', desc:'Spell right at word difficulty 7', ic:'target', done:bb.band>=7 },
-    { g:'Word difficulty', id:'band9', name:'Championship Band', desc:'Spell right at word difficulty 9', ic:'crown', done:bb.band>=9 },
+    { g:'Word difficulty', id:'band3', name:'Classroom Champ', desc:'Spell 8 in 10 Everyday words right', ic:'target', done:proven(2,3) },
+    { g:'Word difficulty', id:'band5', name:'Regional Ready', desc:'Spell 8 in 10 Tricky words right', ic:'target', done:proven(4,5) },
+    { g:'Word difficulty', id:'band7', name:'State & National', desc:'Spell 8 in 10 Expert words right', ic:'target', done:proven(5,7) },
+    { g:'Word difficulty', id:'band9', name:'Championship Words', desc:'Spell 8 in 10 Championship words right', ic:'crown', done:proven(6,9) },
     // Levels & evolution
     { g:'Levels', id:'hatched', name:'First Hatch', desc:'Reach Level 3 — your bee hatches', ic:'sprout', done:rankOf(c).level>=3 },
     { g:'Levels', id:'quest5', name:'Stage 5 Climber', desc:'Reach Stage 5 on the Journey', ic:'steps', done:jl>=5 },
@@ -6914,7 +6896,7 @@ function parentSignals(){ const c=active(); const played=(c.daysPlayed||[]).slic
      an Arcade, Trivia, Theme Journeys and the Advanced Pack — and a parent was never told
      a word about any of them, because parentTips() could not see them. Each of these is a
      cheap read that unlocks an if-this-then-tip rule below. */
-  const band=(function(){ try{ return beeBand(c); }catch(e){ return {band:2,calibrating:true,acc:0}; } })();
+  const band=(function(){ try{ return beeBand(c); }catch(e){ return {band:1,calibrating:true,acc:0}; } })();
   const trail=c.trail||{}; const trailDone=Object.keys(trail.done||{}).length;
   const vocab=c.vocab||{}; const vocabTouched=Object.keys(vocab).length>0;
   const themesN=(function(){ try{ return myThemes().length; }catch(e){ return 0; } })();
@@ -6930,7 +6912,7 @@ function parentSignals(){ const c=active(); const played=(c.daysPlayed||[]).slic
 function genTip(kind,idx){ const T=window.SB_TIPS||{};
   if(kind==='pattern'){ const chs=state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]; if(!chs.length) return null; const ch=chs[idx%chs.length]; return 'Pattern coaching — '+conceptShort(ch.title)+': '+ch.concept; }
   if(kind==='theme'){ const ts=themeDefs(); if(!ts.length) return null; const t=ts[idx%ts.length]; return 'Interest is memory glue: if '+t.label.toLowerCase()+' excites your child, add the “'+t.label+'” Theme Journey — its words will stick twice as fast as neutral lists.'; }
-  if(kind==='champword'){ const pool=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>4); if(!pool.length) return null; const w=pool[idx%pool.length]; return 'Champion word of the day — “'+w.w+'”: '+w.h; }
+  if(kind==='champword'){ const pool=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>3&&SB_BAND.kind(w)===2); if(!pool.length) return null; const w=pool[idx%pool.length]; return 'Champion word of the day — “'+w.w+'”: '+w.h; }
   if(kind==='trap'){ const t=(function(){ try{ return missTraps()[0]; }catch(e){ return null; } })(); if(!t) return null;
     const how=(typeof TRAP_TIP!=='undefined'&&TRAP_TIP[t.k])||'';
     return 'Their misses cluster in one place — '+t.label.toLowerCase()+' ('+t.n+' of them). '+(how?how+' ':'')+'Coach the PATTERN for a week rather than the words: fixing one pattern retires a dozen words at once.'; }
@@ -6958,11 +6940,11 @@ function parentTips(){ const T=window.SB_TIPS||{}; const s=parentSignals(); cons
   if(s.calibrating) take('placement','still working out the right word difficulty');
   if(s.trailDone===0 && s.active14>=2) take('atlas','practising, but the Atlas is untouched');
   else if(s.trailDone>0 && s.trailDone<4) take('atlas','only '+s.trailDone+' Atlas stop'+(s.trailDone>1?'s':'')+' cleared');
-  if(!s.vocabTouched && s.band>=3) take('vocab','spelling at level '+s.band+', vocabulary not started');
+  if(!s.vocabTouched && s.band>=2) take('vocab','spelling '+SB_BAND.NAME[s.band]+' words, vocabulary not started');
   if(s.themesN===0 && s.active14>=3) take('themes','no Theme Journey picked yet');
   if(s.arcadeN===0 && s.age<=11) take('arcade','has not opened the Arcade');
-  if(s.band>=6 && !s.advOn) take('advanced','at level '+s.band+' of 9 without the Advanced Pack');
-  if(s.band>=5) take('origin','origin questions matter from level 5');
+  if(s.band>=4 && !s.advOn) take('advanced','at word difficulty '+s.band+' of 6 without the Advanced Pack');
+  if(s.band>=4) take('origin','origin questions matter from Tricky words up');
   ['motivation','memory','parenting','oral','written','origin','pattern','champword','theme','plateau','atlas','vocab','themes','arcade','placement'].forEach(cat=>{ if(picks.length<6) take(cat,'daily coaching rotation'); });
   return picks.slice(0,6); }
 /* ===================== THE FAMILY REPORT CARD (FIX-BEE M2, family standard §7) =====================
@@ -7385,6 +7367,8 @@ function pickFresh(pool, n){ const c=active(); const recent=recentGameKeys(c); c
        for every child in that band, and it neither reads nor writes the window. `review` reads the
        child's own missed and due words (the Leitner gap is up) and ignores the window, because a
        word is due BECAUSE it was met; it still logs what it serves.
+     `word`: one word by NAME, on any step (kid-safe still) — a rival's scripted word in the Mock Bee, never one
+       the child is asked.
      nextWords.pool(child, opts) → the whole candidate pool, unpicked (distractors, previews).
    T7 (tests/word-door.cjs) fails on any game that reads corpusBands, the 130k library or a theme
    list itself; tests/next-words.cjs holds the contract in the page. ============================ */
@@ -7439,7 +7423,7 @@ function nwReview(c){ const idx=nwIndex(), out=[]; let wi=null; try{ wi=wordInde
   const M=c.mast||{}; for(const k of Object.keys(M)){ const e=M[k]; if(e&&typeof e==='object'&&(e.due==null||e.due<=today)&&(e.b|0)<=2){ const r=rec(k); if(r) out.push(r); } }
   return nwDedupe(out); }
 /* THE WORD SCALE lives inside this door (the 4.5 brief, P1.1–P1.3; owner: "there is no second door"). SB_BAND
-   (wordband.js) is the model: six steps, and a level is its OWN steps around the child's (Easy one below, Hard one above;
+   (wordband.js) is the model: six steps, and a level is its OWN step by the child's (Easy one below, Hard one above and never as it sounds, Champ two above and only real traps;
    no level repeats another). nwBand() keeps a pool to them (SB_BAND.pick, which filters what it is handed and reads no
    corpus); the corpus comes by step (nwBandSlice), never by rarity. Fewer than ten words (an origin in a small step): the
    nearest steps join, one above at most. Review is the child's own words and is not filtered. Guard: tests/word-band.cjs. */
@@ -7453,6 +7437,7 @@ function nwBandSlice(lo,hi){ const by=corpusBands(), v=(window.SB_WORDBAND&&SB_W
   let out=[]; for(let b=lo;b<=hi;b++) out=out.concat(_nwBy[b]||[]); return out; }
 function nwPool(c,o){ const purpose=NW_PURPOSES[o.purpose]?o.purpose:'drill'; const keep=nwFilters(c,o);
   if(purpose==='review') return nwReview(c).filter(keep);
+  if(o.word) return nwBandSlice(1,6).filter(w=>nkey(w.w)===nkey(o.word)&&keep(w));   /* one word asked for BY NAME (a rival's scripted word in the Mock Bee): any step, as no child is asked it */
   if(purpose==='forge') return nwTable(window.SB_FORGE_TABLE).filter(keep);
   if(purpose==='paths') return nwTable(window.SB_PATHS_TABLE).filter(keep);
   if(o.theme) return themeOpen(themeOf(o.theme),c)?nwBand(c,o,themeWords(o.theme).filter(keep),10):[];
@@ -7461,7 +7446,10 @@ function nwPool(c,o){ const purpose=NW_PURPOSES[o.purpose]?o.purpose:'drill'; co
     if(purpose==='lore') pool=pool.filter(w=>w.o&&w.d&&w.d.length>4);
     if(purpose==='contest'){ const bee=pool.filter(w=>w.nt); if(bee.length>=60) pool=bee; }   /* real competition words first (mockbee's beeList reads the same tag) */
     return nwBand(c,o,pool,min); };
-  const W=SB_BAND.win(c,nwLevel(c,o),o.tier), out=from(W.lo,W.hi); return out.length<10?from(1,Math.min(6,W.hi+1),10):out; }
+  const W=SB_BAND.win(c,nwLevel(c,o),o.tier), out=from(W.lo,W.hi);
+  /* a thin level sends for the rest of the library now: it lands on the idle queue, and until it does a fifteen-year-old's Champ holds twelve words */
+  if(out.length<60) try{ if(!SB_LAZY.ready('words2')) SB_LAZY.need('words2'); }catch(e){}
+  return out.length<10?from(1,Math.min(6,W.hi+1),10):out; }
 /* the same word for every child in a band on a date: rendezvous hashing, so the pick holds as the
    library grows under it unless a NEW word outranks it (wait for the second shard, 'words2') */
 function nwHash(s){ let h=0x811c9dc5; s=String(s); for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return h>>>0; }
@@ -7472,7 +7460,7 @@ function nwDaily(c,n,o){ const band=(ageBandOf(c)||{}).k||'8-10'; const d=o.date
   const safe=w=>(window.SB_KID_SAFE?SB_KID_SAFE.check(w,age):safeWord(w));
   const fit=w=>w.d&&w.d.length>4&&w.s&&/[a-z]/i.test(w.s)&&w.w.length>=4&&safe(w);
   const B=SB_BAND.child(c).band, k=B+'|'+age+'|'+((window.SB_DATA&&SB_DATA.nsf)||[]).length+'|'+((window.SB_WORDBAND&&SB_WORDBAND.v)||'');
-  let pool=_nwDaily[k]; if(!pool){ const all=nwBandSlice(1,B).filter(fit); pool=all.filter(w=>SB_BAND.of(w)===B); if(pool.length<50) pool=all; _nwDaily[k]=pool; }
+  let pool=_nwDaily[k]; if(!pool){ const all=nwBandSlice(1,B).filter(fit); pool=all.filter(w=>SB_BAND.of(w)===B&&SB_BAND.kind(w)<3); if(pool.length<50) pool=all; _nwDaily[k]=pool; }
   /* the n lowest hashes (ties by word) — what sorting the whole pool and slicing gave, without the sort */
   const top=[], pre=d+'|band'+B+'|', lt=(h,w,x)=>h<x.h||(h===x.h&&w.w<x.w.w);
   for(const w of pool){ const h=nwHash(pre+nkey(w.w)); if(top.length>=n&&!lt(h,w,top[top.length-1])) continue;
@@ -7516,7 +7504,7 @@ window.SB_LEVEL=(function(){
     const i=key.indexOf('/'); return i>0?API.get(key.slice(0,i),c):'auto'; };
   /* 'auto' as a concrete level, from the child's word difficulty (the arcade's own mapping) */
   API.resolve=(key,c)=>{ c=c||active(); const lv=API.get(key,c); if(lv!=='auto') return lv;
-    let band=4; try{ band=beeBand(c).band; }catch(e){} return band<=3?'easy':band<=6?'medium':band<=8?'hard':'champ'; };
+    return SB_BAND.levelAt(c, beeBand(c).band); };
   API.set=(key,level,c)=>{ c=c||active(); if(!c||!key||!ok(level)) return API.get(key,c); const r=rec(String(key),c);
     r.level=level; r.hand=level==='auto'?0:1; sync(c,key,level); try{ save(); }catch(e){}
     try{ window.dispatchEvent(new CustomEvent('sb-level',{detail:{key,level}})); }catch(e){} return level; };

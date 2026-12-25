@@ -82,8 +82,7 @@
 
   /* ------------------------------------------------------------------ levels (SB_LEVEL contract) */
   function lvResolve(l) { if (LV.indexOf(l) >= 0) return l;
-    let band = 4; try { band = beeBand(kid()).band; } catch (e) {}
-    return band <= 3 ? 'easy' : band <= 6 ? 'medium' : band <= 8 ? 'hard' : 'champ'; }
+    try { return SB_BAND.levelAt(kid(), beeBand(kid()).band); } catch (e) { return 'medium'; } }
   const shiftLv = (l, t) => LV[Math.max(0, Math.min(LV.length - 1, LV.indexOf(lvResolve(l)) + (t | 0)))];
   /* the tiny local stand-in until g-found's SB_LEVEL is merged: the owner's rule, nothing more —
      50% or more keeps the level, under 50% drops one (floor Easy), a hand-set level sticks */
@@ -121,16 +120,17 @@
     out = out.slice(0, n); out.forEach(w => { try { logGameWord(K(w)); } catch (e) {} });
     return out; }
   /* Champ Dictation is Rapid Dictation's hard list: the 130k library ranked trickiest-first
-     (advanced.js hardPool, read through ADV.pool()). The level picks a window of that ranking
-     (Champ is its top 2,000); the climb stays inside the level (SB_BAND.pick: its trickier or gentler half). */
-  const CHAMP_WIN = { champ: [0, 2000], hard: [0, 6000], medium: [3000, 9000], easy: [6000, 12000] };
+     (advanced.js hardPool, read through ADV.pool()). The round keeps the words of that ranking that are on the
+     level (SB_BAND.pick), and of those the trickier half, at least 400; the climb stays inside them. (Until 24 Dec 2026
+     it cut the ranking first, at its top 2,000: with Champ one step of real traps, a nine-year-old was left 136 words.) */
+  let hardK = '', hardL = [];
+  function hardOn(P, level) { const w = SB_BAND.win(kid(), level, 0), k = [P.length, w.lo, w.hi, w.need, SB_BAND.ready()].join('|');
+    if (k !== hardK) { hardK = k; const L = SB_BAND.pick(kid(), P, 0, { level }); hardL = L.slice(0, Math.max(400, Math.ceil(L.length / 2))); } return hardL; }
   function champDraw(level, tier, skip) { let P = []; try { if (W.ADV && typeof ADV.pool === 'function') P = ADV.pool() || []; } catch (e) {}
     if (!P.length) return draw(1, { level: 'champ', tier, skip });
-    const [lo, hi] = CHAMP_WIN[lvResolve(level)];
-    let slice = P.slice(lo, hi).filter(w => typable(w) && !skip.has(K(w)));
-    /* the word scale (wordband.js): the hard list keeps only the words on this child's steps for the level — a
-       dictionary-tail word is step 6, so on Easy nothing passes and the word comes through the door below, never from
-       the championship list */
+    let slice = []; try { slice = hardOn(P, lvResolve(level)).filter(w => typable(w) && !skip.has(K(w))); } catch (e) {}
+    /* the word scale (wordband.js): a dictionary-tail word has no step and no level deals it, so with nothing left the
+       word comes through the door below */
     try { if (W.SB_BAND && typeof SB_BAND.pick === 'function') slice = SB_BAND.pick(kid(), slice, 0, { level: lvResolve(level), tier: tier }) || []; } catch (e) {}
     if (!slice.length) return draw(1, { level: level, tier, skip });
     const pick = (typeof pickFresh === 'function' ? pickFresh(slice, 1) : slice.slice(0, 1));

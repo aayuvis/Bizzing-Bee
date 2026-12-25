@@ -37,7 +37,7 @@ function paintedTileArt(world,h,eager){   /* eager: Home's first screen — a la
 }
 function tipLibraryCount(){ const T=window.SB_TIPS||{}; let n=0; Object.keys(T).forEach(k=>n+=T[k].length);
   const chs=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]).length; const ths=themeDefs().length;
-  let champ=0; try{ champ=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>4).length; }catch(e){}
+  let champ=0; try{ champ=journeySorted().filter(w=>w.h&&SB_BAND.of(w)>3&&SB_BAND.kind(w)===2).length; }catch(e){}
   return n+chs+ths+champ; }
 const TIP_CAT_LABEL={trap:'Their pattern',atlas:'The Atlas',vocab:'Vocabulary',themes:'Theme Journeys',arcade:'The Arcade',advanced:'Advanced Pack',placement:'Finding their level',reengage:'Re-engage',consistency:'Consistency',difficult:'Hard words',memory:'Memory science',accuracy:'Accuracy',oral:'Oral rounds',written:'Written rounds',beeday:'Bee day',nerves:'Nerves',motivation:'Motivation',parenting:'Parenting',young:'Young spellers',plateau:'Plateau',review:'Review',coverage:'Coverage',origin:'Origins',pattern:'Patterns',champword:'Champion words',theme:'Themes',miss:'Their words'};
 function reportCardHTML(c){ c=c||active(); let R; try{ R=reportCard(c); }catch(e){ return ''; } const m=R.mastery, T=R.time, P=R.progress||{};
@@ -269,7 +269,7 @@ function viewProgress(){
         <button data-act="setNav" data-arg="evolution" class="sb-cl" style="align-self:flex-start">the ladder →</button>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
-        ${cell(bnd.calibrating?'—':bnd.band, 'Word difficulty', bnd.calibrating?'<button data-act="startLevelTest" class="sb-cl" style="margin-top:2px">find it in 3 minutes →</button>':esc(bnd.tier))}
+        ${cell(bnd.calibrating?'—':bnd.band+' of 6', 'Word difficulty', bnd.calibrating?'<button data-act="startLevelTest" class="sb-cl" style="margin-top:2px">find it in 3 minutes →</button>':esc(bnd.tier))}
         ${cell(nx?('Tier '+nx.lap):'—', 'Word Atlas', nx?stopsWalked(nx.done):'not started')}
         ${cell(fmtN(journeyMastered(c)), 'Words mastered', 'across every list')}
       </div>
@@ -353,14 +353,13 @@ function viewProgress(){
           ${pace?`<div style="flex:1;min-width:110px;text-align:center;background:var(--surface);border-radius:12px;padding:12px 8px"><div style="font-family:var(--display);font-weight:800;font-size:22px;color:${mastered7>=pace*7?'var(--good)':'var(--treasure-deep,#8A5B00)'}">${pace}/day</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">pace to be ready${mastered7?(' · '+mastered7+' this week'):''}</div></div>`:''}
         </div>
       </div>`; })()}
-    ${(()=>{ const tiers=[[1,2,'Classroom Speller'],[3,4,'School-Bee Ready'],[5,6,'Regional Ready'],[7,8,'State & National'],[9,9,'Championship']];
-      const row=tiers.map(([a,b2,label])=>{ const on=bb.band>=a&&bb.band<=b2;
+    ${(()=>{ const row=SB_BAND.NAME.slice(1).map((label,i)=>{ const on=bb.band===i+1&&!bb.calibrating;
         return `<div style="flex:1;min-width:96px;text-align:center;padding:10px 6px;border-radius:12px;${on?'background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--accent)':'background:var(--surface);opacity:.75'}">
-          <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:var(--muted)">${a===b2?('Band '+a):('Bands '+a+'–'+b2)}</div>
+          <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:var(--muted)">Step ${i+1}</div>
           <div style="font-size:12px;font-weight:800;line-height:1.15;margin-top:3px;${on?'color:var(--accent)':''}">${label}</div></div>`; }).join('');
       return `<div class="sb-card" style="margin-bottom:18px">
-        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px"><span style="font-family:var(--display);font-weight:800;font-size:15px">Your word difficulty</span><span style="font-size:12px;color:var(--muted);font-weight:650">${bb.calibrating?'calibrating — appears after ~30 graded words':('Word difficulty '+bb.band+' of 9 · '+bb.tier+(bb.n>=2?(' · '+bb.acc+'% right at this band'):''))}</span></div>
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">One skill measure across everything — the Word Gym, games, duels and tests all feed it. It climbs the moment you prove a harder band (80%+ right) and never falls from one bad game — only a sustained slide moves it down. Your games and daily tip follow it automatically.</p>
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px"><span style="font-family:var(--display);font-weight:800;font-size:15px">Your word difficulty</span><span style="font-size:12px;color:var(--muted);font-weight:650">${bb.calibrating?'calibrating — appears after ~30 graded words':('Step '+bb.band+' of 6 · '+bb.tier+(bb.n>=2?(' · '+bb.acc+'% right on these words'):''))}</span></div>
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">One skill measure across everything — the Word Gym, games, duels and tests all feed it. It climbs the moment you prove a harder step (80%+ right) and never falls from one bad game — only a sustained slide moves it down. Your games and daily tip follow it automatically.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${row}</div>
       </div>`; })()}
     <div style="margin-bottom:18px">${goodDaysCard()}</div>
@@ -462,7 +461,7 @@ function viewParent(){
           const kb=beeBand(k), ev=Math.round(bandEvidence(k));
           return kb.calibrating
             ? `<div class="sb-pz-band" data-band="none" style="background:var(--surface);border-radius:10px;padding:11px;text-align:center" title="Word difficulty is measured from graded words — about ${BAND_MIN_EV} of them, or the placement test"><div style="font-family:var(--display);font-weight:800;font-size:15px;line-height:1.3">Not yet</div><div style="font-size:11px;color:var(--muted);font-weight:650;line-height:1.3">after ~${BAND_MIN_EV} graded words · ${Math.min(ev,BAND_MIN_EV)} so far</div><div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:2px">WORD DIFFICULTY</div></div>`
-            : `<div class="sb-pz-band" data-band="${kb.band}" style="background:var(--surface);border-radius:10px;padding:11px;text-align:center" title="${bandTier(kb.band)} — proven difficulty band across all activities"><div style="font-family:var(--display);font-weight:800;font-size:17px">${kb.band} of 9</div><div style="font-size:12px;color:var(--muted);font-weight:700">WORD DIFFICULTY</div></div>`; })()}
+            : `<div class="sb-pz-band" data-band="${kb.band}" style="background:var(--surface);border-radius:10px;padding:11px;text-align:center" title="${kb.tier} — the step proven across all activities"><div style="font-family:var(--display);font-weight:800;font-size:17px">${kb.band} of 6</div><div style="font-size:12px;color:var(--muted);font-weight:700">WORD DIFFICULTY</div></div>`; })()}
         <div style="background:var(--surface);border-radius:10px;padding:11px;text-align:center"><div style="font-family:var(--display);font-weight:800;font-size:17px">${k.acc||0}%</div><div style="font-size:12px;color:var(--muted);font-weight:700">ACCURACY</div></div>
         <div style="background:var(--surface);border-radius:10px;padding:11px;text-align:center"><div style="font-family:var(--display);font-weight:800;font-size:17px">${goodDaysThisWeek(k)}</div><div style="font-size:12px;color:var(--muted);font-weight:700">GOOD DAYS THIS WEEK</div></div>
       </div>

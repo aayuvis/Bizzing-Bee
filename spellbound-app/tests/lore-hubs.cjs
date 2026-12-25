@@ -136,7 +136,9 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     const out = { random: {}, perfect: {}, runCount };
     for (const h of ['lore', 'hive']) for (const m of MODES[h]) {
       const k = h + '/' + m; out.random[k] = []; out.perfect[k] = await round(h, m, 'perfect');
-      for (let r = 0; r < (m === 'ladder' ? 16 : m === 'origins' || m === 'clock' ? 3 : 7); r++) out.random[k].push(await round(h, m, 'random'));
+      /* 24 Dec 2026: twice the rounds. Both number streams are seeded, so every run replays nearly the same luck: at 545 answers one version of the app
+         stood at 23.7% over eight runs and the next at 27.4% over five, a run at 30.1% among them. At twice that the line is four deviations out */
+      for (let r = 0; r < (m === 'ladder' ? 24 : m === 'origins' ? 3 : m === 'clock' ? 6 : 16); r++) out.random[k].push(await round(h, m, 'random'));
     }
     return out; }, MODES);
   await pg.evaluate(() => { Math.random = window.__realRandom; });   // the shuffles after this are the page's own
@@ -290,6 +292,22 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     }
     await pg.setViewportSize({ width: 1280, height: 800 });
   }
+
+  /* THE FIRST SECONDS ON A SLOW LINE (24 Dec 2026): Hard and Champ for an older child live in the rest of the library (words2: a fifteen-year-old's
+     Champ is 12 words in the boot tier, 2,458 in all). The hub waits for it — it said "There are not enough questions at this level yet" — and then
+     every word asked is on the level's own steps, Origins' too (a language short of words was topped up from easier ones). */
+  { const srv = await require('./lib/serve.cjs').serve(APP), cx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); let let2 = null; const gate = new Promise(r => { let2 = r; });
+    await cx.route(/words-data-2\.js/, async r => { await gate; await r.continue(); });
+    await cx.addInitScript(() => { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [{ name: 'Ravi', age: 15, ageBand: '14-18', avatar: 'panda', theme: 'spellbound', coins: 0, lists: { journey: { xp: 30 } }, activeList: 'journey', missed: [],
+      levels: { 'lore/meanings': { level: 'champ', history: [] }, 'lore/origins': { level: 'hard', history: [] } } }] })); localStorage.setItem('sb_splash', '0'); });
+    const p2 = await cx.newPage(); p2.on('pageerror', e => errs.push(e.message)); await p2.goto(srv.url + 'index.html'); await booted(p2);
+    await p2.evaluate(() => new Promise(r => SB_LAZY.need(['quizhubs', 'sents', 'lore'], r))); await p2.evaluate(() => app.openLore('meanings')); await p2.waitForTimeout(900);
+    const early = await p2.evaluate(() => ({ ph: state.qz.phase, t: document.querySelector('#root').innerText, w2: SB_LAZY.ready('words2') }));
+    ok(!early.w2 && early.ph === 'loading' && !/not enough/i.test(early.t), 'Champ at fifteen before the library lands: the hub waits for the words, it does not send the child away (' + early.ph + ')');
+    let2(); const asked = async (m) => { await until(p2, mm => state.qz && state.qz.mode === mm && state.qz.phase === 'play', m, 40000); return p2.evaluate(() => { const w = SB_BAND.win(active(), SB_LEVEL.get('lore/' + state.qz.mode), 0); return { n: state.qz.qs.length, off: state.qz.qs.map(q => q.word && q.word.w).filter(Boolean).filter(x => SB_BAND.of(x) < w.lo || SB_BAND.of(x) > w.hi), k: state.qz.qs.filter(q => q.word).length }; }); };
+    const mr = await asked('meanings'); await p2.evaluate(() => app.openLore('origins')); const or = await asked('origins');
+    ok(mr.n === 10 && !mr.off.length && or.k === 10 && !or.off.length, 'then ten questions, every word on the level’s own steps, in Meanings (Champ) and Origins (Hard)' + (mr.off.concat(or.off).length ? ' — ' + mr.off.concat(or.off).join(', ') : ''));
+    await cx.close(); srv.close(); }
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();

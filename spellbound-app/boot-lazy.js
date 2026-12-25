@@ -234,24 +234,24 @@
     words: ['words1', 'sents', 'words2', 'lore'],
     card: ['words1', 'sents', 'words2', 'lore', 'alts', 'syn', 'sounds', 'pron'],
     concepts: ['words1', 'concepts', 'cscript'],
-    advanced: ['words1', 'advConcepts', 'advTips', 'southasia', 'adv'],
+    advanced: ['words1', 'advConcepts', 'advTips', 'southasia', 'adv', 'wordband'],   // wordband: the hardest list is cut by the six steps (as the lists, the themes and the coach's words are)
     /* advConcepts too: the map draws the Advanced Rounds (locked or not), and a stop
        whose chapter is an `ai` ref resolves through SB_ADV_CONCEPTS — without it chOf()
        is undefined and setsOf() throws. The idle queue used to hide that. */
-    atlas: ['words1', 'trail', 'trailCode', 'concepts', 'cscript', 'southasia', 'advConcepts', 'objectives', 'adv'],   // adv: the Ultra road reads ADV.pool()
+    atlas: ['words1', 'trail', 'trailCode', 'concepts', 'cscript', 'southasia', 'advConcepts', 'objectives', 'adv', 'wordband'],   // adv: the Ultra road reads ADV.pool()
     quotes: ['words1', 'quoteSeed', 'quotes'],
     figurative: ['words1', 'fig'],
     audio: ['voiceWords', 'voiceFrench'],
-    lists: ['words1', 'sents', 'words2', 'lessons', 'vocab26', 'finals500', 'scripps', 'adv'],   // adv: the Ultra list is ADV's
-    themes: ['words1', 'sents', 'words2', 'themeLore'],
+    lists: ['words1', 'sents', 'words2', 'lessons', 'vocab26', 'finals500', 'scripps', 'adv', 'wordband'],   // adv: the Ultra list is ADV's
+    themes: ['words1', 'sents', 'words2', 'themeLore', 'wordband'],
     sounds: ['words1', 'sounds', 'pron'],
-    coach: ['words1', 'coachRules', 'concepts', 'sents', 'words2', 'adv'],
+    coach: ['words1', 'coachRules', 'concepts', 'sents', 'words2', 'adv', 'wordband'],
     cloud: ['sync'],
     arcade: ['words1', 'saga2', 'wordband'],
     /* everything any volume of the in-app reader can render */
     reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
-    forge: ['words1', 'saga2', 'forgeCore', 'forgeData', 'forgeUI'],
+    forge: ['words1', 'saga2', 'forgeCore', 'forgeData', 'forgeUI', 'wordband'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
     quizhubs: ['words1', 'loreHub', 'saga2', 'wordband', 'ttIcons'],
     /* scrShared + scrGames: the screen that hosts it (viewGym's #gym-host, app3-games.js since the app3 split). gym.js's

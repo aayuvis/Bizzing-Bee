@@ -64,7 +64,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   /* ---- the level page says the band is NOT a level ---- */
   await pg.evaluate(() => app.setNav('beeband')); await pg.waitForTimeout(600);
   const lp = await pg.evaluate(() => document.body.innerText);
-  ok(/Your level/.test(lp) && /Difficulty 4 of 9/.test(lp) && /not a level/i.test(lp), 'the level page shows the one level, with word difficulty underneath and named as not a level');
+  ok(/Your level/.test(lp) && /Step 2 of 6/.test(lp) && !/of 9\b/.test(lp) && /not a level/i.test(lp), 'the level page shows the one level, with word difficulty underneath and named as not a level');
 
   /* ---- what moves it, and what never does ---- */
   const r = await pg.evaluate(async () => { const c = active(); const xp = () => oneLevel(c).xp; const out = {};

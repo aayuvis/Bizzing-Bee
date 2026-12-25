@@ -1424,7 +1424,7 @@
     try { if (!pro.face && window.MOCKBEE && MOCKBEE.faces) { const f = MOCKBEE.faces().find(x => x.id === pro.id); if (f) face = f.face; } } catch (e) {}
     return { id: pro.id, name: pro.name, lvl: pro.lvl, nerve: pro.nerve, spec: pro.spec, face };
   }
-  function uHard(w) { const y = Math.max(1, Math.min(9, +w.y || 3)); return Math.max(0, Math.min(1, (y - 1) / 8 * .82 + Math.max(0, Math.min(1, ((w.w || '').length - 6) / 12)) * .18)); }
+  function uHard(w) { return Math.max(0, Math.min(1, (SB_BAND.of(w) - 1) / 5 * .82 + Math.max(0, Math.min(1, ((w.w || '').length - 6) / 12)) * .18)); }
   /* a slip a child might really make — never noise */
   function uSlip(w, r) { const SL = [[/([bcdfglmnprst])\1/, '$1'], [/ie/, 'ei'], [/ei/, 'ie'], [/ance$/, 'ence'], [/ence$/, 'ance'], [/ible$/, 'able'], [/able$/, 'ible'], [/ph/, 'f'], [/e$/, '']];
     const hits = SL.filter(([re]) => re.test(w)); if (hits.length) { const [re, to] = hits[Math.floor(r * hits.length)]; const o = w.replace(re, to); if (o !== w) return o; }

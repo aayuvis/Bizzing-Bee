@@ -90,6 +90,7 @@ function mkNextWords(seed, log, review) {
   return (c, n, o) => { o = o || {}; log.push(o);
     let pool, borrow = null;
     if (o.purpose === 'review') pool = review.slice();
+    else if (o.word) pool = DATA.SB_DATA.nsf.filter(w => w.w.toLowerCase() === o.word);   /* a rival's scripted word, by name */
     else { const band = (c && c.ageBand) || '8-10', kid = { age: parseInt(band, 10) || 9 };
       const lv = /^(auto|easy|medium|hard|champ)$/.test(o.level) ? o.level : band === '5-7' ? 'easy' : band === '8-10' ? 'medium' : 'hard';
       const { lo, hi } = SB_BAND.win(kid, lv, 0), all = [].concat(...Array.from({ length: hi - lo + 1 }, (_, i) => BY_STEP[lo + i])), key = lo + '-' + hi + '/' + (o.tier | 0);

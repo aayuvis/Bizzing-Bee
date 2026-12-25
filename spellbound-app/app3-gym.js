@@ -17,10 +17,10 @@ function speakSlow(){ deviceSpeak(curWord().w, 0.55); }
 function cardsSVG(sz){ sz=sz||20; return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block"><rect x="3.5" y="7.5" width="12" height="13" rx="2.4"/><path d="M8 7.5V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-1.5"/></svg>`; }
 const bandArt=(b)=>{ try{ return rankArt(Math.max(0,Math.min(9,(b|0)-1))); }catch(e){ return ''; } };
 function loreUnlocked(){ const n=loreCount(); return lessonsAll().slice(0,Math.min(n,lessonsAll().length)); }
-/* Level 12 / Bee Band 7 is a READINESS signal: it changes how the pack is pitched, never
+/* Level 12 / word difficulty 5 (Expert) is a READINESS signal: it changes how the pack is pitched, never
    whether it is open. Kept separate from advModeOn so the two can never be confused again. */
 function advReadyOn(c){ c=c||active(); if(!c) return false;
-  try{ return (listStageIdx(c,'journey')+1)>=12 || beeBand(c).band>=7; }catch(e){ return false; } }
+  try{ return (listStageIdx(c,'journey')+1)>=12 || beeBand(c).band>=5 || (c.band||0)>=7; }   /* 7 on the old nine-step band still counts: nobody loses a signal they earned */catch(e){ return false; } }
 /* The Practice shell, reused: back link + title row, the List Dock, the tab bar, then
    whatever the active tab renders. Everything inside a tab is unchanged — only the frame
    around it now matches the coach. */
@@ -51,16 +51,16 @@ function viewFirstWord(){ const f=state.fw; if(!f) return '';
     <div class="fw-row" style="display:flex;gap:8px;justify-content:center"><input class="fw-in" data-inp="fwType" data-key="fwKey" data-fkey="fw" value="${escA(f.typed)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word" placeholder="Type it here" style="font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);width:220px;text-align:center;background:var(--paper,var(--bg));color:var(--text)">
     <button class="fw-go" data-act="fwCheck" style="min-height:48px;padding:0 20px;border-radius:12px;background:var(--action,var(--accent));color:#fff;font-weight:800">Check</button></div>
     <button class="fw-skip" data-act="fwDone" style="margin-top:14px;min-height:44px;color:var(--muted);font-weight:700;font-size:13px">Go straight to the lesson</button></div>`; }
-/* Advanced Mode entry — a gated hero banner. Unlocks at Level 12, Bee Band 7, or by paying. */
+/* Advanced Mode entry — a gated hero banner. */
 function advBanner(c){ if(!advModeOn(c)) return '';   /* T3: no offer on a child's screen — the pack is sold behind the PIN */
   /* Only ever an offer. Once the pack is active its five features live in Supercharge,
      the Arcade and Practice, so a banner pointing at a hub would be a second, redundant
      route to things already on screen. */
   if(advModeOn(c)) return '';
   const lvl=(function(){ try{ return listStageIdx(c,'journey')+1; }catch(e){ return 1; } })();
-  const band=(function(){ try{ return beeBand(c).band; }catch(e){ return 2; } })();
+  const band=(function(){ try{ return beeBand(c).band; }catch(e){ return 1; } })();
   const on=advModeOn(c);                                   // owns the Advanced Pack
-  const ready=(window.ADV&&ADV.ready)?ADV.ready():(lvl>=12||band>=7);
+  const ready=(window.ADV&&ADV.ready)?ADV.ready():advReadyOn(c);
   const price=(window.ADV&&ADV.price)?ADV.price():299;
   const unlocked=on;
   const sub=on
@@ -77,22 +77,22 @@ function advBanner(c){ if(!advModeOn(c)) return '';   /* T3: no offer on a child
       </span>
       <span style="flex-shrink:0;padding:9px 15px;border-radius:11px;background:#fff;color:#3A2A72;font-weight:800;font-size:13px;white-space:nowrap">${on?'Enter →':'See the pack →'}</span>
     </div></button>`; }
-// Optional placement test: climb difficulty bands; three fails per level find your start
-/* placement-test helpers: word pool per difficulty band + the Quest stage that matches a band */
-function ltBandPool(b){ const all=journeySorted().filter(w=>(w.y||3)===b);
-  return all.length>=6?all:all.concat(REVIEW.filter(w=>(w.y||3)===b)); }
-function ltStageForBand(b){ const stages=journeyStages(); if(b<=1) return 0;
-  for(let i=0;i<stages.length;i++){ const ws=stages[i].words||[]; if(!ws.length) continue;
-    const med=(ws[Math.floor(ws.length/2)].y)||3; if(med>=b) return i; }
+// Optional placement test: climb the six steps; three fails on a step find your start
+/* placement-test helpers: a step's words (SB_BAND: plain, kid-safe, never rare; from step 3 up, words with a spelling to know — an as-it-sounds
+   word proves nothing there) and the Journey stage that holds the step (its middle word is on it) */
+function ltBandPool(b){ const p=nwBandSlice(b,b).filter(w=>/^[a-z]{4,13}$/.test(w.w)&&!isInfl(w)&&SB_BAND.kind(w)<3&&(b<3||SB_BAND.kind(w)>0)&&nwLemma(w)&&kidSafe(w)), bee=p.filter(w=>w.nt);
+  return bee.length>=60?bee:p; }   /* real competition words first, as a contest asks */
+function ltStageForBand(b){ const stages=journeyStages().filter(s=>s.champ); if(b<=1) return 0;   /* one of the twenty Champ stages: a test never starts a child in the Library */
+  for(let i=0;i<stages.length;i++){ const s=(stages[i].words||[]).map(SB_BAND.of).sort(); if(s.length&&s[s.length>>1]>=b) return i; }
   return Math.max(0,stages.length-1); }
 function viewLevelTest(){ const lt=state.lt||{}; if(lt.done) return `<div style="max-width:520px;margin:0 auto;animation:sb-rise .35s ease both">
     <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center;box-shadow:var(--sh-overlay)">
       <div style="width:100px;height:110px;margin:0 auto 6px;animation:sb-bee-talk 1.6s ease-in-out infinite">${mascotSVG('excited')}</div>
       <div style="font-family:var(--ui,var(--body));font-weight:650;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00)">Placement complete</div>
-      <div style="font-family:var(--display);font-weight:800;font-size:30px;margin:6px 0 4px">Band ${lt.placed} — ${bandTier(lt.placed||1)}!</div>
-      <p style="font-size:15px;color:var(--muted);margin:0 0 6px">That's exactly where champions start. Your word difficulty, your games and your Word Gym are all set to it — spell well and it climbs with you.</p>
+      <div style="font-family:var(--display);font-weight:800;font-size:30px;margin:6px 0 4px">${SB_BAND.NAME[lt.placed||1]} words</div>
+      <p style="font-size:15px;color:var(--muted);margin:0 0 6px">Step ${lt.placed||1} of 6. That's exactly where champions start. Your word difficulty, your games and your Word Gym are all set to it — spell well and it climbs with you.</p>
       <p style="font-size:13px;color:var(--muted);margin:0 0 8px">Quest start: Stage ${ltStageForBand(lt.placed||1)+1} of the Bizzing Bee Journey.</p>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 18px;line-height:1.5">One more thing: your <b>bee</b> still hatches young — evolution measures <b>practice</b>, not skill, and it only ever climbs. Your Band is the skill part, and yours is already set. 🐝</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:0 0 18px;line-height:1.5">One more thing: your <b>bee</b> still hatches young — evolution measures <b>practice</b>, not skill, and it only ever climbs. Your word difficulty is the skill part, and yours is already set. 🐝</p>
       <button data-act="ltGo" style="width:100%;max-width:280px;padding:14px;border-radius:10px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:15px;box-shadow:var(--edge)">Let's spell →</button>
     </div></div>`;
   const hearts='❤️'.repeat(Math.max(0,3-(lt.fails||0)))+'🖤'.repeat(Math.min(3,lt.fails||0));
@@ -103,10 +103,10 @@ function viewLevelTest(){ const lt=state.lt||{}; if(lt.done) return `<div style=
         ${ltw.s?`<div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45">“${esc(maskTxt(ltw.s,ltw.w))}”</div>`:''}
       </div>`:'';
   return `<div style="max-width:520px;margin:0 auto;animation:sb-rise .35s ease both">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-family:var(--display);font-weight:800;font-size:20px">Find my Bee Band</span><span style="margin-left:auto;font-size:13px">${hearts}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="font-family:var(--display);font-weight:800;font-size:20px">Find my word difficulty</span><span style="margin-left:auto;font-size:13px">${hearts}</span></div>
     <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:clamp(22px,5vw,30px);box-shadow:var(--sh-rest);text-align:center">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:13px">Band ${lt.band} · ${bandTier(lt.band||2)}</span><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">✓ ${lt.ok}/3 to climb</span></div>
-      <p style="font-size:13px;color:var(--muted);font-weight:650;margin:0 0 12px">Spell 3 right to climb a band. Three misses and we lock in your start.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:13px">Step ${lt.band} of 6 · ${SB_BAND.NAME[lt.band||1]}</span><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">✓ ${lt.ok}/3 to climb</span></div>
+      <p style="font-size:13px;color:var(--muted);font-weight:650;margin:0 0 12px">Spell 3 right to climb a step. Three misses and we lock in your start.</p>
       <button data-act="ltSay" style="display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:15px;box-shadow:var(--edge);margin-bottom:14px">${iconSVG('volume',18)} Hear the word</button>
       ${ltMeaning}
       <input data-inp="ltType" data-key="ltKey" data-fkey="ltType" value="${escA(lt.typed||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type it…" style="width:100%;padding:15px;border-radius:12px;background:var(--surface);border:2px solid var(--line);color:var(--text);font-family:var(--entry);font-weight:700;font-size:20px;text-align:center;letter-spacing:.06em;margin-bottom:12px">
@@ -186,7 +186,7 @@ function coachExample(k){
   return mine.find(w=>spellSplit(w.w,w.m)) || mine.find(w=>w.h||w.sy) || mine[0] || null;
 }
 /* ===================== YOUR SPELLING LEVEL ================================
-   One ladder, nine named stages, and an honest answer to "how do I move up?".
+   One ladder, and an honest answer to "how do I move up?".
 
    Before this there were three numbers a child could see — a Bee Band pill reading
    "Word difficulty 3", a rank pill reading "Level 1 · Egg", and a Karma counter that
@@ -238,8 +238,8 @@ function viewBeeBand(){
       <section class="sb-card">
         <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:6px">How hard your words are</div>
         <div class="sb-cn" style="line-height:1.55;margin-bottom:10px">This is not a level — it is the dial that picks your words. It follows how you do on words of each difficulty, so it can ease off when words get too hard, and that is a good thing.</div>
-        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--display);font-weight:800;font-size:20px">${bb.calibrating?'Still working it out':('Difficulty '+bb.band+' of 9')}</span>${bb.calibrating?'':`<span class="sb-cn">${esc(bb.tier||'')}</span>`}</div>
-        <div style="display:flex;gap:4px;margin-top:9px">${[...Array(9)].map((_,i)=>`<span style="flex:1;height:7px;border-radius:99px;background:${!bb.calibrating&&i<bb.band?'var(--accent)':'var(--surface2)'}"></span>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--display);font-weight:800;font-size:20px">${bb.calibrating?'Still working it out':('Step '+bb.band+' of 6')}</span>${bb.calibrating?'':`<span class="sb-cn">${esc(bb.tier||'')}</span>`}</div>
+        <div style="display:flex;gap:4px;margin-top:9px">${[...Array(6)].map((_,i)=>`<span style="flex:1;height:7px;border-radius:99px;background:${!bb.calibrating&&i<bb.band?'var(--accent)':'var(--surface2)'}"></span>`).join('')}</div>
         ${bb.calibrating?`<button data-act="startLevelTest" style="margin-top:12px;padding:10px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:13px">Take the 3-minute placement →</button>`:''}
       </section>
     </div>
@@ -355,12 +355,12 @@ function viewCoachDesk(){
   }
 
   /* ---- 4. the ladder: where you stand and what the next rung brings ---- */
-  const rungs=[...Array(9)].map((_,i)=>{ const n=i+1, on=n===bb.band, done=n<bb.band, st=bandStage(n);
-    return `<span title="${escA(st.n+' · '+st.s)}" style="flex:1;display:grid;place-items:center;padding:${on?'2px':'5px'} 0;border-radius:9px;background:${on?'color-mix(in srgb,var(--accent) 15%,transparent)':'transparent'}">
-      <span style="display:block;width:100%;max-width:${on?34:26}px;aspect-ratio:27/29;${done||on?'':'opacity:.38;filter:grayscale(.7)'}">${bandArt(n)}</span></span>`; }).join('');
+  const rungs=[...Array(6)].map((_,i)=>{ const n=i+1, on=n===bb.band, done=n<bb.band;
+    return `<span title="${escA('Step '+n+' · '+SB_BAND.NAME[n])}" style="flex:1;display:grid;place-items:center;padding:${on?'2px':'5px'} 0;border-radius:9px;background:${on?'color-mix(in srgb,var(--accent) 15%,transparent)':'transparent'}">
+      <span style="display:block;width:100%;max-width:${on?34:26}px;aspect-ratio:27/29;${done||on?'':'opacity:.38;filter:grayscale(.7)'}">${bandArt([0,1,3,4,6,7,9][n])}</span></span>`; }).join('');
   const ladder=`<div style="display:flex;align-items:flex-end;gap:3px;margin:2px 0 12px">${rungs}</div>
     <div style="display:flex;gap:11px;flex-wrap:wrap">
-      <div style="flex:1;min-width:210px"><div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Right now · word difficulty ${bb.band} of 9</div>
+      <div style="flex:1;min-width:210px"><div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Right now · ${esc(bb.tier)}, step ${bb.band} of 6</div>
         <div style="font-size:13.5px;line-height:1.55">${esc(B.words||'')}</div></div>
       <div style="flex:1;min-width:210px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--treasure,#F0B429) 13%,transparent)">
         <div style="font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);margin-bottom:3px">Coming next</div>
@@ -937,7 +937,7 @@ function viewQuest(){
       </span>
     </button>`; }).join('');
   // Advanced Mode — the fourth, gated path: National Spelling Bee prep from the 130k library.
-  const aLvl=lvlOf('journey'); const aBand=(function(){ try{ return beeBand(c).band; }catch(e){ return 2; } })();
+  const aLvl=lvlOf('journey'); const aBand=(function(){ try{ return beeBand(c).band; }catch(e){ return 1; } })();
   const aUnlocked=advModeOn(c);                                   // owns the Advanced Pack
   const aPrice=(window.ADV&&ADV.price)?ADV.price():299;
   const advCol='#5B3FA6';
@@ -1359,9 +1359,10 @@ function champDone(){ const g=state.game; const done=g.right+g.wrong; const acc=
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrGym) */
 Object.assign(app, {
   startLevelTest:()=>{ if(state.screen==='onboarding'){ if(!state.draft.name.trim()){ flash('Add a name first'); return; } app._finishOnb(); }
-    /* The placement test walks the difficulty-band ladder itself (not stage lists), so its
-       result IS the Bee Band — the Quest start is then derived from the same number. */
-    state.lt={ band:2, i:0, ok:0, fails:0, words:sample(ltBandPool(2),6), typed:'', placed:null };
+    /* The placement test walks the six steps themselves (not stage lists), so its result IS the word difficulty — the
+       Quest start is then derived from the same number. It starts one step below the child's own (Easy's words). */
+    const b0=Math.max(1,SB_BAND.child(active()).age-1);
+    state.lt={ band:b0, i:0, ok:0, fails:0, words:sample(ltBandPool(b0),6), typed:'', placed:null };
     set({screen:'app', nav:'leveltest'}); setTimeout(()=>{ const lt=state.lt; if(lt&&lt.words[0]) say(lt.words[0].w); },400); },
   fwSay:()=>{ if(state.fw) say(state.fw.w); },
   fwType:(v)=>{ if(state.fw) state.fw.typed=v; },
@@ -1383,13 +1384,13 @@ Object.assign(app, {
     if(ok){ lt.ok++; sfx('correct'); } else { lt.fails++; sfx('wrong'); }
     lt.typed=''; lt.i++;
     if(lt.fails>=3){ lt.placed=Math.max(1,lt.band-1); app._ltFinish(); return; }
-    if(lt.ok>=3){ if(lt.band>=9){ lt.placed=9; app._ltFinish(); return; }
+    if(lt.ok>=3){ if(lt.band>=6){ lt.placed=6; app._ltFinish(); return; }
       lt.band++; lt.i=0; lt.ok=0; lt.fails=0; lt.words=sample(ltBandPool(lt.band),6); render(); setTimeout(()=>say(lt.words[0].w),350); return; }
     if(lt.i>=lt.words.length){ lt.placed=Math.max(1,lt.band-(lt.ok>=2?0:1)); app._ltFinish(); return; }
     render(); setTimeout(()=>say(lt.words[lt.i].w),300); },
   _ltFinish:()=>{ const lt=state.lt; const c=active(); ensureLists(c);
-    c.band=c.bandSeed=Math.max(1,Math.min(9,lt.placed||1));            // one result, one truth: the test IS the Band
-    getList(c,'journey').stage=ltStageForBand(c.band); c.activeList='journey'; save();
+    c.dial=c.dialSeed=Math.max(1,Math.min(6,lt.placed||1));            // one result, one truth: the test IS the word difficulty
+    getList(c,'journey').stage=ltStageForBand(c.dial); c.activeList='journey'; save();
     sfx('win'); burstConfetti(110); lt.done=true; render(); },
   ltGo:()=>{ state.lt=null; app.goStep(); },
   /* Word lists are not sold. A premium list comes with a plan, so a locked one opens

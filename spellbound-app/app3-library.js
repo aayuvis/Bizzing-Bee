@@ -953,7 +953,7 @@ function libShelf(){
     </div>
     <div class="bk-books">${row(0,half)}${row(half,SB_SHELF.length)}</div>
     <div class="bk-wood"></div>
-    <div class="bk-foot">${SB_SHELF.length} books · 19 volumes and 4 companions${ok?' · opens in a new tab':''}</div>
+    <div class="bk-foot">${SB_SHELF.length} books · 19 volumes and 4 companions</div>
   </div>`; }
 /* ---- generated concept covers: theme-independent family palette + texture (design handoff) ---- */
 const CONCEPT_FAM = {
@@ -1177,7 +1177,7 @@ const B2_SIZES = [10,15,20,25,30,50,100,250];
            makes it trustworthy: mean bp runs Open 30.8 → Primary 39.4 →
            Junior 48.1 → Advanced 54.2 → Senior 65.1 → North South Finals 71.1.
 --------------------------------------------------------------------------- */
-const B2_DIFF = ['First words','Everyday','Stretch','Tricky','Expert','Championship'].map(lab=>({lab}));   // steps 1–6
+const B2_DIFF = SB_BAND.NAME.slice(1).map(lab=>({lab}));   // steps 1–6
 const B2_ODDS = [
   { lab:'Long shot',   hi:40  },
   { lab:'Sometimes',   hi:55  },
@@ -1862,7 +1862,7 @@ function viewThemeDetail(){
   const world=(WORLDS[t.hero]?t.hero:null)||THEME_WORLD[t.cluster]||'meadow';
   const tab=S.themeTab||'learn';
   /* six real examples, easiest first, so the page shows the family rather than describing it */
-  const samples=ws.slice().sort((a,b)=>(spellDiff(a)-spellDiff(b))||((b.bp||0)-(a.bp||0))).slice(0,6);
+  const samples=bySpell(ws).slice(0,6);
   const sampleHTML=samples.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${samples.map(w=>`
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
@@ -2363,37 +2363,26 @@ Object.assign(app, {
   lessonStepPrev:()=>{ set({lessonStep:Math.max(0,(state.lessonStep||0)-1)}); try{window.scrollTo(0,0);}catch(e){} },
   lessonStepNext:()=>{ set({lessonStep:(state.lessonStep||0)+1}); try{window.scrollTo(0,0);}catch(e){} },
   practiseLesson:()=>{ const L=state.lessonSel; if(!L) return; const ws=lessonWordObjs(L); if(!ws.length){ flash('No words in this lesson'); return; } state.sessionWords=ws; state.sessionListKey='__lesson__'; state.sessionLabel=L.id+' · '+L.title; state.gi=0; state.coachSession=false; app.startTrain(); },
-  /* The books are published from their own repo and their own Pages site — the app
-     site only keeps redirect stubs. ONE constant, so moving them to
-     books.bizzingbee.com is a one-line change and not a hunt through the codebase.
-     Offline is checked first: this app is built to work in a tunnel, and opening a
-     blank tab there would look like the app broke rather than like the internet is
-     missing. */
+  /* The whole shelf, in the app (24 Dec 2026). It opened a public website of the printed volumes until the owner took them off
+     the web before selling them; nothing in the app may link to a printed volume again until they are on sale. */
   openBooks:()=>{
     /* Regional Speller only. gateFeature reads SB_ENT.has('books'), which is declared
        on every tier in pricing.js — never a hardcoded tier comparison here, so the
        source of truth can move server-side without touching this call. It also opens
        the plans sheet on the right tier when the answer is no. */
     if(!gateFeature('books','The book series','regional')) return;
-    if(typeof navigator!=='undefined' && navigator.onLine===false){
-      flash('The books live on the web — reconnect to open the shelf'); return; }
-    try{ const w=window.open(SB_BOOKS_URL,'_blank','noopener');
-      if(!w) flash('Pop-up blocked — allow pop-ups to open the book shelf'); }
-    catch(e){ flash('Could not open the shelf'); } },
+    SB_LAZY.need('reader', ()=>{ if(window.SB_READER) SB_READER.shelf(); }); },
   /* One volume off the shelf. Same gate, same offline check and the same pop-up
      handling as openBooks — a child tapping a spine and a child tapping the shelf
      must not be able to reach two different answers about whether they own this.
      The slug is checked against SB_SHELF rather than pasted into a URL, so a stray
      data-arg cannot navigate anywhere we did not publish. */
   /* A spine opens the IN-APP reader — living cards with word taps, audio,
-     Try-it exercises and notes. The printed site edition survives as the
-     "Print edition" pill inside the reader (that is the one people can buy). */
+     Try-it exercises and notes. The printed volumes are not on the web (24 Dec 2026). */
   openBook:(slug)=>{
     const v = SB_SHELF.find(b=>b.s===slug); if(!v) return;
     if(!gateFeature('books','The book series','regional')) return;
     SB_LAZY.need('reader', ()=>{
       if(window.SB_READER && SB_READER.vols && SB_READER.vols[slug]){ SB_READER.open(slug); return; }
-      try{ const w=window.open(SB_BOOKS_URL+v.s+'.html','_blank','noopener');
-        if(!w) flash('Pop-up blocked — allow pop-ups to open the book'); }
-      catch(e){ flash('Could not open that book'); } }); }
+flash('That book is still loading'); }); }
 });

@@ -128,12 +128,28 @@ Records: **`tools/wordband/STEPS.md`** (the scale), **`tools/word-review/BORROWE
 **`tests/borrowed-words.cjs`**, **`tests/voice-new.cjs`**, `rewrite-cards`. This replaces every "band 1–4" of a WORD below; a record's `y` (1–9 rarity) is unchanged.
 - **Every served word has a STEP, 1 (first words) to 6 (championship)** = the school grade that knows it + how hard it is to spell, cut at 3 · 5.5 · 8 · 10.5 · 13.
   21,671 words were read one by one, the rest come from a model checked against them (one step off at most, nine times in ten). Ledger `tools/wordband/steps.tsv` →
-  `node tools/wordband/build.cjs` → `wordband-data.js`. **Never type a step in the page's file**; change the ledger's row and rebuild. An unlisted word is step 6.
+  `node tools/wordband/build.cjs` → `wordband-data.js`. **Never type a step in the page's file**; change the ledger's row and rebuild. An unlisted word is step 6 and rare.
+- **A SPELLING LEVEL ASKS FOR A SPELLING** (owner, the same evening, on the report: "Omen is not hard", "I still think there are too many words in champ
+  level"). A word spelled as it sounds stands one step lower (never below 2). Every word has a kind (`SB_BAND.kind`): 0 as it sounds, 1 one choice, 2 a real
+  trap, 3 rare. **Hard asks 1 and 2, Champ only 2, no level a 3.** Champ is about 2,100–2,500 words at each age (it was 11,000–19,000). A level is ONE step now.
+  A word the script asks for by name (`nextWords … {word}`, a rival's in the Mock Bee) is found on any step: triskaidekaphobia is two above a nine-year-old's Champ.
+- **Meaning is separate**: an analogy reads `SB_BAND.mean(w)`, the step before that drop, so its difficulty did not move. Never read `mean` for a spelling.
 - **A child's own step is what Medium asks**: 8–10 → 2 · 11–13 → 3 · 14–18 → 4 (the Atlas floor and the last 120 answers move it, never outside 2–4). **Easy** is the
-  step below, **Hard** the step above, **Champ** the two after that, **Auto** Easy's and Medium's. No level repeats another. The in-round climb takes the trickier or the
-  gentler half of the SAME level (`SB_BAND.pick`); a pool too small borrows the step below first, then one above, never two.
+  step below, **Hard** the step above, **Champ** the one after that, **Auto** Easy's and Medium's. No level repeats another. The in-round climb takes the trickier or the
+  gentler half of the SAME level (`SB_BAND.pick`); a pool too small borrows the step below first (Champ: above first), then one above, never two, and keeps the level's kind as long as it can.
 - Of the words most children of an age already know, Hard holds 4–6% and Champ none (it was up to 57% on a nine-year-old's Hard).
-- **Still on the old rarity `y`, on purpose**: the journey's stages, a theme's order, the "Word difficulty N of 9" page and placement.
+- **Champ Dictation** ranks the whole library trickiest first, so it keeps the words on the level and then the trickier half of them (`hardOn`, gym.js). Never cut the
+  ranking first: its top 2,000 hold 136 words a nine-year-old's Champ may ask.
+- **WORD DIFFICULTY IS THE STEP, IN EVERY FEATURE** (owner, the same night: "test other features that rely on word hardness and ensure they have captured the new
+  hardness scale"). Nothing decides how hard a word is by the rarity `y` any more; `tests/word-dial.cjs` fails on code that does. Before-and-after table: STEPS.md.
+  - **The dial** is `c.dial` 1–6 = the step the child has proven (80% right; 17 of 20 right on their own step tries the next; under 65% comes down one). Read it
+    through `beeBand(c).band`, name it with `SB_BAND.NAME`, turn it into a level with `SB_BAND.levelAt(c, step)`. The old nine-step `c.band` stays on the record, never
+    written: it places a returning child where Auto had them, and keeps the medals and the Advanced Pack signal it won. An answer in `c.attempts` carries `s`, its word's step.
+  - **Any list to be climbed is sorted with `bySpell(ws)`** (app3.js): step first, trickiness inside a step. A cache of such a list is keyed on `SB_BAND.v()`, and the lazy
+    group of a screen that sorts by step brings `wordband`.
+  - **An Atlas stop's words are in step order** (`tools/wordband/laps.cjs`; run it after `trail-build.js` or a step change), so its sets climb.
+  - **A thin level sends for the library.** An older child's Hard and Champ live in `words2` (a fifteen-year-old's Champ: 12 words in the boot tier, 2,458 in all). The
+    door asks for it when a pool holds under 60, and Word Lore waits for it; it used to say "not enough questions at this level".
 - **A test that needs a level's words loads `tests/lib/word-scale.cjs`** (the door's own rule over the real scale). Never write a rarity window in a test again.
 - **`borrowed.tsv` → `node tools/word-review/apply-borrowed.cjs` only ADDS.** Once a word is in, change its card through `rewrite.tsv`, its sentence through
   `sentences.tsv`, its step through `steps.tsv`. A new word owes a row in steps.tsv first, then a recording.
@@ -189,8 +205,15 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
-- **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
-  `tools/books-pdf.cjs` makes them (it bakes the page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+- **THE PRINTED BOOKS ARE NOT PUBLIC** (owner, 24 Dec 2026: "take the books off the public site and repo"; 23 volumes, 2,123 pages, for a later
+  Amazon edition). The print PDFs and ALL the source (pages, 488 plates, `mkbooks.js`, the quiz bank, the design kit) are in the owner's private
+  Drive folder as "Book source" zips; unpack them over `books/` to work on a volume, and git ignores them there. This repo is public: they never come
+  back into it. aayuvis/bizzing-bee-books now holds only the 400 pictures the in-app reader shows, and a short page. Anything below that
+  says the volumes are published, the shelf opens a site, or `deploy-books-repo.sh` runs, is history. Guard: `tests/books-private.cjs`.
+- **The shelf opens in the app**: `openBooks` → `SB_READER.shelf()` (22 covers; the paper quiz is not one). `tools/books-pdf.cjs` makes the PDFs (it bakes the
+  page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+- **`books/` was never in the deploy copy**, so the three chapter files the reader loads stayed as old as the day they were first put on gh-pages, and the
+  live reader kept a line the owner had struck in October. Both deploys copy them by name now. An excluded folder with one live file in it is a stale file.
 
 ## The games' one look (24 Dec 2026) — READ FIRST before drawing anything in a game
 Owner: "The graphics and UI of other games is not the best either", "Make the design modern but kid friendly. I love the work of the uprooters club
@@ -1818,8 +1841,8 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   letters, sound-alike endings, donor-language patterns, name-based spellings — not a
   rare or long one. `trickAnal(w)` (app3.js) scores this from the word itself plus its
   recorded common misspelling, and names the concept family (`epon/silent/fr/gk/end/
-  dbl/vow/plain`). `spellDiff(w)` is the ramp key: trickiness dominates; rarity `y` and
-  length are minor terms. Exposed as `window.SB_TRICK` for other files (advanced.js
+  dbl/vow/plain`). `spellDiff(w)` is the ramp key: the word's STEP first (24 Dec 2026), then
+  trickiness, then length. Exposed as `window.SB_TRICK` for other files (advanced.js
   `hardWord` uses it — the Ultra Champions Journey is trickiest-first, not longest-first).
 - The Bizzing Bee Journey ramps its Levels by `spellDiff`, and `clusterLevel` sits
   concept-mates together inside each Level (study order `TRICK_RANK`: phonics-adjacent
@@ -1944,6 +1967,7 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   so the band cannot nest inside it: card and pill are SIBLINGS in one flex column.
   `tests/nav-hive-band.cjs` asserts no `button button` anywhere, because a nested button
   is invalid and the inner one silently never fires.
+  (The band is six steps since 24 Dec 2026, and `BAND_STAGE`/`bandStage`/`bandTier` below are gone: `SB_BAND.NAME`.)
 - **"Find your level" SHEENS, it does not flash.** It used to pulse a shadow ring outward
   and hop the pill 1.5px twice every four seconds, on a card a speller is trying to read.
   Only `sb-band-sheen` survives — a highlight travelling across the tile, no movement.
@@ -2153,7 +2177,8 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   Beat the Buzzer (modes: Sprint / Warm-Up / Level Challenge / Duel / ◆ Rapid
   Dictation) and Word Quiz (+ ◆ Memory Match). Curriculum lives in `trail-data.js`
   (`SB_TRAIL`: 9 acts / 128 Honey units incl. 6 inline Trickster chapters; 6 expeditions / 54 units), word pools in `trail-map-data.js` (**lazy-loaded** by the engine — never
-  add it to index.html). Regenerate both with `voice/pipeline/trail-build.js`.
+  add it to index.html). Regenerate both with `voice/pipeline/trail-build.js`,
+  then `tools/wordband/laps.cjs`.
 - **A stop resolves its chapter three ways** (`chOf` in trail.js): `gi` -> `SB_CONCEPTS`,
   `ai` -> `SB_ADV_CONCEPTS`, `sa` -> **`SB_SOUTHASIA`** (`southasia-data.js`, lazy, in the
   `atlas` and `advanced` groups), plus `neu` units that carry their chapter inline. `sa`
@@ -3557,9 +3582,8 @@ out of saga2.js so a retune cannot quietly undo them.
   with audio), a **Try-it** pop-up (4 meaning→word MCQs from that chapter's words, a coin
   per correct, deliberately NO spelling-progress writes), per-child per-chapter **notes**
   (`c.readerNotes`), read-ticks (`c.readerRead`) with a finish celebration, world ambience
-  (`.atlas-amb` motifs) and the volume's mascot. The **printed site edition survives as
-  the "Print edition" pill** — that is the one families can print or buy; never delete
-  the books repo or the pill.
+  (`.atlas-amb` motifs) and the volume's mascot. No pill or line opens a printed volume
+  (24 Dec 2026; they are not public until they are on sale).
 - `VOLS` in reader.js mirrors mkbooks.js's volume plan (mkbooks stays the print
   authority): vols 1–10 filter `SB_CONCEPTS.chapters` by category, 11–13/15–16 slice
   `SB_ADV_CONCEPTS` (orthography slices 0-5/5-12/12+), 14 = `SB_SOUTHASIA`, 17 =
@@ -3571,8 +3595,8 @@ out of saga2.js so a retune cannot quietly undo them.
 - Cover art streams from the books site (`…/books/art/<prefix>-cover.jpg`, art prefixes
   quirky: 17→b19, 18→b20, 19→b21) with `onerror` hide — offline, the tinted band alone
   carries the header. Advanced volumes (11–19) gate on the Advanced Pack exactly like
-  the Concepts library; the print edition stays open to everyone. The Long Quiz renders
-  as an honest "this is a paper book" card (print pill + Arcade button) — do not fake it
+  the Concepts library. The Long Quiz renders
+  as an honest "this is a paper book" card (Arcade button) — do not fake it
   on screen. Guard: `tests/reader.cjs` (19 asserts, all 24 volumes resolve chapters).
 
 ## The Library's book shelf, and the drawn spines

@@ -42,6 +42,7 @@ const D = g.SB_PLACE_DATA, P = g.SB_PLACE, R = D.regions.length;
 ok(R === 9 && D.regions.map(r => r.act).join() === C.ACTS.map(a => a.id).join(), 'nine regions, in road order');
 const lap1 = a => a.units.map(id => C.UNITS[id]).filter(u => (u.laps || [u.lap || 1]).includes(1));
 ok(D.regions.every((r, i) => r.entry.u === lap1(C.ACTS[i])[0].id), "each region's start is its own first Tier-1 stop: " + D.regions.map(r => r.entry.u).join(' '));
+const SB = C.win.SB_BAND, AT = w => Math.round((SB.of(w) + SB.kind(w) / 3) * 100) / 100;   // a word's place on the six steps: its step, plus a third for one spelling choice, two thirds for a trap
 const bad = [];
 D.regions.forEach((r, i) => {
   const units = lap1(C.ACTS[i]).map(u => u.id);
@@ -50,11 +51,12 @@ D.regions.forEach((r, i) => {
     if (units.indexOf(it.u) < 0) bad.push(it.w + ' comes from ' + it.u + ', not a Tier-1 stop of ' + r.act);
     if (![].concat(p[1] || [], p[2] || [], p[3] || []).includes(it.w)) bad.push(it.w + ' is not in ' + it.u + "'s pool");
     if (it.d.toLowerCase().indexOf(it.w.slice(0, 5)) >= 0) bad.push(it.w + "'s meaning gives it away");
-    if ((C.WORD[it.w] || {}).y !== it.y) bad.push(it.w + ' band ' + it.y + ' is not the library\'s'); });
+    if (AT(it.w) !== it.s) bad.push(it.w + ' at ' + it.s + ' is not where the six steps put it');
+    if (SB.kind(it.w) > 2) bad.push(it.w + ' is a rare word'); });
 });
-ok(!bad.length, "every word is one of its region's own Tier-1 stop words, with the library's band and a meaning that does not give it away" + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
-const mean = r => r.items.reduce((t, it) => t + it.y, 0) / r.items.length;
-ok(D.regions.every((r, i) => !i || mean(r) > mean(D.regions[i - 1])), 'the ladder climbs: mean band per region ' + D.regions.map(r => mean(r).toFixed(1)).join(' < '));
+ok(!bad.length, "every word is one of its region's own Tier-1 stop words, with its own place on the six steps, never a rare one, and a meaning that does not give it away" + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
+const mean = r => r.items.reduce((t, it) => t + it.s, 0) / r.items.length;
+ok(D.regions.every((r, i) => !i || mean(r) > mean(D.regions[i - 1])), 'the ladder climbs the six steps: mean per region ' + D.regions.map(r => mean(r).toFixed(1)).join(' < '));
 
 /* 2 — the run */
 const realRandom = Math.random; Math.random = () => { throw new Error('Math.random called'); };
@@ -81,12 +83,12 @@ for (const per of [6, 5, 4]) for (const kind of ['flip', 'slip', 'lucky']) for (
 }
 ok(!off.length, `with one answer in 6, 5 or 4 flipped, slipped or lucky (every phase, both bands, all levels): ${runs} runs, all within one region (worst ${worst})` + (off.length ? ' — ' + off.slice(0, 4).join(', ') : ''));
 const ylad = [];
-for (const band of BANDS) for (let th = 0; th <= 9; th++) {
-  const first = D.regions.findIndex(r => r.items.some(it => it.y > th)); const K = first < 0 ? R - 1 : first;
-  const r = P.run(D, band, it => D.regions[it.r].items[it.i].y <= th);
+for (const band of BANDS) for (let th = .5; th <= 7; th += .5) {
+  const first = D.regions.findIndex(r => r.items.some(it => it.s > th)); const K = first < 0 ? R - 1 : first;
+  const r = P.run(D, band, it => D.regions[it.r].items[it.i].s <= th);
   if (Math.abs(r.rec - K) > 1) ylad.push(band + ' θ' + th + ' K' + K + '→' + r.rec);
 }
-ok(!ylad.length, 'a bot on the library\'s difficulty scale (spells a word iff its band ≤ θ, θ = 0…9) lands within one region of where θ puts it on the road' + (ylad.length ? ' — ' + ylad.join(', ') : ''));
+ok(!ylad.length, 'a bot on the library\'s difficulty scale (spells a word iff its place on the six steps ≤ θ, θ = 0.5…7) lands within one region of where θ puts it on the road' + (ylad.length ? ' — ' + ylad.join(', ') : ''));
 const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 let hn = 0, hoff = 0;
 for (let seed = 0; seed < 3000; seed++) for (const band of BANDS) for (let K = 0; K < R; K++) {
