@@ -22,13 +22,16 @@ spellbound-app/*review.html
 # resized to a served JPEG and then deleted, so a PNG in here only ever means
 # "a batch is still running". The two reference sheets are INPUTS to the
 # generator, not output, and stay tracked.
-spellbound-app/books/art/*.png
-!spellbound-app/books/art/bizzy-sheet.png
-!spellbound-app/books/art/vex-sheet.png
 spellbound-app/app-art/*.png
 
-# Book PDFs are generated from the HTML on demand; the HTML is the book.
+# THE PRINTED BOOKS ARE NOT PUBLIC (owner, 24 Dec 2026) and this repo is. Their pages, pictures and generator are
+# in the owner's private Drive; unpacked here to work on, they must never be committed again.
 spellbound-app/books/pdf/
+spellbound-app/books/art/
+spellbound-app/books/*.html
+spellbound-app/books/design-system/
+spellbound-app/books/mkbooks.js
+spellbound-app/books/trivia-rounds.js
 __pycache__/
 
 # Video source images: downloaded archive originals (Library of Congress, NPG,

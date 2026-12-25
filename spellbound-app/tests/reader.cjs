@@ -1,6 +1,6 @@
 // The in-app book reader: a spine opens living cards instead of shipping the child
 // off to the books site. Word taps open the full word card with audio, Try-it pops a
-// meaning quiz, notes persist per chapter, the print edition stays one pill away,
+// meaning quiz, notes persist per chapter, nothing opens a printed volume,
 // and advanced volumes honour the Advanced Pack gate.
 const { chromium } = require('playwright');
 const SRC = process.env.SRC || __dirname + '/..';
@@ -27,6 +27,8 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     state.activeIdx = 0; state.screen = 'app'; state.devUnlock = true;
     const c = state.children[0];
 
+    // ---- nothing leaves the app ----
+    out.opened = 0; window.open = () => { out.opened++; return null; };
     // ---- a spine opens IN the app ----
     app.openBook('book-01');
     await new Promise(res => { const t0 = Date.now();
@@ -34,7 +36,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     await W(400);
     out.inApp = state.nav === 'reader' && state.readerBook === 'book-01';
     out.home = /Lift-Off!/.test(document.body.textContent) && document.querySelectorAll('[data-act="readerCh"]').length > 3;
-    out.printPill = !!document.querySelector('[data-act="readerPrint"]');
+    out.noPrint = !document.querySelector('[data-act="readerPrint"]') && !/print edition|buy the book/i.test(document.body.textContent) && !app.readerPrint;
     out.cover = !!document.querySelector('img[src*="b01-cover"]');
 
     // ---- a chapter is PAGED spreads: one at a time, art-led, never a wall ----
@@ -84,7 +86,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     out.poems = /Shakespeare|Wordsworth|Dickinson|Frost|Henley|Kipling/i.test(document.body.textContent) && !!document.querySelector('[data-act="readerSayHard"]');
     // ---- the quiz companion says honestly: paper book, print it / play trivia ----
     app.openBook('book-quiz'); await W(300);
-    out.quizBook = /paper/.test(document.body.textContent) && !!document.querySelector('[data-act="readerPrint"]') && !!document.querySelector('[data-act="openGames"]');
+    out.quizBook = /paper/.test(document.body.textContent) && !!document.querySelector('[data-act="openGames"]');
 
     // ---- an advanced volume honours the pack gate ----
     state.devUnlock = false;
@@ -101,12 +103,23 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     // ---- back walks reader -> volume -> Library ----
     app.readerBack(); await W(150); out.backVol = state.readerCh == null && state.nav === 'reader';
     app.readerBack(); await W(150); out.backLib = state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore';
+    // ---- the whole shelf, in the app ----
+    app.openBooks(); await W(500);
+    const bk = [...document.querySelectorAll('.rd-book')]; out.shelfN = bk.length + ' books, nav ' + state.nav;
+    out.shelf = state.nav === 'reader' && bk.length === SB_SHELF.length - 1 && !bk.some(x => x.dataset.arg === 'book-quiz') && bk.every(x => x.querySelector('.rd-bt').textContent.trim());
+    if (bk[0]) bk[0].click(); await W(250); const picked = state.readerBook;
+    app.readerBack(); await W(150); const shelfAgain = state.nav === 'reader' && !state.readerBook && !!document.querySelector('.rd-book');
+    app.readerBack(); await W(150);
+    out.shelfBack = picked === 'book-01' && shelfAgain && (state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore');
     return out;
   });
   ok(r.inApp, 'a spine opens the reader IN the app');
   ok(r.home, 'the volume home shows the title and a real table of chapters');
-  ok(r.printPill, 'the print edition stays one pill away');
-  ok(r.cover, 'the cover art comes from the books repo artwork');
+  ok(r.noPrint, 'no button or line sends anyone to a printed volume');
+  ok(r.shelf, 'the shelf opens IN the app: every volume that reads on a screen, each a button with its title, and the paper quiz is not one' + (r.shelf ? '' : ' — ' + r.shelfN));
+  ok(r.shelfBack, 'a book picked off the shelf goes back to the shelf, and the shelf back to the Library');
+  ok(r.opened === 0, 'and no tap opened a window outside the app');
+  ok(r.cover, 'the cover art comes from the painted covers');
   ok(r.spread, 'a chapter opens on its first SPREAD with a page count');
   ok(r.banner, 'every spread leads with painted art');
   ok(r.chrome, 'the spread wears the practice deck\'s coach-card chrome with edge rails');
@@ -122,7 +135,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(r.advanced2, 'Done marks the chapter read and moves to the next');
   ok(r.tocNote, 'the TOC shows the note and the read tick');
   ok(r.poems, 'Lines Worth Keeping renders whole pieces with hard-word chips');
-  ok(r.quizBook, 'The Long Quiz is honest: print it, or play trivia in the Arcade');
+  ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, or play trivia in the Arcade');
   ok(r.advLocked, 'an advanced volume is locked without the pack');
   ok(r.advOpens, 'and opens with it');
   ok(r.backVol && r.backLib, 'back retraces chapter → volume → Library');

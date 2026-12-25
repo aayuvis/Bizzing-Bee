@@ -128,8 +128,8 @@ echo "   live now: $(git rev-parse --short "$LIVE")  stamp ${PREV:-none}"
 
 # ---------- 3. copy the build ----------
 # Identical exclusions to deploy-internal.sh — see the reasoning there. books/ is
-# excluded and NOT deleted: the live branch keeps 24 redirect stubs there for the
-# volumes that moved to their own repo, and source holds the full ~7MB originals.
+# excluded and NOT deleted: the live branch keeps 24 small pages there for old links to the
+# printed volumes. The chapter files are copied by name below.
 say "3. Copy build"
 tar -C "$SRC" \
     --exclude=./.git --exclude=./CNAME \
@@ -177,6 +177,17 @@ for d in app-art words-full; do
 done
 echo "   app-art/ and words-full/ mirror the source ($MIRRORED stale file(s) removed)"
 echo "   files: $(find "$WT" -type f -not -path '*/.git/*' | wc -l)"
+
+# THE BOOKS FOLDER, BY NAME (24 Dec 2026). The copy above leaves books/ out, so for months nothing in it reached the site: the
+# three chapter files the in-app reader loads stayed as old as the day they were first put there. They ship from the source
+# now. The printed volumes are not public; an old link to one goes to the front page.
+mkdir -p "$WT/books"
+for f in eponym-chapters ultra-chapters poem-chapters; do cp "$SRC/books/$f.js" "$WT/books/$f.js"; done
+for f in "$WT"/books/*.html; do
+  [ -e "$f" ] || continue
+  printf '%s\n' '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bizzing Bee</title><meta http-equiv="refresh" content="0; url=../"></head><body><p><a href="../">Open Bizzing Bee</a></p></body></html>' > "$f"
+done
+if grep -lE 'Bizzing Bee Library Vol|bizzing-bee-books' "$WT"/books/*.html 2>/dev/null; then die "a printed volume, or a link to one, is in the deploy tree"; fi
 
 # ---------- 3b. minify the COPY (never the source) ----------
 # FIX-BEE N2. The app stays no-build: the source is what a developer edits and opens from

@@ -205,8 +205,15 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
   that glitches while scrolling is a redraw (see "PICTURES HOLD STILL"). A swipe deck listens on the node the touch began on.
-- **The books** (aayuvis/bizzing-bee-books, 23 volumes, 2,123 pages) are saved as print PDFs in the owner's own Drive, for a later Amazon edition;
-  `tools/books-pdf.cjs` makes them (it bakes the page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+- **THE PRINTED BOOKS ARE NOT PUBLIC** (owner, 24 Dec 2026: "take the books off the public site and repo"; 23 volumes, 2,123 pages, for a later
+  Amazon edition). The print PDFs and ALL the source (pages, 488 plates, `mkbooks.js`, the quiz bank, the design kit) are in the owner's private
+  Drive folder as "Book source" zips; unpack them over `books/` to work on a volume, and git ignores them there. This repo is public: they never come
+  back into it. aayuvis/bizzing-bee-books now holds only the 400 pictures the in-app reader shows, and a short page. Anything below that
+  says the volumes are published, the shelf opens a site, or `deploy-books-repo.sh` runs, is history. Guard: `tests/books-private.cjs`.
+- **The shelf opens in the app**: `openBooks` → `SB_READER.shelf()` (22 covers; the paper quiz is not one). `tools/books-pdf.cjs` makes the PDFs (it bakes the
+  page's colour filter into the picture first: a CSS filter made one volume 140 MB).
+- **`books/` was never in the deploy copy**, so the three chapter files the reader loads stayed as old as the day they were first put on gh-pages, and the
+  live reader kept a line the owner had struck in October. Both deploys copy them by name now. An excluded folder with one live file in it is a stale file.
 
 ## The games' one look (24 Dec 2026) — READ FIRST before drawing anything in a game
 Owner: "The graphics and UI of other games is not the best either", "Make the design modern but kid friendly. I love the work of the uprooters club
@@ -3575,9 +3582,8 @@ out of saga2.js so a retune cannot quietly undo them.
   with audio), a **Try-it** pop-up (4 meaning→word MCQs from that chapter's words, a coin
   per correct, deliberately NO spelling-progress writes), per-child per-chapter **notes**
   (`c.readerNotes`), read-ticks (`c.readerRead`) with a finish celebration, world ambience
-  (`.atlas-amb` motifs) and the volume's mascot. The **printed site edition survives as
-  the "Print edition" pill** — that is the one families can print or buy; never delete
-  the books repo or the pill.
+  (`.atlas-amb` motifs) and the volume's mascot. No pill or line opens a printed volume
+  (24 Dec 2026; they are not public until they are on sale).
 - `VOLS` in reader.js mirrors mkbooks.js's volume plan (mkbooks stays the print
   authority): vols 1–10 filter `SB_CONCEPTS.chapters` by category, 11–13/15–16 slice
   `SB_ADV_CONCEPTS` (orthography slices 0-5/5-12/12+), 14 = `SB_SOUTHASIA`, 17 =
@@ -3589,8 +3595,8 @@ out of saga2.js so a retune cannot quietly undo them.
 - Cover art streams from the books site (`…/books/art/<prefix>-cover.jpg`, art prefixes
   quirky: 17→b19, 18→b20, 19→b21) with `onerror` hide — offline, the tinted band alone
   carries the header. Advanced volumes (11–19) gate on the Advanced Pack exactly like
-  the Concepts library; the print edition stays open to everyone. The Long Quiz renders
-  as an honest "this is a paper book" card (print pill + Arcade button) — do not fake it
+  the Concepts library. The Long Quiz renders
+  as an honest "this is a paper book" card (Arcade button) — do not fake it
   on screen. Guard: `tests/reader.cjs` (19 asserts, all 24 volumes resolve chapters).
 
 ## The Library's book shelf, and the drawn spines

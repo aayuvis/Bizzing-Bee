@@ -1,12 +1,13 @@
 /* reader.js — the Bizzing Bee Library, read IN the app.
-   The 24 printed volumes stay published (and purchasable) on the books site;
-   this file is the same library as living cards: tap a word for its full card
+   The printed volumes are not public (owner, 24 Dec 2026: they come off the web before
+   they go on sale), so nothing here opens a page outside the app. This file is the same
+   library as living cards: tap a word for its full card
    with audio, pop a Try-it exercise, keep your own notes on every chapter, and
    the volume's mascot keeps you company. Content is NOT duplicated — 19 of the
    24 volumes render straight from the app's own data (SB_CONCEPTS,
    SB_ADV_CONCEPTS, SB_SOUTHASIA), and the rest load their authored chapter
    files (SB_EPONYMS / SB_ULTRA / SB_POEMS / SB_FIG / SB_QUOTES) lazily.
-   Cover art streams from the books site; a missing cover just hides.
+   Cover art streams from the picture host (SB_BOOKS_URL); a missing cover just hides.
    `app` and the app3 helpers (esc, escA, say, flash, set, save, active,
    iconSVG, addCoins, advOn, devOn, nkey) are bare lexical globals — same
    contract trail.js uses. */
@@ -97,8 +98,12 @@
   const nKey = () => state.readerBook + ':' + state.readerCh;
 
   /* ---- actions ---- */
-  app2.readerOpen = slug => { if (!VOLS[slug]) return;
-    set({ nav: 'reader', screen: 'app', readerBook: slug, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null }); };
+  /* the shelf: every volume that reads in the app, by its cover. The Long Quiz is a pencil-and-paper book, so it is not here. */
+  app2.readerShelf = () => { set({ nav: 'reader', screen: 'app', readerBook: null, readerShelf: 1, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null });
+    try { const sc = document.scrollingElement; if (sc) sc.scrollTop = 0; } catch (e) {} };
+  app2.readerPick = slug => app2.readerOpen(slug, 1);
+  app2.readerOpen = (slug, shelf) => { if (!VOLS[slug]) return;
+    set({ nav: 'reader', screen: 'app', readerShelf: shelf === 1 ? 1 : 0, readerBook: slug, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null }); };
   app2.readerCh = i => set({ readerCh: i === '' || i == null ? null : +i, readerPg: 0, readerQuiz: null });
   /* page turns: one spread on screen at a time — Next past the last spread is Done */
   app2.readerPg = d => { const S = spreadsOf(chapters(state.readerBook)[state.readerCh]); const n = S.length;
@@ -110,7 +115,8 @@
     try { const sc = document.scrollingElement; if (sc) sc.scrollTop = 0; } catch (e) {} };
   app2.readerBack = () => { if (state.readerQuiz) { set({ readerQuiz: null }); return; }
     if (state.readerCh != null) { set({ readerCh: null }); return; }
-    set({ nav: 'explore', readerBook: null }); };
+    if (state.readerBook && state.readerShelf) { app2.readerShelf(); return; }   // back to the shelf it was picked from
+    set({ nav: 'explore', readerBook: null, readerShelf: 0 }); };
   app2.readerWord = i => { const chs = chapters(state.readerBook); const ch = chs[state.readerCh]; if (!ch) return;
     const w = (ch.words || [])[+i]; if (!w) return;
     set({ wordCard: w }); try { say(w.w); } catch (e) {} };
@@ -155,20 +161,17 @@
     render(); if (ok) setTimeout(() => { if (z.go) z.go(); }, 900); };
   app2.readerNext = () => { const z = state.readerQuiz; if (z && z.go) z.go(); };
   app2.readerTryClose = () => set({ readerQuiz: null });
-  app2.readerPrint = () => { try { const w = window.open(SITE + state.readerBook + '.html', '_blank', 'noopener');
-    if (!w) flash('Pop-up blocked — allow pop-ups to open the print edition'); } catch (e) {} };
 
   /* ---- pieces of view ---- */
   const amb = v => { const a = AMB[v.world]; return a ? `<span class="atlas-amb amb-${a[0]}" style="--ac:${a[1]}" aria-hidden="true"></span>` : ''; };
   const mascot = (v, sz) => { try { return window.SB_AVATAR ? `<span class="w4-flutter" style="display:inline-block;width:${sz}px;height:${sz}px">${SB_AVATAR(v.av, sz)}</span>` : ''; } catch (e) { return ''; } };
-  const printPill = slug => `<button data-act="readerPrint" title="The printed edition — read it on paper, or buy the book" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:12px">📕 Print edition</button>`;
   const chip = (w, i) => `<button data-act="readerWord" data-arg="${i}" title="Open the word card" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--chip);color:var(--accent);font-family:var(--mono);font-weight:800;font-size:12.5px">🔊 ${esc(w.w)}</button>`;
 
   function volHome(slug) {
     const v = VOLS[slug]; const chs = chapters(slug); const done = readSet()[slug] || {};
     const cover = `<img src="${ART}${artOf(slug)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover">`;
     const lockCard = locked(v) ? `<button data-act="openAdvanced" style="display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px">
-        <span style="font-size:20px">🔒</span><span style="flex:1;font-size:13px;line-height:1.5">This volume reads with the <b>Advanced Pack</b> — the print edition is always open.</span>
+        <span style="font-size:20px">🔒</span><span style="flex:1;font-size:13px;line-height:1.5">This volume reads with the <b>Advanced Pack</b>.</span>
         <span style="flex-shrink:0;padding:8px 14px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">Unlock →</span></button>` : '';
     const toc = chs.map((ch, i) => `<button data-act="readerCh" data-arg="${i}" ${locked(v) ? 'disabled style="opacity:.45;pointer-events:none;' : 'style="'}display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:13px;padding:12px 14px">
         <span style="flex-shrink:0;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;background:${done[i] ? 'var(--good)' : 'var(--surface2)'};color:${done[i] ? '#fff' : 'var(--muted)'}">${done[i] ? '✓' : i + 1}</span>
@@ -178,8 +181,7 @@
         <span style="color:var(--accent);font-weight:800;flex-shrink:0">→</span></button>`).join('');
     return `<div style="max-width:720px;margin:0 auto;animation:sb-rise .3s ease both">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        ${window.SB_BACK ? SB_BACK('readerBack', 'Library') : '<button data-act="readerBack" style="font-weight:800;color:var(--muted)">← Library</button>'}
-        <span style="margin-left:auto">${printPill(slug)}</span></div>
+        ${window.SB_BACK ? SB_BACK('readerBack', state.readerShelf ? 'Books' : 'Library') : '<button data-act="readerBack" style="font-weight:800;color:var(--muted)">← Library</button>'}</div>
       <div style="position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,${v.a},var(--ink,#241E33));min-height:190px;margin-bottom:14px">
         ${amb(v)}
         <div style="position:absolute;inset:0;opacity:.85">${cover}</div>
@@ -194,8 +196,8 @@
       ${chs.length ? `<div style="display:flex;flex-direction:column;gap:8px">${toc}</div>`
         : v.kind === 'quizbook'
           ? `<div class="sb-card" style="padding:18px;text-align:center"><div style="font-size:34px;margin-bottom:6px">✏️</div>
-             <p style="font-size:13.5px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 auto 12px">The Long Quiz is a <b>paper</b> book — fifty write-in rounds, crosswords and letter squares with the answer key at the back. Open the print edition to play it on the sofa; for a screen quiz, the Arcade has Bee Trivia and Bizzillionaire.</p>
-             <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">${printPill(slug)}<button data-act="openGames" style="padding:8px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">🕹 To the Arcade</button></div></div>`
+             <p style="font-size:13.5px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 auto 12px">The Long Quiz is made for <b>paper</b> and a pencil: fifty write-in rounds, crosswords and letter squares. For a quiz on the screen, play Bee Trivia or Bizzillionaire.</p>
+             <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button data-act="openGames" style="padding:8px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">🕹 To the Arcade</button></div></div>`
           : `<div class="sb-cn">This volume's chapters are still loading — one moment.</div>`}
     </div>`;
   }
@@ -339,15 +341,27 @@
 
   window.SB_READER = {
     open: slug => app2.readerOpen(slug),
+    shelf: () => app2.readerShelf(),
     vols: VOLS,
     view: () => { const slug = state.readerBook;
-      if (!slug || !VOLS[slug]) { return volShelfFallback(); }
+      if (!slug || !VOLS[slug]) { return shelfView(); }
       const v = VOLS[slug];
       if (state.readerCh != null && !locked(v)) return chView(slug);
       return volHome(slug); }
   };
-  function volShelfFallback() { return `<div style="max-width:640px;margin:0 auto;padding-top:30px;text-align:center">
-      <div style="font-size:34px;margin-bottom:8px">📚</div>
-      <p style="font-size:13.5px;color:var(--muted)">Pick a book from the Library shelf.</p>
-      <button data-act="readerBack" style="margin-top:10px;padding:11px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">← To the Library</button></div>`; }
+  function shelfView() {
+    const cards = Object.keys(VOLS).filter(k => VOLS[k].kind !== 'quizbook').map(k => { const v = VOLS[k], lk = locked(v), done = Object.keys(readSet()[k] || {}).length;
+      return `<button class="rd-book" data-act="readerPick" data-arg="${k}" aria-label="${escA(v.t + (lk ? ' — reads with the Advanced Pack' : ''))}">
+        <span class="rd-cv" style="background:${v.a}"><img src="${ART}${artOf(k)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${lk ? `<span class="rd-lk">${iconSVG('lock', 14)}</span>` : ''}</span>
+        <span class="rd-bt">${esc(v.t)}</span><span class="rd-bs">${done ? done + (done === 1 ? ' chapter read' : ' chapters read') : v.n ? 'Book ' + v.n : 'Companion'}</span></button>`; }).join('');
+    return `<style>.rd-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 14px}
+      .rd-book{padding:0;display:flex;flex-direction:column;text-align:left;gap:3px;min-width:0;color:var(--text)}
+      .rd-cv{position:relative;display:block;width:100%;aspect-ratio:4/5;border-radius:6px 14px 14px 6px;overflow:hidden;box-shadow:inset 5px 0 0 rgba(0,0,0,.14),0 3px 0 var(--line)}
+      .rd-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+      .rd-lk{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(20,14,34,.78);color:#fff}
+      .rd-bt{margin-top:7px;font-family:var(--display);font-weight:800;font-size:16px;line-height:1.2}.rd-bs{font-size:13px;color:var(--muted);font-weight:600}</style>
+      <div style="max-width:860px;margin:0 auto">
+      <div style="margin-bottom:12px">${window.SB_BACK ? SB_BACK('readerBack', 'Library') : '<button data-act="readerBack" style="font-weight:800;color:var(--muted)">← Library</button>'}</div>
+      <h1 style="font-family:var(--display);font-weight:800;font-size:28px;line-height:1.15;margin:0 0 16px">The Book Series</h1>
+      <div class="rd-shelf">${cards}</div></div>`; }
 })();

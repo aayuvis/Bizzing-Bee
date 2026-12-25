@@ -143,9 +143,9 @@ git checkout -q -B gh-pages
 #                voice-cdn.js. NOTE: voice/c*, voice/a* and voice/ann ARE bundled
 #                and served same-origin; excluding all of voice/ (as the old
 #                script did) silently kills 903 narration clips.
-#   books        the site keeps 24 redirect stubs here; source holds the full
-#                ~7MB volumes, which is the weight that moved them to their own
-#                repo. Never copy them back.
+#   books        the site keeps 24 small pages here for old links to the printed
+#                volumes, which are not public. The chapter files the reader
+#                loads are copied by name below.
 #   backend.html the operator console. NEVER DEPLOYED, anywhere.
 #   *.sh, tests, qa, voice/pipeline, *.md   tooling and internal notes.
 say "3. Copy build"
@@ -205,6 +205,17 @@ done
 echo "   app-art/ and words-full/ mirror the source ($MIRRORED stale file(s) removed)"
 
 echo "   files: $(find "$STG" -type f -not -path '*/.git/*' | wc -l)"
+
+# THE BOOKS FOLDER, BY NAME (24 Dec 2026). The copy above leaves books/ out, so for months nothing in it reached the site: the
+# three chapter files the in-app reader loads stayed as old as the day they were first put there. They ship from the source
+# now. The printed volumes are not public; an old link to one goes to the front page.
+mkdir -p "$STG/books"
+for f in eponym-chapters ultra-chapters poem-chapters; do cp "$SRC/books/$f.js" "$STG/books/$f.js"; done
+for f in "$STG"/books/*.html; do
+  [ -e "$f" ] || continue
+  printf '%s\n' '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bizzing Bee</title><meta http-equiv="refresh" content="0; url=../"></head><body><p><a href="../">Open Bizzing Bee</a></p></body></html>' > "$f"
+done
+if grep -lE 'Bizzing Bee Library Vol|bizzing-bee-books' "$STG"/books/*.html 2>/dev/null; then die "a printed volume, or a link to one, is in the deploy tree"; fi
 
 # ---------- 3b. minify the COPY (never the source) ----------
 # FIX-BEE N2. The app stays no-build: the source is what a developer edits and opens from
