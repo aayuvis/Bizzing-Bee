@@ -29,7 +29,7 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
 
   const srv = await serve(ROOT);
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => fs.existsSync(p)), args: [`--host-resolver-rules=MAP ${HOST} 127.0.0.1`, '--autoplay-policy=user-gesture-required'] });
-  const room = async () => {                                    /* a page of its own: how the clips' host behaves is `net.mode` */
+  const room = async (saved) => {                                    /* a page of its own: how the clips' host behaves is `net.mode` */
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), net = { mode: () => 'ok', asked: [] };
     await ctx.route((u) => u.hostname !== HOST, async (rt) => { const u = new URL(rt.request().url()); if (u.hostname !== RAW) return rt.abort();
       const w = u.pathname.split('/').pop().replace('.mp3', ''), again = u.searchParams.has('again'), m = net.mode(w, again); net.asked.push(w + (again ? '+' : ''));
@@ -38,9 +38,10 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
     await ctx.route((u) => u.hostname === HOST && /voice-words\.js$/.test(u.pathname), async (rt) => { await new Promise((r) => setTimeout(r, 1300)); await rt.continue().catch(() => {}); });   /* 1.3 MB on a phone is not there at once */
     await ctx.addInitScript((s) => { try { if (!localStorage.getItem('sb_saas_v2')) localStorage.setItem('sb_saas_v2', JSON.stringify(s)); } catch (e) {}
       window.__heard = []; window.__tts = []; const P = HTMLMediaElement.prototype, p0 = P.play; P.play = function () { const a = this, r = p0.call(a); if (r) r.then(() => __heard.push({ n: a.src, t: a.duration }), () => {}); return r; };
-      try { speechSynthesis.speak = (u) => { __tts.push(u.text); }; } catch (e) {} }, seed);
+      try { speechSynthesis.speak = (u) => { __tts.push(u.text); }; } catch (e) {} }, saved || seed);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message));
-    await pg.goto(`http://${HOST}:${srv.port}/index.html`);
+    if (saved) await ctx.addInitScript(() => { window.__lit = 0; setInterval(() => { if (document.querySelector('.td-tool.td-tap')) window.__lit = 1; }, 50); });
+    await pg.goto(`http://${HOST}:${srv.port}/index.html${saved ? '#/today' : ''}`); if (saved) return { ctx, pg, net };   /* the word is the page's first screen, and nobody has tapped */
     await pg.waitForFunction(() => typeof app === 'object' && typeof voicePlay === 'function' && !!window.SB_LAZY, null, { timeout: 30000 });
     await pg.evaluate((ten) => { window.W = (ms) => new Promise((r) => setTimeout(r, ms)); window.until = async (f, ms) => { for (const t = Date.now(); Date.now() - t < (ms || 6000);) { if (f()) return true; await W(60); } return false; };
       state.screen = 'app'; active().today = { d: todayKey(), ws: ten.map((w) => ({ w, d: 'a thing', s: '', p: '', y: 2, h: '', due: 0 })), i: 0, res: [], coins: 0, done: 0, st: 'ask', typed: '' }; save();
@@ -49,7 +50,7 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
     return { ctx, pg, net }; };
   const right = (n) => { const T = SB_TODAY.rec(); T.typed = T.ws[T.i].w; SB_TODAY.check(); };
 
-  const A = await room(), B = await room(), C = await room(), D = await room();
+  const A = await room(), B = await room(), D = await room(), C = await room(await A.pg.evaluate(() => JSON.parse(localStorage.getItem('sb_saas_v2'))));
   B.net.mode = (w, again) => (w === 'bray' ? (again ? 'ok' : 'cut') : w === 'fern' ? (again ? 'ok' : 'hang') : w === 'maple' ? 'gone' : 'ok');
   const walk = A.pg.evaluate(async () => { const o = { list: !!window.SB_WVOICE };
     app.openToday(); await until(() => window.SB_TODAY && state.nav === 'today' && __heard.length > 0, 15000); await until(() => __heard.some((h) => !/^data:/.test(h.n)), 6000); o.first = __heard.filter((h) => !/^data:/.test(h.n)).map((h) => nameOf(h.n)); o.tts = __tts.slice(); await until(() => _vpMem.size >= 10, 8000); o.ahead = _vpMem.size; await W(5600);
@@ -61,8 +62,7 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
   const troubled = B.pg.evaluate(async () => { await new Promise((r) => lazyNeed('audio', r)); const o = {}, one = async (w, ms) => { __heard.length = 0; __tts.length = 0; say(w); await until(() => __heard.length || __tts.length, ms); await W(700); return { heard: __heard.map((h) => nameOf(h.n)), tts: __tts.slice() }; };
     o.cut = await one('bray', 6000); o.hang = await one('fern', 9000); o.gone = await one('maple', 6000); return o; });
   const cold = (async () => {                                  /* a page opened on the word itself: nothing here touches it (an evaluate would be its tap) until it has shown what it does */
-    await C.ctx.addInitScript(() => { window.__lit = 0; setInterval(() => { if (document.querySelector('.td-tool.td-tap')) window.__lit = 1; }, 50); });
-    await C.pg.goto(`http://${HOST}:${srv.port}/index.html?cold=1#/today`); await C.pg.waitForTimeout(9000);
+    await C.pg.waitForTimeout(9000);
     const o = await C.pg.evaluate(() => ({ lit: __lit, before: __heard.length, tts: __tts.length })); await C.pg.click('.td-tool[data-act="tdHear"]'); await C.pg.waitForTimeout(900);
     return Object.assign(o, await C.pg.evaluate(() => ({ off: !document.querySelector('.td-tap'), heard: __heard.length }))); })();
   const stale = D.pg.evaluate(async () => { await new Promise((r) => lazyNeed('audio', r)); __heard.length = 0; say('chalk'); say('gravel'); say('saddle'); await W(1500); return { last: nameOf((__heard[__heard.length - 1] || {}).n), tts: __tts.slice() }; });

@@ -121,6 +121,7 @@ async function loseAndLearn(pg, tap) {
       await tapKeys(pg, 'abc');
       const r1 = await rows(pg); const m = await pg.evaluate(() => document.querySelector('#dz-host .dz-msg').textContent);
       ok(r1[0] === 'abc' && r1[1] === '' && /Five letters/.test(m), `a short word is not spent and says so ("${m}")`);
+      ok(await pg.evaluate(() => { render(); return /Five letters/.test(document.querySelector('#dz-host .dz-msg').textContent); }), 'and still says so when a file lands and the page is drawn again');
       for (let i = 0; i < 3; i++) await pg.click('#dz-host .dz-k[data-k="back"]');
       ok((await rows(pg))[0] === '', 'the on-screen ⌫ key deletes');
     }
