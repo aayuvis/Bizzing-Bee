@@ -154,7 +154,7 @@ tar -C "$SRC" \
     --exclude=./voice/w --exclude=./voice/pipeline \
     --exclude=./books --exclude=./backend.html --exclude=./forge-review --exclude=./analogy-review \
     --exclude='./*.sh' --exclude='./*.py' --exclude='./*.log' \
-    --exclude=./tests --exclude=./qa --exclude=./pipeline \
+    --exclude=./tests --exclude=./tools --exclude=./qa --exclude=./pipeline \
     --exclude=./node_modules --exclude=./design-pack \
     --exclude=./package.json --exclude=./package-lock.json --exclude=./fixbee-notes \
     --exclude=./eponyms --exclude=./trivia-all.json \
@@ -191,18 +191,18 @@ rm -f "$STG"/voice/tq*.mp3
 
 # TREES THE SOURCE OWNS WHOLE ARE MIRRORED, NOT MERGED (road to 4.5, P1.12/P1.14). The copy above extracts over the
 # live branch and never deletes, so a file the source REPLACED stays on the site for good: the 111 JPEG plates that
-# became WebP (24.5 MB), a library chunk renamed by a re-cut. app-art/ and words-full/ are written only by the source
-# (tools/art/webp.py, tools/library-chunks.cjs), so whatever the source no longer has is removed from the deploy tree.
+# became WebP (24.5 MB), a library chunk renamed by a re-cut. app-art/, words-full/ and reader-art/ are written only
+# by the source (tools/art/webp.py, tools/library-chunks.cjs, tools/art/reader-art.py), so whatever the source no longer has is removed from the deploy tree.
 # Step 6 still counts both trees against the source, so the mirror cannot quietly drop what the source does have.
 MIRRORED=0
-for d in app-art words-full; do
+for d in app-art words-full reader-art; do
   [ -d "$STG/$d" ] || continue
   while IFS= read -r -d '' f; do
     rel="${f#"$STG/$d/"}"
     if [ ! -e "$SRC/$d/$rel" ]; then rm -f "$f"; MIRRORED=$((MIRRORED+1)); fi
   done < <(find "$STG/$d" -type f -print0)
 done
-echo "   app-art/ and words-full/ mirror the source ($MIRRORED stale file(s) removed)"
+echo "   app-art/, words-full/ and reader-art/ mirror the source ($MIRRORED stale file(s) removed)"
 
 echo "   files: $(find "$STG" -type f -not -path '*/.git/*' | wc -l)"
 
@@ -225,9 +225,10 @@ if grep -lE 'Bizzing Bee Library Vol|bizzing-bee-books' "$STG"/books/*.html 2>/d
 say "3b. Minify the copy"
 node "$SRC/tools/minify.cjs" "$STG" || die "minifying the deploy copy failed"
 
-# ---------- 3c. tests/ never ships ----------
-rm -rf "$STG/tests"
-[ ! -e "$STG/tests" ] || die "tests/ is still in the deploy tree"
+# ---------- 3c. tests/ and tools/ never ship ----------
+# tools/ is the build scripts and their ledgers (9.5 MB); no page asks for a file in it (tests/asset-budget.cjs)
+rm -rf "$STG/tests" "$STG/tools"
+[ ! -e "$STG/tests" ] && [ ! -e "$STG/tools" ] || die "tests/ or tools/ is still in the deploy tree"
 
 # ---------- 4. the CNAME guard (inverted for this target) ----------
 say "4. CNAME"
@@ -268,7 +269,7 @@ echo "   all referenced assets present"
 # Library's shelf shipped 23 broken images and nothing anywhere reported it. Count the
 # trees instead of grepping for the names. words-full/ is counted for the same reason: library.js builds
 # `words-full/<chunk>.js` from the index at run time, so no literal path names any chunk (P1.12).
-for d in app-art avatars words-full; do
+for d in app-art avatars words-full reader-art; do
   [ -d "$SRC/$d" ] || continue
   A="$(find "$SRC/$d" -type f | wc -l)"; B="$(find "$STG/$d" -type f 2>/dev/null | wc -l)"
   [ "$B" -ge "$A" ] || die "$d: $B files in the deploy tree, $A in the source — the copy dropped $((A-B))"

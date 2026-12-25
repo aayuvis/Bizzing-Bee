@@ -7,14 +7,13 @@
    24 volumes render straight from the app's own data (SB_CONCEPTS,
    SB_ADV_CONCEPTS, SB_SOUTHASIA), and the rest load their authored chapter
    files (SB_EPONYMS / SB_ULTRA / SB_POEMS / SB_FIG / SB_QUOTES) lazily.
-   Cover art streams from the picture host (SB_BOOKS_URL); a missing cover just hides.
+   Its pictures (covers, chapter openers, poem plates) ship in reader-art/ (tools/art/reader-art.py); a missing cover just hides.
    `app` and the app3 helpers (esc, escA, say, flash, set, save, active,
    iconSVG, addCoins, advOn, devOn, nkey) are bare lexical globals — same
    contract trail.js uses. */
 (function () {
   const app2 = app;
-  const SITE = (typeof SB_BOOKS_URL !== 'undefined' ? SB_BOOKS_URL : 'https://aayuvis.github.io/bizzing-bee-books/books/');
-  const ART = SITE + 'art/';
+  const ART = 'reader-art/';
 
   /* world -> the ambience motif classes index.html already ships for the Atlas */
   const AMB = { meadow: ['bees', '#F0B429'], library: ['motes', '#E8D9A8'], forum: ['motes', '#EAD9B0'],
@@ -169,7 +168,7 @@
 
   function volHome(slug) {
     const v = VOLS[slug]; const chs = chapters(slug); const done = readSet()[slug] || {};
-    const cover = `<img src="${ART}${artOf(slug)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover">`;
+    const cover = `<img src="${ART}${artOf(slug)}-cover.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" style="width:100%;height:100%;object-fit:cover">`;
     const lockCard = locked(v) ? `<button data-act="openAdvanced" style="display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px">
         <span style="font-size:20px">🔒</span><span style="flex:1;font-size:13px;line-height:1.5">This volume reads with the <b>Advanced Pack</b>.</span>
         <span style="flex-shrink:0;padding:8px 14px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">Unlock →</span></button>` : '';
@@ -228,12 +227,13 @@
   const BANNERS = ['elements','engine','forum','grandtrunk','greysea','junkyard','library','meadow','origami','stage','strait','vibe','warfield'];
   const bWorld = v => BANNERS.indexOf(v.world) >= 0 ? v.world : (v.world === 'night' ? 'greysea' : 'stage');
   const pad2 = n => String(n).padStart(2, '0');
-  /* the books' OWN plates: a painted opener per chapter (b01-ch03-opener.jpg), a
-     bespoke plate per poem (pp-<slug>.jpg), the volume divider for the notes page.
-     A plate that is not on the shelf falls back to the world banner — never a hole. */
-  const chArt = (slug, i) => ART + artOf(slug) + '-ch' + pad2(i + 1) + '-opener.jpg';
-  const ppArt = t => ART + 'pp-' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 44) + '.jpg';
-  const dvArt = slug => ART + artOf(slug) + '-divider.jpg';
+  /* the books' OWN plates: a painted opener per chapter (b01-ch03-opener.webp), a
+     bespoke plate per poem (pp-<slug>.webp), the volume divider for the notes page.
+     The companions have no chapter openers (they are not asked for): their chapters open on the world banner. So does
+     any plate that does not come — never a hole. */
+  const chArt = (slug, i) => VOLS[slug].n ? ART + artOf(slug) + '-ch' + pad2(i + 1) + '-opener.webp' : null;
+  const ppArt = t => ART + 'pp-' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 44) + '.webp';
+  const dvArt = slug => ART + artOf(slug) + '-divider.webp';
   const bnr = (v, i, tall, plate) => {
     const w = bWorld(v); const r = (i % 2) ? 3 : 2;
     const fall = `app-art/w-${w}-r${r}.webp`;
@@ -352,7 +352,7 @@
   function shelfView() {
     const cards = Object.keys(VOLS).filter(k => VOLS[k].kind !== 'quizbook').map(k => { const v = VOLS[k], lk = locked(v), done = Object.keys(readSet()[k] || {}).length;
       return `<button class="rd-book" data-act="readerPick" data-arg="${k}" aria-label="${escA(v.t + (lk ? ' — reads with the Advanced Pack' : ''))}">
-        <span class="rd-cv" style="background:${v.a}"><span class="rd-ct" aria-hidden="true">${esc(v.t)}</span><img src="${ART}${artOf(k)}-cover.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${lk ? `<span class="rd-lk">${iconSVG('lock', 14)}</span>` : ''}</span>
+        <span class="rd-cv" style="background:${v.a}"><span class="rd-ct" aria-hidden="true">${esc(v.t)}</span><img src="${ART}${artOf(k)}-cover.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">${lk ? `<span class="rd-lk">${iconSVG('lock', 14)}</span>` : ''}</span>
         <span class="rd-bt">${esc(v.t)}</span><span class="rd-bs">${done ? done + (done === 1 ? ' chapter read' : ' chapters read') : v.n ? 'Book ' + v.n : 'Companion'}</span></button>`; }).join('');
     return `<style>.rd-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 14px}
       .rd-book{padding:0;display:flex;flex-direction:column;text-align:left;gap:3px;min-width:0;color:var(--text)}

@@ -11,9 +11,9 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   // the books' OWN art leads the pages: chapter opener plates, per-poem plates,
   // the volume divider — with the world banner as the never-a-hole fallback
   const rsrc = fs.readFileSync(SRC + '/reader.js', 'utf8');
-  ok(/-ch' \+ pad2\(i \+ 1\) \+ '-opener\.jpg'/.test(rsrc), 'chapter spreads ask for their own painted opener plate');
+  ok(/-ch' \+ pad2\(i \+ 1\) \+ '-opener\.webp'/.test(rsrc), 'chapter spreads ask for their own painted opener plate');
   ok(/'pp-' \+ String/.test(rsrc), 'poem pages ask for their own bespoke plate (pp-<slug>)');
-  ok(/-divider\.jpg'/.test(rsrc), 'the notes page wears the volume divider');
+  ok(/-divider\.webp'/.test(rsrc), 'the notes page wears the volume divider');
   ok(/this\.dataset\.f=1;this\.src=/.test(rsrc), 'a missing plate falls back to the world banner, never a hole');
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => require('fs').existsSync(p)) });
   const pg = await b.newPage({ viewport: { width: 1100, height: 900 } });
@@ -107,7 +107,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.openBooks(); await W(500);
     const bk = [...document.querySelectorAll('.rd-book')]; out.shelfN = bk.length + ' books, nav ' + state.nav;
     out.shelf = state.nav === 'reader' && bk.length === SB_SHELF.length - 1 && !bk.some(x => x.dataset.arg === 'book-quiz') && bk.every(x => x.querySelector('.rd-bt').textContent.trim());
-    // a cover that has no picture (Lines Worth Keeping has none) still says its title: it is under the picture, on the board
+    // a cover whose picture does not come still says its title: it is under the picture, on the board
     const lw = document.querySelector('.rd-book[data-arg="book-lines"]'), ct = lw && lw.querySelector('.rd-ct'), im = lw && lw.querySelector('img');
     if (im) im.style.display = 'none';
     if (ct) { lw.scrollIntoView({ block: 'center', behavior: 'instant' }); await W(300); const c = ct.getBoundingClientRect(), v = lw.querySelector('.rd-cv').getBoundingClientRect(), e = document.elementsFromPoint((c.left + c.right) / 2, (c.top + c.bottom) / 2).find(x => x.closest('.rd-book'));

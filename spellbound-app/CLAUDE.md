@@ -218,10 +218,14 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **THE PRINTED BOOKS ARE NOT IN THIS REPO OR ON A SITE** (owner, 24 Dec 2026: "take the books off the public site and repo"; 23 volumes, 2,123 pages, for a later
   Amazon edition). The print PDFs and ALL the source (pages, 488 plates, `mkbooks.js`, the quiz bank, the design kit) are in the owner's private
   Drive folder as "Book source" zips; unpack them over `books/` to work on a volume, and git ignores them there. This repo is public: they never come
-  back into it. aayuvis/bizzing-bee-books: its `gh-pages` branch holds only the 400 pictures the in-app reader shows, and a short page. **The 23 NEW
-  editions (25 Dec 2026) went to that repo's branch `claude/bizzing-bee-publication-ncxwdf`, folder `bizzing-bee/`, on the owner's word; that repo is
-  public.** Never put them on its gh-pages: they are 1.8 GB, a Pages site may hold 1 GB, and the live reader's pictures come from there. Anything below that
+  back into it. **The 23 NEW editions (25 Dec 2026) are in aayuvis/bizzing-bee-books, branch `claude/bizzing-bee-publication-ncxwdf`, folder `bizzing-bee/`, on the
+  owner's word**, and the owner means that repo to be private. Never put them on its gh-pages (a public site, 1 GB at most; they are 1.8 GB). Anything below that
   says the volumes are published, the shelf opens a site, or `deploy-books-repo.sh` runs, is history. Guard: `tests/books-private.cjs`.
+- **THE READER'S PICTURES SHIP WITH THE APP** (stamp 20261225c): `reader-art/`, 397 WebP, 21.8 MB, written by `tools/art/reader-art.py` from the JPEG
+  masters (in the "Book source" zips, not here). They came from the books repo's Pages site before, so that repo could not go private. The app names no part
+  of that repo now (`tests/books-private.cjs`), and `tests/reader-art.cjs` walks all ~2,490 reader pages: every picture asked for is there, every file there is
+  asked for. Openers and dividers are cut to the band the screen can show (kept around the same 30% point, so nothing on the screen moved; the card is 252 px
+  wide on a 320 px phone, which is what sets KEEP). Room for them: `tools/` (9.5 MB) no longer ships to either site. Live size is ~234 MB of the 250 MB line.
 - **The shelf opens in the app**: `openBooks` → `SB_READER.shelf()` (22 covers; the paper quiz is not one). `tools/books-pdf.cjs` makes the PDFs (it bakes the
   page's colour filter into the picture first: a CSS filter made one volume 140 MB).
 - **`books/` was never in the deploy copy**, so the three chapter files the reader loads stayed as old as the day they were first put on gh-pages, and the

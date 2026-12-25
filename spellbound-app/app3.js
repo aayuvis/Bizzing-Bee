@@ -3774,10 +3774,6 @@ function view(){
 /* Counted from the shipping build 2026-08-08 by qa/claims.cjs — re-run and edit
    HERE, never inline in the copy, so a claim cannot drift from the product.
    Stated as "over" figures in the copy, per the platform's own caution. */
-/* Where the in-app reader's pictures (covers, chapter openers, poem plates) come from: a separate Pages site.
-   PICTURES ONLY — the printed volumes came off it on 24 Dec 2026, before they go on sale. Never open it as a page. */
-const SB_BOOKS_URL = 'https://aayuvis.github.io/bizzing-bee-books/books/';
-
 /* The shelf. One entry per published volume, in shelf order: the nineteen numbered
    books, then the four companions.
 
