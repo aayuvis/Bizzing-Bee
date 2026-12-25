@@ -285,7 +285,8 @@
 .arc-play-host>.sb-stage{position:absolute;inset:0;top:0!important;bottom:0!important}
 /* a game overlay owns the screen like a stage does: the page under it does not scroll, and the
    tab bar it covers is not there to be measured or reached */
-:root:has(>body>.arc-play),body:has(>.arc-play){overflow:hidden;overscroll-behavior:none}
+:root:has(>body>.arc-play){overflow:hidden;overscroll-behavior:none}
+body:has(>.arc-play){min-height:100dvh;overscroll-behavior:none}   /* never overflow:hidden on body: see .sb-stage-on */
 body:has(>.arc-play) .sb-tabbar{display:none}
 body:has(>.arc-play) #root{height:0;min-height:0;overflow:hidden}   /* the screen under the game is covered; it must not make the page scroll */
 /* ===== ENGINE M · Type Blaster (Spell Scene merged in) ===== */
@@ -590,8 +591,14 @@ body:has(>.arc-play) #root{height:0;min-height:0;overflow:hidden}   /* the scree
    gouache paper the plates are painted to look like, and no region of a stage is a flat fill (T14).
    Mock Bee found it first (.mb-stage); it is the default now. Reduced motion: it never moves anyway. */
 .sb-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
-/* a stage owns the screen: nothing under it scrolls, and the shell's own padding is not a page */
-:root.sb-stage-on,:root.sb-stage-on body{overflow:hidden;overscroll-behavior:none}
+/* a stage owns the screen: nothing under it scrolls, and the shell's own padding is not a page.
+   ON AN IPHONE THE BODY CUTS THE STAGE (owner, 25 Dec 2026: "no game is loading" — a blank screen with 4px of the game on top). The stage is
+   position:fixed, but WebKit paints it inside #root's own layer, and a body with overflow:hidden clips that layer to the body's box — which is
+   4px tall here, since everything in it but the stage is taken away. So only the ROOT hides its overflow (that one is the window's, and holds the
+   page still), and the body is never shorter than the window. Chromium does neither, so no picture taken there can show it: tools/webkit-shot.py
+   draws a page in the iPhone's engine. Guard: tests/stage-uncut.cjs. */
+:root.sb-stage-on{overflow:hidden;overscroll-behavior:none}
+:root.sb-stage-on body{min-height:100dvh;overscroll-behavior:none}
 /* the world's animated decoration is entirely covered by a stage or a game overlay, and under a
    4x CPU throttle it was what made the frames 50-150ms instead of 16.7ms: switch it off there */
 :root.sb-stage-on .w4-bg{display:none}

@@ -221,6 +221,11 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
   back into it. **The 23 NEW editions (25 Dec 2026) are in aayuvis/bizzing-bee-books, branch `claude/bizzing-bee-publication-ncxwdf`, folder `bizzing-bee/`, on the
   owner's word**, and the owner means that repo to be private. Never put them on its gh-pages (a public site, 1 GB at most; they are 1.8 GB). Anything below that
   says the volumes are published, the shelf opens a site, or `deploy-books-repo.sh` runs, is history. Guard: `tests/books-private.cjs`.
+- **THE IPHONE IS ANOTHER ENGINE (stamp 20261225c).** Owner, 25 Dec 2026: "cannot hear word 3 or 4 on today's 10", then "no game is loading" with a picture: a blank screen, 4px of the game on top. Every browser on an iPhone or iPad is WebKit; our tests are Chromium. What it did differently:
+  - **A clipping parent cuts a `position:fixed` child.** `overflow:hidden` on `<body>` or `#root` while the page behind a stage is 4px (or 0px) tall showed 4px of every stage game and nothing of the swipe cards. Only `<html>` may hide its overflow under a full-screen part. Guard: `tests/stage-uncut.cjs`.
+  - **`100dvh` inside `#root`'s zoom is not zoomed there** (`sbsVh` asks, `html.vh-plain`), and `scrollWidth` rounds a pixel over `clientWidth` (`sbsOver`): compare with `+ 1`, always.
+  - **A new `Audio` plays only from a tap.** Say a clip with `voicePlay(src, {end, fail})`, never `new Audio(...)`; hand a session's words to `voiceReady(words)`. A word asked before `voice-words.js` is in waits for it. Guard: `tests/voice-play.cjs`.
+  - **Look before a release that touches layout, a stage or a full-screen part:** `tools/webkit-shot.py` walks the games and the tabs in WebKitGTK and takes the window's own picture (the header says how to install it). WebKit's own snapshot call flattens layers and shows a cut game whole: do not use it.
 - **THE READER'S PICTURES SHIP WITH THE APP** (stamp 20261225c): `reader-art/`, 397 WebP, 21.8 MB, written by `tools/art/reader-art.py` from the JPEG
   masters (in the "Book source" zips, not here). They came from the books repo's Pages site before, so that repo could not go private. The app names no part
   of that repo now (`tests/books-private.cjs`), and `tests/reader-art.cjs` walks all ~2,490 reader pages: every picture asked for is there, every file there is

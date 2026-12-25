@@ -77,7 +77,10 @@
   function hear(how) { const w = cur(rec()); if (!w) return;
     try { if (how === 'slow') say(w.w, 0.6); else if (how === 'sent' && w.s) saySentence(w.s, w.w); else say(w.w); } catch (e) {} }
   function focusIn() { setTimeout(() => { try { const el = document.querySelector('[data-fkey="tdTyped"]'); if (el && !el.disabled) el.focus(); } catch (e) {} }, 60); }
-  function arrive() { setTimeout(() => { if (state.nav === 'today' && live()) hear(); }, 320); focusIn(); }
+  const ready = (T) => { try { if (T && !T.done) voiceReady(T.ws.slice(T.i)); } catch (e) {} };   /* the day's recordings, before they are asked */
+  /* the browser wants a tap before it lets a sound out: point at the button that is one */
+  W.addEventListener('sb-voice-tap', () => { const b = state.nav === 'today' && document.querySelector('.td-tool[data-act="tdHear"]'); if (b) b.classList.add('td-tap'); });
+  function arrive() { ready(rec()); setTimeout(() => { if (state.nav === 'today' && live()) hear(); }, 320); focusIn(); }
 
   /* ------------------------------------------------------------------ one try a word */
   function check() { const c = kid(), T = rec(c), w = cur(T); if (!w || T.st !== 'ask') return;
@@ -164,6 +167,7 @@
 .td-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
 .td-tool{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper,var(--bg2));color:var(--ink,var(--text));font-weight:800;font-size:14px}
 .td-tool kbd,.td-check kbd,.td-next kbd{font:700 11px/1 var(--mono,monospace);padding:3px 5px;border-radius:5px;border:1px solid currentColor;opacity:.75}
+.td-tool.td-tap{border:2px solid var(--accent);animation:td-tap 1s ease-in-out 3}@keyframes td-tap{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){.td-tool.td-tap{animation:none}}
 .td-mean{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--ink,var(--text));text-align:center}
 .td-ask{display:flex;gap:8px;align-items:stretch}
 .td-in{flex:1;min-width:0;min-height:52px;text-align:center;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line);color:var(--text);font-family:var(--entry);font-weight:700;font-size:clamp(20px,5vw,26px);letter-spacing:.12em;text-transform:lowercase;outline:none}
@@ -182,6 +186,6 @@
     document.head.appendChild(st); }
 
   try { Object.assign(app, { tdType: (v) => { const T = rec(); if (T) T.typed = String(v || ''); }, tdCheck: check, tdNext: next,
-    tdHear: () => hear(''), tdSlow: () => hear('slow'), tdSent: () => hear('sent') }); } catch (e) {}
+    tdHear: () => { const b = document.querySelector('.td-tap'); if (b) b.classList.remove('td-tap'); hear(''); }, tdSlow: () => hear('slow'), tdSent: () => hear('sent') }); } catch (e) {}
   W.SB_TODAY = { open, view, live, rec, build, check, next, N, shownWords };
 })();

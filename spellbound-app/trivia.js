@@ -47,7 +47,7 @@
   /* ---- speech / clips for aural questions ---- */
   let _aud = null;
   function speakQ(q) { if (!q) return;
-    if (q.clip) { try { if (_aud) { _aud.pause(); } _aud = new Audio('voice/' + q.clip); _aud.play().catch(() => { try { say(q.say || q.q); } catch (e) {} }); return; } catch (e) {} }
+    if (q.clip) { try { if (_aud) { _aud.pause(); } _aud = voicePlay('voice/' + q.clip, { fail: () => { try { say(q.say || q.q); } catch (e) {} } }); return; } catch (e) {} }
     if (q.say) { try { say(q.say); } catch (e) {} } }
   function stopAud() { try { if (_aud) { _aud.pause(); _aud = null; } } catch (e) {} }
 

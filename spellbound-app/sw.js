@@ -90,12 +90,14 @@ function pageKey(url) { var u = new URL(url); u.search = ''; u.hash = ''; return
    kilobytes and is never seeked. Cross-origin clips are fetched in cors mode
    (raw.githubusercontent sends Access-Control-Allow-Origin: *), so the stored copy is a
    real response, not an opaque one that browsers pad to megabytes of quota. */
+/* `again`: the page could not play the copy it got, so ask past every kept one and replace it (app3's voicePlay) */
 function audio(req, url, cacheName) {
-  var key = url.href, kept = look(cacheName, key);
+  var again = url.searchParams.has('again'); if (again) url.searchParams.delete('again');
+  var key = url.href, kept = again ? Promise.resolve() : look(cacheName, key);
   return soon(kept).then(function (hit) {
     if (hit) return hit;
     var cross = url.origin !== self.location.origin;
-    return fetch(key, { mode: cross ? 'cors' : 'same-origin', credentials: 'omit' }).then(function (res) {
+    return fetch(key, { mode: cross ? 'cors' : 'same-origin', credentials: 'omit', cache: again ? 'reload' : 'default' }).then(function (res) {
       if (res && res.status === 200) keep(cacheName, key, res, cacheName === VOICE ? trim : null);
       return res;
     }, function () { return fetch(req); }).catch(function (err) { return kept.then(function (hit) { if (hit) return hit; throw err; }); });

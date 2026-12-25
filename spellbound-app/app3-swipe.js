@@ -102,7 +102,7 @@ function swDeal(c){ const S = swRec(c); if(S.r >= SW_MAX) return null; const lat
   if(cards.length < 4) return null;
   S.cards = cards; S.at = 0; S.r++; S.coins = 0; S.end = 0; const day = swDay(); cards.forEach((x) => { if(x.g) S.seen[x.w] = day; });
   Object.keys(S.seen).forEach((k) => { if(day - S.seen[k] > 30) delete S.seen[k]; }); Object.keys(S.miss).forEach((k) => { if(day - S.miss[k] > 60) delete S.miss[k]; });
-  if(F) F.shown(cards.map((x) => x.id).filter(Boolean)); swSave(); return S; }
+  if(F) F.shown(cards.map((x) => x.id).filter(Boolean)); try{ voiceReady(cards.filter((x) => x.g)); }catch(e){} swSave(); return S; }
 
 /* ------------------------------------------------------------------ answering and moving */
 const swBuzz = (k) => { try{ sfx(k); }catch(e){} };
@@ -219,7 +219,7 @@ window.addEventListener('keydown', (e) => { try{ if(!swShown() || state.screen !
 /* ------------------------------------------------------------------ the look */
 function swCss(){ if(document.getElementById('sw-css')) return; const st = document.createElement('style'); st.id = 'sw-css'; st.textContent = `
 .sbs.sbs-deck,.sbs:has(.sw-own){position:fixed;inset:0;display:flex!important;flex-direction:column;min-height:0;overflow:hidden}
-html:has(.sbs-deck,.sw-own){overflow:hidden}html:has(.sbs-deck,.sw-own) body,html:has(.sbs-deck,.sw-own) #root{min-height:0!important;height:0!important}html:has(.sbs-deck,.sw-own) #root{overflow:hidden}
+html:has(.sbs-deck,.sw-own){overflow:hidden}html:has(.sbs-deck,.sw-own) body,html:has(.sbs-deck,.sw-own) #root{min-height:0!important}/* no overflow:hidden on body or #root: an iPhone cuts the fixed frame to their box, which is 0px tall here (saga2.css, .sb-stage-on) */
 .sbs.sbs-deck .sbs-mainf,.sbs:has(.sw-own) .sbs-mainf{flex:1;min-height:0;display:flex;width:100%;max-width:none;padding:4px 14px calc(14px + env(safe-area-inset-bottom))!important}
 .sbs.sbs-deck .sbs-fbar,.sbs:has(.sw-own) .sbs-fbar{position:relative;background:none;backdrop-filter:none}.sbs-deck .sbs-x,.sbs:has(.sw-own) .sbs-x{background:var(--s-surf)}
 .sw{touch-action:none;position:relative;flex:1;min-height:0;height:100%;width:100%;max-width:520px;max-height:760px;margin:auto;--accent:var(--s-hi);--w-hi:var(--s-hi)}
