@@ -47,6 +47,7 @@
   /* ---- speech / clips for aural questions ---- */
   let _aud = null;
   function speakQ(q) { if (!q) return;
+    try { const t = state.trv, L = (t.cells ? t.cells.map((c) => c.q) : t.qs) || [], i = Math.max(0, L.indexOf(q)); voiceReady(L.slice(i, i + 12).map((x) => (x.clip ? 'voice/' + x.clip : x.say || ''))); } catch (e) {}
     if (q.clip) { try { if (_aud) { _aud.pause(); } _aud = voicePlay('voice/' + q.clip, { fail: () => { try { say(q.say || q.q); } catch (e) {} } }); return; } catch (e) {} }
     if (q.say) { try { say(q.say); } catch (e) {} } }
   function stopAud() { try { if (_aud) { _aud.pause(); _aud = null; } } catch (e) {} }

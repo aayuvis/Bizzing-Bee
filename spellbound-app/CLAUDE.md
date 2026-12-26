@@ -224,7 +224,15 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
 - **THE IPHONE IS ANOTHER ENGINE (stamp 20261225c).** Owner, 25 Dec 2026: "cannot hear word 3 or 4 on today's 10", then "no game is loading" with a picture: a blank screen, 4px of the game on top. Every browser on an iPhone or iPad is WebKit; our tests are Chromium. What it did differently:
   - **A clipping parent cuts a `position:fixed` child.** `overflow:hidden` on `<body>` or `#root` while the page behind a stage is 4px (or 0px) tall showed 4px of every stage game and nothing of the swipe cards. Only `<html>` may hide its overflow under a full-screen part. Guard: `tests/stage-uncut.cjs`.
   - **`100dvh` inside `#root`'s zoom is not zoomed there** (`sbsVh` asks, `html.vh-plain`), and `scrollWidth` rounds a pixel over `clientWidth`: when they differ by one, measure the text (`sbsOver`).
-  - **A new `Audio` plays only from a tap.** Say a clip with `voicePlay(src, {end, fail})`, never `new Audio(...)`; hand a session's words to `voiceReady(words)`. A word asked before `voice-words.js` is in waits for it. Guard: `tests/voice-play.cjs`.
+  - **A new `Audio` plays only from a tap.** Say a clip with `voicePlay(src, {end, fail})`, never `new Audio(...)`. Guard: `tests/voice-play.cjs`.
+  - **A WORD ASKED IS HEARD AT ONCE (stamp 20261225d).** Owner: "can't hear the words in mock bee", "word pronunciations are laggy in hive too". Two causes:
+    the list of recordings (`voice-words.js`, 1.3 MB) comes late after a release, and every word asked before it was in went to the device voice, which an iPhone
+    keeps silent when a timer asks; and a clip was fetched only when asked, up to three times over. Now `wordSrc(w)` says where a recording is without the list
+    (`voice/n/` or `voice/w/`), clips are fetched whole and kept (`voiceGrab`), and `voiceReady(words or 'voice/…' addresses)` fetches ahead: `nextWords` calls
+    it with the first 12 it hands out (`ahead: 0` for a door that draws a pool and keeps a few: call `voiceReady` on the few). **A new game that says words
+    calls `voiceReady` on its next ones.** Measured in WebKit with 0.5 s a file: 0.75–0.8 s from the ask to the sound before, 0.25 s after.
+    The Mock Bee does not say a speller's name in the device voice on an iPhone or iPad (it takes the speaker from the word after it).
+  - **`sw.js` answers a `Range` request with that piece (206).** A media player there plays nothing when it asks for two bytes and gets the whole file.
   - **Look before a release that touches layout, a stage or a full-screen part:** `tools/webkit-shot.py` walks the games and the tabs in WebKitGTK and takes the window's own picture (the header says how to install it). WebKit's own snapshot call flattens layers and shows a cut game whole: do not use it.
 - **THE READER'S PICTURES SHIP WITH THE APP** (stamp 20261225c): `reader-art/`, 397 WebP, 21.8 MB, written by `tools/art/reader-art.py` from the JPEG
   masters (in the "Book source" zips, not here). They came from the books repo's Pages site before, so that repo could not go private. The app names no part
@@ -263,6 +271,8 @@ app" (= Bizzing Path). Every game wears it; the rules, words, pay, levels and ro
   while a rival spells; nothing is drawn where nobody is up. A Bee Hall's venue is the picture at the head of its lobby (`.mb-place`), not its ground.
 - **A simulation draws the hall** (`tests/lib/kit-stub.cjs`): without `SGUI`, mockbee.js draws only the loader and three node tests read an empty page;
   one of them passed that way. `tests/lib/look.cjs` is the shared check of a stage's colour (it took the place of "the painted plate is the one drawn").
+- **THE DAILY BEE NEVER SAYS ITS WORD WHILE IT IS BEING GUESSED** (owner, 25 Dec 2026: "in the daily bee dont say the word... its a guessing game"): no Hear
+  button, no Slowly, nothing spoken when it opens. The end says it, once, and its card keeps a Hear button. Guard: `tests/daily-bee.cjs`.
 - **The Daily Bee counts good days only when there is one** (`.db-good`, while playing); no-streaks reads that line with its clock on a Thursday.
 - **Proved by breaking (15, each one file in a scratch root, every one watched to fail)**: the stage's colour one digit off and the honeycomb gone
   (analogy-stage) · the hall's picture at its near end (circuit-halls-board) · two ways out of a painted game (simple-layout) · the bar off

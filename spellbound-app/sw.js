@@ -90,6 +90,16 @@ function pageKey(url) { var u = new URL(url); u.search = ''; u.hash = ''; return
    kilobytes and is never seeked. Cross-origin clips are fetched in cors mode
    (raw.githubusercontent sends Access-Control-Allow-Origin: *), so the stored copy is a
    real response, not an opaque one that browsers pad to megabytes of quota. */
+/* THE PIECE IT ASKED FOR (25 Dec 2026). An iPhone's player asks for `bytes=0-1` first and plays nothing if the whole clip comes back. */
+function piece(req, res) {
+  var m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || ''); if (!m || !(m[1] + m[2]) || !res || res.status !== 200) return res;
+  return res.arrayBuffer().then(function (b) {
+    var n = b.byteLength, a = m[1] ? +m[1] : Math.max(0, n - m[2]), z = m[1] && m[2] ? Math.min(n - 1, +m[2]) : n - 1;
+    if (a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+    return new Response(b.slice(a, z + 1), { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': 'bytes ' + a + '-' + z + '/' + n, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } });
+  });
+}
 /* `again`: the page could not play the copy it got, so ask past every kept one and replace it (app3's voicePlay) */
 function audio(req, url, cacheName) {
   var again = url.searchParams.has('again'); if (again) url.searchParams.delete('again');
@@ -101,7 +111,7 @@ function audio(req, url, cacheName) {
       if (res && res.status === 200) keep(cacheName, key, res, cacheName === VOICE ? trim : null);
       return res;
     }, function () { return fetch(req); }).catch(function (err) { return kept.then(function (hit) { if (hit) return hit; throw err; }); });
-  });
+  }).then(function (res) { return piece(req, res); });
 }
 function trim(c) {
   return c.keys().then(function (keys) {

@@ -97,7 +97,7 @@
     try { if (W.nextWords && nextWords.pool) return nextWords.pool(active(), o).filter((w) => w && w.w); } catch (e) {}
     return legacy(h, m, () => gameWordsD().filter((w) => w && w.w && w.o && w.d && kidOK(w) && (!o.filter || o.filter(w)))); }
   function draw(h, m, n, extra) { const o = Object.assign({ purpose: 'lore', key: lkey(h, m) }, extra || {});
-    try { if (W.nextWords) return nextWords(active(), n, o).filter((w) => w && w.w); } catch (e) {}
+    try { if (W.nextWords) return nextWords(active(), n, { ahead: 0, ...o }).filter((w) => w && w.w); } catch (e) {}
     return legacy(h, m, () => { const p = pool(h, m, extra); return W.pickFresh ? pickFresh(p, n) : sample(p, n); }); }
   const words = (h, m) => pool(h, m);   // the whole window, unserved (distractors, the tests)
   let _cl = null;
@@ -498,7 +498,9 @@
   /* ---- sound: the word, the saying, or the question's own clip ---- */
   let _aud = null;
   function stopAud() { try { if (_aud) { _aud.pause(); _aud = null; } } catch (e) {} }
-  function speakCur(g) { const q = curQ(g); if (!q) return;
+  /* this question's sound and the next ones', fetched before they are asked */
+  function ahead(g) { try { voiceReady((g.qs ? g.qs.slice(g.mode === 'ladder' ? g.rung : (g.i || 0) % g.qs.length) : (g.cells || []).map((c) => c && c.q)).slice(0, 12).map((q) => (!q ? '' : q.clip ? 'voice/' + q.clip : q.kind === 'origin' ? q.word.w : q.say || ''))); } catch (e) {} }
+  function speakCur(g) { ahead(g); const q = curQ(g); if (!q) return;
     try { if (q.kind === 'origin') { if (q.stage !== 'done') say(q.word.w); return; }
       if (q.clip) { stopAud(); _aud = voicePlay('voice/' + q.clip, { fail: () => { try { say(q.say || q.prompt); } catch (e) {} } }); return; }
       if (q.say) say(q.say); } catch (e) {} }

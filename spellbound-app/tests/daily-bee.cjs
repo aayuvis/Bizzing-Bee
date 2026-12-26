@@ -1,4 +1,4 @@
-/* DAILY BEE (games spec §5.2, 4 Oct 2026) — one word a day, spoken, never shown, found in six tries
+/* DAILY BEE (games spec §5.2, 4 Oct 2026) — one word a day, never shown and never said, guessed in six tries
    with a SHAPE on every letter, and it always ends with the word. In for Daily Buzz, on #/daily.
 
    What this holds:
@@ -16,13 +16,15 @@
      shapes: ● right place · ◐ in the word · ○ not in it — on the board and on the keys.
      never shown: the word is in no element, attribute or live line before the round ends (and IS
           there after it, so the check can see it).
+     never said (owner, 25 Dec 2026: "in the daily bee dont say the word... its a guessing game"): from the tap that opens
+          it to the last try no voice is asked for and there is no button to ask; the end says the word, once.
    Every check here was watched failing with its fault put back (see the commit message).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/daily-bee.cjs
         ONLY=db1,stage,db3,route runs some of the four parts (stage = shapes, never-shown, DB2).    */
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');
-const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
+const URL = 'file://' + (process.env.SB_ROOT || path.resolve(__dirname, '..')) + '/index.html';
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', coins: 0, band: 3, bandSeed: 3,
@@ -112,6 +114,7 @@ function crafted(w) {
     for (const mode of ['dusk', 'light']) {
       const { ctx, pg, errs: e1 } = await open(b, { vp: { width: vw, height: vh }, mode, time: DAY0, hash: '#/play' }); errs.push(...e1);
       const tag = vw + 'px ' + (mode === 'dusk' ? 'dark' : 'light') + ': ';
+      await pg.evaluate(() => { window.__said = []; window.deviceSpeak = (t) => { __said.push(String(t)); }; });
       await bee(pg); await W.still(pg);
       const w = await word(pg);
       /* what the screen SHOWS or SAYS: every text node and every read attribute on the stage, the live
@@ -131,6 +134,8 @@ function crafted(w) {
         await pg.evaluate(() => render()); await W.frames(pg, 2);
         S = await seen(); const afterRender = !S.inStage;
         ok(atOpen && afterGuess && afterRender, tag + 'the word is in no text, label or live line while the round is on (open, after a try, after a re-render)' + (S.hits.length ? ' — ' + S.hits.join(' | ') : ''));
+        const hush = await pg.evaluate(() => ({ said: __said.slice(), btn: document.querySelectorAll('.db-wrap [data-db="hear"], .db-wrap [data-db="slow"], .db-wrap [aria-label*="ear it"]').length }));
+        ok(!hush.said.length && !hush.btn, tag + 'a guessing game: nothing says the word and nothing offers to (' + JSON.stringify(hush) + ')');
         const sh = await pg.evaluate(() => { const by = k => [...document.querySelectorAll('.db-grid .db-cell.' + k)];
           const all = (els, glyph) => els.length > 0 && els.every(c => { const s = c.querySelector('.db-sh'); return s && s.textContent === glyph; });
           const keys = k => [...document.querySelectorAll('#db-kb button')].filter(x => x.classList.contains(k) || x.classList.contains('db-k-' + k));
@@ -152,6 +157,7 @@ function crafted(w) {
         const E = await pg.evaluate(w => { const e = document.querySelector('#db-end'); const t = e ? e.textContent : '';
           return { word: !!e && e.querySelector('.db-word') && e.querySelector('.db-word').textContent === w, mean: /Meaning/i.test(t), orig: /Origin/i.test(t), sent: /In a sentence/i.test(t),
             rev: !!document.querySelector('[data-db="rev"]') }; }, w);
+        const told = await pg.evaluate(() => __said.slice()); ok(told.join() === w, tag + 'the end says the word, once (' + told.join(' ') + ')');
         S = await seen();
         ok(E.word && E.mean && E.orig && E.sent && E.rev && S.inStage, tag + 'six misses end on the word itself — its meaning, origin, a sentence — with "Add to revision" (' + JSON.stringify(E) + ')');
         await pg.click('[data-db="rev"]'); await W.until(pg, () => !!document.querySelector('[data-db="rev"][disabled]'), null, 4000);
