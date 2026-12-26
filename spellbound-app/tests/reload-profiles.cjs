@@ -22,7 +22,8 @@
      the nearest binding of the page's name before the site, in a function that encloses the site (tests/lib/js-scan);
      `pg = ctx.pages()[0] || await ctx.newPage()` → the context `ctx` → ITS nearest binding;
      `pg = await b.newPage({…})` → a page that brought its own throwaway context;
-     `{ ctx, pg } = await open(…)`, `A = await boot(…)` → every context that helper's body makes.
+     `{ ctx, pg } = await open(…)`, `A = await boot(…)` → every context that helper's body makes;
+     `{ ctx, pg } = await linkedProfile(…)` → wait.cjs's shared opener, the way to write a new one.
    launchPersistentContext is KEPT; newContext( and newPage({ are THROWAWAY. A helper that can make either (daily-bee's
    `open(b, { persist: true })`, and family-topbar, feed-screen, medals, p3-first-session, store-seam) is decided by its
    call: `persist: <anything but false/0/null>` among the call's arguments. A site it cannot follow fails as well —
@@ -31,7 +32,7 @@
    LIMITS, said plainly — it reads text, not a running program: a goto inside a helper that is called twice is one
    site; a helper's `persist:` is taken at its word, so its condition must be the one the reload runs under
    (family-topbar: `persist: vp.width === 1180`, and only the 1180 walk reloads); a page passed in as an argument
-   cannot be followed and fails. Before it reads the suite it runs itself on nine small cases (SELF below), so a
+   cannot be followed and fails. Before it reads the suite it runs itself on ten small cases (SELF below), so a
    reader that has gone blind fails here rather than passing everything.
 
    Read against the tree BEFORE the conversion it fails exactly the eleven tests that were moved (aurora-refund,
@@ -126,7 +127,8 @@ function reader(name, src) {
     return best;
   };
   const helper = nm => S.fns.find(f => f.name === nm);
-  const KEPT = /launchPersistentContext\s*\(/, THROW = /\.newContext\s*\(|\.newPage\s*\(\s*\{/;
+  const KEPT = /launchPersistentContext\s*\(|\blinkedProfile\s*\(/,   /* wait.cjs's shared opener; what it makes is checked below */
+    THROW = /\.newContext\s*\(|\.newPage\s*\(\s*\{/;
   const persistArg = raw => /\bpersist\s*:\s*(?!false\b|0\b|null\b|undefined\b|''|"")\S/.test(raw);
   /* what made the page (or context) a right-hand side names: kept | throwaway | unknown, with the way there */
   function classify(rhs, trail, depth) {
@@ -212,6 +214,7 @@ const SELF = [
   ['browser.newPage({…}) reloading', 'throwaway', `(async () => { const pg = await b.newPage({ viewport }); await pg.goto(U); await pg.reload(); })();`],
   ['a helper that makes either, called with persist', 'kept', `async function open(o) { const ctx = o.persist ? await chromium.launchPersistentContext(d, {}) : await b.newContext({}); const pg = await ctx.newPage(); await pg.goto(U); return { ctx, pg }; }
     (async () => { const { ctx, pg } = await open({ persist: true }); await pg.reload(); })();`],
+  ["the suite's shared opener (wait.cjs linkedProfile)", 'kept', `(async () => { const { ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, ROOT, 'x', {}, prep); await pg.reload(); })();`],
   ['the same helper called without it', 'throwaway', `async function open(o) { const ctx = o.persist ? await chromium.launchPersistentContext(d, {}) : await b.newContext({}); const pg = await ctx.newPage(); await pg.goto(U); return { ctx, pg }; }
     (async () => { const { ctx, pg } = await open({ touch: true }); await pg.reload(); })();`],
   ['leaving for about:blank and coming back', 'throwaway', `(async () => { const ctx = await b.newContext(); const pg = await ctx.newPage(); await pg.goto(U); await pg.goto('about:blank'); await pg.goto(U); })();`],
@@ -223,6 +226,10 @@ for (const [what, want, src] of SELF) {
   const s = reader('self', src), got = !s.length ? 'none' : s.every(x => x.verdict.kind === s[0].verdict.kind) ? s[0].verdict.kind : 'mixed';
   ok(got === want, `the reader on a known case — ${what}: ${got}${s.length ? ' (' + s.map(x => x.kind + ': ' + x.verdict.why).join('; ') + ')' : ''}`);
 }
+
+/* linkedProfile is taken at its name in the tests, so what it makes is read here: a profile on disk, over http, its storage link asked for */
+{ const w = codeOnly(fs.readFileSync(path.join(DIR, 'lib', 'wait.cjs'), 'utf8')), at = w.indexOf('async function linkedProfile'), body = at < 0 ? '' : w.slice(at, w.indexOf('module.exports', at));
+  ok(/launchPersistentContext\s*\(/.test(body) && !/\.newContext\s*\(/.test(body) && /\.serve\s*\(/.test(body) && /await storageLinked\s*\(/.test(body), 'wait.cjs linkedProfile opens a profile on disk, serves the app over http and checks the storage link'); }
 
 /* ---- the suite ---- */
 const files = fs.readdirSync(DIR).filter(f => /\.(cjs|js|mjs)$/.test(f) && fs.statSync(path.join(DIR, f)).isFile()).sort();
