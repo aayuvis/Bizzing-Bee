@@ -13,7 +13,7 @@ then add the line to `SB_PLAY_CARDS`. In that order.
 
 ## Count
 
-Cards: **11**
+Cards: **8**
 
 Before 4 Oct 2026: **13** — Mock Spelling Bee · Bizzillionaire · Bee Grand Prix · Honeycomb Run · Daily Buzz ·
 Beat the Buzzer · Magic Squares · Word Quiz · Bee Trivia · Type Blaster · Word Snake · Unscramble Stars ·
@@ -30,6 +30,10 @@ in by the owner's decision, not in a slot that went out, so its status reads "ad
 home is the new Analogies tab (`analogy.js`, `#/anlbee`); Against the Clock for analogies lives in that tab, not on
 the Play tab.
 
+On 25 Dec 2026 the owner took three out and put nothing in: **Word Forge** ("Remove word forge then"), **Daily Buzz**
+(one daily word game, Daily Bee, which took over its share grid and its count) and **Hive Mind** ("being moved to another
+app"): eight. The count stays there.
+
 ## Cards
 
 | Key | Card | Door | Status | Out (what it came in for) |
@@ -38,16 +42,13 @@ the Play tab.
 | `mockAnalogy` | Mock Analogy Bee — the other half banner (`analogy.js`, `#/anlbee`) | Compete | added (owner, 9 Oct 2026) | — (an owner addition: the count went from 10 to 11). The 4.5 brief (P0.27) asked to enter it against Hive Mind; the owner chose on 10 Oct to leave Hive Mind as it is and keep this as an owner exception. Behind tester mode until the analogy review's three rounds pass and the owner releases it |
 | `gym` | Spelling Gym (name from `SB_HUB_NAMES`) | Train | in | `beat`, `magic`, `wordquiz` (its spelling rounds) |
 | `lore` | Word Lore (name from `SB_HUB_NAMES`) | Train | in | `trivia` (word themes), `wordquiz` (meaning, origin and idiom rounds), `bizz` |
-| `hive` | Hive Mind (name from `SB_HUB_NAMES`) | Train | in | `trivia` (general themes) |
 | `dailyBee` | Daily Bee | Train | in | `daily` |
 | `beeGrandPrix` | Bee Grand Prix | Play | kept | — |
 | `typeBlaster` | Type Blaster (Spell Scene merged in) | Play | kept | — |
 | `honeycombRun` | Honeycomb Run | Play | kept | — |
-| `wordForge` | Word Forge (hidden until `SB_FORGE.signedOff`; the testing unlock shows it) | Play | in | `spellScene` |
-| `dailyBuzz` | Daily Buzz — back 5 Oct 2026, as it was (`daily-buzz.js`, `#/buzz`; no level chip) | Play | in | `unscrambleStars` (its slot, held for Sound Paths until the owner gave it to Daily Buzz). The 4.5 brief (P0.26) asked to merge it into Daily Bee; the owner chose on 10 Oct to keep both |
 
-Not in the registry: **Sound Paths** (`soundPaths`, Play). Its reserved slot (Unscramble Stars') went to Daily Buzz
-on 5 Oct 2026, so when its alignment data is ready it comes in only by naming a card that goes out.
+Not in the registry: **Sound Paths** (`soundPaths`, Play). When its alignment data is ready it comes in only by naming a
+card that goes out.
 
 ## Out
 
@@ -58,14 +59,17 @@ on 5 Oct 2026, so when its alignment data is ready it comes in only by naming a 
 | `wordquiz` | Word Quiz | 4 Oct 2026 | its spelling rounds belong where words are produced, its knowledge rounds with word knowledge | Spelling Gym · Spot the Error; Word Lore · Meanings, Origins, Idioms & Similes |
 | `trivia` | Bee Trivia | 4 Oct 2026 | split in two with distinct names (owner) | Word Lore (word themes), Hive Mind (general themes) |
 | `bizz` | Who Wants to Be a Bizzillionaire | 4 Oct 2026 | a ladder of word questions is a Word Lore mode | Word Lore · Ladder |
-| `daily` | Daily Buzz | 4 Oct 2026 | Daily Bee teaches the word; Daily Buzz never said it | Daily Bee — and on 5 Oct 2026 the owner brought Daily Buzz back as it was, as its own card (`dailyBuzz`, above), beside Daily Bee |
-| `spellScene` | Spell Scene | 4 Oct 2026 | duplicated Type Blaster (owner); its best ideas move in | Type Blaster; its card slot to Word Forge |
+| `daily` | Daily Buzz | 4 Oct 2026 | Daily Bee teaches the word; Daily Buzz never said it | Daily Bee. It came back as its own card on 5 Oct (`dailyBuzz`) and left for good on 25 Dec 2026 |
+| `spellScene` | Spell Scene | 4 Oct 2026 | duplicated Type Blaster (owner); its best ideas move in | Type Blaster; its card slot went to Word Forge, which left in its turn |
 | `unscrambleStars` | Unscramble Stars | 4 Oct 2026 | too basic: all the letters are given, a random tapper scored 96% | its slot: Daily Buzz (5 Oct 2026) |
 | `wordSnake` | Word Snake | 4 Oct 2026 | the glowing next tile spelled the word for the child | — (no replacement) |
 | `memoryMatch` | ◆ Memory Match (Advanced add-on) | 4 Oct 2026 | it paid for luck | Spelling Gym · Word Doctor (a mode, not a card) |
 | `rapidDictation` | ◆ Rapid Dictation (Advanced add-on) | 4 Oct 2026 | a duplicate | Spelling Gym · Champ Dictation |
 | `advMock` | Advanced Mock Rounds (Advanced add-on) | 4 Oct 2026 | a duplicate | Mock Spelling Bee · Champ |
 | `duel` | Spelling Duel (inside Beat the Buzzer) | 4 Oct 2026 | rebuilt as a bee | Mock Spelling Bee · Family Bee night |
+| `dailyBuzz` | Daily Buzz | 25 Dec 2026 | two daily word games (owner) | Daily Bee: the share grid (squares only) and the count of words solved |
+| `wordForge` | Word Forge | 25 Dec 2026 | the owner's call; no child had met it (its table was never signed off) | — ; its cited origins stay on the word cards (`etym-src.js`) |
+| `hive` | Hive Mind | 25 Dec 2026 | general trivia moves to another app (owner) | — here; the word questions stay on the swipe cards and in the lobbies |
 
 ## Bests and levels that moved
 
@@ -89,4 +93,5 @@ A hub records its modes here as it ships; a new mode names the weaker mode it re
 | Spelling Gym | Word Doctor | Memory Match (add-on) |
 | Spelling Gym | Level Challenge | Beat the Buzzer's Stage Challenge |
 | Mock Spelling Bee | Family Bee night | Spelling Duel |
-| Word Lore | Build a Word (13 Oct 2026, road to 4.5 P3.16) | — an owner row, not a swap: the 4.5 brief (P3.16, owner-final) asks for "drag-to-build morphemes … offered in Spelling Gym or Word Lore as a mode" and names no mode to retire. It is shown only where Word Forge is (its table signed off, or tester mode), so no child sees an eighth Word Lore tile today. **Owner, 14 Oct 2026 ("COMPLETE ALL open"): the exception is confirmed** — Build a Word joins Word Lore as its eighth mode and no mode is retired; the Play tab's card count is unchanged. It still shows only where Word Forge is, so a child meets it when the forge table is signed off. |
+| Word Lore | Study Cards (25 Dec 2026) | the Vocabulary page (owner: "merge vocab and word lore") |
+| Type Blaster | Typing lessons and the speed test (25 Dec 2026) | the Typing Trainer page (owner) |

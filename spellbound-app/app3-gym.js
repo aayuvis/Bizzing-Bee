@@ -290,7 +290,7 @@ function viewCoachDesk(){
       <div style="width:86px;height:96px;margin:0 auto 10px">${mascotSVG('happy')}</div>
       <div style="font-family:var(--display);font-weight:800;font-size:17px;margin-bottom:5px">Nothing is catching you yet</div>
       <div style="font-size:13.5px;color:var(--muted);line-height:1.6;max-width:34em;margin:0 auto">Practise a set and come back. Every word you get wrong teaches me something about how you spell — which is the one time a mistake is worth more than a right answer.</div>
-      <button data-act="levelup" style="margin-top:15px;padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">Go and practise →</button></div>`;
+      <button data-act="openGym" style="margin-top:15px;padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">Go and practise →</button></div>`;
   } else {
     const r=R[sel.k], eg=coachExample(sel.k);
     const art=eg?coachWordArt(eg):'';

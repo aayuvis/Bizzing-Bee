@@ -241,10 +241,9 @@ STUBS="$(ls "$WT"/books/*.html 2>/dev/null | wc -l)"
 [ "$STUBS" -ge 20 ] || die "only $STUBS book redirect stubs on the branch, expected 24 — the copy has eaten them"
 echo "   $STUBS book redirect stubs intact"
 # ART TREES SHIP WHOLE. The check above greps index.html and boot-lazy.js for literal
-# paths, and `app-art/spines/<slug>.png` is BUILT in app3.js from a table, so it saw
-# nothing when a stray `--exclude=./app-art/spines` dropped all 23 book spines out of
-# the copy. They went on being referenced with loading="eager" and no onerror, so the
-# Library's shelf shipped 23 broken images and nothing anywhere reported it. Count the
+# paths, and many are BUILT at run time from a table (the book spines of the old Library
+# were: a stray `--exclude` dropped all 23 out of the copy in Sep 2026, and the shelf
+# shipped 23 broken images with nothing anywhere reporting it). Count the
 # trees instead of grepping for the names. words-full/ is counted for the same reason: library.js builds
 # `words-full/<chunk>.js` from the index at run time, so no literal path names any chunk (P1.12).
 for d in app-art avatars words-full reader-art; do

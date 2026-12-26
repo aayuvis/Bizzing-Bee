@@ -34,13 +34,41 @@ handlers. App lives in this folder; open `index.html` to run.
 - **Saga dialogue / concept audio stays Kokoro** — the `voice/pipeline/` scripts + the
   `kokoro-model-v1` GitHub release are kept for regenerating those (`voice/d/<key>.mp3`).
 - **Never leak the target spelling** in on-screen meaning/definition text (it's masked).
-- **Never collapse or hide the desktop top nav.** No screen, no mode, no hover-reveal.
-  Focus mode may switch off the music and still the background, but the nav tabs stay
-  visible. (Below 640px the top nav is replaced by the fixed bottom tab bar — that is the
-  intended mobile layout, not a collapse.)
+- **Never collapse or hide the five tabs on a tab's own page**: a rail on a desk, a bar on a phone, no hover-reveal. A drill, a lesson or a game
+  has the screen to itself, with one X that goes back to the tab.
 - Games must look **professional** (not boxy/1990s). Use the delivered Claude Design art
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
+
+## The app was made simpler (25 Dec 2026) — READ FIRST; it overrides every section below
+Owner: "my feed and swipe must be merged … merge vocab and word lore … merge typing trainer as a part of type blaster … ensure all content from the old word gym page is captured … merge shop
+an avatar page original layout then can go", "Remove word forge then", "agree on bee and buzz", and Bizzing Trivia and Hive Mind "are being moved to another app". A section below that speaks of
+one of these is HISTORY. The code as it was: commit `eecba3cdd` (stamp 20261225d, the last with all of them).
+- **ONE LAYOUT.** The five tabs (`viewSimple`, app3-simple.js) are the app. The top bar with its tabs, Home, the Library and Play pages, the Word Gym page and `state.simple` are gone; nothing asks which
+  layout is on. Guards: `tests/simple-layout.cjs`, `new-default.cjs`.
+- **Where each thing went** (its old address still opens the new place):
+
+  | it was | it is now |
+  |---|---|
+  | My Feed (page, tab, `#/feed`) | the swipe cards on Today: every kind of feed card is dealt there, with why it was picked and Open (`tests/feed-cards.cjs`) |
+  | Daily Buzz (`#/buzz`) | Daily Bee: a grid to share (squares only) and the count of words solved |
+  | Vocabulary (`#/vocab`) | Word Lore's **Study Cards** |
+  | Typing Trainer | two tiles in Type Blaster's lobby: the lessons and the speed test |
+  | Shop · the Collection's Avatars and Worlds | one page, **Avatars and Shop** (nav `shop`); the Hive keeps Medals and Hive Post |
+  | Word Gym page: ready-made lists, the next fifty of a list, printing | My lists |
+  | its warm-up, sprint, dictation · oral round · traps, revisions, coach | the Spelling Gym · Mock Spelling Bee · Review |
+  | its word stories · next stage · bee day | Word Journeys · by itself when a stage is mastered · the Parent Zone (`tests/gym-kept.cjs` holds these) |
+  | Word Forge, Word Lore's Build a Word | gone; the 149 origins with a dictionary to name stay in etym-src.js |
+  | Bizzing Trivia, Hive Mind, every question not about words | gone; `trivia-data.js` holds the word questions the swipe cards ask |
+- **Explore's tiles come from `SB_PLAY_CARDS` and `LIB_DOORS`** as before: eight cards, and GAMES-LEDGER.md counts them.
+- **WHAT IS NOT THE APP'S LEAVES THE SITE.** `tools/site-tree.cjs` runs in both deploys: `tidy` takes off everything that is not in this folder or is kept for us alone (`LEAVE_OUT`: tests, tools, notes,
+  review ledgers; `KEEP` is what the site alone holds: CNAME, the book stubs …), and refuses to take more than a quarter; `list` writes `files.json`, a fingerprint of every file. Never
+  exclude by hand in a deploy script again. Guard: `tests/site-tree.cjs`.
+- **A SMALL RELEASE IS A SMALL DOWNLOAD.** The new worker reads `files.json`, keeps the copies whose fingerprint has not changed (`carry`, sw.js) and asks for the rest; every release used to be ~12 MB
+  again. The cache is still a convenience: with no list, or a wrong one, it fetches as before. Guard: `tests/release-cost.cjs`.
+- **The Shop on a phone**: an avatar's card lies down (picture beside the name) two across, one across at 360 px; `tests/shop-looks.cjs` measures every tab with Large text and the easy font.
+- **No tune plays over a word being spelled**: Today's ten, My homework, the first word, traps and the coach joined `QUIET` (music.js). A new screen that says a word goes there.
+- **Tests of the original layout are gone with it** (`lib/original.cjs`, home-*, nav-hive-band, word-gym, arcade-hub, shelf-*, lore-build, forge-*, daily-buzz, feed-screen, family-topbar, coach-rings, ux-personas).
 
 ## The Analogies are three times the engine (24 Dec 2026) — READ FIRST
 Owner: "We will look at the analogy engine next with new words and old too and make it 3x better". Records: `tools/analogy/README.md` ("More analogies"),
@@ -161,32 +189,22 @@ Records: **`tools/wordband/STEPS.md`** (the scale), **`tools/word-review/BORROWE
 - **After a deploy the app opens offline at once**: index.html hands its warm-up list to EACH worker as it takes control, and **never to the outgoing one**: work given to
   the old worker as the new one waits to take over held the change back past 15 s, 3 times in 6 (12 of 12 in under 2 s since). Guard: offline-pwa §5.
 
-## THE FIVE-TAB LAYOUT IS THE APP; THE ORIGINAL IS KEPT (23 Dec 2026) — READ FIRST
+## THE FIVE-TAB LAYOUT IS THE APP (23 Dec 2026; the original left on 25 Dec) — READ FIRST
 Owner: "then i would go ahead and replace originial with the new one and put original in archive somewhere", then "Wire the new app into
-bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<part>`; its breaks are in its header).
-- **Every device opens the five-tab layout** ("Bee Simple" below) unless it says otherwise: `state.simple = window.SB_LAYOUT !== 'original'`, then the
-  device's own choice (`SB_STORE` key `simple`, '1' or '0'). Same household, words, coins, stops: nothing was migrated.
-- **THE ORIGINAL IS KEPT TWO WAYS.** In the app: Settings → Grown-ups 🔒 → "Original layout" (`toggleOriginal`) or `#/original`
-  (`openOriginal`), kept on the device. In git: commit **`6f78e1bbe`** (stamp 20261222a), the exact code that was live on bizzingbee.com
-  that day; it is in this branch's pushed history (this session may not push tags, so there is none on GitHub: `git worktree add <dir> 6f78e1bbe`).
-  A build whose default is the original is one line before app3.js: `window.SB_LAYOUT='original'`.
-- **Work goes into the five-tab layout.** The original gets fixes, not features. Its screens below a tab (games, drills, lessons, the Shop, the Atlas,
-  the Parent Zone) ARE the new one's, drawn in `.sbs-focus`; only its top bar, Home, Library and Play pages are its own.
-- **No frame of the original is ever drawn on the way in**: index.html's parse-time peek (`SB_PRE_SIMPLE`) preloads `app3-simple.js` for a speller who
-  has been here, and until it is in, viewApp draws `.sb-late` (a wait that fades in after half a second), never the other shell.
+bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser; `ONLY=<part>`; its breaks are in its header).
+- **THE ORIGINAL IS KEPT IN GIT**: commit **`6f78e1bbe`** (stamp 20261222a), the exact code that was live on bizzingbee.com that day; it is in this branch's pushed
+  history (`git worktree add <dir> 6f78e1bbe`). `#/original` opens Today.
+- **Nothing flashes on the way in**: index.html's parse-time peek (`SB_PRE_SIMPLE`) preloads `app3-simple.js` for a speller who
+  has been here, and until it is in, viewApp draws `.sb-late` (a wait that fades in after half a second).
 - **`app3-simple.js` stands on app3.js alone** (its group is itself; app3-split §FIRST holds it): it is on the first screen, so a name it needs from
   app3-shared.js moves to app3.js (`stopName`, `playCardPicture`, `playCardFace` did). `quotes.js` and `tips-data.js` left the boot scripts to pay for
   it (boot-lazy `quoteSeed`, `tips`). First load: new visitor 359 KB of JS (ceiling 366), returning speller 375 (377; the hard line is 400).
-- **A test of the original's own chrome starts with `require('./lib/original.cjs')`**; every other test runs in the layout a child has. Never add that
-  line to turn a red test green.
-- **Continue is the stop itself here**: family-shell `goNext` (`#/continue`, the Hive's link) calls `simpleGo` in this layout. It opened the Atlas's
-  old stop page until new-default asked.
+- **Continue is the stop itself here**: family-shell `goNext` (`#/continue`, the Hive's link) calls `simpleGo`.
 - **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
   nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.
 - **The opening page's pictures of the app are photographs**, taken by `qa/app-shots.cjs` from the sample speller, the games' too: retake them when
   a screen in them changes ("Not a mock-up. This is what your child opens"). `node qa/app-shots.cjs mockbee` takes one. On 24 Dec 2026 the page still
   showed four games as they were before their redesign, under those words.
-- Help and the grown-ups' rows say what is on THIS layout's screens (`state.simple ? … : …`); a new line that names a tab owes both.
 - **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
   - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
     first tap on a cold phone stood behind the full-screen loader until the word file had landed;
@@ -194,13 +212,10 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser, ~1.5 min; `ONLY=<
     the swipe cards and My lists);
   - a bar goes in **the Teacher's Corner's print rule** (app3-teach.js): the printed homework carried the X and the page's colour;
   - a page that needs data **asks for it itself** (`lazyNeed` when `!scrReady`): `#/journeys` said "loading" until the first tap, because nobody had asked;
-  - a tab goes in **touch-targets** (it walks all five, then the original's own three pages). Daily Buzz's keys were 41px in the frame's 20px gutter (8px now), and
-    Magic Squares left a bare floor in a stage with no tab bar under it (a third `@container sgplay` step: the board fills the height).
+  - a tab goes in **touch-targets** (it walks all five). Magic Squares left a bare floor in a stage with no tab bar under it (a third `@container sgplay` step: the board fills the height).
 - **The font file's name is 'Hanken Grotesk'.** 41 rules of saga2.css asked for 'Hanken' and every game's small print was Arial, for months; a rule takes
   `var(--body,'Hanken Grotesk',sans-serif)` (the easy-to-read setting then holds too). Guard: `tests/font-names.cjs` (@check, node; two breaks).
-- **"The original" in a test is a choice, never an absence**: a fixture that left `sb_simple` out to mean the original gets the five tabs now. Write '0', call
-  `app.openOriginal()`, or require lib/original.cjs. **A comparison of two pages needs a page**: circuit-halls-board compared Home with the Circuit on and off
-  through a selector only the original has, and two empty strings are the same.
+- **A comparison of two pages needs a page**: a selector neither page has gives two empty strings, and they are the same.
 - **Two pages a test compares read ONE clock** (`ctx.clock.setFixedTime(at)`, the same `at` for both): Home's word and quote change on the hour and its hello at 12 and 18, and the
   launch's full run opened one page at 4:59 PM and the other at 5:00 (circuit-halls-board; `CHB_HOUR=1` proves it).
 - **Three lessons.** `wait.cjs until()` answers true or false and never throws: a test that does not read its answer has not waited. A picture
@@ -293,7 +308,7 @@ what to change with the new layout learned from bizzingpath"; then "Check the UI
 library … find where they fit" and "swipe must be there".
 The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-staging/) carries every build before bizzingbee.com does. Guard: **`tests/simple-layout.cjs`** (browser, ~5 min; `SKIP_FIT=1` leaves out the fit section and can never exit 0).
 - **A second SHELL, not a second app.** `app3-simple.js` (boot-lazy `scrSimple`, its group is itself; nav `simple`;
-  `#/simple[/learn|review|explore|me]`, `app.openSimple`); the switch is in the section above. While `state.simple` is on, viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
+  `#/simple[/learn|review|explore|me]`, `app.openSimple`). viewApp maps `home` to `simple` and draws `viewSimpleShell(content,
   celebrate)` in place of the family top bar (through `scrDraw('scrSimple', …)`; a wait while the
   file lands). Same household, child, words, clips, art, mastery, coins, Atlas — nothing was written for it.
 - **Five tabs** (`SIMPLE_TABS`, core: Today · Learn · Review · Explore · Me) — a bar on a phone, a rail from 900px. **Any other nav
@@ -1070,8 +1085,7 @@ Brief rows P3.1/P3.2, P3.7, P3.8, P3.10–P3.16 (bee-chat-brief-4.5 §4). The ru
   the Error's tokens 42px (gym.js); level chips keep their `::after` area (a11y.css §6; the Lore title no longer clips
   it, and on a phone the chip steps aside in a Lore round like Forge's); the Mock Bee's back 44px; the top bar's ☰,
   logo, coins, look, lock and child switcher get invisible 44px `::before` areas (a11y.css, ≤560px) while keeping the
-  boxes shell-check pins; **Daily Buzz below 480px is an ABC keyboard, rows of seven** (QWERTY's ten across cannot be
-  44px on a phone), QWERTY above. Still exempt, and why: the ⬡ Hive (pinned 4px from ☰), the search row (pinned 41px),
+  boxes shell-check pins; Still exempt, and why: the ⬡ Hive (pinned 4px from ☰), the search row (pinned 41px),
   Atlas medallions (the 44px key is the same door), links in a sentence.
 - **One live region for every game prompt** (P3.12): `#sb-live` via `data-live-prompt`. Word Forge draws between renders
   and calls `SB_LIVE.scan(host)` after its draw (its count + task, the masked meaning, its messages; its own
@@ -1100,26 +1114,6 @@ Brief rows P3.1/P3.2, P3.7, P3.8, P3.10–P3.16 (bee-chat-brief-4.5 §4). The ru
 - **A screen the child asks for fades in** (P3.8): `_screenTop` (app3) adds `.sb-enter` to `.sb-content` when the screen
   key changes within 0.6 s of a tap or key — opacity only (a transform would capture the kit's fixed stage), 0.16 s, no
   fill mode, off under both Reduce motion settings. A route, a lazy file or a re-render never flashes the page.
-- **Build a Word** (P3.16, lore.js, mode `lore/build`): a drag-to-build item over **Word Forge's own table and rules**
-  (forge-data.js rows, forge-core `rack` / `grade` / `reason` / `join` / `roundPay`; never a second copy). Hear the word,
-  read its masked meaning, put its parts in order — DRAG a part onto a slot, TAP a part (next empty slot) or a slot (take
-  it back), or keys 1–9 / Backspace / Enter. The word is on the page nowhere until the item is answered. One try; a miss
-  holds on `SGUI.miss` (the word against what was built, forge-core's reason, the parts). Easy = the exact parts,
-  practice, never pays; otherwise the Medium rack on Forge's Medium rows (three parts or a look-alike: a random placer
-  lands ~3.6% of items) and **forge-core's `roundPay` at the round's end** — nothing new decides a coin. No mastery is
-  written (picking parts is not typing). Rows come through `nextWords(…, {purpose:'forge'})` then the least-seen by a
-  seed of the day (the forge's own `c.forge.seen`, shared). **Shown only where Word Forge is** (`SB_FORGE.signedOff` or
-  `testerOn()`; `modeOn` gates the tile AND `#/lore/build`). GAMES-LEDGER records it as an owner row — **the owner must
-  name the Word Lore mode it replaces, or confirm the exception, before signing the forge table off.** Guard:
-  **`tests/lore-build.cjs`**.
-  **Found by the MW sample's full run (22 Dec 2026): a word built only of roots got one look-alike at Medium.**
-  forge-core's `rack` borrows decoys only from fronts and ends, so tele + scope (22 rows: tele-, micro-, bio-, geo-,
-  photo-, thermo- words) got its family decoy alone where Medium promises four — 3 tiles, built by a random placer one
-  time in six. WF1's average (3.69%) hid it, and lore-build saw it only on the day its seed drew telescope first. Medium
-  now fills the shortfall from the table's other roots (own seed key `%`, so no other rack moved: 22,880 of 23,840
-  racks identical), never a root that starts like one of the word's own parts (graph / graphy). WF1's random placer: 2.47%.
-  forge-data checks every Medium row at every seed (the old rack fails it; a planted row whose twins are unlisted
-  fails it without the twin rule). This changes Word Forge's Medium too: same core, same table.
 - **New and changed guards** (each proved by breaking; how is in each header): `analogy-stage`, `hud-emoji`,
   `game-juice`, `lore-build` (new); `touch-targets` (every control, 19 screens), `live-prompts` (§6–8), `atlas-contrast`
   (reads `[data-glyph]`), `analogies` (its two answer-leak checks read the whole run screen, because the answers moved
@@ -1169,13 +1163,6 @@ later session keeps:
   second shard never changes a quote's word. **The quotes' attributions are still unsourced** — `UNSOURCED_MAX` (data-lint)
   is untouched at 5,189 and nothing was sourced from memory; the counts the Library tile, the page and Progress print are
   unchanged (one-count). Guard: `tests/quote-words.cjs` (@check, node). word-door's allow-list names `quoteWordIx`.
-- **DAILY BUZZ IN THE SHELL'S ART DIRECTION** (P3.6): the host is a purple-and-honey stage (app3-games.js `viewDailyBuzz`)
-  and the board's shell rules live in daily-buzz.js's CSS, scoped to `.dz-host` (Fraunces on the message, tiles and keys;
-  honey on the empty tiles; fixed tile colours — white on green 4.6:1, ink on honey, white on slate 5.5:1 — that read the
-  same in every look). The game, its rules, ids and sizes are the 4 Oct game's; it is still its own card. Guard: daily-buzz
-  §7. **Bizzillionaire's screen does not survive**: nothing has drawn a `.bz-play` since the games rebuild; its 41 lines
-  of navy overlay CSS in index.html were dead and are deleted (the `.bz-play` selectors left in app3/family-shell/music
-  only ask whether one is up, and none ever is).
 - **HOME'S JOURNEY CARDS SAY ONE SENTENCE** (P3.25): the second card's line (the mistakes deck's was two) and the "You are
   here" card's words. Guard: home-here (the journey cards' copy is one sentence).
 - **THE SWITCHER SHOWS EACH CHILD'S LEVEL** (P3.26): family-shell `kidMenu` rows carry `SB_ONE_LEVEL(k).label` for THAT child
@@ -1214,7 +1201,7 @@ later session keeps:
   carry it). One a day from each sibling; never to yourself. The receiver's Home shows ONE quiet chip (an outline) while
   one is unseen; My page holds them and marks them seen. Guard: `tests/kudos.cjs` (browser).
 - **AN ORIGIN NAMES ITS SOURCE DICTIONARY — ONLY WHERE THE DATA NAMES ONE** (P3.31; app3 `etymSource` / `etymSrcHTML`). Only
-  Word Forge's table names a dictionary (forge-data.js: each row's `src.entry`, the table's `sources.etymology`), so the
+  the old Word Forge table names a dictionary (149 words, in etym-src.js since 25 Dec 2026), so the
   word card, the set deck and My Feed's origin cards name "Douglas Harper, Online Etymology Dictionary", the row's origin
   and donor form, and its entry — for those 149 words only, read from the data; every other origin names nothing. The
   table is lazy (`forgeData`): until it lands nothing is named. Guard: `tests/etym-source.cjs` (@check, node).
@@ -1695,40 +1682,6 @@ reads the boot word shard at first paint, the files app3 splits into and in what
       `trail-data.js`);
     - Home's card pointed back at `atlas-map.jpg`: 2 fail (total, and images at 213 KB > 105).
   - **one-count** caught the landing's lost render (see above) the first time it ran on this batch.
-
-## My Feed (2 Oct 2026, FAMILY-STANDARD §6a) — the sixth tab, LAST, after Play
-- **Tabs: Home · Word Atlas · Analogies · Library · Play · My Feed** since 10 Oct 2026 (the Word Gym is Word Atlas's
-  sub-nav; Analogies only through the analogy gate — see "The road to 4.5" above) (`NAV_TABS()` in app3.js draws both
-  bars; `navIcon('feed')`/`iconSVG('feed')`). The family's `checkShell(page,{phone,bee:true})` returns
-  [] with five or six (`tests/feed-screen.cjs`). A grown-up's switch behind the PIN (`toggleFeed`, household `fo`)
-  takes the tab and the ☰ row away; `#/feed` then says it is off.
-- **The engine is the family's**: `bizzing-feed.js` is a CLASSIC PORT (window.BZ_FEED) of
-  `Bizzing_Schedule/integration/bizzing-feed.js` — the body line for line, only `export` removed; the
-  original is vendored in `tests/lib/family/` and `family-dropins.cjs` runs both. `bizzing-feed.css` is
-  byte-identical; `bee-feed.css` maps its `--bz-*` tokens onto Bee's, scoped to `.sb-feedpage`.
-- **The cards are cut, never typed**: `node tools/build-feed.cjs` (reads the corpus through
-  `tools/feed-corpus.cjs`, exactly as the page loads it) writes `feed/` — `feed-meta.js`, an index per
-  level (`fi<L>.js`, `fi0` = no level) and body chunks (`fb<L>-<n>.js`, ≤400 cards). Several ANGLES per
-  object, each its own kind and src field (a chapter word: meaning · sentence · hook · origin); no two
-  cards ≥ 80% the same words (`tools/feed-near.cjs`). NOT quotes-lib/quotes (unsourced), not the concept
-  `method` blocks, not the `card` concept questions (options cut mid-word), not archived packs, not the
-  animal facts on story characters. Change the corpus → re-run the build → `tests/feed-content.cjs`.
-- **The level is the Word Atlas REGION** (the place Home's strip names beside Continue; 9 of them),
-  from `SB_SHELL.nextStep()`. The engine shows the child's region, review from passed ones, ≤2 peeks at
-  the next; nothing beyond. `oneLevel()` is NOT the feed's level — it is unbounded XP with no content.
-- **Lazy, in groups**: `#/feed` loads `feed` (engine + meta + `bee-feed.js`), then only the indexes of
-  levels 0..L+1, then only the body chunks today's twenty cards live in. Nothing on the first screen.
-- Ranked on the device by what the child did: the stop they are at, the stop just finished, words that
-  SLIPPED (`c.mast` lapses / the revision pile, gap over) come first. Kept per child in `c.feed`
-  (`seen`, `paid`, today's `ids`). Only a right answer pays, once, through `addCoins('answer')`; a wrong
-  one holds with Continue. A "Hear it" button plays the recorded clip on a tap — no sound before one.
-- `#/word/<w>` opens a word's card (family-shell `applyRoute`, the same door as a search suggestion).
-- **Doubled on 10 Oct 2026** (owner: "double the feed cards… e.g. analogies"): 14,169 → **28,874**. New kinds, each
-  resolved against its source by `tests/feed-content.cjs`: `analogy` (every Analogy Atlas item as a question — stem
-  from its lesson's bank, level = the item's own; plus each lesson's idea / spot-it / trap, no level, route
-  `#/analogies`), `sounds` (homophone groups, each word with the library's meaning) and `saying` (two written
-  pronunciations). Library spotlights per region 80 → 650. The build drops any card whose words are on
-  struck-words' INSULT list (a library sentence or origin can carry one).
 
 ## FIX-BEE (2 Oct 2026) — the family standard, applied. READ THIS BEFORE THE OLDER SECTIONS.
 The October family audit (brief: `/root/.claude/uploads/…/FIX-BEE.md`; standard:
@@ -2278,13 +2231,7 @@ and concepts (content is never bought with coins); the boot-budget figures (see 
   renders an invitation while it is null; boot-lazy's softRender fills it in.
   `trailUnit`/`trailChk` set `nav:'trail'` themselves so a stop opens from anywhere.
 
-## Home is three rows
-1. **Who you are today** — the greeting/mascot card, the Daily goal rings, Your rank
-   (emblem + `EVO[theme][formIdx(heroLevel)]`, so the number, the art and the name all
-   come from one ladder and the card cannot disagree with the Evolution tab).
-2. **What to do next** — the Atlas's next stop beside the four "Keep going" tiles
-   (`.sb-home-r2` / `.sb-home-tiles` in index.html; one column below 900px).
-3. **Today's reading** — the bee tip, Word of the hour, Quote of the hour.
+## Two notes from the old Home
 - **Practice carries a "View all N cards" button on top** (`deckOpen` -> `viewSetDeck`):
   the whole set at once, one row per word, tap a row and it opens into the real card —
   respelling, both speaker buttons, meaning, sentence, memory hook, IPA and origin chips
@@ -2541,29 +2488,10 @@ Mock Rounds (→ Mock Bee · Champ; `advGo('mock')` opens it).
 - **Word Lore / Hive Mind** (`lore.js`, lazy `quizhubs`, `SB_QHUB`): distractors share the part of speech
   (and theme); Origins fixes its language set per round so chance is 25%; pay only from 6/10. `lore-hubs.cjs`.
 - **Daily Bee** (`games-daily.js`, lazy `daily`, `#/daily`, `c.dbee`): the same word per date and age band;
-  shapes as well as colour; always ends on the word; pays 1 when solved. `daily-bee.cjs`.
-- **Daily Buzz is BACK, as it was** (owner, 5 Oct 2026: "we need the guess the word of the day game back" —
-  "its own card again" — "come back as it was"). `daily-buzz.js` is the 4 Oct game byte for byte apart from
-  its names: `SB_DAILY_BUZZ`, CSS/ids `dz-*` (Daily Bee owns `db-*` and both sheets can share a page), nav
-  `dailybuzz`, `#/buzz`, opener `app.openDailyBuzz`, lazy group `buzz`. Same 328 words, Wordle rules, any five
-  letters accepted, solved/played stats, Share your grid, one `answer` coin when solved, and its old record
-  (store key `daily` → `sb_daily`) came back with it. Card `dailyBuzz` in the Play door with **no level chip**
-  (`nolevel:1` — one word for everyone; `arcade-hub` holds it to being the only such card). **One change:** a
-  day whose word the screen itself prints (DAILY in the title, SPELL in the greeting, MARCH in a March date)
-  takes the next word on the list (`todaysWord`), because the old game showed the answer in plain sight on
-  those days — "never leak the answer". `tests/daily-buzz.cjs` plays those days (proved by putting the old
-  pick back: 6 fail) and pays twice on purpose (1 fails).
+  shapes as well as colour; always ends on the word; pays 1 when solved; its share is squares only. `daily-bee.cjs`.
 - **Type Blaster** commits the whole word and repaints a grey world (`blaster-grey`/`-color`); **Honeycomb
   Run** is four word gates to the hive; game timers read frame real time capped at 0.25 s.
-- **Word Forge** (`forge.js`/`forge-core.js`/`forge-data.js`): the table is GENERATED
-  (`tools/forge/build-table.cjs`, cited per row — never hand-edit it); `forge-review/` is the owner's
-  sign-off sheet and is NEVER deployed (it quotes etymonline). Pay rules live only in forge-core.
-  **A stage drawn inside a game's own host must call `SGUI.stageFit()` after it draws** — the kit refits
-  only when `#root`'s children change, so Forge's stage ran under the phone tab bar until something else
-  re-rendered (gym.js and games-daily.js already did this). Forge's panel token `--fg-panel` lives on
-  `.fg-on-sgui` as well as the fallback `.fg-stage`; without it every card and button under the kit stage
-  was transparent. Phone HUD: equal-width stats, the level chip steps aside in play, the definition is a
-  line in the play area. Its plate and panels wear a coarser grain than the kit's (light grain on dusk panels).
+- **A stage drawn inside a game's own host must call `SGUI.stageFit()` after it draws**: the kit refits only when `#root`'s children change.
 - **The deploy's data gate** now includes the games' node checks (word-door, pay-path, no-random-rewards,
   sfx-kinds, games-ledger, bests-migration, gp-rules, mockbee-sim, gym-source, forge-data).
 
@@ -3054,24 +2982,6 @@ The family v5 brief (`bee-chat-brief-4.5.md`) is the plan. Where it reversed an 
 - **`books/mkbooks.js` crashes in `comicOpener`** (`co1.id` undefined — a co-star avatar lookup,
   not the words) since the v2 avatar re-tiering, so `deploy-books-repo.sh` cannot rebuild today.
   The book-17 line was published by patching the live file. Fix mkbooks before the next rebuild.
-
-## The Arcade hub has no blank space (2 Oct 2026, owner: "dont like the blank space")
-- **Four large tiles, then ONE grid, and no section headings.** Mock Spelling Bee, the
-  Bizzillionaire ladder, **Bee Grand Prix and Honeycomb Run** are the large tiles (`heroTile`,
-  `grid-auto-rows:1fr` so all four are one height). The race and the maze are painted for their
-  cards — `app-art/arc-grandprix.jpg` / `arc-honeycomb.jpg` (`heroTile({img})`, under the
-  `.arc-hero::after` scrim; no lettering in either, like every painted asset) — and open the same
-  `arcadeMenu` start menu the small tiles did. They are filtered out of the small grid
-  (`HERO_GAMES`). Then the Daily Buzz banner, then `.arc-grid`: the other arcade games, Bee
-  Trivia, Magic Squares and the quick games in **fixed columns, 4 (2 below 720px)** — eight tiles
-  fill every row at every width. `auto-fill` left two empty cells under a heading; do not go back
-  to it, and if the tile count stops being a multiple of four, give the grid a ninth job or a
-  wider tile rather than a hole.
-- **A quick game's word level is ONE chip on its picture** (`.arc-lvl`, top right, steps Auto →
-  Easy → Med → Hard → Champ through `setGameDiff`). It was a two-row strip under the card that
-  made those two tiles taller than their row and left a hollow above the Play button in the
-  others. Guard: `tests/arcade-hub.cjs` (@check; the old hub fails 13, the strip alone fails 5 —
-  it measures the gap between a tile's words and its Play button, ≤ three lines of slack).
 
 ## The Arcade's competition game
 - **Spelling Quest is gone** (`quest.js` deleted, its `sq*` actions with it). Its slot is
@@ -3630,75 +3540,6 @@ out of saga2.js so a retune cannot quietly undo them.
   as an honest "this is a paper book" card (Arcade button) — do not fake it
   on screen. Guard: `tests/reader.cjs` (19 asserts, all 24 volumes resolve chapters).
 
-## The Library's book shelf, and the drawn spines
-- The books are a **shelf of 23 spines above the tiles** (`libShelf()` in app3.js), not a
-  tile among tiles. `SB_SHELF` is the ordered list; **`s` (the file name) is the ONLY one
-  of a volume's three identities that may build a URL** — `n` is the printed number and
-  `art` is the art prefix, and they disagree (17 is `book-17.html` with `b19` art; the
-  companions have no number). The table was read out of `mkbooks.js` via `slugOf`/`artOf`
-  and cross-checked against the `books/*.html` redirect stubs; all 23 matched both ways.
-- **Two levels of click, for free.** The shelf carries `data-act="openBooks"` and each
-  spine `data-act="openBook"`; app3's handler resolves `closest('[data-act]')`, so a spine
-  wins on its own hit area and the shelf catches the wood and the gaps. `openBook`
-  validates the slug against `SB_SHELF` rather than pasting it into a URL.
-- **Spine art carries NO lettering** (`voice/pipeline/spine-art.py`, 23 PNGs in
-  `app-art/spines/`). An image model letters convincingly and spells badly, and this is a
-  spelling app — so the model paints the spine and HTML sets the type over it. Titles stay
-  correct, selectable and crisp, and a re-render never needs new art.
-  - Only **`gemini-3.1-flash-image`** reliably reads "spine" as the narrow edge of a book;
-    the other two drew the front COVER 10 times in 23. The script MEASURES the aspect and
-    retries outside **`[MIN_RATIO, MAX_RATIO]` = [0.095, 0.185]** rather than trusting it.
-    The first run accepted 0.126–0.28 — a 17px book beside a 46px one — and that spread was
-    most of why the shelf read as scruffy AND why type spilled off the narrow spines.
-  - The band has moved twice and BOTH corrections mattered: 0.28 (too loose, accepted
-    covers) -> 0.185 (too slender — the books read as thin card and thirteen of them left a
-    third of the shelf empty) -> **0.17-0.30**, which fills 89% of the row. A real hardback
-    spine is roughly a quarter of its height.
-  - The style prompt says **"fine, even, confident ink line"** and forbids a cartoon in the
-    negative (no thick wobbly outline, no childish doodle, no bouncy uneven shapes). The
-    first cut was drawn with a heavy wobble and read as a picture book.
-  - **A spine reads as real because it is the curved back of a cylinder.** The prompt asks
-    for a highlight down the centre and deeper tone at both long edges, plus the details a
-    bound book actually has — a striped **headband** at head and tail, raised **hubs**, a
-    pasted paper **label**, stamped **rules**, a **quarter-bound** join, a colophon. Eight
-    such bindings rotate, so no two books on the shelf are the same object. Without that
-    shading the drawings were clean but flat: a coloured rectangle, not a book.
-  - Quantise the PNGs to **160 colours, not 64** — 64 banded the very spine shading that
-    sells the roundness.
-  - The Gemini key lives at **`/root/.gkey`** (mode 600, `GKEY_FILE` overrides). It is the
-    newer `AQ.`-prefixed format, not `AIza…`, and goes in the `x-goog-api-key` header.
-- **`window.SB_SPINE_R` in app3.js holds every spine's MEASURED width/height**, written by
-  the script to `app-art/spines/ratios.json` and **baked into the source** — no build step
-  and `file://` support mean a runtime fetch for 23 numbers would be a request and a new
-  failure mode. **Regenerate that block whenever the spine art changes.**
-- **Spine geometry is derived, never tabulated, in BOTH directions.** Type is sized by the
-  smaller of: the title's character count (so a long title fits end to end) and **the
-  spine's own measured width** (so a vertical line of letters is never thicker than the
-  book it is printed on). Sizing on length alone let the letters paint out over both edges
-  of the thinnest spines onto the shelf behind — and a box-vs-image geometry check could
-  not see it, because the box and the image are the same width by construction. The
-  divisor is **the shortest row any layout uses (150px, the phone's two shelves)**, not the
-  desktop row: sizing against the taller row measured clean on desktop and clipped four
-  titles on a phone.
-- **Title ink is chosen by CONTRAST, not by a luminance threshold** (`ink()`): compute the
-  WCAG ratio for white and for near-black against the spine colour and keep the better. A
-  single cut-off fixed the yellow and orange and left a cluster of mid-tone golds at about
-  1.8:1 — technically past the line, actually unreadable. Every spine now clears 4.35:1.
-  `cover-ink.py` does the same job for the book covers.
-- The row height IS the book height: `.bk-books` 180px desktop, `.bk-row` 150px phone.
-  Stacks are **five** books — against a 180px row a 3-high stack left a conspicuous
-  rectangle of empty shelf above it. With the thicker spines the row fills 89% of its
-  width, leaving ~59px at each end, which reads as shelf rather than as a gap.
-- `--bh` is a **percentage of the row and must never exceed 100** — the row is
-  `align-items:flex-end` with no clipping, so a 110% book grows up out of the box and
-  pushes the shelf into the heading above it.
-- Leaning books need their own side margin or they lie across the neighbour's title.
-- **Two shelves below 720px.** The row is authored as two halves that `display:contents`
-  re-joins into one row on wider screens — one source of markup, no duplicated list.
-- A mobile override of equal specificity only wins by **source order**: the phone block
-  sits after the base `.lib-*` rules, because declared above them its `display:none` and
-  `font-size` were quietly beaten by the base rules.
-
 ## The store cut (Aug-31): 8 worlds, packs of 8
 - **EIGHT worlds** on a strict 4x2 grid (`.wh-grid`): spellbound (the Hive — the free
   default) plus aurora / anime / science / avatar (app2.js `THEMES`) and godly / race /
@@ -4045,19 +3886,14 @@ out of saga2.js so a retune cannot quietly undo them.
   `--exclude=./app-art/spines` in the deploy scripts dropped all 23 book spines from
   the published tree on 10 Sep 2026 and again on 27 Sep. The asset-reference step did
   not catch it because it greps `index.html` and `boot-lazy.js` for LITERAL paths, and
-  `libShelf()` builds `app-art/spines/<slug>.png` from `SB_SHELF` at render time — so
+  the old shelf built `app-art/spines/<slug>.png` from `SB_SHELF` at render time — so
   there is no literal path anywhere to grep. The `<img>` carries `loading="eager"` and
   no `onerror`, so the Library's shelf simply showed 23 broken images. Both scripts now
   COUNT the art trees (`app-art`, `avatars`) against the source and refuse a deploy that
   ships fewer files. `voice/` and `books/` are deliberately partial and are not counted.
   The general rule: an exclusion in a deploy script is a claim that nothing ships from
   that path — check what references it before adding one.
-  `tests/shelf-art.cjs` is the same check from the APP's side: it walks the real front
-  door (landing → account → onboarding → Library) and asserts all 23 spines load.
-  `SHELF_SRC=<worktree>` points it at a deploy tree, which is the habit worth keeping —
-  **test the tree you pushed, not the folder you built it from**, because the source
-  always has the file. It was proved by breaking it: with `app-art/spines` deleted it
-  fails on the first six.
+  **Test the tree you pushed, not the folder you built it from**: the source always has the file.
 - **The Pages site has a size budget, and blowing it is silent.** GitHub's "pages build and
   deployment" job aborts at a ten-minute deploy timeout, and when it does the site keeps
   serving the last good commit — the push succeeds, the build succeeds, nothing anywhere
