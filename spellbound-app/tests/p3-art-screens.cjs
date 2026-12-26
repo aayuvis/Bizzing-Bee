@@ -75,7 +75,7 @@ const kid = () => ({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', th
       ok(!off.length, `${mode}: each card wears the art its kind names (artFor)` + (off.length ? ' — ' + off.join(', ') : ''));
       await ctx.close();
     }
-    /* ---- worlds: the Shop and the Collection ---- */
+    /* ---- worlds: the Shop (the one page for looks since 25 Dec 2026) ---- */
     {
       const { ctx, pg } = await open(mode, '#/shop/worlds');
       await until(pg, () => document.querySelectorAll('.bz-wcard').length >= 8, null, 30000);
@@ -84,12 +84,6 @@ const kid = () => ({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', th
       s.forEach((x, i) => { x.w = (LS[i] || {}).w || 0; });
       ok(s.length === 8 && s.every((x) => x.src === 'app-art/wt/' + x.id + '.webp' && x.w === 480), `${mode}: the Shop's eight worlds are their own paintings, loaded (${s.filter((x) => x.w).length}/8)`);
       ok(s.some((x) => x.locked) && s.filter((x) => x.locked).every((x) => x.w > 0), `${mode}: a locked world is still its painting (${s.filter((x) => x.locked).length} locked)`);
-      await pg.evaluate(() => { state.collTab = 'worlds'; app.setNav('collection'); });
-      await until(pg, () => document.querySelectorAll('.wh-band').length >= 8, null, 20000);
-      const LC = await loadAll(pg, '.wh-band img.wh-plate');
-      const c = await pg.evaluate(() => ({ fx: document.querySelectorAll('.wh-painted .wh-fx').length }));
-      c.n = LC.filter((x) => x.w > 0 && /^app-art\/wt\/[a-z]+\.webp$/.test(x.src)).length;
-      ok(c.n === 8 && !c.fx, `${mode}: the Collection's eight world cards are painted (${c.n}), with no dot layer over a painting (${c.fx})`);
       await ctx.close();
     }
     /* ---- covers ---- */

@@ -27,7 +27,7 @@ START = "[...document.querySelectorAll('.arc-menu button,.arc-play button')].fin
 MODE = "document.querySelector('[data-act=\"hubMode\"]').click()"
 SCREENS = [  # name, what opens it, ms until it is drawn; '-' reloads the page (an arcade game leaves its overlay behind)
     ('mockbee', nav('mockbee'), 4500), ('mockbee-stage', 'app.mbStart()', 2500), ('analogy-bee', 'app.mbQuit();' + card('mockAnalogy'), 3500), ('gym', card('gym'), 3500), ('gym-round', MODE, 3000),
-    ('lore', card('lore'), 3500), ('lore-round', MODE, 2500), ('hive', card('hive'), 3000), ('daily-bee', card('dailyBee'), 12000), ('daily-buzz', card('dailyBuzz'), 3500),
+    ('lore', card('lore'), 3500), ('lore-round', MODE, 2500), ('daily-bee', card('dailyBee'), 12000),
     ('analogy-atlas', nav('analogy'), 3500), ('swipe', nav('swipe'), 6000), ('today', 'app.openToday()', 3000), ('lists', 'app.openMyLists()', 3000), ('atlas', nav('trail'), 3500),
     ('tab-today', nav('simple', "state.sTab='today';"), 2000), ('tab-learn', nav('simple', "state.sTab='learn';"), 2000), ('tab-review', nav('simple', "state.sTab='review';"), 2000),
     ('tab-explore', nav('simple', "state.sTab='explore';"), 2000), ('tab-me', nav('simple', "state.sTab='me';"), 2000),

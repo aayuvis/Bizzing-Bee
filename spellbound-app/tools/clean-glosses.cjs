@@ -20,7 +20,7 @@
 
    Over the served shards (words-data.js, words-data-2.js) — the records a child is set, searched
    and shown — the free course's chapter word meanings (concepts-data.js) and the options of the
-   word-meaning trivia questions (trivia-words.js), each of which is some word's gloss. Idempotent: a
+   word-meaning questions of Word Lore's bank (trivia-q1.js … trivia-q5.js), each of which is some word's gloss. Idempotent: a
    second run changes nothing. The guard is tests/gloss-clean.cjs.
    Run: node tools/clean-glosses.cjs [--dry] [--list]                                            */
 'use strict';
@@ -74,6 +74,7 @@ function fixIs(d) {
 }
 
 /* the gloss stores this runs over. Each yields [record, field, its headword] for every gloss in it. */
+const BANK = [1, 2, 3, 4, 5].map((n) => 'trivia-q' + n + '.js');
 const TARGETS = [
   /* the served shards: the records a child is set, searched and shown */
   { name: 'served shards (words-data.js, words-data-2.js)', files: ['words-data.js', 'words-data-2.js'],
@@ -82,7 +83,7 @@ const TARGETS = [
   { name: 'chapter word meanings (concepts-data.js)', files: ['concepts-data.js'],
     each: (o, fn) => { for (const ch of o.get('SB_CONCEPTS').chapters) for (const x of ch.words || []) if (x && typeof x.def === 'string') fn(x, 'def', x.w); } },
   /* the word-meaning questions: every option is some word's gloss, cut from the corpus */
-  { name: 'trivia meaning options (trivia-words.js)', files: ['trivia-words.js'],
+  { name: 'Word Lore meaning options (trivia-q1.js … q5.js)', files: BANK,
     each: (o, fn) => { for (const a of o.records()) for (const q of a) if (q && q.th === 'wmeaning' && Array.isArray(q.c)) q.c.forEach((_, i) => fn(q.c, i, null)); } },
 ];
 const saves = [];
@@ -111,6 +112,6 @@ for (const T of TARGETS) {
   if (LIST) { console.log('  left as they were — a (label):'); left.label.forEach((x) => console.log('    ' + x)); console.log('  left as they were — is/are:'); left.is.forEach((x) => console.log('    ' + x)); }
 }
 /* a meaning question must still have four different options after cleaning */
-for (const o of saves) if (o.file === 'trivia-words.js') for (const a of o.records()) for (const q of a)
+for (const o of saves) if (BANK.includes(o.file)) for (const a of o.records()) for (const q of a)
   if (q && q.th === 'wmeaning' && new Set(q.c.map((x) => x.toLowerCase())).size !== q.c.length) throw new Error('cleaning made two options of ' + q.id + ' the same');
 if (!DRY) saves.forEach((o) => o.save());

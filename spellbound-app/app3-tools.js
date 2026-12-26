@@ -42,7 +42,6 @@ function viewDebug(){
     {act:'openDailyBee',arg:'', c:'#2E8B57', n:'Daily Bee',       d:'Guess the word in six tries'},
     {act:'mbOpen',      arg:'', c:'#7C5CFF', n:'Mock Spelling Bee', d:'11 spellers, 8 rounds'},
     {act:'openLore',    arg:'', c:'#13A892', n:hubNameOf('lore')||'Word trivia', d:'Word trivia + the ladder'},
-    {act:'openHive',    arg:'', c:'#2A63D6', n:hubNameOf('hive')||'General knowledge', d:'General knowledge'},
     {act:'openChallenge',arg:'journey', c:'#E0922E', n:'Champ Challenge', d:'Timed / counted'},
     {act:'openGym',     arg:'',      c:'#E0922E', n:hubName('gym'),  d:'The drills hub (seven modes)'},
     {act:'playGame',    arg:'wordquiz', c:'#13A892', n:'Word Quiz', d:'Meaning / origin MC'},

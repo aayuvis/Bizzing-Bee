@@ -1,5 +1,5 @@
 "use strict";
-/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, Quotes, Trivia Training, the Word Finder; the word-card, quote-word, deck, full-list and trivia-list pop-ups.
+/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, Quotes, the Word Finder; the word-card, quote-word, deck, full-list and trivia-list pop-ups.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrLib`, its group carries app3-shared.js and the boot word tier) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -314,43 +314,44 @@ function tyKeyboardHTML(){ const rows=['qwertyuiop','asdfghjkl;','zxcvbnm,.'];
     return `<button data-act="tyTap" data-arg="${escA(ch)}" id="ty-k-${esc(ch)}" style="width:clamp(26px,3.4vw,40px);height:clamp(34px,4vw,46px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid ${col};font-weight:800;font-size:14px;color:var(--text);transition:.1s">${ch===';'?';':ch.toUpperCase()}</button>`; };
   return `<div style="display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none">
     ${rows.map(r=>`<div style="display:flex;gap:5px">${r.split('').map(key).join('')}</div>`).join('')}
-    <div style="display:flex;gap:5px"><button data-act="tyTap" data-arg=" " id="ty-k-space" style="width:min(46vw,300px);height:clamp(34px,4vw,44px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid #9A93AB;font-weight:700;font-size:11px;color:var(--muted)">SPACE — thumbs</button></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;font-size:10.5px;font-weight:700;color:var(--muted)">
+    <div style="display:flex;gap:5px"><button data-act="tyTap" data-arg=" " id="ty-k-space" style="width:min(46vw,300px);height:clamp(34px,4vw,44px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid #9A93AB;font-weight:700;font-size:13px;color:var(--muted)">SPACE — thumbs</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;font-size:13px;font-weight:700;color:var(--muted)">
       ${[['#E8458C','pinky'],['#F0A82A','ring'],['#13A892','middle'],['#3D7DF0','left index'],['#7B52E0','right index']].map(x=>`<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:${x[0]}"></span>${x[1]}</span>`).join('')}
     </div></div>`; }
 function viewTyping(){ const S=state; const c=active(); const st=tyStats(c);
   if(S.ty && !S.ty.done){ const t=S.ty;
     const chars=t.seq.split('').map((ch,i)=>`<span id="ty-c${i}" style="color:${i<t.pos?'var(--good,#1f9d57)':'var(--muted)'};border-bottom:2px solid ${i===t.pos?'var(--accent)':'transparent'}">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');
     return `<div style="max-width:760px;margin:0 auto;text-align:center">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${backPill('tyExit','Typing',null)}<span style="font-family:var(--display);font-weight:800;font-size:18px">${esc(t.title)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)">${t.mode==='test'?`<span id="ty-time">60s</span>`:''}</span></div>
-      ${t.tip?`<p style="font-size:13px;color:var(--muted);margin:0 0 12px">💡 ${esc(t.tip)}</p>`:''}
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${backPill('tyExit','Typing lessons',null)}<span style="font-family:var(--display);font-weight:800;font-size:18px">${esc(t.title)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)">${t.mode==='test'?`<span id="ty-time">60s</span>`:''}</span></div>
+      ${t.tip?`<p style="font-size:14px;color:var(--muted);margin:0 0 12px">${esc(t.tip)}</p>`:''}
       <div style="height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:16px"><div id="ty-prog" style="height:100%;background:var(--accent);width:${Math.round(t.pos/t.seq.length*100)}%"></div></div>
       <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-family:var(--mono);font-size:clamp(18px,3.4vw,26px);letter-spacing:.06em;line-height:2;word-break:break-word;text-align:left;margin-bottom:16px;box-shadow:var(--sh-rest)">${chars}</div>
       ${tyKeyboardHTML()}
-      <p style="font-size:12px;color:var(--muted);margin-top:12px">Type on your keyboard${'ontouchstart' in window?' or tap the keys above':''} — ${t.mode==='test'?'the 60-second clock starts on your first key!':'accuracy first, speed follows.'}</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:12px">Type on your keyboard${'ontouchstart' in window?' or tap the keys above':''} — ${t.mode==='test'?'the 60-second clock starts on your first key!':'accuracy first, speed follows.'}</p>
     </div>`; }
   if(S.ty && S.ty.done){ const t=S.ty;
     return `<div style="max-width:520px;margin:0 auto;text-align:center;animation:sb-pop .35s ease both">
       <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--glow)">
-        <div style="font-size:44px">${t.mode==='test'?(t.wpm>=(st.bestWpm||0)?'🏆':'⌨️'):'✅'}</div>
+        <div aria-hidden="true" style="color:var(--accent);display:flex;justify-content:center">${iconSVG(t.mode==='test'?'timer':'check',44,2.4)}</div>
         <h2 style="font-family:var(--display);font-weight:800;font-size:26px;margin:6px 0 14px">${t.mode==='test'?(t.wpm>=st.bestWpm?'New best!':'Test complete!'):'Exercise complete!'}</h2>
         <div style="display:flex;gap:14px;justify-content:center;margin-bottom:14px">
-          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--accent)">${t.wpm}</div><div style="font-size:11px;color:var(--muted);font-weight:800">WPM</div></div>
-          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:${t.acc>=90?'var(--good)':'var(--text)'}">${t.acc}%</div><div style="font-size:11px;color:var(--muted);font-weight:800">ACCURACY</div></div>
+          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--accent)">${t.wpm}</div><div style="font-size:13px;color:var(--muted);font-weight:800">words a minute</div></div>
+          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:${t.acc>=90?'var(--good)':'var(--text)'}">${t.acc}%</div><div style="font-size:13px;color:var(--muted);font-weight:800">right keys</div></div>
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--treasure-deep,#8A5B00)">+${t.coins} 🪙</div>
-        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
-          <button data-act="${t.mode==='test'?'tyTest':'tyStart'}" ${t.mode==='test'?'':`data-arg="${t.lesson}"`} style="padding:13px 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">${t.mode==='test'?'Test again →':'Once more →'}</button>
-          <button data-act="tyExit" style="padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">All lessons</button>
+        <div style="font-size:15px;font-weight:800;color:var(--treasure-deep,#8A5B00)">+${t.coins} coins</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
+          <button data-act="${t.mode==='test'?'tyTest':'tyStart'}" ${t.mode==='test'?'':`data-arg="${t.lesson}"`} style="white-space:nowrap;min-height:48px;padding:13px 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">${t.mode==='test'?'Test again':'Once more'}</button>
+          <button data-act="tyExit" style="white-space:nowrap;min-height:48px;padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">All lessons</button>
+          <button data-act="tyBlast" style="white-space:nowrap;min-height:48px;padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">Type Blaster</button>
         </div></div></div>`; }
   const lessons=TY_LESSONS.map((l,i)=>{ const acc=st.lessons[l.id];
     return `<button data-act="tyStart" data-arg="${l.id}" style="text-align:left;background:var(--paper,var(--bg2));border:1.5px solid ${acc>=90?'var(--treasure,#F0B429)':'var(--line)'};border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:12px">
       <span style="width:34px;height:34px;border-radius:10px;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0">${i+1}</span>
-      <span style="min-width:0;flex:1"><span style="display:block;font-weight:800;font-size:14px">${esc(l.name)}${l.dyn?' <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);background:var(--treasure-tint,#FFF3D6);padding:2px 6px;border-radius:99px;vertical-align:middle">word bank</span>':''}</span>
-      <span style="display:block;font-size:11.5px;color:var(--muted);font-weight:650">${acc!=null?('best accuracy '+acc+'%'+(acc>=90?' ✓':'')):'not tried yet'}</span></span></button>`; }).join('');
+      <span style="min-width:0;flex:1"><span style="display:block;font-weight:800;font-size:14px">${esc(l.name)}${l.dyn?' <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);background:var(--treasure-tint,#FFF3D6);padding:2px 6px;border-radius:99px;vertical-align:middle">word bank</span>':''}</span>
+      <span style="display:block;font-size:13px;color:var(--muted);font-weight:650">${acc!=null?('best accuracy '+acc+'%'+(acc>=90?' ✓':'')):'not tried yet'}</span></span></button>`; }).join('');
   return `<div style="max-width:920px;margin:0 auto">
-    ${pageHead('Typing Trainer','⌨️ '+ (st.bestWpm?('best '+st.bestWpm+' WPM · '+st.bestAcc+'% acc'):'online bees are typed!'),'Learn to touch-type finger by finger — then race the 60-second Typing Test. NSF online rounds are typed, so speed is real bee prep.',
-      `<button data-act="tyTest" style="padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('timer',14,2.4)} 60-second Typing Test →</button>`)}
+    ${pageHead('Typing lessons',st.bestWpm?('best '+st.bestWpm+' words a minute · '+st.bestAcc+'% right'):'','Learn the keys one finger at a time, then try the 60-second test. Online bees are typed, so this is bee practice too.',
+      `<button data-act="tyTest" style="display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('timer',14,2.4)} 60-second test</button>`,'tyBlast','Type Blaster')}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">${lessons}</div>
   </div>`;
 }
@@ -414,8 +415,8 @@ function vocHeatmap(){ const deck=state.vocDeck; const words=state.vocWords||[];
 function vocShell(inner){ const c=active(); const key=vocListKey(); const deck=vocDeckOfList();
   const cat=vocListCat(key);
   const topBar=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-    ${backPill('goHome','Home',null)}
-    <span style="font-family:var(--display);font-weight:800;font-size:15px">Vocabulary</span>
+    ${backPill('openLore',hubNameOf('lore')||'Word Lore',null)}
+    <span style="font-family:var(--display);font-weight:800;font-size:15px">Study Cards</span>
     <span style="font-size:12px;color:var(--muted);font-weight:650">word → meaning</span>
     <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700">Vocabulary levels are separate from spelling</span></div>`;
   const words=(state.vocWords||[]);
@@ -456,7 +457,7 @@ function vocDock(){ const c=active(); const key=vocListKey(); const deck=vocDeck
   </div>`; }
 /* Same three-tab bar shape as the Practice. */
 function vocTabs(){ const t=state.vocTab||'cards';
-  const tab=(k,l)=>`<button data-act="vocSetTab" data-arg="${k}" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;${t===k?'background:var(--bg2);color:var(--text);box-shadow:var(--sh-rest)':'color:var(--muted)'}">${l}</button>`;
+  const tab=(k,l)=>`<button data-act="vocSetTab" data-arg="${k}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;${t===k?'background:var(--bg2);color:var(--text);box-shadow:var(--sh-rest)':'color:var(--muted)'}">${l}</button>`;
   return `<div style="display:flex;gap:6px;background:var(--surface2);border-radius:12px;padding:5px;margin-bottom:14px">${tab('cards',iconSVG('cards',15,2.2)+' Cards')}${tab('practice',iconSVG('target',15,2.2)+' Practise')}${tab('check','✓ Check')}</div>`; }
 function viewVocCheck(){ const g=state.vocCheck; if(!g) return '';
   const total=g.qs.length;
@@ -519,7 +520,7 @@ function viewVocCheck(){ const g=state.vocCheck; if(!g) return '';
     <div style="background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--glow);text-align:center;margin-bottom:14px">
       <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">What does it mean?</div>
       <div style="font-family:var(--display);font-weight:800;${hwStyle(q.w.w,32)}">${esc(q.w.w)}</div>
-      <button data-act="vocSayQ" style="margin-top:11px;padding:8px 15px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${iconSVG('volume',15)} Hear it</button>
+      <button data-act="vocSayQ" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:11px;padding:8px 15px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${iconSVG('volume',15)} Hear it</button>
     </div>
     <div>${q.choices.map(choice).join('')}</div>
     ${picked!=null?`<button data-act="vocNext" style="width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge);margin-top:4px">${g.i>=total-1?'See your score →':'Next word →'}</button>`
@@ -556,7 +557,7 @@ function viewVocab(){ const S=state; const c=active();
       </div>
 
       <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
-        <button data-act="wqStart" data-arg="vocab" style="padding:10px 16px;border-radius:10px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-weight:800;font-size:12.5px">${iconSVG('target',14,2.4)} Play the Vocabulary round →</button>
+        <button data-act="wqStart" data-arg="vocab" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-weight:800;font-size:12.5px">${iconSVG('target',14,2.4)} Play a Meanings round →</button>
       </div></div>`);
   }
   const deckBtn=(k,label,sub)=>`<button data-act="vocDeck" data-arg="${k}" style="text-align:left;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;gap:6px">
@@ -570,8 +571,8 @@ function viewVocab(){ const S=state; const c=active();
       </button>`;
   const themeDecks=myThemes().slice(0,6).map(t=>deckBtn('th:'+t.id,'🗂️ '+esc(t.label),VOC_SET+' words from this theme')).join('');
   return `<div style="max-width:980px;margin:0 auto">
-    ${pageHead('Vocabulary','word → meaning','Study a set of '+VOC_SET+' the vocabulary-bee way — hear the word, guess the meaning, flip the card. Then check yourself: score 80% and the next set of new words unlocks, or revise the ones you missed first. Vocabulary levels up on its own — your spelling levels are separate.',
-      `<button data-act="wqStart" data-arg="vocab" style="padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('target',14,2.4)} Vocabulary round →</button>`)}
+    ${pageHead('Study Cards','word → meaning','Study a set of '+VOC_SET+' the vocabulary-bee way — hear the word, guess the meaning, flip the card. Then check yourself: score 80% and the next set of new words unlocks, or revise the ones you missed first. Vocabulary levels up on its own — your spelling levels are separate.',
+      `<button data-act="wqStart" data-arg="vocab" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('target',14,2.4)} Meanings round →</button>`,'openLore',hubNameOf('lore')||'Word Lore','')}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
       ${deckBtn('mix','✨ My level mix','20 fresh words from your list, at your level')}
       ${deckBtn('easy','🌱 Easy','genuinely easy words — a friendly warm-up')}
@@ -781,7 +782,7 @@ function viewExplore(){ const c=active(); ensureLists(c); const S=state;
   const cAll=(S.conceptData||[]); const cDone=cAll.filter(ch=>conceptStat(ch).done).length;
   /* every number on a tile comes from SB_COUNT or the live data — none is typed (audit v4 H2);
      a collection still on its way shows no number rather than a guess */
-  const tTxt=countTxt('trivia'); const themeN=themeDefs().length; const mine=myThemes().length;
+  const themeN=themeDefs().length; const mine=myThemes().length;
   const qTxt=countTxt('quotes'), fTxt=countTxt('idioms');
   const tile=(o)=>`<button data-act="${o.act}" ${o.arg?`data-arg="${escA(o.arg)}"`:''} class="lib-tile${o.lock?' lib-locked':''}"${o.lock?' aria-label="Locked — included with the Regional Speller plan"':''}>
       <span class="lib-art"><img src="app-art/${o.img}.webp" alt="" loading="lazy" decoding="async">
@@ -796,19 +797,11 @@ function viewExplore(){ const c=active(); ensureLists(c); const S=state;
     tile({act:'setNav',arg:'themes',img:'lib-themes',kick:'Families',title:'Theme Journeys',
       blurb:'Words grouped by subject, or by the language they came from.',
       c:'#C8451B',stat:mine?(mine+' picked'):(themeN?themeN+' families':'')}),
-    tile({act:'openVocab',img:'lib-vocab',kick:'Meaning',title:'Vocabulary',
-      blurb:'Word to meaning, vocabulary-bee style.',
-      c:'#0A6B5D',cta:'Study'}),
     tile({act:'setNav',arg:'figurative',img:'lib-figurative',kick:'Sayings',title:'Idioms & Similes',
       blurb:(fTxt?fTxt+' phrases':'Phrases')+' and the story behind each one.',c:'#7A2F8C'}),
-    tile({act:'openTrivTrain',img:'lib-trivia',kick:'Cards',title:'Bizzing Trivia',
-      blurb:'Etymology cards by chapter, then the Arcade round.',
-      c:'#A35C0C',ic:'bulb',cta:'Learn',stat:tTxt?tTxt+' questions':''}),   /* #C8791B was 3.38:1 under white (P0.19) */
     tile({act:'openIpaTrain',img:'lib-ipa',kick:'Notation',title:'The Sound Alphabet',
       blurb:'Read IPA, the notation real study lists use.',
       c:'#1C4A96',ic:'volume',cta:'Train'}),
-    tile({act:'openTyping',img:'lib-typing',kick:'Speed',title:'Typing Trainer',
-      blurb:'Touch-type, then race the sixty-second test.',c:'#2A63D6',ic:'pencil',cta:'Practise'}),
     tile({act:'openQuotes',img:'lib-quotes',kick:'Voices',title:'Quotes & Poems',
       blurb:(qTxt?qTxt+' lines':'Lines')+', each with a word and where it comes from.',
       c:'#8A5B00',ic:'quote',cta:'Read'}),
@@ -1625,25 +1618,6 @@ function viewBuilder(){
     <div class="b2-wrap">${rail}${main}</div>
   </div>`;
 }
-/* The drill-down: every card in one state, grouped by chapter, each row jumping to that card. */
-function viewTtList(){ const st=state.ttList; if(!st) return ''; const c=active();
-  const LAB={mastered:['Mastered','#2FA35C','🏆'],tested:['Tested','#E0922E','✍️'],practised:['Practised','#7C5CFF','📖'],revise:['To revise','#C8791B','↓']}[st]||['Cards','#7C5CFF','🃏'];
-  const rows=ttCardsInState(c,st);
-  const body=rows.length?rows.slice(0,400).map(r=>`<button data-act="ttGoCard" data-arg="${escA(r.th+'|'+r.i)}" style="display:flex;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:7px">
-      <span style="flex-shrink:0">${r.e}</span>
-      <span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:650;line-height:1.35;color:var(--text)">${esc(trunc(r.q.q,110))}</span>
-      <span style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px">${esc(r.label)}</span></span>
-      <span style="flex-shrink:0;color:var(--accent);font-weight:800;font-size:12px;align-self:center">→</span></button>`).join('')
-    : `<div style="font-size:13px;color:var(--muted);padding:14px 0">No cards in this state yet.</div>`;
-  return `<div style="position:fixed;inset:0;z-index:132;display:grid;place-items:start center;padding:18px;background:rgba(20,12,4,.55);overflow:auto" data-act="ttListClose">
-    <div data-act="noop" style="background:var(--paper,#fff);border-radius:20px;max-width:640px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(20,10,30,.5);animation:sb-pop .3s ease both;margin:12px 0">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        <span style="font-family:var(--display);font-weight:800;font-size:19px;color:${LAB[1]}">${LAB[2]} ${LAB[0]}</span>
-        <span style="font-size:12.5px;color:var(--muted);font-weight:700">${fmtN(rows.length)} card${rows.length===1?'':'s'}</span>
-        <button data-act="ttListClose" style="margin-left:auto;width:34px;height:34px;border-radius:10px;background:var(--surface2);color:var(--muted);font-weight:800">✕</button></div>
-      ${body}
-      ${rows.length>400?`<div style="font-size:12px;color:var(--muted);font-weight:700;padding:6px 0">Showing the first 400 of ${fmtN(rows.length)}.</div>`:''}
-    </div></div>`; }
 function viewFinder(){ const S=state; const c=active(); const q=S.finderQ||'';
   const total=countTxt('library')||sbOver(((window.SB_DATA||{}).nsf||[]).length);   /* a lookup reaches the whole library, a letter's chunk at a time (P1.12) */
   const loadBtn=(!window.SB_FULL)?`<button data-act="finderLoadFull" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:12px">${S.fullLoading?'Loading the full library…':iconSVG('book',14,2.2)+' Load the whole library — '+countTxt('library')+' words'}</button>`:'';
@@ -2034,151 +2008,6 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
       </div>
     </div></div>`;
 }
-function ttBandNote(c){ c=c||active(); return (+(c.ttLvSel||0)>=1)?'your pick':'matched to age & spelling level'; }
-/* Chapter icon: a drawn sticker from SB_TT_ICON_ART, falling back to the theme's emoji
-   only if the art file is missing. The SVG carries no colour of its own for the ink or
-   the contact shadow — those come from --ico-ink / --ico-shadow, which dusk redefines,
-   so one drawing serves both modes. */
-function ttIcon(th,size){ size=size||30;
-  const art=(window.SB_TT_ICON_ART||{})[th.id];
-  if(!art) return th.e||'🐝';
-  return `<span style="width:${size}px;height:${size}px;display:block" aria-hidden="true">${art.replace('<svg ','<svg width="100%" height="100%" ')}</span>`; }
-/* Inline glyph for headings and chips. Nothing in this screen falls back to an emoji —
-   emoji pick up the system font, which is exactly the "wrong font" the design forbids,
-   and a few (🎚) have no glyph at all on Android and render as tofu. */
-function ttGlyph(art,size){ size=size||16;
-  const svg=(window.SB_ICON_ART&&SB_ICON_ART[art])?SB_ICON_ART(art,{size:size}):'';
-  if(!svg) return '';
-  return `<span style="display:inline-flex;line-height:0;width:${size}px;height:${size}px;vertical-align:-2px;flex-shrink:0" aria-hidden="true">${svg}</span>`; }
-/* Same glyph, but on a pale plate when the chip behind it is filled with its own colour —
-   the art is full-colour and would otherwise sit violet-on-violet. */
-function ttPlate(art,size,on){ const g=ttGlyph(art,size); if(!g) return '';
-  return on?`<span style="display:inline-flex;padding:3px;border-radius:7px;background:rgba(255,255,255,.9)">${g}</span>`:g; }
-/* ---- Per-card study record ----------------------------------------------------------
-   Keyed on the question's own id, not its position, so shuffling the deck never moves a
-   speller's progress onto a different card. Shape: {s:'practised'|'tested'|'mastered', r:0|1}.
-   Older saves stored a bare 1 (meaning "seen"); those read back as 'practised'. */
-const TT_STATES=[['practised','Practised','#7C5CFF','book'],['tested','Tested','#E0922E','target'],['mastered','Mastered','#2FA35C','trophy']];
-/* Every card currently in a given state, across all chapters — the drill-down list. */
-function ttCardsInState(c,st){ const out=[];
-  ttThemes().forEach(th=>{ ttDeck(th.id).forEach((q,i)=>{ const r=ttRec(c,ttKey(q));
-    if(st==='revise'?r.r:(r.s===st)) out.push({q,th:th.id,label:th.label,e:th.e,i}); }); });
-  return out; }
-/* Some questions only make sense with the options in front of you — "Which of these words…"
-   is unanswerable on a bare flashcard. Rather than reword them (which would only cover the
-   phrasings we happened to think of), show the choices on the front of exactly those cards.
-   Recall questions like "What does X mean?" stay option-free, because recognising an answer
-   is a weaker test than retrieving one. */
-const TT_NEEDS_OPTS=/\b(of these|of the following|of them|of the options|listed above|from the list|which one)\b/i;
-function ttOptions(q,i,col){
-  if(!q||!Array.isArray(q.c)||q.c.length<2||!TT_NEEDS_OPTS.test(q.q||'')) return '';
-  // rotate by the card index so the correct answer isn't parked in the same slot every time
-  const n=q.c.length; const r=i%n; const opts=q.c.slice(r).concat(q.c.slice(0,r));
-  const LET=['A','B','C','D','E'];
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:14px;text-align:left">
-    ${opts.map((o,k)=>`<span style="display:flex;align-items:flex-start;gap:7px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--text);font-weight:650">
-      <span style="flex-shrink:0;width:17px;height:17px;border-radius:5px;background:${col};color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:1px">${LET[k]}</span>
-      <span style="min-width:0">${esc(o)}</span></span>`).join('')}
-  </div>`; }
-const TT_COL={animals:'#4F9E6A',bugs:'#E0922E',ocean:'#3D7DF0',space:'#7B52E0',body:'#E8458C',plants:'#3C8455',food:'#F0703C',sports:'#2A63D6',music:'#B14FC4',myth:'#9B59D0',world:'#13A892',history:'#C8901B',science:'#0E8A78',numbers:'#6A47F5',weather:'#36A3D9',machines:'#4A6B8A',art:'#DC5B7E',fest:'#D6453A',story:'#7C5CFF',words:'#C8791B',india:'#E07A18',code:'#3B6FE0',langs:'#0E8A78',explore:'#B8860B',lit:'#8A5BD6',ent:'#E0567A',brands:'#2E8FB8',quotes:'#C8791B',wroots:'#4F9E6A',wbreak:'#2A8FA8',wmeaning:'#7C5CFF',wstories:'#C8791B',eponyms:'#A8763C'};
-function viewTrivTrain(){ const S=state; const c=active(); const t=S.tt; const ths=ttThemes();
-  if(!ths.length) return `<div style="max-width:760px;margin:0 auto">${pageHead('Trivia Training','','')}${hiveLoader('loading the question bank…')}</div>`;
-  // this level's cards are still on the wire — say so rather than drawing empty chapters
-  if(S.ttLoading||S.ttLoadErr){ const lv=ttBand(c); const LVN=['','Starter','Easy','Medium','Hard','Champion'];
-    const n=((window.SB_TRIVIA||{}).byLevel||{})[lv]||0;
-    return `<div style="max-width:760px;margin:0 auto">
-      ${pageHead('Know the World of Words','trivia training','')}
-      <div class="sb-card" style="text-align:center;padding:34px 20px">
-        <div style="width:56px;height:64px;margin:0 auto 12px">${mascotSVG(S.ttLoadErr?'oops':'think')}</div>
-        <div style="font-family:var(--display);font-weight:800;font-size:17px;margin-bottom:6px">${S.ttLoadErr?'Couldn’t load those cards':'Fetching your Level '+lv+' cards…'}</div>
-        <div style="font-size:13px;color:var(--muted);font-weight:650;line-height:1.5">${S.ttLoadErr
-          ?'Check that trivia-q'+lv+'.js sits beside index.html, then try again.'
-          :(n?fmtN(n)+' questions at '+LVN[lv]+' level — ':'')+'this happens once per level.'}</div>
-        ${S.ttLoadErr?`<button data-act="openTrivTrain" class="sb-lift" style="margin-top:14px;padding:10px 18px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:13px">Try again</button>`:''}
-      </div></div>`; }
-  // ---------- chapter grid ----------
-  if(!t){
-    const seen=c.ttSeen||{};
-    const wordThemes=['wroots','wbreak','wmeaning','wstories','eponyms'];
-    const card=(th)=>{ const deck=ttDeck(th.id); if(!deck.length) return '';
-      const col=TT_COL[th.id]||'#7C5CFF'; const st=ttChapterStats(c,th.id);
-      return `<button class="sb-lift" data-act="ttChapter" data-arg="${escA(th.id)}" style="text-align:left;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--sh-rest);display:flex;flex-direction:column;gap:7px">
-        <span style="display:flex;align-items:center;gap:9px"><span style="width:38px;height:38px;flex-shrink:0;border-radius:11px;background:color-mix(in srgb,${col} 16%,transparent);display:grid;place-items:center;font-size:20px">${ttIcon(th,30)}</span>
-          <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:14px;line-height:1.15">${esc(th.label)}</span>
-          <span style="display:block;font-size:11.5px;color:var(--muted);font-weight:700">${fmtN(deck.length)} cards${st.touched?' · '+st.touched+' studied':''}</span></span></span>
-        ${ttBar(st,5)}
-        ${st.touched?`<span style="display:flex;gap:9px;font-size:10.5px;font-weight:800;align-items:center"><span style="color:#2FA35C;display:inline-flex;align-items:center;gap:3px">${ttGlyph('trophy',13)}${st.mastered}</span><span style="color:#E0922E;display:inline-flex;align-items:center;gap:3px">${ttGlyph('target',13)}${st.tested}</span><span style="color:#7C5CFF;display:inline-flex;align-items:center;gap:3px">${ttGlyph('book',13)}${st.practised}</span>${st.revise?`<span style="color:var(--treasure-deep,#8A5B00);margin-left:auto">↓ ${st.revise}</span>`:''}</span>`:''}</button>`; };
-    const grid=(ids)=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:11px">${ids.map(id=>{const th=ths.find(x=>x.id===id); return th?card(th):'';}).join('')}</div>`;
-    const wordIds=wordThemes.filter(id=>ths.some(x=>x.id===id));
-    const otherIds=ths.map(x=>x.id).filter(id=>wordIds.indexOf(id)<0);
-    const bandNow=ttBand(c); const LVN=['','Starter','Easy','Medium','Hard','Champion'];
-    const total=ths.reduce((a,th)=>a+ttDeck(th.id).length,0);
-    const studied=Object.values(seen).reduce((a,b)=>a+b,0);
-    const bchip=(n,lab,on)=>`<button data-act="ttSetBand" data-arg="${n}" title="${n?'Study level '+n+' — '+LVN[n]:'Match my age & spelling level automatically'}" style="padding:7px 11px;border-radius:9px;font-weight:800;font-size:12px;border:1.5px solid ${on?'var(--accent)':'var(--line)'};background:${on?'var(--accent)':'var(--surface2)'};color:${on?'#fff':'var(--muted)'}">${lab}</button>`;
-    const bandStrip=`<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:2px 0 14px;box-shadow:var(--sh-rest)">
-      <span style="font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:6px">${ttGlyph('sliders',16)}Level ${bandNow} · ${LVN[bandNow]}</span>
-      <span style="font-size:11.5px;color:var(--muted);font-weight:700">${ttBandNote(c)}</span>
-      <span style="margin-left:auto;display:inline-flex;gap:5px;flex-wrap:wrap">${bchip(0,'Auto',!(+(c.ttLvSel||0)))}${[1,2,3,4,5].map(n=>bchip(n,'L'+n,+(c.ttLvSel||0)===n)).join('')}</span></div>`;
-    return `<div style="max-width:860px;margin:0 auto">
-      ${pageHead('Know the World of Words','trivia training · '+fmtN(total)+' cards at your level','Your own pace — no timer, no score.',
-        studied?`<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${ttGlyph('book',15)}${fmtN(studied)} cards studied</span>`:'')}
-      ${bandStrip}
-      ${wordIds.length?`<div style="font-family:var(--display);font-weight:800;font-size:15px;margin:2px 2px 9px;display:flex;align-items:center;gap:7px">${ttGlyph('bee',18)}Word chapters <span style="font-size:12px;color:var(--muted);font-weight:700">— built from the spelling library</span></div>${grid(wordIds)}`:''}
-      <div style="font-family:var(--display);font-weight:800;font-size:15px;margin:18px 2px 9px;display:flex;align-items:center;gap:7px"><span style="width:18px;height:18px;flex-shrink:0">${ttIcon({id:'world'},18)}</span>World chapters</div>${grid(otherIds)}
-      <button data-act="openTrivia" class="sb-lift" style="width:100%;text-align:left;margin-top:16px;border-radius:16px;padding:15px 17px;background:linear-gradient(135deg,#F0A93C,#DC7A18);color:#fff;display:flex;align-items:center;gap:13px;box-shadow:var(--sh-rest)">
-        <span style="width:30px;height:30px;flex-shrink:0;display:inline-flex">${(window.SB_ICON_ART&&SB_ICON_ART.arcade)?SB_ICON_ART('arcade',{size:30}):''}</span><span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:16px">Ready to play?</span>
-        <span style="display:block;font-size:12.5px;opacity:.92">Take what you've studied into ${esc(hubNameOf('hive')||'the quiz')}${hubNameOf('lore')?' or '+esc(hubNameOf('lore')):''} on the Play tab.</span></span><span style="font-weight:800">→</span></button>
-    </div>`; }
-  // ---------- flip-card deck ----------
-  const th=ths.find(x=>x.id===t.th)||ths[0]; const deck=ttDeck(t.th); const col=TT_COL[t.th]||'#7C5CFF';
-  if(!deck.length) return `<div style="max-width:640px;margin:0 auto">${backPill('ttBack','Chapters',null)}${beeEmpty('think','No cards in this chapter yet.')}</div>`;
-  const i=Math.min(t.i||0, deck.length-1); const q=deck[i]; const LVL=['','Starter','Easy','Medium','Hard','Champion'];
-  const face=t.flip
-    ? `<div style="animation:sb-pop .28s ease both">
-        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${col};margin-bottom:7px">Answer</div>
-        <div style="font-family:var(--display);font-weight:800;font-size:clamp(19px,4.4vw,25px);line-height:1.25;color:var(--text)">${esc(q.c[0])}</div>
-        ${q.f?`<div style="margin-top:14px;text-align:left;background:var(--surface2);border-radius:13px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--text)"><span style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:5px">${ttGlyph('bulb',13)}Did you know</span>${esc(q.f)}</div>`:''}</div>`
-    : `<div style="font-family:var(--display);font-weight:800;font-size:clamp(18px,4.2vw,23px);line-height:1.35;color:var(--text)">${esc(q.q)}</div>
-       ${ttOptions(q,i,col)}
-       <div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:14px">Tap the card to reveal the answer</div>`;
-  const rec=ttRec(c, ttKey(q)); const cst=ttChapterStats(c, t.th);
-  const stateChips=TT_STATES.map(([k,lab,scol,em])=>{ const on=rec.s===k;
-    return `<button data-act="ttMark" data-arg="${k}" title="Mark this card as ${lab.toLowerCase()}" style="flex:1;min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:11px;font-weight:800;font-size:12.5px;border:1.5px solid ${on?scol:'var(--line)'};background:${on?scol:'var(--surface2)'};color:${on?'#fff':'var(--muted)'}">${ttPlate(em,15,on)} ${lab}${on?' ✓':''}</button>`; }).join('')
-    +`<button data-act="ttRevise" title="Add this card to your revision pile" style="flex:1;min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:11px;font-weight:800;font-size:12.5px;border:1.5px solid ${rec.r?'var(--treasure,#F0B429)':'var(--line)'};background:${rec.r?'var(--treasure,#F0B429)':'var(--surface2)'};color:${rec.r?'#5a3d00':'var(--muted)'}">${ttPlate('list',15,rec.r)} Revise${rec.r?' ✓':''}</button>`;
-  return `<div style="max-width:640px;margin:0 auto">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-      ${backPill('ttBack','Chapters',null)}
-      <span style="font-family:var(--display);font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:7px"><span style="width:22px;height:22px;flex-shrink:0">${ttIcon(th,22)}</span>${esc(th.label)}</span>
-      <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:${col}22;color:${col};font-weight:800;font-size:11px">L${ttBand(c)} · ${LVL[ttBand(c)]}</span>
-      <span style="margin-left:auto;font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);font-weight:700">${i+1} / ${fmtN(deck.length)}</span></div>
-    <!-- two progress bars: where you are in the deck, and how much of the set you have learned -->
-    <div style="margin-bottom:12px">
-      <div style="height:6px;border-radius:99px;background:var(--tint-deep,var(--surface2));overflow:hidden;margin-bottom:6px"><div style="height:100%;background:${col};width:${((i+1)/deck.length*100).toFixed(2)}%"></div></div>
-      ${ttBar(cst,6)}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;font-size:11px;font-weight:800;color:var(--muted)">
-        <span>Card ${i+1} of ${fmtN(deck.length)}</span>
-        <span style="margin-left:auto;display:inline-flex;gap:9px">
-          <span style="color:#2FA35C;display:inline-flex;align-items:center;gap:4px">${ttGlyph('trophy',14)}${cst.mastered}</span><span style="color:#E0922E;display:inline-flex;align-items:center;gap:4px">${ttGlyph('target',14)}${cst.tested}</span><span style="color:#7C5CFF;display:inline-flex;align-items:center;gap:4px">${ttGlyph('book',14)}${cst.practised}</span>${cst.revise?`<span style="color:var(--treasure-deep,#8A5B00)">↓ ${cst.revise}</span>`:''}
-        </span></div>
-    </div>
-    <button data-act="ttFlip" data-swipe="triv" style="touch-action:pan-y pinch-zoom;width:100%;text-align:center;background:var(--paper,var(--bg2));border:2px solid ${t.flip?col:'var(--line)'};border-radius:20px;padding:26px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--sh-rest);cursor:pointer">
-      <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px">
-        <span style="font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:${col};padding:3px 10px;border-radius:99px">${LVL[q.lv||3]||'Medium'}</span></div>
-      ${face}</button>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${stateChips}</div>
-    <!-- a d-pad: back out of the card into the deck, up for the card before, down to revise,
-         forward for the next one. The same four arrow keys drive it. -->
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button data-act="ttNav" data-arg="-1" title="Previous card (←)" style="padding:12px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:15px">← Back</button>
-      <button data-act="ttBack" title="Back into the deck of chapters (↑)" style="padding:12px 15px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">↑ Deck</button>
-      <button data-act="ttFlip" title="Reveal the answer (↓ or space)" style="padding:12px 15px;border-radius:12px;font-weight:800;font-size:14px;border:1.5px solid ${t.flip?col:'var(--line)'};background:${t.flip?'color-mix(in srgb,'+col+' 14%,var(--surface2))':'var(--surface2)'};color:${t.flip?col:'var(--muted)'}">↓ ${t.flip?'Hide':'Reveal'}</button>
-      <button data-act="ttSay" title="Read the question aloud" style="padding:12px 15px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800">${iconSVG('volume',17)}</button>
-      <button data-act="ttShuffle" title="Jump to a random card" style="padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center">${ttGlyph('retry',17)}</button>
-      <button data-act="ttNav" data-arg="1" title="Next card (→)" style="flex:1;min-width:96px;padding:12px 17px;border-radius:12px;background:${col};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next →</button></div>
-    <button data-act="ttPlay" data-arg="${escA(t.th)}" class="sb-lift" style="width:100%;text-align:left;margin-top:13px;border-radius:14px;padding:13px 15px;background:linear-gradient(135deg,#F0A93C,#DC7A18);color:#fff;display:flex;align-items:center;gap:11px">
-      <span style="width:24px;height:24px;flex-shrink:0;display:inline-flex">${(window.SB_ICON_ART&&SB_ICON_ART.arcade)?SB_ICON_ART('arcade',{size:24}):''}</span><span style="min-width:0;flex:1;font-weight:800;font-size:14px">Play this chapter in the Arcade →</span></button>
-  </div>`; }
-
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrLib) */
 Object.assign(app, {
   // ----- Idioms & Sayings browser -----
@@ -2247,30 +2076,6 @@ Object.assign(app, {
     const w=(state.vocWords||[])[state.vocIdx]; if(w) setTimeout(()=>say(w.w),150); },
   itMode:(m)=>{ if(m==='learn'){ set({it:{mode:'learn'}}); return; } const it=itBuild(m); if(!it){ flash('The sound data has not loaded yet'); return; } set({it}); },
   itSayWord:(w)=>say(w),
-  // level picker on the training hub: 0 = automatic, 1–5 pin a band
-  ttSetBand:(n)=>{ const c=active(); c.ttLvSel=(+n>=1&&+n<=5)?+n:0; save();
-    const lv=ttBand(c); const ready=ttLevelReady(lv);
-    set({tt:null, ttLoading:!ready, ttLoadErr:false});
-    if(!ready) ttNeed(lv,(ok)=>{ state.ttLoading=false; state.ttLoadErr=!ok; render(); }); },
-  ttShuffle:()=>{ const t=state.tt; if(!t) return; const deck=ttDeck(t.th); if(deck.length<2) return;
-    let i=t.i; while(i===t.i) i=Math.floor(Math.random()*deck.length); t.i=i; t.flip=false; render(); },
-  ttListClose:()=>set({ttList:null}),
-  ttGoCard:(arg)=>{ const p=String(arg||'').split('|'); if(p.length<2) return;
-    set({ttList:null, nav:'trivtrain', screen:'app', tt:{th:p[0], i:parseInt(p[1],10)||0, flip:false}}); },
-  ttSay:()=>{ const t=state.tt; if(!t) return; const q=ttDeck(t.th)[t.i||0]; if(q){ try{ say(q.q,0.95); }catch(e){} } },
-  // Mark where this card stands: practised → tested → mastered. Tapping the current state clears it.
-  ttMark:(st)=>{ const t=state.tt; if(!t) return; const c=active(); const q=ttDeck(t.th)[t.i||0]; const k=ttKey(q); if(!k) return;
-    const rec=ttRec(c,k); rec.s=(rec.s===st)?'':st; ttPut(c,k,rec);
-    if(rec.s==='mastered'){ try{ sfx('win'); burstConfetti(40); }catch(e){} }
-    save(); render(); },
-  // The down key is "put this one in my revision pile".
-  ttRevise:()=>{ const t=state.tt; if(!t) return; const c=active(); const q=ttDeck(t.th)[t.i||0]; const k=ttKey(q); if(!k) return;
-    const rec=ttRec(c,k); rec.r=rec.r?0:1; ttPut(c,k,rec); save();
-    flash(rec.r?'↓ Added to your revision pile':'Removed from revision'); render(); },
-  // hand the speller straight to the Arcade, pre-tuned to this chapter's theme
-  /* a studied chapter goes to play in its own hub: word chapters to Word Lore, the rest to Hive Mind's Classic on that theme */
-  ttPlay:(th)=>{ const w={wroots:1,wbreak:1,wstories:1,eponyms:1,words:1,wmeaning:1}; if(w[th]){ app.openTrivia(th); return; }
-    try{ const c=active(); (c.qzHive=c.qzHive||{}).ths=[th]; }catch(e){} app.openHive('classic'); },
   tyStart:(id)=>{ tyStop(); const l=TY_LESSONS.find(x=>x.id===id)||TY_LESSONS[0];
     state.ty={mode:'lesson', lesson:l.id, title:l.name, tip:l.tip, seq:tySeqFor(l), pos:0, typed:0, errors:0, startT:0, done:false};
     set({nav:'typing', screen:'app'}); app._tyArm(); },
@@ -2284,6 +2089,7 @@ Object.assign(app, {
     window.addEventListener('keydown', window._tyH, true); },
   tyTap:(ch)=>{ tyProcess(ch); },
   tyExit:()=>{ tyStop(); set({ty:null, nav:'typing'}); },
+  tyBlast:()=>{ tyStop(); state.ty=null; app.openGames(); lazyNeed('scrGames',()=>app.playCard('typeBlaster')); },   /* back to the game these lessons belong to: its start card, over Explore */
   finderQ:(v)=>{ state.finderQ=v||''; state.finderSel=null; render(); },
   finderBack:()=>set({finderSel:null}),
   finderLoadFull:()=>loadFullLibrary(()=>{}),
@@ -2364,7 +2170,7 @@ Object.assign(app, {
     if(t==='cards'||t==='practice'||t==='vocab') state.trainPref=t;
     if(t==='cards'){ app.selectList(themeKey(id)); return; }
     if(t==='practice'){ app.themePractice(id); return; }
-    if(t==='vocab'){ if(!gateFeature('trainTools','Vocab practice')) return;
+    if(t==='vocab'){ if(!gateFeature('trainTools','Study Cards')) return;
       set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); app.vocDeck('th:'+id); return; }
     set({themeTab:t}); },
   themePractice:(id)=>{ const c=active(); ensureLists(c); const key=themeKey(id); const t=themeOf(id); if(!t) return;

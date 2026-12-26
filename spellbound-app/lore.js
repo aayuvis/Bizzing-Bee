@@ -1,12 +1,12 @@
-/* lore.js — WORD LORE and HIVE MIND, the two trivia hubs (games spec §4.3, §4.4, 4 Oct 2026).
+/* lore.js — WORD LORE, the hub of word knowledge (games spec §4.3, 4 Oct 2026).
 
-   Owner decision 3: Bee Trivia splits in two, with distinct names and distinct art — word trivia
-   (Word Lore) and general knowledge (Hive Mind). Bizzillionaire is Word Lore's Ladder; Word Quiz's
-   meaning, origin and idiom rounds are Word Lore's Meanings, Origins and Idioms & Similes.
+   What a word means, where it comes from, how it is built. Seven quiz modes, and STUDY CARDS: the vocabulary cards
+   that were a Library page of their own until 25 Dec 2026 (owner: "merge vocab and word lore"); that page is still
+   app3-library.js viewVocab, and its door is here. The general-knowledge hub, Hive Mind, moved to another app the same day.
 
    Lazy: boot-lazy's `quizhubs` group (this file + saga2 for the shared stage kit), opened at the
-   door by app.openLore / app.openHive (app3.js). Routes #/lore[/<mode>] and #/hive[/<mode>]
-   (family-shell.js). Hub names come from SB_HUB_NAMES and are never typed into copy.
+   door by app.openLore (app3.js). Routes #/lore[/<mode>] (family-shell.js). The hub's name comes
+   from SB_HUB_NAMES and is never typed into copy.
 
    The rules every mode keeps (spec §1.5–§1.7, §6):
      · ONE question shape (q.prompt, q.opts, q.ans, q.fact): keys 1–4 pick, Enter continues;
@@ -17,13 +17,13 @@
        Ladder per rung from the fourth. Two-option items never pay and never count;
      · the clock counts FIRST-TRY rights only (road to 4.5, P1.20): a miss costs 2 s and the question
        comes back three on, options turned, until it is right (three times at most) — practice that never counts or pays (againQ);
-     · SB_LEVEL.after(key, pct) once at the end of every round, key 'lore/<mode>' / 'hive/<mode>';
+     · SB_LEVEL.after(key, pct) once at the end of every round, key 'lore/<mode>';
      · no run counts anywhere (Bee Trivia's streak flash is gone); the card shows a best, not a tally. */
 (function () {
   'use strict';
   const W = window;
   /* the defaults the family names would have if SB_HUB_NAMES were missing — never shown when it is set */
-  const DEF_NAME = { lore: 'Word Lore', hive: 'Hive Mind' };
+  const DEF_NAME = { lore: 'Word Lore' };
   const hubName = (h) => (W.SB_HUB_NAMES && W.SB_HUB_NAMES[h]) || DEF_NAME[h];
   const T = () => (W.SB_TRIVIA || { themes: [], questions: [] });
 
@@ -36,30 +36,24 @@
       { id: 'idioms', title: 'Idioms & Similes', ic: 'bulb', promise: () => { const n = cnt('idioms'); return (n ? n + ' sayings' : 'Sayings') + ' and similes.'; } },
       { id: 'ladder', title: 'Ladder', ic: 'steps', promise: () => 'Twelve rungs, three lifelines.' },
       { id: 'squares', title: 'Squares', ic: 'grid', promise: () => 'A 3×3 board of word themes.' },
-      { id: 'clock', title: 'Against the Clock', ic: 'timer', promise: () => 'Sixty seconds of word questions.' }],
-    hive: [
-      { id: 'classic', title: 'Classic', art: 'space', promise: () => 'Ten questions, and a fact with every answer.' },
-      { id: 'squares', title: 'Squares', art: 'animals', promise: () => 'Nine themes on a 3×3 board, line by line.' },
-      { id: 'clock', title: 'Against the Clock', art: 'science', promise: () => 'Sixty seconds of general knowledge.' }] };
+      { id: 'clock', title: 'Against the Clock', ic: 'timer', promise: () => 'Sixty seconds of word questions.' },
+      /* the vocabulary cards: a page, not a round — no level of its own, and it comes with the family plan */
+      { id: 'study', title: 'Study Cards', ic: 'vocab', promise: () => 'Learn a set of words, then check them.', door: () => app.openVocab(), plan: 'trainTools' }] };
   const modeOf = (h, id) => (MODES[h] || []).find((m) => m.id === id) || null;
   const modeOn = (h, id) => { const m = modeOf(h, id); return !!m && (!m.gate || !!m.gate()); };
   const cnt = (k) => { try { return W.countTxt ? countTxt(k) : ''; } catch (e) { return ''; } };
 
-  /* Bee Trivia's word themes are Word Lore's; every other theme is general knowledge (Hive Mind). */
-  const WORD_TH = { words: 1, eponyms: 1, wroots: 1, wbreak: 1, wmeaning: 1, wstories: 1 };
   const ROOT_TH = ['wroots', 'wbreak', 'wstories', 'eponyms'];
-  const generalThemes = () => T().themes.filter((t) => !WORD_TH[t.id]).map((t) => t.id);
   const themeLabel = (id) => { const t = T().themes.find((x) => x.id === id); return t ? t.label : id; };
   /* Word Lore's Squares and Clock draw from these word themes (meanings and sayings are built here) */
   const LORE_SQ = [['meanings', 'Meanings'], ['wroots', 'Roots'], ['wbreak', 'Word parts'], ['wstories', 'Word stories'],
     ['eponyms', 'Named after'], ['words', 'Word wizardry'], ['idioms', 'Idioms'], ['similes', 'Similes']];
 
   /* ------------------------------------------------------------------ per child */
-  function rec(h) { const c = active(); const k = h === 'hive' ? 'qzHive' : 'qzLore';
-    const r = c[k] || (c[k] = {}); r.best = r.best || {}; r.seen = r.seen || {}; return r; }
+  function rec(h) { const c = active(); const r = c.qzLore || (c.qzLore = {}); r.best = r.best || {}; r.seen = r.seen || {}; return r; }
   function seenIds() { const c = active(); return new Set(c.qzSeen || []); }
   function markSeen(ids) { try { const c = active(); c.qzSeen = (c.qzSeen || []).concat(ids.filter(Boolean)); if (c.qzSeen.length > 1500) c.qzSeen = c.qzSeen.slice(-1100); } catch (e) {} }
-  /* bests live in the household's SB_BESTS under the ledger's keys (lore/<mode>, hive/<mode>; store step
+  /* bests live in the household's SB_BESTS under the ledger's keys (lore/<mode>; store step
      v11 carried Bee Trivia's, Word Quiz's and the clock's there) — {right, of}; of is null on the clock */
   function bestOf(h, m) { try { if (W.SB_BESTS) { const b = SB_BESTS.get(lkey(h, m)); return b ? { r: b.right, n: b.of } : null; } } catch (e) {} const b = rec(h).best[m]; return b || null; }
   function bestTxt(h, m) { const b = bestOf(h, m); if (!b) return '';
@@ -77,7 +71,7 @@
   function levelOf(h, m) { try { return LV() ? LV().get(lkey(h, m)) : 'auto'; } catch (e) { return 'auto'; } }
   function chip(h, m) { try { return LV() && LV().chip ? LV().chip(lkey(h, m), m && modeOf(h, m) ? modeOf(h, m).title : '') : ''; } catch (e) { return ''; } }
   const LVL_NAME = { auto: 'Auto', easy: 'Easy', medium: 'Medium', hard: 'Hard', champ: 'Champ' };
-  /* trivia shard level 1–5 for this mode's level: Auto is the trivia band (ttBand); the others step from it */
+  /* the bank's level 1–5 for this mode's level: Auto is the child's own (ttBand); the others step from it */
   function trivLv(h, m) { let b = 3; try { b = W.ttBand ? ttBand(active()) : 3; } catch (e) {}
     const L = levelOf(h, m);
     return L === 'easy' ? Math.max(1, b - 1) : L === 'hard' ? Math.min(5, b + 1) : L === 'champ' ? Math.min(5, b + 2) : b; }
@@ -152,7 +146,7 @@
     const out = picked.concat(later).slice(0, n).map(([w, peers], i) => meaningQ(w, peers, dirs ? dirs[i % dirs.length] : (i % 2 ? 'm2w' : 'w2m')));
     return sample(out); }
 
-  /* ---- trivia items (Roots, Hive Mind, the board and the clock) ---- */
+  /* ---- the question bank (Roots, the board, the ladder and the clock): trivia-q1.js … q5.js, one file a level ---- */
   const QUOTED = /[“"]([A-Za-z][A-Za-z' -]*)[”"]/g;
   function quotedWords(q) { const out = []; let m; QUOTED.lastIndex = 0; while ((m = QUOTED.exec(q.q || ''))) out.push(m[1]); return out; }
   function safeTriv(q) {
@@ -240,13 +234,15 @@
   const needLazy = (g) => (done) => { try { if (W.lazyNeed) lazyNeed(g, () => done()); else done(); } catch (e) { done(); } };
 
   /* ------------------------------------------------------------------ state */
-  /* state.qz = { hub, mode, phase: 'loading'|'intro'|'play'|'done'|'empty', … } — ONE live round */
+  /* state.qz = { hub, mode, phase: 'loading'|'play'|'done'|'empty', … } — ONE live round */
   const G = () => state.qz;
   function stopClock(g) { try { if (g && g.loop) { g.loop.stop(); g.loop = null; } } catch (e) {} }
   function open(h, mode) { const o = G(); if (o) { o.phase = o.phase === 'play' ? 'left' : o.phase; dropMiss(o); dropKeys(o); } stopClock(o); stopAud();
     if (mode && !modeOn(h, mode)) mode = null;
+    const M = mode && modeOf(h, mode); if (M && M.door) { state.qz = { hub: h, mode: null, phase: 'hub' }; M.door();
+      if (state.nav === 'vocab') { const r = rec(h); r.last = mode; r.seen[mode] = 1; } else set({ nav: h, screen: 'app', conceptSel: null, game: null }); return; }   // a door the plan holds shut was not played
     state.qz = { hub: h, mode: null, phase: 'hub' };
-    try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {})[h] = h === 'lore' ? (id) => app.openLore(id) : (id) => app.openHive(id); } catch (e) {}
+    try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {})[h] = (id) => app.openLore(id); } catch (e) {}
     if (mode) { start(h, mode); return; }
     set({ nav: h, screen: 'app', conceptSel: null, game: null }); }
 
@@ -261,10 +257,6 @@
          quick enough to be here before it lands waits for it; they were told there were not enough questions at their level */
       if (g.phase === 'empty' && !g.more && W.SB_LAZY && !SB_LAZY.ready('words2')) { g.more = 1; g.phase = 'loading'; SB_LAZY.need('words2', go(fn)); }
       if (G() === g) { render(); afterStart(g); } };
-    if (h === 'hive') {
-      if (m === 'squares') { needAll([needTriv(lv)], go(() => buildSquares(g, lv))); return; }
-      g.phase = 'intro'; g.ths = (rec(h).ths || []).filter((id) => generalThemes().indexOf(id) >= 0);
-      needAll([needTriv(lv)], go(() => {})); return; }
     if (m === 'meanings') { needAll([needLazy('sents')], go(() => setQs(g, meaningRound(h, m, 10)))); return; }
     if (m === 'roots') { needAll([needTriv(lv), needLazy('sents')], go(() => setQs(g, trivDraw(ROOT_TH, lv, 10, true).map(fromTriv)))); return; }
     if (m === 'origins') { needAll([needLazy('lore')], go(() => { const P = pool(h, m), on = new Set(P.map((w) => w.w));   /* a language with few words at this level gives those few: the door would top it up from easier steps */
@@ -279,10 +271,8 @@
 
   /* ---- the board ---- */
   function buildSquares(g, lv) { const h = g.hub, m = g.mode; const cache = {}; let cells = [];
-    if (h === 'hive') { const ths = sample(generalThemes(), 9);
-      cells = ths.map((th) => { const q = trivDraw([th], lv, 1)[0]; return q ? { th, label: themeLabel(th), q: fromTriv(q), st: 0 } : null; }).filter(Boolean); }
-    else { const order = sample(LORE_SQ.concat([LORE_SQ[0]]));
-      cells = order.map(([th, label]) => { const q = loreItem(h, m, th, lv, cache); return q ? { th, label, q, st: 0 } : null; }).filter(Boolean); }
+    const order = sample(LORE_SQ.concat([LORE_SQ[0]]));
+    cells = order.map(([th, label]) => { const q = loreItem(h, m, th, lv, cache); return q ? { th, label, q, st: 0 } : null; }).filter(Boolean);
     if (cells.length < 9) { g.phase = 'empty'; return; }
     markSeen(cells.map((x) => x.q.id)); g.cells = cells; g.sel = null; g.lines = 0; g.n = 9; g.phase = 'play'; }
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -318,9 +308,8 @@
   /* ---- the clock: real time, a wrong pick costs 2 s, and the clock holds while a miss is up ---- */
   const CLOCK_MS = 60000;
   function buildClock(g, lv) { const h = g.hub; let qs = [];
-    if (h === 'hive') qs = trivDraw(g.ths && g.ths.length ? g.ths : generalThemes(), lv, 60).map(fromTriv);
-    else { const cache = {}; const ths = ['meanings', 'wroots', 'wbreak', 'wstories', 'eponyms', 'words', 'idioms', 'similes'];
-      for (let i = 0; i < 48; i++) { const q = loreItem(h, g.mode, ths[i % ths.length], lv, cache); if (q) qs.push(q); } qs = sample(qs); }
+    const cache = {}; const ths = ['meanings', 'wroots', 'wbreak', 'wstories', 'eponyms', 'words', 'idioms', 'similes'];
+    for (let i = 0; i < 48; i++) { const q = loreItem(h, g.mode, ths[i % ths.length], lv, cache); if (q) qs.push(q); } qs = sample(qs);
     if (qs.length < 10) { g.phase = 'empty'; return; }
     markSeen(qs.slice(0, 30).map((q) => q.id)); g.qs = qs; g.left = CLOCK_MS; g.phase = 'play'; }
   function fmtT(ms) { return Math.max(0, Math.ceil(ms / 1000)) + 's'; }
@@ -352,9 +341,7 @@
   /* Pay only above chance, and as the answers come: nothing until the round holds 6 right (and 60% in a
      timed run), then the backlog at once and one per right after. The ledger change is what the result
      card prints, so the card can never promise a coin the wallet did not get (T6). */
-  const hivePays = () => W.SB_HIVE_PAY !== false;
-  function owed(g) { if (g.hub === 'hive' && !hivePays()) return 0;
-    if (g.mode === 'origins') return g.spelled || 0;
+  function owed(g) { if (g.mode === 'origins') return g.spelled || 0;
     if (g.mode === 'ladder') return g.rung >= 4 ? g.rung : 0;
     /* the clock has no fixed length, so a lucky early run must not count: while it runs, coins wait for 15
        answers at 60%; when time is up, 6 right at 60% is enough (a slow reader is not a guesser) */
@@ -377,9 +364,8 @@
      off), a calm shake on the option missed, a pop on the option got, a question card that flips in and a round's end that
      lands — classes drawn only while their moment is fresh (SGUI.fresh), and all of it off under Reduce motion (saga2.css).
      NEVER FOR A RUN: the same sting and the same pop for the first right answer and the tenth; nothing here reads the log. */
-  const GAME = (g) => (g && g.hub === 'hive') ? 'hive' : 'lore';
   const fresh = (at, ms) => !!at && Date.now() - at < (ms || 650);
-  function ding(g, ok) { g.fx = Date.now(); if (W.SGUI && SGUI.ding) SGUI.ding(GAME(g), ok); else { try { sfx(ok ? 'correct' : 'wrong'); } catch (e) {} } }
+  function ding(g, ok) { g.fx = Date.now(); if (W.SGUI && SGUI.ding) SGUI.ding('lore', ok); else { try { sfx(ok ? 'correct' : 'wrong'); } catch (e) {} } }
   function againQ(q) { const n = q.opts.length; return Object.assign({}, q, { again: (q.again | 0) + 1, opts: q.opts.slice(1).concat(q.opts.slice(0, 1)), ans: (q.ans + n - 1) % n }); }
   function grade(g, q, i) { const ok = i === q.ans; g.picked = i;
     if (q.again) { g.log.push({ th: q.th, ok, again: 1 }); ding(g, ok); return ok; }   // a comeback: practice, never a first try
@@ -410,7 +396,6 @@
   function dropKeys(g) { if (g && g.keys) { try { g.keys.destroy(); } catch (e) {} g.keys = null; } }
   function cont() { const g = G(); if (!g) return; dropMiss(g);
     if (g.phase === 'done') { start(g.hub, g.mode); return; }
-    if (g.phase === 'intro') { begin(); return; }
     if (g.phase !== 'play') return;
     const q = curQ(g);
     if (q && q.kind === 'origin' && q.stage === 'done') { g.held = false; advance(g); return; }
@@ -471,24 +456,14 @@
     g.pct = pct;
     try { if (LV() && LV().after && g.asked > 0) g.lvl = LV().after(lkey(h, m), Math.round(pct * 100)); } catch (e) {}
     g.coins = (W.earnedSoFar ? earnedSoFar() : g.e0 + g.paid) - g.e0;
-    try { logActivity(h === 'lore' ? 'lore' : 'hive', hubName(h) + ' · ' + modeOf(h, m).title, { done: g.asked, right: g.right, coins: g.coins }, []); } catch (e) {}
+    try { logActivity('lore', hubName(h) + ' · ' + modeOf(h, m).title, { done: g.asked, right: g.right, coins: g.coins }, []); } catch (e) {}
     g.doneAt = Date.now();
     const good = score >= Math.max(1, of * 0.8);
-    if (W.SGUI && SGUI.fanfare) SGUI.fanfare(GAME(g), good); else { try { sfx(good ? 'win' : 'level'); } catch (e) {} }
+    if (W.SGUI && SGUI.fanfare) SGUI.fanfare('lore', good); else { try { sfx(good ? 'win' : 'level'); } catch (e) {} }
     try { if (good) burstConfetti(90); } catch (e) {}
     try { save(); } catch (e) {}
     render(); }
   function leave() { const g = G(); stopClock(g); stopAud(); if (g && g.mode) { open(g.hub, null); return; } try { app.openGames(); } catch (e) { set({ nav: 'games' }); } }
-
-  /* ---- Hive Mind's theme choice (Classic, Clock) ---- */
-  function toggleTh(id) { const g = G(); if (!g || g.phase !== 'intro') return; g.ths = g.ths || [];
-    if (id === 'all') g.ths = []; else { const i = g.ths.indexOf(id); if (i >= 0) g.ths.splice(i, 1); else g.ths.push(id); }
-    rec(g.hub).ths = g.ths.slice(); render(); }
-  function begin() { const g = G(); if (!g || g.phase !== 'intro') return; const lv = trivLv(g.hub, g.mode);
-    try { if (W.ttLevelReady && !ttLevelReady(lv)) { if (!g.waiting) { g.waiting = 1; needTriv(lv)(() => { g.waiting = 0; if (G() === g) begin(); }); } return; } } catch (e) {}
-    if (g.mode === 'clock') buildClock(g, lv);
-    else setQs(g, trivDraw(g.ths && g.ths.length ? g.ths : generalThemes(), lv, 10).map(fromTriv));
-    g.e0 = W.earnedSoFar ? earnedSoFar() : 0; render(); afterStart(g); }
 
   /* ---- sound: the word, the saying, or the question's own clip ---- */
   let _aud = null;
@@ -504,7 +479,6 @@
   const ic = (n, s) => { try { return iconSVG(n, s || 18, 2.3); } catch (e) { return ''; } };
   const KB = ' <span class="sg-kbd" aria-hidden="true">Enter</span>';   // hidden where there is no keyboard (saga2.css)
   function art(h, m, size) { try {
-    if (h === 'hive') { const A = W.SB_TT_ICON_ART || {}; const a = A[m.art]; if (a) return '<span class="qz-art" aria-hidden="true">' + a.replace('<svg ', '<svg width="' + size + '" height="' + size + '" ') + '</span>'; }
     if (W.SB_ICON_ART && SB_ICON_ART[m.ic]) return '<span class="qz-art" aria-hidden="true">' + SB_ICON_ART(m.ic, { size }) + '</span>';
     return '<span class="qz-art" aria-hidden="true">' + ic(m.ic || 'star', size * 0.7) + '</span>'; } catch (e) { return ''; } }
   function plate(h) { try { return W.SB_PLATE ? SB_PLATE(h) : ''; } catch (e) { return ''; } }
@@ -531,10 +505,12 @@
   const under = (t) => `<span class="sg-under">${t}</span>`;
   const hero = (id) => (W.SGUI && SGUI.hero ? SGUI.hero(id) : '');
 
+  /* a tile that opens a page: the set the child is on, or what it comes with (never a price) */
+  function doorTxt(m) { try { if (m.plan && W.SB_ENT && !SB_ENT.has(m.plan)) return 'Family plan'; const c = active(), v = vocProg(c), n = (v && v.lv && v.lv['list:' + (c.vocabList || c.activeList || 'journey')]) || 0; return n ? 'Set ' + (n + 1) : ''; } catch (e) { return ''; } }
   function hubView(h) { const r = rec(h);
-    const modes = MODES[h].filter((m) => !m.gate || m.gate()).map((m) => ({ id: m.id, title: m.title, promise: m.promise(), art: art(h, m, 64), best: bestTxt(h, m.id), isNew: !r.seen[m.id], last: r.last === m.id }));
+    const modes = MODES[h].filter((m) => !m.gate || m.gate()).map((m) => ({ id: m.id, title: m.title, promise: m.promise(), art: art(h, m, 64), best: m.door ? doorTxt(m) : bestTxt(h, m.id), plain: !!m.door, isNew: !r.seen[m.id], last: r.last === m.id }));
     const hud = { left: stat('good days this week', goodDays(), '', 'sparkle'), right: stat('coins today', coinsToday(), '', 'star') };
-    try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {})[h] = h === 'lore' ? (id) => app.openLore(id) : (id) => app.openHive(id); } catch (e) {}
+    try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {})[h] = (id) => app.openLore(id); } catch (e) {}
     /* the shared hub screen (§4.0): its own HUD — good days on the left, coins today on the right */
     if (kit()) { try { return SB_HUB({ key: h, title: hubName(h), plate: h, last: r.last || '', modes: modes.map((m) => Object.assign({}, m, { last: undefined })) }); } catch (e) {} }
     const tiles = modes.map((m) => `<div class="qz-tile${m.last ? ' last' : ''}">
@@ -542,7 +518,7 @@
           ${m.isNew ? '<span class="qz-new" aria-hidden="true"></span>' : ''}${m.art}
           <span class="qz-tt">${esc(m.title)}</span><span class="qz-tp">${esc(m.promise)}</span>
           <span class="qz-tb">${m.best ? esc(m.best) : (m.last ? 'Last played' : '&nbsp;')}</span></button>
-        <span class="qz-chip">${chip(h, m.id)}</span></div>`).join('');
+        <span class="qz-chip">${m.plain ? '' : chip(h, m.id)}</span></div>`).join('');
     return top('openGames', 'Play') + stage(h, { hud: { left: hud.left, center: title(hubName(h)), right: hud.right },
       play: `<div class="qz-tiles qz-n${modes.length}">${tiles}</div>`, cls: 'qz-hubst' }); }
 
@@ -601,8 +577,15 @@
     const ctl = isHeld(g, q) ? missHTML(g, q) : optsHTML(g, q);
     const play = m === 'ladder' ? `<div class="qz-ladcol"><div class="qz-ladwrap">${qCard(g, q, extra)}${comb(g)}</div>${ladderCtl(g)}</div>` : `<div class="qz-askcol">${qCard(g, q, extra)}<div class="sg-pal" aria-hidden="true">${hero(h)}</div></div>`;
     return stage(h, { hud, play, controls: ctl, cls: g.picked != null && g.picked === q.ans ? 'is-right' : '' }); }
+  /* the pictures of the board's squares: a glossy sticker a theme (outline and shadow follow the look's ink) */
+  const CELL_ART = {
+    wroots: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="58" rx="15" ry="2.4" fill="var(--ico-shadow,#2A1B4A)" opacity=".12"/><path d="M32 26v25M32 33c-6 1.8-10 5.6-11.5 11.5M32 38c6 1.8 10 5.6 11.5 11.5" stroke="var(--ico-ink,#2A1B4A)" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 26v25M32 33c-6 1.8-10 5.6-11.5 11.5M32 38c6 1.8 10 5.6 11.5 11.5" stroke="#3DA85C" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="6" width="46" height="22" rx="6" fill="#7FD65C" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.5"/><path d="M17 13.5h13M17 20.5h9M36 13.5h11M36 20.5h6" stroke="var(--ico-ink,#2A1B4A)" stroke-width="3" stroke-linecap="round"/><path d="M13.5 10.5c1.7-1.7 3.6-2.3 5.7-2.3" stroke="#fff" stroke-width="2.3" opacity=".6" fill="none" stroke-linecap="round"/></svg>',
+    wbreak: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="56" rx="16" ry="2.6" fill="var(--ico-shadow,#2A1B4A)" opacity=".12"/><g transform="rotate(-5 20 33)"><path d="M11 20h14a3 3 0 0 1 3 3v6a4.5 4.5 0 0 1 0 9v6a3 3 0 0 1-3 3H11a5 5 0 0 1-5-5V25a5 5 0 0 1 5-5Z" fill="#2ED3C4" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 27h9M12 40h9" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.8" stroke-linecap="round"/><path d="M9 31v-5q0-4 4-4h5" fill="none" stroke="#fff" stroke-width="2.2" opacity=".6" stroke-linecap="round"/></g><g transform="rotate(5 44 33)"><path d="M39 20h14a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H39a3 3 0 0 1-3-3v-6a4.5 4.5 0 0 0 0-9v-6a3 3 0 0 1 3-3Z" fill="#4A9CF0" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><path d="M45 27h9M45 40h9" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.8" stroke-linecap="round"/></g></svg>',
+    wstories: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="56" rx="15" ry="2.4" fill="var(--ico-shadow,#2A1B4A)" opacity=".12"/><rect x="12" y="14" width="40" height="34" fill="#FFE0A3" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><rect x="7" y="9" width="50" height="10" rx="5" fill="#C8791B" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><rect x="7" y="44" width="50" height="10" rx="5" fill="#C8791B" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 26h14M19 32h13M19 38h11" fill="none" stroke="#C8791B" stroke-width="2.6" stroke-linecap="round"/><path d="M43 28.5 44.62 32.78 49.18 32.99 45.62 35.85 46.82 40.26 43 37.75 39.18 40.26 40.38 35.85 36.82 32.99 41.38 32.78Z" fill="#FFC94D" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 16q0-4 4-4h6" fill="none" stroke="#fff" stroke-width="2.4" opacity=".55" stroke-linecap="round"/></svg>',
+    eponyms: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="57" rx="16" ry="2.6" fill="var(--ico-shadow,#2A1B4A)" opacity=".12"/><path d="M17 9c-3.5-1.2-6 .6-6.4 3.4" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M23 13H52a5 5 0 0 1 5 5v28a5 5 0 0 1-5 5H23L8.6 34.2a3 3 0 0 1 0-4.4Z" fill="#F0C97A" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="32" r="3.4" fill="#FFF6E0" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.3"/><path d="M30 25h20M30 32h14M30 39h17" stroke="var(--ico-ink,#2A1B4A)" stroke-width="3" stroke-linecap="round"/><path d="M27 17.5c1.8-1.6 4-2.2 6.4-2.2" stroke="#fff" stroke-width="2.4" opacity=".6" fill="none" stroke-linecap="round"/></svg>',
+    words: '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><ellipse cx="32" cy="56" rx="15" ry="2.6" fill="var(--ico-shadow,#2A1B4A)" opacity=".12"/><path d="M11 16c1.2 4 2.4 5.2 6 6.4-3.6 1.2-4.8 2.4-6 6.4-1.2-4-2.4-5.2-6-6.4 3.6-1.2 4.8-2.4 6-6.4Z" fill="#FFD86B" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.2" stroke-linejoin="round"/><path d="M53 15c1 3.2 2 4.2 4.8 5.2-2.8 1-3.8 2-4.8 5.2-1-3.2-2-4.2-4.8-5.2 2.8-1 3.8-2 4.8-5.2Z" fill="#FFD86B" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 7c2 0 3.2 1.6 4 4.4L46 43H18L28 11.4c.8-2.8 2-4.4 4-4.4Z" fill="#8B5CF6" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="32" cy="48" rx="23" ry="5.5" fill="#7C4DEA" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4"/><rect x="17" y="39" width="30" height="7.5" rx="3.4" fill="#F5B93C" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18.5 34.12 24.09 40.08 24.37 35.42 28.11 37 33.88 32 30.6 27 33.88 28.58 28.11 23.92 24.37 29.88 24.09Z" fill="#FFC94D" stroke="var(--ico-ink,#2A1B4A)" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 20L29.5 11.5q1-2.5 2.5-2.5" fill="none" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/></svg>' };
   const CELL_IC = { meanings: 'book', idioms: 'bulb', similes: 'sparkle' };
-  function cellArt(th) { try { const A = (W.SB_TT_ICON_ART || {})[th];
+  function cellArt(th) { try { const A = CELL_ART[th];
       if (A) return '<span class="qz-cart" aria-hidden="true">' + A.replace('<svg ', '<svg width="44" height="44" ') + '</span>';
       const k = CELL_IC[th]; if (k && W.SB_ICON_ART && SB_ICON_ART[k]) return '<span class="qz-cart" aria-hidden="true">' + SB_ICON_ART(k, { size: 40 }) + '</span>'; } catch (e) {} return ''; }
   function ladderCtl(g) { const L = g.life; const b = (k, label, icn) => `<button class="qz-ll${L[k] ? '' : ' used'}" data-act="qzLife" data-arg="${k}"${L[k] && g.picked == null ? '' : ' disabled'}>${ic(icn, 15)} ${label}</button>`;
@@ -627,18 +610,6 @@
 
   /* touch screens type on the kit's keyboard (§1.6: keys ≥ 40px, never under the tab bar); desktops on their own */
   function kbd() { try { return !!(W.SGUI && SGUI.keys && W.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } }
-  function introView(g) { const ths = generalThemes(); const sel = g.ths || []; const m = modeOf(g.hub, g.mode);
-    const pick = g.pickTh || sel.length;
-    const chips = ths.map((id) => { const on = sel.indexOf(id) >= 0; const A = (W.SB_TT_ICON_ART || {})[id];
-      const pic = A ? `<span class="qz-thic" aria-hidden="true">${A.replace('<svg ', '<svg width="26" height="26" ')}</span>` : '';
-      return `<button class="qz-th${on ? ' on' : ''}" data-act="qzTh" data-arg="${id}" aria-pressed="${on}">${pic}<span>${esc(themeLabel(id))}</span></button>`; }).join('');
-    /* two choices, not twenty-seven: everything mixed, or your own topics (which open the list) */
-    const two = `<div class="qz-two2" role="group" aria-label="What to ask about"><button class="qz-c2${pick ? '' : ' on'}" data-act="qzTh" data-arg="all" aria-pressed="${!pick}">Everything</button><button class="qz-c2${pick ? ' on' : ''}" data-act="qzPickTh" aria-pressed="${!!pick}">${sel.length ? sel.length + (sel.length === 1 ? ' topic' : ' topics') : 'Pick topics'}</button></div>`;
-    const best = bestTxt(g.hub, g.mode);
-    return stage(g.hub, { cls: 'qz-start', hud: { left: backIn(g.hub), center: title(hubName(g.hub)), right: stat('coins today', coinsToday(), '', 'coin') },
-      play: `<div class="qz-card qz-intro${pick ? ' pick' : ''}"><div class="sg-big">${esc(m.title)}</div><p class="sg-lead">${esc(m.promise())}${best ? ' ' + esc(best) + '.' : ''}</p>${pick ? `<div class="qz-ths">${chips}</div>` : `<div class="sg-herobox">${hero(g.hub)}</div>`}</div>`,
-      controls: `${two}<div class="qz-lvrow">${chip(g.hub, g.mode)}</div><button class="qz-go sg-btn" data-act="qzBegin">Play${KB}</button>` }); }
-
   /* the end of a round: one huge number, then what it paid, then again or out */
   function doneView(g) { const m = modeOf(g.hub, g.mode); const of = g.mode === 'ladder' ? RUNGS : g.mode === 'clock' ? 0 : g.n - g.two; const num = g.mode === 'ladder' ? g.rung : g.right;
     const big = g.mode === 'ladder' ? 'Rung ' + g.rung + ' of ' + RUNGS : g.mode === 'clock' ? g.right + ' right first try' : g.right + ' of ' + of + ' right';
@@ -646,7 +617,7 @@
     const sub = g.mode === 'ladder' ? (g.rung >= RUNGS ? 'The whole ladder, every rung.' : g.missed ? 'The climb ends on a miss.' : 'You stopped climbing.')
       : g.mode === 'clock' ? (g.asked ? g.asked + ' new questions in 60 seconds' + (back ? ', and ' + back + ' came back for another look' : '') + '.' : 'No answers this time.') : g.mode === 'squares' ? g.lines + (g.lines === 1 ? ' line' : ' lines') + ' made.' : '';
     const pay = g.coins > 0 ? `<div class="qz-pay sg-pay">+${g.coins} coin${g.coins === 1 ? '' : 's'}</div>`
-      : `<div class="qz-nopay">${g.hub === 'hive' && !hivePays() ? 'Just for fun: no coins in this hub.' : g.mode === 'ladder' ? 'Climb four rungs and every rung pays a coin.' : g.mode === 'clock' ? 'Six right, at least six in ten, and every right answer pays a coin.' : 'Half right pays a coin for every right answer.'}</div>`;
+      : `<div class="qz-nopay">${g.mode === 'ladder' ? 'Climb four rungs and every rung pays a coin.' : g.mode === 'clock' ? 'Six right, at least six in ten, and every right answer pays a coin.' : 'Half right pays a coin for every right answer.'}</div>`;
     const L = g.lvl || {}; const names = LVL_NAME;
     const up = L.offerUp ? (LV() && LV().upButton ? LV().upButton(lkey(g.hub, g.mode), L) : `<button class="qz-up" data-act="qzUp">Ready for ${esc(names[L.offerUp] || names[nextUp(L.level)] || 'the next level')}?</button>`) : '';
     const lvl = L.dropped ? `<div class="qz-lvl">${esc(L.line || ('Let\u2019s warm up on ' + (names[L.level] || L.level) + '. You can move back up any time.'))}</div>`
@@ -660,7 +631,7 @@
   function nextUp(l) { const i = ORDER.indexOf(l); return ORDER[Math.min(ORDER.length - 1, i + 1)] || 'medium'; }
   function up() { const g = G(); if (!g || !g.lvl || !LV()) return; try { LV().set(lkey(g.hub, g.mode), g.lvl.offerUp || nextUp(g.lvl.level)); } catch (e) {} g.lvl = null; render(); }
 
-  function view() { const h = state.nav === 'hive' ? 'hive' : 'lore'; let g = G(); css();
+  function view() { const h = 'lore'; let g = G(); css();
     if (!g || g.hub !== h) { g = state.qz = { hub: h, mode: null, phase: 'hub' }; }
     setTimeout(mount, 0);
     if (!g.mode) return hubView(h);
@@ -671,7 +642,6 @@
     if (g.phase === 'empty') return back + stage(h, { hud: wait,
       play: `<div class="qz-card sg-panel"><div class="qz-q">There are not enough questions at this level yet.</div><div class="qz-sub">Try another level, or another game.</div><div class="qz-lvrow">${chip(h, g.mode)}</div></div>`,
       controls: `<button class="qz-go sg-btn" data-act="qzBack">All games in ${esc(hubName(h))}</button>` });
-    if (g.phase === 'intro') return back + introView(g);
     if (g.phase === 'done') return back + doneView(g);
     return back + playView(g); }
   /* after each paint: the shared miss cards (SGUI.missQ / SGUI.miss) go into their hosts */
@@ -683,7 +653,7 @@
       const h = Math.max(380, Math.floor((bottom - top - 10) / (z || 1)));
       if (st.classList.contains('qz-hubst')) { st.style.minHeight = h + 'px'; return; }
       st.style.height = h + 'px'; } catch (e) {} }
-  if (!W._qzFit) { W._qzFit = 1; window.addEventListener('resize', () => { if (state && (state.nav === 'lore' || state.nav === 'hive')) fit(); }); }
+  if (!W._qzFit) { W._qzFit = 1; window.addEventListener('resize', () => { if (state && state.nav === 'lore') fit(); }); }
   function mount() { if (!kit()) fit(); const g = G(); if (!g || g.phase !== 'play') { if (g) dropKeys(g); return; } const q = curQ(g); if (!q) return;
     if (!(q.kind === 'origin' && q.stage === 'type')) dropKeys(g);
     /* the shared miss cards go on <body>: an app re-render (a lazy file landing, a toast) cannot take them
@@ -706,7 +676,7 @@
 
   /* ---- keys: 1–4 pick (1–9 a square), Enter continues — never while a sheet or the PIN is up ---- */
   function onKey(e) { try {
-    if (!state || (state.nav !== 'lore' && state.nav !== 'hive') || state.screen !== 'app') return;
+    if (!state || state.nav !== 'lore' || state.screen !== 'app') return;
     if (state.settingsOpen || state.pinDlg || state.drawerOpen || state.walletOpen) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const g = G(); if (!g || !g.mode) return;
@@ -725,7 +695,6 @@
 .qz-stage{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);min-height:380px;border-radius:22px;overflow:hidden;isolation:isolate;background:var(--qz-bg);box-shadow:var(--sh-rest)}
 .qz-stage[data-plate]{background:var(--qz-plate) center/cover no-repeat,var(--qz-bg)}
 .qz-lore{--qz-bg:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--treasure,#F0B429) 30%,var(--bg2)),transparent 70%),linear-gradient(180deg,color-mix(in srgb,#8A5B2A 26%,var(--bg2)),color-mix(in srgb,#5A3A1E 34%,var(--bg2)))}
-.qz-hive{--qz-bg:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,#6A8BFF 34%,var(--bg2)),transparent 70%),linear-gradient(180deg,color-mix(in srgb,#1E2A5A 40%,var(--bg2)),color-mix(in srgb,#141A3A 52%,var(--bg2)))}
 .qz-hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:10px clamp(12px,2.4vw,20px);background:color-mix(in srgb,var(--bg2) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .qz-hl{justify-self:stretch;min-width:0;text-align:left}.qz-hr{justify-self:stretch;min-width:0;text-align:right}.qz-hr .qz-stat{align-items:flex-end}.qz-hc{display:flex;align-items:center;gap:8px;justify-content:center;min-width:0}
 .qz-title{font-family:var(--display);font-weight:800;font-size:clamp(16px,2.4vw,20px);white-space:nowrap}
@@ -801,9 +770,6 @@
 .qz-ll.used,.qz-ll:disabled{opacity:.5}.qz-exit{background:var(--bg2)}
 .qz-sent{background:var(--surface);border:1px solid var(--line)}.qz-rival{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line)}
 .qz-rav{width:34px;height:34px;flex:none;display:inline-flex}
-.qz-ths{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
-.qz-th{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;background:var(--surface2);border:1.5px solid var(--line);color:var(--text);font-weight:800;font-size:12.5px}
-.qz-th.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--bg2))}.qz-thic{display:inline-flex;line-height:0}
 .qz-done .qz-dh{font-family:var(--display);font-weight:800;font-size:20px}.qz-db{font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,48px);color:var(--accent);line-height:1.1;margin:6px 0}
 .qz-pay{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900}
 .qz-cnt{font-size:12.5px;color:var(--muted);font-weight:800}
@@ -822,11 +788,11 @@
 .qz-cart{display:inline-flex;line-height:0}
 /* the level chip (SB_LEVEL.chip) is 94% white; seven of them on a phone hub are 2.5% pure white (T14) — on
    these two hubs it takes a warm paper tone instead */
-@media (max-width:640px){.qz-hear,.qz-up,.qz-th{min-height:44px}
+@media (max-width:640px){.qz-hear,.qz-up{min-height:44px}
   .qz-card{position:relative}.qz-card>.qz-hear:not(.big){position:absolute;top:6px;right:6px;min-width:44px;justify-content:center;padding:0 10px;margin:0}.qz-hlab{display:none}}
 /* THE LOOK (23 Dec 2026): the question stands on the ground in the largest type that fits; the answers are the blocks */
-.sb-stage.qz-kit .qz-card.qz-ask,.sb-stage.qz-kit .qz-card.qz-intro,.sb-stage.qz-kit .qz-card.qz-done{background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--gi);width:min(860px,100%);text-align:left}
-.sb-stage.qz-kit .qz-card.qz-intro,.sb-stage.qz-kit .qz-card.qz-done{height:100%;display:flex;flex-direction:column}
+.sb-stage.qz-kit .qz-card.qz-ask,.sb-stage.qz-kit .qz-card.qz-done{background:none;border:0;box-shadow:none;border-radius:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--gi);width:min(860px,100%);text-align:left}
+.sb-stage.qz-kit .qz-card.qz-done{height:100%;display:flex;flex-direction:column}
 .sb-stage.qz-kit .qz-card.qz-done{align-items:center;text-align:center;gap:8px}
 .sb-stage.qz-kit .qz-ask .qz-tag{background:none;color:var(--gi);opacity:.85;padding:0;font-size:17px;margin:0 0 6px;display:block}
 .sb-stage.qz-kit .qz-ask .qz-big{font-weight:900;letter-spacing:-.05em;font-size:clamp(48px,min(15cqw,24cqh),112px);line-height:.95;margin:0 0 10px;overflow-wrap:normal}
@@ -850,11 +816,7 @@
 /* Build a Word in the look: the parts are blocks, a colour a kind (front, root, end), and the slots are the holes they fill */
 .sb-stage.qz-kit :is(.qz-lang,.qz-ok)>svg{display:none}
 .sb-stage.qz-kit .qz-opt.right,.sb-stage.qz-kit .qz-opt.right .qz-ot{color:var(--text)}
-.qz-two2{display:flex;gap:8px;width:min(460px,100%)}.qz-c2{flex:1;min-height:56px;border:0;border-radius:18px;background:var(--soft);color:var(--gi);font:800 18px/1 var(--display)}.qz-c2.on{background:var(--block);color:var(--text)}
 .qz-lvrow{display:flex;justify-content:center}
-.sb-stage.qz-kit .qz-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-top:14px;overflow:auto;min-height:0;align-content:start;justify-content:stretch}
-.sb-stage.qz-kit .qz-th{border:0;border-radius:16px;min-height:52px;padding:8px 10px;background:var(--soft);color:var(--gi);font-size:15px;justify-content:flex-start;text-align:left;line-height:1.1}.sb-stage.qz-kit .qz-th.on{background:var(--block);color:var(--text)}
-.qz-intro.pick .sg-big{font-size:clamp(34px,9cqw,60px)}
 .sb-stage.qz-kit .qz-dh{font:900 clamp(26px,7cqw,40px)/1 var(--display);letter-spacing:-.04em}.sb-stage.qz-kit .qz-done .qz-sub,.sb-stage.qz-kit .qz-nopay,.sb-stage.qz-kit .qz-lvl{color:var(--gi);font-size:16px;font-weight:700;margin:0;max-width:36ch}
 .sb-stage.qz-kit .qz-go.sg-btn{box-shadow:none;margin:0;min-height:64px;font:900 24px/1.1 var(--display);border-radius:24px;background:var(--btn);color:var(--btn-t)}.sb-stage.qz-kit .qz-go.sg-btn.alt{background:var(--soft);color:var(--gi);min-height:56px;font-size:19px}
 @media (max-width:640px){.sb-stage.qz-kit .qz-back.sg-exit{display:grid}.sb-stage.qz-kit .sg-st-side .sg-st-stat{min-width:0;justify-content:center}.sb-stage.qz-kit .sg-st-side.l .sg-st-stat{justify-content:flex-start}
@@ -866,17 +828,17 @@
   /* ------------------------------------------------------------------ the doors */
   const API = { open, view, best: cardBest, start, finish, drop, modes: MODES, hubName,
     /* for the tests: the generators and the pay rule, so a bot can play them without a screen */
-    _meaningRound: meaningRound, _originRound: originRound, _figRound: figRound, _trivDraw: trivDraw, _owed: owed, _words: words, _topical: topical, _posOf: posOf, _rivalSays: rivalSays, _G: G, _cur: () => curQ(G()),
+    _meaningRound: meaningRound, _originRound: originRound, _figRound: figRound, _trivDraw: trivDraw, _fromTriv: fromTriv, _owed: owed, _words: words, _topical: topical, _posOf: posOf, _rivalSays: rivalSays, _G: G, _cur: () => curQ(G()),
     _ladder: (lv) => { const g = { hub: 'lore', mode: 'ladder' }; buildLadder(g, lv); return g.qs || []; } };
   window.SB_QHUB = API;
   /* the Play card's best line, for g-found's card: SB_QHUB_BEST('lore') → "Best: 8/10 · Roots" */
   window.SB_QHUB_BEST = cardBest;
-  try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {}).lore = (id) => app.openLore(id); W.SB_HUB_OPEN.hive = (id) => app.openHive(id); } catch (e) {}
+  try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {}).lore = (id) => app.openLore(id); } catch (e) {}
   try {
     Object.assign(app, {
       qzPick: (a) => pick(a), qzGo: () => cont(), qzCell: (a) => cell(a), qzLife: (a) => life(a), qzHear: () => { const g = G(); if (g) speakCur(g); },
       qzStop: () => { const g = G(); if (g && g.mode === 'ladder' && g.phase === 'play' && g.picked == null) finish(g); },
-      qzBack: () => leave(), qzTh: (a) => { const g = G(); if (g && a === 'all') g.pickTh = 0; toggleTh(a); }, qzPickTh: () => { const g = G(); if (g) { g.pickTh = 1; render(); } }, qzBegin: () => begin(), qzUp: () => up(),
+      qzBack: () => leave(), qzUp: () => up(),
       qzType: (v) => typeIn(v), qzKey: (e) => typeKey(e), qzSubmit: () => submitType() });
     if (typeof app.hubMode !== 'function') app.hubMode = (arg) => { const p = String(arg || '').split('/'); const f = (W.SB_HUB_OPEN || {})[p[0]]; if (f) f(p[1] || null); };
   } catch (e) {}

@@ -9,7 +9,7 @@
        here before: authored answers sat in slot B; sort(()=>Math.random()-.5) is biased)
    Modes: the practice card (all three hints open), the Atlas quiz gate (spell, kit, concept and
    meaning items), the vocabulary check, the Mock Bee (at the microphone with every question
-   asked, and its meaning round), trivia (all five levels), and the game cards (Word Quiz
+   asked, and its meaning round), the word-question bank (all five levels, as Word Lore draws and shuffles it), and the game cards (Word Quiz
    spellings / meanings / origins / vocabulary / idioms, Magic Squares, the typed game hint).
    Plus the header search: off while a word is live, on again after.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/question-leaks.cjs                 */
@@ -111,17 +111,18 @@ const EVEN = (h, label) => { const n = h.reduce((a, b) => a + b, 0); const sh = 
         const opts = [...document.querySelectorAll('.mb-vopt')].map(el => el.innerText).join(' \n '); if (has(opts, w.w)) L('mockbee-vocab-options', w.w); } }
     state.mb = null; state.nav = 'home'; render();
 
-    /* ---- 5. trivia, all five levels ---- */
+    /* ---- 5. the word-question bank, all five levels, through Word Lore's own draw and shuffle ---- */
     for (let lv = 1; lv <= 5; lv++) await new Promise(res => ttNeed(lv, res));
-    await new Promise(res => SB_LAZY.need('beeTrivia', res));   // trivia.js (STV) is lazy since P1.13 (10 Oct 2026)
+    await new Promise(res => SB_LAZY.need(['quizhubs', 'lore'], res));
     let tq = 0;
-    for (let lv = 1; lv <= 5; lv++) for (let rep = 0; rep < 12; rep++) { const qs = STV._pool({ th: 'mix', lv, ths: [] }, 40);
+    for (let lv = 1; lv <= 5; lv++) for (let rep = 0; rep < 12; rep++) { const qs = SB_QHUB._trivDraw(['wroots', 'wbreak', 'wmeaning', 'wstories', 'eponyms', 'words'], lv, 40, true).map(SB_QHUB._fromTriv);
       qs.forEach(q => { tq++;
-        if (!distinct(q.c)) D('trivia', q.id);
-        if (q.c.filter(c => String(c).trim().toLowerCase() === String(q.c[0]).trim().toLowerCase()).length !== 1) ONE('trivia', q.id);
-        if (q.sh.slice().sort().join() !== q.c.map((x, i) => i).join()) ONE('trivia-perm', q.id);
-        const m = /“([^”]+)”/.exec(q.q); if (m && q.ty === 'mc' && has(q.c[0], m[1])) L('trivia', q.id + ':' + m[1]);
-        H('trivia', q.sh.indexOf(0), q.c.length); }); }
+        const right = q.opts[q.ans], bank = SB_TRIVIA.questions.find(x => x.id === q.id);
+        if (!distinct(q.opts)) D('trivia', q.id);
+        if (q.opts.filter(c => String(c).trim().toLowerCase() === String(right).trim().toLowerCase()).length !== 1) ONE('trivia', q.id);
+        if (right !== bank.c[0] || q.opts.slice().sort().join('|') !== bank.c.slice().sort().join('|')) ONE('trivia-perm', q.id);
+        const m = /“([^”]+)”/.exec(q.prompt); if (m && !q.two && has(right, m[1])) L('trivia', q.id + ':' + m[1]);
+        H('trivia', q.ans, q.opts.length); }); }
     o.n.trivia = tq;
 
     /* ---- 6. the game cards ---- */

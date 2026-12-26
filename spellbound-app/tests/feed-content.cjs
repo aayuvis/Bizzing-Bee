@@ -223,7 +223,7 @@ const wordsTwice = {}; ITEMS.filter(i => i.kind === 'word' || i.kind === 'spotli
 ok(Object.values(wordsTwice).every(n => n === 1), 'a word is a chapter word or a library spotlight, never both');
 const angles = {}; ITEMS.filter(i => i.key && i.level != null).forEach(i => { const a = angles[i.key] = angles[i.key] || {}; a[i.kind] = (a[i.kind] || 0) + 1; });
 ok(Object.values(angles).every(a => Object.keys(a).every(k => k === 'play' || a[k] === 1)), 'one word, several angles — but never two cards of the same angle');
-ok(ITEMS.every(i => /^#\/(atlas\/honey\/[a-z]+|stop\/u\d+|word\/[a-z]+|play|trivia|figurative|hive\/avatars|analogies)$/.test(i.route)), 'every route is one of the app\'s own screens (the browser test opens each)');
+ok(ITEMS.every(i => /^#\/(atlas\/honey\/[a-z]+|stop\/u\d+|word\/[a-z]+|play|lore\/roots|figurative|hive\/avatars|analogies)$/.test(i.route)), 'every route is one of the app\'s own screens (the browser test opens each)');
 const kindsHave = new Set(ITEMS.map(i => i.kind));
 ok(['analogy', 'sounds', 'saying'].every(k => kindsHave.has(k)), 'the analogies, sound-alikes and second pronunciations are in the feed');
 ok(ITEMS.some(i => !bandsOf(i).includes('5-7')), 'some cards are above the youngest band, so the band rule below is tested');

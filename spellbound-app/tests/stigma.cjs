@@ -16,7 +16,7 @@
                 library as the page builds it (app3's fixCore run, kid-safe.js beside it), which DOES still
                 hold some at rest (so the check proves fixCore is doing the work)
      chapters   every chapter word's `ex`: the free course, South Asia, the Advanced Pack
-     trivia     every question's prompt, options and fact, all five level shards and the word bank; byLevel
+     trivia     every question's prompt, options and fact in Word Lore's bank, all five levels; byLevel
                 still matches the shards
      feed       no My Feed card carries one in anything it shows; the "cripples" sentence card is gone
      ledger     qc-stigma-fixes.json records every change, and each recorded sentence is really gone
@@ -100,11 +100,11 @@ ok((C.win.SB_SENT_BOOT || []).length > 5000 && !bad.length, `sentences: nor the 
 /* ---- trivia ---- */
 {
   const T = sandbox(), TQ = []; T.SB_TRIVIA = { questions: TQ, themes: [], byLevel: {}, _add: (lv, a) => TQ.push(...a) };
-  for (const f of ['trivia-words.js', 'trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(read(f), T, { filename: f });
+  for (const f of ['trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(read(f), T, { filename: f });
   const ALL = T.SB_TRIVIA.questions === TQ ? TQ : TQ.concat(T.SB_TRIVIA.questions);
   bad = [];
   ALL.forEach((q) => { [['prompt', q.q], ['fact', q.f]].concat((q.c || []).map((o, i) => ['option ' + i, o])).forEach(([k, t]) => { if (t && hit(t)) bad.push(q.id + ' ' + k + ': ' + cut(t)); }); });
-  ok(ALL.length > 37000 && !bad.length, `trivia: no prompt, option or fact of ${ALL.length} questions (five level shards and the word bank) carries one` + some(bad));
+  ok(ALL.length > 8500 && !bad.length, `Word Lore's bank: no prompt, option or fact of ${ALL.length} questions, any level, carries one` + some(bad));
   const lvN = {}; TQ.forEach((q) => { lvN[q.lv] = (lvN[q.lv] || 0) + 1; });
   const TD = sandbox(); vm.runInContext(read('trivia-data.js').replace(/\bdocument\b/g, 'undefined'), TD);
   ok([1, 2, 3, 4, 5].every((l) => lvN[l] === TD.SB_TRIVIA.byLevel[l]), 'trivia: byLevel still matches the shards — ' + JSON.stringify(lvN));

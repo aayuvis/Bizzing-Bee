@@ -99,11 +99,13 @@ const root = require('path').resolve(__dirname, '..');
     const r = await pg2.evaluate(() => { const p = document.querySelector('.sb-phead-l button');
       return p ? { label: p.textContent.trim(), act: p.dataset.act, arg: p.dataset.arg } : null; });
     if (!r) { errs.push(name + ': no back pill'); continue; }
+    /* the typing lessons are Type Blaster's since 25 Dec 2026: back goes to its menu */
+    if (name === 'typing') { if (!/Type Blaster/.test(r.label) || r.act !== 'tyBlast') errs.push('typing: back pill says "' + r.label + '" and does ' + r.act + ', not back to Type Blaster'); continue; }
     if (!/Library/i.test(r.label)) errs.push(name + ': back pill says "' + r.label + '", not Library');
     if (r.act !== 'setNav' || r.arg !== 'explore') errs.push(name + ': back pill goes to ' + r.act + '/' + r.arg);
   }
   // and Home-family screens still say Home
-  await pg2.evaluate(() => app.openCollection()); await pg2.waitForTimeout(500);
+  await pg2.evaluate(() => { state.collTab = 'badges'; app.openCollection(); }); await pg2.waitForTimeout(500);
   const hive = await pg2.evaluate(() => { const p = document.querySelector('.sb-phead-l button'); return p ? p.textContent.trim() : null; });
   if (hive && !/Home/i.test(hive)) errs.push('My Hive back pill says "' + hive + '" — it is not a Library screen');
   await pg2.close();

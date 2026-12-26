@@ -39,8 +39,8 @@ const BASE = process.env.BASE || 'http://localhost:8991/index.html';
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const NAVS = ['home','concepts','levelup','train','coach','quest','explore','themes','figurative',
-  'vocab','quotes','trivtrain','ipatrain','trail','typing','builder','leveltest','traps','revisions',
-  'evolution','worlds','collection','finder','games','mockbee','trivia','adv','shop','progress',
+  'vocab','quotes','ipatrain','trail','typing','builder','leveltest','traps','revisions',
+  'evolution','worlds','collection','finder','games','mockbee','adv','shop','progress',
   'parent','journeys','settings','voicetest','evofeedback','sq','debug'];
 const ENGINES = ['honeycombRun','keepFlying','wordHive','beeGrandPrix','whackAMoth','spellShield',
   'spotlightSimon','unscrambleStars','wordSnake','combCatcher','stageRhythm','constellationConnect',

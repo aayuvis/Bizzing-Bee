@@ -54,7 +54,7 @@ let clips = null; try { clips = cp.execSync('git ls-files voice/w voice/n', { cw
 if (clips && clips.length > 1000) { const c = clips.filter(f => GONE_SET.has(path.basename(f, '.mp3').toLowerCase())); ok(c.length === 0, 'no recorded clip of them is in the repo' + (c.length ? ' — ' + c.join(' ') : '')); }
 else console.log('  skip clips: no git index here (a deploy tree)');
 const tq = trivia.filter(q => TEXT.test(JSON.stringify(q))).map(q => q.id);
-ok(trivia.length > 10000 && tq.length === 0, `no trivia question, choice or fact names them (${trivia.length} read)` + (tq.length ? ' — ' + tq.join(' ') : ''));
+ok(trivia.length > 8500 && tq.length === 0, `no trivia question, choice or fact names them (${trivia.length} read)` + (tq.length ? ' — ' + tq.join(' ') : ''));
 const ep = path.join(ROOT, 'books', 'eponym-chapters.js');
 if (fs.existsSync(ep)) ok(!TEXT.test(fs.readFileSync(ep, 'utf8')), 'the eponyms book source does not name them');
 

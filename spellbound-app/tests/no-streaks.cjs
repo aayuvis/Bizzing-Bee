@@ -71,12 +71,12 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
 
   /* ---- every screen, child and grown-up ---- */
   const screens = [['home'], ['progress'], ['coachdesk'], ['coach'], ['trail'], ['games'], ['beeband'], ['evolution'], ['settings'],
-    ['collection', 'badges'], ['collection', 'avatars'], ['collection', 'worlds'], ['trivia'], ['parent']];
+    ['collection', 'badges'], ['shop', 'avatars'], ['shop', 'worlds'], ['lore'], ['parent']];
   const found = [];
   for (const [nav, tab] of screens) {
-    await pg.evaluate(([n, t]) => { state.pinDlg = null; state.screen = 'app'; if (t) state.collTab = t;
+    await pg.evaluate(([n, t]) => { state.pinDlg = null; state.screen = 'app'; if (t) { state.collTab = t; state.shopTab = t; }
       if (n === 'parent') { state.parentPin = '1234'; app.setNav('parent'); for (const k of '1234') app.pinKey(k); }
-      else if (n === 'trivia') { try { app.openTrivia ? app.openTrivia() : app.setNav('trivia'); } catch (e) { app.setNav('trivia'); } }
+      else if (n === 'lore') app.openLore();
       else app.setNav(n); }, [nav, tab]);
     await pg.waitForTimeout(900);
     const t = await pg.evaluate(() => document.body.innerText);

@@ -3,7 +3,7 @@
    1. An avatar pack holds exactly eight and renders as ONE row. The pack row was auto-fill at
       112px, so at a 1280px desktop it fit seven and every pack wrapped 7 + 1, leaving its
       Legendary alone on a row. Now: eight across wherever a pack has room (every desktop width
-      measured here), four and four below that — never 7 + 1 or a ragged 3 + 3 + 2 — in My Hive
+      measured here), four and four below that — never 7 + 1 or a ragged 3 + 3 + 2 — in the Shop
       AND the Shop, with nothing on a card spilling out of it, on a 360px phone too.
    2. The landing header is one line on a phone. At 390 and 360 "Start free" wrapped onto a line
       of its own. Now every control sits on the bar's one line, "Start free" whole and on screen.
@@ -28,8 +28,8 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   const bad = [], spill = [];
   for (const [w, want] of Object.entries(WANT)) {
     await pg.setViewportSize({ width: +w, height: 900 });
-    for (const where of ['hive', 'shop']) {
-      await pg.evaluate(x => { if (x === 'hive') { state.collTab = 'avatars'; app.openCollection(); } else app.openShop('avatars'); }, where); await pg.waitForTimeout(450);
+    for (const where of ['shop']) {
+      await pg.evaluate(() => app.openShop('avatars')); await pg.waitForTimeout(450);
       const r = await pg.evaluate(() => {
         const rows = [...document.querySelectorAll('.bz-pack .bz-av-row')];
         const shapes = rows.map(row => { const kids = [...row.children]; const tops = [...new Set(kids.map(k => Math.round(k.getBoundingClientRect().top)))];
@@ -43,7 +43,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
       if (r.spill.length || r.ow) spill.push(`${w}px ${where}: ${r.ow ? 'page overflows; ' : ''}${r.spill.slice(0, 4).join(', ')}`);
     }
   }
-  ok(!bad.length, 'every pack is eight avatars in ONE row on a desktop (1024–1440) and 4 + 4 on a tablet or phone (820–360), in My Hive and the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
+  ok(!bad.length, 'every pack is eight avatars in ONE row on a desktop (1024–1440) and 4 + 4 on a tablet or phone (820–360), in the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
   ok(!spill.length, 'nothing on an avatar card spills out of it at any of those widths' + (spill.length ? ' — ' + spill.slice(0, 4).join(' | ') : ''));
   await ctx.close();
 

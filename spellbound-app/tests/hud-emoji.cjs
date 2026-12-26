@@ -46,8 +46,6 @@ const GAMES = [
   ['Lore · Squares', () => app.openLore('squares'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('.qz-cell')],
   ['Lore · Clock', () => app.openLore('clock'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('#qz-time')],
   ['Lore · Origins', () => app.openLore('origins'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('.qz-card')],
-  ['Hive Mind hub', () => app.openHive(), () => !!document.querySelector('.sb-stage .sg-hub-tile')],
-  ['Hive · Classic', () => app.openHive('classic'), () => state.qz && state.qz.mode === 'classic' && !!document.querySelector('.qz-card')],
   ['Daily Bee', () => app.openDailyBee(), () => !!document.querySelector('#db-host .sb-stage')],
   ['Mock Spelling Bee lobby', () => app.mbOpen(), () => !!document.querySelector('.sb-stage.mb-stage')],
   ['Mock Spelling Bee turn', () => app.mbStart(), () => state.mb && state.mb.view === 'stage' && !!document.querySelector('.sb-stage.mb-stage')],

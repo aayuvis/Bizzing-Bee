@@ -350,15 +350,6 @@ function typedGame(){ const S=state; const g=S.game; const w=g.list[g.i]; let st
       <button data-act="gSubmit" style="width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">${g.type==='boss'?'Attack! ⚔️':'Enter →'}</button>
     </div>`;
   return gameShell(statusBar, inner); }
-function ttThemes(){ return ((window.SB_TRIVIA||{}).themes)||[]; }
-/* Roll a chapter's cards up into counts — used by the deck header and the Progress analytics. */
-function ttChapterStats(c,th){ const deck=ttDeck(th); const out={total:deck.length,practised:0,tested:0,mastered:0,revise:0,touched:0};
-  for(const q of deck){ const r=ttRec(c,ttKey(q)); if(r.s){ out[r.s]=(out[r.s]||0)+1; out.touched++; } if(r.r) out.revise++; }
-  return out; }
-/* A slim segmented bar: mastered | tested | practised | untouched. */
-function ttBar(st,h){ const t=st.total||1; const seg=(n,col)=>n?`<span style="width:${(n/t*100).toFixed(2)}%;background:${col};display:block"></span>`:'';
-  return `<span style="display:flex;height:${h||6}px;border-radius:99px;overflow:hidden;background:var(--tint-deep,var(--surface2))">
-    ${seg(st.mastered,'#2FA35C')}${seg(st.tested,'#E0922E')}${seg(st.practised,'#7C5CFF')}</span>`; }
 
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrShared) */
 Object.assign(app, {
@@ -375,7 +366,6 @@ Object.assign(app, {
     state.vocPick=false; state.coachMode=null; state.vocCheck=null; state.vocWordsOpen=false;
     state.nav='vocab'; state.screen='app';          // the chooser may have been opened from coach
     app.vocDeck('list:'+key); },
-  ttChapter:(th)=>{ const c=active(); const seen=((c.ttSeen||{})[ttSeenKey(th)])||0; set({tt:{th:th, i:Math.min(seen, Math.max(0,ttDeck(th).length-1)), flip:false}}); },
   reviseOne:(word)=>{ const c=active(); const m=(c.missed||[]).find(x=>nkey(x.w)===nkey(word)); const src=m||(wordDB().get(nkey(word))); if(!src){ flash('Word not found'); return; }
     state.sessionWords=[{w:src.w,d:src.d||'',s:src.s||'',p:src.p||'',o:src.o||'',r:src.r||'',y:src.y||3,sy:src.sy||'',h:src.h||''}]; state.sessionLabel='Revise: '+src.w; state.gi=0; state.coachSession=false; state.trainBack='revisions'; app.startTrain(); },
   selectList:(key)=>{ if(!isListUnlocked(key)){ set({showPaywall:true}); return; } const c=active(); ensureLists(c); c.activeList=key; if(!c.lists[key]) c.lists[key]={xp:0}; if(!{journey:1,review:1,missed:1}[key]){ if(!c.pinnedLists) c.pinnedLists={}; c.pinnedLists[key]=1; }

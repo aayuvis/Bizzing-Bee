@@ -1,5 +1,5 @@
-/* Word Lore and Hive Mind drivers for the bot harness (tests/games-bots.mjs) — one file per mode
-   (lore-<mode>.mjs, hive-<mode>.mjs) calls hubDriver. No default export here, so the harness skips it.
+/* Word Lore's drivers for the bot harness (tests/games-bots.mjs) — one file per mode
+   (lore-<mode>.mjs) calls hubDriver (Hive Mind's three left with it, 25 Dec 2026). No default export here, so the harness skips it.
    The oracle is the round's own state (state.qz: the question's answer index, the word Origins asks
    for) — never the screen. A held miss or a pending right answer is continued after each answer, so
    the next read is the next question. Timed rounds are ended by the driver (SB_QHUB.finish) when the
@@ -32,7 +32,7 @@ export function hubDriver(hub, mode) {
       await pg.evaluate(() => new Promise((r) => SB_LAZY.need(['quizhubs', 'arcade', 'sents', 'fig', 'lore'], r)));
       await pg.evaluate(() => Promise.all([1, 2, 3, 4, 5].map((lv) => new Promise((r) => ttNeed(lv, r)))));
       await pg.evaluate(([h, m, l]) => { state.screen = 'app'; try { SB_LEVEL.set(h + '/' + m, l || 'easy'); } catch (e) {}
-        try { window.__botReseed && __botReseed(); } catch (e) {} (h === 'lore' ? app.openLore : app.openHive)(m); }, [hub, mode, level]);
+        try { window.__botReseed && __botReseed(); } catch (e) {} app.openLore(m); }, [hub, mode, level]);
       await until(pg, (m) => !!(window.SB_QHUB && state.qz && state.qz.mode === m && state.qz.phase !== 'loading'), mode, 45000);
       /* the clock's starting seconds, kept on the clock the round makes (the kit's own SGUI.clock, wrapped once) */
       await pg.evaluate(() => { if (window.SGUI && SGUI.clock && !SGUI.clock.__bot) { const k = SGUI.clock;

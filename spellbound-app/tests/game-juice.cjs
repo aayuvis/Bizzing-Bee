@@ -2,7 +2,7 @@
 
    (P3.8 rides here too: a page transition is the same kind of motion.) The quiz games got their feel: a sting on a right answer, a calm shake on a miss, a card that flips in, a round's end
    that lands. The owner's rule bounds all of it: no streaks or run counts anywhere (FIX-BEE removed them; lore-hubs fails on
-   "in a row"). So this holds, live, in Word Lore, Hive Mind, the Spelling Gym, Daily Bee and the Analogies:
+   "in a row"). So this holds, live, in Word Lore, the Spelling Gym, Daily Bee and the Analogies (Hive Mind left the app on 25 Dec 2026):
      1. a right answer plays the game's OWN sting (SGUI.sting, oscillators on the one AudioContext — counted here by
         wrapping createOscillator), and the notes of the first right answer and the fourth are the SAME: nothing climbs,
         counts or reads the round's history; two hubs do not share a sting;
@@ -101,16 +101,6 @@ function rig() {
   ok(lastL.game === 'lore' && lastL.kind === 'done', `a finished round plays Word Lore's round sting (${lastL.game}/${lastL.kind})`);
   ok((await fx('sg-fx-done', 'qz-done')).length >= 1, 'the round\'s end card lands');
   await noRun('Word Lore\'s round end');
-
-  /* ---------------------------------------------------------------- Hive Mind */
-  console.log('\n1. Hive Mind: its own sting');
-  await pg.evaluate(() => app.openHive('classic'));
-  await W.until(pg, () => state.qz && state.qz.hub === 'hive' && state.qz.mode === 'classic' && /^(intro|play)$/.test(state.qz.phase), null, 60000);
-  if (await pg.evaluate(() => state.qz.phase === 'intro')) await pg.evaluate(() => app.qzGo());   // the themes card: Start
-  await W.until(pg, () => state.qz.phase === 'play' && !!document.querySelector('.qz-opt:not([disabled])'), null, 30000);
-  const h1 = await lv(false);
-  ok(h1.added.length === 1 && h1.added[0].game === 'hive' && h1.added[0].kind === 'right' && h1.added[0].notes !== r1.added[0].notes,
-    `Hive Mind's right answer plays its own sting, not Word Lore's (${JSON.stringify(h1.added.map(s => s.game + '/' + s.kind))})`);
 
   /* ---------------------------------------------------------------- the Spelling Gym */
   console.log('\n1–3. The Spelling Gym: a typed right answer, the round');

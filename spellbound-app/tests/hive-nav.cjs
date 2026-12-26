@@ -1,5 +1,5 @@
-/* My Hive is one page: no section bar, Worlds merged in as a tiled tab, the bee moved
-   to the Bee Band page. And the Ultra pill is behind the paywall — advModeOn used to
+/* One page for looks (25 Dec 2026, owner: "merge shop and avatar page"): the old Hive's Avatars and Worlds doors open the
+   Shop's tabs, the Medals page has no section bar, and the bee moved to the Bee Band page. And the Ultra pill is behind the paywall — advModeOn used to
    grant the Advanced Pack to any free child at journey level 12 or Bee Band 7, which
    advanced.js's own comment says readiness must never do.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/hive-nav.cjs */
@@ -20,9 +20,9 @@ const child = (over) => Object.assign({ name:'T', avatar:'bee', coins:5000, pow:
     await pg.evaluate(c => { state.children=[c]; state.activeIdx=0; state.screen='app'; state.premium=false; state.devUnlock=false; }, child());
 
     // --- no section bar above the Hive, on any of its screens ---
-    for (const [act, want] of [['openCollection','collection'], ['openEvo','evolution'], ['openWorlds','collection']]) {
+    for (const [act, want] of [['openCollection','collection'], ['openEvo','evolution'], ['openWorlds','shop']]) {
       await pg.evaluate(a => app[a](), act); await pg.waitForTimeout(500);
-      const r = await pg.evaluate(() => ({ nav: state.nav, tab: state.collTab,
+      const r = await pg.evaluate(() => ({ nav: state.nav, tab: state.shopTab,
         segs: ['openCollection','openEvo','openWorlds'].filter(a => document.querySelector('[data-act="'+a+'"]')).length,
         ow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 }));
       if (r.nav !== want) errs.push(vp.n + ' ' + act + ' -> nav=' + r.nav);
@@ -38,17 +38,20 @@ const child = (over) => Object.assign({ name:'T', avatar:'bee', coins:5000, pow:
       errs.push(vp.n + ' the Bee Band page does not reach Your bee');
 
     // --- Worlds tab is tiled, locked worlds greyed, price under the tile ---
+    await pg.evaluate(() => { state.collTab='avatars'; app.openCollection(); }); await pg.waitForTimeout(400);
+    if (!await pg.evaluate(() => state.nav === 'shop' && state.shopTab === 'avatars' && document.querySelectorAll('.bz-av[data-av]').length === 96)) errs.push(vp.n + ' the old Avatars shelf does not open the Shop with every avatar');
     await pg.evaluate(() => { state.collTab='worlds'; app.openCollection(); }); await pg.waitForTimeout(600);
+    if (!await pg.evaluate(() => state.nav === 'shop' && state.shopTab === 'worlds')) errs.push(vp.n + ' the old Worlds shelf does not open the Shop’s Worlds');
     const w = await pg.evaluate(() => {
-      const buys = [...document.querySelectorAll('[data-act="buyTheme"]')];
+      const buys = [...document.querySelectorAll('.bz-wcard.locked')];
       const grey = buys.filter(el => { const band = el.querySelector('.wh-band');
         return band && /grayscale\(1\)/.test(getComputedStyle(band).filter || band.getAttribute('style') || ''); });
       /* FIX-BEE v2 (standard §7): a locked world opens for 240 Bizzing coins or with the family plan,
          and the tag below the art says exactly that — the price is printed, never in real money */
-      const priced = buys.filter(el => /240 Bizzing coins/.test(el.innerText) && !/\$|£|€|Reach Level/.test(el.innerText));
+      const priced = buys.filter(el => /240 (Bizzing )?coins/.test(el.innerText) && !/\$|£|€|Reach Level/.test(el.innerText));
       // the tag must sit BELOW the artwork, not on it
       const belowArt = buys.filter(el => { const band = el.querySelector('.wh-band');
-        const tag = el.querySelector('[data-lock]');
+        const tag = el.querySelector('[data-act="buyTheme"]');
         return band && tag && tag.getBoundingClientRect().top >= band.getBoundingClientRect().bottom - 1; });
       return { buys: buys.length, grey: grey.length, priced: priced.length, belowArt: belowArt.length,
                hero: !!document.querySelector('.wh-band') };

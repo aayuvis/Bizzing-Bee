@@ -271,9 +271,8 @@ function sbsMe(c){
     <section class="sbs-list">
       ${sbsBtn('My page', 'drawer', 'mypage', 'chart')}
       ${sbsBtn('My bee', 'openEvo', null, 'sparkle')}
-      ${sbsBtn('Avatars', 'drawer', 'collection', 'user')}
+      ${sbsBtn('Avatars and Shop', 'openShop', 'avatars', 'shop')}
       ${sbsBtn('Medals', 'drawer', 'medals', 'medal')}
-      ${sbsBtn('Shop', 'setNav', 'shop', 'shop')}
     </section>
     <h2 class="sbs-h2">Settings</h2>
     <section class="sbs-list">

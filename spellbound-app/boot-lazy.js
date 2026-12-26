@@ -141,8 +141,8 @@
     feedView: 'bee-feed.js',
     /* the 149 citations word cards show under a word's origin (app3.js etymSource): small, on the idle queue */
     etymSrc: 'etym-src.js',
-    /* Word Lore + Hive Mind, the two trivia hubs (games spec §4.3/§4.4): fetched at the door of a
-       hub only (app.openLore / app.openHive below), never on the first screen or the idle queue. */
+    /* Word Lore (games spec §4.3): fetched at the hub's
+       door only (app.openLore below), never on the first screen or the idle queue. */
     loreHub: 'lore.js',
     /* The Spelling Gym (games spec §4.2): the hub and its seven modes. It stands on the arcade's
        kit (SGUI in saga2.js), so saga2 comes first; fetched at the door (app.openGym) only. */
@@ -182,14 +182,9 @@
          voiceLists  the Word Voice Tester's two queues (SB_VOICE_REVIEW / SB_VOICE_PRIORITY, ~16 KB gz). The clip
                      version they used to ride with stays a boot script (voice-review.js): voice-cdn stamps every
                      clip with it.
-         ttIcons     the chapter stickers (SB_TT_ICON_ART, ~7 KB gz) — Trivia Training and Hive Mind only.
-         stv         Bee Trivia (STV, ~7 KB gz). Unreachable since the games rebuild (#/trivia and openTrivia go to
-                     Word Lore / Hive Mind); kept for the trivia bank's leak check, which asks for it.
          adv         the Advanced Pack (ADV, ~10 KB gz). app3 already treats it as lazy — every read is guarded
                      and the doors (openAdvanced, ultraUpsell, setNav('adv')) ask for the `advanced` group. */
     voiceLists: 'voice-review-lists.js',
-    ttIcons: 'trivia-icons.js',
-    stv: 'trivia.js',
     adv: 'advanced.js',
     /* THE APP3 SPLIT (road to 4.5, P1.13 step 2). app3.js keeps the first screens and the shell; each screen's own code is
        one of these, fetched at the screen's door (app3's SCR_NAV guard, scrDraw, the SCR_ACTS stubs) and on the idle
@@ -222,7 +217,7 @@
   /* Groups, so a caller can ask for a feature rather than a filename. */
   /* `words1` (the boot word tier) is in every group a word is read through: before P1.13 it was a boot script, so every
      door could count on it — now each door asks for it. Not in: cloud, audio, buzz (its own 328 words), voicetest,
-     advCode, trivtrain (icons). */
+     advCode. */
   var GROUP = {
     words1: ['words1'],
     words: ['words1', 'sents', 'words2', 'lore'],
@@ -246,7 +241,7 @@
     reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
-    quizhubs: ['words1', 'loreHub', 'saga2', 'wordband', 'ttIcons'],
+    quizhubs: ['words1', 'loreHub', 'saga2', 'wordband'],
     /* scrShared + scrGames: the screen that hosts it (viewGym's #gym-host, app3-games.js since the app3 split). gym.js's
        open() starts a round the moment the group is in and keys go to its DOM only while that DOM is on the page, so the
        engine must never land before its host — or a mode is "ready" on no screen and the first Enter is lost. */
@@ -259,8 +254,6 @@
     today: ['words1', 'todayUI', 'sents', 'coachRules', 'wordband'],   // the sentences it reads aloud, and the rulebook the miss panel's tip comes from
     voicetest: ['voiceLists'],
     advCode: ['adv'],   // the Advanced Pack's code alone: its doors behave as they did when it was a boot script
-    trivtrain: ['ttIcons'],
-    beeTrivia: ['words1', 'stv', 'ttIcons'],
     /* the app3 split's screens: each with the code it shares and the word tier its screens read (Me reads no word) */
     scrShared: ['words1', 'scrShared'],
     /* the Library (a concept's lock is its Atlas stop: SB_TRAIL_OPEN / TAUGHT), the Word Gym (a drill reports to its stop:
@@ -303,7 +296,7 @@
 
   var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'quoteSeed', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
-    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
+    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
   var state = {};          // name -> 'loading' | 'done'
   var waiters = {};        // name -> [cb]
@@ -586,9 +579,9 @@
      about it. Deferred scripts have all run by DOMContentLoaded, so `app` (a top-level
      const in app3.js — a bare name, not window.app) exists by then. A tap that arrives
      before the code does simply runs when it lands. */
-  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', dbgSaga: 'arcade', openLore: 'quizhubs', openHive: 'quizhubs',
+  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', dbgSaga: 'arcade', openLore: 'quizhubs',
     /* P1.13: the screens whose code or data left the boot list wait for it at their door */
-    openVoiceTest: 'voicetest', openTrivTrain: 'trivtrain',
+    openVoiceTest: 'voicetest',
     openAdvanced: 'advCode', advJump: 'advCode', advGo: 'advCode', advConcept: 'advCode', arcAdvDict: 'advCode' };
   /* KICKS start a screen's data the moment its door is opened but do NOT hold the screen:
      it draws at once from what is in hand and redraws as each file lands (every load

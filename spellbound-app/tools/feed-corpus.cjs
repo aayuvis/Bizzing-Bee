@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const APP = path.resolve(__dirname, '..');
 
 const FILES = ['words-data.js', 'words-extra.js', 'words-patch.js', 'words-data-s.js', 'words-data-2.js', 'words-lore.js', 'concepts-data.js',
-  'trail-data.js', 'trail-road.js', 'trail-map-data.js', 'trivia-words.js', 'story-data.js', 'figurative-data.js', 'voice-words.js', 'avatars.js',
+  'trail-data.js', 'trail-road.js', 'trail-map-data.js', 'trivia-data.js', 'trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js', 'story-data.js', 'figurative-data.js', 'voice-words.js', 'avatars.js',
   'analogy-data.js', 'sounds-data.js'];
 
 function literal(src, re, what) {

@@ -9,12 +9,13 @@
    data. This loads the screens and holds every printed figure to it:
      1. the few figures the opening page cannot count live (SB_FACTS) equal their own files,
         and nothing the page DOES hold is typed there any more;
-     2. the opening page: avatars, arcade games, evolution forms and trivia read SB_COUNT, the
+     2. the opening page: avatars, arcade games, evolution forms and the word questions read SB_COUNT, the
         games it shows are the games the arcade has, and avatars are never "not for sale";
      3. the static mirror in index.html (for crawlers) says the same figures;
      4. in the app, a collection still on its way prints NO number (never a partial one), and
-        once in, quotes / idioms / trivia agree on the Library, their own page, Progress,
-        the Arcade and the trivia hub — the hub's figure does not move as shards land;
+        once in, quotes / idioms agree on the Library, their own page and Progress (Bizzing Trivia and its
+        22,000 questions about other things left the app on 25 Dec 2026: the word questions are a floor,
+        counted from the bank's own index);
      5. Home's stop count is the Atlas's: the badge and the strip name the same stop, and on
         all three tiers every region's count on Home equals its pin on the Atlas.
      (road to 4.5, P0.21-P0.23) the opening page types NO count: the Mock Bee field, the Atlas's
@@ -55,7 +56,7 @@ ok([...bands.matchAll(/rivals: (\d+),[^\n]*ids: \[([^\]]*)\]/g)].every(m => +m[1
 const pw = (fs.readFileSync(path.join(ROOT, 'saga2.js'), 'utf8').match(/const PWSVG=\{([\s\S]*?)\n\s*const /) || ['', ''])[1];
 fileN.gpPowers = [...pw.matchAll(/^\s*(\w+):'<svg/mg)].length;
 for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's own count — ${FACTS[k]} vs ${fileN[k]}`);
-['avatars', 'engines', 'evoForms', 'trivia', 'triviaThemes', 'packs'].forEach(k =>
+['avatars', 'engines', 'evoForms', 'trivia', 'questions', 'triviaThemes', 'packs'].forEach(k =>
   ok(!(k in FACTS), `SB_FACTS no longer types "${k}" (the page holds that data; SB_COUNT counts it)`));
 [/1,200 lines/, /2,350 phrases/, /2,000 phrases/, /none for sale/i, /Not one of them for/, /fmtN\(all\.length\)\+' from famous/,
  /eleven spellers/, /ten rivals/, /'Nine painted regions/, /six power-ups/, /19 volumes and 4 companions'/, /Four worlds · 5 avatar packs/,
@@ -78,8 +79,9 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   await lp.waitForFunction(() => window.SB_W4 && /\d+\s+evolution forms/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
   await lp.waitForTimeout(300);
   const C = await counts(lp);
-  const TRIV = Math.floor(C.trivia / 1000) * 1000;
-  ok(C.avatars === 96 && C.games > 0 && C.evoForms > 0 && C.trivia > 30000, `the live counts are in hand — ${C.avatars} avatars, ${C.games} games, ${C.evoForms} forms, ${C.trivia} trivia`);
+  { const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'trivia-all.json'), 'utf8')); ok(C.questions === (bank.questions || bank).length, `SB_COUNT.questions is the bank's own length (${C.questions})`); }
+  const TRIV = Math.floor(C.questions / 1000) * 1000;
+  ok(C.avatars === 96 && C.games > 0 && C.evoForms > 0 && C.questions >= 8000, `the live counts are in hand — ${C.avatars} avatars, ${C.games} games, ${C.evoForms} forms, ${C.questions} word questions`);
   const land = await lp.evaluate(() => ({ t: document.body.innerText,
     shown: [...document.querySelectorAll('figure b')].map(e => e.textContent.trim()),
     live: SB_ARCADE_GAMES.map(g => g.n) }));
@@ -88,7 +90,8 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   same('landing — arcade games', all(/\b(\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve)\s+(?:arcade|word|distinct) games/gi, t)
     .concat(all(/full arcade: (\d+) games/g, t)).map(asNum), C.games);
   same('landing — evolution forms', all(/(\d[\d,]*)\s+evolution forms/g, t).map(num), C.evoForms);
-  same('landing — trivia questions (a floor)', all(/(\d[\d,]*)\s+trivia questions/g, t).map(num), TRIV);
+  same('landing — word questions (a floor)', all(/(\d[\d,]*)\s+(?:word questions|questions about words)/g, t).map(num), TRIV);
+  ok(!/trivia/i.test(t), 'the opening page sells no trivia: it is another app now');
   ok(!/none for sale|not one of them for\s*sale/i.test(t), 'the opening page never says avatars are not for sale (the Shop sells them for coins)');
   /* (follow-up) packs, odds and drops are gone (FIX-BEE v2): nothing on the page may sell them,
      and the collectibles section says what is true — four tiers, fixed coin prices, no chance */
@@ -140,7 +143,7 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   /* ---- 3. the static mirror for crawlers says the same ---- */
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   same('index.html mirror — games', all(/\b(\w+) (?:word|distinct) games/gi, html).map(asNum), C.games);
-  same('index.html mirror — trivia questions', all(/(\d[\d,]*) trivia questions/gi, html).map(num), TRIV);
+  same('index.html mirror — word questions', all(/(\d[\d,]*) (?:word questions|questions about words)/gi, html).map(num), TRIV);
   same('index.html mirror — the recorded voice', all(/Over ([\d,]+) words (?:spoken aloud|are recorded in a real|in one real recorded)/g, html).map(num), C.voiced);
   same('index.html mirror — the library', all(/library of over ([\d,]+) words/g, html).concat(all(/Over ([\d,]+) · [\d,]+ graded/g, html)).map(num), C.library);
   /* (P0.21) word for word: every FAQ answer (the visible copy AND the JSON-LD) and every row of the
@@ -182,7 +185,7 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   const C2 = await counts(pg);
   ok(C2.quotes > 4000 && C2.idioms > 2000, `the libraries are in — ${C2.quotes} quotes, ${C2.idioms} idioms`);
   await go(() => app.setNav('explore'));
-  const lq = await tile('Quotes'), lf = await tile('Idioms'), lt = await tile('Trivia');
+  const lq = await tile('Quotes'), lf = await tile('Idioms');
   await go(() => { location.hash = '#/quotes'; }, 700);
   const pq = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
   await go(() => { location.hash = '#/progress'; }, 700);
@@ -191,17 +194,6 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   const pf = all(/(\d[\d,]*) phrases/g, await body()).map(num);
   same('Quotes — Library tile, #/quotes, Progress', all(/(\d[\d,]*) lines/g, lq).map(num).concat(pq, prq), C2.quotes);
   same('Idioms — Library tile, #/figurative', all(/(\d[\d,]*) phrases/g, lf).map(num).concat(pf), C2.idioms);
-  await go(() => app.openGames(), 1200);
-  const arc = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  await go(() => app.openTrivia(), 400);
-  const hub1 = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  await pg.waitForFunction(() => (SB_TRIVIA.questions || []).length > 0, null, { timeout: 30000 }).catch(() => {});
-  await pg.waitForTimeout(800);
-  const hub2 = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  const inMem = await pg.evaluate(() => SB_TRIVIA.questions.length);
-  same(`Trivia — Library tile, Arcade tile, the hub before and after ${inMem} questions landed`,
-    all(/(\d[\d,]*) questions/g, lt).map(num).concat(arc, hub1.filter(n => n !== 10), hub2.filter(n => n !== 10)), TRIV);
-
   /* ---- 5. Home's stop is the Atlas's stop ---- */
   await go(() => app.setNav('home'), 700);
   const home = await pg.evaluate(() => { const c = document.querySelector('.sb-home-next'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });

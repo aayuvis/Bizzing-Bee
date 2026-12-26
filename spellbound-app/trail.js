@@ -2624,11 +2624,11 @@
   const treGot = (c, act, i) => !!(treMap(c)[act] || {})[i];
   /* ---- A CHEST IS A SURPRISE, NOT A COIN DISPENSER ----
      Play-tested ask: "treasure chests that lead to games or elements in the library
-     or a random trivia appears". The coins still pay out (they are the reliable part),
+     or a random trivia appears" (word questions only since 25 Dec 2026). The coins still pay out (they are the reliable part),
      and then the chest opens onto ONE of three doors, picked at random:
        game   — the region's own arcade game, one tap from the chest
        lore   — the chapter this region teaches, opened where it lives
-       trivia — one real question from the bank, answered right here for +10
+       trivia — one real question about words from the bank, answered right here for +10
      No XP from any of it: rank still comes from spelling. */
   const TRE_GAME = { meadow: 'honeycombRun', library: 'typeBlaster', forum: 'unscrambleStars',
     storm: 'keepFlying', roots: 'wordSnake', strait: 'keepFlying', junkyard: 'typeBlaster',

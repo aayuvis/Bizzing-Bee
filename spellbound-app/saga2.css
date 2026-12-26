@@ -972,7 +972,7 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
   --display:var(--s-display,'Hanken Grotesk',system-ui,sans-serif);--sans:var(--s-text,'Hanken Grotesk',system-ui,sans-serif);--ui:var(--sans);--body-f:var(--sans);font-family:var(--sans);
   color:var(--gi);--comb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120'%3E%3Cpath d='M34.64 0L69.28 20V60L34.64 80L0 60V20ZM34.64 80V120' fill='none' stroke='%23fff' stroke-width='2.4' stroke-opacity='.2'/%3E%3C/svg%3E");background:var(--comb) 50% 0,radial-gradient(circle at 50% 42%,var(--g2) 0 min(46vw,38vh),transparent calc(min(46vw,38vh) + 1px)),var(--g)}
 :root[data-font="easy"] :is(.sb-stage,.arc-play,.arc-menu)[data-look]{--display:var(--body);--sans:var(--body)}
-.sb-stage[data-look="hive"]{--g:#FF8FC0;--g2:#FFABD0}.sb-stage[data-look="gym"]{--g:#B9E04A;--g2:#CDEC72}.sb-stage[data-look="daily"]{--g:#FFC233;--g2:#FFD466}
+.sb-stage[data-look="gym"]{--g:#B9E04A;--g2:#CDEC72}.sb-stage[data-look="daily"]{--g:#FFC233;--g2:#FFD466}
 .sb-stage[data-look="anl"]{--g:#A996FF;--g2:#BFB0FF}.sb-stage[data-look="case"]{--g:#7CC4FF;--g2:#9BD3FF}
 :is(.sb-stage,.arc-play,.arc-menu)[data-look="blaster"]{--g:#7AA2FF;--g2:#98B7FF}:is(.sb-stage,.arc-play,.arc-menu)[data-look="honeycomb"]{--g:#FFB733;--g2:#FFCB66}:is(.arc-play,.arc-menu)[data-look="race"]{--g:#3FD585;--g2:#66E3A0}
 .sb-stage[data-look="mockbee"]{--g:#2B1B6B;--g2:#3C2890;--gi:#FFFDF8;--btn:#FFC233;--btn-t:#14161A;--soft:rgba(255,255,255,.16)}
@@ -980,7 +980,7 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
   --text:#F7F5EF;--ink:#F7F5EF;--muted:#B9BEC8;--paper:#1D2127;--bg2:#1D2127;--surface:#282D35;--surface2:#282D35;--chip:#2F353E;--line:#3A414B;--accent:#FFC233;--accent-ink:#FFC233;
   --good:#8FE388;--bad:#FF9A8F;--fix:#FF9A8F;--fix-tint:#4A2320;--treasure-tint:#453613;--treasure-deep:#FFD36B;
   --comb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120'%3E%3Cpath d='M34.64 0L69.28 20V60L34.64 80L0 60V20ZM34.64 80V120' fill='none' stroke='%23fff' stroke-width='2.4' stroke-opacity='.055'/%3E%3C/svg%3E");background:var(--comb) 50% 0,radial-gradient(circle at 50% 42%,var(--g2) 0 min(46vw,38vh),transparent calc(min(46vw,38vh) + 1px)),var(--g)}
-:root[data-mode="dusk"] .sb-stage[data-look="hive"]{--g:#64264A;--g2:#7A3059}:root[data-mode="dusk"] .sb-stage[data-look="gym"]{--g:#38480F;--g2:#465A15}:root[data-mode="dusk"] .sb-stage[data-look="daily"]{--g:#5A420A;--g2:#6E510F}
+:root[data-mode="dusk"] .sb-stage[data-look="gym"]{--g:#38480F;--g2:#465A15}:root[data-mode="dusk"] .sb-stage[data-look="daily"]{--g:#5A420A;--g2:#6E510F}
 :root[data-mode="dusk"] .sb-stage[data-look="anl"]{--g:#3B2F78;--g2:#4A3C92}:root[data-mode="dusk"] .sb-stage[data-look="case"]{--g:#173F5F;--g2:#1E4F76}
 :root[data-mode="dusk"] :is(.sb-stage,.arc-play,.arc-menu)[data-look="blaster"]{--g:#1F3570;--g2:#294488}:root[data-mode="dusk"] :is(.sb-stage,.arc-play,.arc-menu)[data-look="honeycomb"]{--g:#5E400A;--g2:#734F0F}:root[data-mode="dusk"] :is(.arc-play,.arc-menu)[data-look="race"]{--g:#10482D;--g2:#175A3A}:root[data-mode="dusk"] .sb-stage[data-look="mockbee"]{--g:#1D1249;--g2:#2A1B64}
 /* a block: solid, thick lower edge, no outline, no glass */
@@ -1031,6 +1031,8 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
   .sg-hub-hero:is(.n7,.n8,.n9){height:clamp(56px,9.4cqh,92px)}
   .sb-stage[data-look].sg-hub .sg-hub-grid:is(.n7,.n8,.n9) .sg-hub-go{padding:7px 8px 1px;gap:2px}
   .sb-stage[data-look].sg-hub .sg-hub-grid:is(.n7,.n8,.n9) .sg-hub-meta{padding:2px 6px 7px}
+  /* a game she has played prints her best under the level: its promise gives up the room, so four rows still fit */
+  .sg-hub-grid:is(.n7,.n8,.n9) .sg-hub-tile.played .sg-hub-promise,.sb-stage[data-look].sg-hub .sg-hub-grid:is(.n7,.n8,.n9) .sg-hub-tile.played .sg-hub-promise{display:none}
 }
 /* the odd tile at a phone hub's foot is as wide as the hub: its picture stands beside the words, so it is a row and not a slab */
 @container sgstage (max-width:640px){
@@ -1122,7 +1124,7 @@ body:has(>.arc-play) .w4-bg,body:has(>.bz-play) .w4-bg{display:none}   /* its ow
 .arcm-four{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:108px;height:74px;overflow:hidden;border-radius:12px}.arcm-opt-img .arcm-four img{width:100%;height:100%;object-fit:cover}
 .arcm-av-b{flex:none;width:64px;height:64px;display:grid;place-items:center;padding:0}.arcm-av-b svg,.arcm-av-b img{width:50px;height:50px}
 :is(.arcm-opt,.arcm-d,.arcm-av-b).on{box-shadow:0 0 0 4px var(--gi)}
-.arcm-gar{display:block;width:100%;min-height:52px;margin-top:18px}
+.arcm-gar{display:block;width:100%;min-height:52px;margin-top:18px}.arcm-gar small{display:block;margin-top:4px;font:700 13px/1.1 var(--sans);opacity:.8}
 .arcm-foot{position:sticky;bottom:0;z-index:2;width:calc(100% + 32px);margin:0 -16px;padding:22px 16px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(transparent,var(--g) 40%)}
 .arcm-go{width:min(460px,100%);min-height:64px;border:0;border-radius:24px;background:var(--btn);color:var(--btn-t);font:900 24px/1 var(--display);letter-spacing:-.02em;cursor:pointer}
 :is(.arcm-opt,.arcm-d,.arcm-av-b,.arcm-gar,.arcm-go):active{transform:translateY(3px)}

@@ -155,11 +155,11 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
   for (const W of [390, 360]) {
     const { ctx, pg, errs } = await open5(W);
 
-    /* 1. A HUB'S MODE TILES SHOW THEIR WORDS. Word Lore's seven tiles were each held to a quarter of the
+    /* 1. A HUB'S MODE TILES SHOW THEIR WORDS. Word Lore's tiles (seven then, eight since Study Cards) were each held to a quarter of the
           play area and its promise was cut to a 5px sliver under the level chip. Every tile of every hub:
           the art, the name, the promise and the chip row inside the tile and not on each other, and the
           promise showing all of itself (or its two clamped lines). */
-    for (const [hub, go] of [['Word Lore', () => app.openLore()], ['Hive Mind', () => app.openHive()], ['Spelling Gym', () => app.openGym()]]) {
+    for (const [hub, go] of [['Word Lore', () => app.openLore()], ['Spelling Gym', () => app.openGym()]]) {
       await pg.evaluate(`(${go.toString()})()`);
       const drawn = await until(pg, () => document.querySelectorAll('.sb-stage .sg-hub-tile').length >= 3, null, 30000); await frames(pg, 3);
       const bad = await pg.evaluate(`(() => { const overlap = ${OVERLAP}; const out = [];

@@ -132,7 +132,7 @@
       /* a classic game is live once past its menu and until its result */
       if (S.game && !/^(mode|pick|setup)$/.test(S.game.phase || '') && !/^(over|done|result|board)$/.test(S.game.status || '')) return true;
       if (S.nav === 'mockbee' && S.mb && S.mb.view === 'stage') return true;
-      if ((S.nav === 'lore' || S.nav === 'hive') && S.qz && S.qz.mode && S.qz.phase === 'play') return true;
+      if (S.nav === 'lore' && S.qz && S.qz.mode && S.qz.phase === 'play') return true;
       if (S.nav === 'today' && window.SB_TODAY && SB_TODAY.live()) return true;   // Today's ten, a word open (P1.16)
       if (S.nav === 'homework' && window.SB_HW && SB_HW.live()) return true;   // My Homework's word list, a word open
       if (S.nav === 'walk' && window.SB_WALK && SB_WALK.live()) return true;   // a stop's walk, a word being typed
@@ -158,13 +158,12 @@
   /* Screens that draw correctly from nothing but their nav. Anything else needs live
      sub-state (a running drill, an open book) and is restored to its parent screen. */
   var RESTORABLE = { shop: 1, help: 1, home: 1, concepts: 1, coach: 1, quest: 1, explore: 1, themes: 1, figurative: 1, vocab: 1, quotes: 1,
-    trivtrain: 1, ipatrain: 1, typing: 1, builder: 1, beeband: 1, coachdesk: 1, traps: 1, revisions: 1, evolution: 1,
-    collection: 1, finder: 1, games: 1, trivia: 1, journeys: 1, adv: 1, progress: 1, daily: 1 };
+    ipatrain: 1, typing: 1, builder: 1, beeband: 1, coachdesk: 1, traps: 1, revisions: 1, evolution: 1,
+    collection: 1, finder: 1, games: 1, journeys: 1, adv: 1, progress: 1, daily: 1 };
   /* screens with a gated opener — an address goes through it: the trainTools plan lock
      (gateFeature) and the Advanced Pack's sales page, which asks for the PIN first (T3) */
-  var DOOR = { quotes: 'openQuotes', vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', trivtrain: 'openTrivTrain', adv: 'openAdvanced',
+  var DOOR = { quotes: 'openQuotes', vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', adv: 'openAdvanced',
     teacher: 'openTeacher' };   // the Teacher's Corner: its opener asks for the grown-up PIN, so #/teacher cannot skip it
-  var HUB_HIVE = { classic: 1, squares: 1, clock: 1 };   // Hive Mind's modes (lore.js MODES.hive)
   var PARENT = { train: 'coach', levelup: 'coach', leveltest: 'home', mockbee: 'games', anlbee: 'games', anltool: 'explore', sq: 'games', reader: 'explore',
     debug: 'home', voicetest: 'home', evofeedback: 'home', parent: 'progress' };
 
@@ -190,10 +189,9 @@
       if (S.conceptSel) { var i = (S.conceptData || []).findIndex(function (ch) { return ch === S.conceptSel || (ch && ch.title && ch.title === S.conceptSel.title); }); return 'concepts' + (i >= 0 ? '/' + i : ''); }
       return 'concepts';
     }
-    /* My Hive (the collection) always names its tab: a bare #/hive is Hive Mind now (games spec §4.4) */
-    if (n === 'collection') return 'hive/' + (S.collTab || 'badges');
-    /* the two trivia hubs: #/lore, #/lore/<mode>, #/hive, #/hive/<mode> */
-    if (n === 'lore' || n === 'hive') return n + (S.qz && S.qz.hub === n && S.qz.mode ? '/' + S.qz.mode : '');
+    /* the Medals page always names its tab (medals, or the Hive Post) */
+    if (n === 'collection') return 'hive/' + (S.collTab === 'post' ? 'post' : 'badges');
+    if (n === 'lore') return n + (S.qz && S.qz.hub === n && S.qz.mode ? '/' + S.qz.mode : '');
     if (n === 'shop') return 'shop/' + (S.shopTab || 'avatars');
     if (n === 'progress' || n === 'parent') return S.progTab === 'parent' ? 'grownups' : 'progress';
     if (n === 'train') return 'practice/drill';
@@ -246,10 +244,10 @@
       var S = state;
       S.pinDlg = null; S.showTiers = false; S.showPaywall = false; S._planOk = false;
       S.drawerOpen = false; S.walletOpen = false; S.famMenu = false;
-      S.wordCard = null; S.qWord = null; S.listView = null; S.deckOpen = false; S.ttList = null;
+      S.wordCard = null; S.qWord = null; S.listView = null; S.deckOpen = false;
       S.authSheet = null; S.cloudSheet = null; S.celebrate = null;
     } catch (e) {}
-    try { if (window.SB_QHUB && SB_QHUB.drop) SB_QHUB.drop(); } catch (e) {}   // Word Lore / Hive Mind: a held miss card and its clock
+    try { if (window.SB_QHUB && SB_QHUB.drop) SB_QHUB.drop(); } catch (e) {}   // Word Lore: a held miss card and its clock
     try {
       [].forEach.call(document.querySelectorAll('.avc-ov'), function (ov) {
         var x = ov.querySelector('[data-avd="close"]');   // the deck holds a key listener; its own close lets it go
@@ -298,11 +296,11 @@
     }
     /* a word's own card (the swipe pile's "Open" lands here): the same door as a search suggestion */
     if (head === 'word' && p[1]) { var w = decodeURIComponent(p.slice(1).join('/')); lazyNeed('words', function () { app.hqPick(w); }); return; }
-    /* Word Lore and Hive Mind (games spec §4.3/§4.4) open through their own doors, which load lore.js.
-       #/hive/<collection tab> (avatars, badges, worlds — a story card's "Open" links there) is still My Hive. */
+    /* Word Lore (games spec §4.3) opens through its own door, which loads lore.js. #/hive and #/hive/<collection tab>
+       (badges, post) are the Medals page, and #/hive/avatars and #/hive/worlds the Shop's tabs of those names; #/hive/<mode>, #/trivia and #/trivtrain are
+       old addresses of the general-knowledge quizzes, which moved to another app on 25 Dec 2026: Word Lore answers them. */
     if (head === 'lore') { app.openLore(p[1] || null); return; }
-    if (head === 'hive' && (!p[1] || HUB_HIVE[p[1]])) { app.openHive(p[1] || null); return; }
-    if (head === 'trivia') { app.openLore('roots'); return; }   // Bee Trivia's old address: its word stories live in Roots
+    if (head === 'trivia' || head === 'trivtrain' || (head === 'hive' && /^(classic|squares|clock)$/.test(p[1] || ''))) { app.openLore(null); return; }
     if (head === 'hive') { if (p[1]) state.collTab = p[1]; app.openCollection(); return; }
     if (head === 'shop') { app.openShop(p[1] || 'avatars'); return; }
     if (head === 'grownups') { app.setNav('parent'); return; }
@@ -345,7 +343,7 @@
     var nav = ROUTE_NAV[head] || head;
     /* A tool behind the plan opens through ITS opener, the one its Library tile taps: setNav would
        draw the page and skip the plan lock (and the PIN in front of the plan sheet) — #/quotes,
-       #/vocab, #/typing, #/ipatrain and #/trivtrain all reached a free child's screen that way, and
+       #/vocab, #/typing and #/ipatrain all reached a free child's screen that way, and
        #/adv drew the Advanced Pack's sales page with no PIN (audit v4). The opener also loads what
        the page reads. */
     if (DOOR[nav] && typeof app[DOOR[nav]] === 'function') { app[DOOR[nav]](); return; }

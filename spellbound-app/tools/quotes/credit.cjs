@@ -1,12 +1,11 @@
-/* credit.cjs — puts the right name under the quotes, and rewords the trivia questions that said "X said".
+/* credit.cjs — puts the right name under the quotes.
    The ledger is tools/quotes/credits.json. A quote is matched by its exact words AND its old credit, so the same line
    under another name is left alone. quotes-lib.js is one JSON array and is rewritten as such; quotes.js is written by
-   hand, so only the a:"…" and who:"…" of an entry change (or the entry is cut). The trivia goes through word-stores'
-   openTrivia, which keeps the shards, trivia-all.json and byLevel in step. A second run changes nothing.
+   hand, so only the a:"…" and who:"…" of an entry change (or the entry is cut). A second run changes nothing.
    Run: node tools/quotes/credit.cjs   (tests/quote-credits.cjs holds the result) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const { openTrivia, APP } = require('../word-stores.cjs');
+const { APP } = require('../word-stores.cjs');
 const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'credits.json'), 'utf8'));
 const key = (q, a) => q + '\u0001' + a, M = new Map(L.quotes.map((r) => [key(r.q, r.was), r]));
 if (M.size !== L.quotes.length) throw new Error('credits.json: a quote is listed twice');
@@ -33,7 +32,3 @@ const fix = (q) => { const r = M.get(key(q.q, q.a)); if (!r) return q; if (r.dro
   if (J(load(out)) !== J(was.map(fix))) throw new Error('quotes.js: the edit changed something else');
   if (out !== t) fs.writeFileSync(file('quotes.js'), out); }
 console.log('quotes: ' + hits + ' credits set');
-
-const T = openTrivia(); let n = 0;
-for (const r of L.trivia) if (!T.edit(r.id, (q) => { if (q.q !== r.q || q.f !== r.f) { q.q = r.q; q.f = r.f; n++; } })) throw new Error('trivia: no question ' + r.id);
-console.log('trivia: ' + n + ' copies reworded, ' + T.save() + ' files written');

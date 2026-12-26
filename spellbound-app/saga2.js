@@ -740,7 +740,7 @@
      Every game is ONE solid colour and ONE character: big type on the colour, solid blocks, one button, a big score. The colours are
      in saga2.css (`[data-look]`, light and dusk); the character is a painting the app already has (avatars/<id>.webp). A stage's
      name picks its look; a new game gets a row here and a colour there, and nothing else. */
-  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
+  const LOOKS={ lore:'wordowl', gym:'panda', daily:'bizzy', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
   function lookOf(name){ const n=String(name||''); if(LOOKS[n]&&n!=='trophy') return n; if(/^anl/.test(n)) return 'anl'; if(/^case/.test(n)) return 'case'; if(/^gym|clinic/.test(n)) return 'gym'; return ''; }
   SGUI.look=lookOf;
   SGUI.hero=function(look, cls){ const id=LOOKS[look]; return id?'<img class="sg-hero'+(cls?' '+cls:'')+'" src="avatars/'+id+'.webp'+AV()+'" alt="" width="384" height="384" decoding="async">':''; };
@@ -784,7 +784,7 @@
 
   /* ---- 4b. STINGS (road to 4.5, P3.15). A short phrase on a right answer and a longer one when a round is done,
      composed in code (WebAudio, like music.js and sfx()) — one per game, in its own key, timbre and figure, so Word
-     Lore's right answer is not Hive Mind's. The rules it keeps:
+     Lore's right answer is not the Gym's. The rules it keeps:
        · ONE volume: SB_VOL.fx(), the scale every effect plays at — 0 or muted is silence;
        · DUCKED: the music dips under it (SB_VOL.duck), as it does under every word;
        · OFF in Calm mode and when sound effects are off (state.sound===false) — it returns false and the caller plays
@@ -795,7 +795,6 @@
      Guard: tests/game-juice.cjs. */
   const STING={
     lore:   {root:523.25, wave:'triangle', right:[[0,0,.1],[4,.07,.1],[7,.14,.2]],          done:[[0,0,.14],[4,.1,.14],[7,.2,.14],[12,.3,.42],[7,.3,.42]]},
-    hive:   {root:587.33, wave:'sine',     right:[[0,0,.1],[7,.08,.1],[12,.16,.22]],         done:[[12,0,.14],[7,.1,.14],[9,.2,.14],[12,.3,.18],[16,.42,.46],[12,.42,.46]]},
     analogy:{root:659.25, wave:'triangle', right:[[0,0,.09],[7,.07,.09],[2,.17,.09],[9,.24,.2]], done:[[0,0,.12],[7,.09,.12],[2,.2,.12],[9,.29,.12],[12,.4,.46],[7,.4,.46]]},
     anlbee: {root:440,    wave:'square',   right:[[0,0,.08],[12,.08,.2]],                     done:[[0,0,.14],[5,.12,.14],[9,.24,.14],[12,.36,.5],[5,.36,.5]]},
     gym:    {root:698.46, wave:'triangle', right:[[0,0,.07],[4,.06,.07],[7,.12,.07],[12,.18,.18]], done:[[0,0,.12],[7,.1,.12],[12,.2,.12],[16,.3,.44],[12,.3,.44]]},
@@ -850,12 +849,12 @@
     const art=a=>!a?'<span class="sg-hub-art none" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 7l14.7 8.5v17L24 41 9.3 32.5v-17z" fill="color-mix(in srgb,var(--treasure,#F0B429) 55%,transparent)" stroke="var(--treasure-deep,#8A5B00)" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15.5l7.4 4.25v8.5L24 32.5l-7.4-4.25v-8.5z" fill="none" stroke="var(--treasure-deep,#8A5B00)" stroke-width="1.8" stroke-linejoin="round" opacity=".6"/></svg></span>':/^</.test(String(a).trim())?'<span class="sg-hub-art" aria-hidden="true">'+a+'</span>'
       :'<span class="sg-hub-art" aria-hidden="true"><img src="'+esc2(a)+'" alt="" loading="lazy"></span>';
     const tiles=modes.map(m=>{ const k=key+'/'+m.id, isLast=(m.id===last);
-      return '<div class="sg-hub-tile sg-panel'+(isLast?' last':'')+'" data-mode="'+esc2(m.id)+'">'+
+      return '<div class="sg-hub-tile sg-panel'+(isLast?' last':'')+(m.best&&!m.plain?' played':'')+'" data-mode="'+esc2(m.id)+'">'+
         (isLast?'<span class="sg-hub-lastmark">Last played</span>':'')+
         '<button type="button" class="sg-hub-go" data-act="hubMode" data-arg="'+esc2(k)+'" aria-label="'+esc2(m.title+(m.isNew?', new':'')+(m.promise?'. '+m.promise:'')+(isLast?'. Played last':''))+'">'+art(m.art)+
           '<span class="sg-hub-name">'+esc2(m.title)+(m.isNew?'<i class="sg-hub-new" title="Not played yet"><span class="sg-sr">new</span></i>':'')+'</span>'+
           '<span class="sg-hub-promise">'+esc2(m.promise||'')+'</span></button>'+
-        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
+        '<div class="sg-hub-meta">'+(m.plain?'':levelChip(k))+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
     /* the X took the left of the bar, so the good days stand under the hub's name */
     const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>'+(lookOf(key)&&!(def.hud&&def.hud.left!=null)?'<span class="sg-under">'+gd+' good day'+(gd===1?'':'s')+' this week</span>':'');
     const n=modes.length, rd=Math.max(1,Math.ceil(n/(n===4||n<=2?2:3)));

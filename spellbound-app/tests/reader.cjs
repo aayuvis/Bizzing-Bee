@@ -84,7 +84,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.readerCh(0); await W(300);
     app.readerPg('next'); await W(250);
     out.poems = /Shakespeare|Wordsworth|Dickinson|Frost|Henley|Kipling/i.test(document.body.textContent) && !!document.querySelector('[data-act="readerSayHard"]');
-    // ---- the quiz companion says honestly: paper book, print it / play trivia ----
+    // ---- the quiz companion says honestly: paper book, print it / play the word questions ----
     app.openBook('book-quiz'); await W(300);
     out.quizBook = /paper/.test(document.body.textContent) && !!document.querySelector('[data-act="openGames"]');
 
@@ -141,7 +141,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(r.advanced2, 'Done marks the chapter read and moves to the next');
   ok(r.tocNote, 'the TOC shows the note and the read tick');
   ok(r.poems, 'Lines Worth Keeping renders whole pieces with hard-word chips');
-  ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, or play trivia in the Arcade');
+  ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, and its other door is the games');
   ok(r.advLocked, 'an advanced volume is locked without the pack');
   ok(r.advOpens, 'and opens with it');
   ok(r.backVol && r.backLib, 'back retraces chapter → volume → Library');

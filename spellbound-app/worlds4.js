@@ -805,7 +805,7 @@ window.SB_W4_FOCUS={
     }catch(e){}
   }
 
-  var CALM_NAVS=['coach','quest','train','levelup','revisions','explore','concepts','vocab','typing','figurative','trivtrain','journeys','quotes','themes','own'];
+  var CALM_NAVS=['coach','quest','train','levelup','revisions','explore','concepts','vocab','typing','figurative','journeys','quotes','themes','own'];
   function sync(){
     try{
       // working screens get stillness: no backdrop, no moving card chrome

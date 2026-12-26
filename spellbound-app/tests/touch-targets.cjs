@@ -51,7 +51,7 @@ const SCREENS = [
   ['a region', () => { location.hash = '#/atlas/honey/meadow'; }, () => !!document.querySelector('.act-board')],
   ['practice', () => app.setNav('coach'), () => (state.nav === 'coach' || state.nav === 'quest') && !document.querySelector('.sb-content .sb-hive')],
   ['my feed', () => app.setNav('feed'), () => state.nav === 'feed' && !document.querySelector('.sb-content .sb-hive')],
-  ['my hive', () => app.openCollection(), () => state.nav === 'collection' && !document.querySelector('.sb-content .sb-hive')],
+  ['medals', () => { state.collTab = 'badges'; app.openCollection(); }, () => state.nav === 'collection' && !document.querySelector('.sb-content .sb-hive')],
   ['shop', () => app.openShop('avatars'), () => state.nav === 'shop' && !document.querySelector('.sb-content .sb-hive')],
   ['vocabulary', () => app.setNav('vocab'), () => state.nav === 'vocab' && !document.querySelector('.sb-content .sb-hive')],
   ['daily bee', () => app.openDaily(), () => !!document.querySelector('#db-host .db-grid')],

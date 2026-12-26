@@ -220,7 +220,7 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', sq:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
 const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists', scrSwipe:'scrSwipe', scrSimCoach:'scrSimCoach' };
 /* Bee Simple (app3-simple.js): its five tabs, read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
@@ -1936,9 +1936,9 @@ function suggestWords(q, n){ q=nkey((q||'').trim()); n=n||7; if(q.length<2) retu
    and a row drawn before that must still open the place it names.
    It runs per keystroke beside suggestWords, so the index (~400 short titles) is built once
    from live data and matching is one word-prefix test per title. */
-const LIB_DOORS=[['Concepts','setNav','concepts','concepts'],['Theme Journeys','setNav','themes','themes'],['Vocabulary','openVocab','','vocab',1],
-  ['Idioms & Similes','setNav','figurative','figurative'],['Bizzing Trivia','openTrivTrain','','trivia',1],['The Sound Alphabet','openIpaTrain','','ipa',1],
-  ['Typing Trainer','openTyping','','typing',1],['Quotes & Poems','openQuotes','','quotes',1]];   // the Library's tiles, act for act (viewExplore): name, act, arg, app-art/lib-<x>.webp, 1 = its opener asks for the plan's trainTools
+const LIB_DOORS=[['Concepts','setNav','concepts','concepts'],['Theme Journeys','setNav','themes','themes'],
+  ['Idioms & Similes','setNav','figurative','figurative'],['The Sound Alphabet','openIpaTrain','','ipa',1],
+  ['Quotes & Poems','openQuotes','','quotes',1]];   // the Library's tiles, act for act (viewExplore): name, act, arg, app-art/lib-<x>.webp, 1 = its opener asks for the plan's trainTools
 const placeKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
 let _placeIdx=null, _medalNames=null;
 function placeIndex(){ if(_placeIdx) return _placeIdx;
@@ -1946,6 +1946,8 @@ function placeIndex(){ if(_placeIdx) return _placeIdx;
   try{ const T=window.SB_TRAIL;
     if(T&&T.honey){ (T.honey.acts||[]).forEach(a=>add('Word Atlas region',String(a.title||'').replace(/^Act [IVXLC]+\s*·\s*/,''),'r|honey|'+a.id)); } }catch(e){}
   LIB_DOORS.forEach(([t,a,g])=>add('Library',t,'a|'+a+'|'+g));
+  add('Word Lore','Vocabulary: Study Cards','a|openVocab|');   // the vocabulary cards stand in Word Lore's hub (25 Dec 2026)
+  add('Type Blaster','Typing Trainer: lessons and a speed test','a|openTyping|');   // …and the typing lessons on Type Blaster's start card
   /* the Play tab's own cards (SB_PLAY_CARDS), each through its card's door — a card still "coming" is not a place yet */
   try{ playCardsShown().forEach(o=>{ if(playCardLive(o)) add('Arcade game',playCardName(o.k),'a|playCard|'+o.k); }); }catch(e){}
   try{ const T=window.SB_TRAIL;
@@ -2444,7 +2446,7 @@ const app = {
   pickGoal:(v)=>set({draft:{...state.draft,goal:+v}}),
   onbBeeDate:(v)=>{ state.draft.beeDate=v||null; },
   onbBack:()=>{ if(state.onbStep===0){ set({screen: state.addingMore?'app':'landing'}); return; } set({onbStep:state.onbStep-1}); if(onbKey()==='place') onbPlaceBegin(); },
-  pickAvatar:(id)=>{ if(window.SB_AVATARS&&SB_AVATARS.byId[id]&&SB_AVATARS.byId[id].rarity!=='free'&&state.screen==='onboarding'){ flash('🔒 '+SB_AVATARS.byId[id].name+' is waiting in your Collection — its card says how to win it.'); return; } state.draft.avatar=id; render(); },
+  pickAvatar:(id)=>{ if(window.SB_AVATARS&&SB_AVATARS.byId[id]&&SB_AVATARS.byId[id].rarity!=='free'&&state.screen==='onboarding'){ flash('🔒 '+SB_AVATARS.byId[id].name+' is waiting in the Shop — its card says how to win it.'); return; } state.draft.avatar=id; render(); },
   onbWorld:(id)=>{ if(FREE_THEMES.indexOf(id)<0){ flash('That world opens later — start in one of these two'); return; } state.draft.theme=id; state.theme=id; render(); },
   onbNext:()=>{ const S=state; const K=onbKeys(), k=K[Math.min(K.length-1,S.onbStep|0)];
     if(k==='name' && !S.draft.name.trim()){ flash('Add a name to continue'); return; }
@@ -2534,7 +2536,7 @@ const app = {
        opened over a locked book must not follow the child to the next screen. */
     state.pinDlg=null; state.walletOpen=false;   /* leaving Home ends the visit: the next one gets a new hello */
     if(state.settingsOpen && key!=='settings') state.settingsOpen=false;   // navigating away closes the Settings pop-up
-    if(key==='train'){ app.startTrain(); return; } if(key==='coach'){ app.openCoach(); return; } if(key==='games'){ app.openGames(); return; } if(key==='journeys'){ app.openJourneys(); return; } if(key==='trivia'){ app.openTrivia(); return; }
+    if(key==='train'){ app.startTrain(); return; } if(key==='coach'){ app.openCoach(); return; } if(key==='games'){ app.openGames(); return; } if(key==='journeys'){ app.openJourneys(); return; }
     if(key==='settings'){ app.openSettings(); return; }   /* the child's four sections open freely; Grown-ups asks for the PIN (FIX-BEE v2, §5) */
     if(key==='parent'){ pinGate(()=>{ state.progTab='parent'; set({nav:'progress', screen:'app', mood:'happy', conceptSel:null}); },'Parent zone'); return; }
     if(key==='progress'&&state.progTab!=='me') state.progTab='me';   // the Parent tab must ask for the PIN again (FIX-BEE M3)
@@ -2583,7 +2585,7 @@ const app = {
     set({figIdx:i, figFlip:false}); },
   figBackToDecks:()=>set({figDeck:null, figFlip:false}),
   // ----- Vocabulary study (NSF vocabulary-bee style) -----
-  openVocab:()=>{ if(!gateFeature('trainTools','Vocab practice')) return; set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); },
+  openVocab:()=>{ if(!gateFeature('trainTools','Study Cards')) return; set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); },
   // ---- Quotes: a swipeable deck of kid-friendly quotations from famous people ----
   // Quote of the hour on Home → the Quotes section, landing on that exact quote.
   openQuoteHour:(i)=>{ const n=parseInt(i,10); state.qCat=null; if(n>=0) state.qi=n; app.openQuotes(); },
@@ -2707,8 +2709,8 @@ const app = {
 
 
 
-  // ----- Typing Trainer -----
-  openTyping:()=>{ if(!gateFeature('trainTools','the Typing Trainer')) return; tyStop(); set({nav:'typing', screen:'app', ty:null, conceptSel:null}); },
+  // ----- Typing lessons: Type Blaster's own trainer (25 Dec 2026, owner: "merge typing trainer as a part of type blaster") -----
+  openTyping:()=>{ if(!gateFeature('trainTools','the typing lessons')) return; tyStop(); set({nav:'typing', screen:'app', ty:null, conceptSel:null}); },
   // The Sound Alphabet (IPA) trainer
   openIpaTrain:()=>{ if(!gateFeature('trainTools','The Sound Alphabet')) return; lazyNeed('sounds'); set({nav:'ipatrain', screen:'app', it:null, conceptSel:null}); },
 
@@ -2719,23 +2721,6 @@ const app = {
   itNext:()=>{ const it=state.it; if(!it||it.picked==null) return; if(it.i+1>=it.qs.length){ it.done=true; if(it.score>=it.qs.length*0.8){ sfx('win'); burstConfetti(50); } } else { it.i++; it.picked=null; } render(); },
   itSay:()=>{ const it=state.it; const q=it&&it.qs&&it.qs[it.i]; if(q) say((q.e&&q.e.w)||''); },
 
-  // ===== Trivia Training — study the whole question bank as flip-cards, by chapter =====
-  openTrivTrain:()=>{ if(!gateFeature('trainTools','Trivia Training')) return;
-    const lv=ttBand(); const ready=ttLevelReady(lv);
-    set({nav:'trivtrain', screen:'app', conceptSel:null, tt:null, ttLoading:!ready});
-    if(!ready) ttNeed(lv,(ok)=>{ state.ttLoading=false; state.ttLoadErr=!ok; render(); }); },
-
-
-  ttBack:()=>set({tt:null}),
-  ttFlip:()=>{ const t=state.tt; if(!t) return; t.flip=!t.flip;
-    if(t.flip){ const c=active(); c.ttSeen=c.ttSeen||{}; const sk=ttSeenKey(t.th); c.ttSeen[sk]=Math.max(c.ttSeen[sk]||0, t.i+1);
-      const q=ttDeck(t.th)[t.i||0]; const k=ttKey(q);
-      // Seeing the answer is the lightest state there is: the card counts as practised.
-      if(k){ const rec=ttRec(c,k); if(!rec.s){ rec.s='practised'; }   /* seeing an answer is not getting one right — no coin */ ttPut(c,k,rec); }
-      save(); }
-    render(); },
-  ttNav:(d)=>{ const t=state.tt; if(!t) return; const deck=ttDeck(t.th); if(!deck.length) return;
-    let i=(t.i||0)+(+d); if(i<0)i=deck.length-1; if(i>=deck.length)i=0; t.i=i; t.flip=false; render(); },
 
 
 
@@ -2776,7 +2761,6 @@ const app = {
   surpriseMe:()=>{ const R=a=>a[Math.floor(Math.random()*a.length)]; const opts=[];
     if((window.SB_QUOTES||[]).length) opts.push(['a famous quote',()=>{ state.qCat=null; state.qi=Math.floor(Math.random()*window.SB_QUOTES.length); app.openQuotes(); }]);
     try{ const decks=(typeof figDecks==='function')?figDecks():[]; if(decks.length) opts.push(['a saying',()=>{ const d=R(decks); set({nav:'figurative'}); try{app.figDeck(d.id);}catch(e){} }]); }catch(e){}
-    opts.push(['typing skills',()=>app.openTyping()]);
     if((state.conceptData||[]).length) opts.push(['a word concept',()=>{ const uns=(state.conceptData||[]).map((_,i)=>i).filter(i=>{ try{return isConceptUnlocked(i);}catch(e){return false;} }); if(uns.length) app.openConcept(R(uns)); else app.setNav('concepts'); }]);
     opts.push(['a word journey',()=>app.openJourneys()]);
     opts.push(['a set to practise',()=>{ set({nav:'coach', luTab:'practice', status:'idle', typed:'', mood:'happy'}); try{ newCoachBatch(); }catch(e){} setTimeout(speak,350); }]);
@@ -3068,7 +3052,7 @@ const app = {
     trail:()=>app.openTrail&&app.openTrail(), revisions:()=>app.openRevisions(), ipatrain:()=>app.openIpaTrain(),
       coach:()=>app.openCoach(), journeys:()=>app.openJourneys(), study:()=>app.coachStudy(), written:()=>app.startWritten(), oral:()=>app.startOral(),
       weak:()=>app.coachWeakDrill(), parentview:()=>{ state.progTab='parent'; app.setNav('progress'); }, settings:()=>app.setNav('settings'), themes:()=>app.setNav('themes'),
-      quest:()=>app.openQuestChooser(), coachdesk:()=>app.openCoachDesk(), traps:()=>app.openTraps(), collection:()=>{ state.collTab='avatars'; app.openCollection(); }, finder:()=>app.openFinder(), builder:()=>app.openBuilder(), progress:()=>app.setNav('progress'), parent:()=>app.setNav('parent'), explore:()=>app.setNav('explore'), figurative:()=>app.setNav('figurative'), vocab:()=>app.openVocab(), typing:()=>app.openTyping(), quotes:()=>app.openQuotes(), trivia:()=>app.openTrivia(), trivtrain:()=>app.openTrivTrain(), ipatrain:()=>app.openIpaTrain(), trail:()=>app.openTrail() };
+      quest:()=>app.openQuestChooser(), coachdesk:()=>app.openCoachDesk(), traps:()=>app.openTraps(), collection:()=>app.openShop('avatars'), finder:()=>app.openFinder(), builder:()=>app.openBuilder(), progress:()=>app.setNav('progress'), parent:()=>app.setNav('parent'), explore:()=>app.setNav('explore'), figurative:()=>app.setNav('figurative'), vocab:()=>app.openVocab(), typing:()=>app.openTyping(), quotes:()=>app.openQuotes(), ipatrain:()=>app.openIpaTrain(), trail:()=>app.openTrail() };
     (F[key]||(()=>{}))(); },
   // coach
   openCoach:()=>{ lazyNeed(['card','lists']); const c=active(); ensureLists(c);
@@ -3199,23 +3183,9 @@ const app = {
     if(window.SB_GYM){ SB_GYM.open(mode); return; }
     set({nav:'gym', screen:'app'}); lazyNeed('gym', ()=>{ if(window.SB_GYM && state.nav==='gym') SB_GYM.open(state.gymMode); }); },
 
-  // ----- Word Lore + Hive Mind (lore.js, lazy group `quizhubs`; games spec §4.3/§4.4) -----
-  /* Bee Trivia split in two (owner decision 3). boot-lazy's DOORS hold these until lore.js is in,
-     so a tap or an address that arrives first simply runs when it lands. */
+  // ----- Word Lore (lore.js, lazy group `quizhubs`; games spec §4.3) -----
+  /* boot-lazy's DOORS hold this until lore.js is in, so a tap or an address that arrives first simply runs when it lands. */
   openLore:(mode)=>{ clearGTimer(); if(window.SB_QHUB) SB_QHUB.open('lore', mode||null); },
-  openHive:(mode)=>{ clearGTimer(); if(window.SB_QHUB) SB_QHUB.open('hive', mode||null); },
-  /* the old Bee Trivia door: word themes go to Word Lore, everything else to Hive Mind */
-  openTrivia:(th)=>{ const w={wroots:1,wbreak:1,wstories:1,eponyms:1,words:1,wmeaning:1}; if(typeof th==='string'&&w[th]) app.openLore(th==='wmeaning'?'meanings':'roots'); else app.openHive(); },
-  // ----- Bee Trivia (window.STV) — unreachable now; kept for the trivia bank's leak checks -----
-  trvTh:(a)=>{ if(window.STV) STV.setTh(a); },
-  trvLv:(a)=>{ if(window.STV) STV.setLv(a); },
-  trvQuiz:()=>{ if(window.STV) STV.startQuiz(); },
-  trvSquare:()=>{ if(window.STV) STV.startSquare(); },
-  trvClock:()=>{ if(window.STV) STV.startClock(); },
-  trvPick:(a)=>{ if(window.STV) STV.pick(a); }, trvNext:()=>{ if(window.STV&&STV.next) STV.next(); },
-  trvCell:(a)=>{ if(window.STV) STV.cell(a); },
-  trvHear:()=>{ if(window.STV) STV.hear(); },
-  trvExit:()=>{ if(window.STV) STV.exit(); },
   /* Boss Battle used to be reached from the Spelling Quest season map; it is a
      plain Arcade fight now. The rest of the sq* actions went out with the game. */
   sqBoss:()=>{ try{ clearInterval((state.sq||{}).timer); }catch(e){} state.sq=null; state.nav='games'; app.playGame('boss'); },
@@ -3233,6 +3203,8 @@ const app = {
      redirect, so old entry points (deep links, the drawer) land somewhere sensible
      instead of a blank screen. */
   /* THE SHOP (FIX-BEE v2): Avatars · Worlds · Extras · Grand Prix, then the wallet history. From ☰ and the coin chip. */
+  /* 25 Dec 2026 (owner: "merge shop and avatar page"): the ONE page for looks. The Collection's Avatars and Worlds shelves
+     were the same cards a second time; their old addresses (#/hive/avatars, #/hive/worlds) open the tab here. */
   openShop:(tab)=>{ state.walletOpen=false; state.drawerOpen=false; state.shopTab=({avatars:1,worlds:1,extras:1,race:1})[tab]?tab:(state.shopTab||'avatars'); set({nav:'shop', screen:'app', conceptSel:null}); },
 
   openWallet:()=>{ state.drawerOpen=false; try{ walletSync(active()); }catch(e){} set({walletOpen:true}); },
@@ -3261,10 +3233,9 @@ const app = {
 
 
   openTraps:()=>{ try{ loadConcepts(); }catch(e){} set({nav:'traps', screen:'app', trapSel:null, conceptSel:null}); },
-  // Worlds live in the Hive's Worlds tab now; this stays so old entry points still land.
-  openWorlds:()=>{ state.collTab='worlds'; app.openCollection(); },
+  openWorlds:()=>app.openShop('worlds'),
   openEvo:()=>set({nav:'evolution', screen:'app'}),
-  openCollection:()=>set({nav:'collection', screen:'app'}),
+  openCollection:()=>{ const t=state.collTab; if(t==='avatars'||t==='worlds'){ state.collTab='badges'; return app.openShop(t); } set({nav:'collection', screen:'app'}); },
 
   /* The ONE coin purchase in Bee: a Rare avatar in an open pack, at its printed price. No
      chance, no pack, no content — a cosmetic at a fixed price (FAMILY-STANDARD §1). */
@@ -3287,7 +3258,7 @@ const app = {
      in the count. */
   /* buyPack, packSkip, toggleOdds, packClose and packWear are deleted with the draw. A
      stale tap on an old "Open pack" lands on the Avatars tab, which says how each is won. */
-  buyPack:()=>{ state.collTab='avatars'; app.openCollection(); },
+  buyPack:()=>app.openShop('avatars'),
   openShopAvatars:()=>app.openShop('avatars'),
   wearAv:(id)=>{ const c=active(); if(!avOwned(c,id)){ flash('Not collected yet'); return; } c.avatar=id; save(); sfx('correct'); render(); },
 
@@ -3303,7 +3274,7 @@ const app = {
   muteAll:()=>{ try{ if(window.SB_VOL) SB_VOL.setMuted(!SB_VOL.muted()); }catch(e){} state.drawerOpen=false; render();
     try{ flash(SB_VOL.muted()?'Sound off — tap again to bring it back':'Sound on'); }catch(e){} },
   setModePref:(m)=>{ m=({light:1,white:1,dusk:1,auto:1})[m]?m:'light'; state.modePref=m; state.mode=effectiveMode(m); save(); render(); },
-  setOpenCollection:()=>{ app.closeSettings(); state.collTab='avatars'; app.openCollection(); },
+  setOpenCollection:()=>{ app.closeSettings(); app.openShop('avatars'); },
   setSwitchChild:(i)=>{ app.closeSettings(); try{ SB_SHELL.switchChild(+i); }catch(e){} },
   setOpenShopWorld:(id)=>{ app.closeSettings(); app.openShop('worlds'); },
   setGrownOpen:()=>pinGate(()=>{ state._setGrown=true; render(); },'Grown-ups settings'),
@@ -3710,14 +3681,13 @@ const SCR_ACTS = {
   scrLib: 'openAdvTips openConceptChapter conceptChaptersBack onConceptSearch openBooks openBook addTheme openTheme ' +
     'themeBack themeTab themePractice figPage figTheme figWorld figQ figSay figType figTab vocSayCard ' +
     'vocSayWord vocSayQ vocNewSet vocCheck vocToggleHeat vocJump vocToggleWords vocSetupOpen vocSetTab ' +
-    'qShuffle qFav qMeaning qWord qSetCat ttPlay ttShuffle ttSay ttRevise ttMark ttSetBand itSayWord itMode ' +
-    'tyStart _tyArm tyTest tyTap tyExit bldNameCancel bldCreate bldName bldNameOpen b2Shuffle b2Tab b2Clear ' +
+    'qShuffle qFav qMeaning qWord qSetCat itSayWord itMode ' +
+    'tyStart _tyArm tyTest tyTap tyExit tyBlast bldNameCancel bldCreate bldName bldNameOpen b2Shuffle b2Tab b2Clear ' +
     'b2Pool b2OGrp b2TGrp b2WlMax b2WlMin b2Size b2Sec b2Tog finderQ finderCreateAdd finderName finderBack ' +
     'finderAddTo finderLoadFull journeySetView journeyPageNext journeyPagePrev lessonStepPrev lessonBack ' +
     'lessonStepNext lessonStepGo practiseLesson lvMore lvSearch closeListView lvSay lvY qWordSay qWordClose ' +
-    'wohPractise wordCardSay wordCardClose deckGo deckSaySlow deckSay deckTog deckAll deckClose ttListClose ' +
-    'ttGoCard',
-  scrGym: 'printOpen openListView toggleHeat wordCard reviseNav primary trainKey toggleOrigin toggleSent toggleDef ' +
+    'wohPractise wordCardSay wordCardClose deckGo deckSaySlow deckSay deckTog deckAll deckClose',
+  scrGym: 'toggleHeat wordCard reviseNav primary trainKey toggleOrigin toggleSent toggleDef ' +
     'speakSlow speak exitTrain drillMisspelt restartSession tmReact cardSpeakSlow cardSpeak cardRestart ' +
     'cardToRevise cardToPractice luToggleWords luSetTab deckOpen startJourney vocabNext vocabSay vocabPick ' +
     'goPaywall printGo printClose printSet startRename cancelRename saveRename renameInput newBatch pickUltra ' +
@@ -3728,11 +3698,11 @@ const SCR_ACTS = {
     'ltType ltSay ltGo startLevelTest coachTipNext coachTrap openMetrics trapPick trapBack mastRecheck ' +
     'practiceRevisions revTab reviseHistoryAgain reviseComplete',
   scrShared: 'openChallenge selectList exitGame gSubmit gKey gReveal gSaySlow gMissGo vocSelectList vocDeck wqStart ' +
-    'ttChapter reviseOne',
+    'reviseOne',
   scrMe: 'printAvCards collTab buyFrame wearFrame buyWorld shopTab buyItem wearItem hivePost',
   scrGames: 'gReplay beatStart magicBoard magicPick magicSubmit magicNext magicKey magicHear magicNew magicCell ' +
     'duelEnter duelKey duelType duelSay duelP2 duelBegin duelName playCard arcadeMenu',
-  scrGrown: 'kudosSend kudosGrown ttChapterFrom ttList metricPick progHeatPick progHeat bkAskErase bkDownload bkEraseGo certPng cloudPush ' +
+  scrGrown: 'kudosSend kudosGrown metricPick progHeatPick progHeat bkAskErase bkDownload bkEraseGo certPng cloudPush ' +
     'cloudNeed cloudRestore openCloud clearReports copyReports parentLogToggle reviseMisses moreTips ' +
     'printReport askDelSpeller delSpeller progTab buyAddon closeTiers chooseTier doSignIn doSignUp authPw ' +
     'authEmail authName closeAuth cloudAgree cloudAdd cloudOff closeCloud',
@@ -3743,7 +3713,7 @@ const SCR_ACTS = {
   scrSwipe: 'openSwipe swNext swPick swHear swMore',
   scrSimCoach: 'scTrap scTip',
   scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkSkip wkLes wkWords wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
-  scrLists: 'openMyLists mlOpen mlSet mlCards mlTest mlNext mlMissed mlBack mlAgain mlBee mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPick'
+  scrLists: 'openMyLists mlOpen mlSet mlCards mlTest mlNext mlMissed mlBack mlAgain mlBee mlNew mlEdit mlCancel mlName mlText mlFix mlSave mlSee mlAsk mlKeep mlDrop mlPick mlReady mlTake lockedList mlPrint mlPrnSet mlPrintGo openListView'
 };
 for (const g in SCR_ACTS) for (const k of SCR_ACTS[g].split(' ')) if (!(k in app)) app[k] = scrStub(g, k);
 /* THE WORD ATLAS'S ACTIONS (P1.13 step 3): trail.js is lazy (boot-lazy `atlas`, with its curriculum) and registers these
@@ -3928,7 +3898,7 @@ const sbFmt = n => n.toLocaleString('en-US');
    1,924 words and took the filtered library from 130,094 to 128,079. A claim
    pinned 79 words above the real number is one cleanup away from being false,
    and cannot be wrong by one clip in a screenshot six months from now. */
-const sbOver = n => 'over ' + sbFmt(Math.floor(n / (n >= 10000 ? 1000 : 10)) * (n >= 10000 ? 1000 : 10));
+const sbOver = (n, step) => { const s = Math.max(+step || 1, n >= 10000 ? 1000 : 10); return 'over ' + sbFmt(Math.floor(n / s) * s); };
 
 /* ONE COUNT FOR EVERY COLLECTION (audit v4 H2/A2). The same collection used to print a
    different number on every screen: quotes 1,200 (typed on the Library tile) / 135 (the boot
@@ -3939,8 +3909,8 @@ const sbOver = n => 'over ' + sbFmt(Math.floor(n / (n >= 10000 ? 1000 : 10)) * (
      · held on the page → exact (avatars, arcade games, evolution forms);
      · arrives lazily → counted once it HAS arrived and not before: null means "print no
        number", never a partial one (quotes, idioms);
-     · trivia is sharded by level and never wholly in memory, so it is a round FLOOR of the
-       index the shards are held to (data-lint) — the same figure on every screen;
+     · the word questions are kept by level and never wholly in memory, so theirs is a round FLOOR
+       of the index the level files are held to (data-lint) — the same figure on every screen;
      · data the opening page never loads (the concept course, the champion words) prefers
        the live file when it is in and falls back to SB_FACTS, which tests/one-count.cjs
        holds equal to that file.
@@ -3952,7 +3922,7 @@ const SB_COUNT = {
      has (SB_W4), the honest count is "not yet", not five */
   worlds: () => { try { return window.SB_W4 ? THEMES.length : null; } catch (e) { return null; } },
   evoForms: () => { try { return window.SB_W4 ? THEMES.reduce((n, t) => n + ((EVO[t.id] || []).length), 0) : null; } catch (e) { return null; } },
-  trivia: () => { try { const B = (window.SB_TRIVIA || {}).byLevel || {}; let n = 0; for (const k in B) n += (B[k] || 0); return n; } catch (e) { return 0; } },
+  questions: () => { try { const B = (window.SB_TRIVIA || {}).byLevel || {}; let n = 0; for (const k in B) n += (B[k] || 0); return n; } catch (e) { return 0; } },
   quotes: () => { try { return (window.SB_LAZY && SB_LAZY.ready('quotes')) ? (window.SB_QUOTES || []).length : null; } catch (e) { return null; } },
   idioms: () => (window.SB_FIG ? figPool().length : null),
   conceptsFree: () => (((window.SB_CONCEPTS || {}).chapters || []).length || SB_FACTS.conceptsFree),
@@ -3988,17 +3958,16 @@ function sbRule() { try { const T = BZ_AVATARS.TIERS; const p = k => (T[k] || {}
 /* "Common, Rare, Epic and Legendary" */
 function tierNames() { const r = sbRule(); if (!r) return ''; const a = r.names; return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || ''); }
 /* How a count is PRINTED, so a floor reads the same everywhere: '' while a lazy one is on its
-   way (say the sentence without a number), "over 31,000" for trivia, the exact figure else. */
-const SB_FLOOR = { trivia: 1, library: 1, voiced: 1 };
+   way (say the sentence without a number), "over 8,000" for the word questions, the exact figure else. */
+const SB_FLOOR = { questions: 1000, library: 1, voiced: 1 };
 /* A hub's name (games spec §3.3, owner to choose): SB_HUB_NAMES, never typed into copy here. */
 function hubNameOf(k) { try { return (window.SB_HUB_NAMES && SB_HUB_NAMES[k]) || (window.SB_QHUB ? SB_QHUB.hubName(k) : ''); } catch (e) { return ''; } }
-/* Word Lore's and Hive Mind's mode names, at boot, for the Play card's best line (playCardBest →
+/* Word Lore's mode names, at boot, for the Play card's best line (playCardBest →
    SB_BESTS.top: "Best 8/10 · Roots"). lore.js (lazy) carries the same titles in its MODES. */
 window.SB_HUB_MODES = window.SB_HUB_MODES || {};
-SB_HUB_MODES.lore = { meanings: 'Meanings', roots: 'Roots', origins: 'Origins', idioms: 'Idioms & Similes', ladder: 'Ladder', squares: 'Squares', clock: 'Against the Clock' };
-SB_HUB_MODES.hive = { classic: 'Classic', squares: 'Squares', clock: 'Against the Clock' };
+SB_HUB_MODES.lore = { meanings: 'Meanings', roots: 'Roots', origins: 'Origins', idioms: 'Idioms & Similes', ladder: 'Ladder', squares: 'Squares', clock: 'Against the Clock', study: 'Study Cards' };
 function countTxt(k) { const n = SB_COUNT[k] ? SB_COUNT[k]() : null; if (!n) return '';
-  return SB_FLOOR[k] ? sbOver(n) : sbFmt(n); }
+  return SB_FLOOR[k] ? sbOver(n, SB_FLOOR[k]) : sbFmt(n); }
 /* the same, starting a sentence ("Over …") */
 function countCap(k) { const t = countTxt(k); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
 /* the same, as a word for the start of a sentence ("Six arcade games") */
@@ -4088,7 +4057,7 @@ function viewLanding() {
   const statStrip = [
     [countTxt('games'), 'word games'], [countTxt('conceptsFree'), 'concept chapters'],
     [countTxt('evoForms'), 'evolution forms'], [countTxt('avatars'), 'collectibles'],
-    [countTxt('trivia'), 'trivia questions'], [countTxt('scripps'), 'champion words'],
+    [countTxt('questions'), 'word questions'], [countTxt('scripps'), 'champion words'],
   ].filter(([n]) => n).map(([n, t]) => `<span style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0">
       <b style="font-family:var(--display);font-weight:800;font-size:clamp(20px,3vw,28px);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums">${n}</b>
       <span style="font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.25">${t}</span></span>`).join('');
@@ -4136,7 +4105,7 @@ function viewLanding() {
   /* ---- 4. THE LADDER. The reason this is a subscription and not an app. ---- */
   const ladder = [
     ['4–7', 'The books', 'Read aloud by a parent. No screen, no scoring, no pressure — just affection for words, and for a character they will follow.'],
-    ['7–9', 'The arcade', `${countTxt('games')} word games where spelling is how you win, a new Daily Bee word every day, and ${countTxt('trivia')} trivia questions. They think they are playing a game about a bee.`],
+    ['7–9', 'The arcade', `${countTxt('games')} word games where spelling is how you win, a new Daily Bee word every day, and ${countTxt('questions')} questions about words. They think they are playing a game about a bee.`],
     ['9–12', 'The ladder', 'The highest-value words, an avatar that evolves the whole way up, and Champ Challenges to test out and skip ahead.'],
     ['12–15', 'The library', `${countCap('library')} words and serious bee preparation. The child who started with a picture book is now spelling words most adults cannot.`],
   ].map(([age, t, b], i) => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative">
@@ -4174,7 +4143,7 @@ const SB_COMPARE = [
      prose now lives in the FAQ, where somebody who wants it will go looking. */
   ['Hearing the word',       'Robotic device text-to-speech',   '{voiced:Cap} words in one real recorded voice'],
   ['Words available',        'A few hundred to ~4,000',         '{library:Cap} · {graded} graded by difficulty'],
-  ['Different games',        'One or two, re-skinned',          '{games:Word} distinct games, trivia and a mock bee'],
+  ['Different games',        'One or two, re-skinned',          '{games:Word} distinct games and a mock bee'],
   ['Bee practice',           'Word lists to memorise',          'Full Scripps-format mock bee'],
   ['Roots and origins',      'Rarely covered',                  '{journeys} journeys · {conceptsFree} chapters'],
   ['Vocabulary',             'Bolted onto spelling',            'Its own ladder · NSF 2026 list'],
@@ -4194,7 +4163,7 @@ const SB_FAQ = [
   ['Is it safe for children?', 'There is no chat, no leaderboard, no microphone, no ads and no strangers. Only the parent holds an account; children never sign in to anything. Practice is stored on your own device.'],
   ['Can more than one child use one account?', 'Yes. One parent account carries a profile for each child, each with their own words, progress and avatar.'],
   ['What information do you actually store?', 'Your email address, because somebody has to hold the account and be billed. For each child: a display name they invent, a spelling level, and their practice progress. We do not store a child\u2019s real name, age, photo, voice or location — the database has no column for any of it, so it cannot be collected by accident later.'],
-  ['Does it cover vocabulary and word meanings too?', 'Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, {trivia} trivia questions, idioms and similes, and an IPA trainer for reading pronunciation notation.'],
+  ['Does it cover vocabulary and word meanings too?', 'Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, {questions} questions about words, idioms and similes, and an IPA trainer for reading pronunciation notation.'],
 ];
 
 /* THE COLLECTIBLES BLOCK — the one that talks to the nine-year-old.
@@ -4410,7 +4379,7 @@ function landPlansSection() {
     const rows = {
       free: [sbFmt(t.ent.words) + ' words to practise', 'The basic games', worldRow, 'Progress reports'],
       beginner: [sbFmt(t.ent.words) + ' words', 'Concepts and Word Lists', 'The revision pile', worldRow],
-      regional: [sbFmt(t.ent.words) + ' words — the full graded library', 'The full arcade: ' + countTxt('games') + ' games, trivia and the mock bee',
+      regional: [sbFmt(t.ent.words) + ' words — the full graded library', 'The full arcade: ' + countTxt('games') + ' games and the mock bee',
                  `The book series — ${countTxt('books')} volumes and ${countTxt('companions')} companions`, worldRow + ', and every game',
                  'All the Supercharge training tools'],
     }[id].map(r => `<li style="display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.45;margin-bottom:9px">
@@ -4867,9 +4836,8 @@ const WAYFIND={ quest:{c:'var(--action,#6C4FE0)',ic:'steps',sb:null,label:'Pract
   themes:{c:'#B14FC4',ic:'palette',sb:'palette',label:'Theme Journeys'},
   figurative:{c:'#9C6A08',ic:'bulb',sb:'sparkle',label:'Idioms & Similes'},
   vocab:{c:'#2E8FB8',ic:'book',sb:'book',label:'Vocabulary'},
-  typing:{c:'#5B3DD6',ic:'pencil',sb:'pencil',label:'Typing Trainer'},
+  typing:{c:'#5B3DD6',ic:'pencil',sb:'pencil',label:'Typing lessons'},
   quotes:{c:'#C8791B',ic:'quote',sb:'star',label:'Quotes'},
-  trivtrain:{c:'#DC7A18',ic:'bulb',sb:'sparkle',label:'Know the World of Words'},
   ipatrain:{c:'#2E6FD8',ic:'book',sb:'sparkle',label:'The Sound Alphabet'},
   traps:{c:'#C4453C',ic:'spark',sb:'target',label:'Your Traps'},
   revisions:{c:'#E0922E',ic:'book',sb:'target',label:'Your Revisions'},
@@ -4920,7 +4888,7 @@ function journeyName(){ return advModeOn()?'The Advanced Spelling Journey':'The 
    never collapsed. We only ever undo what we switched on ourselves, so a manual toggle
    elsewhere is respected. */
 const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','figurative',
-  'typing','quotes','trivtrain','revisions','traps','adv',
+  'typing','quotes','revisions','traps','adv',
   /* added after play-testing: "clicking on word atlas is not freezing the background as
      it did with practice and library". The Atlas is the course itself, Practice is where
      the words are actually spelled, and the Coach is a reading screen — all three belong
@@ -5087,7 +5055,7 @@ function vocDeckLabel(k){ k=String(k||'');
   if(k.slice(0,5)==='list:'){ const cat=vocListCat(k.slice(5)); return cat?cat.label:'List'; }
   if(k.slice(0,3)==='th:'){ const t=(myThemes()||[]).find(x=>x.id===k.slice(3)); return t?t.label:'Theme'; }
   return ({mix:'My level mix',easy:'Easy',medium:'Medium',hard:'Hard',champ:'Champ'})[k]||'Vocabulary'; }
-/* ===== Typing Trainer — touch-typing lessons + 60s typing test (online bees are typed!) ===== */
+/* ===== Type Blaster's trainer — touch-typing lessons + 60s typing test (online bees are typed!) ===== */
 const TY_LESSONS=[
   {id:'home1', name:'F & J — the bumps', seq:'fj fj jf fjf jfj ff jj fjfj jfjf fj', tip:'Rest your index fingers on F and J — feel the little bumps? Never look down!'},
   {id:'home2', name:'D & K', seq:'dk dk kd dkd kdk fd jk dfk jkd dkfj', tip:'Middle fingers on D and K. Index fingers stay home on F and J.'},
@@ -5282,7 +5250,7 @@ function viewApp(){
   const navTabs=NAV_TABS().map(([key,label,ic])=>{
     const on=key==='explore'?!!EXPLORE_NAVS[S.nav]
       :key==='trail'?atlasTabOn(S)   /* the Atlas and its Word Gym (owner, 10 Oct 2026) */
-      :key==='games'?(S.nav==='daily'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')
+      :key==='games'?(S.nav==='daily'||S.nav==='gym'||S.nav==='lore')
       :(S.nav===key||(key==='home'&&S.nav==='today')||(key==='analogy'&&anlHallOn(S)));   /* Today's ten is Home's (P1.16); a hall is the Analogies' */
     // one icon dialect in BOTH states — the illustrated icon never swaps when a tab activates
     const glyph=`<span style="display:inline-flex;line-height:0">${navIcon(ic,21,on)}</span>`;
@@ -5312,7 +5280,6 @@ function viewApp(){
   else if(S.nav==='figurative') content=viewFigurative();
   else if(S.nav==='vocab') content=viewVocab();
   else if(S.nav==='quotes') content=viewQuotes();
-  else if(S.nav==='trivtrain') content=viewTrivTrain();
   else if(S.nav==='ipatrain') content=viewIpaTrain();
   else if(S.nav==='firstword') content=viewFirstWord();
   else if(S.nav==='trail') content=(window.TRAIL?TRAIL.view():(lazyNeed('atlas',()=>{ if(state.nav==='trail') render(); }), hiveLoader('opening the Word Atlas…')));   /* trail.js is lazy (P1.13 step 3) */
@@ -5340,8 +5307,7 @@ function viewApp(){
   else if(S.nav==='gym') content=viewGym();
   else if(S.nav==='mockbee') content=(window.MOCKBEE?MOCKBEE.view():(lazyNeed('mockbee',()=>{ if(state.nav==='mockbee') render(); }), hiveLoader('opening the bee…')));
   else if(S.nav==='sq') content=viewGames();          /* Spelling Quest retired */
-  else if(S.nav==='trivia') content=(window.STV?STV.view():viewGames());
-  else if(S.nav==='lore'||S.nav==='hive') content=(window.SB_QHUB?SB_QHUB.view():hiveLoader('opening '+(hubNameOf(S.nav)||'the quiz')+'…'));
+  else if(S.nav==='lore') content=(window.SB_QHUB?SB_QHUB.view():hiveLoader('opening '+(hubNameOf(S.nav)||'the quiz')+'…'));
   else if(S.nav==='adv') content=(window.ADV?ADV.view():viewHome());
   else if(S.nav==='themes') content=viewThemes();
   else if(S.nav==='progress') content=viewProgressShell();
@@ -5469,7 +5435,7 @@ function viewApp(){
     ${viewDrawer()}
     <div class="sb-content" style="max-width:1080px;margin:0 auto;width:100%;padding:18px clamp(14px,3.5vw,32px) 60px">${content}</div>
     <nav class="sb-tabbar" aria-label="Primary"${S.nav==='firstword'?' hidden':''}>
-      ${NAV_TABS(true).map(([k,l,ic])=>{ const on=(k==='explore')?!!EXPLORE_NAVS[S.nav]:(k==='trail')?atlasTabOn(S):(S.nav===k||(k==='home'&&S.nav==='today')||(k==='analogy'&&anlHallOn(S))||(k==='games'&&(S.nav==='daily'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')));
+      ${NAV_TABS(true).map(([k,l,ic])=>{ const on=(k==='explore')?!!EXPLORE_NAVS[S.nav]:(k==='trail')?atlasTabOn(S):(S.nav===k||(k==='home'&&S.nav==='today')||(k==='analogy'&&anlHallOn(S))||(k==='games'&&(S.nav==='daily'||S.nav==='gym'||S.nav==='lore')));
         const gl=`<span style="display:inline-flex;line-height:0">${navIcon(ic,23)}</span>`;
         return `<button data-act="setNav" data-arg="${k}" aria-current="${on?'page':'false'}" style="${on?'color:var(--accent)':'color:var(--muted)'}">${gl}<span>${l}</span></button>`; }).join('')}
     </nav>
@@ -6050,14 +6016,16 @@ function badgeDefs(){ const c=active(); const bb=beeBand(c); const jl=listStageI
     { g:'Typing', id:'tybank5', name:'Sentence Smith', desc:'5 sentence or meaning typing sessions', ic:'book', done:((c.typing||{}).bank||0)>=5 },
     { g:'Typing', id:'tybank15', name:'Wordsmith Typist', desc:'15 word-bank typing sessions', ic:'book', done:((c.typing||{}).bank||0)>=15 },
     { g:'Typing', id:'tytests10', name:'Test Pilot', desc:'Run 10 timed typing tests', ic:'spark', done:((c.typing||{}).tests||0)>=10 },
-    // Bee Trivia
-    { g:'Trivia', id:'tr1', name:'Quiz Rookie', desc:'Finish your first trivia round', ic:'spark', done:((c.trivia||{}).rounds||0)+((c.trivia||{}).squares||0)>=1 },
-    { g:'Trivia', id:'tr100', name:'Fact Finder', desc:'Answer 100 trivia questions right', ic:'bulb', done:((c.trivia||{}).right||0)>=100 },
-    { g:'Trivia', id:'tr500', name:'Trivia Titan', desc:'500 right answers', ic:'bulb', done:((c.trivia||{}).right||0)>=500 },
-    { g:'Trivia', id:'trperf', name:'Perfect Ten', desc:'A flawless 10/10 classic round', ic:'target', done:((c.trivia||{}).perfect||0)>=1 },
-    { g:'Trivia', id:'trlines', name:'Line Judge', desc:'Score 10 lines in Trivia Squares', ic:'grid', done:((c.trivia||{}).lines||0)>=10 },
-    { g:'Trivia', id:'trclock15', name:'Quick Thinker', desc:'15+ right in one Beat the Clock', ic:'bolt', done:((c.trivia||{}).clockBest||0)>=15 },
-    { g:'Trivia', id:'trthemes', name:'Globe Trotter', desc:'Answer right in 15 different themes', ic:'crown', done:Object.keys((c.trivia||{}).themes||{}).length>=15 },
+    // Bee Trivia left the app (25 Dec 2026): its medals stay with a child who earned them, and are offered to nobody else
+    ...[
+      { g:'Trivia', id:'tr1', name:'Quiz Rookie', desc:'Finish your first trivia round', ic:'spark', done:((c.trivia||{}).rounds||0)+((c.trivia||{}).squares||0)>=1 },
+      { g:'Trivia', id:'tr100', name:'Fact Finder', desc:'Answer 100 trivia questions right', ic:'bulb', done:((c.trivia||{}).right||0)>=100 },
+      { g:'Trivia', id:'tr500', name:'Trivia Titan', desc:'500 right answers', ic:'bulb', done:((c.trivia||{}).right||0)>=500 },
+      { g:'Trivia', id:'trperf', name:'Perfect Ten', desc:'A flawless 10/10 classic round', ic:'target', done:((c.trivia||{}).perfect||0)>=1 },
+      { g:'Trivia', id:'trlines', name:'Line Judge', desc:'Score 10 lines in Trivia Squares', ic:'grid', done:((c.trivia||{}).lines||0)>=10 },
+      { g:'Trivia', id:'trclock15', name:'Quick Thinker', desc:'15+ right in one Beat the Clock', ic:'bolt', done:((c.trivia||{}).clockBest||0)>=15 },
+      { g:'Trivia', id:'trthemes', name:'Globe Trotter', desc:'Answer right in 15 different themes', ic:'crown', done:Object.keys((c.trivia||{}).themes||{}).length>=15 },
+    ].filter(m=>m.done),
     // Vocabulary study
     { g:'Vocabulary', id:'voc1', name:'First Flip', desc:'Finish your first vocabulary set', ic:'book', done:(c.vocDone||0)>=1 },
     { g:'Vocabulary', id:'voc5', name:'Meaning Seeker', desc:'Finish 5 vocabulary sets', ic:'book', done:(c.vocDone||0)>=5 },
@@ -6261,8 +6229,7 @@ function drillLive(){ try{ const S=state; if(S.screen!=='app') return false;
     if(S.nav==='trail' && S.trailView==='quiz' && S.tq && !S.tq.over) return true;
     if(S.vocCheck && !S.vocCheck.done && S.nav==='vocab') return true;
     if(S.nav==='mockbee' && S.mb && S.mb.view==='stage') return true;
-    if(S.nav==='trivia' && S.trv && /^(quiz|clock|square)$/.test(S.trv.view||'') && !S.trv.done) return true;
-    if((S.nav==='lore'||S.nav==='hive') && S.qz && S.qz.mode && S.qz.phase==='play') return true;   /* a hub round: Origins asks for a spelling */
+    if(S.nav==='lore' && S.qz && S.qz.mode && S.qz.phase==='play') return true;   /* a hub round: Origins asks for a spelling */
     if(S.nav==='games' && S.game && S.game.status==='play') return true;
     if(S.nav==='gym' && window.SB_GYM && SB_GYM.live()) return true;
     if(S.nav==='today' && window.SB_TODAY && SB_TODAY.live()) return true;   /* Today's ten: a word is open */
@@ -6332,7 +6299,7 @@ function conceptHero(ch){
    Exposed on window so trail.js and the other extension files share it. */
 /* The Library family. Hoisted out of viewApp so pageHead can read it: a screen you reached
    FROM the Library should go back to the Library. */
-const SB_EXPLORE_NAVS={explore:1,concepts:1,journeys:1,themes:1,figurative:1,vocab:1,quotes:1,typing:1,builder:1,adv:1,traps:1,revisions:1,trivtrain:1,ipatrain:1};
+const SB_EXPLORE_NAVS={explore:1,concepts:1,journeys:1,themes:1,figurative:1,vocab:1,quotes:1,typing:1,builder:1,adv:1,traps:1,revisions:1,ipatrain:1};
 function backPill(act, label, arg, dark){
   const A=arg==null?'':` data-arg="${escA(String(arg))}"`;
   const sty = dark
@@ -6357,7 +6324,7 @@ function tabHead(title, o){ o=o||{};
   return `<div class="sb-thead"><h2 class="sb-thead-t">${o.icon?`<span class="sb-thead-ic">${o.icon}</span>`:''}<span>${title}</span></h2>${o.meta?`<span class="sb-thead-m">${o.meta}</span>`:''}${o.chips?`<span class="sb-thead-chips">${o.chips}</span>`:''}${o.right?`<span class="sb-thead-r">${o.right}</span>`:''}</div>${o.sub?`<p class="sb-thead-s">${o.sub}</p>`:''}`; }
 function pageHead(title, meta, sub, right, backAct, backLabel, backArg, icon){
   /* The default back is not always Home. Everything in the Library family — Typing, Quotes,
-     Vocabulary, Idioms, Trivia Training, the Sound Alphabet, Themes, Concepts, the Builder,
+     Vocabulary, Idioms, the Sound Alphabet, Themes, Concepts, the Builder,
      Traps — was reached FROM the Library, and play-testing flagged that getting back there
      was not obvious. A screen only defaults to Home when it is not one of those. */
   const _back = backAct || (SB_EXPLORE_NAVS[state.nav] && state.nav!=='explore' ? 'setNav' : 'goHome');
@@ -6743,7 +6710,7 @@ function parentSignals(){ const c=active(); const played=(c.daysPlayed||[]).slic
   const encM=enc.filter(w=>state.luMastered[nkey(w.w)]).length; const coverage=enc.length?Math.round(encM/enc.length*100):0;
   /* Signals added Aug 2026. The tip rules were written when the app was Practice plus a
      word list; it has since grown an Atlas, a vocabulary ladder with its own progression,
-     an Arcade, Trivia, Theme Journeys and the Advanced Pack — and a parent was never told
+     an Arcade, Theme Journeys and the Advanced Pack — and a parent was never told
      a word about any of them, because parentTips() could not see them. Each of these is a
      cheap read that unlocks an if-this-then-tip rule below. */
   const band=(function(){ try{ return beeBand(c); }catch(e){ return {band:1,calibrating:true,acc:0}; } })();
@@ -7114,11 +7081,6 @@ function gameArtSVG(type,size){ size=size||58;
   if(type==='daily'){ // five guess-squares light up in sequence, like a daily reveal
     const sq=[0,1,2,3,4].map(i=>`<rect x="${8+i*7}" y="21" width="5.6" height="5.6" rx="1.4" fill="#fff" fill-opacity=".18" style="animation:sb-ga-cell 3s linear infinite;animation-delay:${(i*0.34).toFixed(2)}s"/>`).join('');
     return W(sq+`<g style="animation:sb-jr-rise 3s ease-in-out infinite">`+P('M12 15h24',' stroke-opacity=".9"')+`</g>`); }
-  if(type==='trivia'){ // glowing lightbulb that pulses, sparks flicking off it
-    return W(
-      `<g style="animation:sb-ga-press 2.2s ease-in-out infinite;transform-origin:24px 22px">`+P('M24 8a10 10 0 0 0-6 18c1.2 1 1.7 1.8 1.8 3h8.4c.1-1.2.6-2 1.8-3a10 10 0 0 0-6-18z')+`</g>`+
-      P('M20 33h8M21 37h6')+
-      `<g style="animation:sb-ga-spark 2.2s linear infinite;transform-origin:24px 20px">`+P('M24 3v3M11 9l2 2M37 9l-2 2M6 20h3M39 20h-3',' stroke-opacity=".9"')+`</g>`); }
   if(type==='champ'){ // a champion star that pulses with a lightning spark
     return W(
       `<g style="animation:sb-ga-star 2.4s ease-in-out infinite;transform-origin:24px 24px">`+P('M24 8l4.4 9.6 10.6 1-8 7 2.4 10.4L24 40l-9.4 6 2.4-10.4-8-7 10.6-1z').replace('<path','<path fill="rgba(255,255,255,.9)"')+`</g>`+
@@ -7333,7 +7295,7 @@ window.nextWords=nextWords;
    after(key, pct) → {level, dropped, offerUp, line, pct}; chip(key, label?) → the chip's HTML.
    Kept per CHILD as c.levels[key] = {level, history:[pct…], hand}, through the store (step
    v9→v10 seeds it from the old per-game choice, c.gameDiffBy). Keys: mockbee, beeGrandPrix,
-   typeBlaster, honeycombRun, dailyBee, and 'gym/<mode>', 'lore/<mode>', 'hive/<mode>'
+   typeBlaster, honeycombRun, dailyBee, and 'gym/<mode>', 'lore/<mode>'
    — a mode with no level of its own takes its hub's ('gym'), the hub card's chip.
    The rule: 50% or more keeps the level; under 50% drops one (floor Easy) with a kind line; a
    hand-set level sticks until the next round's check; two rounds in a row at 80%+ offer the next
@@ -7395,8 +7357,8 @@ window.SB_BESTS={
       if(!best||(this.ratio(b)>this.ratio(best))) { best=b; bk=k; } }
     return best?{key:bk,mode:bk.slice(prefix.length+1),best}:null; }
 };
-/* The three hubs' names — the owner may rename them (spec §3.3); nothing may hard-code one. */
-window.SB_HUB_NAMES=Object.assign({gym:'Spelling Gym', lore:'Word Lore', hive:'Hive Mind'}, window.SB_HUB_NAMES||{});
+/* The two hubs' names — the owner may rename them (spec §3.3); nothing may hard-code one. */
+window.SB_HUB_NAMES=Object.assign({gym:'Spelling Gym', lore:'Word Lore'}, window.SB_HUB_NAMES||{});
 function hubName(k){ return (window.SB_HUB_NAMES&&SB_HUB_NAMES[k])||k; }
 /* n distinct distractor strings, none equal to the answer (case- and space-blind). Every
    multiple-choice generator goes through this: two identical options is two right answers, and
@@ -7423,7 +7385,7 @@ window.SB_HUB_MODES=window.SB_HUB_MODES||{};
 SB_HUB_MODES.gym={warmup:'Warm-up', sprint:'Sprint', dictation:'Champ Dictation', spot:'Spot the Error', squares:'Squares', doctor:'Word Doctor', challenge:'Level Challenge'};
    /* ◆ Rapid Dictation left (games spec §3.1): Spelling Gym · Champ Dictation is its home */
    /* ◆ Memory Match left (games spec §3.1): it paid for luck; Spelling Gym · Word Doctor is in for it */
-/* The question bank is sharded and lazy: its headline number is SB_COUNT.trivia (the index's
+/* The question bank is kept by level and lazy: its headline number is SB_COUNT.questions (the index's
    per-level counts, printed as a floor by countTxt), never SB_TRIVIA.questions.length. */
 /* ============================================================================
    THE 14 GAMES, PLAYABLE DIRECTLY FROM THE ARCADE — no story in the way.
@@ -7508,7 +7470,9 @@ const ARC_CFG = {
     {key:'style', label:'World style', kind:'chip', opts:ARC_HCSTYLE} ]},
   /* no hero row: the speller's own buddy pilots the cannon (spec §4.5 — "pilots the cannon
      or goes"); a champion picked from thirty would have been a face on a chip and nothing more */
-  typeBlaster:{ noHero:true, groups:[] },
+  /* Its trainer stands on the same card: fifteen lessons and a 60-second test (app3-library.js viewTyping), a plan feature,
+     said quietly on the button; its back pill comes here. */
+  typeBlaster:{ noHero:true, groups:[], also:{act:'openTyping', label:'Typing lessons and speed test', plan:'trainTools'} },
 };
 function arcGart(img){ return 'app-art/gart/'+img+'.webp'+(window.SB_ASSET_V||''); }
 function arcadeMenu(k){
@@ -7543,6 +7507,7 @@ function arcadeMenu(k){
     ${groupHTML}
     <div class="arcm-sec"><div class="arcm-lbl">${esc(cfg.diffLabel||'Difficulty')}</div><div class="arcm-diff" id="arcm-diff"></div></div>
     ${cfg.garage?`<button class="arcm-gar" id="arcm-gar">Garage: paint and trails</button>`:''}
+    ${cfg.also?`<button class="arcm-gar" id="arcm-also">${esc(cfg.also.label)}${(()=>{ try{ return SB_ENT.has(cfg.also.plan); }catch(e){ return true; } })()?'':'<small>Family plan</small>'}</button>`:''}
   </div><div class="arcm-foot"><button class="arcm-go" id="arcm-go">Start</button></div>`;
   document.body.appendChild(el);
   if(cfg.noHero&&!hero) lazyNeed('arcade',()=>{ const l=el.querySelector('#arcm-late'); if(l&&window.SGUI&&SGUI.hero) l.outerHTML=SGUI.hero(look,'arcm-hero'); });   // opened before the kit landed
@@ -7577,6 +7542,7 @@ function arcadeMenu(k){
   drawPrev();
   el.querySelector('.arcm-x').onclick=arcadeClose;
   const gar=el.querySelector('#arcm-gar'); if(gar) gar.onclick=()=>{ try{ window.SB_GP.garage(el,()=>{ try{ gar.focus(); }catch(e){} }); }catch(e){} };
+  const also=el.querySelector('#arcm-also'); if(also) also.onclick=()=>{ arcadeClose(); app[cfg.also.act](); };
   el.querySelector('#arcm-go').onclick=()=>{
     // remember the per-game choices, but DON'T overwrite the child's app-wide avatar
     c.arcGame=c.arcGame||{}; c.arcGame[k]={av:cfg.noHero?null:selAv,diff:selDiff,opts:{...selOpt}};
@@ -7617,7 +7583,6 @@ const SB_PLAY_CARDS = [
   {k:'mockAnalogy',  door:'compete', size:'big',  open:'openAnlBee',   tag:'Competition'},   // in 9 Oct 2026 (owner: "an analogy based mock spelling bee … mock analogy bee")
   {k:'gym',          door:'train',   open:'openGym',      hub:1,       tag:'Train'},
   {k:'lore',         door:'train',   open:'openLore',     hub:1,       tag:'Words'},
-  {k:'hive',         door:'train',   open:'openHive',     hub:1,       tag:'Quiz'},
   {k:'dailyBee',     door:'train',   open:'openDailyBee',              tag:'Today'},
   {k:'beeGrandPrix', door:'play',    size:'big', arcade:1,             tag:'Race'},
   {k:'typeBlaster',  door:'play',    arcade:1,                         tag:'Speed'},
@@ -7628,8 +7593,7 @@ const PLAY_TEXT = {
   mockbee:  {n:'Mock Spelling Bee', p:'Your rivals, one microphone, real bee rules. Miss your word and you sit down.'},
   mockAnalogy:{n:'Mock Analogy Bee', p:'Your rivals, one analogy each. Miss the link and you sit down.'},
   gym:      {p:'Warm-up, Sprint, Squares and more: every way to drill a spelling, in one hall.'},
-  lore:     {p:'Roots, origins, meanings and idioms: the story inside every word.'},
-  hive:     {p:'General-knowledge trivia, with a fact to keep from every question.'},
+  lore:     {p:'Roots, origins, meanings and idioms: the story inside every word. Study cards too.'},
   dailyBee: {n:'Daily Bee', p:'One new word a day: guess it in six tries, then share your grid.'},
 };
 const PLAY_ART = {
@@ -7637,13 +7601,12 @@ const PLAY_ART = {
   mockAnalogy:{grad:'linear-gradient(150deg,#163A5A,#122A44 60%,#0C1C30)'},
   gym:{grad:'linear-gradient(135deg,#FF5FA2,#C8458C)', plate:'gym', game:'beat'},
   lore:{grad:'linear-gradient(135deg,#13A892,#0E7A6A)', plate:'lore', game:'wordquiz'},
-  hive:{grad:'linear-gradient(135deg,#F0A93C,#C8791B)', plate:'hive', game:'trivia'},
   dailyBee:{grad:'linear-gradient(135deg,#2FA35C,#1E7D45)', plate:'daily', game:'daily'},
   beeGrandPrix:{grad:'linear-gradient(150deg,#2A1A4A,#1B1235)', img:'app-art/arc-grandprix.webp', cta:'Start your engine'},
   typeBlaster:{grad:'linear-gradient(150deg,#1B2A4A,#121B35)', shot:'typeBlaster'},
   honeycombRun:{grad:'linear-gradient(150deg,#4A2A10,#2E1A0A)', img:'app-art/arc-honeycomb.webp', cta:'Enter the maze'},
 };
-function playCardName(k){ if(k==='gym'||k==='lore'||k==='hive') return hubName(k);
+function playCardName(k){ if(k==='gym'||k==='lore') return hubName(k);
   const g=(window.SB_ARCADE_GAMES||[]).find(x=>x.k===k); return (PLAY_TEXT[k]&&PLAY_TEXT[k].n)||(g&&g.n)||k; }
 function playCardLive(card){ if(card.arcade) return !!(window.SB_ARCADE_GAMES||[]).find(x=>x.k===card.k); return typeof app[card.open]==='function'; }
 /* Mock Analogy Bee stands on the tab only through the analogy gate (anlOpen — released, or tester mode; owner, 10 Oct 2026) */
@@ -7702,7 +7665,6 @@ function overlays(){
   if(S.qWord) h+=scrDraw('scrLib',()=>viewQuotesWordPop());
   if(S.wordCard) h+=scrDraw('scrLib',()=>viewWordCardPop());
   if(S.deckOpen) h+=scrDraw('scrLib',()=>viewSetDeck());
-  if(S.ttList) h+=scrDraw('scrLib',()=>viewTtList());
   if(S.showTiers) h+=scrDraw('scrGrown',()=>viewTiersSheet());
   if(S.authSheet) h+=scrDraw('scrGrown',()=>viewAuthSheet());
   if(S.cloudSheet) h+=scrDraw('scrGrown',()=>viewCloudSheet());
@@ -7741,18 +7703,13 @@ function overlays(){
   return h;
 }
 
-/* ============ Trivia Training — "Know the World of Words" ============
-   The whole trivia bank as study material: one chapter per theme, each a deck of
-   flip-cards (question on the front, answer + fun fact on the back). Studying is
-   Low-pressure — no timer, no scoring — and each chapter hands off to the Arcade. */
-let _ttCache={};
-/* ---- The trivia band: which of the five question levels this speller should see. ----
+/* ---- The question level: which of the bank's five this speller should see (Word Lore, the road's boxes). ----
    Mirrors how the spelling engine meets a child where they are: age gives the base
    (five groups), spelling prowess shifts it, and recent trivia accuracy at that band
-   fine-tunes it. A manual pick (c.ttLvSel 1–5) always wins; 0/unset = automatic. */
+   fine-tunes it. (c.ttLvSel, a hand pick on the study page that left on 25 Dec 2026, is no longer read:
+   nothing could change it back.) */
 function ttAgeBand(age){ return age<=8?1: age<=10?2: age<=12?3: age<=14?4: 5; }
 function ttBand(c){ c=c||active(); if(!c) return 3;
-  const sel=+(c.ttLvSel||0); if(sel>=1&&sel<=5) return sel;
   let b=ttAgeBand(+c.age||9);
   try{ const hl=heroLevel(c); if(hl>=14) b+=1; else if(hl<=3) b-=1; }catch(e){}
   try{ const s=(((c.trivia||{}).bands)||{})[Math.max(1,Math.min(5,b))]||{r:0,d:0};
@@ -7763,31 +7720,16 @@ window.ttBand=ttBand; window.ttAgeBand=ttAgeBand;
 window.ttBandRecord=(band,right)=>{ try{ const c=active(); const t=c.trivia||(c.trivia={});
   const B=t.bands||(t.bands={}); const s=B[band]||(B[band]={r:0,d:0}); s.d++; if(right) s.r++;
   if(s.d>200){ s.r=Math.round(s.r/2); s.d=100; } save(); }catch(e){} };
-/* The bank is sharded by level and fetched on demand (a 6MB boot payload is no way to
+/* The bank is sharded by level and fetched on demand (3 MB of questions at boot is no way to
    treat a tablet). Everything below reads SB_TRIVIA.questions synchronously, so the rule
    is simple: make sure a level is in memory BEFORE rendering anything that shows it. */
-window.SB_TRIVIA_ONLOAD=function(){ _ttCache={}; try{ render(); }catch(e){} };
+window.SB_TRIVIA_ONLOAD=function(){ try{ render(); }catch(e){} };
 function ttNeed(lv,cb){ try{
     if(window.SB_TRIVIA && typeof SB_TRIVIA.need==='function'){ SB_TRIVIA.need(lv,cb); return; }
   }catch(e){}
   if(cb) cb(true); }                       // un-sharded data: everything is already here
 function ttLevelReady(lv){ try{ return !(window.SB_TRIVIA&&SB_TRIVIA.loaded) || SB_TRIVIA.loaded(lv); }catch(e){ return true; } }
 window.ttNeed=ttNeed; window.ttLevelReady=ttLevelReady;
-/* How many cards a chapter holds at a level — answerable from the index alone, so the
-   hub can show real numbers while a shard is still in flight. */
-function ttDeck(th,lv){ lv=lv||ttBand(); const ck=th+'|'+lv; if(_ttCache[ck]) return _ttCache[ck];
-  const all=((window.SB_TRIVIA||{}).questions)||[];
-  let deck=all.filter(q=>q.th===th && (q.lv||3)===lv);
-  if(deck.length<12) deck=all.filter(q=>q.th===th && Math.abs((q.lv||3)-lv)<=1).sort((a,b)=>(a.lv||3)-(b.lv||3));
-  _ttCache[ck]=deck; return deck; }
-function ttSeenKey(th){ return th+'|'+ttBand(); }
-function ttKey(q){ return (q&&(q.id||q.q))?String(q.id||q.q).slice(0,60):''; }
-function ttRec(c,k){ const m=c.ttCards||{}; const v=m[k];
-  if(!v) return {s:'',r:0};
-  if(typeof v!=='object') return {s:'practised',r:0};      // legacy "seen" flag
-  return {s:v.s||'',r:v.r?1:0}; }
-function ttPut(c,k,rec){ c.ttCards=c.ttCards||{};
-  if(!rec.s&&!rec.r) delete c.ttCards[k]; else c.ttCards[k]={s:rec.s||'',r:rec.r?1:0}; }
 /* The card in the Parent dashboard. It states the truth about THIS install rather than
    a general claim, because the honest answer differs per family: most are offline-only,
    and telling them their data is in a cloud they never opted into would be a lie. */
@@ -7994,7 +7936,7 @@ function render(){
   else if(window.SB_DAILY&&SB_DAILY.close){ try{ SB_DAILY.close(); }catch(e){} }   /* …and lets its keyboard go the moment it is not the screen */
   if(state.nav==='gym'&&state.screen==='app'){ try{ const h=document.getElementById('gym-host'); if(h&&window.SB_GYM) SB_GYM.mount(h); }catch(e){} }   /* the Spelling Gym keeps its own DOM and is re-attached, so a render never wipes a half-typed word */
   if((state.nav==='home'||state.nav==='simple')&&state.screen==='app') homeArtHint();
-  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='swipe'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
+  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='swipe'||(state.nav==='lore'&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
   _toastVsMiss();   // a toast never sits on the letter-by-letter miss panel
   if(state.screen==='landing') landShots(); else if(state.screen==='app'&&state.nav==='home') landShots('60px 0px');   /* Home's tip and quote pictures wait until they are nearly on screen (P3.22: the first-load image ratchet) */
   /* First real paint — take the loading screen down. Called on every render; the
@@ -8104,7 +8046,7 @@ function wordsHold(fn){ if(wordsIn()){ fn(); return true; }
   return false; }
 /* navs that read no word record (or ask for their own group, which carries the tier): drawn before it lands */
 const NAV_WORDLESS = { home:1, simple:1, settings:1, collection:1, shop:1, evolution:1, help:1, trail:1, reader:1, analogy:1, anltool:1, anlbee:1, today:1,
-  mockbee:1, lore:1, hive:1, adv:1, debug:1, voicetest:1, evofeedback:1 };
+  mockbee:1, lore:1, adv:1, debug:1, voicetest:1, evofeedback:1 };
 function tapAct(act, arg){
   /* the lock asks for the PIN first (setNav('parent') → pinGate): the PIN reads no word, and the report card it opens
      waits for the tier itself (viewApp's NAV_WORDLESS guard) */
@@ -8133,7 +8075,7 @@ root.addEventListener('keydown', e=>{ const el=e.target.closest('[data-key]'); i
    same way. A touch that starts at the very edge of the screen is the browser's own Back and is left alone.
    The end of a touch is heard on the NODE it began on: a render under the finger replaces that node, and a touch on a node
    that has left the page never bubbles, so the swipe was lost (every one in the seconds after opening, as files land). */
-const SWIPE_DECK={lesson:['conceptPrev','conceptNext'],quotes:['qNav','qNav'],voc:['vocNav','vocNav'],fig:['figNav','figNav'],triv:['ttNav','ttNav']};
+const SWIPE_DECK={lesson:['conceptPrev','conceptNext'],quotes:['qNav','qNav'],voc:['vocNav','vocNav'],fig:['figNav','figNav']};
 (function(){ let sx=0,sy=0,st=0,mode=null;
   root.addEventListener('touchstart',e=>{ const t=e.target.closest('[data-swipe]'); mode=t?t.getAttribute('data-swipe'):null; if(!mode) return; const p=e.changedTouches[0]; sx=p.clientX; sy=p.clientY; st=Date.now(); e.target.addEventListener('touchend',end,{passive:false,once:true}); },{passive:true});
   function end(e){ const m=mode; mode=null; if(!m||!root.querySelector('[data-swipe="'+m+'"]')) return; const p=e.changedTouches[0]; const dx=p.clientX-sx, dy=p.clientY-sy;
@@ -8222,18 +8164,6 @@ window.addEventListener('keydown',e=>{ try{
   else if(k===' '||k==='Enter'){ e.preventDefault(); flip(); }
 }catch(err){} });
 /* Quotes deck: ← → to move between quotes */
-/* Trivia Training keys mirror the on-screen d-pad exactly: ← previous, ↑ deck,
-   ↓ reveal the answer, → next. Space/enter also reveals. (Touch and keyboard both, always.) */
-window.addEventListener('keydown',e=>{ try{
-  if(state.nav!=='trivtrain'||!state.tt||state.pinDlg||state.settingsOpen||state.showTiers) return;
-  if(e.metaKey||e.ctrlKey||e.altKey) return;
-  const k=e.key;
-  if(k==='ArrowLeft'){ e.preventDefault(); app.ttNav(-1); }
-  else if(k==='ArrowRight'){ e.preventDefault(); app.ttNav(1); }
-  else if(k==='ArrowUp'){ e.preventDefault(); app.ttBack(); }
-  else if(k==='ArrowDown'){ e.preventDefault(); app.ttFlip(); }
-  else if(k===' '||k==='Enter'){ e.preventDefault(); app.ttFlip(); }
-}catch(_){} });
 /* Sound Alphabet hotkeys: 1–4 answer, R hears the word, Enter/Space advances */
 window.addEventListener('keydown',e=>{ try{
   if(state.nav!=='ipatrain'||!state.it||state.it.mode==='learn'||state.pinDlg||state.settingsOpen) return;

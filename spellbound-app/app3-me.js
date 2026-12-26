@@ -300,22 +300,23 @@ function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" dat
 function extrasShopHTML(c){ c=c||active(); return meCardHTML(c)+lookSecs(c,['frame','plate','bg']); }
 function raceShopHTML(c){ c=c||active();
   return `<p class="bz-row-s" style="margin:0 0 12px">For your Grand Prix kart. The garage in the race's start menu switches between the ones you own.</p>${lookSecs(c,['kart','trail'])}`; }
+/* ONE PAGE FOR EVERY LOOK (25 Dec 2026, owner: "merge shop and avatar page"): the avatars she has and the ones she can get, the
+   worlds, the frames, plates and backgrounds, and the kart. Each card says what it is: worn, hers, its price, or what opens it. */
 function viewShop(){ const c=active(); const tab=state.shopTab||'avatars';
   const T=(k,ic,l)=>`<button role="tab" aria-selected="${tab===k?'true':'false'}" data-act="shopTab" data-arg="${k}" class="bz-tab${tab===k?' on':''}">${iconSVG(ic,16,2.2)} ${l}</button>`;
-  const body=tab==='worlds'?worldsShopHTML(c):tab==='extras'?extrasShopHTML(c):tab==='race'?raceShopHTML(c):avPacksHTML(c);
+  /* a Legendary whose milestone was just reached is recorded after this paint, once, with a line */
+  if(tab==='avatars') setTimeout(()=>{ try{ if(state.nav==='shop') grantAvatarMilestones(); }catch(e){} },0);
+  const body=tab==='worlds'?worldsShopHTML(c):tab==='extras'?extrasShopHTML(c):tab==='race'?raceShopHTML(c)
+    :`<div class="bz-shop-say"><p class="bz-for">You have ${avOwnedCount(c)} of ${SB_AVATARS.list.length}. Every price is fixed, and nothing is left to chance.</p><button data-act="printAvCards" class="bz-btn">${SB_ICON('printer',{size:15})} Print my cards</button></div>`+avPacksHTML(c);
   return `<div class="bz-shop">
-    ${tabHead('Shop',{icon:iconSVG('shop',20,2.2),right:`<button data-act="openWallet" class="bz-coin" aria-label="${escA(fmtN(c.coins||0)+' Bizzing coins — where they came from')}">${coinIc(16)} ${fmtN(c.coins||0)}</button>`})}
-    <p class="bz-for" style="margin:0 0 12px">${WALLET_FOR}</p>
-    <div class="bz-tabs" role="tablist" aria-label="Shop">${T('avatars','user','Avatars')}${T('worlds','globe','Worlds')}${T('extras','frame','Extras')}${T('race','flag','Grand Prix')}</div>
+    ${tabHead('Avatars and Shop',{right:`<button data-act="openWallet" class="bz-coin" aria-label="${escA(fmtN(c.coins||0)+' Bizzing coins — where they came from')}">${coinIc(16)} ${fmtN(c.coins||0)}</button>`})}
+    <div class="bz-tabs" role="tablist" aria-label="Avatars and Shop">${T('avatars','user','Avatars')}${T('worlds','globe','Worlds')}${T('extras','frame','Extras')}${T('race','flag','Grand Prix')}</div>
     <div role="tabpanel">${body}</div>
-    <section class="sb-card bz-hist"><h3>${iconSVG('history',17,2.2)} Where your coins came from</h3>${walletRowsHTML(c,30)}</section>
+    <section class="sb-card bz-hist"><h3>${iconSVG('history',17,2.2)} Where your coins came from</h3><p class="bz-for" style="margin:0 0 10px">${WALLET_FOR}</p>${walletRowsHTML(c,30)}</section>
   </div>`; }
-/* My Hive is one page with tabs — there is no section bar above it any more.
+/* MEDALS: what she has won (medals, artifacts) and the Hive Post. Nothing here is bought: avatars and worlds are the page above.
    "Your bee" moved to the Bee Band page (tap the pill in the header), because the bee
-   and the band are the two ladders and they belong side by side, not one tab apart.
-   Worlds merged into the Collection's own Worlds tab, which now shows the painted hero
-   cards the standalone picker used to have. There is no Store either: a thing is bought
-   where it lives — a pack on the pack, a world on the world, a chapter in the Library. */
+   and the band are the two ladders and they belong side by side, not one tab apart. */
 /* The medal art lives with the shelf that shows it (P3.9): the Collection, and the "Badge earned!" celebration, which
    draws it through scrDraw('scrMe', …) — not on the first screen (tests/first-load.cjs). */
 /* three medals named an `ic` with no emblem and all fell back to the star (P3.9) */
@@ -380,28 +381,11 @@ function medalSVG(b, size, won, i, n){ size=size||96; if(won===undefined) won=tr
    file only hosts it, and its one action hands each tap to SB_CIRCUIT.act. The tab's envelope is drawn, never an emoji. */
 const HIVE_POST_ICON='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;flex-shrink:0"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6 12 13l8.4-6.4"/></svg>';
 function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'badges';
-  if(tab==='artifacts') tab='badges';   // retired tab key — artifacts merged into Badges
+  if(tab!=='post') tab='badges';   // the Avatars and Worlds shelves are the Shop's tabs since 25 Dec 2026, artifacts are on the medals shelf
   const tabBtn=(k,ic,l)=>`<button data-act="collTab" data-arg="${k}" style="flex:1;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;font-weight:800;font-size:13px;${tab===k?'background:var(--accent);color:#fff':'background:var(--surface2);color:var(--muted)'}">${ic.charAt(0)==='<'?ic:iconSVG(ic,15)} ${l}</button>`;
   let body='';
   if(tab==='post'){
     body=window.SB_CIRCUIT?SB_CIRCUIT.postHTML(c):(lazyNeed('circuit',()=>render()), hiveLoader('Opening the Hive Post'));
-  } else if(tab==='avatars'){
-    /* All 96 by pack, owned and locked, each with the engine's words for its path (FIX-BEE v2 J5/J7).
-       A Legendary whose milestone was just reached is recorded after this paint, once, with a line. */
-    setTimeout(()=>{ try{ if(state.nav==='collection') grantAvatarMilestones(); }catch(e){} },0);
-    body=`<p class="sb-cn" style="margin:0 0 14px;line-height:1.5">Commons are free for everyone. Rares are 120 Bizzing coins and Epics 250 once their world is open; a Legendary is 500 after its learning milestone. Every price is fixed, and nothing here is left to chance. <button data-act="openShop" data-arg="avatars" class="bz-linkbtn">Open the Shop</button></p>`+avPacksHTML(c);
-  } else if(tab==='worlds'){
-    /* The painted hero cards, moved here from the standalone picker. A locked world is
-       greyed and carries its coin price under the tile — a price belongs with the thing,
-       not floating over its artwork. */
-    const cards=THEMES.map(t=>{ const un=isThemeUnlocked(t.id);
-      return worldHeroCard(t, t.id===S.theme, !un, un?'pickTheme':'buyTheme'); }).join('');
-    const unc=THEMES.filter(t=>isThemeUnlocked(t.id)).length; const lockedN=THEMES.length-unc;
-    body=`<div class="sb-card">
-      <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:4px"><span class="sb-ct" style="font-size:15px">Worlds</span><span class="sb-cn">${unc}/${THEMES.length} unlocked — switch any time</span></div>
-      <p class="sb-cn" style="margin:0 0 13px;line-height:1.5">Each world repaints the app — its colours, its type and its motif — and brings its own cast. Your bee keeps its ten forms and their names in every one of them.</p>
-      <div class="wh-grid">${cards}</div>
-      ${lockedN?`<div class="sb-cn" style="padding-top:12px">🔒 ${lockedN} more ${lockedN===1?'world is':'worlds are'} waiting — tap one to unlock it.</div>`:''}</div>`;
   } else {
     /* Artifacts live here now, not in a tab of their own. Both are proof of play — a badge
        records something you did, an artifact is something you won for doing it — and
@@ -436,12 +420,8 @@ function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'
   }
   const bAll=badgeDefs();
   return `<div style="max-width:920px;margin:0 auto">
-    ${/* Printing is an avatars-only action, so it rides the header beside the purse when
-          that tab is open rather than standing as a banner over the packs. */''}
-    ${pageHead('Collection', '', '',
-      (tab==='avatars'?`<button data-act="printAvCards" title="Print your ${avOwnedCount(c)} collected avatars as cut-out trading cards" style="display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:13px">${SB_ICON('printer',{size:15})} Print my cards</button>`:'')
-      + `<span class="sb-coinchip" title="Bizzing coins — one wallet for every Bizzing app" style="display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900;font-size:13px">${coinAmt(c.coins||0,14)}</span>`)}
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${tabBtn('badges','crown','Medals · '+bAll.filter(b=>b.done).length+'/'+bAll.length)}${tabBtn('avatars','spark','Avatars · '+avOwnedCount(c)+'/'+SB_AVATARS.list.length)}${tabBtn('worlds','palette','Worlds · '+THEMES.filter(t=>isThemeUnlocked(t.id)).length+'/'+THEMES.length)}${tabBtn('post',HIVE_POST_ICON,'Hive Post')}</div>
+    ${tabHead('Medals',{})}
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${tabBtn('badges','crown','Medals · '+bAll.filter(b=>b.done).length+'/'+bAll.length)}${tabBtn('post',HIVE_POST_ICON,'Hive Post')}</div>
     ${body}
   </div>`; }
 /* ---- Evolution ladder as its own screen (Home shows only the compact card) ---- */

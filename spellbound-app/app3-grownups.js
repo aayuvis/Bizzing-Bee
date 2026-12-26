@@ -194,30 +194,6 @@ function metricsCard(c){
     <div style="display:flex;gap:2px;margin-top:4px">${ticks}</div>
     <div style="font-size:11.5px;color:var(--muted);font-weight:650;margin-top:8px">${sel==='prac'?'Practice time counts the Word Gym and revisions only — the clock stops in the Arcade and everywhere else.':(sel==='app'?'Every minute spent anywhere in Bizzing Bee, counted only while the app is on screen.':'Every word you spell right, wherever you spell it.')}</div>
   </div>`; }
-/* Study-card analytics: how the trivia cards are split across practised / tested / mastered /
-   revision, chapter by chapter — and tapping a state opens the actual list of those cards. */
-function ttAnalyticsCard(c){
-  const all=ttAllStats(c); if(!all.total) return '';
-  if(!all.touched) return `<div class="sb-card" style="margin-bottom:18px">
-    <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:3px">🃏 Study cards</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:11px">Nothing marked yet. Open <b style="color:var(--text)">Know the World of Words</b> and mark cards practised, tested or mastered — this fills in as you go.</div>
-    <button data-act="openTrivTrain" style="padding:10px 15px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">Start studying →</button></div>`;
-  const cells=[['mastered','Mastered','#2FA35C','🏆'],['tested','Tested','#E0922E','✍️'],['practised','Practised','#7C5CFF','📖'],['revise','To revise','#C8791B','↓']]
-    .map(([k,lab,col,em])=>`<button data-act="ttList" data-arg="${k}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:5px">
-      <span style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--text)">${em} ${lab}</span>
-      <span style="font-family:var(--display);font-weight:800;font-size:22px;color:${col};line-height:1">${fmtN(all[k]||0)}</span>
-      <span style="font-size:11px;color:var(--muted);font-weight:700">${all.total?Math.round((all[k]||0)/all.total*100):0}% of ${fmtN(all.total)} · see the list →</span></button>`).join('');
-  const chapters=ttThemes().map(th=>{ const st=all.byTh[th.id]||{}; if(!st.touched) return '';
-    return `<button data-act="ttChapterFrom" data-arg="${escA(th.id)}" style="display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px">
-      <span style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span>${th.e}</span><span style="font-weight:800;font-size:13px">${esc(th.label)}</span>
-      <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700">${fmtN(st.touched)} met</span></span>
-      ${ttBar(st,5)}</button>`; }).filter(Boolean).join('');
-  return `<div class="sb-card" style="margin-bottom:18px">
-    <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:3px">🃏 Study cards</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${fmtN(all.touched)} of ${fmtN(all.total)} cards marked. Tap any state to see exactly which cards are in it.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">${cells}</div>
-    ${chapters?`<div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:7px">By chapter</div>${chapters}`:''}
-  </div>`; }
 /* KUDOS (road to 4.5, P3.30): what this child has been sent, and the fixed lines they may send each sibling (one a
    day each). The words are KUDOS's (app3.js); nothing here takes typing. */
 function kudosToday(k,from){ const d=todayKey(); return ((k&&k.kudos)||[]).some(x=>x&&x.f===from&&dayKeyOf(x.t)===d); }
@@ -364,7 +340,6 @@ function viewProgress(){
       </div>`; })()}
     <div style="margin-bottom:18px">${goodDaysCard()}</div>
     ${metricsCard(c)}
-    ${ttAnalyticsCard(c)}
     ${(()=>{ const ec=explorerCard(c,{title:'Your Bizzing Bee world',sub:'Everywhere you’re exploring — the arcade, quotes, journeys, typing and more.'}); return ec?`<div style="margin-bottom:18px">${ec}</div>`:''; })()}
     <div class="sb-card" style="margin-bottom:18px">
       <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:16px">This week</div>
@@ -511,11 +486,6 @@ function viewParent(){
     </div>
   </div>`;
 }
-function ttAllStats(c){ const out={total:0,practised:0,tested:0,mastered:0,revise:0,touched:0,byTh:{}};
-  ttThemes().forEach(th=>{ const st=ttChapterStats(c,th.id); out.byTh[th.id]=st;
-    out.total+=st.total; out.practised+=st.practised; out.tested+=st.tested; out.mastered+=st.mastered;
-    out.revise+=st.revise; out.touched+=st.touched; });
-  return out; }
 // ===== Subscription tier sheet (pricing) =====
 function tierEntRows(t){ const e=t.ent; const yes='✓', no='—';
   const wc=(e.words>=SB_COUNT.graded()?'All ':'')+fmtN(e.words)+' words';
@@ -792,8 +762,6 @@ authName:(v)=>{ state.auth_name=v; },
     save();
     if(!ch.length){ flash(esc(nm)+' removed'); set({screen:'onboarding', onbStep:0, addingMore:false, draft:{name:'',age:9,avatar:'bizzy',goal:10}}); return; }
     flash(esc(nm)+' removed — everything of theirs is deleted'); render(); },
-  ttList:(st)=>set({ttList:st}),
-  ttChapterFrom:(th)=>{ set({ttList:null, nav:'trivtrain', screen:'app'}); app.ttChapter(th); },
   copyReports:()=>{ const rs=state.wordReports||[]; if(!rs.length) return;
     const txt=rs.map(r=>`${r.when} · ${r.w} · ${r.issue}${r.d?' · meaning: '+r.d:''}${r.s?' · sentence: '+r.s:''}`).join('\n');
     try{ navigator.clipboard.writeText(txt).then(()=>flash('Copied '+rs.length+' report'+(rs.length>1?'s':'')+' 📋')); }

@@ -124,8 +124,8 @@
 
   /* which loop belongs on this screen — null is silence */
   var QUIET = { coach: 1, quest: 1, train: 1, levelup: 1, revisions: 1, explore: 1, concepts: 1, vocab: 1, typing: 1, figurative: 1,
-    trivtrain: 1, walk: 1, swipe: 1, mylists: 1, journeys: 1, quotes: 1, themes: 1, ipatrain: 1, builder: 1, finder: 1, reader: 1, leveltest: 1, parent: 1, progress: 1, voicetest: 1 };
-  var GAMES = { games: 1, mockbee: 1, trivia: 1, sq: 1 };
+    walk: 1, swipe: 1, mylists: 1, journeys: 1, quotes: 1, themes: 1, ipatrain: 1, builder: 1, finder: 1, reader: 1, leveltest: 1, parent: 1, progress: 1, voicetest: 1 };
+  var GAMES = { games: 1, mockbee: 1, sq: 1 };
   function want() {
     try {
       if (typeof state === 'undefined' || !state || state.screen !== 'app') return null;

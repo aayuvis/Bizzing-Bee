@@ -10,8 +10,8 @@
                         tier's [word, sentence] pair goes; words-patch.js: a SENT entry (a sentence the boot QC
                         pass writes over the record) goes, by its own line
      chapter sentences  concepts-data.js / adv-concepts-data.js: a chapter word's `ex` goes
-     trivia             a question whose prompt or ANY option carries one is deleted — from its shard or the
-                        word bank, and from trivia-all.json — and byLevel follows the shards (a wrong option
+     trivia             a question whose prompt or ANY option carries one is deleted — from its level file
+                        and from trivia-all.json — and byLevel follows the shards (a wrong option
                         is shown to the child as surely as the right one, and swapping in a new distractor
                         would be writing); a FACT that carries one loses the sentences that do, and goes
                         when none is left

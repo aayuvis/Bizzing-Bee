@@ -89,7 +89,7 @@ else console.log('  skip clips: no git index here (a deploy tree)');
 /* 3. the text of everything else the app or the books print: quiz banks, quotes, idioms, lessons, chapters,
    Atlas pools, sounds, themes, the feed's cards, the book chapter files */
 const tq = trivia.filter((q) => MEANS(JSON.stringify(q))).map((q) => q.id);
-ok(trivia.length > 10000 && !tq.length, `no trivia question, choice or fact carries the meaning (${trivia.length} read)` + some(tq));
+ok(trivia.length > 8500 && !tq.length, `no trivia question, choice or fact carries the meaning (${trivia.length} read)` + some(tq));
 const QUOTED = new RegExp('"(' + GONE.join('|') + ')"', 'i');
 const TEXTALL = new RegExp(TEXT.source + '|' + TEXT_O.source, 'i');
 const files = fs.readdirSync(ROOT).filter((f) => /\.js$/.test(f) && !/^(app3|words-patch|words-data|words-data-2|words-data-s|words-full|words-hard|words-lore|word-synonyms|word-alternates|voice-words|voice-french|trivia-q\d)\.js$/.test(f))

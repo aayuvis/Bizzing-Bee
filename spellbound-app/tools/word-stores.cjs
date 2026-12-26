@@ -1,8 +1,7 @@
 /* word-stores.cjs — read and rewrite the JSON literals the word stores are made of, ROUND-TRIP SAFE.
 
    Every word store is a classic script whose data line is `window.SB_X = <JSON>;` (or the shard's
-   `window.SB_DATA.nsf.push.apply(window.SB_DATA.nsf, <JSON>);`, the trivia word bank's
-   `window.SB_TRIVIA.questions=window.SB_TRIVIA.questions.concat(<JSON>);`, or words-full.js's JSON *string*
+   `window.SB_DATA.nsf.push.apply(window.SB_DATA.nsf, <JSON>);`, or words-full.js's JSON *string*
    holding JSON). open() parses each such line and refuses the file unless JSON.stringify gives the
    line back byte for byte — so an edit touches only the records it changes, and the header
    comments, the line order and every other record stay exactly as they were.
@@ -10,22 +9,22 @@
      const o = open('words-data-2.js');   o.parts → [{ name, v }]  (v is live: edit it in place)
      o.save();                                                     (writes only if something changed)
 
-   The trivia LEVEL SHARDS are the same shape with another head — `SB_TRIVIA._add(<level>,<JSON>);` — and
-   openTrivia() below keeps the whole bank in step: the five shards, the word bank, the canonical
-   trivia-all.json (not shipped) and trivia-data.js's byLevel counts.
+   Word Lore's question bank is the same shape with another head — `SB_TRIVIA._add(<level>,<JSON>);` — and
+   openTrivia() below keeps the whole bank in step: the five level files, the canonical trivia-all.json
+   (not shipped) and trivia-data.js's byLevel counts.
 
    Used by tools/strike-served.cjs, tools/clean-glosses.cjs and tools/stigma-fix.cjs. Node only; never shipped. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const APP = path.resolve(__dirname, '..');
 
-const LINE = /^(window\.SB_DATA\.nsf\.push\.apply\(window\.SB_DATA\.nsf, |window\.SB_TRIVIA\.questions=window\.SB_TRIVIA\.questions\.concat\(|SB_TRIVIA\._add\([1-5],|window\.SB_[A-Z_0-9]+ ?= ?)(.*?)(\);?|;?)\s*$/;
+const LINE = /^(window\.SB_DATA\.nsf\.push\.apply\(window\.SB_DATA\.nsf, |SB_TRIVIA\._add\([1-5],|window\.SB_[A-Z_0-9]+ ?= ?)(.*?)(\);?|;?)\s*$/;
 function open(file, root) {
   const p = path.join(root || APP, file), text = fs.readFileSync(p, 'utf8'), lines = text.split('\n'), parts = [];
   lines.forEach((ln, i) => {
     if (ln.length < 2 || !/^(window\.SB_|SB_TRIVIA\._add\()/.test(ln)) return;
     const m = ln.match(LINE); if (!m) return;
-    const push = /(push\.apply\(window\.SB_DATA\.nsf, |concat\(|_add\([1-5],)$/.test(m[1]);
+    const push = /(push\.apply\(window\.SB_DATA\.nsf, |_add\([1-5],)$/.test(m[1]);
     if (push !== (m[3][0] === ')')) return;
     let v; try { v = JSON.parse(m[2]); } catch (e) { return; }
     const dbl = typeof v === 'string' && /^\s*[[{]/.test(v);
@@ -60,9 +59,8 @@ function strikeLists(root) {
   return { STRIKE: grab('CORE_STRIKE'), CUT: grab('CORE_CUT') };
 }
 
-/* THE TRIVIA BANK, kept in step. A question lives in ONE served file — a level shard (trivia-q<n>.js,
-   counted by trivia-data.js's byLevel) or the word bank (trivia-words.js, not counted there) — and, for
-   most, in the canonical trivia-all.json too (not shipped; a few earlier deletions never reached it).
+/* WORD LORE'S QUESTION BANK, kept in step. A question lives in one served file — its level's (trivia-q<n>.js,
+   counted by trivia-data.js's byLevel) — and in the canonical trivia-all.json (not shipped).
      const T = openTrivia();
      T.all()            → [{ q, file }] every served question
      T.edit(id, fn)     → fn(question) on the served copy AND the canonical one
@@ -71,7 +69,7 @@ function strikeLists(root) {
                           if byLevel did not match the shards BEFORE the edit (a count nobody can explain) */
 function openTrivia(root) {
   const R = root || APP;
-  const files = [1, 2, 3, 4, 5].map((n) => 'trivia-q' + n + '.js').concat(['trivia-words.js']);
+  const files = [1, 2, 3, 4, 5].map((n) => 'trivia-q' + n + '.js');
   const stores = files.map((f) => { const o = open(f, R), arr = o.records()[0];
     if (!Array.isArray(arr) || !arr.length) throw new Error('word-stores: no question array in ' + f); return { f, o, arr }; });
   const allP = path.join(R, 'trivia-all.json'), allText = fs.readFileSync(allP, 'utf8'), ALL = JSON.parse(allText);
@@ -79,7 +77,7 @@ function openTrivia(root) {
   const dataP = path.join(R, 'trivia-data.js'), dataText = fs.readFileSync(dataP, 'utf8');
   const BY = /^(\s*byLevel:)(\{[^{}\n]*\})(,?\s*)$/m, bm = dataText.match(BY);
   if (!bm) throw new Error('word-stores: no byLevel line in trivia-data.js');
-  const count = () => { const o = {}; stores.slice(0, 5).forEach((s, i) => { o[String(i + 1)] = s.arr.length; }); return o; };
+  const count = () => { const o = {}; stores.forEach((s, i) => { o[String(i + 1)] = s.arr.length; }); return o; };
   if (JSON.stringify(JSON.parse(bm[2])) !== JSON.stringify(count())) throw new Error('trivia-data.js byLevel ' + bm[2] + ' does not match the shards ' + JSON.stringify(count()) + ' before any edit — refusing');
   const canon = (id) => ALL.questions.find((x) => x.id === id);
   let allChanged = false;

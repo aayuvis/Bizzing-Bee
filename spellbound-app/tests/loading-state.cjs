@@ -41,15 +41,8 @@ const root = require('path').resolve(__dirname, '..');
       console.log('  ' + name.padEnd(11) + ' hive loader, ' + r.cells + ' cells, ' + r.anim);
     }
   }
-  /* Trivia Training's empty branch cannot be forced from outside — ttThemes() is a
-     module-scope function reading a lazily-loaded bank — so this one is asserted from the
-     SOURCE, the way tests/arcade-geometry.js does. It used to render a page head with an
-     empty body, which is the blank flash that was reported. */
-  /* viewTrivTrain lives in app3-library.js since the P1.13 split: read app3's code wherever it is (tests/lib/app3-src.cjs) */
+  /* (Trivia Training's empty body was asserted here from the source; the page left the app on 25 Dec 2026.) */
   const src = require('./lib/app3-src.cjs').all(require('path').resolve(__dirname, '..'));
-  if (!/if\(!ths\.length\) return[\s\S]{0,220}hiveLoader\(/.test(src))
-    errs.push('viewTrivTrain still renders an empty body while its bank loads');
-  else console.log('  trivtrain   hive loader (source-asserted: its bank cannot be stubbed from outside)');
   if (/Loading chapters…/.test(src)) errs.push('the bare "Loading chapters…" text is still in the source');
 
   // Reduce motion stills the comb rather than leaving it blank

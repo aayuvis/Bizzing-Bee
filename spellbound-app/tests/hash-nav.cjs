@@ -170,12 +170,12 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   await ctx.close();
 
   /* ---- 8. (audit v4) an address to a gated tool meets the same lock as a tap on its tile ----
-     #/quotes, #/vocab, #/typing, #/ipatrain and #/trivtrain went through setNav and drew the page
+     #/quotes, #/vocab, #/typing, #/ipatrain (and #/trivtrain, a page that left the app on 25 Dec 2026) went through setNav and drew the page
      for a free child, skipping the plan lock and the PIN in front of the plan sheet; #/adv drew
      the Advanced Pack's sales page with no PIN. Each now goes through the opener its tile taps. */
   {
     ({ ctx, pg } = await open(b, URL, errs));
-    const GATED = { quotes: 'quotes', vocab: 'vocab', typing: 'typing', ipatrain: 'ipatrain', trivtrain: 'trivtrain', adv: 'adv' };
+    const GATED = { quotes: 'quotes', vocab: 'vocab', typing: 'typing', ipatrain: 'ipatrain', adv: 'adv' };
     const look = () => pg.evaluate(() => ({ nav: state.nav, pin: !!state.pinDlg, tiers: !!state.showTiers, closer: !!document.querySelector('[data-act="closeTiers"],[data-act="closePaywall"]') }));
     const calm = () => pg.evaluate(() => { state.pinDlg = null; state.showTiers = false; state.showPaywall = false; state._planOk = false; app.setNav('home'); });
     for (const tier of ['free', 'regional']) {

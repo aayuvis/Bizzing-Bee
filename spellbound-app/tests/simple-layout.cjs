@@ -266,7 +266,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       const keys = await pg.evaluate(() => NAV_TABS().map((t) => t[0])), none = [];
       for (const k of keys) { const d = DOOR[k]; if (!d) { none.push(k); continue; } await tab(pg, d[0]); if (!await pg.$('.sbs-page ' + d[1])) none.push(k); }
       ok(keys.length >= 5 && !none.length, `every tab of the full app has a door in the simple one (${keys.join(' ')}${none.length ? ' — none for ' + none.join(' ') : ''})`);
-      for (const [t, sel, nav] of [['review', '[data-act="openCoach"]', /^(quest|coach)$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="drawer"][data-arg="collection"]', /^collection$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['me', '[data-arg="shop"]', /^shop$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
+      for (const [t, sel, nav] of [['review', '[data-act="openCoach"]', /^(quest|coach)$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="openShop"][data-arg="avatars"]', /^shop$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
         await tab(pg, t); await pg.click('.sbs-page ' + sel); await until(pg, () => state.nav !== 'simple', null, 20000).catch(() => {}); const n = await pg.evaluate(() => state.nav); await pg.waitForSelector('.sbs-x', { timeout: 15000 }); await pg.click('.sbs-x');
         ok(nav.test(n) && await pg.evaluate((t) => state.nav === 'simple' && state.sTab === t, t), `${t}: ${sel.replace(/\[data-(act|arg)=|[\]"]/g, ' ').trim()} opens ${n}, and the X comes back to ${t}`); } }
     const bad = [], locks = []; let stages = 0;

@@ -34,7 +34,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   trail: { lap: 1, done: { u1: { 1: 90 }, u2: { 1: 85 } }, chk: {}, seen: {}, st: { 'u1:1': { l: 1, w: 1, p: 90 }, 'u2:1': { l: 1, p: 85 } }, elap: 1, edone: {}, echk: {} } };
 const ROUTES = ['home', 'atlas', 'atlas/honey/meadow', 'atlas/honey/forum', 'stop/u1', 'stop/u3', 'continue', 'practice', 'quest', 'library',
   'concepts', 'concepts/0', 'concepts/5', 'journeys', 'themes', 'figurative', 'vocab', 'quotes', 'typing', 'builder', 'traps', 'revisions',
-  'trivtrain', 'ipatrain', 'play', 'trivia', 'hive', 'hive/avatars', 'hive/badges', 'hive/worlds', 'shop/avatars', 'shop/worlds', 'shop/extras',
+  'trivtrain', 'ipatrain', 'play', 'trivia', 'hive', 'hive/classic', 'lore/study', 'hive/avatars', 'hive/badges', 'hive/worlds', 'shop/avatars', 'shop/worlds', 'shop/extras',
   'level', 'evolution', 'progress', 'finder', 'word/necessary', 'help', 'adv', 'feed', 'settings', 'grownups', 'home'];
 /* the one documented local gap: word clips are not in a working copy (see the header) */
 const EXPECTED = u => /\/voice\/w\/[^/]+\.mp3(\?|$)/.test(u || '');

@@ -62,7 +62,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
     ok(!c.length && !o.files.length, "nor has the original layout's cold Home fetched any" + (o.files.length ? ' — ' + o.files.join(', ') : '')); await o.ctx.close(); }
   /* the Library and Play pages are the original layout's own screens: in the five tabs both are Explore */
   const OLD = { explore: 1, games: 1 };
-  const SKIP = { parent: 'the PIN (§2)', sq: 'retired (draws the games)', trivia: 'retired (draws the games)', firstword: 'needs a child in setup (words-lazy §5)',
+  const SKIP = { parent: 'the PIN (§2)', sq: 'retired (draws the games)', firstword: 'needs a child in setup (words-lazy §5)',
     leveltest: 'opened by startLevelTest', levelup: 'opened by a finished level', train: 'opened by a session (§3: coach)' };
   const bad1 = [], good1 = [];
   for (const [nav, grp] of Object.entries(SCR.nav)) {
@@ -82,8 +82,8 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
   ok(!bad1.length, `every lazy screen opens from a cold Home by its nav — the hive loader, then the screen (${good1.length}: ${good1.join(' ')})` + (bad1.length ? ' — ' + bad1.slice(0, 5).join(' | ') : ''));
 
   /* 2 — by its address */
-  const ROUTES = { '#/practice': ['coach', 'quest'], '#/vocab': ['vocab'], '#/quotes': ['quotes'], '#/typing': ['typing'], '#/ipatrain': ['ipatrain'], '#/trivtrain': ['trivtrain'],
-    '#/progress': ['progress'], '#/shop': ['shop'], '#/hive/avatars': ['collection'], '#/play': ['simple'], '#/library': ['simple'], '#/homework/words': ['homework'] };
+  const ROUTES = { '#/practice': ['coach', 'quest'], '#/vocab': ['vocab'], '#/quotes': ['quotes'], '#/typing': ['typing'], '#/ipatrain': ['ipatrain'], '#/trivtrain': ['lore'],
+    '#/progress': ['progress'], '#/shop': ['shop'], '#/hive/avatars': ['shop'], '#/hive/badges': ['collection'], '#/play': ['simple'], '#/library': ['simple'], '#/homework/words': ['homework'] };
   const bad2 = [];
   for (const [hash, navs] of Object.entries(ROUTES)) {
     const { ctx, pg } = await cold(srv.url + 'index.html' + hash);
