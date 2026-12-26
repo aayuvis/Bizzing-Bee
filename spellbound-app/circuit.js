@@ -747,7 +747,7 @@
       /* the moment card is the top layer: Escape is its own, and nothing under it hears it (the moth, a chest) */
       if (document.querySelector('.hp-moment')) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeMoment(); moments.length = 0; } return; }
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (!document.querySelector('.hp-post') || (typeof state === 'object' && state && (state.pinDlg || state.settingsOpen || state.drawerOpen || state.walletOpen))) return;
+      if (!document.querySelector('.hp-post') || (typeof state === 'object' && state && (state.pinDlg || state.settingsOpen || state.walletOpen))) return;
       const R = document.querySelector('.hp-reader');
       if (e.key === 'Escape') { if (R) { e.preventDefault(); act('back'); } else if (ui.pin) { e.preventDefault(); act('pindone'); } else if (ui.accusing) { e.preventDefault(); act('accuseoff'); } return; }
       if (R && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {

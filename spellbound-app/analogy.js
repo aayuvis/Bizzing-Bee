@@ -893,7 +893,7 @@
     const face = (id) => { try { return W.SB_AVATAR ? SB_AVATAR(id, 46) : ''; } catch (e) { return ''; } };
     /* a hall is this same bee, seated and titled for its region, its way back the region's board (THE REASONING ROUNDS) */
     const H = hallsOn() ? regionById(hallIdOf(b)) : null;
-    const back = H ? backIn('openAnalogies', H.id, 'Back to ' + H.name) : state.simple ? backIn('gameOut', '', 'Close the Mock Analogy Bee') : backIn('openAnalogies', '', 'Back to Analogies');   // the five-tab layout: back to the tab it was opened from
+    const back = H ? backIn('openAnalogies', H.id, 'Back to ' + H.name) : backIn('gameOut', '', 'Close the Mock Analogy Bee');   // back to the tab it was opened from
     const name = H ? H.name + ' Hall' : 'Mock Analogy Bee', title = (u) => ttl(H ? HALLS[H.id].short : 'Analogy Bee', u);
     const stage = (o) => stageAnl(Object.assign({ plate: PLATE.bee, label: H ? H.name + ' Hall' : 'Mock Analogy Bee', cls: 'anl-beest' + (H ? ' anl-hallst' : '') }, o), b.phase !== 'lobby');
     if (b.phase === 'lobby') { const seats = H ? hallSeats(H.id) : castFor();

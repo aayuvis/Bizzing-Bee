@@ -775,61 +775,7 @@ function viewIpaTrain(){ const S=state; const it=S.it; const pool=ipaPool();
       </div>
       <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px">Keys: 1–4 answer · R hear it · Enter next</div>
     </div></div>`; }
-function viewExplore(){ const c=active(); ensureLists(c); const S=state;
-  /* Seven destinations, each with its own painted header (app-art/lib-*.webp, made by
-     voice/pipeline/atlas-art.py). The Library had gradients and line icons before,
-     which read as a settings screen; a library should look like the thing it holds. */
-  const cAll=(S.conceptData||[]); const cDone=cAll.filter(ch=>conceptStat(ch).done).length;
-  /* every number on a tile comes from SB_COUNT or the live data — none is typed (audit v4 H2);
-     a collection still on its way shows no number rather than a guess */
-  const themeN=themeDefs().length; const mine=myThemes().length;
-  const qTxt=countTxt('quotes'), fTxt=countTxt('idioms');
-  const tile=(o)=>`<button data-act="${o.act}" ${o.arg?`data-arg="${escA(o.arg)}"`:''} class="lib-tile${o.lock?' lib-locked':''}"${o.lock?' aria-label="Locked — included with the Regional Speller plan"':''}>
-      <span class="lib-art"><img src="app-art/${o.img}.webp" alt="" loading="lazy" decoding="async">
-        <span class="lib-kick">${esc(o.kick)}</span><span class="lib-h">${esc(o.title)}</span></span>
-      <span class="lib-body"><p>${esc(o.blurb)}</p>
-        <span class="lib-foot"><span class="lib-go" style="background:${o.c}">${iconSVG(o.ic||'book',14)} ${esc(o.cta||'Open')}</span>
-        ${o.stat?`<span class="lib-stat">${esc(o.stat)}</span>`:''}</span></span></button>`;
-  const tiles=[
-    tile({act:'setNav',arg:'concepts',img:'lib-concepts',kick:'Explain',title:'Concepts',
-      blurb:'Patterns, roots, origins and bee-day craft.',
-      c:'#5A37D6',stat:cAll.length?(cDone+'/'+cAll.length+' mastered'):''}),
-    tile({act:'setNav',arg:'themes',img:'lib-themes',kick:'Families',title:'Theme Journeys',
-      blurb:'Words grouped by subject, or by the language they came from.',
-      c:'#C8451B',stat:mine?(mine+' picked'):(themeN?themeN+' families':'')}),
-    tile({act:'setNav',arg:'figurative',img:'lib-figurative',kick:'Sayings',title:'Idioms & Similes',
-      blurb:(fTxt?fTxt+' phrases':'Phrases')+' and the story behind each one.',c:'#7A2F8C'}),
-    tile({act:'openIpaTrain',img:'lib-ipa',kick:'Notation',title:'The Sound Alphabet',
-      blurb:'Read IPA, the notation real study lists use.',
-      c:'#1C4A96',ic:'volume',cta:'Train'}),
-    tile({act:'openQuotes',img:'lib-quotes',kick:'Voices',title:'Quotes & Poems',
-      blurb:(qTxt?qTxt+' lines':'Lines')+', each with a word and where it comes from.',
-      c:'#8A5B00',ic:'quote',cta:'Read'}),
-  ].join('');
-  return `<div style="animation:sb-rise .35s ease both;max-width:1020px;margin:0 auto">
-    ${tabHead('The Library',{icon:navIcon('library',22,true),meta:'everything the Atlas teaches'})}
-    ${libShelf()}
-    ${/* the Link Finder reads the analogy items: behind the analogy gate (anlOpen) until they are released */
-      anlOpen()?`<button class="lib-anlband" data-act="openAnlTool" aria-label="Open the Link Finder">
-      <span class="lib-anlic">${navIcon('analogy',26,true)}</span>
-      <span class="lib-anltx"><b>Link Finder</b><span>Type any word and see how it links to others: twins, opposites, parts, word families. Then build an analogy from it.</span></span>
-      <span class="lib-anlgo">Open ${iconSVG('arrow',16,2.4)}</span></button>`:''}
-    <div class="lib-grid">${tiles}</div>
-  </div>`; }
-/* ---- The shelf. The books used to be one painted tile among eight, which said
-   "here is a feature" when the truth is "here are twenty-three books". A row of
-   spines says the second thing without a word of copy, and it is the only thing on
-   this page a child recognises from a real room.
 
-   TWO LEVELS OF CLICK, and they fall out of the dispatcher rather than being wired:
-   the shelf carries data-act="openBooks" and each spine carries its own
-   data-act="openBook". app3's click handler resolves e.target.closest('[data-act]'),
-   so a spine wins on its own hit area and the shelf catches everything else —
-   the wood, the gaps between books, the end of the row.
-
-   Heights vary per position, not at random: a shelf where every book is the same
-   height reads as a chart. It is deterministic so the shelf does not reshuffle on
-   every render, which is the same rule Home follows for its hourly cards. */
 function libShelf(){
   let ok=true; try{ ok=!window.SB_ENT||SB_ENT.has('books'); }catch(e){}
 
@@ -1630,7 +1576,7 @@ function viewFinder(){ const S=state; const c=active(); const q=S.finderQ||'';
         <div class="sb-ct" style="font-size:14px;margin-bottom:8px">Add “${esc(w.w)}” to a list</div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">${addChips}
           <span style="display:inline-flex;gap:6px;align-items:center"><input data-inp="finderName" data-fkey="finderName" value="${escA(S.finderName||'')}" maxlength="30" placeholder="New list name…" style="width:150px;padding:8px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:700;outline:none"><button data-act="finderCreateAdd" style="padding:8px 14px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">Create + add</button></span></div>
-        <div class="sb-cn" style="margin-top:8px">Lists live in the Word Gym — practise them any time.</div>
+        <div class="sb-cn" style="margin-top:8px">Your lists are in My lists, at the top of Learn.</div>
       </div>
       ${wordFlash([w],0,'noop',{})}`;
   } else {
@@ -1731,7 +1677,7 @@ function viewJourneys(){ const S=state; if(S.lessonSel) return viewLesson();
      earned open, the rest wear a quiet plan lock (lessonCoverCard / lessonBigCard). */
   const planAll=journeyOpen(Infinity);
   const earnedN=planAll?0:Math.min(loreCount(),all.length);
-  const earnLine=planAll?'':`<p class="sb-cn" style="margin:0 0 8px;font-size:13px;color:var(--text);font-weight:700">Every Stage you clear opens the next tale — ${earnedN?earnedN+' open so far':'clear your first Stage to open one'}. The rest come with the family plan.</p>`;
+  const earnLine=planAll?'':`<p class="sb-cn" style="margin:0 0 8px;font-size:13px;color:var(--text);font-weight:700">Every ${TALE_WORDS} words you master open the next tale${earnedN?' — '+earnedN+' open so far':''}. The rest come with the family plan.</p>`;
   const guided=S.journeyView==='guided';
   let main, headDesc, wrapStyle;
   if(guided){
@@ -1783,7 +1729,6 @@ const THEME_MOTION={
 };
 function themeCard(t){ const c=active(); const cl=themeClusters().find(x=>x.id===t.cluster)||themeClusters()[0];
   const key=themeKey(t.id); const pinned=!!((c.pinnedLists||{})[key]); const st=themeStat(t.id);
-  const lvl=listStageIdx(c,key)+1;
   const done=st.total>0 && st.m/st.total>=PATTERN_DONE_PCT;
   return `<div class="sb-cover-card" style="text-align:left;background:var(--bg2);border:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px ${pinned?cl.c:'var(--line)'},var(--sh-rest);display:flex;flex-direction:column">
     <div style="position:relative;height:104px;display:flex;align-items:center;justify-content:center;padding:12px;${themeCoverBG(cl)}">
@@ -1801,7 +1746,7 @@ function themeCard(t){ const c=active(); const cl=themeClusters().find(x=>x.id==
       </div>
       <div style="margin-top:auto;padding-top:11px;display:flex;gap:7px">
         <button data-act="openTheme" data-arg="${t.id}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;background:${cl.c};color:#fff;font-weight:800;font-size:12px;box-shadow:var(--edge)">${iconSVG('bulb',13)} Open</button>
-        <button data-act="addTheme" data-arg="${t.id}" title="${pinned?'In your lists — tap to open in the Word Gym':'Add to your lists (top bar in the Word Gym)'}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:12px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?('✓ L'+lvl):'+ Add'}</button>
+        <button data-act="addTheme" data-arg="${t.id}" aria-label="${escA('Practise '+t.label)}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:12px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?'My list':'Practise'}</button>
       </div>
     </div>
   </div>`; }
@@ -1810,8 +1755,8 @@ function viewThemes(){ const S=state; const c=active(); ensureLists(c);
   const mastered=defs.reduce((a,t)=>a+themeStat(t.id).m,0);
   const doneThemes=defs.filter(t=>{ const st=themeStat(t.id); return st.total>0 && st.m/st.total>=PATTERN_DONE_PCT; }).length;
   const myRow = mine.length
-    ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700">My themes</span>${mine.map(t=>{ const cl=themeClusters().find(x=>x.id===t.cluster)||{}; return `<button data-act="selectList" data-arg="${themeKey(t.id)}" oncontextmenu="return sbDelList(event,'${themeKey(t.id)}')" title="Train · right-click to remove" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ${cl.c};background:color-mix(in srgb,${cl.c} 12%,var(--bg2));color:var(--text);font-weight:800;font-size:12px">${esc(t.label)} <span style="opacity:.7;font-size:12px">L${listStageIdx(c,themeKey(t.id))+1}</span></button>`; }).join('')}</div>`
-    : `<div style="background:color-mix(in srgb,var(--accent) 9%,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:var(--text)"><b>Pick 3–5 themes you love.</b> Words stick better when they live somewhere — a kitchen, a courtroom, the night sky. Each theme becomes its own level ladder, and it joins your top bar in the Word Gym.</div>`;
+    ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700">My themes</span>${mine.map(t=>{ const cl=themeClusters().find(x=>x.id===t.cluster)||{}; return `<button data-act="addTheme" data-arg="${escA(t.id)}" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ${cl.c};background:color-mix(in srgb,${cl.c} 12%,var(--bg2));color:var(--text);font-weight:800;font-size:12px">${esc(t.label)}</button>`; }).join('')}</div>`
+    : `<div style="background:color-mix(in srgb,var(--accent) 9%,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:var(--text)"><b>Pick 3–5 themes you love.</b> Words stick better when they live somewhere — a kitchen, a courtroom, the night sky. A theme you practise becomes one of your lists.</div>`;
   const grid='display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:13px';
   const sections=themeClusters().map(cl=>{ const ts=defs.filter(t=>t.cluster===cl.id); if(!ts.length) return '';
     return `<div style="display:flex;align-items:center;gap:12px;margin:24px 0 12px">
@@ -1837,7 +1782,7 @@ function viewThemes(){ const S=state; const c=active(); ensureLists(c);
    the coach and the vocabulary engine unchanged — this adds a door, not a copy. */
 const THEME_WORLD={science:'elements',earth:'strait',living:'meadow',arts:'stage',
   society:'forum',history:'warfield',play:'engine',mind:'library',origins:'grandtrunk',named:'junkyard'};
-const THEME_MIN=12;
+const THEME_MIN=12;   /* words a theme needs before Study Cards has a set of it */
 function viewThemeDetail(){
   const S=state; const c=active(); ensureLists(c);
   const id=S.themeSel; const t=themeOf(id);
@@ -1846,13 +1791,11 @@ function viewThemeDetail(){
   const lore=themeLore(id);
   const ws=themeWords(id); const st=themeStat(id);
   const key=themeKey(id); const pinned=!!((c.pinnedLists||{})[key]);
-  const thin=ws.length<THEME_MIN;
   /* Origin themes name their own world in `hero` (the Roman Forum for Latin, the
      Grand Trunk Road for South Asian, the Grey Sea for Nordic), so each language
      family gets its own scenery instead of the whole cluster sharing one. */
   const WORLDS={meadow:1,library:1,forum:1,elements:1,engine:1,strait:1,junkyard:1,vibe:1,stage:1,warfield:1,greysea:1,origami:1,grandtrunk:1};
   const world=(WORLDS[t.hero]?t.hero:null)||THEME_WORLD[t.cluster]||'meadow';
-  const tab=S.themeTab||'learn';
   /* six real examples, easiest first, so the page shows the family rather than describing it */
   const samples=bySpell(ws).slice(0,6);
   const sampleHTML=samples.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${samples.map(w=>`
@@ -1870,15 +1813,6 @@ function viewThemeDetail(){
     ? para('The idea',lore.i)+para('How to spot one',lore.s)+para('What trips people up',lore.w)
       +(sampleHTML?`<div style="font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px">Six from this family</div>${sampleHTML}`:'')
     : `<p style="font-size:15px;line-height:1.6;color:var(--muted)">${esc(t.sub)}</p>${sampleHTML}`;
-  /* Two steps, not four peers: you read the family first, then you train it. Cards,
-     Practise and Meaning are modes inside Train, and the last one is remembered. */
-  const TABS=[['learn','Learn','bulb'],['train','Train','pencil']];
-  const tabBar=`<div role="tablist" style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px">${TABS.map(([k,label,ic])=>{
-    const on=k===tab; const dis=thin&&k!=='learn';
-    return `<button role="tab" aria-selected="${on}" data-act="themeTab" data-arg="${k}" ${dis?'disabled aria-disabled="true"':''}
-      style="display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;font-weight:800;font-size:13px;
-      ${on?`background:${cl.c};color:#fff;box-shadow:var(--edge)`:`background:var(--surface2);border:1px solid var(--line);color:${dis?'var(--muted)':'var(--text)'}`}${dis?';opacity:.5':''}">${iconSVG(ic,14)} ${label}</button>`; }).join('')}</div>`;
-  const price=(window.ADV&&ADV.price)?ADV.price():299;
   return `<div style="animation:sb-rise .35s ease both;max-width:760px;margin:0 auto">
     <div style="position:relative;border-radius:20px;overflow:hidden;margin-bottom:16px;height:132px">
       ${themeBannerHTML(world)}
@@ -1890,28 +1824,11 @@ function viewThemeDetail(){
           <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)">${esc(t.label)}</span></span>
         <span style="flex-shrink:0;font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:800;font-size:12px;color:#fff;background:rgba(10,6,26,.44);border-radius:999px;padding:5px 12px">${fmtN(st.m)} mastered</span>
       </div></div>
-    ${tabBar}
-    ${thin?`<div style="background:color-mix(in srgb,${cl.c} 10%,var(--bg2));border:1px solid color-mix(in srgb,${cl.c} 35%,var(--line));border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;line-height:1.5">
-      <b>Only ${ws.length} ${ws.length===1?'word':'words'} here so far.</b> This family is small in the core library and deepens
-      to hundreds of words with the library of ${countTxt('library')} words in the Advanced Pack. Read the explanation now;
-      the level ladder opens once there are ${THEME_MIN} words to climb.</div>`:''}
-    ${tab==='train' && !thin ? (()=>{ const pref=state.trainPref||'cards';
-      const MODES=[['cards','Cards','book','See the word, the meaning and the story, one card at a time.'],
-        ['practice','Spell it','pencil','Hear it, type it, get it marked — the drill itself.'],
-        ['vocab','Meaning','search','Four choices, one meaning. Vocabulary, not spelling.']];
-      const card=(k,label,ic,desc)=>`<button data-act="themeTab" data-arg="${k}" style="display:flex;align-items:flex-start;gap:11px;text-align:left;width:100%;padding:14px 15px;border-radius:14px;margin-bottom:9px;${pref===k?`background:color-mix(in srgb,${cl.c} 12%,var(--bg2));border:1.5px solid ${cl.c}`:'background:var(--surface2);border:1px solid var(--line)'}">
-          <span style="display:inline-flex;flex-shrink:0;color:${cl.c}">${iconSVG(ic,19)}</span>
-          <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:15.5px">${label}${pref===k?' <span style="font-size:11px;font-weight:800;color:var(--muted)">· last time</span>':''}</span>
-            <span style="display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px">${desc}</span></span>
-          <span class="sb-cl">Start →</span></button>`;
-      return `<div style="font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px">How do you want to train?</div>
-        ${MODES.map(m=>card.apply(null,m)).join('')}
-        <button data-act="themeTab" data-arg="learn" style="display:block;margin-top:6px;font-weight:800;font-size:13px;color:var(--muted)">← Read the explanation again</button>`; })()
-    : learn}
-    ${tab==='train'?'':`<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">
-      ${thin?'':`<button data-act="themeTab" data-arg="train" style="flex:1;min-width:150px;padding:13px;border-radius:14px;background:${cl.c};color:#fff;font-weight:800;font-size:14.5px;box-shadow:var(--edge)">Train these words →</button>`}
-      <button data-act="addTheme" data-arg="${esc(id)}" style="flex:1;min-width:150px;padding:13px;border-radius:14px;font-weight:800;font-size:14.5px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?'✓ In my lists':'+ Add to my lists'}</button>
-    </div>`}
+    ${learn}
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">
+      ${ws.length?`<button data-act="addTheme" data-arg="${escA(id)}" style="flex:1;min-width:180px;min-height:48px;padding:13px;border-radius:14px;background:${cl.c};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">${pinned?'Go on with these words':'Practise these words'} →</button>`:''}
+      ${ws.length>=THEME_MIN?`<button data-act="themeMean" data-arg="${escA(id)}" style="flex:1;min-width:180px;min-height:48px;padding:13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:15px">Learn what they mean</button>`:''}
+    </div>
   </div>`;
 }
 /* the painted world banner, shared with the Word Atlas */
@@ -1945,9 +1862,9 @@ function viewLesson(){ const S=state; const L=S.lessonSel; const dn=lessonComple
   const last=idx>=N-1;
   const nextBtn=last
     ? (()=>{ const nextOpen = L.n<100 && journeyOpen(L.n+1);
-        // never dead-end a journey: route to the next unlocked journey, or back to Practice
+        // never dead-end a journey: the next one that is open, and the shelf
         return (nextOpen?`<button data-act="openLesson" data-arg="${L.n+1}" style="flex:1;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next journey →</button>`:'')+
-          `<button data-act="openCoach" style="flex:1;padding:14px;border-radius:14px;background:${nextOpen?'var(--surface2)':'var(--accent)'};color:${nextOpen?'var(--text)':'#fff'};font-weight:800;font-size:15px;${nextOpen?'border:1px solid var(--line)':'box-shadow:var(--edge)'}">Back to the Word Gym →</button>`; })()
+          `<button data-act="lessonBack" style="flex:1;padding:14px;border-radius:14px;background:${nextOpen?'var(--surface2)':'var(--accent)'};color:${nextOpen?'var(--text)':'#fff'};font-weight:800;font-size:15px;${nextOpen?'border:1px solid var(--line)':'box-shadow:var(--edge)'}">All lessons</button>`; })()
     : `<button data-act="lessonStepNext" style="flex:1;padding:14px;border-radius:14px;background:${f.c};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next card →</button>`;
   return `<div style="max-width:660px;margin:0 auto;animation:sb-rise .35s ease both">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${backPill('lessonBack','All lessons',null)}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700"><span style="font-family:var(--display);font-variant-numeric:tabular-nums">${L.id}</span> · <span style="text-transform:capitalize">${L.diff}</span> <span style="width:9px;height:9px;border-radius:50%;background:${DIFF_DOT[L.diff]}"></span></span></div>
@@ -1989,8 +1906,8 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
         <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px">${done?`<span style="font-size:11px;font-weight:800;color:var(--good,#1f9d57)">✓ mastered</span>`:''}<span style="font-size:11px;font-weight:800;color:var(--muted);font-family:var(--display);font-variant-numeric:tabular-nums">Step ${y}</span></span>
       </div>
       ${w.d?`<div style="font-size:13.5px;color:var(--text);margin-top:6px;line-height:1.45">${esc(w.d)}</div>`:''}
-      <div style="font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:13px;flex-wrap:wrap">${w.o?`<span>${esc(w.o)}${w.ps?' · '+esc(w.ps):''}</span>`:''}${w.bp?`<span>bee-prob ${w.bp}</span>`:''}</div>
-      ${w.h?`<div style="margin-top:7px;font-size:12.5px;color:var(--muted);padding-left:11px;border-left:3px solid var(--treasure,#F0B429);line-height:1.45"><b style="color:var(--treasure-deep,#8A5B00)">Remember:</b> ${esc(w.h)}</div>`:(w.s?`<div style="margin-top:7px;font-size:12.5px;font-style:italic;color:var(--muted);line-height:1.45">“${esc(blankHTML?blankHTML(w.s,w.w):w.s)}”</div>`:'')}
+      <div style="font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:13px;flex-wrap:wrap">${w.o?`<span>${esc(w.o)}${w.ps?' · '+esc(w.ps):''}</span>`:''}</div>
+      ${w.h?`<div style="margin-top:7px;font-size:12.5px;color:var(--muted);padding-left:11px;border-left:3px solid var(--treasure,#F0B429);line-height:1.45"><b style="color:var(--treasure-deep,#8A5B00)">Remember:</b> ${esc(w.h)}</div>`:(w.s?`<div style="margin-top:7px;font-size:12.5px;font-style:italic;color:var(--muted);line-height:1.45">“${esc(w.s)}”</div>`:'')}
     </div>`; }).join('');
   return `<div data-act="closeListView" style="position:fixed;inset:0;z-index:95;background:rgba(20,12,50,.5);backdrop-filter:blur(4px);display:flex;justify-content:center;padding:0">
     <div data-act="noop" style="width:100%;max-width:740px;background:var(--bg1,var(--bg2));display:flex;flex-direction:column;max-height:100dvh;box-shadow:var(--sh-overlay)">
@@ -2002,7 +1919,7 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
         </div>
       </div>
       <div style="flex:1;overflow-y:auto;padding:14px clamp(14px,4vw,26px) 30px">
-        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:10px">${fmtN(list.length)} shown${(q||yf)?' · filtered':''} · sorted easiest → hardest</div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:10px">${(q||yf)?fmtN(list.length)+' found · ':''}Easiest first</div>
         <div style="display:grid;gap:10px">${cards||'<p style="color:var(--muted);text-align:center;padding:30px">No words match.</p>'}</div>
         ${shown<list.length?`<button data-act="lvMore" style="display:block;margin:16px auto 0;background:var(--accent);color:#fff;border-radius:11px;padding:11px 26px;font-weight:800;font-size:14px;box-shadow:var(--edge)">Show more (${fmtN(list.length-shown)} left)</button>`:''}
       </div>
@@ -2064,7 +1981,7 @@ Object.assign(app, {
     const ws=vocBuildSet(deck);
     set({vocWords:ws, vocIdx:0, vocFlip:false, vocCheck:null});
     setTimeout(()=>{ const w=(state.vocWords||[])[0]; if(w) say(w.w); },250); },
-  vocSetupOpen:()=>{ set({vocPick:true, nav:'coach', screen:'app', coachMode:'setup', coachTab:'train'}); },
+  vocSetupOpen:()=>{ state.mlVoc=1; app.mlReady('all'); },
   vocSetTab:(t)=>{ state.vocTab=t; state.vocCheck=null;
     if(t==='practice') app.vocCheck('practice');
     else if(t==='check') app.vocCheck(vocLocked(state.vocDeck)?'revise':undefined);
@@ -2100,7 +2017,7 @@ Object.assign(app, {
   finderCreateAdd:()=>{ const c=active(); const w=state.finderSel; if(!w) return; const name=(state.finderName||'').trim()||'My words';
     c.builtLists=c.builtLists||{}; const key='built_'+Date.now().toString(36);
     c.builtLists[key]={ label:name, ws:[w.w] }; state.finderName=''; save(); sfx('win');
-    flash('New list “'+name+'” created with “'+w.w+'” — find it in the Word Gym ✓'); render(); },
+    flash('New list “'+name+'” created with “'+w.w+'” — it is in My lists ✓'); render(); },
   openConceptChapter:(i)=>{ try{window.scrollTo(0,0);}catch(e){} set({conceptChapter:+i, conceptQuery:''}); },
   conceptChaptersBack:()=>set({conceptChapter:null}),
   onConceptSearch:(v)=>set({conceptQuery:v, conceptPage:0}),
@@ -2147,37 +2064,21 @@ Object.assign(app, {
     c.builtLists[key]={ label:label, ws:words.map(w=>w.w), at:Date.now() };
     state.bldNaming=false; state.bldNameVal='';
     save(); sfx('win'); burstConfetti(60);
-    if(state.simple) app.openMyLists(key);                // Bee Simple keeps a child's lists on My lists (app3-lists.js): the new one's page
-    else app.selectList(key);                             // lands on Practice with this list active
-    flash('“'+label+'” is ready — '+words.length+' words · '+bldLevels(words.length)
-      +' Level'+(bldLevels(words.length)>1?'s':'')+' to mastery 🛠️'); },
+    app.openMyLists(key);                                 // the new list's page (app3-lists.js)
+    flash('“'+label+'” is in My lists'); },
   closeListView:()=>set({listView:null}),
   lvSearch:(v)=>{ state.lvQuery=(v||'').trim().toLowerCase(); state.lvShown=80; render(); },
   lvY:(v)=>set({lvY:v||'', lvShown:80}),
   lvMore:()=>set({lvShown:(state.lvShown||80)+80}),
   lvSay:(w)=>{ try{ say(w); }catch(e){} },
-  addTheme:(id)=>{ const c=active(); ensureLists(c); const key=themeKey(id); const t=themeOf(id); if(!t) return;
-    if(!(c.pinnedLists||{})[key]){ if(!c.pinnedLists) c.pinnedLists={}; c.pinnedLists[key]=1; if(!c.lists[key]) c.lists[key]={xp:0}; save(); sfx('coin'); flash('“'+t.label+'” added to your lists ✓'); render(); }
-    else app.selectList(key); },
-  /* A theme now opens the way a concept chapter does: the explanation first, then
-     the words. The Cards / Practice / Vocab tabs hand straight over to the coach
-     and the vocabulary engine — same backend, same screens, one more door in. */
+  /* a theme's words, practised: one of the child's own lists, its next fifty words at her step (My lists, app3-lists.js mlTake) */
+  addTheme:(id)=>app.mlTake(themeKey(id)),
+  /* a theme opens the way a concept chapter does: the explanation first, then its words */
   openTheme:(id)=>{ const t=themeOf(id); if(!t) return; lazyNeed(['themes','card','lists']);
     try{ window.scrollTo(0,0); }catch(e){}
-    set({nav:'themes', screen:'app', themeSel:id, themeTab:'learn', conceptSel:null}); },
+    set({nav:'themes', screen:'app', themeSel:id, conceptSel:null}); },
   themeBack:()=>set({themeSel:null}),
-  themeTab:(t)=>{ const id=state.themeSel; if(!id) return;
-    if(t==='cards'||t==='practice'||t==='vocab') state.trainPref=t;
-    if(t==='cards'){ app.selectList(themeKey(id)); return; }
-    if(t==='practice'){ app.themePractice(id); return; }
-    if(t==='vocab'){ if(!gateFeature('trainTools','Study Cards')) return;
-      set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); app.vocDeck('th:'+id); return; }
-    set({themeTab:t}); },
-  themePractice:(id)=>{ const c=active(); ensureLists(c); const key=themeKey(id); const t=themeOf(id); if(!t) return;
-    if(!c.lists[key]) c.lists[key]={xp:0};             // give it a ladder, but don't pin it to the top bar
-    const ws=workingSet(key); if(!ws.length){ flash('No words in this theme yet'); return; }
-    state.sessionWords=ws; state.sessionListKey=key; state.sessionLabel=t.label;
-    state.gi=0; state.coachSession=false; state.trainBack='themes'; app.startTrain(); },
+  themeMean:(id)=>{ if(!gateFeature('trainTools','Study Cards')) return; set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); app.vocDeck('th:'+id); },
   openAdvTips:()=>app.advJump('tips'),
   journeySetView:(v)=>set({journeyView:v, journeyPage:0}),
   journeyPagePrev:()=>set({journeyPage:Math.max(0,(state.journeyPage||0)-1)}),
@@ -2186,7 +2087,7 @@ Object.assign(app, {
   lessonStepGo:(i)=>{ set({lessonStep:+i}); try{window.scrollTo(0,0);}catch(e){} },
   lessonStepPrev:()=>{ set({lessonStep:Math.max(0,(state.lessonStep||0)-1)}); try{window.scrollTo(0,0);}catch(e){} },
   lessonStepNext:()=>{ set({lessonStep:(state.lessonStep||0)+1}); try{window.scrollTo(0,0);}catch(e){} },
-  practiseLesson:()=>{ const L=state.lessonSel; if(!L) return; const ws=lessonWordObjs(L); if(!ws.length){ flash('No words in this lesson'); return; } state.sessionWords=ws; state.sessionListKey='__lesson__'; state.sessionLabel=L.id+' · '+L.title; state.gi=0; state.coachSession=false; app.startTrain(); },
+  practiseLesson:()=>{ const L=state.lessonSel; if(!L) return; const ws=lessonWordObjs(L); if(!ws.length){ flash('No words in this lesson'); return; } state.sessionWords=ws; state.sessionLabel=L.id+' · '+L.title; state.gi=0; app.startTrain(); },
   /* The whole shelf, in the app (24 Dec 2026). It opened a public website of the printed volumes until the owner took them off
      the web before selling them; nothing in the app may link to a printed volume again until they are on sale. */
   openBooks:()=>{

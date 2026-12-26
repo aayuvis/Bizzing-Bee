@@ -432,26 +432,11 @@
      suggestion list under it. It flexes to fill the room between the logo and the coins
      and caps out so it never crowds them; below 560px it takes its own full-width row. */
   .sb-hsearch{position:relative;flex:1 1 240px;min-width:150px;max-width:380px;display:flex;align-items:center}
-  .sb-hsearch-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;line-height:0}
   .sb-hsearch input{width:100%;padding:9px 34px 9px 38px;border-radius:999px;background:var(--surface2);
     border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13.5px;outline:none;
     font-family:var(--body);transition:border-color .15s,background .15s}
   .sb-hsearch input::placeholder{color:var(--muted);font-weight:650}
   .sb-hsearch input:focus{border-color:var(--accent);background:var(--surface)}
-  .sb-hsearch-x{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:22px;height:22px;
-    border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--text);
-    font-size:11px;font-weight:800;line-height:1;cursor:pointer;border:0}
-  .sb-hsug{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:70;overflow:hidden;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;
-    box-shadow:0 14px 40px rgba(10,6,26,.22),0 2px 8px rgba(10,6,26,.1);max-height:min(62vh,420px);overflow-y:auto}
-  .sb-hsug-row{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;width:100%;
-    padding:9px 14px;background:none;border:0;cursor:pointer;border-bottom:1px solid var(--line)}
-  .sb-hsug-row:hover,.sb-hsug-row.on{background:var(--chip)}
-  .sb-hsug-w{font-family:var(--display);font-weight:800;font-size:14.5px;color:var(--text);line-height:1.2}
-  .sb-hsug-d{font-size:12px;color:var(--muted);line-height:1.35;font-weight:600}
-  .sb-hsug-all{display:block;width:100%;text-align:left;padding:10px 14px;background:var(--surface2);
-    border:0;cursor:pointer;font-weight:800;font-size:12.5px;color:var(--accent)}
-  .sb-hsug-none{padding:11px 14px;font-size:12.5px;color:var(--muted);font-weight:650}
   @media (max-width:560px){ .sb-hsearch{flex:1 1 100%;max-width:none;order:9} }
   /* The hive-fill loader, at panel scale. The boot screen fills a comb while the app
      starts; a screen that waits for its data was showing a bare line of text (or a blank
@@ -469,24 +454,6 @@
     letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   :root[data-motion="off"] .sb-hive-cell{animation:none;background:color-mix(in srgb,var(--treasure,#C69628) 34%,transparent)}
   @media (prefers-reduced-motion:reduce){ .sb-hive-cell{animation:none} }
-  /* Settings quick tiles — the phone-quick-settings idea: one control per tile, tap to
-     change, state legible without reading. A TOGGLE lights (accent ground, white ink);
-     a CHOICE never lights and shows the current option in the accent colour. Both keep a
-     square-ish footprint so the grid reads as a grid and not as a list of buttons. */
-  .sb-qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
-  .sb-qtile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
-    min-height:104px;padding:12px 13px;border-radius:18px;cursor:pointer;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);box-shadow:var(--sh-rest);
-    color:var(--text);transition:background .16s,border-color .16s,color .16s}
-  .sb-qtile:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-  .sb-qtile-i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
-    background:var(--chip);color:var(--accent);margin-bottom:5px;flex:none;line-height:0;transition:background .16s,color .16s}
-  .sb-qtile-l{font-weight:800;font-size:12.5px;line-height:1.25}
-  .sb-qtile-v{margin-top:auto;font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--accent);line-height:1.2}
-  .sb-qtile.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--edge)}
-  .sb-qtile.on .sb-qtile-i{background:rgba(255,255,255,.22);color:#fff}
-  .sb-qtile.on .sb-qtile-v{color:rgba(255,255,255,.92)}
-  @media (max-width:420px){ .sb-qgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))} }
   /* ---- Settings: the family sheet (FAMILY-STANDARD §5, FIX-BEE v2) — switch, segmented pills, slider ---- */
   .bz-settings{max-width:680px;margin:0 auto}
   .bz-set-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:0 0 14px}
@@ -557,7 +524,6 @@
   .bz-av-btn.buy,.bz-btn.buy{background:var(--treasure-tint,#FFF3D6);border-color:var(--treasure,#F0B429);color:var(--treasure-deep,#8A5B00);font-family:'Sono',var(--display)}
   .bz-av-btn[aria-disabled="true"]{opacity:.62}
   .bz-av-on{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:12px;color:var(--good,#1E8E5A)}
-  .bz-linkbtn{background:none;border:0;padding:0 2px;min-height:32px;color:var(--accent);font-weight:800;text-decoration:underline;font-size:inherit}
   .bz-wcard{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper,var(--bg2));display:flex;flex-direction:column}
   .bz-wcard-art{position:relative;height:96px;display:flex;align-items:flex-end;padding:10px 14px}
   .bz-wcard-art b{font-size:22px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -606,8 +572,6 @@
   .sb-etym-src{margin:6px 0 10px;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600;text-align:left;overflow-wrap:anywhere}
   .sb-etym-src b{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin-right:4px}
   .sb-etym-src span{font-family:var(--mono,monospace);font-size:11px}
-  /* P3.30 kudos: a quiet chip on Home, the card on My page, the sender in the Parent Zone */
-  .sb-kudos-chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:0;background:var(--chip);color:var(--accent);font-weight:800;font-size:13px}
   .sb-kudos h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:16px}
   .sb-kudos-list{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
   .sb-kudos-list li{display:flex;align-items:baseline;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface2);font-size:14px;line-height:1.4}
@@ -650,32 +614,6 @@
   .bz-bal-n{font-family:'Sono',var(--display);font-weight:800;font-size:38px;color:var(--treasure-deep,#8A5B00)}
   .bz-bal-l{font-weight:700;color:var(--muted)}
   .bz-btn-wide{width:100%;min-height:48px;font-size:15px}
-  /* the ☰ drawer (standard §3) */
-  .bz-dr-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;animation:sb-fade .2s ease-out both}
-  .bz-drawer{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:86vw;background:var(--paper,var(--bg2));border-right:1px solid var(--line);z-index:56;display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto;box-shadow:var(--sh-overlay);animation:bz-slide .22s ease-out both}
-  @keyframes bz-slide{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
-  @media (prefers-reduced-motion:reduce){ .bz-drawer,.bz-dr-scrim{animation:none} }
-  .bz-dr-head{display:flex;align-items:center;gap:10px;padding:6px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
-  .bz-dr-av{width:48px;height:48px;display:grid;place-items:center;flex:none}
-  .bz-dr-av>svg,.bz-dr-av>img{width:44px;height:44px}
-  .bz-dr-who{min-width:0;flex:1;display:flex;flex-direction:column}
-  .bz-dr-who b{font-family:'Fraunces',var(--display);font-weight:800;font-size:17px;line-height:1.15}
-  .bz-dr-who>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);font-weight:700}
-  .bz-dr-av.bz-bg{width:54px;height:54px;border-radius:14px}
-  .bz-dr-mute,.bz-dr-x{width:44px;height:44px;flex:none;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);display:grid;place-items:center}
-  .bz-dr-mute[aria-pressed="true"]{background:var(--action,var(--accent));color:var(--action-ink,#fff);border-color:var(--action,var(--accent))}
-  .bz-dr-nav{display:flex;flex-direction:column;gap:1px}
-  .bz-dr-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;text-align:left;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:var(--text);text-decoration:none}
-  .bz-dr-row:hover{background:var(--surface2)}
-  .bz-dr-row.on{background:var(--action,var(--accent));color:var(--action-ink,#fff)}
-  .bz-dr-ic{display:inline-flex;color:var(--accent);flex:none}
-  .bz-dr-row.on .bz-dr-ic{color:#fff}
-  .bz-dr-t{min-width:0;display:flex;flex-direction:column}
-  .bz-dr-l{font-weight:800;font-size:15px;line-height:1.2}
-  .bz-dr-s{font-size:12px;font-weight:650;color:var(--muted);line-height:1.3}
-  .bz-dr-row.on .bz-dr-s{color:rgba(255,255,255,.85)}
-  .bz-dr-sep{display:flex;align-items:center;gap:8px;margin:8px 4px 4px;border-top:1px solid var(--line);padding-top:8px}
-  .bz-dr-sep span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
   .bz-help{margin:0 0 10px} .bz-help summary{cursor:pointer;font-family:'Fraunces',var(--display);font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center}
   .bz-help p{margin:6px 0 2px;line-height:1.6;color:var(--text)}
   @media (max-width:640px){ .bz-sheet-ov{padding:0} .bz-sheet{margin:0;min-height:100dvh;border-radius:0} }
@@ -732,260 +670,23 @@
   @media (max-width:760px){ .sb-coach-hero{grid-template-columns:minmax(0,1fr)} }
   .sb-card{background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:var(--r-xl,20px);box-shadow:var(--sh-rest);padding:18px 20px;text-align:left}
   .sb-ct{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2;color:var(--ink,var(--text))}
-  /* Today's bee tip is body copy, not a headline. It used to take the world's HERO face,
-     and half of those (Bangers, Bungee, Righteous, Fredoka) ship in one heavy weight only,
-     so the tip read as bold — and unreadable — on those themes however low we set
-     font-weight. It reads in the app's reading face at a normal weight on every theme. */
-  .sb-tiptext{font-family:var(--body,var(--ui,"Hanken Grotesk",system-ui,sans-serif))!important;
-    font-weight:400!important;font-style:normal;color:var(--ink,var(--text))}
   .sb-cs{font-size:13px;color:var(--muted);font-weight:650;line-height:1.45}
   .sb-cn{font-size:12px;color:var(--muted);font-weight:650;line-height:1.4}
   .sb-cl{font-size:12px;color:var(--accent);font-weight:800;white-space:nowrap}
-  /* Header tools: one size, one gap, one shape — the row used to mix 38px squares,
-     pills and emoji at four different weights. */
-  .sb-hdr-ico{width:38px;height:38px;border-radius:11px;background:var(--surface2);display:grid;
-    place-items:center;color:var(--muted);flex-shrink:0;transition:background .15s ease,color .15s ease}
-  .sb-hdr-ico:hover{background:var(--chip);color:var(--accent)}
-  .sb-hdr-ico.round{border-radius:50%;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--accent) 34%,var(--line))}
-  .sb-hdr-ico.on{background:var(--chip);color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 42%,transparent)}
-  /* THE FAMILY TOP BAR (standard §3, FIX-BEE B7/O4). One 56px line — #root is zoomed 1.09, so
-     6.5px + 38px + 6.5px here is 56px on screen — in the order every Bizzing app uses:
-     ⬡ back to Hive · the app · ……… · theme · 🔒 grown-ups · avatar ▾. Below 560px the search
-     bar takes its own row under it, as it always has. Pieces are drawn by family-shell.js. */
-  .sb-fam-bar{padding-top:6.5px!important;padding-bottom:6.5px!important;row-gap:6px!important}
-  a.sb-hdr-ico{text-decoration:none}
-  .sb-fam-brand{padding:0!important;height:38px}
-  .sb-fam-hive{color:var(--text)}
-  .sb-fam-day{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 9px;border-radius:999px;flex-shrink:0;
-    background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}
-  .sb-fam-ds{display:none}
-  /* My homework (family-shell hwBtn, TEACHER-HOMEWORK.md): left of the search bar, only for a child with homework */
-  .sb-fam-hw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:38px;height:38px;padding:0;flex-shrink:0;
-    border-radius:11px;background:var(--surface2);color:var(--text);font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;border:0}
-  .sb-fam-hw:hover,.sb-fam-hw.on{background:var(--chip);color:var(--accent)}
-  .sb-fam-hwl{display:none}
-  .sb-fam-hwdot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface2)}
-  @media (min-width:561px){ .sb-fam-bar:has(.sb-fam-hw) .sb-hsearch{flex-basis:190px} }   /* the button's room comes out of the search's basis, never off the line */
-  @media (min-width:1100px){ .sb-fam-hw{width:auto;padding:0 13px 0 10px} .sb-fam-hwl{display:inline} .sb-fam-hwdot{top:4px;right:4px} }
-  .sb-fam-kid{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 7px 0 3px;border-radius:999px;flex-shrink:0;
-    background:var(--surface2);border:1.5px solid color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--muted);cursor:pointer}
-  .sb-fam-kid:hover,.sb-fam-kid[aria-expanded="true"]{background:var(--chip);color:var(--accent)}
-  .sb-fam-kidav{width:31px;height:31px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--paper,var(--bg2));line-height:0}
-  .sb-fam-kidav>svg,.sb-fam-kidav>img,.sb-fam-rowav>svg,.sb-fam-rowav>img{width:100%;height:100%;display:block}
-  .sb-fam-caret{font-size:11px;line-height:1;font-weight:900}
-  .sb-fam-scrim{position:fixed;inset:0;z-index:58}
-  .sb-fam-menu{position:absolute;right:clamp(9px,3.2vw,32px);top:calc(100% - 2px);z-index:59;width:min(300px,calc(100vw - 30px));
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:8px;
-    box-shadow:0 14px 40px rgba(10,6,26,.22),0 2px 8px rgba(10,6,26,.1);animation:sb-fade .15s ease both}
-  .sb-fam-mh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px}
-  .sb-fam-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;
-    background:transparent;border:0;color:var(--text);font-weight:800;font-size:15px;cursor:pointer}
-  .sb-fam-row.on{background:var(--chip)}
-  .sb-fam-rowav{width:34px;height:34px;flex-shrink:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--surface2);line-height:0}
-  .sb-fam-rown{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .sb-fam-rownm,.sb-fam-rowl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sb-fam-rowl{font-size:12px;font-weight:700;color:var(--muted)}
-  .sb-fam-rown i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;
-    border-radius:999px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);margin-left:4px}
-  .sb-fam-tick{color:var(--accent);font-weight:900}
-  .sb-fam-sep{height:1px;background:var(--line);margin:6px 4px}
-  .sb-fam-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 10px;
-    border-radius:10px;background:transparent;border:0;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
-  .sb-fam-item span{font-size:11px;color:var(--muted);font-weight:700}
-  .sb-fam-item:hover,.sb-fam-row:hover{background:var(--surface2)}
-  .sb-fam-row:focus-visible,.sb-fam-item:focus-visible,.sb-fam-kid:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   /* ?demo: the sample is labelled on every screen, and says how to leave it */
   .sb-demo-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:6px 14px;
     background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-size:12.5px;font-weight:700;line-height:1.35;text-align:center}
   .sb-demo-bar b{font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--treasure,#F0B429);color:#3A2A00}
   .sb-demo-bar i{font-style:normal}
   .sb-demo-bar a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:560px){
-    .sb-fam-bar{column-gap:5px!important;padding-top:8.5px!important;padding-bottom:8.5px!important}
-    .sb-fam-bar .sb-hdr-ico,.sb-fam-bar [data-act="openDrawer"]{width:34px!important;height:34px!important}
-    .sb-fam-kid{height:34px}
-    .sb-fam-bar .bz-coinchip{height:34px!important;padding:0 10px!important}
-    .sb-fam-kidav{width:27px;height:27px}
-    .sb-fam-day{height:34px;padding:0 10px 0 7px}
-    .sb-fam-brand{height:34px}
-    .sb-fam-brand>div{height:34px!important;width:30px!important}
-    .sb-fam-bar:has(.sb-fam-day) .sb-fam-brand{display:none!important}
-    .sb-fam-hw{width:34px;height:34px;margin-left:auto;margin-right:2px}
-    .sb-fam-bar:has(.sb-fam-hw) .sb-fam-brand{display:none!important}
-    .sb-fam-dl{display:none}
-    .sb-fam-ds{display:inline}
-  }
-  /* the narrowest phones: the family's three must still fit on the one line beside Bee's own
-     tools, so the coins pill drops its crown (the number stays) and the gaps tighten */
-  @media (max-width:400px){
-    .sb-fam-bar{column-gap:4px!important}
-    .sb-fam-bar [data-act="openCollection"]{padding:6px 9px!important}
-    .sb-fam-bar [data-act="openCollection"]>span:last-child{display:none!important}
-    .sb-fam-brand>div{width:26px!important}
-    .sb-fam-day>svg{display:none}
-  }
-  /* Home, row 2: "You are here" and the second journey card — one column on a phone */
-  .sb-home-r2{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px;align-items:start}
-  /* TWO journey cards again (owner, 10 Oct 2026 — the road to 4.5, P0.2): "You are here" and the second card
-     (homeSecondCard: the mistakes deck when due, else the Analogy Atlas, or the Spelling Gym while analogies are
-     gated) side by side from 900px — Bee's row the family's shell REF measures (547px each at 1280) — one height */
-  @media (min-width:900px){ .sb-home-r2{grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);align-items:stretch} }
-  .sb-home-second{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0;text-align:left;overflow:hidden;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-rest);color:var(--ink,var(--text))}
-  .sb-home-second .s2-band{position:relative;display:grid;place-items:center;height:var(--hh,150px);flex:none;color:#fff;overflow:hidden}
-  .sb-home-second .s2-band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1.6px,transparent 1.8px);background-size:18px 18px}
-  .sb-home-second .s2-band::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.22),transparent 60%)}
-  .sb-home-second .s2-band>*{position:relative;z-index:1}
-  .sb-home-second .s2-ic{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-  .sb-home-second .s2-art{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
-  .sb-home-second .s2-body{display:flex;flex-direction:column;flex:1;min-width:0;padding:11px 15px 14px}
-  .sb-home-second .s2-title{display:block;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.14;margin:2px 0 3px}
-  .sb-home-second .s2-sub{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-bottom:12px}
-  .sb-home-second .s2-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 12px}
-  .sb-home-second .s2-chip{font-family:var(--mono,monospace);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--ink,var(--text))}
-  /* an OUTLINED pill, never filled: Continue is the one filled button on Home */
-  .sb-home-second .s2-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;
-    border-radius:var(--r-md,10px);background:var(--paper,var(--bg2));border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--ink,var(--text))}
-  /* Today, one line (P1.17/P1.18, app3 homeToday): row 2's third child, drawn first; under Continue on a phone. Outlines only. */
-  .sb-today{grid-column:1/-1;order:-1;display:flex;align-items:stretch;gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--paper,var(--bg2));box-shadow:var(--sh-rest);color:var(--ink,var(--text))}
-  .sb-td-b{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0;padding:0 10px;border:0;border-radius:10px;background:none;color:inherit;font-size:13.5px;text-align:left;white-space:nowrap}
-  .sb-td-b:hover{background:var(--surface2)}.sb-td-b b{font-weight:800}.sb-td-b i{font-style:normal;font-weight:700;color:var(--muted)}.sb-td-b b i{color:inherit;font-weight:800}
-  .sb-td-main{flex:1;justify-content:space-between;border:1px solid var(--line)}
-  .sb-td-go{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:var(--r-md,10px);border:1.5px solid var(--accent);font-weight:800}
-  .sb-first{align-items:center;gap:14px;padding:12px 14px}
-  .sb-first-ic{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--chip);color:var(--accent)}
-  .sb-first-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.45}
-  .sb-first-b b{font-family:var(--display);font-size:17px;line-height:1.2}
-  @media (max-width:639px){ .sb-home .sb-today{order:2} .sb-td-b{padding:0 8px;font-size:13px} .sb-td-b i,.sb-td-ar{display:none}
-    .sb-first{flex-wrap:wrap} .sb-first-ic{width:44px;height:44px} .sb-first-b{flex-basis:calc(100% - 60px)} }
-  /* ONE Continue, above the fold on a phone (FIX-BEE B1, family standard §2). The home keeps
-     its look and its source order; below 640px the two rows dissolve (display:contents) into
-     one column and Continue is moved up to sit straight under the greeting — at 390x844 it
-     otherwise started a full screen down, under the rings and the word of the hour. */
-  @media (max-width:639px){
-    .sb-home{display:flex;flex-direction:column;gap:12px}
-    .sb-home>*{margin-top:0!important;margin-bottom:0!important}
-    .sb-home-r1,.sb-home-r2{display:contents!important}
-    .sb-home-r1>:nth-child(1){order:1}
-    .sb-home-r2>:nth-child(1){order:2}
-    .sb-home-r1>:nth-child(2){order:3}
-    .sb-home-r1>:nth-child(3){order:4}
-    .sb-home-r2>:nth-child(2){order:5}
-    .sb-home>:not(.sb-home-r1):not(.sb-home-r2){order:6}
-    .sb-home>:last-child:not(.sb-home-r2){order:7;margin-top:14px!important}
-  }
-  /* HOME: "YOU ARE HERE" (owner, 4 Oct 2026) — a window onto the World Atlas, cropped around the
-     child's region (app3 homeHereCard, trail.js SB_TRAIL_HERE). The board is the overview painting
-     at a fixed zoom (--hz of the window's width, never less than the window's height), slid so the
-     child's pin sits mid-window and clamped so the window never runs past the painting's edge:
-     left in the window's %, up/down in the board's own % (translate). The whole card is the
-     Continue button; nothing on the map takes a tap of its own. */
-  .sb-here{--hh:150px;--hz:170%;--ha:1.7915;display:flex;flex-direction:column;align-items:stretch;padding:0;width:100%;
-    text-align:left;overflow:hidden;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-rest)}
-  .sb-here-map{position:relative;display:block;height:var(--hh);overflow:hidden;flex:none;background:#EADFC4;isolation:isolate}
-  .sb-here-board{position:absolute;top:0;display:block;aspect-ratio:1100/614;
-    --rt-guide:rgba(104,68,26,.6);--rt-walk:#B4620E;--rt-sh:rgba(255,255,255,.6);
-    width:max(var(--hz),calc(var(--hh) * var(--ha)));
-    left:clamp(calc(100% - max(var(--hz),calc(var(--hh) * var(--ha)))),calc(50% - max(var(--hz),calc(var(--hh) * var(--ha))) * var(--x) / 100),0px);
-    transform:translateY(clamp(calc(var(--hh) - 100%),calc(var(--hh) * .64 - var(--y) * 1%),0px))}
-  :root[data-mode="dusk"] .sb-here-board{--rt-guide:rgba(255,250,235,.75);--rt-walk:rgba(255,206,88,.95);--rt-sh:rgba(24,14,4,.55)}
-  .sb-here-board>img{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .sb-here-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  .sb-here-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .sb-here-ghost{stroke:var(--rt-guide);stroke-width:2.4;stroke-dasharray:2 6;filter:drop-shadow(0 1px 2px var(--rt-sh))}
-  .sb-here-walk{stroke:var(--rt-walk);stroke-width:2.8;filter:drop-shadow(0 1px 2px var(--rt-sh))}
-  .sb-here-pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
-    font:800 12px/1 var(--display);border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 8px rgba(10,6,26,.4)}
-  .sb-here-pin.is-done{background:linear-gradient(160deg,#FFD24D,#C8791B);color:#4A3306}
-  .sb-here-pin.is-part{background:linear-gradient(160deg,#FFF3CC,#F0B429)}
-  .sb-here-pin.is-ahead{width:16px;height:16px;background:rgba(36,30,51,.55);border-color:rgba(255,255,255,.6)}
-  .sb-here-me{position:absolute;width:0;height:0}
-  .sb-here-dot{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;
-    background:#FFFBEF;border:3px solid #F0B429;box-shadow:0 0 0 5px rgba(240,180,41,.32),0 4px 10px rgba(10,6,26,.45);
-    animation:sb-here-ping 2.4s ease-in-out infinite}
-  @keyframes sb-here-ping{0%,100%{box-shadow:0 0 0 4px rgba(240,180,41,.38),0 4px 10px rgba(10,6,26,.45)}50%{box-shadow:0 0 0 10px rgba(240,180,41,0),0 4px 10px rgba(10,6,26,.45)}}
-  .sb-here-av{position:absolute;left:0;top:-9px;transform:translate(-50%,-100%);width:48px;height:50px;display:block;
-    filter:drop-shadow(0 3px 6px rgba(8,5,22,.5))}
-  .sb-here-av>svg,.sb-here-av>img{width:100%!important;height:100%!important;display:block;object-fit:contain}
-  /* a region at the very top of the painting: the window cannot climb above the art, so the
-     child stands below their pin instead of being cut off by the frame */
-  .sb-here-me.is-low .sb-here-av{top:12px;transform:translate(-50%,0)}
-  .sb-here-tag,.sb-here-tier{position:absolute;top:10px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.3;
-    white-space:nowrap;box-shadow:0 2px 8px rgba(10,6,26,.25)}
-  .sb-here-tag{left:10px;background:#FFFFFF;color:#241E33;letter-spacing:.05em;text-transform:uppercase}
-  .sb-here-tier{right:10px;background:#241E33;color:#FFFFFF}
-  .sb-here-body{display:flex;flex-direction:column;padding:11px 15px 14px;min-width:0;flex:1}
-  .sb-here-region{display:block;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.14;margin:2px 0 3px;color:var(--ink,var(--text))}
-  .sb-here-stop{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
-  .sb-here-stop b{color:var(--ink,var(--text));font-weight:800}
-  .sb-here-go{margin-top:auto;padding-top:11px;display:flex;align-items:center;gap:12px;width:100%}
-  .sb-here .sb-home-where{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-  .sb-here .sb-home-pos{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.3}
-  .sb-here-rail{display:flex;gap:3px;height:7px}
-  .sb-here-rail>i{flex:1;min-width:2px;border-radius:999px;background:var(--tint-deep,var(--surface2))}
-  .sb-here-rail>i.d{background:var(--action,var(--accent))}
-  .sb-here-rail>i.n{background:var(--treasure,#F0B429);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--treasure,#F0B429) 45%,transparent)}
-  /* "You are here" stands in half the row from 900px (P0.2), so it keeps the phone's shape there: the window over
-     the map on top, the words and Continue under it — the two journey cards share one band height (--hh) */
-  @media (min-width:640px){ .sb-here,.sb-home-second{--hh:176px} }
-  .sb-here .sb-home-mast{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
-    font-size:11px;font-weight:800;line-height:1.5;background:color-mix(in srgb,var(--good,#1f9d57) 13%,transparent);color:var(--good-deep,#156B3B)}
-  :root[data-mode="dusk"] .sb-here .sb-home-mast{color:#9BE7BC}
-  @media (prefers-reduced-motion:reduce){ .sb-here-dot{animation:none} }
-  /* THE WORD ATLAS's SUB-NAV — Atlas | Gym (owner, 10 Oct 2026; app3 atlasSubNav): the family's sub-page head, two
-     chips at the top of the Atlas map and of the Word Gym. The chip you are on is the raised one (aria-current),
-     never an accent fill — a filled chip would read as a second Continue. 44px targets for a thumb. */
-  .sb-subnav{display:flex;width:max-content;max-width:100%;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;
-    background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
-  .sb-subchip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:96px;padding:0 18px;
-    border-radius:999px;font-family:var(--display);font-weight:800;font-size:14.5px;color:var(--muted);background:transparent}
-  .sb-subchip[aria-current="page"]{background:var(--paper,var(--bg2));color:var(--ink,var(--text));box-shadow:0 1px 3px rgba(20,12,40,.16),inset 0 0 0 1px var(--line)}
-  .sb-subchip:hover:not([aria-current="page"]){color:var(--ink,var(--text))}
   /* mobile chrome: bottom tab bar replaces the top nav; mode switcher collapses to a cycle button */
-  .sb-tabbar{display:none}
   @media(min-width:640px) and (hover:hover){
-    @keyframes advt-spot{0%{opacity:0;transform:scale(1.14)}100%{opacity:1;transform:none}}
-    @keyframes advt-ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.36)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
-    @keyframes advt-in{0%{opacity:0;transform:translateY(-16px) scale(.94)}60%{opacity:1;transform:translateY(2px) scale(1.02)}100%{opacity:1;transform:none}}
   }
   @media(max-width:639px){
-    .sb-topnav{display:none!important}
-    .sb-modeswitch{display:none!important}
-    .sb-cycle{display:grid!important}
-    .sb-brand{font-size:17px}
     .sb-content{padding-bottom:100px!important}
-    .sb-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--paper,var(--bg2)) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(7px + env(safe-area-inset-bottom,0px))}
-    .sb-tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:5px 2px;border-radius:10px;font-family:var(--ui,inherit)}
-    .sb-tabbar button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sb-tabbar button[aria-current="page"]{background:var(--chip,color-mix(in srgb,var(--accent) 12%,transparent))}
-    .sb-tabbar[hidden]{display:none!important}  /* the first word is the end of setup, not a tab (review, 19 Dec 2026) */
     .sb-toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;max-width:92vw}
     .sb-mob-hide{display:none!important}
   }
-  @media(max-width:480px){ .sb-bandsub{display:none!important} }
-  /* Bee Band header pill collapses to just the band number on narrow screens.
-     These two breakpoints used to be 700 and 460, and the header row overflowed the
-     PAGE at every width from 360 to 900 — worst at 640px, where it pushed the
-     document 201px sideways. The row is `nowrap` with every child `flex-shrink:0`,
-     so it cannot absorb the excess: it just makes the whole app scroll horizontally.
-     Two things were hiding it. #root carries zoom:1.09, so the layout inside runs 9%
-     wider than the viewport these queries test against; and nothing clips the row, so
-     the overflow lands on the document instead of on the header. */
-  /* …and the wordmark yields to it; the mascot beside it stays as the home button */
-  @media(max-width:900px){ .sb-brand{display:none!important} }
-  /* The ™ on the wordmark. Fraunces draws U+2122 on the BASELINE, not pre-raised — a plain
-     size reduction left it sitting at x-height, reading as a subscript. It needs an explicit
-     lift. Measured against the 20px header at 4x: .78em of its own size puts its top at the
-     cap height of the B, and the left margin clears the italic g's exit stroke, which it
-     otherwise collides with. Both are em, not px, so they hold at the 17px breakpoint.
-     No <sup> — that would stack a second raise on top of this one.
-     aria-hidden, because a screen reader announcing "trade mark" mid-brand every time the
-     header is read is noise, not information. */
-  .sb-tm{font-size:.42em;font-weight:700;letter-spacing:0;vertical-align:.78em;margin-left:.24em}
-  /* The mark is drawn by CSS, not typed into the button's text: a control's text carries no pictograph (FIX-BEE v2, standard §9). */
-  .sb-tm::before{content:"\2122"}
-  /* drawer rows that duplicate the desktop top nav — mobile only */
-  @media(min-width:640px){ .sb-mob-only{display:none!important} }
   /* comfortable default type: the whole app runs ~9% larger; Large text steps up further */
   #root{zoom:1.09;--rz:1.09}
   :root[data-size="large"] #root{zoom:1.28;--rz:1.28}
@@ -1034,7 +735,6 @@
   @keyframes ca-sl{0%{transform:translateX(-72px);opacity:0}100%{transform:translateX(0);opacity:1}}
   @keyframes ca-sr{0%{transform:translateX(72px);opacity:0}100%{transform:translateX(0);opacity:1}}
   @keyframes ca-up{0%{transform:translateY(28px);opacity:0}100%{transform:translateY(0);opacity:1}}
-  @keyframes ca-morph{0%{transform:rotateX(0)}42%{transform:rotateX(88deg);opacity:.2}60%{transform:rotateX(88deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
   /* the explainer's stage: on a phone the words take the full width and the bee flies along the bottom
      (the side room it kept left a 196px stage at 390, and words broke across lines) */
   @media (max-width:560px){ .ca-stage{padding:14px 12px 90px!important} }
@@ -1067,11 +767,6 @@
      which is a distraction on a card you are trying to read. Only the SHEEN is left: a
      highlight travelling across the tile, no movement, no flashing.
      It also stops entirely under Reduce motion, like every other animation. */
-  @keyframes sb-band-sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(240%)}}
-  .sb-band-call{position:relative;overflow:hidden;
-    background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 16%,var(--chip)),color-mix(in srgb,var(--treasure,#F0B429) 20%,var(--chip)))!important}
-  .sb-band-call::after{content:"";position:absolute;top:0;bottom:0;width:38%;pointer-events:none;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:sb-band-sheen 3.4s ease-in-out infinite}
   /* livelier "talking" loop: hop, lean side to side, little scale pulses */
   @keyframes sb-bee-talk{0%{transform:translate(0,0) rotate(-5deg) scale(1)}20%{transform:translate(-3px,-9px) rotate(3deg) scale(1.05)}40%{transform:translate(2px,-2px) rotate(6deg) scale(1)}60%{transform:translate(4px,-8px) rotate(-2deg) scale(1.04)}80%{transform:translate(-2px,-1px) rotate(-6deg) scale(1)}100%{transform:translate(0,0) rotate(-5deg) scale(1)}}
   @keyframes sb-bee-pop{0%{transform:scale(.55) translateY(14px) rotate(-12deg);opacity:0}65%{transform:scale(1.12) translateY(-2px) rotate(4deg)}100%{transform:scale(1) translateY(0) rotate(0);opacity:1}}
@@ -1103,7 +798,7 @@
   .sb-theme-art.m-rock{animation:sb-m-rock 4.4s ease-in-out infinite;transform-origin:50% 85%}
   .sb-theme-art.m-shake{animation:sb-m-shake 3.8s linear infinite}
   .sb-theme-art.m-drive{animation:sb-m-drive 4.6s ease-in-out infinite}
-  .sb-cover-card:hover .sb-theme-art,.sb-lift:hover .sb-theme-art,.sb-arcade-card:hover .sb-theme-art{animation:sb-art-wig .5s ease both}
+  .sb-cover-card:hover .sb-theme-art,.sb-lift:hover .sb-theme-art{animation:sb-art-wig .5s ease both}
   .sb-lift{transition:transform .16s ease,box-shadow .16s ease}
   .sb-lift:hover{transform:translateY(-2px);box-shadow:var(--sh-raised)!important}
   /* ==== game covers: little scenes. Timelines share one duration so parts stay in sync ==== */
@@ -1122,15 +817,10 @@
   @keyframes sb-ga-snapR{0%,100%{transform:translateX(6px)}42%,72%{transform:translateX(0)}86%{transform:translateX(1.5px)}}
   @keyframes sb-ga-tickpop{0%,44%,100%{opacity:0;transform:scale(.4)}52%,78%{opacity:1;transform:scale(1)}}
   @keyframes sb-ga-orbit{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-  @keyframes sb-ga-joy{0%,100%{transform:rotate(-16deg)}45%,55%{transform:rotate(16deg)}}
   @keyframes sb-jr-rise{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-3px)}}
-  @keyframes sb-jr-flip{0%,100%{transform:scaleX(1)}44%,54%{transform:scaleX(-.82)}}
   @media (prefers-reduced-motion: reduce){.sb-theme-art,.sb-ga *,[class^="sb-ga"]{animation:none!important}}
   .sb-bee-presenter{animation:sb-bee-pop .5s ease both, sb-bee-bob 2.4s ease-in-out .5s infinite;transform-origin:50% 90%}
   .sb-bee-presenter.talking{animation:sb-bee-pop .45s ease both, sb-bee-talk 1.5s ease-in-out .45s infinite;transform-origin:50% 90%}
-  @keyframes sb-confetti{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-6px) rotate(calc(var(--r,0deg) + 12deg))}}
-  @keyframes sb-arcade{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-  .sb-arcade-card{background-size:180% 180%;animation:sb-arcade 9s ease-in-out infinite}
   /* covers are clipped BY the card, so the color meets the card edge exactly; the mask keeps
      the rounded clip alive mid-transform (Safari/Chrome compositing bug) */
   .sb-cover-card{padding:0;transition:transform .16s ease,box-shadow .16s ease;overflow:hidden;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
@@ -1145,18 +835,11 @@
      they are supposed to keep going. */
   body.sb-norise [style*="sb-rise"],
   body.sb-norise [style*="sb-pop"]{animation:none!important}
-  /* a card holding its own space while its data is still on the wire */
-  .sb-hold{display:block;height:11px;border-radius:6px;background:var(--surface2,color-mix(in srgb,var(--line) 60%,transparent));
-    animation:sb-hold 1.5s ease-in-out infinite}
-  .sb-hold:nth-of-type(2){animation-delay:.18s} .sb-hold:nth-of-type(3){animation-delay:.36s}
-  @keyframes sb-hold{0%,100%{opacity:.45}50%{opacity:.9}}
-  @media (prefers-reduced-motion:reduce){.sb-hold{animation:none;opacity:.55}}
   /* the Word Atlas: the stop you are standing on breathes on the painted road */
   @keyframes sb-pulse{0%,100%{stroke-opacity:1;stroke-width:4}50%{stroke-opacity:.72;stroke-width:6}}
   @keyframes sb-pop{0%{transform:scale(.86)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
   @keyframes sb-fade{from{opacity:0}to{opacity:1}}
   @keyframes sb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @keyframes sb-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
   @keyframes sb-spin{to{transform:rotate(360deg)}}
   /* EvoLadder emblem motions */
   @keyframes ev-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -1185,7 +868,6 @@
   /* Age dial: Focused = calmer chrome for 12-16 (buddy at milestones only, no ambient motion) */
   [data-mode="dusk"] .sb-evotxt{color:#fff!important}
   [data-age="focused"] .sb-theme-art{animation:none!important}
-  [data-age="focused"] .sb-bubble{display:none}
   [data-age="focused"] .sb-bee-presenter{animation:none!important}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important}}
   /* ===== Collectible avatar trump card ===== */
@@ -1245,24 +927,6 @@
   [data-mode="dusk"] .coach-card::before{opacity:.44}
   [data-mode="dusk"] .coach-glimmer::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent)}
   [data-motion="off"] .coach-card,[data-motion="off"] .coach-card::before,[data-motion="off"] .coach-glimmer::after{animation:none}
-  /* ===== Avatar pack opening — themed "calculating" reel + card drop ===== */
-  @keyframes pkFade{from{opacity:0}to{opacity:1}}
-  .pk-ov{position:fixed;inset:0;z-index:82;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 90% at 50% 8%,color-mix(in srgb,var(--accent) 32%,#140E28),#0C0820 78%);animation:pkFade .25s ease both}
-  .pk-card{position:relative;width:100%;max-width:340px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 24%,#241A47),#1A1334);border:1px solid color-mix(in srgb,var(--accent) 48%,rgba(255,255,255,.15));border-radius:24px;padding:24px 24px 26px;box-shadow:0 0 64px color-mix(in srgb,var(--accent) 42%,transparent)}
-  .pk-reelwin{position:relative;height:104px;margin:10px 0 12px;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.12)}
-  .pk-reel{display:flex;gap:10px;align-items:center;height:100%;padding:0 8px;width:max-content;animation:pkReel .6s linear infinite;filter:blur(.4px)}
-  .pk-reel span{width:80px;height:80px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.07);border-radius:14px}
-  @keyframes pkReel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  .pk-reelwin::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(12,8,32,.92),transparent 20%,transparent 80%,rgba(12,8,32,.92))}
-  .pk-reelwin::after{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:3px;transform:translateX(-50%);z-index:3;background:color-mix(in srgb,var(--accent) 90%,#fff);border-radius:2px;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 90%,transparent)}
-  .pk-scan{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
-  .pk-scan i{display:block;height:100%;width:38%;border-radius:999px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 92%,#fff),transparent);animation:pkScan 1.1s ease-in-out infinite}
-  @keyframes pkScan{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
-  .pk-dots::after{content:'…';animation:pkDots 1.2s steps(4,end) infinite;display:inline-block;width:1.1em;text-align:left;overflow:hidden;vertical-align:bottom}
-  @keyframes pkDots{0%{width:0}100%{width:1.1em}}
-  .pk-drop{animation:pkDrop .72s cubic-bezier(.2,1.25,.4,1) both}
-  @keyframes pkDrop{0%{transform:translateY(-135%) rotate(-9deg);opacity:0}62%{transform:translateY(6%) rotate(3deg);opacity:1}100%{transform:translateY(0) rotate(0)}}
-  [data-motion="off"] .pk-reel,[data-motion="off"] .pk-scan i,[data-motion="off"] .pk-dots::after,[data-motion="off"] .pk-drop{animation:none}
   .avc-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;z-index:1}
   .avc-ovr{display:grid;justify-items:center;line-height:1;background:var(--rc);color:#fff;border-radius:12px;padding:6px 10px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
   .avc-ovr b{font:900 22px var(--display,serif)}.avc-ovr i{font:800 8px var(--mono,monospace);letter-spacing:.14em;font-style:normal;opacity:.9}
@@ -1326,8 +990,6 @@
   /* a painted hero: the picture fills the card from the right; .arc-hero::after's scrim keeps the words legible */
   .arc-hero-img{position:absolute;inset:0;background-size:cover;background-position:right center;pointer-events:none}
   .arc-hero:has(.arc-hero-img){min-height:200px}
-  /* the game grid: fixed columns so a multiple-of-four set always fills its rows */
-  .arc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:2px 0 16px}
   /* the Play tab's three doors (gamesHub, games spec §3.1): fixed columns, rows always full */
   .pl-door{margin:0 0 18px}
   .pl-door-h{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--muted);margin:0 0 9px}
@@ -1341,10 +1003,7 @@
   /* a small card beside a flagship is as tall as it: the PICTURE takes the extra height, never blank paper */
   .pl-grid .arc-tile-play{flex:1}
   .pl-grid:has(.pl-big) .arc-tile-top{flex:1 1 auto;height:auto;min-height:96px}
-  @media (max-width:720px){ .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .pl-grid>[style*="span"]{grid-column:1 / -1!important} }
-  /* a game's word level, as one chip on the tile's picture (top right, across from its badge) */
-  .arc-lvl{position:absolute;top:10px;right:10px;z-index:2;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);color:#2A2244;font-weight:800;font-size:11.5px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-  .arc-lvl:hover{background:#fff}
+  @media (max-width:720px){ .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .pl-grid>[style*="span"]{grid-column:1 / -1!important} }
   /* the §1.7 level chip (SB_LEVEL.chip) — the arcade chip's look, placed by whoever draws it */
   .sb-lvchip{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);color:#2A2244;font-weight:800;font-size:11.5px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
   .sb-lvchip:hover{background:#fff}
@@ -1368,16 +1027,10 @@
   .arc-tile-foot{margin-top:auto;padding-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .arc-cta{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:9px;color:#fff;font-weight:800;font-size:12.5px}
   .arc-stat{font-size:11.5px;font-weight:800;color:var(--muted)}
-  .arc-sech{font-family:var(--display);font-weight:800;font-size:14px;color:var(--muted);margin:4px 2px 2px;letter-spacing:.01em}
   /* A game tile that carries its OWN difficulty. The card (art+body) is one Play button;
      the difficulty strip sits below as separate buttons — a button cannot nest a button,
      which is why the whole tile is no longer a single element. */
   .arc-tile-play{display:flex;flex-direction:column;flex:1;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
-  .arc-diff{display:flex;gap:4px;padding:0 12px 12px;flex-wrap:wrap}
-  .arc-diff button{flex:1 1 auto;padding:5px 9px;border-radius:8px;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.01em;white-space:nowrap;
-    border:1px solid var(--line);background:var(--surface2);color:var(--muted);cursor:pointer;transition:background .12s,color .12s}
-  .arc-diff button:hover{color:var(--accent)}
-  .arc-diff button.on{background:var(--accent);color:var(--action-ink,#fff);border-color:transparent;box-shadow:var(--edge)}
   /* Fullscreen play surface for the 14 engine games. Self-managed (appended to <body>),
      so it sits above everything and does not touch app3's #root render. */
   .arc-play{position:fixed;inset:0;z-index:120;background:#241E33;display:flex;flex-direction:column}
@@ -1391,15 +1044,12 @@
   /* A GAME'S HEADER IS ONE LINE ON A PHONE (audit v4 §4). At 360–390px the way out and a long
      name took two lines: nothing in the bar was told not to wrap. The level chip keeps its words whole, the name
      takes what is left (ellipsis as a last resort), and the back button is a 44px target (P3). */
-  .arc-play-back,.bz-back{white-space:nowrap;flex-shrink:0}
-  .arc-play-name,.bz-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arc-play-back{white-space:nowrap;flex-shrink:0}
+  .arc-play-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:520px){
     .arc-play-top{gap:8px;padding:6px 10px}
-    .arc-play-back,.bz-back{min-height:44px;padding:0 12px;font-size:13.5px}
+    .arc-play-back{min-height:44px;padding:0 12px;font-size:13.5px}
     .arc-play-name{font-size:15px}
-    .bz-top{gap:9px;padding:8px 12px}
-    .bz-title{font-size:15.5px}
-    .bz-title-pre{display:none}
   }
   /* a phone on its side has ~360px of height: the arcade bar becomes a thin strip so the
      game (the Grand Prix races sideways) gets nearly all of it */
@@ -1599,12 +1249,9 @@
   @keyframes spl-duskin{from{opacity:0}to{opacity:.9}}
   #sb-splash .spl-nightstar{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#EAF2FF;z-index:2;opacity:0;animation:spl-starout 2.4s ease both}
   @keyframes spl-starout{to{opacity:.85}}
-  @keyframes spl-flapw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
-  @keyframes spl-brachbob{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.8deg)}}
   /* the herd: the world's creatures cross the frame exactly as they do in the
      live world layer — negative delays mean the meadow is already inhabited at
      first light, never blank */
-  @keyframes spl-walkb{from{transform:translateX(122vw) scaleX(-1)}to{transform:translateX(-24vw) scaleX(-1)}}
   @keyframes spl-graze{0%,55%,100%{transform:rotate(0)}72%,86%{transform:rotate(5deg)}}
   /* the wide golden sunbeam of the day phase, gone as dusk takes the meadow */
   #sb-splash .spl-sunbeam{position:absolute;left:14vw;top:-12vh;width:44vw;height:86vh;z-index:1;pointer-events:none;
@@ -1878,9 +1525,6 @@
   #sb-splash .spl-goflash{position:absolute;inset:0;z-index:9;opacity:0;pointer-events:none;background:#E9FFF3}
   #sb-splash.kb .spl-goflash{animation:spl-snap .3s linear 6.4s 1}
   #sb-splash.kb.w-race{animation:spl-slam .5s linear 6.42s 1}
-  /* (the top-right corner lockup is retired — the centre wordmark IS the brand
-     lockup at title size now, and two of them read as a duplicate) */
-  #sb-splash .spl-brand-t sup{font-size:8px;vertical-align:super;opacity:.8}
   /* dust motes, not sparks: fine, slow, barely-there */
   #sb-splash .spl-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:color-mix(in srgb,var(--spl-acc,#FFD24D) 75%,#fff);opacity:0;box-shadow:0 0 5px 1px color-mix(in srgb,var(--spl-acc,#FFD24D) 35%,transparent);animation:spl-rise 7s linear infinite;bottom:-8px}
   @keyframes spl-rise{0%{transform:translateY(0);opacity:0}12%{opacity:.55}88%{opacity:.4}100%{transform:translateY(-105vh);opacity:0}}
@@ -2195,29 +1839,6 @@
     .sb-bug-tab{top:auto;bottom:calc(var(--sb-navh,68px) + 14px);opacity:.6;transform:scale(.85);
       transform-origin:100% 100%}
   }
-  /* ---- the Daily Buzz banner ----
-     It used to reserve 110px for the mascot on EVERY screen and give its call
-     to action `white-space:nowrap`. On a phone that left about 240px for a
-     183px button plus a streak pill, and since the button cannot shrink it ran
-     straight off the card — "Play today's word →" was sliced through the arrow
-     at 360 and 390px, sitting on top of the mascot on the way out. The art is
-     decorative, so on a narrow screen it gets out of the way instead. */
-  .sb-daily-art{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(-7deg);
-    opacity:.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));pointer-events:none}
-  .sb-daily-in{position:relative;z-index:2;display:flex;align-items:center;gap:16px;
-    flex-wrap:wrap;padding:18px 20px;max-width:calc(100% - 110px)}
-  .sb-daily-cta{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
-  .sb-daily-go{padding:11px 20px;border-radius:11px;background:#FFC23D;color:#241E33;
-    font-weight:800;font-size:14px;white-space:nowrap}
-  @media (max-width:620px){
-    /* the mascot slides to the corner and sits UNDER the words */
-    .sb-daily-art{right:-6px;top:auto;bottom:-8px;transform:rotate(-7deg) scale(.72);
-      transform-origin:100% 100%;opacity:.5;z-index:1}
-    .sb-daily-in{max-width:100%;padding:16px 16px 15px;gap:12px}
-    /* the row goes full width and the button fills it, so nothing can be cut */
-    .sb-daily-cta{width:100%;flex-wrap:wrap;gap:8px}
-    .sb-daily-go{flex:1 1 auto;text-align:center;white-space:normal}
-  }
   /* ============ EACH COUNTRY'S OWN WEATHER AND WILDLIFE ============
      The meadow's cast (butterflies, petals, bees) belongs to the meadow. Every
      other country fields motion its OWN painting would have: paper on the air
@@ -2526,11 +2147,7 @@
   @keyframes fx-flutter{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-30deg)}}
   @keyframes fx-flutterR{0%,100%{transform:rotate(3deg)}50%{transform:rotate(30deg)}}
   @keyframes fx-rise{0%{opacity:0;transform:translateY(7px) scale(.82)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(1.05)}}
-  @keyframes fx-pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-  @keyframes fx-flash{0%,64%,100%{opacity:0}70%,80%{opacity:1}}
-  @keyframes fx-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
   @keyframes fx-fall{0%{opacity:0;transform:translateY(-7px)}20%{opacity:.95}100%{opacity:0;transform:translateY(17px)}}
-  @keyframes fx-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
   @keyframes fx-tw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}}
   @keyframes fx-shoot{0%{opacity:0;transform:translateX(-12px)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(16px)}}
   /* --- one dedicated keyframe per legendary signature (no shared fallbacks) --- */
@@ -2668,23 +2285,21 @@
   Object.defineProperty(window,'localStorage',{configurable:true,get:function(){ return box; }});
   window.SB_DEMO=true;
 }catch(e){} })();
-/* HOME'S PICTURES, ASKED FOR WITH THE SCRIPTS (audit v4 B6). For a speller who has been here, Home's
-   avatar and journey plates (the ones app3's homeArtHint noted last visit, device key sb_home_art) are
+/* TODAY'S PICTURES, ASKED FOR WITH THE SCRIPTS (audit v4 B6). For a speller who has been here, the
+   pictures on Today (the ones app3's homeArtHint noted last visit, device key sb_home_art) are
    preloaded at parse time instead of after ~1MB of script has run. Read-only; only those two folders;
    only when the address is Home's. A first visit has no note and loads exactly as before. */
 (function(){ try{
-  /* THE LAYOUT THIS DEVICE OPENS (app3.js `simple`): the five-tab one unless a grown-up went back to the original ('0'). Its code is a
-     lazy file, so for a speller who has been here (and the sample) it is preloaded with the scripts, below (SB_PRE_SIMPLE). */
-  var lay=localStorage.getItem('sb_simple'), nu=lay==='1' || (lay!=='0' && window.SB_LAYOUT!=='original');
-  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=nu; return; }
+  /* the five tabs' code (app3-simple.js) is a lazy file: for a speller who has been here (and the sample) it is preloaded with the
+     scripts, below (SB_PRE_SIMPLE) */
+  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=true; return; }
   var st={}; try{ st=JSON.parse(localStorage.getItem('sb_saas_v2')||'{}')||{}; }catch(e){}
   if(!st.children || !st.children.length) return;
-  window.SB_PRE_SIMPLE=nu;
-  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && !(nu && h==='#/simple')) return;
+  window.SB_PRE_SIMPLE=true;
+  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && h!=='#/simple') return;
   var art=[]; try{ art=JSON.parse(localStorage.getItem('sb_home_art')||'[]')||[]; }catch(e){}
-  /* no note yet (a speller whose Home was never drawn on this device — the audit's desk-dusk first paint, P3.22): the
-     journey plate Home's first screen always shows, the Atlas painting under "You are here", asked for now all the same */
-  if(!art.length) art=[nu?'app-art/feed/word.webp':'app-art/atlas-map.webp'];
+  /* no note yet (a speller whose Today was never drawn on this device): the picture Today's first screen always shows */
+  if(!art.length) art=['app-art/feed/word.webp'];
   for(var i=0;i<art.length && i<5;i++){ var u=String(art[i]||'');
     if(!/^(avatars|app-art)\/[a-z0-9\/._-]+\.(png|webp)$/i.test(u)) continue;   /* app-art is WebP since P1.14: a note naming an old .jpg is skipped, not preloaded */
     var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href=u; l.setAttribute('fetchpriority','high'); l.setAttribute('data-home-art','');

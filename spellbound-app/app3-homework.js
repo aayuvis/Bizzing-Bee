@@ -169,7 +169,7 @@ function hwFinish(R) { R.st = 'done'; const c = active(), it = hwFind(c, R.id); 
 
 /* keys: Enter checks or moves on, 1–3 the voice (no spelling holds a digit) — every one is also a button */
 function hwOnKey(e) { try {
-  if (state.nav !== 'homework' || state.screen !== 'app' || state.settingsOpen || state.drawerOpen || state.pinDlg || hwTabNow() !== 'words') return;
+  if (state.nav !== 'homework' || state.screen !== 'app' || state.settingsOpen || state.pinDlg || hwTabNow() !== 'words') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return; const R = hwRun(); if (!R || R.st === 'done') return;
   if (e.key === 'Enter') { const t = e.target; if (t && t.tagName === 'BUTTON' && !t.classList.contains('hw-next')) return;   // a focused button's own Enter
     e.preventDefault(); if (R.st === 'ask') hwCheck(); else hwNext(); return; }

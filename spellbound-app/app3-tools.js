@@ -42,30 +42,18 @@ function viewDebug(){
     {act:'openDailyBee',arg:'', c:'#2E8B57', n:'Daily Bee',       d:'Guess the word in six tries'},
     {act:'mbOpen',      arg:'', c:'#7C5CFF', n:'Mock Spelling Bee', d:'11 spellers, 8 rounds'},
     {act:'openLore',    arg:'', c:'#13A892', n:hubNameOf('lore')||'Word trivia', d:'Word trivia + the ladder'},
-    {act:'openChallenge',arg:'journey', c:'#E0922E', n:'Champ Challenge', d:'Timed / counted'},
     {act:'openGym',     arg:'',      c:'#E0922E', n:hubName('gym'),  d:'The drills hub (seven modes)'},
     {act:'playGame',    arg:'wordquiz', c:'#13A892', n:'Word Quiz', d:'Meaning / origin MC'},
     {act:'playGame',    arg:'boss',  c:'#7B52E0', n:'Boss Battle', d:'HP boss'},
     {act:'playGame',    arg:'duel',  c:'#C43D5A', n:'Spelling Duel', d:'Pass-the-device'},
   ];
-  const engines=[
-    ['honeycombRun','Honeycomb Run','🌼 Pac-bee maze'],
-    ['keepFlying','Keep Flying','🍯 Flappy-bee'],
-    ['beeGrandPrix','Bee Grand Prix','🏁 Type-to-nitro race'],
-    ['whackAMoth','Whack-a-Moth','🔨 Tap letters'],
-    ['spellShield','Spell Shield','🛡️ Boss defence'],
-    ['combCatcher','Comb Catcher','🧺 Catch falling letters'],
-  ];
   const card=(o)=>`<button data-act="${o.act}"${o.arg?` data-arg="${o.arg}"`:''} style="text-align:left;background:var(--bg2);border:1px solid var(--line);border-left:5px solid ${o.c};border-radius:12px;padding:13px 15px;box-shadow:var(--sh-rest);color:var(--text);cursor:pointer"><div style="font-family:var(--display);font-weight:800;font-size:15px">${o.n}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${o.d}</div></button>`;
-  const eng=(e)=>`<button data-act="dbgSaga" data-arg="${e[0]}" style="text-align:left;background:var(--bg2);border:1px solid var(--line);border-left:5px solid #F0B429;border-radius:12px;padding:13px 15px;box-shadow:var(--sh-rest);color:var(--text);cursor:pointer"><div style="font-family:var(--display);font-weight:800;font-size:15px">${e[1]}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${e[2]} · <span style="font-family:var(--display);font-variant-numeric:tabular-nums">${e[0]}</span></div></button>`;
   const grid=(items)=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0 20px">${items}</div>`;
   return `<div style="max-width:820px;margin:0 auto">
     <div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:4px">${backPill('goSettings','Settings',null)}<span style="font-family:var(--display);font-weight:800;font-size:22px">🐞 Debug · QC games</span><span style="margin-left:auto;font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface2);padding:3px 9px;border-radius:999px">dev only</span></div>
     <p style="margin:0 0 12px;color:var(--muted);font-size:13px">One-tap launch for every game — for testing. Only visible while “Unlock everything” is on.</p>
     <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 0 2px">Full games &amp; hubs</div>
     ${grid(hubs.map(card).join(''))}
-    <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:4px 0 2px">Saga engines · launch standalone</div>
-    ${grid(engines.map(eng).join(''))}
   </div>`;
 }
 function voiceFlagList(){ const f=vtLoad(); return Object.keys(f.bad).map(k=>({w:k,h:(f.bad[k]&&f.bad[k].h)||''})); }
@@ -138,26 +126,7 @@ Object.assign(app, {
     try{ const blob=new Blob([txt],{type:'application/json'}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download='voice-flags.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }catch(e){}
     try{ if(navigator.clipboard) navigator.clipboard.writeText(txt); }catch(e){}
     flash('💾 '+list.length+' flag'+(list.length===1?'':'s')+' saved — share voice-flags.json with Claude to rebuild them.'); },
-  // ----- Debug / QC: launch one saga engine standalone in a full-screen overlay -----
-  dbgSaga:(name)=>{ if(!window.SB_SAGA_ENGINES||!SB_SAGA_ENGINES[name]){ flash('Engine not loaded'); return; }
-    const old=document.getElementById('dbg-eng'); if(old) old.remove();
-    const ov=document.createElement('div'); ov.id='dbg-eng';
-    ov.style.cssText='position:fixed;inset:0;z-index:90;background:var(--bg,#FBF7EC);overflow:auto;display:flex;flex-direction:column';
-    ov.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--honey,#F0B429)">'
-      +'<button id="dbg-x" style="font:600 14px sans-serif;border:1px solid var(--line,#EADFC8);background:var(--panel,#fff);border-radius:999px;padding:6px 14px;cursor:pointer;color:inherit">‹ Debug</button>'
-      +'<span style="font-family:var(--display,serif);font-weight:800;font-size:16px">🐞 '+name+'</span>'
-      +'<span style="margin-left:auto;font:600 11px monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--honey,#B8860B)">medium · QC</span></div>'
-      +'<div id="dbg-host" style="flex:1;max-width:680px;width:100%;margin:0 auto;padding:14px"></div>';
-    document.body.appendChild(ov);
-    let handle=null;
-    const closeDbg=()=>{ try{ if(handle&&handle.destroy) handle.destroy(); }catch(e){} ov.remove(); };
-    ov.querySelector('#dbg-x').onclick=closeDbg;
-    try{ handle=SB_SAGA_ENGINES[name](ov.querySelector('#dbg-host'), {diff:'medium'}, (res)=>{
-      const h=ov.querySelector('#dbg-host');
-      if(h) h.innerHTML='<div style="text-align:center;padding:40px 16px"><div style="font-family:var(--display,serif);font-weight:800;font-size:22px;margin-bottom:8px">'+(res&&res.win?'✅ Win':'❌ Loss')+'</div><div style="color:var(--muted,#7A6E5C);font-size:14px">score '+((res&&res.score)||0)+' · stars '+((res&&res.stars)||0)+'</div><button id="dbg-again" style="margin-top:18px;padding:11px 20px;border-radius:12px;border:none;background:var(--honey,#F0B429);color:#2B2117;font-weight:800;cursor:pointer">Run again</button></div>';
-      const ag=ov.querySelector('#dbg-again'); if(ag) ag.onclick=()=>app.dbgSaga(name);
-    }); }catch(e){ flash('Engine error: '+e.message); }
-  },
+
   evoSelect:(key)=>set({evoSel:key}),
   evoRate:(rate)=>{ const k=state.evoSel; if(!k) return; EVOFB[k]={...(EVOFB[k]||{}), rate}; saveEvoFB(); render(); },
   evoNote:(v)=>{ const k=state.evoSel; if(!k) return; EVOFB[k]={...(EVOFB[k]||{}), note:v}; saveEvoFB(); },

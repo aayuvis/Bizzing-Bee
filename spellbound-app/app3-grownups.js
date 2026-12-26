@@ -8,11 +8,6 @@
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
 function dayDiff(a,b){ if(!a||!b) return 99; const pa=a.split('-').map(Number), pb=b.split('-').map(Number); return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2])-Date.UTC(pa[0],pa[1]-1,pa[2]))/86400000); }
-const srsState = (r) => { if(!r||!r.seen) return 'new'; if(r.box>=5) return 'mastered'; if(r.box>=3) return 'review'; return 'learning'; };
-function coachReadiness(){ const pool=coachPool(); const srs=state.coachSrs||{}; let nw=0,lr=0,rv=0,ms=0;
-  pool.forEach(r=>{ const st=srsState(srs[nkey(r.w)]); if(st==='new')nw++; else if(st==='learning')lr++; else if(st==='review')rv++; else ms++; });
-  const size=pool.length||1; const seen=lr+rv+ms;
-  return { size:pool.length, nw,lr,rv,ms, seen, coverage:Math.round(seen/size*100), ready:Math.round(ms/size*100) }; }
 /* "Worlds 1–2 are free; worlds 3–8 come with the family plan, or one at a time for 240 coins your child earns." */
 function worldRuleTxt(lead) { const r = sbRule(); if (!r) return '';
   const rest = r.n ? `worlds ${r.free + 1}–${r.n}` : 'the rest';
@@ -89,14 +84,14 @@ function reportCardHTML(c){ c=c||active(); let R; try{ R=reportCard(c); }catch(e
     ${/* standard §13: the grown-ups page links to the Hive's family-wide view (a link, not a request) */''}
     <a class="sb-hive-grown" href="https://aayuvis.github.io/Bizzing_Schedule/#grown" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;font-weight:800;color:var(--accent);text-decoration:none">⬡ The whole family in the Bizzing Hive →</a>
   </div>`; }
-function parentAnalytics(){ const s=parentSignals(); let rd=0; try{ rd=coachReadiness().ready||0; }catch(e){}
+function parentAnalytics(){ const s=parentSignals();
   if(!everPractised(s.c)) return `<div class="sb-card" style="display:flex;align-items:center;gap:16px">
     <div style="width:64px;height:70px;flex-shrink:0">${mascotSVG('think')}</div>
     <div style="min-width:0">
       <div class="sb-ct" style="margin-bottom:3px">${esc(s.c.name||'Your speller')} hasn\u2019t practised yet</div>
-      <div class="sb-cs">Signals appear after the first session \u2014 you\u2019ll see <b>Consistency</b>, <b>Accuracy</b>, <b>Coverage</b>, <b>Review health</b> and <b>Readiness</b>, all computed on this device. The best first step: one 5-word session together today.</div>
+      <div class="sb-cs">Signals appear after the first session \u2014 you\u2019ll see <b>Consistency</b>, <b>Accuracy</b>, <b>Coverage</b> and <b>Review health</b>, all computed on this device. The best first step: one 5-word session together today.</div>
     </div></div>`;
-  const meters=[['Consistency',s.consistency,'practised '+s.active14+'/14 days'],['Accuracy',s.acc,'across recent sessions'],['Coverage',s.coverage,'of words met on the active list'],['Review health',s.reviewHealth,s.missedN+' words waiting for revenge'],['Readiness',rd,'on the coach target list']];
+  const meters=[['Consistency',s.consistency,'practised '+s.active14+'/14 days'],['Accuracy',s.acc,'across recent sessions'],['Coverage',s.coverage,'of the bee words met so far'],['Review health',s.reviewHealth,s.missedN+' words waiting for revenge']];
   const bars=meters.map(([l,v,sub])=>{ v=Math.max(0,Math.min(100,Math.round(v||0))); const col=v>=70?'var(--good)':v>=40?'#c08a00':'var(--bad)';
     return `<div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:13px 15px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-family:var(--display);font-weight:800;font-size:13px">${l}</span><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:${col}">${v}%</span></div><div style="height:7px;border-radius:999px;background:var(--surface);overflow:hidden;margin:8px 0 6px"><div style="height:100%;border-radius:999px;background:${col};width:${v}%"></div></div><div style="font-size:12px;color:var(--muted);font-weight:600">${sub}</div></div>`; }).join('');
   const tips=parentTips().map(t=>`<div style="display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)">
@@ -111,11 +106,9 @@ function parentAnalytics(){ const s=parentSignals(); let rd=0; try{ rd=coachRead
     <div style="display:flex;flex-direction:column;gap:8px">${tips}</div>
     <div style="font-size:12px;color:var(--muted);font-weight:600;margin-top:10px">Tip library: ${tipLibraryCount().toLocaleString()} coaching tips, matched to your speller's data.</div>
   </div>`; }
-// Lists the child has activated: the 3 core lists + everything they pinned + whatever is being trained now.
-function activatedListKeys(){ const c=active(); ensureLists(c);
-  const keys=['journey','review','missed', ...Object.keys(c.pinnedLists||{}).filter(k=>(c.pinnedLists||{})[k])];
-  const cur=c.activeList; if(cur && !keys.includes(cur)) keys.push(cur);
-  return keys.filter((k,i)=>keys.indexOf(k)===i); }
+/* the lists the heat map draws: the bee words met so far, each list the child has, the words that got away, the themes picked */
+function activatedListKeys(){ const c=active(); ensureLists(c); const P=c.pinnedLists||{};
+  return ['journey', ...Object.keys(c.builtLists||{}), 'missed', ...Object.keys(P).filter(k=>P[k]&&isThemeKey(k))]; }
 /* Progress + Parent live under one nav: a segmented switch picks the view. */
 function viewProgressShell(){ const t=state.progTab==='parent'?'parent':'me';
   const seg2=(k,ic,l)=>`<button data-act="progTab" data-arg="${k}" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:13.5px;${t===k?'background:var(--accent);color:#fff;box-shadow:var(--edge)':'background:var(--surface2);color:var(--muted)'}">${iconSVG(ic,15)} ${l}</button>`;
@@ -192,7 +185,7 @@ function metricsCard(c){
       <div style="display:flex;align-items:flex-end;gap:2px;height:${H}px">${bars}</div>
     </div>
     <div style="display:flex;gap:2px;margin-top:4px">${ticks}</div>
-    <div style="font-size:11.5px;color:var(--muted);font-weight:650;margin-top:8px">${sel==='prac'?'Practice time counts the Word Gym and revisions only — the clock stops in the Arcade and everywhere else.':(sel==='app'?'Every minute spent anywhere in Bizzing Bee, counted only while the app is on screen.':'Every word you spell right, wherever you spell it.')}</div>
+    <div style="font-size:11.5px;color:var(--muted);font-weight:650;margin-top:8px">${sel==='prac'?'Practice time counts word practice only — Today’s ten, the swipe cards, lessons, lists and revisions. The clock stops in the games and everywhere else.':(sel==='app'?'Every minute spent anywhere in Bizzing Bee, counted only while the app is on screen.':'Every word you spell right, wherever you spell it.')}</div>
   </div>`; }
 /* KUDOS (road to 4.5, P3.30): what this child has been sent, and the fixed lines they may send each sibling (one a
    day each). The words are KUDOS's (app3.js); nothing here takes typing. */
@@ -213,7 +206,7 @@ function kudosCard(c){ const me=state.children.indexOf(c);
 /* the Parent Zone's sender: one fixed line to any child in the household */
 function kudosParent(){ const K=state.children.filter(k=>!k.sample); if(!K.length) return '';
   return `<div class="sb-card sb-kudos" data-kudos-parent style="margin-bottom:16px"><h3>${iconSVG('heart',17,2.4)} Send a kind word</h3>
-    <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page${state.simple?'':', with a quiet note on Home'}. The words are set, so nothing typed reaches a child.</p>
+    <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page. The words are set, so nothing typed reaches a child.</p>
     ${K.map(k=>{ const i=state.children.indexOf(k); return `<details class="sb-kudos-send"><summary class="sb-cs" style="cursor:pointer;min-height:44px;display:flex;align-items:center">To ${esc(k.name||'Speller')}<span aria-hidden="true" style="margin-left:auto;font-size:13px">▾</span></summary>${kudosOpts('kudosGrown',i)}</details>`; }).join('')}</div>`; }
 /* a child's page never says how long the road is ("0 of 102 stops" — tests/no-big-totals.cjs): what is walked, or that the
    walk has just begun (review, 19 Dec 2026). The report card behind the PIN keeps the totals. */
@@ -225,8 +218,6 @@ function viewProgress(){
   const bb=beeBand(c);
   const stats=[{v:goodDaysThisWeek(c),k:'Good days this week'}]   /* words mastered is in the rank block above */
     .map(s=>`<div style="background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">${s.v}</div><div style="font-size:12px;color:var(--muted);font-weight:700">${s.k}</div></div>`).join('');
-  const wk=c.week&&c.week.length?c.week:[12,20,15,30,18,25,22]; const maxW=Math.max(...wk,1); const days=['M','T','W','T','F','S','S'];
-  const week=wk.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end"><div style="font-size:11px;font-weight:800;color:var(--muted)">${m||''}</div><div style="width:100%;border-radius:6px 7px 4px 4px;background:var(--accent);height:${Math.round((m/maxW)*100)}%;min-height:5px;opacity:${m?'1':'.3'}"></div><div style="font-size:12px;color:var(--muted);font-weight:700">${days[i]}</div></div>`).join('');
   /* Progress opens on the one ladder rather than computing a number of its own.
      Rank (effort, never falls) · Word difficulty (the dial) · the Atlas tier. */
   const rankBlock=(()=>{ const r=rankOf(c); const bnd=beeBand(c);
@@ -253,7 +244,7 @@ function viewProgress(){
   // ---- real per-list heatmap: dropdown over activated lists, plus All ----
   const S=state; const hKeys=activatedListKeys(); const hSel=(S.progHeatKey&&(S.progHeatKey==='all'||hKeys.includes(S.progHeatKey)))?S.progHeatKey:'all';
   const hLabel=(k)=> k==='journey'?'Bizzing Bee Journey':listLabel(k).split(' · ')[0];
-  const hOpts=[`<option value="all"${hSel==='all'?' selected':''}>All lists</option>`,...hKeys.map(k=>`<option value="${escA(k)}"${hSel===k?' selected':''}>${esc(hLabel(k))} · Stage ${listStageIdx(c,k)+1}</option>`)].join('');
+  const hOpts=[`<option value="all"${hSel==='all'?' selected':''}>All lists</option>`,...hKeys.map(k=>`<option value="${escA(k)}"${hSel===k?' selected':''}>${esc(hLabel(k))}</option>`)].join('');
   const hDrop=`<div style="position:relative;margin-left:auto"><select data-chg="progHeat" style="appearance:none;-webkit-appearance:none;padding:9px 34px 9px 13px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-family:var(--display);font-weight:800;font-size:13px;cursor:pointer">${hOpts}</select><span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--accent);font-size:12px">▼</span></div>`;
   let hBody='';
   if(hSel==='all'){
@@ -262,7 +253,7 @@ function viewProgress(){
       const pct=ws.length?Math.round(m/ws.length*100):0;
       const tiles=ws.slice(0,96).map(w=>{ const kk=nkey(w.w); const bg=state.luMastered[kk]?'var(--good)':((state.missedWords||[]).some(x=>nkey(x.w)===kk)?'var(--bad)':'var(--surface2)'); return `<span title="${escA(w.w)}" style="width:14px;height:14px;border-radius:6px;background:${bg};display:inline-block"></span>`; }).join('');
       return `<button data-act="progHeatPick" data-arg="${escA(k)}" style="display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:var(--surface)">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-family:var(--display);font-weight:800;font-size:15px">${esc(hLabel(k))}</span><span style="font-size:12px;color:var(--muted);font-weight:700">Stage ${listStageIdx(c,k)+1} · ${m?fmtN(m)+' mastered':'none mastered yet'}${miss?(' · '+miss+' to review'):''}</span><div style="flex:1;min-width:80px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;background:var(--accent);width:${pct}%"></div></div><span style="font-size:12px;color:var(--accent);font-weight:800">${pct}%</span></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-family:var(--display);font-weight:800;font-size:15px">${esc(hLabel(k))}</span><span style="font-size:12px;color:var(--muted);font-weight:700">${m?fmtN(m)+' mastered':'none mastered yet'}${miss?(' · '+miss+' to review'):''}</span><div style="flex:1;min-width:80px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden"><div style="height:100%;background:var(--accent);width:${pct}%"></div></div><span style="font-size:12px;color:var(--accent);font-weight:800">${pct}%</span></div>
         <div style="display:flex;flex-wrap:wrap;gap:4px">${tiles}${ws.length>96?`<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">+${ws.length-96} more</span>`:''}</div>
       </button>`; }).join('');
     hBody=hBody||beeEmpty('think','Nothing to map yet — start practising and this lights up like a hive.');
@@ -272,7 +263,7 @@ function viewProgress(){
       const cells=shown.map(w=>{ const kk=nkey(w.w); const mstd=state.luMastered[kk]; const miss=!mstd&&(state.missedWords||[]).some(x=>nkey(x.w)===kk);
         return `<button data-act="say" data-arg="${escA(w.w)}" title="tap to hear" style="font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;color:${(mstd||miss)?'#fff':'var(--muted)'};background:${mstd?'var(--good)':(miss?'var(--bad)':'var(--surface2)')}">${esc(w.w)}</button>`; }).join('');
       const m=ws.filter(w=>state.luMastered[nkey(w.w)]).length;
-      return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px"><span style="font-size:12px;color:var(--muted);font-weight:700">${m?fmtN(m):'None'} mastered so far on this list (through Stage ${listStageIdx(c,hSel)+1})</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${cells}</div>${ws.length>cap?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Showing the first ${cap} of ${ws.length}.</div>`:''}`; })())
+      return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px"><span style="font-size:12px;color:var(--muted);font-weight:700">${m?fmtN(m):'None'} mastered so far on this list</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${cells}</div>${ws.length>cap?`<div style="font-size:12px;color:var(--muted);margin-top:8px">Showing the first ${cap} of ${ws.length}.</div>`:''}`; })())
       :beeEmpty('happy','A fresh list! First practice fills this grid — clipboard ready.');
   }
   const legend=[['var(--good)','Mastered'],['var(--bad)','Needs work'],['var(--surface2)','Not yet mastered']].map(([cc,l])=>`<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600"><span style="width:12px;height:12px;border-radius:6px;background:${cc}"></span>${l}</span>`).join('');
@@ -297,54 +288,26 @@ function viewProgress(){
         </div>
         <div style="height:7px;border-radius:999px;background:var(--tint-deep,var(--surface2));overflow:hidden;margin-top:12px"><div style="height:100%;background:var(--action,var(--accent));width:${pct}%"></div></div>
       </div>`; })()}
-    ${(()=>{ /* Practice, in its own words: Stage and mastery, never a level */
-      const k=activeListKey(); const st=listStages(k)||[]; const si=listStageIdx(c,k);
-      const ws=encounteredWords(k)||[]; const m=ws.filter(w=>state.luMastered[nkey(w.w)]).length;
-      const pct=ws.length?Math.round(m/ws.length*100):0;
-      const others=activatedListKeys().filter(x=>x!==k).slice(0,3);
-      return `<div class="sb-card" style="margin-bottom:18px">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <span style="min-width:0;flex:1">
-            <span class="sb-cs">Word Gym · now training</span>
-            <span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.15;margin-top:2px">${esc(listLabel(k).split(' · ')[0])}</span>
-            <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">${k==='journey'?(si<CHAMP_LEVELS?('Stage '+(si+1)+' of '+CHAMP_LEVELS+' to Champ'):('Champion’s Library · stage '+(si+1))):('Stage '+(si+1)+(st.length?(' of '+st.length):''))} · ${m} of ${ws.length} words met are mastered</span>
-          </span>
-          <button data-act="openCoach" style="padding:10px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap">Open Word Gym →</button>
-        </div>
-        <div style="height:7px;border-radius:999px;background:var(--tint-deep,var(--surface2));overflow:hidden;margin:12px 0 0"><div style="height:100%;background:var(--good);width:${pct}%"></div></div>
-        ${others.length?`<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">${others.map(x=>`<button data-act="selectList" data-arg="${escA(x)}" style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted)">${esc(listLabel(x).split(' · ')[0])} · Stage ${listStageIdx(c,x)+1}</button>`).join('')}</div>`:''}
-      </div>`; })()}
+    ${(()=>{ /* the list she used last: what is tested, never how long it is */
+      const L=Object.keys(c.builtLists||{}).map(k=>[k,ownPath(c,k)]).filter(x=>x[1]&&x[1].n).sort((a,b)=>(b[1].P.u||0)-(a[1].P.u||0))[0]; if(!L) return '';
+      return `<div class="sb-card" style="margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span style="min-width:0;flex:1 1 180px"><span class="sb-cs">My lists</span>
+          <span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.15;margin-top:2px;overflow-wrap:anywhere">${esc(L[1].L.label)}</span>
+          <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">${L[1].n===1?'1 word':fmtN(L[1].n)+' words'} tested</span></span>
+        <button data-act="openMyLists" data-arg="${escA(L[0])}" style="min-height:44px;padding:10px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap">Open the list →</button></div>`; })()}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px">${stats}</div>
-    ${(()=>{ const ms=milestone(); let rd=null; try{ rd=coachReadiness(); }catch(e){}
-      if(!ms&&!rd) return '';
-      const mastered7=(c.activity||[]).filter(a=>a.ts&&dayDiff((d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');})(a.ts),todayKey())<=7).reduce((t,a)=>t+(a.right||0),0);
-      const need=rd?Math.max(0,rd.size-rd.ms):0;
-      const pace=(ms&&ms.days>0&&need>0)?Math.ceil(need/ms.days):null;
-      return `<div class="sb-card" style="margin-bottom:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 10%,var(--paper,var(--bg2))),var(--paper,var(--bg2)) 60%)">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span style="font-family:var(--display);font-weight:800;font-size:15px">🐝 Road to the bee</span>${ms?`<span style="font-size:12px;color:var(--muted);font-weight:700">${esc(ms.label)} · ${ms.days} days away</span>`:''}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          ${ms?`<div style="flex:1;min-width:110px;text-align:center;background:var(--surface);border-radius:12px;padding:12px 8px"><div style="font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent)">${ms.days}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">days to go</div></div>`:''}
-          ${rd&&rd.size?`<div style="flex:1;min-width:110px;text-align:center;background:var(--surface);border-radius:12px;padding:12px 8px"><div style="font-family:var(--display);font-weight:800;font-size:22px">${rd.ready}%</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">list mastered</div></div>
-          <div style="flex:1;min-width:110px;text-align:center;background:var(--surface);border-radius:12px;padding:12px 8px"><div style="font-family:var(--display);font-weight:800;font-size:22px">${fmtN(need)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">words to master</div></div>`:''}
-          ${pace?`<div style="flex:1;min-width:110px;text-align:center;background:var(--surface);border-radius:12px;padding:12px 8px"><div style="font-family:var(--display);font-weight:800;font-size:22px;color:${mastered7>=pace*7?'var(--good)':'var(--treasure-deep,#8A5B00)'}">${pace}/day</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">pace to be ready${mastered7?(' · '+mastered7+' this week'):''}</div></div>`:''}
-        </div>
-      </div>`; })()}
     ${(()=>{ const row=SB_BAND.NAME.slice(1).map((label,i)=>{ const on=bb.band===i+1&&!bb.calibrating;
         return `<div style="flex:1;min-width:96px;text-align:center;padding:10px 6px;border-radius:12px;${on?'background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--accent)':'background:var(--surface);opacity:.75'}">
           <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:var(--muted)">Step ${i+1}</div>
           <div style="font-size:12px;font-weight:800;line-height:1.15;margin-top:3px;${on?'color:var(--accent)':''}">${label}</div></div>`; }).join('');
       return `<div class="sb-card" style="margin-bottom:18px">
         <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px"><span style="font-family:var(--display);font-weight:800;font-size:15px">Your word difficulty</span><span style="font-size:12px;color:var(--muted);font-weight:650">${bb.calibrating?'calibrating — appears after ~30 graded words':('Step '+bb.band+' of 6 · '+bb.tier+(bb.n>=2?(' · '+bb.acc+'% right on these words'):''))}</span></div>
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">One skill measure across everything — the Word Gym, games, duels and tests all feed it. It climbs the moment you prove a harder step (80%+ right) and never falls from one bad game — only a sustained slide moves it down. Your games and daily tip follow it automatically.</p>
+        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">One skill measure across everything — practice, games and tests all feed it. It climbs the moment you prove a harder step (80%+ right) and never falls from one bad game — only a sustained slide moves it down. Your games and daily tip follow it automatically.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${row}</div>
       </div>`; })()}
     <div style="margin-bottom:18px">${goodDaysCard()}</div>
     ${metricsCard(c)}
-    ${(()=>{ const ec=explorerCard(c,{title:'Your Bizzing Bee world',sub:'Everywhere you’re exploring — the arcade, quotes, journeys, typing and more.'}); return ec?`<div style="margin-bottom:18px">${ec}</div>`:''; })()}
-    <div class="sb-card" style="margin-bottom:18px">
-      <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:16px">This week</div>
-      <div style="display:flex;align-items:flex-end;gap:9px;height:120px">${week}</div>
-    </div>
+    ${(()=>{ const ec=explorerCard(c,{title:'Your Bizzing Bee world',sub:'Everywhere you’re exploring — the games, quotes, journeys and more.'}); return ec?`<div style="margin-bottom:18px">${ec}</div>`:''; })()}
     <div class="sb-card">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div style="font-family:var(--display);font-weight:800;font-size:15px">Word heatmap <span style="color:var(--muted);font-weight:700;font-size:12px">· by list</span></div>${hDrop}</div>
       ${hBody}
@@ -480,9 +443,10 @@ function viewParent(){
     ${certCard()}
     ${backupCard()}
     <div class="sb-card" style="margin-top:18px">
-      <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:6px">Countdown</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:14px">${(()=>{ const ms=milestone(); return ms?esc(ms.label):'Your next milestone'; })()}</div>
-      ${(()=>{ const ms=milestone(); return ms?`<div style="display:flex;align-items:baseline;gap:10px"><div style="font-family:var(--display);font-weight:800;font-size:40px;color:var(--accent)">${ms.days}</div><div style="font-size:13px;color:var(--muted);font-weight:700">days to ${esc(ms.label)} · ${esc(ms.date)}</div></div>`:`<div style="font-size:13px;color:var(--muted);font-weight:650;line-height:1.5">No milestone set. Add your bee day in <button data-act="setNav" data-arg="settings" style="color:var(--accent);font-weight:800;text-decoration:underline;text-underline-offset:2px">Settings</button> to see the countdown.</div>`; })()}
+      <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:6px">Bee day</div>
+      ${(()=>{ const ms=milestone(), m=active().milestone||{}, box='min-height:44px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:700';
+        return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">${ms?`<b style="color:var(--text)">${ms.days} ${ms.days===1?'day':'days'}</b> to ${esc(ms.label)}.`:'The day of the next bee, for the weekly report and the coaching tips.'} It is shown here only, never on a child’s screen.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" data-inp="profMsLabel" data-fkey="profMsLabel" value="${escA(m.label||'')}" maxlength="30" placeholder="Which bee" aria-label="Which bee" style="${box};flex:1 1 180px"><input type="date" data-chg="profMsDate" value="${escA(m.date||'')}" aria-label="The day of the bee" style="${box}"></div>`; })()}
     </div>
   </div>`;
 }
@@ -773,7 +737,7 @@ authName:(v)=>{ state.auth_name=v; },
   certPng:(id)=>{ const c=active(); const x=certList(c).find(y=>y.id===id); if(!x) return;
     const out=(cv)=>{ const url=cv.toDataURL('image/png'); const a=document.createElement('a'); a.href=url; a.download=('bizzing-bee-'+(c.name||'certificate')+'-'+x.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,70)+'.png'; document.body.appendChild(a); a.click(); a.remove(); state._certMade=a.download; flash('Certificate saved as a picture'); };
     certDraw(x,c,true).then(cv=>{ try{ out(cv); }catch(e){ certDraw(x,c,false).then(cv2=>{ try{ out(cv2); }catch(e2){ flash('Could not make the picture on this device'); } }); } }); },
-  reviseMisses:()=>{ const c=active(); const list=(c.missed||[]).slice(0,20); if(!list.length){ flash('No missed words yet — nice work!'); return; } state.sessionWords=list.map(m=>({w:m.w,d:m.d||'',s:m.s||'',p:m.p||'',o:m.o||'',r:m.r||'',y:m.y||3})); state.sessionLabel='Revise misses'; state.gi=0; state.coachSession=false; app.startTrain(); },
+  reviseMisses:()=>{ const c=active(); const list=(c.missed||[]).slice(0,20); if(!list.length){ flash('No missed words yet — nice work!'); return; } state.sessionWords=list.map(m=>({w:m.w,d:m.d||'',s:m.s||'',p:m.p||'',o:m.o||'',r:m.r||'',y:m.y||3})); state.sessionLabel='Revise misses'; state.gi=0; app.startTrain(); },
   parentLogToggle:(i)=>{ i=+i; set({parentLogOpen: state.parentLogOpen===i?null:i}); },
   printReport:()=>{ try{ const c=active(); ensureLists(c); const t=todayKey();
     const w=window.open('','_blank'); if(!w){ flash('Allow pop-ups to print the report'); return; }
@@ -786,7 +750,7 @@ authName:(v)=>{ state.auth_name=v; },
     const sessions=recent.length; const totDone=recent.reduce((s,a)=>s+(a.done||0),0); const totRight=recent.reduce((s,a)=>s+(a.right||0),0);
     const acc=totDone?Math.round(totRight/totDone*100):0;
     const misses=(c.missed||[]).slice(0,24);
-    const ov=listStageIdx(c,activeListKey())+1; const bnd=beeBand(c); const rk=rankOf(c);
+    const bnd=beeBand(c); const rk=rankOf(c);
     const E=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const dotRow=last7.map(d=>`<td style="text-align:center;padding:4px"><div style="width:30px;height:30px;border-radius:6px;margin:0 auto;background:${d.on?'#7C5CFF':'#e7e3f5'}"></div><div style="font-size:12px;color:#888;margin-top:3px">${d.label}</div></td>`).join('');
     const missChips=misses.length?misses.map(m=>`<span style="display:inline-block;border:1px solid #ddd;border-radius:20px;padding:3px 10px;margin:3px;font-size:12px;font-family:monospace">${E(m.w)}${m.n>1?(' ×'+m.n):''}</span>`).join(''):'<i style="color:#888">No misses — great week!</i>';
@@ -797,14 +761,14 @@ authName:(v)=>{ state.auth_name=v; },
       '<table style="width:100%;margin-top:16px;border-collapse:collapse"><tr>'+dotRow+'</tr></table>'+
       '<h2>Report card</h2><div class="row"><div class="stat"><b>'+(RC.time.feed?RC.time.minutes:'—')+'</b><span>Active minutes · 7 days</span></div><div class="stat"><b>'+(RC.progress&&RC.progress.atlas?RC.progress.atlas.cleared:'—')+'</b><span>Atlas stops cleared</span></div><div class="stat"><b>'+RC.mastery.retained+'</b><span>Mastered on two days</span></div><div class="stat"><b>'+RC.mastery.due+'</b><span>Due for a re-check</span></div><div class="stat"><b>'+RC.mastery.slipped.length+'</b><span>Slipped since mastered</span></div></div>'+
       (RC.mastery.traps.length?'<p style="font-size:13px;margin:10px 0 0"><b>Traps to help with:</b> '+RC.mastery.traps.map(t=>E(t.label)+' ('+t.words.map(E).join(', ')+')').join(' · ')+'</p>':'')+
-      '<h2>Progress</h2><div class="row"><div class="stat"><b>'+rk.level+'</b><span>Rank · '+E(rk.name)+'</span></div><div class="stat"><b>'+ov+'</b><span>Stage ('+E(listLabel(activeListKey()))+')</span></div><div class="stat"><b>'+mastered+'</b><span>Words mastered</span></div><div class="stat"><b>'+totRight+'</b><span>Correct this week</span></div><div class="stat"><b>'+bnd.band+'</b><span>Word difficulty · '+E(bnd.tier)+'</span></div></div>'+
+      '<h2>Progress</h2><div class="row"><div class="stat"><b>'+rk.level+'</b><span>Rank · '+E(rk.name)+'</span></div><div class="stat"><b>'+mastered+'</b><span>Words mastered</span></div><div class="stat"><b>'+totRight+'</b><span>Correct this week</span></div><div class="stat"><b>'+bnd.band+'</b><span>Word difficulty · '+E(bnd.tier)+'</span></div></div>'+
       '<h2>Words to revise ('+(c.missed||[]).length+')</h2><div>'+missChips+'</div>'+
       (milestone()?('<h2>Countdown</h2><p style="font-size:15px">'+esc(milestone().label)+' — <b>'+milestone().days+' days</b> to go.</p>'):'')+
-      (function(){ try{ const sg=parentSignals(); let rd=0; try{ rd=coachReadiness().ready||0; }catch(e){}
-        const rows=[['Consistency',sg.consistency],['Accuracy',sg.acc],['Coverage',sg.coverage],['Review health',sg.reviewHealth],['Readiness',rd]]
+      (function(){ try{ const sg=parentSignals();
+        const rows=[['Consistency',sg.consistency],['Accuracy',sg.acc],['Coverage',sg.coverage],['Review health',sg.reviewHealth]]
           .map(x=>'<td style="padding:6px 10px;border:1px solid #ddd;text-align:center"><b style="font-size:17px">'+Math.max(0,Math.min(100,Math.round(x[1]||0)))+'%</b><br><span style="font-size:11px;color:#666">'+x[0]+'</span></td>').join('');
         const tips=parentTips().slice(0,3).map(t=>'<li style="margin:5px 0;font-size:13px;line-height:1.45">'+t.text+'</li>').join('');
-        return '<h2>Readiness signals</h2><table style="border-collapse:collapse;width:100%"><tr>'+rows+'</tr></table>'+
+        return '<h2>Practice habits</h2><table style="border-collapse:collapse;width:100%"><tr>'+rows+'</tr></table>'+
                '<h2>Coach&#39;s corner — this week&#39;s tips</h2><ol style="padding-left:20px">'+tips+'</ol>'; }catch(e){ return ''; } })()+
       '<div style="margin-top:24px;text-align:center"><button onclick="window.print()" style="background:#7C5CFF;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer">🖨️ Print / Save as PDF</button></div>'+
       '<p style="text-align:center;color:#aaa;font-size:12px;margin-top:18px">Generated by Bizzing Bee · keep practising a little every day 🐝</p>'+

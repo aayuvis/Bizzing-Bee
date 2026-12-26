@@ -7,7 +7,7 @@
    bare name and app3 never reads its names except through those three doors. The code is app3's, moved verbatim.
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
-/* ---- A CHILD'S OWN LIST (My lists, app3-lists.js; the Word Gym's paste box): read and kept in one place ----
+/* ---- A CHILD'S OWN LIST (My lists, app3-lists.js): read and kept in one place ----
    Kept where the List Builder keeps its lists: c.builtLists[key] = { label, ws:[strings], own:1, at, t, p }. `t` is the list's
    own record of practice (word → [times spelled, right last time, day, times missed]), written by app3-walk.js; `p` its path (ownPath, below). */
 const own1 = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -68,7 +68,7 @@ function ownRead(text, c){ const out = [], no = [], have = new Set(); let cut = 
   return { ws: out, no, cut }; }
 /* kept by name: a new list, or the same one with its words changed (what was practised stays with the words still in it) */
 function ownSave(c, key, name, ws){ if(!c.builtLists) c.builtLists = {}; const B = c.builtLists, was = key && B[key];
-  let label = String(name || '').replace(/[<>&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, OWN_NAME).split(' ').map((x) => (x.length > 22 ? x.slice(0, 21) + '…' : x)).join(' '); if(label && ownNo(label.replace(/[^\p{L}\s'-]/gu, ' ').trim() || 'a', c)) label = '';
+  let label = String(name || '').replace(/\s*&\s*/g, ' and ').replace(/[<>&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, OWN_NAME).split(' ').map((x) => (x.length > 22 ? x.slice(0, 21) + '…' : x)).join(' '); if(label && ownNo(label.replace(/[^\p{L}\s'-]/gu, ' ').trim() || 'a', c)) label = '';
   const taken = (l) => Object.keys(B).some((k) => k !== key && nkey(B[k].label) === nkey(l));
   if(!label) label = (was && was.label) || 'My list'; if(taken(label)){ let i = 2; while(taken(label + ' ' + i)) i++; label += ' ' + i; }
   if(!was){ key = 'built_' + Date.now().toString(36); while(B[key]) key += 'x'; }
@@ -335,7 +335,6 @@ function typedGame(){ const S=state; const g=S.game; const w=g.list[g.i]; let st
   if(g.type==='beat'){ const low=g.timeLeft<=10; statusBar=`<div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--display);font-weight:900;font-size:20px;color:${low?'var(--bad)':'var(--accent)'};min-width:54px">${iconSVG('timer',14,2.4)} ${g.timeLeft}s</span><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">✓ ${g.right}</span></div>`; }
   else if(g.type==='boss'){ const hpPct=Math.round(g.hp/g.maxhp*100); const hearts='❤️'.repeat(g.lives)+'🖤'.repeat(g.maxlives-g.lives); const sh=(active().pow||{}).shield||0;
     statusBar=`<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:20px">👹</span><div style="flex:1;height:11px;border-radius:999px;background:var(--surface2);overflow:hidden;max-width:220px"><div style="height:100%;border-radius:999px;background:linear-gradient(90deg,#FF4D8D,#d63a3a);width:${hpPct}%;transition:width .35s"></div></div><span style="font-size:13px">${hearts}${sh?' <span title="Boss Shields — each absorbs one miss">🛡️×'+sh+'</span>':''}</span></div></div>`; }
-  else if(g.type==='champ'){ const low=g.fmt==='timed'&&g.timeLeft<=10; statusBar=`<div style="display:flex;align-items:center;gap:10px"><span style="font-family:var(--display);font-weight:900;font-size:17px;color:var(--accent)">${iconSVG('bolt',14,2.4)} Challenge</span>${g.fmt==='timed'?`<span style="font-family:var(--display);font-weight:900;font-size:17px;color:${low?'var(--bad)':'var(--accent)'}">${iconSVG('timer',14,2.4)} ${g.timeLeft}s</span>`:`<span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">${g.i+1}/${g.total}</span>`}<span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">✓ ${g.right}</span></div>`; }
   else statusBar=`<div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">${gameName(g.type)} · ${g.i+1}/${g.list.length} · ✓ ${g.right}</div>`;
   const hint = S.gInfo ? `<div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;text-align:left;font-size:13px;line-height:1.55;margin-bottom:14px">${w.d?('<b>Meaning</b> — '+blankHTML(w.d,w.w)):''}${w.d&&w.s?'<br>':''}${w.s?('<b>Sentence</b> — '+blankHTML(w.s,w.w)):''}${w.h?('<br><span style="display:inline-flex;align-items:center;gap:5px;color:var(--accent);vertical-align:middle">'+iconSVG('bulb',14)+'</span> '+blankHTML(w.h,w.w)):''}${(!w.d&&!w.s)?'No meaning for this one — listen closely!':''}${(S.gInfo|0)>=2?`<br><b>Shape</b> — ${String(w.w).replace(/[^a-z]/gi,'').length} letters${w.p?' · '+String(w.p).split(/[-\s]+/).filter(Boolean).length+' beat'+(String(w.p).split(/[-\s]+/).filter(Boolean).length===1?'':'s'):''}`:''}${(S.gInfo|0)>=3&&String(w.w).length>3?`<br><b>Starts with</b> — “${esc(String(w.w)[0].toUpperCase())}”`:''}</div>` : '';
   let bossFb=''; if(g.type==='boss'&&g.last&&g.last.ok&&!g.fb){ bossFb=`<div style="color:#1f9d57;font-weight:800;font-size:13px;margin-bottom:12px">💥 Hit! Boss took damage.</div>`; }
@@ -358,23 +357,14 @@ Object.assign(app, {
        the words the speller is part-way through learning */
     const words=vocCurrentSet(k); if(words.length<5){ state.vocDeck=null; flash('Not enough words here yet — train a list first'); return; }
     set({vocDeck:k, vocWords:words, vocIdx:0, vocFlip:false, vocCheck:null}); setTimeout(()=>{ const w=state.vocWords[0]; if(w) say(w.w); },250); },
-  /* Selecting a list here writes c.vocabList only — the spelling list (c.activeList) is
-     never touched, so what you study for meaning and what you train for spelling stay
-     independent. Reuses the coach's chooser via state.vocPick. */
+  /* the list Study Cards studies (c.vocabList): picked on My lists' page of ready-made lists (state.mlVoc) */
   vocSelectList:(key)=>{ if(!isListUnlocked(key)){ set({showPaywall:true}); return; }
     const c=active(); c.vocabList=key; save();
-    state.vocPick=false; state.coachMode=null; state.vocCheck=null; state.vocWordsOpen=false;
-    state.nav='vocab'; state.screen='app';          // the chooser may have been opened from coach
+    state.vocCheck=null; state.vocWordsOpen=false;
+    state.nav='vocab'; state.screen='app';
     app.vocDeck('list:'+key); },
   reviseOne:(word)=>{ const c=active(); const m=(c.missed||[]).find(x=>nkey(x.w)===nkey(word)); const src=m||(wordDB().get(nkey(word))); if(!src){ flash('Word not found'); return; }
-    state.sessionWords=[{w:src.w,d:src.d||'',s:src.s||'',p:src.p||'',o:src.o||'',r:src.r||'',y:src.y||3,sy:src.sy||'',h:src.h||''}]; state.sessionLabel='Revise: '+src.w; state.gi=0; state.coachSession=false; state.trainBack='revisions'; app.startTrain(); },
-  selectList:(key)=>{ if(!isListUnlocked(key)){ set({showPaywall:true}); return; } const c=active(); ensureLists(c); c.activeList=key; if(!c.lists[key]) c.lists[key]={xp:0}; if(!{journey:1,review:1,missed:1}[key]){ if(!c.pinnedLists) c.pinnedLists={}; c.pinnedLists[key]=1; }
-    state.sessionListKey=null; ensureCoachWords(key); try{ window.scrollTo(0,0); }catch(e){} set({nav:'coach', screen:'app', coachMode:'hub', coachTab:'train', luTab:'revise', status:'idle', typed:''});
-    if(key==='all' && !window.SB_FULL){ loadFullLibrary(()=>{ state.sessionListKey=null; ensureCoachWords('all'); render(); }); }
-    flash('Now training: '+listLabel(key)); },
-  // ----- Champ Challenge: configurable test-out quiz (timed or count, pick a difficulty) -----
-  openChallenge:(key)=>{ const c=active(); ensureLists(c); key=key||activeListKey(); clearGTimer();
-    set({nav:'coach', screen:'app', coachMode:'challenge', challengeKey:key, chBand:'level', game:null, typed:'', gInfo:false}); },
+    state.sessionWords=[{w:src.w,d:src.d||'',s:src.s||'',p:src.p||'',o:src.o||'',r:src.r||'',y:src.y||3,sy:src.sy||'',h:src.h||''}]; state.sessionLabel='Revise: '+src.w; state.gi=0; state.trainBack='revisions'; app.startTrain(); },
   gReveal:()=>{ const g=state.game; if(!g||g.type!=='boss') return; const c=active(); if(((c.pow||{}).reveal||0)<=0) return;
     const w=g.list[g.i]; if(!w) return; const cur=(state.typed||''); if(cur.length>=w.w.length) return;
     c.pow.reveal--; state.typed=w.w.slice(0,cur.length+1); save(); sfx('coin'); render();
@@ -420,11 +410,5 @@ Object.assign(app, {
     else if(g.type==='boss'){ if(ok){ g.hp=Math.max(0,g.hp-1); g.right++; payG(g); gainXp(); g.last={ok:true,word:w.w}; if(g.hp<=0){ gFinishBoss(true); return; } advance(); render(); }
       else { const cc=active(); if(((cc.pow||{}).shield||0)>0){ cc.pow.shield--; save(); g.last={ok:false,word:w.w,shielded:true}; flash('🛡️ Boss Shield absorbed the miss!'); advance(); render(); }
         else { g.lives--; g.last={ok:false,word:w.w}; if(g.lives<=0){ missPause(()=>gFinishBoss(false), 2000); return; } missPause(null, 2000); } } }
-    else if(g.type==='champ'){ g.ans.push({w,ok}); if(ok){ g.right++; payG(g); } else g.wrong++;
-      /* a Challenge miss shows the word like every other game — "just a sound" left the
-         child not knowing what was correct (Amrita 8.26). Timed runs get a shorter look. */
-      const chLast=g.fmt==='count' && (g.i+1>=g.total || g.i+1>=g.list.length);
-      if(!ok){ missPause(chLast?gFinishChamp:null, g.fmt==='time'?1600:2400); return; }
-      if(chLast){ gFinishChamp(); return; } advance(); render(); }
   }
 });

@@ -526,7 +526,7 @@ const wkEmpty = () => `<div class="wk"><div class="wk-card"><p class="wk-do">${s
 
 /* ------------------------------------------------------------------ keys */
 window.addEventListener('keydown', (e) => { try{
-  if(state.nav !== 'walk' || state.screen !== 'app' || state.settingsOpen || state.drawerOpen || state.pinDlg || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(state.nav !== 'walk' || state.screen !== 'app' || state.settingsOpen || state.pinDlg || e.ctrlKey || e.metaKey || e.altKey) return;
   const W = wkRec(), s = wkStep(W); if(!s) return; const t = e.target, onBtn = t && t.tagName === 'BUTTON' && !t.classList.contains('wk-next');
   if(e.key === 'Enter'){ if(onBtn) return; if(wkTyping(W)){ e.preventDefault(); wkCheck(); return; } const n = document.querySelector('.wk .wk-next'); if(n){ e.preventDefault(); wkNext(); } return; }
   if(/^[1-9]$/.test(e.key)){ const k = +e.key - 1;
@@ -625,7 +625,7 @@ Object.assign(app, {
   wkAgain: () => { const W = wkRec(); if(!W) return; wkHush(); state.wkAsk = W.list ? 'list:' + W.list : W.uid; set({ nav: 'walk', screen: 'app' }); wkTop(); },
   /* on to where Continue goes: the next stop's walk, or a checkpoint's quiz */
   wkNextStop: () => { const n = wkNextStop(); wkHush(); if(n && n.kind === 'unit' && n.crs === 'honey'){ state.wkAsk = n.arg; set({ nav: 'walk', screen: 'app' }); wkTop(); } else if(n){ try{ app[n.go](n.arg); }catch(e){} } else app.wkRoad(); },
-  wkRoad: () => { wkHush(); if(state.wkOwn === 'due') app.simpleTab('review'); else if(state.wkOwn) app.openMyLists(); else if(state.simple) app.simpleTab('learn'); else app.openTrail(); },
+  wkRoad: () => { wkHush(); if(state.wkOwn === 'due') app.simpleTab('review'); else if(state.wkOwn) app.openMyLists(); else app.simpleTab('learn'); },
   /* the stop's own page: its whole chapter, its cards, every set and the quiz */
   wkMore: () => { const W = wkRec(); wkHush(); if(W) app.trailUnit(W.uid); }
 });

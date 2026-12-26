@@ -426,7 +426,7 @@
   /* the board takes keys only while it IS the screen, with nothing open over it and nothing typed
      into a field (the top bar's search box sits right above it) */
   function quiet() {
-    try { if (typeof state !== 'undefined' && (state.nav !== 'daily' || state.pinDlg || state.settingsOpen || state.drawerOpen || state.walletOpen || state.famMenu)) return true; } catch (x) {}
+    try { if (typeof state !== 'undefined' && (state.nav !== 'daily' || state.pinDlg || state.settingsOpen || state.walletOpen)) return true; } catch (x) {}
     var a = document.activeElement;
     return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable));
   }

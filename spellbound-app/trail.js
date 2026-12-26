@@ -555,8 +555,8 @@
       const want = Math.max(0, Math.min((stages.length || 1) - 1, (+i || 0) * per));
       const c = active(); if (c) { c.lists = c.lists || {}; c.lists.ultra = c.lists.ultra || { xp: 0 };
         if ((c.lists.ultra.stage || 0) < want) c.lists.ultra.stage = want; }
-      app2.selectList('ultra');
-    } catch (e) { set({ nav: 'coach', screen: 'app' }); } };
+      app2.advJump('ucj');
+    } catch (e) { app2.openTrail(); } };
   /* The Atlas hands its words to Practice — the same records, the same XP, one tap. */
   app2.trailTrain = id => { const u = unit(id) || unit(state.trailUnit); if (!u) return;
     const c = active();
@@ -642,7 +642,6 @@
      option is not offered because there is nothing to open. */
   app2.atlasNext = kind => {
     const id = state.trailReturn || state.trailUnit; if (!id) return;
-    state.coachSession = false;
     if (/^ul\d+$/.test(String(id))) {
       if (kind === 'round') { state.trailReturn = null; app2.ultraTrain(id); return; }
       state.trailReturn = null;
@@ -1021,13 +1020,13 @@
     return `<div style="${RISE(".3s")}max-width:640px;margin:0 auto">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button data-act="trailUnit" data-arg="${escA(u.id)}" style="color:var(--muted);font-weight:700;font-size:13px">← ${esc(u.title.split('—')[0].trim())}</button></div>
       ${wordFlash(ws, state.trailWordIdx || 0, 'trailWordNav', { selfMark: true })}
-      <p style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px">✓ Complete marks it mastered · ⚑ sends it to your Revisions — same as the Word Gym.</p>
+      <p style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px">✓ Complete marks it mastered · ⚑ sends it to your Revisions.</p>
     </div>`;
   }
   function viewQuiz() {
     const c = active(); const q2 = state.tq; if (!q2) return viewMap();
     /* the simple layout (app3-simple.js) goes back to its own road; the classes are what it dresses this quiz by */
-    const out = state.simple ? 'simpleBack' : 'trailBack';
+    const out = 'simpleBack';
     if (q2.over && q2.hero != null) {
       const h = lvCfg().heroes[q2.hero] || {};
       return `<div style="${RISE()}max-width:420px;margin:0 auto;text-align:center">
@@ -1062,7 +1061,7 @@
           <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
             ${!q2.pass && q2.missed.length ? `<button data-act="tqRevise" style="padding:12px 20px;border-radius:12px;background:var(--treasure);color:#3a2c00;font-weight:800;font-size:13.5px">⚑ Revise the missed ones</button>` : ''}
             ${!q2.pass ? `<button class="tq-go" data-act="${state.trailChk ? 'trailChk' : 'trailQuiz'}" ${state.trailChk ? `data-arg="${escA(state.trailChk)}"` : ''} style="padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">Take it again</button>` : ''}
-            <button${q2.pass ? ' class="tq-go"' : ''} data-act="${out}" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? (state.simple ? 'Back to the road →' : 'Back to the Map →') : 'Back'}</button></div>
+            <button${q2.pass ? ' class="tq-go"' : ''} data-act="${out}" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? 'Back to the road →' : 'Back'}</button></div>
         </div></div>`;
     }
     const it = q2.items[q2.i]; const picked = q2.picked;
@@ -1749,9 +1748,7 @@
     const advBoard = expOk ? atlasBoard(c, 'exp') : '';
     state.trailCourse = 'honey';
     _azKey = null;   /* back on the overview: the next region opens as drawn (P3.28) */
-    /* the Word Atlas's sub-nav, Atlas | Gym (owner, 10 Oct 2026: the Word Gym is its second sub-page — app3 atlasSubNav) */
     return `<div style="${RISE()}max-width:980px;margin:0 auto">
-      ${typeof atlasSubNav === 'function' ? atlasSubNav('atlas') : ''}
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
         <span style="font-family:var(--display);font-weight:800;font-size:22px">${esc(T().names.honey)}</span>
         ${circChip(c)}${atlasPills(c)}</div>
@@ -2763,7 +2760,7 @@
         const here = state.nav !== 'trail' ? null : state.trailView === 'act' ? state.trailAct
           : state.trailView === 'ultra' ? 'ultra' + state.ultraAct : null;
         if (here !== key || active() !== c || state.villain || state.treG || state.tq || state.uq || state.pinDlg
-          || state.settingsOpen || state.drawerOpen || state.walletOpen || state.showTiers || state.wordCard) return;
+          || state.settingsOpen || state.walletOpen || state.showTiers || state.wordCard) return;
         state.villain = { w: ambushWord(c, key, returns / AMB_EVERY), typed: '', wrong: 0, tried: '', shown: false }; render();
         setTimeout(() => { try { if (state.villain) say(state.villain.w); } catch (e) {} }, 650);
       } catch (e) {} }, AMB_DELAY);

@@ -31,7 +31,7 @@
    Guard: tests/my-lists.cjs. */
 
 const ML_SHOW = 60;                       /* the form shows a very long list's first words; all of it is kept */
-const mlIc = (n, s, w) => { try{ return iconSVG(n, s || 18, w); }catch(e){ return ''; } };
+const mlIc = (n, s, w) => { try{ return n === 'printer' ? SB_ICON(n, { size: s || 18 }) : iconSVG(n, s || 18, w); }catch(e){ return ''; } };
 const mlBtn = (label, act, arg, ic, aria) => `<button class="sbs-btn" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}${aria ? ` aria-label="${escA(aria)}"` : ''}>${ic ? mlIc(ic) : ''}<span>${esc(label)}</span></button>`;
 const mlGo = (label, act) => `<button class="sbs-go" data-act="${act}">${esc(label)}</button>`;
 const mlWords = (n) => fmtN(n) + (n === 1 ? ' word' : ' words');
@@ -59,6 +59,7 @@ function mlDo(x){ return `<section class="sbs-block ml-do${x.on ? ' sbs-now' : '
 /* its name, as big as its longest word lets it be */
 const mlLen = (L) => Math.max(6, ...L.label.split(' ').map((x) => x.length));
 const mlName = (L) => `<h1 class="sbs-h ml-name" style="--n:${mlLen(L)};--m:${L.label.length > 22 ? 32 : 44}px">${esc(L.label)}</h1>`;
+const mlMore = (from, on) => mlDo({ k: 'more', on, pic: ML_PIC.cards, t: 'More words', s: 'The next ones from ' + listBaseLabel(from), go: state.mlBusy ? 'Getting the words' : 'Start', act: 'mlTake', arg: from });
 function mlPage(c, k, many){ const R = ownPath(c, k), N = R.next, old = R.sets.concat(R.bigs).find((x) => x.id === state.mlSet) || null, X = old || N, n = X.ws ? X.ws.length : 0; let do_ = '', head = '';
   const half = X.ws && !!ownHalf(c, k, X.id);
   if(X.kind === 't'){ const at = !old && R.P.c && R.P.c.id === X.id ? X.ws.findIndex((w) => nkey(w) === R.P.c.k) : 0, seen = old ? state.mlSeen === X.id : X.seen, now = half || seen ? 'test' : 'cards';
@@ -66,8 +67,8 @@ function mlPage(c, k, many){ const R = ownPath(c, k), N = R.next, old = R.sets.c
       ${mlDo({ k: 'test', on: now === 'test', pic: ML_PIC.test, t: 'Test', s: n === 1 ? 'Hear it, then type it' : 'Hear each word and type it', go: half ? 'Carry on' : 'Start', act: 'mlTest', arg: X.id })}</div>`; }
   else if(X.kind === 'f'){ head = mlSpan(X); do_ = `<div class="ml-two one">${mlDo({ k: 'fifty', on: 1, pic: ML_PIC.test, t: 'Test of ' + n, s: half ? 'Go on from the word you stopped at' : 'All mixed up. Stop any time and carry on later', go: half ? 'Carry on' : 'Start', act: 'mlTest', arg: X.id })}</div>`; }
   else { const end = X.kind === 'end', won = end && R.bee && R.bee.won; head = end ? 'All done!' : 'The last one';
-    const on = end && R.L.from && isListUnlocked(R.L.from);   /* the next fifty of the collection it came from is what comes now */
-    do_ = `<div class="ml-two one">${on ? mlDo({ k: 'more', on: 1, pic: ML_PIC.cards, t: 'More words', s: 'The next ones from ' + listBaseLabel(R.L.from), go: state.mlBusy ? 'Getting the words' : 'Start', act: 'mlTake', arg: R.L.from }) : ''}${mlDo({ k: 'bee', on: !on, pic: `<span class="ml-pic ml-mic" aria-hidden="true">${(() => { try{ return avatarSVG(won ? 'trophybee' : 'mic', 96); }catch(e){ return ''; } })()}</span>`, t: end ? (won ? 'You won the bee' : 'The bee is done') : 'The bee', s: end ? 'Go on stage again whenever you like' : 'A full Mock Spelling Bee, and your words come from this list', go: end ? 'Another bee' : 'Go on stage', act: 'mlBee', arg: k })}</div>`; }
+    const more = R.L.from && isListUnlocked(R.L.from), on = end && more;   /* the next fifty of the collection it came from is what comes now; while the bee waits, it is there too */
+    do_ = `<div class="ml-two one">${on ? mlMore(R.L.from, 1) : ''}${mlDo({ k: 'bee', on: !on, pic: `<span class="ml-pic ml-mic" aria-hidden="true">${(() => { try{ return avatarSVG(won ? 'trophybee' : 'mic', 96); }catch(e){ return ''; } })()}</span>`, t: end ? (won ? 'You won the bee' : 'The bee is done') : 'The bee', s: end ? 'Go on stage again whenever you like' : 'A full Mock Spelling Bee, and your words come from this list', go: end ? 'Another bee' : 'Go on stage', act: 'mlBee', arg: k })}${more && !on ? mlMore(R.L.from) : ''}</div>`; }
   /* what is done, in the order it was done: a set or a fifty opens again */
   const pos = (x) => x.to + (x.kind === 'f' ? .5 : 0), done = R.sets.concat(R.bigs).sort((a, b) => pos(a) - pos(b));
   const chip = (x) => `<button class="sbs-chip ml-set" data-act="mlSet" data-arg="${x.id}" aria-pressed="${!!old && old.id === x.id}" aria-label="${escA((x.kind === 'f' ? 'Test of ' + x.n + ', w' : 'W') + mlSpan(x).slice(1) + ', ' + x.r + ' of ' + x.n + ' right. Open it again')}">${mlIc('check', 17, 2.8)}<span>${x.kind === 'f' ? 'Test of ' + x.ws.length : x.from === x.to ? x.from : x.from + ' to ' + x.to}</span></button>`;
@@ -350,14 +351,12 @@ Object.assign(app, {
   /* 'all' the ready-made lists, a group's key that group, nothing: back to where the page was opened from */
   mlReady: (g) => { const voc = state.mlVoc && !g; state.mlReady = g || ''; if(voc){ state.mlVoc = 0; return app.openVocab(); } set({ nav: 'mylists', screen: 'app' }); mlTop(); },
   /* one of them, taken: the list of it she has not finished, or a new one of its next fifty */
-  mlTake: (key) => { const c0 = active(); if(!c0 || !key) return; if(!isListUnlocked(key)) return app.lockedList(key);
+  mlTake: (key) => { const c0 = active(); if(!c0 || !key) return; if(!isListUnlocked(key)) return openUpsell('lists', listLabel(key));
     if(state.mlVoc){ state.mlVoc = 0; state.mlReady = ''; return app.vocSelectList(key); }
     if(!state.mlBusy) set({ mlBusy: key }); lazyNeed(['lists', 'themes'], () => { const c = active(); if(c !== c0 || state.mlBusy !== key) return; state.mlBusy = '';
-      const open = mlFrom(c, key).find((k) => ownPath(c, k).next.kind !== 'end'); if(open) return app.openMyLists(open);
+      const open = mlFrom(c, key).find((k) => ownPath(c, k).next.ws); if(open) return app.openMyLists(open);
       const ws = mlDraw(c, key); if(!ws.length){ render(); flash('You have had every word in it'); return; }
       const k = ownSave(c, null, listBaseLabel(key), ws); c.builtLists[k].from = key; if(isThemeKey(key)) (c.pinnedLists || (c.pinnedLists = {}))[key] = 1; save(); try{ sfx('win'); }catch(e){} app.openMyLists(k); flash('“' + c.builtLists[k].label + '” is in My lists'); }); },
-  /* a list that comes with the plan says so where it stands */
-  lockedList: (key) => { if(isListUnlocked(key)) return app.selectList(key); openUpsell('lists', listLabel(key)); },
   mlPrint: () => { const k = mlKey(active()); set({ mlPrn: state.mlPrn === k ? null : k }); },
   mlPrnSet: (a) => { const p = mlPrn(), [g, v] = String(a).split(':'); if(g === 'inc') p.inc[v] = p.inc[v] ? 0 : 1; else if(g === 'small') p.small = p.small ? 0 : 1; else p[g] = v; if(p.fmt === 'quiz' && !p.inc.d && !p.inc.s) p.inc.d = 1; render(); },
   mlPrintGo: () => { const c = active(), k = mlKey(c), L = k && ownList(c, k); if(!L) return; try{ const w = window.open('', '_blank'); if(!w){ flash('Allow pop-ups to print'); return; }
@@ -380,8 +379,8 @@ Object.assign(app, {
   mlAsk: (k) => set({ mlAsk: k }),
   mlKeep: () => set({ mlAsk: null }),
   /* the list goes; what the child learned with it (their mastery, their misses, the level it earned in c.lists) stays */
-  mlDrop: (k) => { const c = active(), L = (c.builtLists || {})[k]; if(!L || state.mlAsk !== k) return; delete c.builtLists[k]; if(c.pinnedLists) delete c.pinnedLists[k];
-    if(c.activeList === k){ c.activeList = 'journey'; state.sessionListKey = null; } if(c.lwalk && c.lwalk.list === k) delete c.lwalk;
+  mlDrop: (k) => { const c = active(), L = (c.builtLists || {})[k]; if(!L || state.mlAsk !== k) return; delete c.builtLists[k]; if(c.pinnedLists){ delete c.pinnedLists[k]; if(L.from && !mlFrom(c, L.from).length) delete c.pinnedLists[L.from]; }   /* a theme is one of "My themes" while a list of it is */
+    if(c.lwalk && c.lwalk.list === k) delete c.lwalk;
     save(); set({ mlAsk: null, mlOpen: null, mlSet: null, mlSee: 0 }); mlTop(); flash('“' + L.label + '” is removed'); },
   /* the List Builder; the frame's X and the list it makes both come back here */
   mlPick: () => { app.openBuilder(); set({ mlBld: 1 }); mlTop(); }

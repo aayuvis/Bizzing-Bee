@@ -647,8 +647,7 @@
   /* after each paint: the shared miss cards (SGUI.missQ / SGUI.miss) go into their hosts */
   function fit() { try { const st = document.querySelector('#root .qz-stage'); if (!st) return;
       const r = st.getBoundingClientRect(); const z = st.offsetHeight ? r.height / st.offsetHeight : 1;
-      const bar = document.querySelector('.sb-tabbar'); const br = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null;
-      const bottom = (br && br.height && br.top < innerHeight) ? br.top : innerHeight;
+      const bottom = innerHeight;
       const top = r.top + (window.scrollY || 0);   // where it sits with the page at the top
       const h = Math.max(380, Math.floor((bottom - top - 10) / (z || 1)));
       if (st.classList.contains('qz-hubst')) { st.style.minHeight = h + 'px'; return; }
@@ -677,7 +676,7 @@
   /* ---- keys: 1–4 pick (1–9 a square), Enter continues — never while a sheet or the PIN is up ---- */
   function onKey(e) { try {
     if (!state || state.nav !== 'lore' || state.screen !== 'app') return;
-    if (state.settingsOpen || state.pinDlg || state.drawerOpen || state.walletOpen) return;
+    if (state.settingsOpen || state.pinDlg || state.walletOpen) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const g = G(); if (!g || !g.mode) return;
     const t = e.target; const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);

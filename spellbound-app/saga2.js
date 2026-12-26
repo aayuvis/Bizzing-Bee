@@ -751,7 +751,7 @@
   /* where the child is in a round: one block a question, filled as they go. Drawn, not written: the count is in its label. */
   SGUI.prog=function(i, n, label){ i=Math.max(0,i|0); n=Math.max(1,n|0); if(n>20) return '<div class="sg-prog bar" role="img" aria-label="'+esc2(label||(i+' of '+n))+'"><i style="width:'+Math.round(100*Math.min(1,i/n))+'%"></i></div>';
     return '<div class="sg-prog" role="img" aria-label="'+esc2(label||(Math.min(n,i+1)+' of '+n))+'">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?'d':k===i?'n':'')+'"></i>').join('')+'</div>'; };
-  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ try{ if(state.simple && app.simpleBack) return app.simpleBack(); }catch(e){} app.openGames(); };
+  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ app.simpleBack(); };
   SGUI.stage=function(o){ o=o||{}; const hud=o.hud||{};
     const side=(x,cls)=>'<div class="sg-st-side '+cls+'">'+(x==null||x===''?'':'<div class="sg-st-stat sg-panel">'+x+'</div>')+'</div>';
     const look=o.look||lookOf(o.name||o.plate);
@@ -762,10 +762,8 @@
   function stageFit(){ try{
     const st=document.querySelectorAll('.sb-stage'); if(!st.length) return;
     const root=document.getElementById('root'); const z=root?(parseFloat(getComputedStyle(root).zoom)||1):1;
-    const top=Math.max(0,...[...document.querySelectorAll('.sb-header-sticky,.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
-    const tb=document.querySelector('.sb-tabbar'); let bot=0;
-    if(tb&&getComputedStyle(tb).display!=='none'){ const r=tb.getBoundingClientRect(); if(r.height) bot=Math.max(0,innerHeight-r.top); }
-    st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom=(bot/z).toFixed(2)+'px'; });
+    const top=Math.max(0,...[...document.querySelectorAll('.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
+    st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom='0px'; });
     document.documentElement.classList.add('sb-stage-on');
   }catch(e){} }
   SGUI.stageFit=stageFit;
@@ -773,11 +771,10 @@
     const root=document.getElementById('root'); if(!root) return;
     const fitNow=()=>{ if(!document.querySelector('.sb-stage')) document.documentElement.classList.remove('sb-stage-on'); else stageFit(); };
     let raf=0; const kick=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; fitNow(); }); };
-    /* A render replaces #root's children, and the new stage is drawn at its CSS default (top 64px, bottom 0 — under
-       the phone's tab bar) until it is fitted. Fit it in the observer's own callback, the microtask right after the
+    /* A render replaces #root's children, and the new stage is drawn at its CSS default (top 64px, bottom 0) until it is fitted. Fit it in the observer's own callback, the microtask right after the
        render, not a frame later: anything that measures the stage between the render and the next frame (a test, a
-       game's own layout) saw it over the tab bar. Chrome 158 put mockbee-stage's pixel check in that gap every time
-       ("pure white 7.3%" was the tab bar). Resizes still wait for a frame. */
+       game's own layout) saw it in the wrong place. Chrome 158 put mockbee-stage's pixel check in that gap every time.
+       Resizes still wait for a frame. */
     new MutationObserver(fitNow).observe(root,{childList:true});
     addEventListener('resize',kick); kick();
   }catch(e){} })();

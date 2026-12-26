@@ -154,22 +154,20 @@ function badgeArtSVG(kind, size, won){
 /* The Streak Freeze is retired with the streak: it was the one artifact that protected a
    thing that should not exist. c.freezes stays in old saves and is read by nothing. */
 const artCount = (c,k) => (((c.pow||{})[k])||0);
-function listProgress(c,key){ return levelFromXp(getList(c,key).xp||0); }
 /* HELP — one page, plain words, the family glossary (standard §21). */
 function viewHelp(){ const q=(h,b)=>`<details class="sb-card bz-help"><summary>${h}</summary><p>${b}</p></details>`;
   return `<div style="max-width:720px;margin:0 auto">${pageHead('Help','','',null,'goHome','Home',null,iconSVG('help',20,2.2))}
-    ${state.simple?q('What do I do first?','Open Today and tap the honey button. It is always your next step: the swipe cards, then Today\'s ten, then the next stop on your road.')
-      :q('What is Continue?','The big button on Home. It always takes you to the next stop on your journey across the Word Atlas — the exact place you left off.')}
-    ${state.simple?q('How do I practise my own spelling words?','Tap My lists at the top of Learn and type or paste your words. They come ten at a time: cards to swipe, then a test. After every fifty words there is a test of 50, and at the end of the list a full spelling bee.'):''}
-    ${state.simple?q('Where are the games and the books?','On Explore, with the Library and the word finder. Your worlds, avatars, medals and the Shop are on Me.'):''}
-    ${q('How do I earn Bizzing coins?','A right answer pays 1, a finished round 5, a contest 10, and a Stage you have mastered 20 — up to 100 a day in Bizzing Bee. Coins never come from time, logins or luck. The same wallet works in every Bizzing app.')}
+    ${q('What do I do first?','Open Today and tap the honey button. It is always your next step: the swipe cards, then Today\'s ten, then the next stop on your road.')}
+    ${q('How do I practise my own spelling words?','Tap My lists at the top of Learn and type or paste your words. They come ten at a time: cards to swipe, then a test. After every fifty words there is a test of 50, and at the end of the list a full spelling bee. Ready-made lists are there too, and any list can be printed.')}
+    ${q('Where are the games and the books?','On Explore, with the Library. Your worlds, avatars, medals and the Shop are on Me.')}
+    ${q('How do I earn Bizzing coins?','A right answer pays 1, a finished round 5, a contest 10, and a whole stage of bee words mastered 20 — up to 100 a day in Bizzing Bee. Coins never come from time, logins or luck. The same wallet works in every Bizzing app.')}
     ${q('What can coins buy?','Looks, in the Shop: avatars, worlds, frames, name plates, backgrounds, and paint and trails for your Grand Prix kart, each at a fixed price that is printed on it. Coins never buy words, lessons, stops, games or levels, and they are never real money.')}
     ${q('What are worlds?','A world repaints the whole app and brings its own music and avatar packs. Bizzing Bee and Galaxy are open to everyone; the other six open for 240 coins each, or with the family plan.')}
     ${q('What do Common, Rare, Epic and Legendary mean?','Commons are free for everyone. Rares cost 120 coins and Epics 250 once their world is open. A Legendary costs 500 and first asks you to reach a learning milestone, which its card names.')}
     ${q('When is a word mastered?','When you spell it right on two different days. A word comes back for a check later, and if it slips it is simply practised again.')}
-    ${q('How do I look up a word?',(state.simple?'Tap the search button at the top of any tab and type it':'Type it into the search bar at the top')+': find any of '+countTxt('library')+' words, hear it and read its card. While a word is being tested, search waits — it could give the spelling away.')}
+    ${q('How do I look up a word?','Tap the search button at the top of any tab and type it: find any of '+countTxt('library')+' words, hear it and read its card. While a word is being tested, search waits — it could give the spelling away.')}
     ${q('What are Medals?','Medals record what you did — stops finished, traps beaten, words mastered. Each one says exactly what earned it.')}
-    ${q('Who are the Grown-ups?',(state.simple?'Grown-ups, on the Me tab, opens':'The lock at the top opens')+' the grown-ups area behind a 4-digit PIN: the report card, the plan, backup and erase. The PIN keeps little hands out; it is not a bank lock.')}
+    ${q('Who are the Grown-ups?','Grown-ups, on the Me tab, opens the grown-ups area behind a 4-digit PIN: the report card, the plan, backup and erase. The PIN keeps little hands out; it is not a bank lock.')}
   </div>`; }
 /* The plan decides WHICH avatar packs exist for you; coins decide when you open them.
    Packs beyond your plan's allowance are not for sale at any price — they come with the
@@ -268,13 +266,11 @@ function worldsShopHTML(c){ c=c||active();
    the trail. Bought through shopBuy → spendCoins (the family wallet) at the printed price, worn at once, worn again or
    taken off here. A milestone trail shows its milestone (a learning lock), never a price. Extras = your card;
    Grand Prix = your kart. */
-const SHOP_SEC={ frame:['Frames','A ring round your avatar: at the top of the screen, on Home and on your card.'],
-  plate:['Name plates','Your name sits on it: on Home, in the menu and on your card.'],
-  bg:['Backgrounds','Behind your card: on Home, in the menu and here.'],
+const SHOP_SEC={ frame:['Frames','A ring round your avatar, on Me and on your card.'],
+  plate:['Name plates','Your name sits on it, on Me and on your card.'],
+  bg:['Backgrounds','Behind your avatar, on Me and on your card.'],
   kart:['Kart paint','Your Grand Prix kart wears it in every race. Paint is a look: every kart drives the same.'],
   trail:['Trails','The puffs behind your kart in every race.'] };
-/* the same three looks in the five-tab layout, which has no top bar and no menu */
-const SHOP_SIMPLE={ frame:'A ring round your avatar, on Me and on your card.', plate:'Your name sits on it, on Me and on your card.', bg:'Behind your avatar, on Me and on your card.' };
 function lookLabel(it,cap){ const n=it.name;
   const t=it.k==='frame'?'the '+n+' frame':it.k==='plate'?'the '+n+' name plate':it.k==='bg'?'the '+n+' background':it.k==='kart'?n+' kart paint':'the '+n+' trail';
   return cap?t.charAt(0).toUpperCase()+t.slice(1):t; }
@@ -295,7 +291,7 @@ function lookCard(it,c){ const own=shopOwns(c,it), w=shopWorn(c,it.k), on=own&&!
   else if(it.ms) act=lockChip('learn',it.ms.txt);
   else act=`<button data-act="${fr?'buyFrame':'buyItem'}" data-arg="${fr?it.id:key}" class="bz-btn buy">${coinIc(13)} ${it.price} coins</button>`;
   return `<div class="bz-fcard" data-look="${key}"${fr?` data-frame="${it.id}"`:''}>${lookPrev(it,c)}<b>${esc(it.name)}</b><span class="bz-row-s">${esc(it.about||'')}</span>${act}</div>`; }
-function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="bz-sub">${esc(SHOP_SEC[k][0])}</h3><p class="bz-row-s bz-looksec-p">${esc((state.simple&&SHOP_SIMPLE[k])||SHOP_SEC[k][1])}</p>
+function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="bz-sub">${esc(SHOP_SEC[k][0])}</h3><p class="bz-row-s bz-looksec-p">${esc(SHOP_SEC[k][1])}</p>
     <div class="bz-frames">${SHOP_ITEMS.filter(x=>x.k===k).map(it=>lookCard(it,c)).join('')}</div></section>`).join(''); }
 function extrasShopHTML(c){ c=c||active(); return meCardHTML(c)+lookSecs(c,['frame','plate','bg']); }
 function raceShopHTML(c){ c=c||active();
@@ -346,7 +342,6 @@ const MEDAL_GROUP={
   'Learning':         { s:()=>'M50 3C53 3 55 4 57 6L94 43C96 45 97 47 97 50 97 53 96 55 94 57L57 94C55 96 53 97 50 97 47 97 45 96 43 94L6 57C4 55 3 53 3 50 3 47 4 45 6 43L43 6C45 4 47 3 50 3Z', c:['#9BE3D0','#13A892'], rb:['#13A892','#FFD86E'] },
   'Explorer':         { s:()=>'M50 12a40 40 0 1 1 0 80a40 40 0 1 1 0-80ZM44 2H56V14H44Z', c:['#A9D8F5','#2E8FB8'], rb:['#2E8FB8','#F0B429'], cy:52, globe:1 },
   'Typing':           { s:()=>'M24 8H76C85 8 92 15 92 24V76C92 85 85 92 76 92H24C15 92 8 85 8 76V24C8 15 15 8 24 8Z', c:['#8C98AE','#3B4558'], rb:['#3B4558','#36D1FF'], key:1 },
-  'Trivia':           { s:()=>'M50 6C75 6 94 23 94 45 94 67 75 84 50 84 44 84 38 83 33 81L12 94 19 74C10 66 6 56 6 45 6 23 25 6 50 6Z', c:['#F5A3D4','#B8327E'], rb:['#B8327E','#FFD24D'], cy:45 },
   'Vocabulary':       { s:()=>'M16 4H84V96L50 76 16 96Z', c:['#B4B8FF','#4A3FB0'], rb:['#4A3FB0','#FFC83D'], cy:42 },
 };
 const MEDAL_METAL=[['#F3C49A','#A9652C'],['#F4F6FA','#9AA3B2'],['#FFF0A8','#D99A1C'],['#E8FBFF','#7FB6D6']];   /* bronze, silver, gold, platinum */
@@ -394,7 +389,7 @@ function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'
        price, and a zero card reads as "not yet" instead of "not paid for". */
     // Stage-ups are per LIST (gainXp), so the countdown reads the list being trained —
     // and goes quiet at the free-plan level cap, where no stage-up can fire.
-    const _lk=activeListKey(); const _lp=listProgress(c,_lk);
+    const _lp=levelFromXp(getList(c,activeListKey()).xp||0);
     const _capped=!state.premium && _lp.level>=levelCap();
     const _left=Math.max(1,(_lp.need||1)-(_lp.into||0));
     const inv=ART_DEFS.map(it=>{ const own=artCount(c,it.k);
@@ -404,7 +399,7 @@ function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'
           <div style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:3px">${it.how}</div></div>
         <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:900;font-size:14px;color:${own?'var(--good)':'var(--muted)'};white-space:nowrap">× ${own}</span></div>`; }).join('');
     const artCard=`<div class="sb-card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;gap:9px;margin-bottom:4px"><span class="sb-ct" style="font-size:15px">Artifacts</span><span class="sb-cn">won by playing, never bought</span></div>
-      <p class="sb-cn" style="margin:0 0 12px;line-height:1.5">An edge in a game is something you earn in one. Stage up any list and you win a game artifact${_capped?' — you\'re at the free level cap, so Premium reopens these.':` — <b style="color:var(--text)">${_left} more right ${_left===1?'word':'words'}</b> in ${esc(listLabel(_lk))} wins the next one.`}</p>
+      <p class="sb-cn" style="margin:0 0 12px;line-height:1.5">An edge in a game is something you earn in one. Spell words right and you win one${_capped?'. The next ones come with the family plan.':` — <b style="color:var(--text)">${_left} more right ${_left===1?'word':'words'}</b> wins the next.`}</p>
       ${inv}</div>`;
     const B=badgeDefs(); const won=B.filter(b=>b.done).length;
     const groups=[...new Set(B.map(b=>b.g))];
@@ -450,10 +445,10 @@ function viewEvolution(){ const S=state; const c=active(); ensureLists(c); const
     </div>
     <div class="sb-card" style="margin-bottom:14px">
       <div class="sb-ct" style="font-size:15px;margin-bottom:6px">How your bee evolves</div>
-      <div class="sb-cs" style="line-height:1.6">Every word you spell right — in the Word Gym, the Arcade, Concepts, anywhere — moves your bee one step along. The count only grows; nothing takes it away.<br>Bizzing coins 🪙 are different: they come from learning too, and you <i>spend</i> them on looks like a Rare avatar. They never buy a level, and spending them never costs you a step.</div>
+      <div class="sb-cs" style="line-height:1.6">Every word you spell right — on your road, in your lists, in a game, anywhere — moves your bee one step along. The count only grows; nothing takes it away.<br>Bizzing coins 🪙 are different: they come from learning too, and you <i>spend</i> them on looks like a Rare avatar. They never buy a level, and spending them never costs you a step.</div>
     </div>
     ${(theme==='spellbound')?`<div class="sb-card" style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span style="font-size:26px;flex-shrink:0">👑</span><span class="sb-cs"><b style="color:var(--text)">Why a Queen at the top?</b> Every hive is ruled by its Queen — the strongest, most protected bee alive. Reaching her means you outgrew every other bee in the hive.</span></div>`:''}
-    ${beeEmpty('happy','Ten forms, one bee. Practise anywhere — the Word Gym, the Arcade, Concepts — and every right word feeds the same evolution.')}
+    ${beeEmpty('happy','Ten forms, one bee. Practise anywhere — your road, your lists, a game — and every right word feeds the same evolution.')}
   </div>`;
 }
 // Printable avatar collectible cards (Collection) — the trump-card front only, 4 per page,

@@ -702,8 +702,7 @@
       if (EL.querySelector('.sb-stage')) { if (host.style.height) host.style.height = ''; return; }
       const r = host.getBoundingClientRect();
       const rootEl = document.getElementById('root'); const z = parseFloat(getComputedStyle(rootEl).zoom) || 1;
-      const bar = document.querySelector('nav.sb-tabbar'); const bb = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
-      const bottom = (bb && bb.height > 0 && bb.top < innerHeight) ? bb.top : innerHeight;
+      const bottom = innerHeight;
       const top = r.top + (W.scrollY || 0) - (W.scrollY || 0);
       const h = Math.max(360, Math.floor((bottom - top - 8) / z));
       if (Math.abs((parseFloat(host.style.height) || 0) - h) > 1) host.style.height = h + 'px';

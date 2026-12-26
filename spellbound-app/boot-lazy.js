@@ -192,14 +192,14 @@
        two or more of them share and runs first (DEPS). CLAUDE.md "Road to 4.5, P1 — the app3 split" has the map. */
     scrShared: 'app3-shared.js',
     scrLib: 'app3-library.js',     // the Library's screens and pop-ups
-    scrGym: 'app3-gym.js',         // the Word Gym, the drill, revisions, traps, the coach desk, the first word
+    scrGym: 'app3-gym.js',         // the drill, revisions, traps, the coach desk, the first word
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
     scrSimple: 'app3-simple.js',   // the five-tab layout every child opens (index.html preloads it for a returning speller)
-    scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
-    scrLists: 'app3-lists.js',     // Bee Simple's My lists: a child's own word lists (#/mylists)
-    scrSwipe: 'app3-swipe.js',     // Bee Simple's swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
-    scrSimCoach: 'app3-simcoach.js',   // Bee Simple's Coach: the pill beside Revise
+    scrWalk: 'app3-walk.js',       // the walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
+    scrLists: 'app3-lists.js',     // My lists: a child's own word lists (#/mylists)
+    scrSwipe: 'app3-swipe.js',     // the swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
+    scrSimCoach: 'app3-simcoach.js',   // the Review tab's Coach: the pill beside Revise
     scrMe: 'app3-me.js',           // the Collection, the Shop, Evolution, the wallet sheet, Help
     scrTools: 'app3-tools.js',     // the grown-up's testing tools
     /* THE BEE CIRCUIT (circuit/BEE-CIRCUIT.md §3.2): the season's lines, GENERATED from circuit/script.json by
@@ -550,7 +550,7 @@
          Atlas data that used to come first, FIRST, is not needed by a first screen since P1.13 step 3:
          see below). A screen
          that needs a file before then asks for it at its door with need(), as they all
-         already do (setNav, startTrain, openCoach, the reader, the Atlas…).
+         already do (setNav, startTrain, the reader, the Atlas…).
        · on a data-saver connection (Save-Data / navigator.connection.saveData) the queue
          never runs on its own at all: files arrive only when a screen asks for them.
      need() is unaffected — it loads what it is asked for, immediately, either way. */
@@ -579,7 +579,7 @@
      about it. Deferred scripts have all run by DOMContentLoaded, so `app` (a top-level
      const in app3.js — a bare name, not window.app) exists by then. A tap that arrives
      before the code does simply runs when it lands. */
-  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', dbgSaga: 'arcade', openLore: 'quizhubs',
+  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', openLore: 'quizhubs',
     /* P1.13: the screens whose code or data left the boot list wait for it at their door */
     openVoiceTest: 'voicetest',
     openAdvanced: 'advCode', advJump: 'advCode', advGo: 'advCode', advConcept: 'advCode', arcAdvDict: 'advCode' };
