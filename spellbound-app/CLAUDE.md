@@ -207,7 +207,8 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser; `ONLY=<part>`; it
   showed four games as they were before their redesign, under those words.
 - **A NEW SHELL PIECE OWES FIVE LISTS** (found by running the browser suite on this layout, 23 Dec):
   - an action of the shell that reads no word goes in **`WORDLESS`** (app3.js): the five tabs, a region, the X and Search were not there, so a child's
-    first tap on a cold phone stood behind the full-screen loader until the word file had landed;
+    first tap on a cold phone stood behind the full-screen loader until the word file had landed. (Settings' switches, Me's worlds, Review's pills and the whole Shop were
+    still missing until 25 Dec 2026: `tests/cold-shell.cjs` holds the word file back and taps every control of those pages);
   - a nav or a tab goes in **music.js `want()`** (Review is silent, Explore plays the games' tune, Learn its world's, Today and Me Home's; `QUIET` holds the walk,
     the swipe cards and My lists);
   - a bar goes in **the Teacher's Corner's print rule** (app3-teach.js): the printed homework carried the X and the page's colour;
