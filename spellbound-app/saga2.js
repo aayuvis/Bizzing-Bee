@@ -2483,7 +2483,7 @@
     const ask=(o)=>{ try{ (window.nextWords(c,n+seen.size+4,Object.assign({purpose:'gate',key:'beeGrandPrix'},o))||[]).forEach(w=>{ if(out.length<n) take(w); }); }catch(e){} };
     if(typeof window.nextWords==='function'){ if(org){ ask({origin:org.re}); if(out.length<n) ask({origin:org.re,tier:1}); } ask({}); }
     else pool(n*2).forEach(w=>{ if(out.length<n) take(w); });   /* only before the foundations load */
-    return out; }
+    try{ voiceReady(out); }catch(e){} return out; }
   W().SB_GP.drawWords=gpDrawWords;
   let gpKill=null;                     // stops the race that is running now (see the engine's return)
   /* A MISS HOLDS (§2.4, GP8): the engine kit's miss card — the child's letters against the word,
@@ -4364,7 +4364,7 @@
         .filter(w=>w&&/^[a-z]+$/i.test(w.w||'')&&w.w.length>=minLen&&w.w.length<=maxLen); }catch(e){ out=[]; }
       if(out.length<n){ const seen=new Set(out.map(w=>String(w.w).toLowerCase()));
         fillWords(n+4, minLen, maxLen).forEach(w=>{ const k=String(w.w).toLowerCase(); if(out.length<n && !seen.has(k)){ seen.add(k); out.push(w); } }); }
-      return out.slice(0,n); },
+      out=out.slice(0,n); try{ voiceReady(out); }catch(e){} return out; },
     /* mixed lengths inside a level: short and long alternate (presentation only) */
     mix(ws){ const s=ws.slice().sort((a,b)=>a.w.length-b.w.length), out=[]; let i=0, j=s.length-1, lo=true;
       while(i<=j){ out.push(lo?s[i++]:s[j--]); lo=!lo; } return out; },

@@ -1,11 +1,12 @@
 /* ============================================================
    Bizzing Bee — DAILY BEE (games spec §5.2, 4 Oct 2026). In for Daily Buzz.
 
-   One word a day, SPOKEN, never shown. The child types guesses of the same length and every
+   A GUESSING GAME (owner, 25 Dec 2026: "in the daily bee dont say the word... its a guessing game"). One word a day,
+   never shown and never said while it is being guessed: no Hear button, no Slowly. The child types guesses of the same length and every
    letter comes back with a SHAPE as well as a colour — ● right place · ◐ in the word ·
-   ○ not in it — six tries, and it ALWAYS ends with the word: said again, its meaning, its
+   ○ not in it — six tries, and it ALWAYS ends with the word: said once, its meaning, its
    origin, a sentence, and "Add to revision" when it got away. Daily Buzz drew five blank
-   squares over a list of 300 fixed words and never said the word at all; this one teaches it.
+   squares over a list of 300 fixed words and never said the word at all; this one says and teaches it at the end.
 
    THE WORD is deterministic per date AND band: the foundations' nextWords(child, n, {purpose:'daily'})
    (the same list for every child of an age band on a date, never touching the 150-word window), read
@@ -64,10 +65,8 @@
     + '.db-key{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px;font:700 14px/1.3 var(--sans);color:var(--gi,var(--text))}'
     + '.db-key span{display:inline-flex;align-items:center;gap:5px}'
     /* the level, hear it (the big round one in the middle), slowly: at the foot of the play area, right above the keys */
-    + '.db-acts{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin:12px auto 4px;width:100%;max-width:560px;flex:none}'
-    + '.db-acts>:first-child{justify-self:end}.db-acts>:last-child{justify-self:start}'
+    + '.db-acts{display:grid;justify-items:center;align-items:center;gap:14px;margin:12px auto 4px;width:100%;max-width:560px;flex:none}'
     + '.db-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 18px;border:0;border-radius:24px;box-sizing:border-box;font:800 16px/1.15 var(--sans);color:var(--gi,var(--text));background:var(--soft);cursor:pointer}'
-    + '.db-b.go{width:68px;height:68px;padding:0;border-radius:50%;background:var(--sg-grain),var(--block);color:var(--text);box-shadow:0 6px 0 var(--edge)}'
     + '.db-b:active{transform:translateY(3px)}.db-b[disabled]{opacity:.7;cursor:default}.db-b svg{flex:none}'
     + '.db-pal{position:absolute;right:0;bottom:4px;height:min(300px,46%);pointer-events:none;display:none}.db-pal .sg-hero{height:100%;width:auto}'
     + '@container sgstage (min-width:1000px){.db-pal{display:block}}'
@@ -195,7 +194,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ico(n, sz) { try { if (typeof iconSVG === 'function') return iconSVG(n, sz || 18); } catch (e) {} return ''; }
-  function sayWord(w, slow) { try { if (typeof deviceSpeak === 'function') deviceSpeak(w, slow ? 0.55 : 0.9); else if (typeof say === 'function') say(w); } catch (e) {} }
+  function sayWord(w) { try { if (typeof deviceSpeak === 'function') deviceSpeak(w, 0.9); else if (typeof say === 'function') say(w); } catch (e) {} }
   function live(t) { try { if (t && window.SB_LIVE) SB_LIVE.say([t]); } catch (e) {} }
   function dateLabel() { try { return new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return today(); } }
   function levelChip() {
@@ -265,11 +264,10 @@
     if (!k || !k.line || k.k === 'letters') return '';
     return '<div class="db-fact"><b>Next time</b>' + esc((k.label ? k.label + ': ' : '') + k.line) + '</div>';
   }
-  /* while the word is being found: the level, hear it, slowly. When the day is over: hear it, keep it, and out */
+  /* while the word is being guessed: the level, and no way to hear it. When the day is over: hear it, keep it, and out */
   function actsHtml(D) {
     if (D.over) return '';
-    return '<div class="db-acts"><span>' + levelChip() + '</span><button type="button" class="db-b go" data-db="hear" aria-label="Hear it again">' + ico('volume', 30) + '</button>'
-      + '<button type="button" class="db-b" data-db="slow" aria-label="Hear it slowly">' + (typeof tortoiseSVG === 'function' ? tortoiseSVG(20) : '') + 'Slowly</button></div>';
+    return '<div class="db-acts"><span>' + levelChip() + '</span></div>';
   }
   function endCtl(D) {
     var rev = D.won ? '' : D.rev ? '<button type="button" class="sg-btn alt" data-db="rev" disabled>Added to revision</button>' : '<button type="button" class="sg-btn alt" data-db="rev">Add to revision</button>';
@@ -294,23 +292,22 @@
     var w = recOf(c, D), n = D.word.length;
     if (curDay !== D.day + '|' + D.word) { curDay = D.day + '|' + D.word; cur = ''; msgT = ''; }
     if (D.over) cur = '';
-    var intro = n + ' letters. Listen, then type your first try.';
+    var intro = n + ' letters. Type your first guess.';
     var msg = D.over ? '' : (msgT || (D.g.length ? '' : intro));
     var play = '<div class="db-play">' + (D.over ? endHtml(D, w, n)
       : '<div class="db-msg" id="db-msg" data-live-prompt="' + esc(msg) + '">' + esc(msg) + '</div>' + boardHtml(D, n, false)
         + '<div class="db-key" aria-hidden="true"><span>' + SHAPE.hit + ' right place</span><span>' + SHAPE.near + ' in the word</span><span>' + SHAPE.miss + ' not in it</span></div>')
       + actsHtml(D) + (D.over ? '' : '<div class="db-pal" aria-hidden="true">' + (SGUI.hero ? SGUI.hero('daily') : '') + '</div>') + '</div>';
-    /* "Hear it again" sits right above the keys, at the foot of the play area, so on a phone the keys
-       alone are the controls row and it stays in the bottom 38% of the stage */
+    /* the level sits right above the keys, at the foot of the play area, so on a phone the keys alone are the
+       controls row and it stays in the bottom 38% of the stage */
     var controls = D.over ? endCtl(D) : '<div class="db-kb" id="db-kb"></div>';
     host.innerHTML = '<div class="db-wrap">' + stage({ cls: D.over ? (D.won ? 'is-right' : 'sg-end') : '', hud: hudFor(D), play: play, controls: controls }) + '</div>';
     flipRow = -1; shakeRow = false;
     wire(); keyboard(D); fit(); requestAnimationFrame(function () { if (host && host.isConnected) fit(); });
-    /* the word is said when the board first appears after a tap, and once more at the end */
+    /* the word is said once, at the end, and never before it */
     var sayKey = D.day + '|' + D.word + '|' + (D.over ? 'end' : 'play');
-    var tapped = false; try { tapped = !!state.dbeeSpeak; } catch (e) {}
-    if (spoke !== sayKey && (tapped || D.over && spoke)) { spoke = sayKey; try { state.dbeeSpeak = 0; } catch (e) {} sayWord(D.word); }
-    else if (!spoke) spoke = sayKey;
+    if (D.over && spoke && spoke !== sayKey) { spoke = sayKey; sayWord(D.word); }
+    else spoke = sayKey;
     try { if (typeof liveScan === 'function') liveScan(host); } catch (e) {}
   }
   var IC_TRY = '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 2.6l6.4 3.7v7.4L10 17.4l-6.4-3.7V6.3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10 6.8l2.8 1.6v3.2L10 13.2l-2.8-1.6V8.4z" fill="currentColor"/></svg>';
@@ -371,8 +368,7 @@
     var c = kid(); var D = c ? rec(c) : null;
     if (a === 'back') { try { app.openGames(); } catch (e) {} return; }
     if (!D || !D.word) return;
-    if (a === 'hear') return sayWord(D.word);
-    if (a === 'slow') return sayWord(D.word, true);
+    if (a === 'hear') { if (D.over) sayWord(D.word); return; }
     if (a === 'rev' && D.over && !D.won && !D.rev) { try { addMiss(recOf(c, D), 'mark'); } catch (e) {} D.rev = 1; try { save(); } catch (e) {} live('Added to your revision pile.'); return draw(); }
     if (a === 'up' && D.lvr && D.lvr.up) { try { SB_LEVEL.set(KEY, D.lvr.up); } catch (e) {} D.lvr.up = ''; try { save(); } catch (e) {} return draw(); }
   }
@@ -417,7 +413,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target, k = e.key;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-    /* Enter on a focused control (Back, a tab, Hear it again) presses that control, not the word */
+    /* Enter on a focused control (Back, a tab, the level) presses that control, not the word */
     if (k === 'Enter' && t && t.closest && t.closest('button,a,[role="button"]')) return;
     if (/^[a-zA-Z]$/.test(k)) input(k.toLowerCase(), 'phys');
     else if (k === 'Backspace') { e.preventDefault(); input('back', 'phys'); }

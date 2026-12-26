@@ -86,12 +86,12 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   const bz = await pg.evaluate(() => ({ said: (document.getElementById('sb-live') || {}).textContent || '', q: (SB_QHUB._cur() || {}).prompt || '' }));
   ok(bz.q && bz.said.indexOf('Rung 1 of 12. ' + bz.q) === 0, `the Ladder says its rung and its question ("${bz.said.slice(0, 60)}")`);
   await pg.evaluate(() => { app.qzBack(); app.openDaily(); });
-  await pg.waitForFunction(() => !!document.querySelector('#db-host .db-grid') && /Listen, then type/.test((document.getElementById('sb-live') || {}).textContent || ''), null, { timeout: 60000 }).catch(() => {});
+  await pg.waitForFunction(() => !!document.querySelector('#db-host .db-grid') && /Type your first guess/.test((document.getElementById('sb-live') || {}).textContent || ''), null, { timeout: 60000 }).catch(() => {});
   const dn = await pg.evaluate(() => window.SB_DBEE ? SB_DBEE.len() : 0), dw = await pg.evaluate(() => (active().dbee || {}).word || '');
   const d1 = await said(); await pg.keyboard.press('Enter');
   await pg.waitForFunction(() => /letters, please\.$/.test((document.getElementById('sb-live') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
   const d2 = await said();
-  ok(dn > 0 && d1 === dn + ' letters. Listen, then type your first try.' && d2 === dn + ' letters, please.' && dw && !new RegExp('\\b' + dw + '\\b', 'i').test(d1 + ' ' + d2),
+  ok(dn > 0 && d1 === dn + ' letters. Type your first guess.' && d2 === dn + ' letters, please.' && dw && !new RegExp('\\b' + dw + '\\b', 'i').test(d1 + ' ' + d2),
     `Daily Bee says its message, and its "${dn} letters, please." — never the word (${d1} / ${d2})`);
   /* 6 — P3.12: Word Forge draws into its own host between renders; its count and what to do reach the one region, never
      the word, and a full render of the app does not say it a second time */

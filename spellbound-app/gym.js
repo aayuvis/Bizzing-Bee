@@ -112,13 +112,16 @@
     try {
       c.gameDiff = lvResolve(o.level);
       if (typeof W.nextWords === 'function') {
-        try { out = W.nextWords(c, Math.max(n * 3, 6), { purpose: o.purpose || 'drill', tier: o.tier || 0, minLen: 3 }) || []; } catch (e) { out = []; } }
+        try { out = W.nextWords(c, Math.max(n * 3, 6), { purpose: o.purpose || 'drill', tier: o.tier || 0, minLen: 3, ahead: 0 }) || []; } catch (e) { out = []; } }
       if (!out.length && typeof gameWordsD === 'function') {
         c.gameDiff = shiftLv(o.level, o.tier); out = pickFresh(gameWordsD(o.needSent ? { needSent: true } : {}), Math.max(n * 4, 12)); }
     } finally { c.gameDiff = keep; }
     out = out.filter(typable).filter(w => !o.need || o.need(w)).filter(w => !(o.skip && o.skip.has(K(w))));
     out = out.slice(0, n); out.forEach(w => { try { logGameWord(K(w)); } catch (e) {} });
-    return out; }
+    ready(out); return out; }
+  const ready = ws => { try { voiceReady(ws); } catch (e) {} };      /* their recordings, fetched before they are asked */
+  /* the word after this one, at the tier she is on */
+  const drawNext = () => (R.mode === 'dictation' ? champDraw(R.level, R.tier, R.seen) : draw(1, { level: R.level, tier: R.m.adapt ? R.tier : 0, skip: R.seen }))[0];
   /* Champ Dictation is Rapid Dictation's hard list: the 130k library ranked trickiest-first
      (advanced.js hardPool, read through ADV.pool()). The round keeps the words of that ranking that are on the
      level (SB_BAND.pick), and of those the trickier half, at least 400; the climb stays inside them. (Until 24 Dec 2026
@@ -225,14 +228,16 @@
   function nextItem() { if (!R) return; R.hint = 0;
     if ((R.m.n && R.asked >= R.m.n)) { finish(); return; }
     let w = null;
-    if (R.mode === 'dictation') w = champDraw(R.level, R.tier, R.seen)[0];
-    else if (R.mode === 'spot') { const s = spotItem(); if (s) { R.spot = s; w = s.w; } }
-    else w = draw(1, { level: R.mode === 'challenge' ? R.level : R.level, tier: R.m.adapt ? R.tier : 0, skip: R.seen })[0];
+    if (R.mode === 'spot') { const s = spotItem(); if (s) { R.spot = s; w = s.w; } }
+    else { const A = R.next; R.next = null; w = A && A.tier === R.tier && A.level === R.level && !R.seen.has(K(A.w)) ? A.w : drawNext(); }
     if (!w) { if (!R.asked) { R.phase = 'empty'; paint(); return; } finish(); return; }
     R.cur = w; R.seen.add(K(w)); R.phase = R.mode === 'spot' ? 'tap' : 'answer';
     paint();
     juice('.gym-card', 'sg-fx-in'); if (R.okAt && Date.now() - R.okAt < 600) { juice('#gym-right', 'sg-fx-pop'); juice('.gym-lift', 'gym-up'); }
     if (R.mode !== 'spot') setTimeout(() => { if (R && R.cur === w) say1(w.w); }, 220);
+    /* AND THE ONE AFTER IT, now (owner, 25 Dec 2026: "word pronunciations are laggy"): a word drawn as it was asked had its recording still to come.
+       It is asked only if she is still on the tier it was drawn for. */
+    if (R.mode !== 'spot' && !(R.m.n && R.asked + 1 >= R.m.n)) setTimeout(() => { if (!R || R.cur !== w || R.next) return; const n = drawNext(); if (n) { R.next = { w: n, tier: R.tier, level: R.level }; ready([n]); } }, 300);
     live(R.mode === 'spot' ? 'Find the word that is spelt wrong.' : ('Word ' + (R.asked + 1) + (R.m.n ? ' of ' + R.m.n : '') + '. Listen, then spell it.')); }
 
   function adapt(ok) { if (!R || !R.m.adapt) return;

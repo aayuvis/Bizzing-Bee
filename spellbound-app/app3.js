@@ -854,54 +854,60 @@ function wordClip(text){ if(!window.SB_WVOICE) return null;
   const k=nkey(text); if(!k||/\s/.test(k)) return null;
   if(WV_BAD.has(k)) return null;                       // force device TTS for bad clips
   return _wvSet.has(k) ? ((_wvNew.has(k)?'voice/n/':'voice/w/')+k.replace(/[^a-z0-9]/g,'-')+'.mp3') : null; }
-/* A RECORDING THAT WILL NOT START IS NEVER JUST SILENCE (owner, 25 Dec 2026: "cannot hear word 3 or 4 on today's 10" — bray, whose clip is
-   whole). One recording at a time; a new one hushes the last, and a late failure of the old one says nothing.
-     · iPhone and iPad play a NEW Audio only from a tap. After a right answer the next word is said by a timer, so it was refused — and the
-       device voice, which wants a tap too, with it. But an element that has played once from a tap may play again without one: the last that
-       did (_vpOpen) is kept, and a refused clip is played on it.
-     · a clip that fails, or has not started in 3 s, is fetched once more past every copy on the way (sw.js: `again`) and played from memory.
-     · only then `fail`, once: a dead clip fires both `error` and a rejection, and said its word twice (tests/tts-once.cjs).
-   A refusal with no open element (a page opened straight on a word) also sends `sb-voice-tap`, so the screen can point at its Hear button.
-   voiceReady(words) fetches a session's clips ahead, so a word is in memory before it is asked.
-   THE LIST OF RECORDINGS (voice-words.js, 1.3 MB) comes late, in the idle queue, which a child who is typing holds up: until it was in, every
-   word went to the device voice, so the first words of the day were the ones at risk. A word now asks for the list and waits for it (2.5 s at
-   most), and the tap that asked opens an element meanwhile (voiceOpen, a breath of silence), so the wait does not lose the tap.
+/* A WORD ASKED IS A WORD HEARD, AT ONCE (owner, 25 Dec 2026: "cannot hear word 3 or 4 on today's 10", then "can't hear the words in mock bee" and
+   "word pronunciations are laggy"). One player for every game, voicePlay(src,{rate,end,fail}); a new clip hushes the last. A clip is FETCHED WHOLE and
+   played from memory: a player given an address asks for it in pieces and may ask twice, and an iPhone turns down a whole answer to a piece.
+     · voiceReady(list) fetches ahead, so a round's words are in memory before they are asked. nextWords calls it for every game.
+     · iPhone and iPad play a NEW Audio only from a tap, and most words are said by a timer. An element that has played once from a tap may play
+       again without one: _vpOpen is that one, opened by a breath of silence on a tap (voiceOpen), and every clip plays on it.
+     · THE LIST OF RECORDINGS (voice-words.js, 1.3 MB) comes late, and nothing waits for it: until it is in, wordSrc guesses the two places a
+       recording can be. It used to be the device voice then, which an iPhone keeps silent: a whole Mock Bee after a new release was mute.
+     · trouble on the way is tried once more, past every kept copy (sw.js: `again`); a clip the phone pauses is set going again; only then `fail`,
+       once. Refused for want of a tap: `sb-voice-tap` too, so the screen can point at its Hear button.
    Guard: tests/voice-play.cjs. */
-let _vpTok=0,_vpNow=null,_vpOpen=null,_vpNoList=0; const _vpMem=new Map(),_vpAsk=new Set();
-function voiceGrab(src,again){ let u=window.SB_VOICE_URL?SB_VOICE_URL(src):src; if(again) u+=(u.indexOf('?')<0?'?':'&')+'again=1';
+let _vpTok=0,_vpNow=null,_vpOpen=null,_vpTry=0,_vpWant=0,_vpRun=0,_vpLate=null,_vpQ=[]; const _vpMem=new Map(),_vpAsk=new Map(),_vpWeb=/^https?:$/.test(location.protocol);
+/* a clip, whole: its address in memory · 0 = there is no such clip · null = trouble on the way */
+function voiceGrab(src,again){ if(!again){ if(_vpMem.has(src)) return Promise.resolve(_vpMem.get(src)); if(_vpAsk.has(src)) return _vpAsk.get(src); }
+  let u=window.SB_VOICE_URL?SB_VOICE_URL(src):src; if(again) u+=(u.indexOf('?')<0?'?':'&')+'again=1';
   const c=window.AbortController?new AbortController():null, t=c&&setTimeout(()=>c.abort(),4000);
-  return fetch(u,{credentials:'omit',signal:c?c.signal:undefined}).then(r=>r.ok?r.blob():null).then(b=>{ clearTimeout(t); if(!b||b.size<500) return null;
+  const p=fetch(u,{credentials:'omit',signal:c?c.signal:undefined}).then(r=>r.ok?r.blob():r.status===404?0:null).then(b=>{ clearTimeout(t); if(!b) return b; if(b.size<500) return null;
     const old=_vpMem.get(src); if(old){ URL.revokeObjectURL(old); _vpMem.delete(src); }
     const url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})); _vpMem.set(src,url);
-    if(_vpMem.size>60){ const k=_vpMem.keys().next().value; URL.revokeObjectURL(_vpMem.get(k)); _vpMem.delete(k); }
-    return url; }).catch(()=>{ clearTimeout(t); return null; }); }
-function voiceOpen(){ if(_vpOpen) return; try{ const a=new Audio('data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400)));
-  const p=a.play(); if(p&&p.then) p.then(()=>{ if(!_vpOpen) _vpOpen=a; },()=>{}); }catch(e){} }
-function voiceReady(words){ if(!/^https?:$/.test(location.protocol)) return; if(!window.SB_WVOICE){ if(!_vpAsk.has('list')){ _vpAsk.add('list'); lazyNeed('audio',()=>{ _vpAsk.delete('list'); if(window.SB_WVOICE) voiceReady(words); }); } return; }
-  const q=(words||[]).map(w=>wordClip((w&&w.w)||w)).filter(s=>s&&!_vpMem.has(s)&&!_vpAsk.has(s)).slice(0,20); q.forEach(s=>_vpAsk.add(s));
-  const go=()=>{ const s=q.shift(); if(s) voiceGrab(s).then(()=>{ _vpAsk.delete(s); go(); }); }; go(); go(); }
-function voicePlay(src,o){ o=o||{}; const id=++_vpTok; if(_vpNow){ try{ _vpNow.pause(); }catch(e){} } let again=0, over=0;
+    if(_vpMem.size>80){ const k=_vpMem.keys().next().value; URL.revokeObjectURL(_vpMem.get(k)); _vpMem.delete(k); }
+    return url; }).catch(()=>{ clearTimeout(t); return null; });
+  if(!again){ _vpAsk.set(src,p); p.then(()=>_vpAsk.delete(src)); } return p; }
+function voiceOpen(){ if(_vpOpen||_vpTry) return; try{ const a=new Audio('data:audio/wav;base64,'+btoa('RIFF\xb4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x90\x01\0\0'+'\x80'.repeat(400)));
+  const yes=()=>{ _vpTry=0; if(!_vpOpen) _vpOpen=a; }, p=a.play(); _vpTry=1; if(p&&p.then) p.then(yes,(e)=>{ if(e&&e.name==='NotAllowedError') _vpTry=0; else yes(); }); else yes(); }catch(e){ _vpTry=0; } }
+/* only once recordings are about (_vpWant): opening a player stops the music a phone is playing, and the feed and the notebooks need none */
+['click','touchend','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ try{ if(_vpWant) voiceOpen(); }catch(e){} },{capture:true,passive:true}));
+/* words, records or 'voice/…' addresses. `quiet`: only if the list is in already, never the reason it is fetched */
+function voiceReady(list,quiet){ if(!_vpWeb||!list||!list.length) return;
+  if(quiet&&!window.SB_WVOICE) return; _vpWant=1;
+  if(!window.SB_WVOICE){ const first=!_vpLate; _vpLate=list; if(first) lazyNeed('audio',()=>{ const l=_vpLate; _vpLate=null; if(window.SB_WVOICE) voiceReady(l); }); return; }
+  const q=new Set(); list.forEach(w=>{ const s=String((w&&w.w)||w||''), u=/^voice\//.test(s)?s:wordClip(s); if(u&&q.size<20&&!_vpMem.has(u)&&!_vpAsk.has(u)) q.add(u); });
+  _vpQ=[...q,..._vpQ.filter(s=>!q.has(s))].slice(0,40);
+  const go=()=>{ const s=_vpQ.shift(); if(s) voiceGrab(s).then(go); else _vpRun--; }; while(_vpRun<3&&_vpQ.length){ _vpRun++; go(); } }
+/* where a word's recording is: one place when the list is in, the two it can be in until then, null = it has none */
+function wordSrc(t){ if(window.SB_WVOICE){ const c=wordClip(t); return c?[c]:null; } const k=nkey(t); if(!k||/\s/.test(k)) return null;
+  try{ lazyNeed('audio',()=>{}); }catch(e){} const f=k.replace(/[^a-z0-9]/g,'-')+'.mp3'; return ['voice/n/'+f,'voice/w/'+f]; }
+function voicePlay(src,o){ o=o||{}; const id=++_vpTok, c=[].concat(src); _vpWant=1; if(_vpNow){ try{ _vpNow.pause(); }catch(e){} } let over=0;
   const mine=()=>id===_vpTok&&!over;
   const fail=(why)=>{ if(!mine()) return; over=1; if(why==='tap') try{ window.dispatchEvent(new Event('sb-voice-tap')); }catch(e){} if(o.fail) o.fail(why); };
-  const run=(a)=>{ _vpNow=a; let hit=0, t=0; const bad=(why)=>{ if(hit||!mine()) return; hit=1; clearTimeout(t); next(why,a); };
+  const run=(a)=>{ _vpNow=a; let hit=0, kick=0, t=0; const bad=(why)=>{ if(hit||!mine()) return; hit=1; clearTimeout(t); if(!_vpWeb&&why!=='tap'&&c.length>1){ c.shift(); run(new Audio(c[0])); } else fail(why); };
     try{ a.preservesPitch=true; a.mozPreservesPitch=true; }catch(e){}
     try{ a.defaultPlaybackRate=a.playbackRate=o.rate||1; a.volume=window.SB_VOL?SB_VOL.voice():1; }catch(e){}
     a.onended=()=>{ if(mine()){ over=1; if(o.end) o.end(); } }; a.onerror=()=>bad('load'); t=setTimeout(()=>bad('slow'),3000);
+    a.onpause=()=>{ if(mine()&&!hit&&!a.ended&&kick++<2) setTimeout(()=>{ if(mine()&&a.paused&&!a.ended){ const q=a.play(); if(q&&q.catch) q.catch(()=>{}); } },80); };
     const p=a.play(), on=()=>{ clearTimeout(t); _vpOpen=a; }; if(p&&p.then) p.then(on,(e)=>{ const n=e&&e.name; if(n!=='AbortError') bad(n==='NotAllowedError'?'tap':'load'); }); else on(); };
-  const onOpen=(url)=>{ const a=_vpOpen; a.onended=a.onerror=null; a.src=url; run(a); };
-  const next=(why,a)=>{
-    if(why==='tap'){ if(_vpOpen&&_vpOpen!==a) onOpen(a.src); else fail(why); return; }
-    if(again++||!/^https?:$/.test(location.protocol)){ fail(why); return; }
-    try{ a.pause(); }catch(e){} voiceGrab(src,1).then(u=>{ if(!mine()) return; if(!u) fail(why); else if(_vpOpen) onOpen(u); else run(new Audio(u)); }); };
-  try{ run(new Audio(_vpMem.get(src)||src)); }catch(e){ fail('load'); }
+  const put=(url)=>{ const a=_vpOpen; if(!a) return run(new Audio(url)); a.onended=a.onerror=a.onpause=null; a.src=url; run(a); };
+  /* the first place on the list that has it; 0 when none does */
+  const get=(again)=>Promise.all(c.map(s=>voiceGrab(s,again))).then(u=>u.find(x=>x)||(u.includes(null)?null:0));
+  try{ if(!_vpWeb) run(new Audio(c[0])); else{ voiceOpen(); const m=c.find(s=>_vpMem.has(s)); if(m) put(_vpMem.get(m));
+    else get().then(u=>{ if(!mine()) return; if(u) put(u); else if(u===0) fail('gone'); else get(1).then(v=>{ if(mine()){ if(v) put(v); else fail('load'); } }); }); } }catch(e){ fail('load'); }
   return { pause:()=>{ if(id===_vpTok){ _vpTok++; try{ if(_vpNow) _vpNow.pause(); }catch(e){} } } }; }
 function deviceSpeak(text,rate){ try{
   const t=String(text==null?'':text).trim();
-  const one=t&&!/\s/.test(t);
-  if(one&&!window.SB_WVOICE&&!_vpNoList&&window.SB_LAZY){ voiceOpen(); const id=++_vpTok; let went=0;
-    const go=()=>{ if(went||id!==_vpTok) return; went=1; if(!window.SB_WVOICE) _vpNoList=1; deviceSpeak(text,rate); _vpNoList=0; };
-    lazyNeed('audio',go); setTimeout(go,2500); return; }
-  const clip=one?wordClip(t):null;
+  const clip=t&&!/\s/.test(t)?wordSrc(t):null;
   if(clip){ try{ window.speechSynthesis.cancel(); }catch(e){} try{ if(window.SB_VOL) SB_VOL.duck(1400); }catch(e){}
     voicePlay(clip,{ rate:Math.max(.55,Math.min(1.3,(rate||0.9)/0.9)), end:()=>{ try{ if(window.SB_VOL) SB_VOL.duck(250); }catch(e){} },
       fail:()=>{ try{ window.speechSynthesis.speak(utter(text,rate||0.92)); }catch(e){} } }); return; }
@@ -3157,7 +3163,7 @@ const app = {
      #/daily, the top bar and tabs around a full-height stage, Back to Play. games-daily.js is lazy (the
      `daily` group brings it and the whole corpus the day's word is picked from) and draws into #db-host
      after each render. A tap here is a gesture, so the word is said as the board appears. */
-  openDailyBee:(arg)=>{ clearGTimer(); try{ if(window.SB_DAILY&&SB_DAILY.close) SB_DAILY.close(); }catch(e){} state.game=null; state.dbeeSpeak=arg==='route'?0:1;
+  openDailyBee:(arg)=>{ clearGTimer(); try{ if(window.SB_DAILY&&SB_DAILY.close) SB_DAILY.close(); }catch(e){} state.game=null;
     lazyNeed('daily'); app.setNav('daily'); },
   openDaily:()=>app.openDailyBee(),   /* the old name: every door that opened Daily Buzz opens Daily Bee */
   /* DAILY BUZZ, back as it was (owner, 5 Oct 2026: "come back as it was", its own card): nav 'dailybuzz', #/buzz,
@@ -7341,7 +7347,7 @@ function nextWords(child, n, opts){ opts=opts||{}; const c=child||active(); n=Ma
     if(fresh.length>=n) out=sample(fresh,n);
     else { const log=c.gameLog||[]; const used=pool.filter(w=>recent.has(nkey(w.w))).sort((a,b)=>log.lastIndexOf(nkey(a.w))-log.lastIndexOf(nkey(b.w)));
       out=sample(fresh).concat(used).slice(0,n); } }
-  out.forEach(w=>nwLog(c,w)); return out; }
+  out.forEach(w=>nwLog(c,w)); if(opts.ahead!==0) try{ voiceReady(out.slice(0,12),1); }catch(e){} return out; }
 nextWords.pool=(child,opts)=>{ const c=child||active(); return c?nwPool(c,opts||{}):[]; };
 window.nextWords=nextWords;
 
@@ -7650,7 +7656,7 @@ const PLAY_TEXT = {
   gym:      {p:'Warm-up, Sprint, Squares and more: every way to drill a spelling, in one hall.'},
   lore:     {p:'Roots, origins, meanings and idioms: the story inside every word.'},
   hive:     {p:'General-knowledge trivia, with a fact to keep from every question.'},
-  dailyBee: {n:'Daily Bee', p:'One new word a day: hear it, learn it, spell it.'},
+  dailyBee: {n:'Daily Bee', p:'One new word a day: guess it in six tries.'},
   dailyBuzz:{n:'Daily Buzz', p:'Six tries to spell today\u2019s mystery word, then share your grid.'},
   wordForge:{n:'Word Forge', p:'Build words from their parts at the honey forge.'},
 };

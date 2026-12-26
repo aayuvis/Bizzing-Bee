@@ -369,11 +369,11 @@
      Bee night guest's words come through the same door at the level their band stands for. */
   const BAND_LEVEL = { '6-7': 'easy', '8-10': 'medium', '11-15': 'hard', adult: 'champ' };
   function nw(n, o) {
-    try { if (typeof window.nextWords === 'function') return window.nextWords(active(), n, o) || []; } catch (e) {}
+    try { if (typeof window.nextWords === 'function') return window.nextWords(active(), n, { ahead: 0, ...o }) || []; } catch (e) {}
     try { return (typeof gameWordsD === 'function' ? gameWordsD() : []).filter(w => !o.filter || o.filter(w)); } catch (e) { return []; }
   }
   /* n words for this round and this speller, never one already given in this bee (a hall's: drawVenue) */
-  function drawWords(n, R, who) { return hallN(mb()) ? drawVenue(n, R) : drawPlain(n, R, who); }
+  function drawWords(n, R, who) { const ws = hallN(mb()) ? drawVenue(n, R) : drawPlain(n, R, who); try { voiceReady(ws); } catch (e) {} return ws; }   /* their recordings, fetched before they are asked */
   /* A WORD THE HALL PRINTS IS NEVER THE WORD IT ASKS (24 Dec 2026; Today's ten's rule, and Team Night's TN_COPY): "sentence" over the
      Sentence button, "preliminary" beside the round's name, a rival called Pip. MB_COPY is every line the turn's screen prints; the
      announcer's lines, the rounds, the Chair and the names are read from their own tables. */
@@ -568,6 +568,7 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
   function aqPush(item) { AQ.q.push(item); aqPump(); }
+  const lineOn = () => !!(AQ.cur && AQ.line) || AQ.q.some(it => it.miss);      /* a recorded announcer line is being said, or is next */
   function aqPump() {
     /* the hall is only heard IN the hall */
     if (state.nav !== 'mockbee') { if (AQ.q.length || AQ.busy) aqStop(); return; }
@@ -583,7 +584,7 @@
       setTimeout(aqPump, it.gap == null ? 140 : it.gap);
     };
     /* a word whose recording will not play is said by the device voice: the bee never asks for a word in silence */
-    const missed = () => { if (it.miss) { try { it.miss(); } catch (e) {} } if (it.tx) { try { window.speechSynthesis.speak(utter(it.tx, 0.92)); } catch (e) {} setTimeout(done, 1400); } else done(); };
+    const missed = (why) => { if (it.miss && why === 'gone') { try { it.miss(); } catch (e) {} } if (it.tx) { try { window.speechSynthesis.speak(utter(it.tx, 0.92)); } catch (e) {} setTimeout(done, 1400); } else done(); };
     try {
       if (it.kind === 'cb') { try { it.fn(); } catch (e) {} return done(); }
       if (it.kind === 'tts') {
@@ -596,15 +597,15 @@
         const syl = Math.max(1, (String(it.text).match(/[aeiouy]+/gi) || [1]).length);
         setTimeout(done, Math.min(2600, 420 + syl * 320));
       } else {
-        AQ.cur = voicePlay(it.src, { end: done, fail: missed });
+        AQ.line = !!it.miss; AQ.cur = voicePlay(it.src, { end: done, fail: missed });
         setTimeout(done, it.max || 9000);
       }
     } catch (e) { done(); }
   }
   function aqWord(w) {
     const t = String(w || '').trim(); if (!t) return;
-    let clip = null; try { clip = wordClip(t); } catch (e) {}
-    aqPush(clip ? { kind: 'clip', src: clip, tx: t, gap: 220 } : { kind: 'tts', text: t, gap: 220 });
+    let src = null; try { src = wordSrc(t); } catch (e) {}      /* where its recording is, or can be: the list of them may not be in yet */
+    aqPush(src ? { kind: 'clip', src, tx: t, gap: 220 } : { kind: 'tts', text: t, gap: 220 });
   }
   /* the recorded announcer lines are exactly the files in voice/ann/ (tests/console-clean.cjs
      holds this list to the folder). An unrecorded line is shown and never asked for. */
@@ -619,9 +620,10 @@
     if (!ANN_HAVE.has(key) || _annGone.has(key)) return;
     aqPush({ kind: 'clip', src: 'voice/ann/' + key + '.mp3', gap: 160, miss: () => _annGone.add(key) });
   }
+  const NAV = window.navigator || {}, IOS = /iP(hone|ad|od)/.test(NAV.userAgent) || (/Mac/.test(NAV.userAgent) && NAV.maxTouchPoints > 1);
   function speakName(n, then) {
     const t = String(n || '').trim();
-    if (t) aqPush({ kind: 'tts', text: t, gap: 170 });
+    if (t && !IOS) aqPush({ kind: 'tts', text: t, gap: 170 });      /* the device voice takes an iPhone's speaker, and the word that follows could be lost to it: the card names the speller */
     if (then) aqPush({ kind: 'cb', fn: then, gap: 0 });
   }
   /* announce(shown, spoken): the card reads `shown`; `spoken` is only a LENGTH hint — the
@@ -767,7 +769,7 @@
     order.forEach((s, i) => { s.n = i + 1; s.in = true; s.hist = []; });
     g.field = order;
     g.myN = (order.find(isProfile) || {}).n || 1;
-    if (prev && prev.list && mode === 'bee') { g.list = prev.list; g.listHas = new Set((g.list.words() || []).map(w => nkey(w.w))); }
+    if (prev && prev.list && mode === 'bee') { g.list = prev.list; try { voiceReady(g.list.words()); } catch (e) {} g.listHas = new Set((g.list.words() || []).map(w => nkey(w.w))); }
     state.mb = g;
     /* open-1: open-0's recording names a field of eleven (see SAY.open) */
     announce(pick(SAY.open, 1));
@@ -834,6 +836,10 @@
     while (g.turn < g.roster.length && !g.roster[g.turn].in) g.turn++;
     if (g.turn >= g.roster.length) return endRound();
     const s = g.roster[g.turn];
+    /* HER TURN OPENS WHEN THE ANNOUNCER HAS FINISHED with the speller before her. Her word waited behind that line with her clock running: 3 s of it. */
+    clearTimeout(g.holdT);
+    if (isHuman(s) && lineOn() && (g.hold = (g.hold || 0) + 1) < 30) { g.holdT = setTimeout(() => { if (mb() === g && state.nav === 'mockbee') nextTurn(); }, 120); return; }
+    g.hold = 0;
     /* THE CAP, strictly: a turn that could not finish inside eight minutes is not started */
     if (live.length > 1 && !g.c2 && elapsed(g) + (isHuman(s) ? turnMs() + 6000 : 9000) / speedOf(g) > CAP_MS) return timeCalled();
     const R = roundAt(g.round);

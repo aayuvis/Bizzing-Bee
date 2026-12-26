@@ -26,8 +26,8 @@ ok(V.out === V.src && mine.length === V.keys.length && mine.length > 0, `voice-w
 ok(mine.every((k) => all.has(k)), 'and each of their words is in the list of all voiced words' + show(mine.filter((k) => !all.has(k))));
 
 /* 2 — the app asks for the right file */
-const a3 = read('app3.js'), at = a3.indexOf('let _wvSet=null'), end = a3.indexOf('function deviceSpeak('), nk = a3.match(/^(?:const nkey\s*=|function nkey\()[^\n]*/m) || read('app2.js').match(/^(?:const nkey\s*=|function nkey\()[^\n]*/m);
-ok(at > 0 && end > at && !!nk, 'app3.js still holds wordClip between `let _wvSet` and deviceSpeak');
+const a3 = read('app3.js'), at = a3.indexOf('let _wvSet=null'), end = a3.indexOf('\n/*', a3.indexOf('function wordClip(')), nk = a3.match(/^(?:const nkey\s*=|function nkey\()[^\n]*/m) || read('app2.js').match(/^(?:const nkey\s*=|function nkey\()[^\n]*/m);
+ok(at > 0 && end > at && !!nk, 'app3.js still holds wordClip right after `let _wvSet`');
 const ctx = { window: W, SB_WVOICE: W.SB_WVOICE }; vm.createContext(ctx);
 vm.runInContext(nk[0] + '\n' + a3.slice(at, end) + '\nthis.wordClip = wordClip;', ctx);
 const wrong = mine.filter((k) => ctx.wordClip(k) !== 'voice/n/' + k + '.mp3' || !has('voice/n/' + k + '.mp3'));
