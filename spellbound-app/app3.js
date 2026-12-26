@@ -1863,7 +1863,7 @@ function placeIndex(){ if(_placeIdx) return _placeIdx;
   add('Word Lore','Vocabulary: Study Cards','a|openVocab|');   // the vocabulary cards stand in Word Lore's hub (25 Dec 2026)
   add('Type Blaster','Typing Trainer: lessons and a speed test','a|openTyping|');   // …and the typing lessons on Type Blaster's start card
   /* the Play tab's own cards (SB_PLAY_CARDS), each through its card's door — a card still "coming" is not a place yet */
-  try{ playCardsShown().forEach(o=>{ if(playCardLive(o)) add('Arcade game',playCardName(o.k),'a|playCard|'+o.k); }); }catch(e){}
+  try{ playCardsShown().forEach(o=>{ if(playCardLive(o)) add('Game',playCardName(o.k),'a|playCard|'+o.k); }); }catch(e){}
   try{ const T=window.SB_TRAIL;
     if(T&&T.honey){ (T.honey.units||[]).forEach(u=>{ const raw=String(u.title||''); const cut=raw.indexOf(' — '); add('Word Atlas stop',cut>0?raw.slice(0,cut):raw,'u|'+u.id); }); } }catch(e){}
   try{ const ch=((window.SB_CONCEPTS||{}).chapters||[]).concat(((window.SB_ADV_CONCEPTS||{}).chapters||[]));   // state.conceptData's order — the route's index
@@ -5725,7 +5725,7 @@ function parentTips(){ const T=window.SB_TIPS||{}; const s=parentSignals(); cons
   else if(s.trailDone>0 && s.trailDone<4) take('atlas','only '+s.trailDone+' Atlas stop'+(s.trailDone>1?'s':'')+' cleared');
   if(!s.vocabTouched && s.band>=2) take('vocab','spelling '+SB_BAND.NAME[s.band]+' words, vocabulary not started');
   if(s.themesN===0 && s.active14>=3) take('themes','no Theme Journey picked yet');
-  if(s.arcadeN===0 && s.age<=11) take('arcade','has not opened the Arcade');
+  if(s.arcadeN===0 && s.age<=11) take('arcade','has not played a game yet');
   if(s.band>=4 && !s.advOn) take('advanced','at word difficulty '+s.band+' of 6 without the Advanced Pack');
   if(s.band>=4) take('origin','origin questions matter from Tricky words up');
   ['motivation','memory','parenting','oral','written','origin','pattern','champword','theme','plateau','atlas','vocab','themes','arcade','placement'].forEach(cat=>{ if(picks.length<6) take(cat,'daily coaching rotation'); });

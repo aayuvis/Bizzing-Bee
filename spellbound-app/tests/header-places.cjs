@@ -70,7 +70,7 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
     const CASES = [
       ['meadow', 'The Meadow', 'Word Atlas region', s => s.nav === 'trail' && s.view === 'act' && s.act === 'meadow'],
       ['roman forum', 'The Roman Forum', 'Word Atlas region', s => s.nav === 'trail' && s.view === 'act' && s.act === 'forum'],
-      ['grand prix', 'Bee Grand Prix', 'Arcade game', s => s.arcade],
+      ['grand prix', 'Bee Grand Prix', 'Game', s => s.arcade],
       ['quotes', 'Quotes & Poems', 'Library', s => s.nav !== 'quotes' && (s.pin || s.tiers)],   // a free child: the plan lock + PIN, as the tile does
     ];
     for (const [q, title, kind, landed] of CASES) {
