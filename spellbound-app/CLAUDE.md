@@ -52,7 +52,7 @@ speaks of the Quotes tool, `quote-words`, `quote-credits`, `UNSOURCED_MAX` or th
   doors, so a new one fails until somebody has asked that question.
 - **"Read more"** opens the page of Lines Worth Keeping that prints the piece (`SB_READER.at(book, chapter, place, word)`; the way back, by button or Esc, is the card). Only for a child whose plan has
   the books; anyone else sees the line alone: no lock, no price. A piece is named `chapter.place` in the ledger.
-- **Every other swipe round holds one** (`swLine`): of a word she has spelled before any, near her own step, none again until sixty others were shown (`c.swipe.fam`).
+- **Every other swipe round holds one** (`swLine`): of a word she has spelled before any, near her own step, none again until sixty others were shown (`c.swipe.fam`). Its Open is the word's page in the Word Finder (`swLineOf`), where the line and "Read more" are.
 - **Say It Like a Champion** (the in-app book) reads `champion-lines.js`, from **`tools/famous/champion.tsv`** (`champion.cjs`): a hundred lines, ten chapters, each with who, where it stands, the year, what
   it means and a word from it; none first printed after 1930. It used to draw on the old unsourced list.
 - **Nehru's speech is ONE sentence, with its credit**, in the book as on the card: it may still be in copyright in the United States.
@@ -60,6 +60,8 @@ speaks of the Quotes tool, `quote-words`, `quote-credits`, `UNSOURCED_MAX` or th
 - **`reader.js` `ink(v)`**: a volume's accent mixed with the text colour, for small labels: the bare accent was purple on purple in dusk.
 - Thirteen cards showed a rare or unfit sense and were rewritten (cards.tsv, 79 rows: dissolve, lute, consecrate, fritter, huddle, courser, impertinent, rutted, licit, vamped, infatuated, infatuate, satchel);
   `abortionist` and `genitalia` are struck. Guards: **`tests/famous-lines.cjs`** (@check, node), **`tests/famous-cards.cjs`** (browser; `ONLY=<part>`), `reader`, `data-lint` §quotes, swipe-cards `every`.
+- **gp-world's "a rival on screen moves every frame" was red once in this release's full run, and the race was right**: it read a rival's height alone, and one race in a hundred
+  has a frame on the very top of a hill. It knows a turn from a stop now, and it asks "is it moving" of the whole way, not the middle step: a rival frozen on most frames used to be skipped.
 - **Two lessons.** A check that reads a list out of source TEXT can read the wrong place and pass (the strike check did, until its fault was planted): run the source and read the value. A test that moves
   only `Date.now` has not moved the day: `new Date()` stays.
 

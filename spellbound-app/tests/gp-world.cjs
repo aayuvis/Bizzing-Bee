@@ -68,14 +68,28 @@ const frames = (pg, n, f) => pg.evaluate(([n, f]) => new Promise(res => { const 
      a rival keeping pace is not a frozen one; held on the brake instead, the rival left the range
      in ~20 frames. Now the kart runs flat out and closes on a rival 30 bands ahead: it is in range
      the whole 70 frames and still has to move on screen every one of them. */
+  /* 26 Dec 2026: this read the height alone, and once in a hundred runs a frame lands on the very top of a
+     hill: the rival had stopped rising, was about to fall, and moved 2 to 36px sideways in that same frame
+     (42 races recorded: 8 such frames under 0.02px, every one a turn, none a stop). So a still height is a
+     freeze UNLESS it is that turn: up before and down after (or the other way), and moving sideways.
+     Snapping to a band stops a rival in the middle of going one way, and still fails here.
+     Found while proving that: "is it moving" was asked of the MIDDLE step, and a rival snapped to its band
+     stands still on most frames, so the worst freeze there is was passed over as a rival keeping pace. It is
+     asked of the whole way it went now. On a busy machine the kart is past the rival in under 20 frames and
+     there is nothing to read: it is set up again, up to three times, and none found is still a failure.
+     Breaks, each in a scratch root: the rival's height held while its band is the same; its picture held
+     for one frame in 25. The old check passed the first. */
+  let worst = null;
+  for (let go = 0; go < 3 && !worst; go++) {
   await pg.evaluate(() => { window._race.toStraight(100); window._race.setV(1); window._race.pace(0, 6000, 0.3); });
   await pg.waitForTimeout(120);
-  const rv = await frames(pg, 70, 's.rivScr.map(q=>q&&q[1])');
-  let worst = null;
-  for (let i = 0; i < rv[0].length; i++) { const ys = rv.map(f => f[i]).filter(v => v != null); if (ys.length < 20) continue;
-    const st = []; for (let k = 1; k < ys.length; k++) st.push(Math.abs(ys[k] - ys[k - 1]));
-    const med = [...st].sort((a, c) => a - c)[st.length >> 1]; if (med < 0.3) continue;
-    const r = { frozen: st.filter(v => v < 0.001).length, spike: Math.max(...st) / med }; if (!worst || r.frozen > worst.frozen) worst = r; }
+  const rv = await frames(pg, 70, 's.rivScr.map(q=>q&&[q[0],q[1]])');
+  for (let i = 0; i < rv[0].length; i++) { const at = rv.map(f => f[i]).filter(v => v != null); if (at.length < 20) continue;
+    const dx = [], dy = []; for (let k = 1; k < at.length; k++) { dx.push(at[k][0] - at[k - 1][0]); dy.push(at[k][1] - at[k - 1][1]); }
+    const st = dy.map(Math.abs);
+    const step = st.reduce((a, c) => a + c, 0) / st.length; if (step < 0.3) continue;
+    const turn = k => k > 0 && k < dy.length - 1 && dy[k - 1] * dy[k + 1] < 0 && Math.abs(dx[k]) > 0.5;
+    const r = { frozen: st.filter((v, k) => v < 0.001 && !turn(k)).length, spike: Math.max(...st) / step }; if (!worst || r.frozen > worst.frozen) worst = r; } }
   ok(worst && worst.frozen === 0, worst ? `a rival on screen moves every frame — ${worst.frozen} frozen frames (band-snapping froze it 2–4 times a second)` : 'no moving rival found to measure');
   /* and a rival the camera has jumped away from is not drawn from a band's stale screen position:
      put every rival on screen, let the bands they stand on be drawn, then jump half a lap on —
