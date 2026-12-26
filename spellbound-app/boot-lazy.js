@@ -352,10 +352,23 @@
      Timer + rAF together: the timer batches, the frame keeps the work off a
      layout the browser is already mid-way through. */
   var RENDER_WINDOW = 140;
+  /* A REDRAW NOBODY ASKED FOR WAITS FOR THE FINGER (25 Dec 2026). render() makes every button new, and a tap whose button was
+     replaced between finger down and finger up is thrown away (measured with a mouse in Chrome: lost every time; Safari is expected to
+     do the same) — so in the first seconds, while files land, a tap could do nothing. SB_PRESSED() says a press is on: from the press
+     until its click has been handled, or 300 ms after the finger is up when no click follows (a scroll), and never past
+     1.2 s, so a held finger does not stop the page. Guard: tests/press-kept.cjs. */
+  var pressAt = 0, upAt = 0;
+  function on(t, f) { try { window.addEventListener(t, f, { capture: t !== 'click', passive: true }); } catch (e) {} }
+  on('pointerdown', function () { pressAt = Date.now(); upAt = 0; });
+  on('pointerup', function () { upAt = Date.now(); });
+  on('pointercancel', function () { pressAt = 0; });
+  on('click', function () { pressAt = 0; });   // bubbling: after the app's own handler
+  window.SB_PRESSED = function () { var n = Date.now(); return !!pressAt && n - pressAt < 1200 && !(upAt && n - upAt > 300); };
   function softRender() {
     if (pendingRender) clearTimeout(pendingRender);
     pendingRender = setTimeout(function () {
       pendingRender = 0;
+      if (window.SB_PRESSED()) return softRender();
       requestAnimationFrame(function () {
         /* SB_RENDER_SOFT: this redraw is a file landing, not the child's doing — render() keeps the keyboard focus on
            the control it was on (app3, "a background redraw keeps the focus") */

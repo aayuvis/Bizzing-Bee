@@ -72,7 +72,7 @@ const KID = (n, av) => ({ name: n, age: 9, ageBand: '8-10', avatar: av, theme: '
     ok(kid === 0, `${vp.n}: the grown-up's sender does nothing from a child's screen (${kid})`);
 
     /* Ravi, one tap away on Me: the line is on his My page, and nowhere on the tabs */
-    const go = async (s) => { const e = pg.locator(s + ':visible').first(); await e.scrollIntoViewIfNeeded(); await e[vp.touch ? 'tap' : 'click'](); };
+    const go = async (s) => { const e = pg.locator(s + ':visible').first(); await e[vp.touch ? 'tap' : 'click'](); };
     await pg.evaluate(() => app.openSimple('me')); await go('.sbs [data-act="famSwitch"][data-arg="1"]'); await pg.waitForFunction(() => active().name === 'Ravi', null, { timeout: 8000 });
     const tabs = await pg.evaluate(() => { const out = []; for (const t of ['today', 'learn', 'review', 'explore', 'me']) { app.simpleTab(t); if (/kudos|proud of you/i.test(document.querySelector('.sbs-page').innerText)) out.push(t); } return out; });
     ok(!tabs.length, `${vp.n}: no tab says anything about kudos (${tabs.join(', ') || 'none'})`);

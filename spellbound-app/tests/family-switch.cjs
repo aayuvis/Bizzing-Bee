@@ -58,7 +58,7 @@ const same = (a, b) => ['coins', 'lists', 'trail', 'avatar'].every((k) => a[k] =
   for (const vp of [{ width: 1180, height: 900 }, { width: 390, height: 844 }]) {
     const desk = vp.width === 1180, n = vp.width + 'px';
     const { ctx, pg, dir } = await open(b, vp, errs, { persist: desk });   // only the desktop walk reloads
-    const press = async (s, key) => { const e = pg.locator(s + ':visible').first(); await e.scrollIntoViewIfNeeded(); if (!desk) await e.tap(); else if (key) { await e.focus(); await pg.keyboard.press('Enter'); } else await e.click(); };
+    const press = async (s, key) => { const e = pg.locator(s + ':visible').first(); if (!desk) await e.tap(); else if (key) await e.press('Enter'); else await e.click(); };   // each scrolls to it, and finds it again when a file lands and redraws the page
     const me = async () => { await press('.sbs-tab[data-arg="me"]'); await until(pg, () => state.sTab === 'me' && !!document.querySelector('.sbs-me'), null, 8000); };
     const before = { a: await mine(pg, 0), r: await mine(pg, 1), lu: await pg.evaluate(() => Object.keys(state.luMastered).sort().join(',')) };
     await me();

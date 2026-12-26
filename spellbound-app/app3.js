@@ -413,7 +413,9 @@ function nearHead(typed,w){ try{ const a=nkey(typed), b=nkey(w); const d=lev(a,b
 function flash(msg){ state.toast = msg; scheduleToast();
   if(_gameOverlayUp() && _paintToast()) return;      // a game is running: do not rebuild the app
   render(); }
-function scheduleToast(ms){ clearTimeout(_toastTimer); _toastTimer = setTimeout(() => { state.toast='';
+function scheduleToast(ms){ clearTimeout(_toastTimer); _toastTimer = setTimeout(() => {
+  if(window.SB_PRESSED&&SB_PRESSED()){ scheduleToast(150); return; }   // the note goes when the finger is up: this redraw would replace the button under it (boot-lazy)
+  state.toast='';
   if(_gameOverlayUp() && _paintToast()) return;
   try{ document.getElementById('sb-toast-live')?.remove(); }catch(e){}
   render(); }, ms||2200); }

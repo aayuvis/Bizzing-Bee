@@ -2610,6 +2610,10 @@ Gym**; the Grand Prix plays **upright** on a phone; Home's journey card is a "Yo
   keeping the focus after its own click would act twice on the drills' global Enter. Guard: **`tests/focus-keep.cjs`**
   (proved: restore removed → 2 fail; restore on every redraw → 1 fails; boot-lazy not marking → 2 fail). kudos' desktop
   press still waits for rendering to go quiet first.
+- **A redraw nobody asked for waits for the finger (25 Dec 2026).** A file landing, or a note's time running out, between finger down and finger up
+  replaced the button being pressed and the browser threw the tap away. `SB_PRESSED()` (boot-lazy) says a press is on; softRender and
+  `scheduleToast` wait for it. Any NEW timer that calls render() by itself must ask it too. Guard: `tests/press-kept.cjs`.
+  In a test, press with `.tap()` / `.click()` / `.press('Enter')` alone: a `scrollIntoViewIfNeeded()` first throws when a file lands and redraws.
 - **THE RELOAD SEAL — an erase or a restore can never be undone by its own reload** (store.js, 13 Oct; found by P3's full
   run 5, backup-restore: an erase, the app's reload, and the OLD household on screen — its first save would have written it
   back over the erase, a COPPA deletion quietly undone). `bkHaltAndReload` calls `SB_STORE.sealReload()`: it writes a
