@@ -3959,7 +3959,7 @@ out of saga2.js so a retune cannot quietly undo them.
   from `main` via `voice-cdn.js`. Leave mp3s on `main`; verify a raw voice URL returns 200.
   **`voice/c*`, `voice/a*` and `voice/ann/*` are bundled and served same-origin** — they are
   the `LOCAL` set in `voice-cdn.js` and excluding all of `voice/` silently kills 903 clips.
-  `voice/tq*` is NOT local, so bundling trivia narration is dead weight.
+  (The 135 trivia recordings, `voice/tq*`, left the repo on 25 Dec 2026 with Bizzing Trivia.)
 - **Never hand-pick the file list for a deploy.** "Update the changed app files onto
   `gh-pages`" is how this shipped for months and it failed silently in Sep 2026: a deploy
   copied `index.html` with a new `?v=` stamp but not three files it loads, so the site
