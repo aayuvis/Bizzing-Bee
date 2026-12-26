@@ -259,9 +259,13 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const got = await pg.evaluate(() => [...document.querySelectorAll('.sbs-tile')].map((t) => t.dataset.door));
     ok(want.length > 13 && want.join() === got.join(), `${vp.n}: Explore holds every Play card and every Library tool (${got.length} tiles${want.filter((k) => !got.includes(k)).length ? '; missing ' + want.filter((k) => !got.includes(k)).join(' ') : ''})`);
     if (vp.n === 'phone') {
-      for (const [t, sel, nav] of [['review', '[data-act="openGym"]', /^gym$/], ['learn', '.sbs-hrow [data-act="openMyLists"]', /^mylists$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="openShop"][data-arg="avatars"]', /^shop$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
+      for (const [t, sel, nav] of [['review', '[data-act="openGym"]', /^gym$/], ['learn', '.sbs-hrow [data-act="openMyLists"]', /^mylists$/], ['me', '[data-act="openShop"][data-arg="avatars"]', /^shop$/], ['me', '[data-act="openMedals"]', /^collection$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
         await tab(pg, t); await pg.click('.sbs-page ' + sel); await until(pg, () => state.nav !== 'simple', null, 20000).catch(() => {}); const n = await pg.evaluate(() => state.nav), X = pg.locator('.sbs-focus .sbs-x:visible, .sbs-focus .sb-stage .sg-exit:visible').first(); await X.waitFor({ timeout: 15000 }); await X.click();   // a painted game carries the X in its own bar
         ok(nav.test(n) && await pg.evaluate((t) => state.nav === 'simple' && state.sTab === t, t), `${t}: ${sel.replace(/\[data-(act|arg)=|[\]"]/g, ' ').trim()} opens ${n}, and the X comes back to ${t}`); } }
+    /* any word at all is looked up from the search, which is on every tab (Explore's own "Look up any word" button did the same and left, 25 Dec 2026) */
+    if (vp.n === 'phone') { await tab(pg, 'explore'); await pg.click('.sbs-page [data-act="simpleFind"]'); await pg.fill('.sbs-fbox input', 'quokka'); await pg.press('.sbs-fbox input', 'Enter');
+      const fi = await until(pg, () => state.nav === 'finder' && state.finderQ === 'quokka', null, 20000); await pg.locator('.sbs-focus .sbs-x:visible').first().click(); const bk = await pg.evaluate(() => state.nav + '/' + state.sTab);
+      ok(fi && bk === 'simple/explore', `explore: a word typed in the search opens its look-up, and the X comes back (${bk})`); }
     const bad = [], locks = []; let stages = 0;
     for (const k of got) { await tab(pg, 'explore'); const tile = pg.locator(`.sbs-tile[data-door="${k}"]`), lock = await tile.evaluate((e) => e.classList.contains('locked'));   /* a locator: a lazy file landing redraws the page under a held handle */
       await pg.evaluate(() => { window._opened = 0; const o = window.open; window.open = () => { window._opened = 1; return {}; }; }); await tile.click();

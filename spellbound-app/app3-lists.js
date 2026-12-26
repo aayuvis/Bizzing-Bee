@@ -134,6 +134,10 @@ function mlEdge(){ const K = state.wkCards; if(!K) return ''; const n = K.ws.len
    a word list, flashcards, or a quiz sheet (the clues, and a line to write each word on), opened as a clean page to print or save */
 const mlPrn = () => { const p = state.prn; return p && p.v === 2 ? p : (state.prn = { v: 2, fmt: 'list', inc: { p: 1, d: 1 }, sort: 'level', page: 'letter' }); };
 const byStep=(a,b)=>SB_BAND.of(a)-SB_BAND.of(b)||((a.y||3)-(b.y||3))||((a.bp||0)-(b.bp||0))||a.w.localeCompare(b.w);
+/* a quiz sheet asks for every word on it, so a clue may print none of them: a word met in another word's clue is a blank too.
+   The small words a sentence cannot stand without stay, even when a child's own list holds them. */
+const PRN_KEEP = /^(an?|the|of|in|on|to|and|or|is|it|as|by|at|for|with|from|that|this|be|are|was|not|you|he|she|they|we|i|has|have|who|which)$/i;
+const prnClue = (t, w, ws) => ws.reduce((x, o) => o === w || PRN_KEEP.test(o.w) || x.toLowerCase().indexOf(o.w.slice(0, 4).toLowerCase()) < 0 ? x : maskTxt(x, o.w), maskTxt(t, w.w));
 function printDoc(label, words){ const p=mlPrn();
   const inc=Object.assign({},p.inc,{w:p.fmt==='quiz'?0:1}), page=p.page, sort=p.sort, compact=!!p.small, c=active();
   if(sort==='alpha') words=words.slice().sort((a,b)=>a.w.localeCompare(b.w));
@@ -142,11 +146,12 @@ function printDoc(label, words){ const p=mlPrn();
   const wide = inc.d || inc.s;                       // meanings or sentences need the full row
   let cols = wide ? 1 : ((inc.w?1:0)+(inc.p?1:0)>1 ? 2 : 3);
   if(compact) cols += 1;                                             // compact squeezes one extra column in
-  const rows=words.map((w,i)=>{ const say=w.p||w.sy||'';
+  const abc=(s)=>String(s).toLowerCase().replace(/[^a-z]/g,'');
+  const rows=words.map((w,i)=>{ let say=w.p||w.sy||''; if(!inc.w && abc(say)===abc(w.w)) say='';   // BRANCH says how branch sounds, and spells it
     const wordBit = inc.w ? `<span class="w">${esc(w.w)}</span>` : `<span class="blank"></span>`;
     const sayBit  = (inc.p&&say) ? `<span class="p">${esc(say)}</span>` : '';
-    const defBit  = (inc.d&&w.d) ? `<div class="d">${esc(inc.w?w.d:maskTxt(w.d,w.w))}</div>` : '';
-    const sentBit = (inc.s&&w.s) ? `<div class="s">“${esc(inc.w?w.s:maskTxt(w.s,w.w))}”</div>` : '';
+    const defBit  = (inc.d&&w.d) ? `<div class="d">${esc(inc.w?w.d:prnClue(w.d,w,words))}</div>` : '';
+    const sentBit = (inc.s&&w.s) ? `<div class="s">“${esc(inc.w?w.s:prnClue(w.s,w,words))}”</div>` : '';
     if(wide) return `<div class="cell full"><div><span class="n">${i+1}</span>${wordBit}${sayBit}</div>${defBit}${sentBit}</div>`;
     return `<div class="cell"><span class="n">${i+1}</span>${wordBit}${sayBit}</div>`; }).join('');
   const sortNote = sort==='alpha'?' · A→Z' : sort==='diff'?' · easiest→hardest' : '';
@@ -167,7 +172,7 @@ function printDoc(label, words){ const p=mlPrn();
     <h1>${esc(label)}${inc.w?'':' — quiz sheet'}</h1>
     <div class="meta">${esc(c.name||'Speller')} · ${words.length} words${sortNote} · printed ${new Date().toLocaleDateString()} · Bizzing Bee</div>
     <div class="grid">${rows}</div>
-    <div class="foot">${inc.w?'Say it → spell it → say it again. 🐝':'Read the clue, write the word — check together afterwards. 🐝'}</div>
+    <div class="foot">${inc.w?'Say it → spell it → say it again. 🐝 bizzingbee.com':'Read the clue, write the word — check together afterwards. 🐝 bizzingbee.com'}</div>
   </body></html>`; }
 /* flashcards: a word a card with what Bee has of it, a box to tick and lines for notes; four a page, one side */
 function printCards(label, words){ const p=mlPrn(), sort=p.sort;
@@ -187,7 +192,7 @@ function printCards(label, words){ const p=mlPrn(), sort=p.sort;
         ${w.o?`<div class="frow"><span class="ic">🌍</span><div class="ftx"><b>Origin</b>${esc(w.o)}${w.r?('. '+esc(w.r)):''}</div></div>`:''}
         ${w.h?`<div class="fhint"><span class="ic">💡</span><div><b>Memory trick</b>${esc(w.h)}</div></div>`:''}
         ${realMiss(w)?`<div class="fmis">⚠️ Often misspelled “${esc(w.m)}”</div>`:''}
-        <div class="fnotes"><span class="nlab">✏️ My notes</span><span class="nl"></span><span class="nl"></span></div>
+        <div class="fnotes"><span class="nlab">✏️ My notes</span><span class="nl"></span><span class="nl"></span><span class="nsite">bizzingbee.com</span></div>
       </div>${av?`<div class="favatar">${av}</div>`:''}</div>`; };
   /* Fronts only. The decorative back sheet doubled the paper for no teaching value, and
      duplex mirroring made it fragile on any printer that feeds differently. */
@@ -212,6 +217,7 @@ function printCards(label, words){ const p=mlPrn(), sort=p.sort;
     .fmis{font-size:13px;color:#b23a4e;font-weight:700;margin-bottom:11px}
     .fnotes{margin-top:auto;padding-top:10px;padding-right:56px;border-top:2.5px dotted color-mix(in srgb,var(--c1) 45%,#fff)}
     .nlab{font-size:12px;font-weight:800;color:var(--c1)}
+    .nsite{display:block;margin-top:7px;font-size:10px;color:#8a84a0}
     .nl{display:block;border-bottom:1.6px solid #d8d0ea;height:19px;margin-top:11px}
     .favatar{position:absolute;bottom:12px;right:12px;width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--c1) 14%,#fff);border:2.5px solid var(--c1);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 7px rgba(0,0,0,.15)}
     .favatar svg{width:44px;height:44px}
@@ -300,7 +306,7 @@ function mlCss(){ if(document.getElementById('ml-css')) return; const st = docum
 .ml-head.far{flex-wrap:wrap}.ml-head.far .ml-name{flex:1 1 100%}.ml .far .ml-name{font-size:clamp(16px,calc(100cqw * 1.5 / var(--n)),var(--m))}
 @container (max-width:300px){.ml-tools{padding:16px 13px}.ml-tools .sbs-chip{padding:6px 12px;gap:6px}}.ml-tools .sbs-chip{white-space:normal}
 @container (min-width:560px){.ml-head.far{flex-wrap:nowrap}.ml-head.far .ml-name{flex:1 1 auto}}
-.ml-more{display:flex;margin-top:4px}.ml-more .sbs-btn{background:none;padding:0 10px 0 2px;color:var(--s-muted)}
+.ml-more{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.ml-more .sbs-btn{background:none;padding:0 10px 0 2px;color:var(--s-muted)}
 .ml-where{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:-4px 0 0;font-size:24px;line-height:1.2;color:var(--s-ink)}.ml-where b{font-weight:800}.ml-where span{font-size:18px;color:var(--s-muted);font-weight:700}
 .ml-two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .ml-do{position:relative;flex-flow:column nowrap;align-items:stretch;gap:14px;padding:20px;border-radius:24px}.ml-do .sbs-bt{flex:1 1 auto;gap:4px}.ml-do .sbs-bt b{font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:30px;line-height:1.05}.ml-do .sbs-bt span{font-size:17px;line-height:1.35;color:var(--s-ink)}
