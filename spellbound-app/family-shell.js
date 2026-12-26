@@ -159,7 +159,7 @@
      sub-state (a running drill, an open book) and is restored to its parent screen. */
   var RESTORABLE = { shop: 1, help: 1, home: 1, concepts: 1, coach: 1, quest: 1, explore: 1, themes: 1, figurative: 1, vocab: 1, quotes: 1,
     trivtrain: 1, ipatrain: 1, typing: 1, builder: 1, beeband: 1, coachdesk: 1, traps: 1, revisions: 1, evolution: 1,
-    collection: 1, finder: 1, games: 1, trivia: 1, journeys: 1, adv: 1, progress: 1, feed: 1, daily: 1 };
+    collection: 1, finder: 1, games: 1, trivia: 1, journeys: 1, adv: 1, progress: 1, daily: 1 };
   /* screens with a gated opener — an address goes through it: the trainTools plan lock
      (gateFeature) and the Advanced Pack's sales page, which asks for the PIN first (T3) */
   var DOOR = { quotes: 'openQuotes', vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', trivtrain: 'openTrivTrain', adv: 'openAdvanced',
@@ -296,10 +296,10 @@
       if (p[1] != null && p[1] !== '') { lazyNeed('concepts', function () { try { loadConcepts(); } catch (e) {} if (state.conceptData && state.conceptData[+p[1]]) app.openConcept(+p[1]); else app.setNav('concepts'); }); return; }
       app.setNav('concepts'); return;
     }
-    /* a word's own card (My Feed's word cards open here): the same door as a search suggestion */
+    /* a word's own card (the swipe pile's "Open" lands here): the same door as a search suggestion */
     if (head === 'word' && p[1]) { var w = decodeURIComponent(p.slice(1).join('/')); lazyNeed('words', function () { app.hqPick(w); }); return; }
     /* Word Lore and Hive Mind (games spec §4.3/§4.4) open through their own doors, which load lore.js.
-       #/hive/<collection tab> (avatars, badges, worlds — My Feed links there) is still My Hive. */
+       #/hive/<collection tab> (avatars, badges, worlds — a story card's "Open" links there) is still My Hive. */
     if (head === 'lore') { app.openLore(p[1] || null); return; }
     if (head === 'hive' && (!p[1] || HUB_HIVE[p[1]])) { app.openHive(p[1] || null); return; }
     if (head === 'trivia') { app.openLore('roots'); return; }   // Bee Trivia's old address: its word stories live in Roots
@@ -335,7 +335,8 @@
     if (head === 'simple' && typeof app.openSimple === 'function') { app.openSimple(p[1] || null); return; }   // Bee Simple, #/simple[/<tab>]
     if (head === 'original' && typeof app.openOriginal === 'function') { app.openOriginal(); return; }   // the layout from before 23 Dec 2026, kept: this device opens it until #/simple
     if (head === 'walk') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} if (p[1] === 'cards') { app.openMyLists(); return; } state.wkCards = null; state.wkOwn = p[1] === 'due' ? 'due' : p[1] === 'mine'; app.setNav('walk'); return; }   // a walk (app3-walk.js) is Bee Simple's: it resumes where it stands, else opens the next stop (#/walk/mine: the child's own list)
-    if (head === 'swipe') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openSwipe(); return; }   // the swipe cards (app3-swipe.js), off Bee Simple's Today
+    if (head === 'swipe' || head === 'feed') {   /* #/feed was My Feed: part of the pile since 25 Dec 2026 */
+      state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openSwipe(); return; }   // the swipe cards (app3-swipe.js), off Bee Simple's Today
     if (head === 'mylists') { state.simple = true; try { SB_STORE.set('simple', '1'); } catch (e) {} app.openMyLists(); return; }   // My lists (app3-lists.js), off Bee Simple's Learn
     if (head === 'today' && typeof app.openToday === 'function') { app.openToday(); return; }   // Today's ten (road to 4.5, P1.16): it resumes where the day's session stands
     if (head === 'homework' && typeof app.openHomework === 'function') { app.openHomework(p[1] || null); return; }   // My Homework, #/homework[/<tab>]

@@ -15,7 +15,7 @@
    later day) · Explore (everything a child goes to because they want to) · Me (what is done, and what is theirs).
 
    EVERY PART OF THE FULL APP HAS A PLACE HERE (owner: "ensure there is a place to park assets that are critical, like the
-   games and library … find where they fit"): the games, the Library, the books, My Feed, the Analogies and the word
+   games and library … find where they fit"): the games, the Library, the books, the Analogies and the word
    search on Explore; the painted map on Learn; the Word Gym on Review; homework on Today while some is set; avatars,
    medals and the Shop on Me. Explore is DRAWN FROM THE APP'S OWN LISTS (SB_PLAY_CARDS, LIB_DOORS), so a game or a Library
    tool added there is parked here the same day; the test walks the full app's tabs and fails on one with no door.
@@ -100,8 +100,8 @@ function sbsToday(c){
   </div>`; }
 
 /* the pile of swipe cards (app3-swipe.js): what is on top, how far today's round has got, and its edge — a stroke a card. Read
-   from the child's record alone, so Today still draws with no word and no card file on the page. A grown-up who switched the
-   feed off switched this off too: it is dealt from the same cards. */
+   from the child's record alone, so Today still draws with no word and no card file on the page. A grown-up can
+   switch it off (Settings, behind the PIN). */
 function sbsPile(c, first){ if(state.feedOff) return { first: false, html: '' };
   const S = c.swipe && c.swipe.d === todayKey() && Array.isArray(c.swipe.cards) ? c.swipe : null, C = S ? S.cards : [], on = C.length > 0 && S.at < C.length, n = (S && S.n) || 0, fin = !!S && S.r > 0 && !on, last = fin && S.r >= 4;
   const lead = !first && !fin && !(S && S.r > 1), top = on ? C[S.at] : null, label = on ? 'Carry on' : fin ? '12 more' : 'Start';
@@ -241,7 +241,7 @@ function sbsExplore(){
   if(anlOpen()) lib.push(sbsTile({ k: 'analogy', name: 'Analogies', act: 'setNav', arg: 'analogy', pic: 'app-art/anl-ponds.webp' }));
   return `<div class="sbs-page">
     ${sbsHead('Explore')}
-    <section class="sbs-list">${sbsBtn('Look up any word', 'openFinder', null, 'search')}${state.feedOff ? '' : sbsBtn('My Feed', 'setNav', 'feed', 'feed')}</section>
+    <section class="sbs-list">${sbsBtn('Look up any word', 'openFinder', null, 'search')}</section>
     <h2 class="sbs-h2">Games</h2>
     <section class="sbs-tiles" data-shelf="games">${games}</section>
     <h2 class="sbs-h2">Library</h2>

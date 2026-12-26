@@ -9,7 +9,11 @@
    enjoy (the word of the hour, a memory hook, where a word comes from, an idiom, a bit of the avatars' story), so no two
    screens in a row feel the same. Four rounds a day at most; nothing loads more by itself.
 
-   NOTHING WAS MADE FOR IT. The word cards are My Feed's own, ranked by its own rules for this child (bee-feed.js `hand`);
+   MY FEED IS PART OF IT (owner, 25 Dec 2026: "my feed and swipe must be merged"). Every kind of card My Feed showed is dealt here —
+   a word in a sentence, two ways to say it, a bit of a lesson, a place on the road, a game — with what each could do there: the
+   reason it was picked (swWhy), and the way to the thing itself ("Open"). Its page is gone; #/feed opens the pile.
+
+   NOTHING WAS MADE FOR IT. The word cards are the feed's own, ranked by the family's rules for this child (bee-feed.js `hand`);
    the word of the hour is Home's (wordOfHour); the spelling cards are words the child already owes or is about to walk,
    with the walk's own tricky letters (SB_WALK.gap), so a wrong spelling is never another word and never a rude one; the
    pictures are the feed's painted plates; a voice is the word's own clip, on a tap.
@@ -32,8 +36,9 @@ const SW_N = 12, SW_MAX = 4, SW_BACK = 3;
 /* every line a spelling card prints: a word among them is never asked (today.js's rule) */
 const SW_T = { two: 'Which spelling is right?', gap: 'Which letters are missing?', hear: 'Hear it', next: 'Next', skip: 'Skip', yes: 'Yes!', no: 'It is this one', close: 'Close back to Today card of cards done' };
 const SW_KIND = { woh: 'Word of the hour', two: 'Two spellings', gap: 'Missing letters', quiz: 'Word question', play: 'Word question', hook: 'Remember it', origin: 'Where it comes from',
-  sounds: 'Sound the same', fun: 'Idiom', story: 'From the stories', character: 'From the stories', word: 'A good word', spotlight: 'A good word' };
-const SW_ASK = ['quiz', 'play'], SW_WORD = ['hook', 'origin', 'word', 'spotlight'], SW_FUN = ['fun', 'story', 'character', 'sounds'];
+  sounds: 'Sound the same', fun: 'Idiom', story: 'From the stories', character: 'From the stories', word: 'A good word', spotlight: 'A good word',
+  usage: 'In a sentence', saying: 'Two ways to say it', lesson: 'From a lesson', place: 'On your road', game: 'A game', analogy: 'Analogy' };
+const SW_ASK = ['quiz', 'play', 'analogy'], SW_WORD = ['hook', 'origin', 'word', 'spotlight', 'usage', 'saying'], SW_FUN = ['fun', 'story', 'character', 'sounds'], SW_GO = ['lesson', 'place', 'game'];
 /* the order of a round: a thing to read, a thing to do; the first is the word of the hour, the last is one to do */
 const SW_PLAN = 'RSQRSQRSQRSQ';
 
@@ -55,13 +60,17 @@ const swAsks = (x) => !!x && x.a == null && !!(x.o);
 /* ------------------------------------------------------------------ dealing a round */
 /* it fits a phone: a question short enough to read at a glance, four answers that are not paragraphs; and it stands alone: "this chapter's family" asks about a page that is not here */
 const swFitsQ = (x) => x.play && x.play.opts && x.play.opts.length > 1 && !/\bthis (chapter|stop|lesson|set|region)\b/i.test(x.play.q) && String(x.play.q).length <= 130 && x.play.opts.every((o) => String(o).length <= 58) && String(x.play.after || '').length <= 230;
-const swFitsR = (x) => !x.play && x.body && String(x.body).length <= 240 && String(x.title || '').length <= 70;
-const swText = (x) => ' ' + [x.t, x.q, x.b, x.s, x.after, x.w].concat(x.o || []).join(' ').toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
+const swFitsR = (x) => !x.play && x.body && String(x.body).length <= (x.kind === 'lesson' ? 320 : 240) && swTitle(x).length <= 70;
+/* a card's own heading: "In a sentence · important" is "important" under the kind's label */
+function swTitle(x){ const cut = String(x.title || '').split(' · '); return cut.length > 1 && !/^(story|character)$/.test(x.kind) ? cut.slice(1).join(' · ') : cut.join(' · '); }
+/* why it is here, when that says something: a word that slipped, a stop just finished. "For the Meadow" and the kind's own reason say nothing the card does not */
+const swWhy = (w) => (/^(A word that slipped|A word you have spelled|You are at|Because you finished|From “|Coming up on)/.test(w || '') ? w : '');
+const swText = (x) => ' ' + [x.t, x.q, x.b, x.s, x.after, x.w, x.y].concat(x.o || []).join(' ').toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
 /* a feed card, as the round keeps it: whole, so it opens again with no file and no network */
-function swFeed(x){ const cut = String(x.title || '').split(' · '), key = x.key ? String(x.key).slice(5) : '';
-  const y = { k: x.kind, id: x.id, art: x.art };
+function swFeed(x){ const key = x.key ? String(x.key).slice(5) : '';
+  const y = { k: x.kind, id: x.id, art: x.art }, why = swWhy(x.why); if(why) y.y = why;
   if(x.play){ const ix = BZ_FEED.order(x.id, x.play.opts.length); y.q = x.play.q; y.o = ix.map((i) => x.play.opts[i]); y.ok = ix.indexOf(0); if(x.play.after) y.after = x.play.after; if(key) y.w = key; return y; }
-  y.t = cut.length > 1 && !/^(story|character)$/.test(x.kind) ? cut.slice(1).join(' · ') : x.title; y.b = x.body; if(x.source) y.s = x.source; if(x.roman) y.p = x.roman; if(key) y.w = key;
+  y.t = swTitle(x); y.b = x.body; if(x.route) y.go = x.route; if(x.source) y.s = x.source; if(x.roman) y.p = x.roman; if(key) y.w = key;
   return y; }
 /* THE SPELLING CARDS' WORDS: what slipped and is due, a card missed three days ago or more, the words of the walk just done,
    then the last two stops' and the next one's, then words of the child's band. Plain words only (the walk's rule), kid-safe for this child, none seen on a card these three days. */
@@ -89,14 +98,17 @@ let _swWait = 0;
 /* 'wait' while the cards are on their way (five seconds at most, then the round is dealt from what is here); null when there is nothing to deal */
 function swDeal(c){ const S = swRec(c); if(S.r >= SW_MAX) return null; const late = _swWait && Date.now() - _swWait > 5000;
   if(!_swWait){ _swWait = Date.now(); setTimeout(() => { if(state.nav === 'swipe') render(); }, 5100); }
-  const F = window.SB_FEED, asks = F ? F.hand({ kinds: SW_ASK, n: 16 }) : null, reads = F ? F.hand({ kinds: SW_WORD, n: 12, each: 5 }) : null, funs = F ? F.hand({ kinds: SW_FUN, n: 16, each: 6 }) : null;
-  if((!asks || !reads || !funs) && !late) return 'wait'; _swWait = 0;
+  const F = window.SB_FEED, asks = F ? F.hand({ kinds: SW_ASK, n: 18, each: 7 }) : null, reads = F ? F.hand({ kinds: SW_WORD, n: 12, each: 5 }) : null, funs = F ? F.hand({ kinds: SW_FUN, n: 16, each: 6 }) : null, doors = F ? F.hand({ kinds: SW_GO, n: 6, each: 4 }) : null;
+  if((!asks || !reads || !funs || !doors) && !late) return 'wait'; _swWait = 0;
   const seed = c.name + '|' + S.d + '|' + S.r, used = new Set(), uniq = (x) => { const k = x.w || x.id; if(used.has(k)) return false; used.add(k); return true; };
   const woh = S.r === 0 ? swWoh() : null; if(woh) uniq(woh);
-  const Q = (asks || []).filter(swFitsQ).map(swFeed).filter(uniq).slice(0, 4), nice = (a) => (a || []).filter(swFitsR).map(swFeed).filter(uniq), treat = nice(funs), wordy = nice(reads);
-  /* the reading cards take turns: one for the word, one for fun, each of another kind than the ones before it while there are some */
-  const R = woh ? [woh] : [], kinds = new Set(R.map((x) => SW_KIND[x.k])), from = (a) => { const i = Math.max(0, a.findIndex((x) => !kinds.has(SW_KIND[x.k]))), x = a.splice(i, 1)[0]; if(x){ kinds.add(SW_KIND[x.k]); R.push(x); } };
-  for(let i = 0; i < 4 && R.length < 4; i++){ from(treat); if(R.length < 4) from(wordy); }
+  /* ONE KIND NEVER TAKES THE ROUND: of the kinds a list holds, the next in turn (another start each round), a word that slipped before any; one analogy at most */
+  const spin = SB_WALK.hash(seed + '|kinds'), kindsOf = (a) => [...new Set(a.map((x) => x.k))].sort(), slip = (x) => /^A word that slipped/.test(x.y || '');
+  const asked = (asks || []).filter(swFitsQ).map(swFeed).filter(uniq), Q = []; while(Q.length < 4){ const s = asked.findIndex(slip), K = kindsOf(asked).filter((k) => k !== 'analogy' || !Q.some((x) => x.k === k)); if(!K.length) break; const k = K[(spin + Q.length) % K.length]; Q.push(asked.splice(s >= 0 && !Q.length ? s : asked.findIndex((x) => x.k === k), 1)[0]); }
+  const nice = (a) => (a || []).filter(swFitsR).map(swFeed).filter(uniq), treat = nice(funs), wordy = nice(reads), go = nice(doors);
+  /* the reading cards take turns: one for fun, one that leads somewhere (a lesson, a place, a game), one for the word, each of another kind than the ones before it while there are some */
+  const R = woh ? [woh] : [], kinds = new Set(R.map((x) => SW_KIND[x.k])), from = (a) => { const s = a.findIndex(slip), K = kindsOf(a.filter((x) => !kinds.has(SW_KIND[x.k]))), i = s >= 0 ? s : Math.max(0, a.findIndex((x) => x.k === K[spin % (K.length || 1)])), x = a.splice(i, 1)[0]; if(x){ kinds.add(SW_KIND[x.k]); R.push(x); } };
+  for(let i = 0; i < 4 && R.length < 4; i++){ from(treat); if(!i && go.length && R.length < 4) from(go); if(R.length < 4) from(wordy); }
   const busy = Q.concat(R).map(swText), sp = swWords(c, S, SW_N - Q.length - R.length, busy).map((x, i) => swSpell(x, i, seed));
   const bag = { R, S: sp, Q }, cards = []; for(const k of SW_PLAN){ const t = [k, 'S', 'Q', 'R'].find((j) => bag[j].length); if(t) cards.push(bag[t].shift()); }
   if(cards.length < 4) return null;
@@ -144,17 +156,17 @@ function swInner(x){ const done = x.a != null;
     ${done && x.after ? `<p class="sw-b">${esc(x.after)}</p>` : ''}`;
   if(x.k === 'sounds'){ const P = String(x.b).split(/\s+·\s+/).map((t) => { const m = /^([^:]{1,24}):\s*([\s\S]+)$/.exec(t); return m ? { w: m[1], d: m[2] } : null; });
     if(P.length > 1 && P.every(Boolean)) return `<div class="sw-pairs">${P.slice(0, 3).map((p) => `<button class="sw-say" data-act="say" data-arg="${escA(p.w)}" aria-label="${escA('Hear ' + p.w)}">${swIc('volume', 20, 2.2)}<span><b>${esc(p.w)}</b><span>${esc(swCap(p.d))}</span></span></button>`).join('')}</div>`; }
-  const word = !!x.w && !/^(story|character)$/.test(x.k);
-  return `<p class="${word ? 'sw-w' : 'sw-h'}">${esc(x.t)}</p>${x.p ? `<p class="sw-p">${esc(x.p)}</p>` : ''}<p class="sw-b">${esc(swCap(x.b))}</p>${x.s ? `<p class="sw-s">${esc(x.s)}</p>` : ''}`; }
+  const word = !!x.w && !/^(story|character)$/.test(x.k), src = x.k === 'origin' && x.w ? etymSrcHTML(x.w) : '';
+  return `<p class="${word ? 'sw-w' : 'sw-h'}">${esc(x.t)}</p>${x.p ? `<p class="sw-p">${esc(x.p)}</p>` : ''}<p class="sw-b">${esc(swCap(x.b))}</p>${x.s ? `<p class="sw-s">${esc(x.s)}</p>` : ''}${src}`; }
 function swFace(x, cls, foot){ return `<div class="sw-card ${cls}${x.a != null ? (x.r ? ' yes' : ' oops') : ''}" data-k="${x.k}"><img class="sw-art" src="${escA(x.art || 'app-art/feed/word.webp')}" alt="">
-    <div class="sw-in-c"><p class="sw-tag">${esc(SW_KIND[x.k] || 'A card')}</p>${swInner(x)}</div>${foot || ''}</div>`; }
+    <div class="sw-in-c"><p class="sw-tag">${esc(SW_KIND[x.k] || 'A card')}</p>${swInner(x)}${x.y && x.a == null ? `<p class="sw-y">${esc(x.y)}</p>` : ''}</div>${foot || ''}</div>`; }
 function viewSwipe(){ const c = swKid(); if(!c) return ''; swCss(); if(state.feedOff){ state.nav = 'simple'; state.sTab = 'today'; return SB_SIMPLE.home(); }
   let S = swRec(c); if(!S.cards.length){ const D = swDeal(c); if(D === 'wait') return hiveLoader('shuffling the cards…');
     if(!D) return `<div class="sw"><div class="sw-card sw-top sw-fin"><div class="sw-in-c"><h1 class="sw-h">No cards just now</h1><p class="sw-b">They come back tomorrow.</p></div><div class="sw-foot"><button class="sbs-go sw-next" data-act="simpleBack">Back to Today</button></div></div></div>`; S = D; }
   Promise.resolve().then(swFit); const act = swAct(c), bg = `<img class="sbs-bg" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
   if(!swOpen(S)) return `<div class="sw">${bg}${swFin(c, S)}</div>`;
   const x = swCard(S), nx = S.cards[S.at + 1], asks = swAsks(x), key = S.d + S.r + ':' + S.at, fresh = key !== _swSeen; _swSeen = key;
-  const foot = `<div class="sw-foot">${swHear(x)}${asks ? `<button class="sbs-btn sw-next" data-act="swNext">${SW_T.skip}</button>` : `<button class="sbs-go sw-next" data-act="swNext">${SW_T.next}</button>`}</div>`;
+  const foot = `<div class="sw-foot">${swHear(x)}${!x.o && x.go ? `<a class="sbs-btn sw-open" href="${escA(x.go)}" aria-label="${escA('Open: ' + (x.t || SW_KIND[x.k]))}">Open</a>` : ''}${asks ? `<button class="sbs-btn sw-next" data-act="swNext">${SW_T.skip}</button>` : `<button class="sbs-go sw-next" data-act="swNext">${SW_T.next}</button>`}</div>`;
   const prompt = asks ? (x.k === 'two' ? SW_T.two : x.k === 'gap' ? SW_T.gap : x.q) : x.a != null ? (x.r ? 'Yes. ' : 'It was ') + (x.g ? x.w : x.o[x.ok]) : (SW_KIND[x.k] || '') + ': ' + (x.t || '');
   return `<div class="sw" data-live-prompt="${escA(prompt)}">${bg}${S.at + 2 < S.cards.length ? '<div class="sw-card sw-under2" aria-hidden="true"></div>' : ''}${nx ? '<div class="sw-card sw-under" aria-hidden="true"></div>' : ''}
     ${swFace(x, 'sw-top' + (fresh ? (_swNew === 'back' ? ' sw-back' : ' sw-in') : ''), foot)}</div>`; }
@@ -254,6 +266,7 @@ html:has(.sbs-deck,.sw-own){overflow:hidden}html:has(.sbs-deck,.sw-own) body,htm
 .sw-pairs{display:flex;flex-direction:column;gap:10px}.sw-say{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border:0;border-radius:18px;background:var(--s-surf2);color:var(--s-ink);font:500 .95em/1.35 var(--s-text);text-align:left;cursor:pointer}
 .sw-say svg{flex-shrink:0}.sw-say>span{display:flex;flex-direction:column;min-width:0}.sw-say b{font:800 24px/1.15 var(--s-word);letter-spacing:.02em}
 .sw-foot{display:flex;gap:10px;align-items:center;padding:10px 20px 20px;flex-shrink:0}.sw-foot>*{min-width:0}.sw-foot .sw-next{flex:1;min-height:60px;font-size:19px}.sw-snug .sw-foot .sw-next,.sw-snug .sw-foot .sbs-btn{padding-inline:12px;font-size:16px}.sw-foot .sbs-btn{min-height:60px;font-size:17px}
+.sw-foot>.sw-open{flex:0 0 auto;text-decoration:none;padding-inline:16px}.sw-foot:has(.sw-open){gap:8px}.sw-foot:has(.sw-open) .sw-next{padding-inline:12px}.sw-y{font-size:15px;line-height:1.25;color:var(--s-muted)}.sw-snug .sw-y{display:none}.sw .sb-etym-src{font-size:14px;line-height:1.3;color:var(--s-muted);background:none;border:0;padding:0;margin:0}.sw-snug .sb-etym-src span{display:none}
 .sw-ear{display:grid;place-items:center;flex-shrink:0;width:60px;height:60px;border:0;border-radius:50%;background:var(--s-surf2);color:var(--s-ink);cursor:pointer}
 .sw-o:focus-visible,.sw-ear:focus-visible,.sw-say:focus-visible{outline:3px solid var(--w-hi);outline-offset:2px}.sw-top.yes .sw-next:focus-visible{outline-color:var(--s-acc-ink)}
 .sw-fin{cursor:default}.sw:has(.sw-fin),.sw-fin{touch-action:auto}.sw-fin .sbs-chips{justify-content:center}.sw-fin .sbs-chip{background:var(--s-surf2)}.sw-fin .sw-in-c{padding-top:22px}

@@ -1,31 +1,23 @@
-/* bee-feed.js — My Feed, Bee's half (FAMILY-STANDARD §6a). Lazy: boot-lazy's `feed` group
-   brings it with the family engine (bizzing-feed.js, BZ_FEED) and the list of card groups
-   (feed/feed-meta.js, cut by tools/build-feed.cjs); the groups themselves come per session at the door of #/feed — none of it is on the first screen.
+/* bee-feed.js — THE CARDS BEHIND THE SWIPE PILE. It was My Feed's screen; the owner merged the two (25 Dec 2026: "my feed and
+   swipe must be merged"), so the page, its styles and its session are gone and what is left is what it knew: which of the
+   21,000 cards are for this child today. app3-swipe.js asks for a hand of them. Lazy: boot-lazy's `feed` group brings it with
+   the family engine (bizzing-feed.js, BZ_FEED) and the list of card groups (feed/feed-meta.js, cut by tools/build-feed.cjs).
 
    What this file decides, and nothing else:
-     · the child's LEVEL — the Word Atlas region their next stop is in, the same place Home's
-       progress strip names beside Continue — and each region's name for "Coming up on …";
+     · the child's LEVEL — the Word Atlas region their next stop is in — and each region's name for "Coming up on …";
      · the SIGNALS: the stop they are at, the stop they just finished, the region they are in,
        each with its plain-words why;
      · what is DUE: a word whose mastery record slipped and whose gap is over (c.mast, the
        Leitner record), and a revision-pile word missed on an earlier day;
-     · today's session, kept per child (c.feed) through the Store seam: the cards shown and on
-       which day, and which questions have paid. Nothing leaves the device.
-   The engine (feedFor, order, feedCard, feedEnd, bindFeedKeys) is the family's, unchanged.
+     · what was SHOWN on which day and which questions have PAID, kept per child (c.feed) through the Store seam. Nothing
+       leaves the device.
+   The engine (feedFor, order) is the family's, unchanged.
 
-   What the feed never does: count views, likes or streaks; play a sound before a tap; pay for
-   scrolling. Only a right answer to a card's question pays, once, as the standard 'answer'
-   (addCoins → BZ_WALLET.earn). Reading a card is not evidence: nothing here writes c.mast. */
+   A card never counts views, likes or streaks and never plays a sound before a tap; only a right answer pays, once, as the
+   standard 'answer' (addCoins → BZ_WALLET.earn). Reading a card is not evidence: nothing here writes c.mast. */
 (function () {
   'use strict';
   var DAY = 864e5;
-  /* THIS PAGE LOAD. Today's session is kept for the visit — leave #/feed and come back and it is the
-     same twenty — but a RELOAD is a new visit and gets a new session, built with everything shown
-     earlier today sinking (the engine's seen-this-week rule), so it is different cards until the
-     pool runs out (audit v4, V4: a reload repeated 21 of 21). What was paid stays paid: c.feed.paid
-     is per child and per card, and answer() never pays a card twice. */
-  var VISIT = Date.now();
-  var play = {};                 /* this visit's answers: id -> { st: 'right'|'wrong'|'shown', o } */
   var rows = {};                 /* id -> its index row, from the level indexes loaded so far */
 
   /* THE DATA ARRIVES IN GROUPS (tools/build-feed.cjs): feed/feed-meta.js names them; an INDEX per
@@ -47,12 +39,12 @@
   function missingIdx(L) { return groupsFor(L).filter(function (g) { return !decoded(g); }); }
   function index() { return rows; }
   function bodyOf(id) { var b = window.SB_FEED_BODY && SB_FEED_BODY[id], r = rows[id]; if (!b || !r) return null; var o = {}; for (var k in r) o[k] = r[k]; for (var k2 in b) o[k2] = b[k2]; return o; }
-  function H(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
   function kid() { return active(); }
   function rec(c) {
     c = c || kid(); var F = c.feed;
     if (!F || typeof F !== 'object') F = c.feed = {};
     F.seen = F.seen || {}; F.paid = F.paid || {};
+    if (F.ids) ['ids', 'sig', 'vis', 'day'].forEach(function (k) { delete F[k]; });   // My Feed's own session, from before the merge
     return F;
   }
   function on() { return !state.feedOff; }
@@ -144,10 +136,10 @@
     return null;
   }
 
-  /* ------------------------------------------------------------ today's session */
+  /* ------------------------------------------------------------ the pool a hand is ranked from */
   /* THE ANALOGY GATE (app3 anlOpen; owner, 10 Oct 2026): the 1,576 `analogy` cards ask about analogy-data.js items, which
      reach a child only once they are released (three review passes each) — until then only in tester mode. They are
-     left out of the pool the session is ranked from, so they are never shown, and never paid. */
+     left out of the pool a hand is ranked from, so they are never shown, and never paid. */
   function anlOk() { try { return typeof window.SB_ANL_OPEN === 'function' && !!window.SB_ANL_OPEN(); } catch (e) { return false; } }
   var ANL_ROUTE = /^#\/(analogies|anlbee|links)(\/|$)/;
   /* THE WORD SCALE (the 4.5 brief, P1.5, P1.4; six steps since 24 Dec 2026): a card about a word carries that word's
@@ -170,30 +162,6 @@
     var w = bandWin(items, B);
     return items.filter(function (it) { return !it.wb || (it.wb >= w.lo && it.wb <= w.hi); });
   }
-  function session() {
-    var c = kid(), F = rec(c), now = Date.now(), day = Math.floor(now / DAY);
-    var nx = null; try { nx = SB_SHELL.nextStep(); if (nx && !nx.ready) nx = null; } catch (e) {}
-    var L = levelOf(nx), band = bandOf(c), due = dueOf(c, now);
-    var B = wordBand(c), sig = JSON.stringify([L, nx && nx.arg, band, B, Object.keys(due).sort(), anlOk()]);
-    if (F.day === day && F.sig === sig && F.vis === VISIT && F.ids && F.ids.length) return F.ids;
-    var items = pool(L, B), top = function (it) { var e = extra(it); return it.wb && it.wb === B ? { s: ((e && e.s) || 0) + TOP, why: e && e.why } : e; };
-    var list = BZ_FEED.feedFor({ items: items, band: band, now: now, signals: signals(c, nx, L), due: due, seen: F.seen,
-      extra: top, level: L, levelName: levelName });
-    F.day = day; F.sig = sig; F.vis = VISIT;
-    F.ids = list.map(function (x) { return { id: x.id, why: x.why, tier: x.tier, g: rows[x.id].g }; });
-    list.forEach(function (x) { F.seen[x.id] = day; });
-    /* the record of what was shown is kept a month, so it never grows without end */
-    Object.keys(F.seen).forEach(function (k) { if (day - F.seen[k] > 30) delete F.seen[k]; });
-    try { save(); } catch (e) {}
-    return F.ids;
-  }
-
-  /* ------------------------------------------------------------ the screen */
-  function hearBtn(it) {
-    var w = it.key ? it.key.slice(5) : '';
-    return '<button class="bz-btn out" data-bzf="hear" data-w="' + H(w) + '" aria-label="Hear “' + H(w) + '”">' +
-      (typeof iconSVG === 'function' ? iconSVG('volume', 16, 2.2) : '') + ' Hear it</button>';
-  }
   /* a place card counts the road the way its board does (trail-road.js place(), the 4.5 brief P0.14): the
      build cut it for the first walk; a child on a later lap walks a different set of stops, so the same
      function re-cuts the words for THEIR lap whenever the trail data is on the page */
@@ -205,8 +173,7 @@
     return p ? Object.assign({}, it, { body: p.body }) : it;
   }
   /* ART FOR ITS KIND (road to 4.5, P3.3 / P3.4 — the audit's "My Feed text-only"). Every card wears a painted band
-     through the family card's own `art` slot (BZ_FEED.feedCard draws <img class="bzf-art" loading="lazy" alt="">; the
-     engine is unchanged): a PLACE card its region's own map, a LESSON or a stop's QUIZ the painted banner of the region
+     (y.art): a PLACE card its region's own map, a LESSON or a stop's QUIZ the painted banner of the region
      its stop is in (the strip the Atlas shows over that region), and everything else the plate of its kind —
      app-art/feed/<plate>.webp, 720x240, cut from the app's own paintings by tools/art/p3-gen.py and repainted in place
      when the bespoke plates are made. A card that already names art keeps it. tests/p3-art.cjs holds every kind the
@@ -228,52 +195,9 @@
     if (it.kind === 'lesson' || it.kind === 'quiz') { var s = stopAct(it); if (s && s.world) return 'app-art/w-' + s.world + '-r2.webp'; }
     return 'app-art/feed/' + (KIND_ART[it.kind] || 'word') + '.webp';
   }
-  function card(x) {
-    var it = bodyOf(x.id); if (!it) return '';
-    it = lapCut(it);
-    it = Object.assign({}, it, { art: artFor(it) });
-    if ((it.kind === 'analogy' || ANL_ROUTE.test(it.route || '')) && !anlOk()) return '';   // a session kept from before the gate closed
-    var h = BZ_FEED.feedCard(it, x, play[x.id] || {});
-    /* the recorded clip (voice-cdn streams it on a hosted build) — played only on a tap, beside the card's own button */
-    if (it.clip) h = h.replace('<div class="bzf-row"><a ', '<div class="bzf-row">' + hearBtn(it) + '<a ');
-    /* an ORIGIN card names its source dictionary where the data names one (road to 4.5, P3.31 — app3 etymSrcHTML:
-       Word Forge's cited rows only; any other origin card names none) */
-    var lw = /^lore:([^:]+):/.exec(String(it.src || ''));
-    if (lw && typeof etymSrcHTML === 'function') { var src = etymSrcHTML(lw[1]); if (src) h = h.replace('<div class="bzf-row">', src + '<div class="bzf-row">'); }
-    return h;
-  }
-  function view() {
-    /* a tab root: title-left, no back pill (road to 4.5, P3.29 — app3 tabHead) */
-    var head = tabHead('My Feed', { sub: 'Picked for you from across the app — about twenty, and then it ends.',
-      icon: typeof navIcon === 'function' ? navIcon('feed', 20, true) : '' });
-    if (!on()) return '<div class="sb-feedpage">' + head + '<div class="sb-card" style="text-align:center;padding:28px 20px"><p style="margin:0 0 14px">My Feed is switched off on this device. A grown-up can switch it back on in Settings, behind the PIN.</p><button class="bz-btn" data-act="goHome">Home</button></div></div>';
-    var wait = '<div class="sb-feedpage">' + head + hiveLoader('opening your feed…') + '</div>';
-    if (!D() || !window.BZ_FEED) return wait;
-    var nx0 = null; try { nx0 = SB_SHELL.nextStep(); if (nx0 && !nx0.ready) nx0 = null; } catch (e) {}
-    var miss = missingIdx(levelOf(nx0));
-    if (miss.length) { lazyNeed(miss.map(function (g) { return reg('index', g); }), function () { render(); }); return wait; }
-    var ids = session(), nx = nx0;
-    /* only the body chunks today's cards live in */
-    var need = [];
-    ids.forEach(function (x) { var g = x.g || (rows[x.id] || {}).g; if (g && !(window.SB_FEED_BODY && SB_FEED_BODY[x.id]) && need.indexOf(g) < 0) need.push(g); });
-    if (need.length) { lazyNeed(need.map(function (g) { return reg('body', g); }), function () { render(); }); return wait; }
-    var next = { href: '#/continue', label: nx && nx.ready && !nx.allDone ? 'Continue: ' + nx.title : 'Continue your journey', alt: { href: '#/play', label: 'Go play' } };
-    return '<div class="sb-feedpage">' + head + '<div class="bzf-list" data-feed="1">' + ids.map(card).join('') + BZ_FEED.feedEnd(next) + '</div></div>';
-  }
-
-  /* a card's question: right pays once (the standard 'answer') and says why; wrong holds for Continue */
-  function answer(id, o) {
-    var it = bodyOf(id); if (!it || !it.play) return;
-    var P = play[id] || {};
-    if (P.st) return;
-    if (o === 0) {
-      play[id] = { st: 'right', o: o };
-      pay(id);
-    } else play[id] = { st: 'wrong', o: o };
-  }
-  /* a right answer to a card pays the standard 'answer' once per card, whichever surface asked it; returns the coins that arrived */
+  /* a right answer to a card pays the standard 'answer' once per card; returns the coins that arrived */
   function pay(id) { var F = rec(), n = 0; if (F.paid[id]) return 0; F.paid[id] = Math.floor(Date.now() / DAY); try { n = addCoins('answer') || 0; } catch (e) {} try { save(); } catch (e) {} return n; }
-  /* A HAND OF CARDS FOR ANOTHER SURFACE (Bee Simple's swipe cards, app3-swipe.js): this feed's own ranking — the child's level,
+  /* A HAND OF CARDS for the swipe pile (app3-swipe.js): the family's ranking — the child's level,
      word band, signals, what slipped and what was seen this week — over the kinds asked for. The whole card comes back (words,
      question, picture), so the surface can keep it. null while the files are on their way: they are asked for, and the app renders
      when they land. Nothing is marked shown until the surface says so (`shown`), so a hand that is not dealt costs nothing. */
@@ -290,48 +214,9 @@
     if (need.length) { lazyNeed(need.map(function (g) { return reg('body', g); }), again); return null; }
     return list.map(function (x) { var it = bodyOf(x.id); return it && Object.assign({}, lapCut(it), { why: x.why, art: artFor(it) }); }).filter(Boolean);
   }
-  function shown(ids) { var F = rec(), day = Math.floor(Date.now() / DAY); (ids || []).forEach(function (id) { F.seen[id] = day; }); try { save(); } catch (e) {} }
-  /* KEYBOARD FOCUS SURVIVES A RENDER. render() rebuilds the page from strings, and other things
-     re-render on their own (a lazy file landing, the hash sync), so a child answering by keyboard
-     would be thrown back to <body> a moment after each answer. Where focus was inside a feed card
-     before a render, it is put back on the same control (or on `want`, set by an answer) after. */
-  var want = null;
-  function q(id) { return '.bzf-card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'; }
-  function spot() {
-    var a = document.activeElement, c = a && a.closest && a.closest('.bzf-card[data-id]'); if (!c) return null;
-    return { id: c.getAttribute('data-id'), sel: a === c ? null : (a.getAttribute('data-bzf') ? '[data-bzf="' + a.getAttribute('data-bzf') + '"]' + (a.getAttribute('data-o') != null ? '[data-o="' + a.getAttribute('data-o') + '"]' : '') : null) };
-  }
-  function land(f) {
-    try { var c = document.querySelector(q(f.id)); if (!c) return; var t = (f.sel && c.querySelector(f.sel)) || c;
-      if (t.disabled) t = c; if (document.activeElement !== t) t.focus({ preventScroll: true }); } catch (e) {}
-  }
-  var _render = window.render;
-  if (typeof _render === 'function' && !_render._feed) {
-    window.render = function () {
-      var f = state.nav === 'feed' ? (want || spot()) : null;
-      var out = _render.apply(this, arguments);
-      if (f) land(f);
-      return out;
-    };
-    window.render._feed = true;
-  }
-  function refocus(id, sel) { want = { id: id, sel: sel || null }; land(want); setTimeout(function () { want = null; }, 0); }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-bzf]'); if (!b || !b.closest('.sb-feedpage')) return;
-    var a = b.getAttribute('data-bzf'), id = b.getAttribute('data-id');
-    if (a === 'ans') { answer(id, +b.getAttribute('data-o')); render(); refocus(id, '[data-bzf="cont"]'); }
-    else if (a === 'cont') { play[id] = { st: 'shown', o: (play[id] || {}).o }; render(); refocus(id); }
-    else if (a === 'hear') { var w = b.getAttribute('data-w'); lazyNeed('audio', function () { try { deviceSpeak(w, 0.9); } catch (x) {} }); }
-  });
-  try { BZ_FEED.bindFeedKeys(); } catch (e) {}
-
-  /* the two stylesheets: the family's card (byte-identical) and Bee's tokens for it */
-  ['bizzing-feed.css', 'bee-feed.css'].forEach(function (f) {
-    if (document.querySelector('link[data-feed-css="' + f + '"]')) return;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f + (window.SB_ASSET_V || ''); l.setAttribute('data-feed-css', f);
-    document.head.appendChild(l);
-  });
-
-  window.SB_FEED = { view: view, levelOf: levelOf, levelName: levelName, session: session, dueOf: dueOf, signals: signals, answer: answer,
-    groupsFor: groupsFor, lapCut: lapCut, pool: pool, artFor: artFor, KIND_ART: KIND_ART, wordBand: wordBand, bandWin: bandWin, hand: hand, shown: shown, pay: pay, _play: play, reset: function () { for (var k in play) delete play[k]; } };
+  function shown(ids) { var F = rec(), day = Math.floor(Date.now() / DAY); (ids || []).forEach(function (id) { F.seen[id] = day; });
+    /* what was shown is kept a month, so the record never grows without end */
+    Object.keys(F.seen).forEach(function (k) { if (day - F.seen[k] > 30) delete F.seen[k]; }); try { save(); } catch (e) {} }
+  window.SB_FEED = { levelOf: levelOf, levelName: levelName, dueOf: dueOf, signals: signals, groupsFor: groupsFor, lapCut: lapCut, pool: pool, artFor: artFor,
+    KIND_ART: KIND_ART, wordBand: wordBand, bandWin: bandWin, hand: hand, shown: shown, pay: pay };
 })();

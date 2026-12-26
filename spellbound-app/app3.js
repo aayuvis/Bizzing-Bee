@@ -2524,7 +2524,7 @@ const app = {
   setA11yFont:(k)=>{ state.a11yFont=(k==='easy'?'easy':'std'); save(); render(); },
   toggleContrast:()=>{ state.a11yContrast=!state.a11yContrast; save(); render(); },
   toggleReduceMotion:()=>{ state.a11yMotion=!state.a11yMotion; save(); render(); },
-  toggleFeed:()=>{ if(!state._setGrown) return; state.feedOff=!state.feedOff; save(); if(state.feedOff&&state.nav==='feed') state.nav='home'; flash(state.feedOff?'My Feed is off':'My Feed is on'); render(); },
+  toggleFeed:()=>{ if(!state._setGrown) return; state.feedOff=!state.feedOff; save(); if(state.feedOff&&state.nav==='swipe') state.nav='home'; flash(state.feedOff?'Swipe cards are off':'Swipe cards are on'); render(); },
   toggleCalm:()=>{ state.calmMode=!state.calmMode; window.SB_CALM=state.calmMode; save(); flash(state.calmMode?'🌿 Calm mode on — games run gentler, no rush':'Calm mode off'); render(); },
   toggleReadAloud:()=>{ state.readAloud=!state.readAloud; save(); if(state.readAloud) say('I will read the cards to you!'); render(); },
   setVoiceRate:(k)=>{ state.voiceRate=(k==='slow'?0.75:1); save(); say('Hello! I read the words like this.'); render(); },
@@ -2541,7 +2541,6 @@ const app = {
     if(key==='concepts'){ lazyNeed('concepts'); loadConcepts(); state.conceptView='all'; state.conceptTier=currentTier(); state.conceptPage=0; }
     if(key==='figurative') lazyNeed('figurative');
     if(key==='quotes') lazyNeed('quotes');   /* #/quotes reaches the page through here, not openQuotes */
-    if(key==='feed'&&!state.feedOff) lazyNeed(['feed','atlas']);   /* My Feed: engine, cards and screen arrive at its door (boot-lazy `feed`) */
     if(key==='themes'||key==='journeys') lazyNeed(['themes','lists']);
     if(key==='adv') lazyNeed('advanced');
     set({nav:key, screen:'app', mood:'happy', conceptSel:null}); },
@@ -5123,7 +5122,7 @@ function markQuoteSeen(){ try{ const L=quoteList(); const x=L[state.qi||0]; if(!
    icon drops back to currentColor, because the pill behind it is already the
    accent and a coloured glyph on it would be unreadable. */
 const NAV_TINT={ home:'#F0A93C', atlas:'#6C4FE0', practice:'#E8458C', library:'#0E8A78',
-  play:'#3B6FE0', hive:'#C8901B', progress:'#C8901B', feed:'#D2553A', analogy:'#2E9E5B' };
+  play:'#3B6FE0', hive:'#C8901B', progress:'#C8901B', analogy:'#2E9E5B' };
 /* THE ANALOGY GATE (owner, 10 Oct 2026 — the road to 4.5, decision §1.2, P0.4/P0.5). The analogy content
    (analogy-data.js) was written by Claude; three independent agent rounds review it, every verdict a row in
    analogy-review/analogy-review.json, and "an item ships only with three passes". Until the owner releases it on
@@ -5152,7 +5151,7 @@ const ANL_NAVS={analogy:'home', anlbee:'home', anltool:'explore'};
 function NAV_TABS(phone){ const t=[['home','Home','home'],['trail',phone?'Atlas':'Word Atlas','atlas']];
   if(anlOpen()) t.push(['analogy',phone?'Analogy':'Analogies','analogy']);
   t.push(['explore','Library','library'],['games','Play','play']);
-  if(!state.feedOff) t.push(['feed','My Feed','feed']); return t; }
+  return t; }
 /* the Word Gym's screens: they belong to the Word Atlas tab now (a drill from an Atlas stop always did) */
 function gymNav(S){ S=S||state; return S.nav==='coach'||S.nav==='quest'||S.nav==='levelup'||(S.nav==='train'&&!atlasDrill()); }
 function atlasTabOn(S){ S=S||state; return S.nav==='trail'||atlasDrill()||gymNav(S); }
@@ -5184,8 +5183,6 @@ function navIcon(key,size,plain){ size=size||22;
     /* a climbing chart with the last point lit */
     /* a skep hive with its comb — My Hive is a tab now, not a face in the corner */
     hive:()=>w(f('M12 3.2c4.3 0 7.4 3.6 7.4 8.4s-3.1 8.8-7.4 8.8-7.4-4-7.4-8.8S7.7 3.2 12 3.2z')+'<path d="M12 3.2c4.3 0 7.4 3.6 7.4 8.4s-3.1 8.8-7.4 8.8-7.4-4-7.4-8.8S7.7 3.2 12 3.2z"/><path d="M5.6 8.6h12.8M4.8 12.4h14.4M5.4 16.2h13.2"/><path d="M10.4 20.4h3.2"/>'),
-    /* My Feed: two stacked cards, the top one with a line of text — a feed you read, then it ends */
-    feed:()=>w(f('M5.2 8.4h13.6a1.6 1.6 0 0 1 1.6 1.6v8.6a1.6 1.6 0 0 1-1.6 1.6H5.2a1.6 1.6 0 0 1-1.6-1.6V10a1.6 1.6 0 0 1 1.6-1.6z')+'<rect x="3.6" y="8.4" width="16.8" height="11.8" rx="1.8"/><path d="M6.2 5.8h11.6M8.2 3.4h7.6"/><path d="M7 12.6h10M7 16h6.2"/>'),
     progress:()=>w(f('M4.6 19.4h15V21h-15zM6.4 13h2.8v6.4H6.4zM11.2 9.6H14v9.8h-2.8zM16 5.8h2.8v13.6H16z')+'<path d="M4 20.4h16"/><rect x="6.4" y="12.4" width="3" height="8" rx="1.1"/><rect x="11" y="9" width="3" height="11.4" rx="1.1"/><rect x="15.6" y="5.2" width="3" height="15.2" rx="1.1"/><circle cx="17.1" cy="3" r="1.5" fill="${tint}" stroke="none"/>'),
   };
   return (M[key]||M.home)();
@@ -5341,7 +5338,6 @@ function viewApp(){
   else if(S.nav==='teacher') content=viewTeacher();     /* the Teacher's Corner (app3-teach.js): its view draws only after the PIN pass (state.teachOk) */
   else if(S.nav==='homework') content=viewHomework();   /* My Homework (app3-homework.js) */
   else if(S.nav==='gym') content=viewGym();
-  else if(S.nav==='feed') content=(state.feedOff?`<div class="sb-feedpage">${tabHead('My Feed',{icon:navIcon('feed',20,true)})}<div class="sb-card" style="text-align:center;padding:28px 20px"><p style="margin:0 0 14px">My Feed is switched off on this device. A grown-up can switch it back on in Settings, behind the PIN.</p><button class="bz-btn" data-act="goHome">Home</button></div></div>`:window.SB_FEED?SB_FEED.view():`<div class="sb-feedpage">${tabHead('My Feed',{icon:navIcon('feed',20,true),sub:'Picked for you from across the app — about twenty, and then it ends.'})}${hiveLoader('opening your feed…')}</div>`);
   else if(S.nav==='mockbee') content=(window.MOCKBEE?MOCKBEE.view():(lazyNeed('mockbee',()=>{ if(state.nav==='mockbee') render(); }), hiveLoader('opening the bee…')));
   else if(S.nav==='sq') content=viewGames();          /* Spelling Quest retired */
   else if(S.nav==='trivia') content=(window.STV?STV.view():viewGames());
@@ -5517,7 +5513,6 @@ function viewDrawer(){
         ${row('drawer','coachdesk','bulb','Coach',missedN?('what to fix, and how — '+missedN+' word'+(missedN>1?'s':'')+' to work on'):'your patterns and what comes next',N==='coachdesk')}
         ${row('drawer','revisions','retry','Revision pile',missedN?missedN+' words waiting':'nothing waiting — nice',N==='revisions')}
         ${row('drawer','evolution','sprout','Your bee','the ten forms your bee grows through',N==='evolution')}
-        ${state.feedOff?'':row('setNav','feed','feed','My Feed','about twenty cards from across the app, and then it ends',N==='feed')}
 
         ${sep('')}
         ${row('drawer','settings','gear','Settings','me, sound, look and comfort',!!state.settingsOpen)}
@@ -5648,12 +5643,9 @@ function homeToday(c){ const m=todayMetrics(c), rings=[m.pApp,m.pPrac,m.pWords],
     <span>Start with your first stop on the Word Atlas. From tomorrow, Today's ten waits here: ten words, about five minutes.</span></span></div>`;
   const T=c.today&&c.today.d===todayKey()?c.today:null, n=T?(T.res||[]).length:0, N=T?(T.ws||[]).length||10:10, ok=T?(T.res||[]).filter(x=>x.ok).length:0;
   const s=!T||!n?['about 5 minutes','Start']:T.done?[ok+' of '+N+' right','See it']:[n+' of '+N+' done','Carry on'];
-  const F=c.feed||{}, fd=Math.floor(Date.now()/864e5), paid=Object.keys(F.paid||{}).filter(k=>F.paid[k]===fd).length;
-  const feed=F.day===fd&&(F.ids||[]).length?(paid?paid+' answered today':'opened today'):'new cards today';
   return `<div class="sb-today" role="group" aria-label="Today">
     <button class="sb-td-b" data-act="openCoachDesk" aria-label="${escA('Daily goal: '+shut+' of 3 rings closed')}">${ringsSVG(26,rings)}<span><b>${shut}/3</b><i> rings</i></span></button>
-    <button class="sb-td-b sb-td-main" data-act="openToday" aria-label="${escA("Today's ten: "+s[0]+'. '+s[1])}"><span><b>Today's ten</b><i> · ${s[0]}</i></span><span class="sb-td-go">${s[1]}<span class="sb-td-ar"> ${iconSVG('arrow',13,2.4)}</span></span></button>
-    ${state.feedOff?'':`<button class="sb-td-b" data-act="setNav" data-arg="feed" aria-label="${escA('My Feed: '+feed)}">${navIcon('feed',18,true)}<span><b><i>My </i>Feed</b><i> · ${feed}</i></span></button>`}</div>`; }
+    <button class="sb-td-b sb-td-main" data-act="openToday" aria-label="${escA("Today's ten: "+s[0]+'. '+s[1])}"><span><b>Today's ten</b><i> · ${s[0]}</i></span><span class="sb-td-go">${s[1]}<span class="sb-td-ar"> ${iconSVG('arrow',13,2.4)}</span></span></button></div>`; }
 function viewHome(){
   /* NOTHING HERE READS A WORD RECORD (road to 4.5, P1.13 step 1): Home draws before the boot word tier is in. Its first
      render used to count the active list's stage, its concept chapters and its Word Journeys into fourteen locals that
@@ -7004,7 +6996,7 @@ function viewSettings(){
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Teacher's Corner</span><span class="bz-row-s">Set homework for the spellers on this device: word lists, Atlas stops and chapters.</span></div>
         <button data-act="openTeacher" class="bz-btn">Open</button></div>
       ${sw('toggleOriginal','Original layout',!S.simple,'The Bizzing Bee from before December 2026: the top menu and its pages. Words, coins and progress are the same in both.')}
-      ${sw('toggleFeed','My Feed',!state.feedOff,'A short feed of cards from across the app, picked from what your child is learning. '+(S.simple?'Off removes it from Explore, and the swipe cards from Today.':'Off removes the tab and the menu row.'))}
+      ${sw('toggleFeed','Swipe cards',!state.feedOff,'Twelve cards at a time from across the app, picked from what your child is learning. Off takes them off Today.')}
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Grown-up PIN</span><span class="bz-row-s">${pinSet()?'Set. Change it any time.':'Not set yet.'}</span></div>
         <button data-act="pinSetup" class="bz-btn">${pinSet()?'Change':'Set PIN'}</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Add a child</span><span class="bz-row-s">Each child keeps their own words, coins and collection.</span></div>
@@ -8112,7 +8104,7 @@ function wordsHold(fn){ if(wordsIn()){ fn(); return true; }
   return false; }
 /* navs that read no word record (or ask for their own group, which carries the tier): drawn before it lands */
 const NAV_WORDLESS = { home:1, simple:1, settings:1, collection:1, shop:1, evolution:1, help:1, trail:1, reader:1, analogy:1, anltool:1, anlbee:1, today:1,
-  feed:1, mockbee:1, lore:1, hive:1, adv:1, debug:1, voicetest:1, evofeedback:1 };
+  mockbee:1, lore:1, hive:1, adv:1, debug:1, voicetest:1, evofeedback:1 };
 function tapAct(act, arg){
   /* the lock asks for the PIN first (setNav('parent') → pinGate): the PIN reads no word, and the report card it opens
      waits for the tier itself (viewApp's NAV_WORDLESS guard) */

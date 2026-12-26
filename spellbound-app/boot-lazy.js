@@ -134,9 +134,8 @@
     eponbk: 'books/eponym-chapters.js',
     ultrabk: 'books/ultra-chapters.js',
     poems: 'books/poem-chapters.js',
-    /* My Feed (FAMILY-STANDARD §6a): the family's engine (classic port), the cards cut from the
-       corpus by tools/build-feed.cjs, and Bee's screen. Fetched at the door of #/feed only —
-       never on the idle queue, never on the first screen. */
+    /* the swipe pile's cards: the family's ranking (classic port), the cards cut from the corpus by tools/build-feed.cjs, and which are
+       for this child (bee-feed.js; My Feed's page until 25 Dec 2026). None of it on the first screen. */
     feedEngine: 'bizzing-feed.js',
     feedMeta: 'feed/feed-meta.js',     // names the per-level index and body groups; bee-feed.js registers and loads those
     feedView: 'bee-feed.js',

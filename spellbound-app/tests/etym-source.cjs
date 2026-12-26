@@ -7,9 +7,9 @@
        renames it in the data and the card follows), the row's own entry, and the facts the row took from it;
      · a word with no cited row — and the library's words outside the table — get NO source line: nothing invented;
      · before the table has landed a card names nothing (and asks for it), never a guess;
-     · the line is wired where a child meets an origin: the word card, the set deck and My Feed's origin cards.
+     · the line is wired where a child meets an origin: the word card, the set deck and the swipe pile's origin cards.
    Proved by breaking: a fallback dictionary name typed into etymSrcHTML → "names none" fails; the name read from a
-   constant instead of the data → "the table's own dictionary" fails; the feed's wiring removed → "wired" fails.
+   constant instead of the data → "the table's own dictionary" fails; the pile's wiring removed → "wired" fails.
    Run: node tests/etym-source.cjs                                                                          */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -51,13 +51,13 @@ F.name = 'A Renamed Dictionary';
 ok(E.etymSrcHTML(cited[0].w).includes('A Renamed Dictionary') && !E.etymSrcHTML(cited[0].w).includes(dict), 'the dictionary named is the table\'s own, never one typed in app3');
 
 /* wired where a child meets an origin */
-const lib3 = read('app3-library.js'), feed = read('bee-feed.js');
+const lib3 = read('app3-library.js'), pile = read('app3-swipe.js');
 const card = lib3.slice(lib3.indexOf('function viewWordCardPop('), lib3.indexOf('function chevSVG('));
 const deck = lib3.slice(lib3.indexOf('function setDeckCard('), lib3.indexOf('function viewSetDeck('));
-/* the feed's line must reach the card it builds, not only be asked for */
-const feedUses = /var src = etymSrcHTML\(lw\[1\]\); if \(src\) h = h\.replace\('<div class="bzf-row">', src \+ '<div class="bzf-row">'\)/.test(feed);
-ok(/\$\{chips\}\$\{etymSrcHTML\(w\.w\)\}/.test(card) && /\$\{etymSrcHTML\(w\.w\)\}/.test(deck) && /\^lore:/.test(feed) && feedUses,
-  'the source line is wired into the word card, the set deck and My Feed\'s origin cards');
+/* the pile's line must reach the card it draws, not only be asked for (drawn for real: tests/feed-cards.cjs) */
+const feedUses = /src = x\.k === 'origin' && x\.w \? etymSrcHTML\(x\.w\) : ''/.test(pile) && /\$\{src\}`; \}/.test(pile);
+ok(/\$\{chips\}\$\{etymSrcHTML\(w\.w\)\}/.test(card) && /\$\{etymSrcHTML\(w\.w\)\}/.test(deck) && feedUses,
+  'the source line is wired into the word card, the set deck and the swipe pile\'s origin cards');
 
 console.log(fails ? `\n${fails} FAILED\n` : '\nall good\n');
 process.exit(fails ? 1 : 0);
