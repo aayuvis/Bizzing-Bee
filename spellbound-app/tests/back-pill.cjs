@@ -38,7 +38,7 @@ const root = require('path').resolve(__dirname, '..');
       const r = await pg.evaluate(() => {
         const p = document.querySelector('.sb-phead');
         const pills = [...document.querySelectorAll('button[aria-label^="Back to"]')];
-        const out = { pills: pills.length, ow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 };
+        const X = document.querySelector('.sbs-x'), xr = X && X.getBoundingClientRect(), out = { pills: pills.length, x: !!xr && xr.width >= 44 && xr.top >= 0 && xr.left >= 0, ow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 };
         if (pills.length) { const r0 = pills[0].getBoundingClientRect(); out.h = Math.round(r0.height); out.w = Math.round(r0.width); }
         // measure the CENTRE CELL, not the <h2>: the cell holds icon + name + meta and it
         // is the group that is centred; the h2 sits off-centre inside it whenever a meta
@@ -55,7 +55,10 @@ const root = require('path').resolve(__dirname, '..');
           const s=getComputedStyle(e); return s.borderRadius.indexOf('999') < 0 && parseFloat(s.borderTopWidth) < 1; }).map(e=>e.textContent.trim().slice(0,28));
         return out;
       });
-      if (!r.pills) errs.push(vp.n + ' ' + name + ': no back pill');
+      /* the medals and the Atlas have no page of their own above them (Home and My Hive's front left with the old layout, 25 Dec 2026):
+         the frame's X is their one way back, and it is on every one of these screens */
+      if (!r.pills && !r.x) errs.push(vp.n + ' ' + name + ': no way back');
+      if (!r.pills && !/^(hive|atlas)$/.test(name)) errs.push(vp.n + ' ' + name + ': no back pill');
       if (r.ow) errs.push(vp.n + ' H-OVERFLOW on ' + name);
       /* a phone's pill is a 44px touch target (audit v4 P3; 48 on screen under #root's 1.09 zoom) */
       if (r.h && (vp.n === 'phone' ? (r.h < 44 || r.h > 52) : (r.h < 26 || r.h > 42))) errs.push(vp.n + ' ' + name + ': pill height ' + r.h);
@@ -66,11 +69,10 @@ const root = require('path').resolve(__dirname, '..');
           errs.push(vp.n + ' ' + name + ': title off-centre by ' + Math.abs(r.titleCentre - r.barCentre) + 'px');
       }
     }
-    /* TAB ROOTS (road to 4.5, P3.29 — the family's U6): the Library, Play, My Feed and the Shop open on the tab-root
-       head — the title at the content's left edge, as the Word Atlas's is, and NO back pill ("‹ Home" on a tab root
-       named a parent the tab has not got) */
-    /* the five-tab layout draws My Feed and the Shop in its own frame; the Library and Play pages are the ORIGINAL's own (23 Dec 2026), so all four are read there too */
-    for (const [act, arg, name] of [['setNav', 'feed', 'feed'], ['openShop', 'avatars', 'shop'], ['openOriginal', null, ''], ['setNav', 'explore', 'library'], ['openGames', null, 'play'], ['setNav', 'feed', 'feed (original)'], ['openShop', 'avatars', 'shop (original)']]) {
+    /* A TAB ROOT (road to 4.5, P3.29 — the family's U6): the Shop opens on the tab-root head — the title at the content's
+       left edge, as the Word Atlas's is, and NO back pill (the frame's X is its one way back). The Library, Play and My
+       Feed pages left with the old layout (25 Dec 2026). */
+    for (const [act, arg, name] of [['openShop', 'avatars', 'shop'], ['openShop', 'worlds', 'shop worlds'], ['openShop', 'extras', 'shop extras']]) {
       await pg.evaluate(([a, g]) => (g == null ? app[a]() : app[a](g)), [act, arg]); await pg.waitForTimeout(700); if (!name) continue;
       await pg.waitForFunction(() => !document.querySelector('#root .sb-content .sb-hive'), null, { timeout: 30000 }).catch(() => {});
       const r = await pg.evaluate(() => { const h = document.querySelector('.sb-content .sb-thead'), t = h && h.querySelector('.sb-thead-t');

@@ -64,7 +64,7 @@ for (const s of slots) {
   else if (sz[0] !== s.size[0] || sz[1] !== s.size[1]) bad1.push(`${s.out} is ${sz.join('×')}, drawn at ${s.size.join('×')}`);
   if (!s.fallback || !exists(s.fallback.from)) bad1.push(s.id + ': its reused painting ' + (s.fallback && s.fallback.from) + ' is missing');
 }
-ok(slots.length >= 22 && !bad1.length, `every one of the ${slots.length} art slots is a WebP at its declared path, at the size it is drawn, cut from a painting that ships` + some(bad1));
+ok(slots.length >= 20 && !bad1.length, `every one of the ${slots.length} art slots is a WebP at its declared path, at the size it is drawn, cut from a painting that ships` + some(bad1));
 
 /* ---- 2. no lettering, no people, no marks ---- */
 const never = String(M.never || '');
@@ -146,19 +146,15 @@ const sbM = { Math }; vm.createContext(sbM); vm.runInContext(mg.replace('const M
 const G = sbM.MEDAL_GROUP || {};
 const noShape = groups.filter((g) => !G[g]);
 const shapes = groups.filter((g) => G[g]).map((g) => G[g].s());
-const dup = groups.filter((g, i) => G[g] && shapes.indexOf(shapes[i]) !== i);
+const shaped = groups.filter((g) => G[g]), dup = shaped.filter((g, i) => shapes.indexOf(shapes[i]) !== i);
 ok(groups.length === 12 && !noShape.length && !dup.length, `every one of the ${groups.length} live medal groups has its own medal, and no two groups share a shape` + some(noShape.concat(dup.map((d) => d + ' shares a shape'))));
 ok(/medalSVG\(b,60,b\.done,i,list\.length\)/.test(meSrc) && /scrDraw\('scrMe',\(\)=>medalSVG\(b, 96\)\)/.test(app3) && !/function medalSVG|const MEDAL_GROUP/.test(app3),
   'the Collection\'s medal shelf and the "Badge earned!" celebration (through scrDraw) draw through medalSVG, which lives in app3-me.js, off the first screen');
 
-/* ---- 8. Home's first screen ---- */
-const vign = ['app-art/home/tip.webp', 'app-art/home/quote.webp'];
-ok(vign.every((v) => byOut[v] && app3.includes(`homeVign('${v}')`)) && /function homeVign\(src\)\{[^\n]*'data-lsrc'/.test(app3) && /landShots\('60px 0px'\)/.test(app3),
-  'Home\'s tip and quote carry their painted vignettes, drawn data-lsrc and shown only near the screen (never in the first-load image bytes)');
+/* ---- 8. Today's first picture ---- */
 const idx = read('index.html');
-const pre = (idx.match(/if\(!art\.length\) art=\[nu\?'([^']+)':'([^']+)'\];/) || []).slice(1);   /* the five-tab layout's first picture, then the original's */
-ok(pre[0] === 'app-art/feed/word.webp' && pre[1] === 'app-art/atlas-map.webp' && pre.every((f) => fs.existsSync(path.join(ROOT, f))),
-  `with no note yet, the parse-time preload asks for the plate each layout's first screen shows: the swipe pile's on Today, the journey plate on the original Home (${pre.join(' · ') || 'none found'})`);
+const pre = (idx.match(/if\(!art\.length\) art=\['([^']+)'\];/) || [])[1];
+ok(pre === 'app-art/feed/word.webp' && fs.existsSync(path.join(ROOT, pre)), `with no note yet, the parse-time preload asks for the picture Today's first screen always shows, the swipe pile's (${pre || 'none found'})`);
 
 console.log(fails ? `\n${fails} FAILED` : '\nthe P3 art ships at its size, every feed card, world, cover and medal group has its own, and the key stays in the environment');
 process.exit(fails ? 1 : 0);

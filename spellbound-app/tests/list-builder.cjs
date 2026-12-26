@@ -197,8 +197,8 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       const c = state.children[0], keys = Object.keys(c.builtLists || {});
       o.saved = keys.length === 1 && (c.builtLists[keys[0]].ws || []).length === 15;
       o.savedLabel = keys.length ? c.builtLists[keys[0]].label : null;
-      /* the original goes to Practice with the new list active; the five-tab layout keeps a child's lists on My lists, the new one on it */
-      o.becomesActive = state.simple ? state.nav === 'mylists' && [...document.querySelectorAll('.sbs-main *')].some(e => !e.children.length && e.textContent.trim() === 'Guard list') : c.activeList === keys[0];
+      /* a child's lists are kept on My lists, the new one open on it */
+      { const t0 = Date.now(), there = () => state.nav === 'mylists' && [...document.querySelectorAll('.sbs-main *')].some(e => !e.children.length && e.textContent.trim() === 'Guard list'); while (!there() && Date.now() - t0 < 8000) await new Promise(res => setTimeout(res, 100)); o.becomesActive = there(); }
 
       /* CLICKING A RESULT OPENS THAT WORD. openWordCard serves two callers — the
          Word of the Hour tile, which passes nothing, and the builder, which passes
@@ -207,7 +207,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
          opened the SAME card, and since the button still showed the tapped word the
          card looked wrong rather than broken. Check several, because the first one
          happening to be the hour's word would hide it. */
-      /* bldCreate() above lands on Practice, so the builder is no longer on screen —
+      /* bldCreate() above lands on My lists, so the builder is no longer on screen —
          reopen it or there are no result buttons to click and the check passes
          vacuously, which is worse than failing. */
       app.openBuilder(); await new Promise(res => setTimeout(res, 700));
@@ -232,9 +232,10 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       app.wordCardClose(); await new Promise(res => setTimeout(res, 250));
       app.b2Clear(); await new Promise(res => setTimeout(res, 300));
 
-      /* and it is reachable from Pick your words, not only the Library tile */
-      app.coachSetupOpen(); await new Promise(res => setTimeout(res, 700));
-      o.inPickYourWords = /Build your own list/.test(document.body.innerHTML);
+      /* and it is reachable from My lists, not only its Explore tile */
+      app.openMyLists(); app.mlNew(); const till = async (f) => { const t0 = Date.now(); while (!f() && Date.now() - t0 < 8000) await new Promise(res => setTimeout(res, 100)); return !!f(); };
+      const drew = await till(() => document.querySelector('[data-act="mlPick"]')); if (drew) document.querySelector('[data-act="mlPick"]').click();
+      o.inMyLists = drew && await till(() => state.nav === 'builder');
       return o;
     });
     r.errs = errs; out[tag] = r; await pg.close();
@@ -275,14 +276,14 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(d.rangeSane, 'the length sliders cannot invert into an impossible range');
   ok(d.saved, 'the builder saves a list of exactly the chosen size');
   ok(d.savedLabel === 'Guard list', 'under the name the child typed');
-  ok(d.becomesActive, 'and that list is ready to practise: the active one, or on My lists in the five-tab layout');
+  ok(d.becomesActive, 'and that list is ready to practise, open on My lists');
   ok(d.cards.length >= 4 && d.cards.every(c => c.got === c.clicked),
      'clicking a result opens THAT word\u2019s card, not the word of the hour ('
      + d.cards.map(c => c.clicked + '\u2192' + c.got).join(', ') + ')');
   ok(d.cards.length >= 4 && d.cards.every(c => c.def), 'and each card carries the real record, not a bare stub');
   ok(d.cards.some(c => c.clicked !== d.woh), 'the check is meaningful \u2014 results differ from the hour\u2019s word (' + d.woh + ')');
   ok(d.wohStillWorks, 'and the Word of the Hour tile, which passes no argument, still works');
-  ok(d.inPickYourWords && m.inPickYourWords, 'it is reachable from Pick your words');
+  ok(d.inMyLists && m.inMyLists, 'it is reachable from a new list in My lists');
   ok(!d.sideways && !m.sideways, 'no sideways scroll on desktop OR phone');
   ok(!d.errs.length && !m.errs.length, 'no page errors' + (d.errs[0] ? ' — ' + d.errs[0] : ''));
   console.log(fails ? '\n' + fails + ' FAILED' : '\nall good');

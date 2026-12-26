@@ -1,7 +1,7 @@
 /* ONE COUNT FOR EVERY COLLECTION (audit v4 H2 / A2) — @check
 
    The same collection printed a different number on every screen: Quotes 1,200 (a figure
-   typed into the Library tile) / 135 (the boot file, counted before the library landed) /
+   typed into the old Library's tile) / 135 (the boot file, counted before the library landed) /
    5,189; Trivia 31,147 / 6,604 / 12,462 (whatever level shards were in memory at the time);
    Idioms 2,350 / 2,370; the opening page sold "211 characters … none for sale" against a
    catalogue of 96 that the Shop sells for coins; and Home said "stop 8 of 11" beside a Meadow
@@ -12,12 +12,12 @@
      2. the opening page: avatars, arcade games, evolution forms and the word questions read SB_COUNT, the
         games it shows are the games the arcade has, and avatars are never "not for sale";
      3. the static mirror in index.html (for crawlers) says the same figures;
-     4. in the app, a collection still on its way prints NO number (never a partial one), and
-        once in, quotes / idioms agree on the Library, their own page and Progress (Bizzing Trivia and its
+     4. in the app, Explore's doors print no count at all; a collection still on its way prints NO number (never a
+        partial one), and once in, quotes agree on their own page and on Progress (Bizzing Trivia and its
         22,000 questions about other things left the app on 25 Dec 2026: the word questions are a floor,
         counted from the bank's own index);
-     5. Home's stop count is the Atlas's: the badge and the strip name the same stop, and on
-        all three tiers every region's count on Home equals its pin on the Atlas.
+     5. the road's one reading (SB_TRAIL_NEXT: "stop n of N", what the grown-ups' pages and the feed say) is the
+        Atlas's: on all three tiers its count for a region equals that region's pin on the Atlas.
      (road to 4.5, P0.21-P0.23) the opening page types NO count: the Mock Bee field, the Atlas's
      regions, the Grand Prix's power-ups, the avatar tiers and their prices, every plan figure
      (words, worlds, the world price, the book series, "save N months") and the FAQ's prices are
@@ -164,18 +164,14 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   pg.on('pageerror', e => errs.push('app: ' + e.message));
   await pg.goto(URL + '?demo');
   await pg.waitForFunction(() => typeof state !== "undefined" && state.screen === 'app' && typeof SB_COUNT === 'object', null, { timeout: 30000 });
-  await pg.evaluate(() => app.openOriginal());   // the Library page's tiles and Home's "Stop n of N" are the original layout's: the five tabs print no count of what there is
   await pg.waitForTimeout(600);
-  const tile = (re) => pg.evaluate(src => { const re = new RegExp(src, 'i'); const el = [...document.querySelectorAll('.lib-tile')].find(e => re.test(e.textContent)); return el ? el.textContent.replace(/\s+/g, ' ') : ''; }, re);
   const body = () => pg.evaluate(() => document.body.innerText);
   const go = async (fn, ms) => { await pg.evaluate(fn); await pg.waitForTimeout(ms || 500); };
 
   // before the libraries land: no number at all — never the 135 the boot file holds
-  const early = await pg.evaluate(() => ({ q: SB_COUNT.quotes(), f: SB_COUNT.idioms() }));
-  await go(() => app.setNav('explore'));
-  const eq = await tile('Quotes'), ef = await tile('Idioms');
-  if (early.q == null) ok(!/\d/.test(eq.replace(/^.*Quotes & Poems/, '')), `Library: the Quotes tile prints no number while the library is on its way — "${eq.slice(0, 80)}"`);
-  if (early.f == null) ok(!/\d/.test(ef.replace(/^.*Idioms & Similes/, '')), `Library: the Idioms tile prints no number while the library is on its way — "${ef.slice(0, 80)}"`);
+  const doors = await pg.evaluate(async () => { app.openSimple('explore'); const t0 = Date.now(), T = () => [...document.querySelectorAll('.sbs-tile')]; while (T().length < 10 && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 100));
+    return T().map(e => e.innerText.replace(/\s+/g, ' ').trim()); });
+  ok(doors.length >= 10 && !doors.some(t => /\d/.test(t)), `Explore: none of its ${doors.length} doors prints a count` + (doors.some(t => /\d/.test(t)) ? ' — ' + doors.filter(t => /\d/.test(t)).join(' | ') : ''));
   await go(() => { location.hash = '#/quotes'; }, 150);
   const qEarly = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
   ok(qEarly.every(n => n !== 135), `#/quotes never counts the boot file (135) — saw [${qEarly.join(', ') || 'no number yet'}]`);
@@ -184,42 +180,24 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   await pg.waitForTimeout(500);
   const C2 = await counts(pg);
   ok(C2.quotes > 4000 && C2.idioms > 2000, `the libraries are in — ${C2.quotes} quotes, ${C2.idioms} idioms`);
-  await go(() => app.setNav('explore'));
-  const lq = await tile('Quotes'), lf = await tile('Idioms');
   await go(() => { location.hash = '#/quotes'; }, 700);
   const pq = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
   await go(() => { location.hash = '#/progress'; }, 700);
   const prq = all(/(\d[\d,]*) to explore/g, await body()).map(num);
   await go(() => { location.hash = '#/figurative'; }, 700);
   const pf = all(/(\d[\d,]*) phrases/g, await body()).map(num);
-  same('Quotes — Library tile, #/quotes, Progress', all(/(\d[\d,]*) lines/g, lq).map(num).concat(pq, prq), C2.quotes);
-  same('Idioms — Library tile, #/figurative', all(/(\d[\d,]*) phrases/g, lf).map(num).concat(pf), C2.idioms);
-  /* ---- 5. Home's stop is the Atlas's stop ---- */
-  await go(() => app.setNav('home'), 700);
-  const home = await pg.evaluate(() => { const c = document.querySelector('.sb-home-next'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
-  /* the owner's Home (4 Oct): ONE count on the "You are here" card, "Stop n of N", taken from
-     SB_TRAIL_NEXT (stop / stops — the region's own stops and checkpoints for this tier) */
-  const strip = home.match(/stop (\d+) of (\d+)/i) || [];
-  ok(strip[1] && strip[2] && +strip[1] <= +strip[2], `Home names one stop, as "Stop n of N" — "${strip[0] || home.slice(0, 80)}"`);
-  await go(() => app.openTrail(), 1500);
-  const pinNow = await pg.evaluate(() => { const p = [...document.querySelectorAll('.atlas-pin')].find(e => /Meadow/.test(e.getAttribute('aria-label') || ''));
-    return p ? p.getAttribute('aria-label') : ''; });
-  const pm = pinNow.match(/(\d+)\/(\d+) stops/) || [];
-  ok(strip[2] && pm[2] && strip[2] === pm[2], `the Meadow on Home and on the Atlas — Home "of ${strip[2]}", Atlas "${pm[1]}/${pm[2]} stops"`);
-  /* the second region, where the whole road's index (stop 14) and the region's (stop 1) part */
-  const lib = await pg.evaluate(async () => {
-    const c = active(); const T = c.trail; const act = SB_TRAIL.honey.acts[0]; let n = 0;
-    act.units.forEach(id => { const u = SB_TRAIL.honey.units.find(x => x.id === id); if (!(u.laps || [u.lap || 1]).includes(1)) return;
-      T.done[id] = { 1: 90 }; n++; if (n % 4 === 0) T.chk['1:' + act.id + ':' + n] = 90; });
-    app.setNav('home'); await new Promise(r => setTimeout(r, 400));
-    const home = (document.querySelector('.sb-home-next') || {}).textContent || '';
-    app.openTrail(); await new Promise(r => setTimeout(r, 400));
-    const pin = [...document.querySelectorAll('.atlas-pin')].map(e => e.getAttribute('aria-label') || '').find(l => /Great Library/.test(l)) || '';
-    return { home: home.replace(/\s+/g, ' '), pin };
-  });
-  const ls = lib.home.match(/stop (\d+) of (\d+)/i) || [], lpin = lib.pin.match(/(\d+)\/(\d+) stops/) || [];
-  ok(/Great Library/.test(lib.home) && ls[2] === lpin[2] && +ls[1] === +lpin[1] + 1,
-    `in the Great Library Home's card and the Atlas pin agree — "Stop ${ls[1]} of ${ls[2]}" / pin "${lpin[1]}/${lpin[2]}"`);
+  same('Quotes — #/quotes, Progress', pq.concat(prq), C2.quotes);
+  same('Idioms — #/figurative', pf, C2.idioms);
+  /* ---- 5. the road's one reading is the Atlas's ---- */
+  const reads = (done) => pg.evaluate(async (done) => { await new Promise(r => SB_LAZY.need('atlas', r)); const c = active(), T = c.trail; state.trailCourse = 'honey';
+    if (done) { const act = SB_TRAIL.honey.acts[0]; let n = 0; act.units.forEach(id => { const u = SB_TRAIL.honey.units.find(x => x.id === id); if (!(u.laps || [u.lap || 1]).includes(1)) return;
+      T.done[id] = { 1: 90 }; n++; if (n % 4 === 0) T.chk['1:' + act.id + ':' + n] = 90; }); }
+    const nx = SB_TRAIL_NEXT(), act = SB_TRAIL.honey.acts.find(a => a.id === nx.actId), name = ((act.title || '').split('·').slice(1).join('·').trim() || act.title).replace(/^The\s+/i, '');
+    app.openTrail(); render(); await new Promise(r => setTimeout(r, 500));
+    const pin = [...document.querySelectorAll('.atlas-pin')].map(e => e.getAttribute('aria-label') || '').find(l => l.includes(name)) || '';
+    return { name, stop: nx.stop, stops: nx.stops, pin }; }, done);
+  for (const done of [false, true]) { const r = await reads(done), p = r.pin.match(/(\d+)\/(\d+) stops/) || [];
+    ok(r.stop >= 1 && r.stop <= r.stops && +p[2] === r.stops && r.stop === +p[1] + 1 && (!done || /Great Library/.test(r.name)), `${r.name}: the road's "stop ${r.stop} of ${r.stops}" is the Atlas pin's next one — "${r.pin}"`); }
   for (const lap of [1, 2, 3]) {
     const r = await pg.evaluate(async lap => {
       const c = active(); const was = c.trail.lap; c.trail.lap = lap; state.trailCourse = 'honey';
@@ -228,9 +206,9 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
       const pins = {}; [...document.querySelectorAll('.atlas-pin')].forEach(e => { const m = (e.getAttribute('aria-label') || '').match(/^\S+ (.+), (\d+)\/(\d+) stops$/); if (m) pins[m[1]] = +m[3]; });
       const act = nx && SB_TRAIL.honey.acts.find(a => a.id === nx.actId);
       const name = act ? ((act.title || '').split('·').slice(1).join('·').trim() || act.title).replace(/^The\s+/i, '') : '';
-      c.trail.lap = was; return { name, home: nx ? nx.stops : null, atlas: pins[name] == null ? null : pins[name] };
+      c.trail.lap = was; return { name, road: nx ? nx.stops : null, atlas: pins[name] == null ? null : pins[name] };
     }, lap);
-    ok(r.name && r.home != null && r.home === r.atlas, `Tier ${lap}: Home's "of N" for ${r.name || '?'} is its Atlas pin's (${r.home} / ${r.atlas})`);
+    ok(r.name && r.road != null && r.road === r.atlas, `Tier ${lap}: the road's "of N" for ${r.name || '?'} is its Atlas pin's (${r.road} / ${r.atlas})`);
   }
   await b.close();
   ok(!errs.length, 'no page errors' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));

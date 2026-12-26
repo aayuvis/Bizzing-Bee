@@ -1,27 +1,16 @@
-/* THE SHELF'S 23 SPINES ACTUALLY LOAD.
+/* THE FRONT DOOR, WALKED ONCE BY A NEW FAMILY: landing → account → setup → first word → the five tabs → The Book Series.
 
-   They did not, on the live site, for seventeen days. `--exclude=./app-art/spines`
-   sat in both deploy scripts, so every published build drew 23 book titles over 23
-   broken images. Nothing caught it:
+   Nothing on the way may be missing its picture. It once was: `--exclude=./app-art/spines` sat in both deploy scripts for
+   seventeen days, so every published build drew 23 book titles over 23 broken images, and nothing caught it — the deploy's
+   asset step greps for LITERAL paths and those were built from a table, a missing <img> is loud on screen and silent
+   everywhere else, and every headless test loaded the SOURCE folder, where the files had always been. The deploy scripts
+   count the art trees now; this is the same check from the app's side. Point it at what was actually published with
 
-     · the deploy's asset-reference step greps index.html and boot-lazy.js for
-       LITERAL paths, and `libShelf()` builds `app-art/spines/<slug>.png` from
-       SB_SHELF at render time — there is no literal path anywhere to grep;
-     · the <img> carries loading="eager" and NO onerror, so a missing file is loud
-       on screen and silent everywhere else;
-     · every headless test loaded the SOURCE folder, where the files have always
-       been there.
+     SHELF_SRC=/path/to/gh-pages-worktree node tests/front-door.cjs
 
-   The deploy scripts now count the art trees, which catches it from the build side.
-   This catches it from the app's side — a file that ships but whose path the code no
-   longer asks for, or a slug table that drifts from the files on disk. Point it at a
-   deploy tree with SHELF_SRC to check what was actually published:
-
-     SHELF_SRC=/path/to/gh-pages-worktree node tests/shelf-art.cjs
-
-   It walks the real front door — landing, account, onboarding, Library — because
-   that is the only way to reach the shelf, and a break anywhere along it is worth
-   knowing about too.                                                              */
+   (The painted shelf itself left with the original layout, 25 Dec 2026; The Book Series opens its own page of covers. This
+   was tests/shelf-art.cjs.)                                                                                          */
+'use strict';
 const { chromium } = require('playwright');
 const SRC = process.env.SHELF_SRC || require('path').resolve(__dirname, '..');
 let fails = 0;
@@ -83,33 +72,23 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     .map(x => (x.textContent || '').trim())
     .filter(t => /^(Today|Learn|Review|Explore|Me)$/.test(t)));   // brief 4.5 decision 1 (10 Oct 2026): six tabs, the Word Gym under the Atlas; Analogies released by the owner the same day
   ok(new Set(home).size === 5, `the five tabs are there after onboarding — ${[...new Set(home)].join(' · ') || 'NONE'}`);
-  /* the painted shelf is the original layout's Library page */
-  await pg.evaluate(() => app.openOriginal()); await pg.waitForTimeout(1500);
-
-  await pg.evaluate(() => {
-    const l = [...document.querySelectorAll('button,a')].find(x => x.offsetParent && /^Library$/i.test((x.textContent || '').trim()));
-    if (l) l.click();
-  });
-  await pg.waitForTimeout(5000);
-
-  const shelf = await pg.evaluate(() => {
-    const im = [...document.querySelectorAll('img[src*="app-art/spines/"]')];
-    return {
-      n: im.length,
-      loaded: im.filter(x => x.complete && x.naturalWidth > 0).length,
-      broken: im.filter(x => x.complete && x.naturalWidth === 0).map(x => x.src.split('/').pop()).slice(0, 6),
-      titles: [...document.querySelectorAll('.bk-title,.lib-spine-t')].length,
-    };
-  });
+  /* every tab, then the books from Explore, by the child's own taps */
+  for (const t of ['learn', 'review', 'me', 'explore']) { await pg.locator(`.sbs-tab[data-arg="${t}"]:visible`).first().click(); await pg.waitForTimeout(700); }
+  await pg.locator('.sbs-tile[data-act="openBooks"]').first().click();
+  await pg.waitForFunction(() => state.nav === 'reader' && !!document.querySelector('.rd-shelf') || !!state.pinDlg || !!state.showTiers, null, { timeout: 20000 }).catch(() => {});
+  let gate = await pg.evaluate(() => state.nav !== 'reader');
+  if (gate) await pg.evaluate(() => { state.pinDlg = null; state.showTiers = null; SB_LAZY.need('reader', () => SB_READER.shelf()); });   // a free family meets the grown-ups' door; the page behind it is looked at all the same
+  await pg.waitForFunction(() => { const i = [...document.querySelectorAll('.rd-shelf img')]; return i.length > 0; }, null, { timeout: 20000 }).catch(() => {});
+  await pg.evaluate(async () => { for (const i of document.querySelectorAll('.rd-shelf img')) { i.loading = 'eager'; } }); await pg.waitForTimeout(3000);
+  const shelf = await pg.evaluate(() => { const im = [...document.querySelectorAll('.rd-shelf img')]; return { n: im.length, books: document.querySelectorAll('.rd-shelf button').length, loaded: im.filter((x) => x.complete && x.naturalWidth > 0).length,
+    broken: im.filter((x) => x.complete && x.naturalWidth === 0).map((x) => x.src.split('/').pop()).slice(0, 6) }; });
   await b.close();
 
-  ok(shelf.n >= 20, `the shelf draws its spines — ${shelf.n} <img> under app-art/spines/`);
-  ok(shelf.n > 0 && shelf.broken.length === 0,
-    shelf.broken.length ? `${shelf.broken.length} spine image(s) failed to load: ${shelf.broken.join(', ')}`
-                        : `every spine image loaded (${shelf.loaded}/${shelf.n})`);
+  ok(shelf.books >= 20, `The Book Series shows its volumes (${shelf.books} books, ${shelf.n} covers${gate ? '; a free family is asked for the family plan first' : ''})`);
+  ok(shelf.n > 0 && shelf.loaded === shelf.n, shelf.broken.length ? `${shelf.broken.length} cover(s) failed to load: ${shelf.broken.join(', ')}` : `every cover loaded (${shelf.loaded}/${shelf.n})`);
   const art = [...new Set(failed)].filter(f => /\.(png|jpg|jpeg|webp|svg)$/i.test(f));
   ok(!art.length, art.length ? `art that 404ed on the way: ${art.slice(0, 6).join(', ')}` : 'no art 404ed anywhere on the route');
-  ok(!errs.length, 'no page errors from landing to the Library' + (errs.length ? ': ' + errs[0] : ''));
+  ok(!errs.length, 'no page errors from landing to the books' + (errs.length ? ': ' + errs[0] : ''));
 
   console.log(fails ? `\n${fails} FAILED\n` : '\nall good\n');
   process.exit(fails ? 1 : 0);

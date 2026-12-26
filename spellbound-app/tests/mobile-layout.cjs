@@ -1,9 +1,8 @@
 // Phone layout. Every one of these was a real defect found at 390px:
-//   · the Daily Buzz call to action was sliced off the right edge of its card
+//   · a game's call to action was sliced off the right edge of its card
 //   · the same coin count sat on screen twice, 110px apart
 //   · the floating bug tab was pinned at 58% viewport height, on top of
 //     whatever card the child was reading
-//   · the arcade hero's CTA broke across two lines mid-phrase
 // The shared cause is decorative art reserving a fixed slice of width at every
 // screen size. On a phone the art gives way; the words never do.
 const { chromium } = require('playwright');
@@ -28,44 +27,17 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
       localStorage.setItem('sb_splash', '0');
       localStorage.setItem('sb_daily', JSON.stringify({ day: 'x', streak: 7 }));
       state.children = [c]; state.activeIdx = 0; state.screen = 'app';
-      app.openOriginal(); app.setNav('games'); await new Promise(r => setTimeout(r, 1500));   // the Play page's cards are the original layout's own; the five tabs follow
+      app.openSimple('explore'); await new Promise(r => setTimeout(r, 1500));
     }, CHILD);
 
-    // ---- every Play card: nothing may cross its own edge ----
-    /* REWRITTEN 4 Oct 2026 (games spec §3.1): the Daily Buzz banner left the Play tab — Daily Bee is a
-       card in the Train door now — so the rule that sliced its call to action is held for EVERY card */
-    const daily = await pg.evaluate(() => {
-      const cards = [...document.querySelectorAll('.pl-card')]; if (!cards.length || !document.querySelector('.pl-card[data-card="dailyBee"]')) return null;
-      let worst = 0, who = '', w = 0;
-      for (const card of cards) { const br = card.getBoundingClientRect(); w = Math.max(w, Math.round(br.width));
-        for (const el of card.querySelectorAll('*')) {
-          // the mascot is decorative and deliberately bleeds off the corner
-          if (el.closest('[aria-hidden="true"]') || el.closest('.arc-hero-art')) continue;
-          const r = el.getBoundingClientRect();
-          if (!r.width) continue;
-          const over = r.right - br.right;
-          if (over > worst) { worst = over; who = card.dataset.card + ': ' + (el.textContent || '').trim().slice(0, 22); } } }
-      return { over: Math.round(worst), who, w };
-    });
-    ok(daily, W + 'px: the Daily Bee card is on the Play screen');
-    ok(daily && daily.over <= 1,
-      W + 'px: nothing in a Play card crosses the card edge' + (daily && daily.over > 1 ? ' — "' + daily.who + '" over by ' + daily.over + 'px' : ''));
-
-    // ---- the arcade hero: its CTA reads as one phrase ----
-    const hero = await pg.evaluate(() => {
-      const go = [...document.querySelectorAll('.arc-hero-cta')].map(c => {
-        const btn = c.firstElementChild; if (!btn) return null;
-        // a button's own box includes padding, so measure the TEXT's line boxes
-        const rng = document.createRange(); rng.selectNodeContents(btn);
-        const lines = new Set([...rng.getClientRects()].filter(r => r.height > 1)
-          .map(r => Math.round(r.top))).size;
-        return { lines, txt: (btn.textContent || '').trim().slice(0, 20) };
-      }).filter(Boolean);
-      return go;
-    });
-    ok(hero.length > 0, W + 'px: the arcade heroes are on screen');
-    ok(hero.every(h => h.lines <= 1), W + 'px: no hero CTA breaks across lines ('
-      + hero.map(h => h.txt + '=' + h.lines).join(', ') + ')');
+    // ---- every door on Explore: nothing may cross its own edge, and no name is cut ----
+    const doors = await pg.evaluate(() => { let worst = 0, who = ''; const cut = [], D = [...document.querySelectorAll('.sbs-tile')];
+      for (const d of D) { const br = d.getBoundingClientRect(), n = d.querySelector('b');
+        for (const el of d.querySelectorAll('.sbs-tt, .sbs-tt *')) { const r = el.getBoundingClientRect(); if (r.width && r.right - br.right > worst) { worst = r.right - br.right; who = d.dataset.door; } }
+        if (!n || n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 3) cut.push(d.dataset.door); }
+      return { n: D.length, daily: !!document.querySelector('.sbs-tile[data-arg="dailyBee"]'), over: Math.round(worst), who, cut }; });
+    ok(doors.n >= 10 && doors.daily, W + 'px: Explore draws its ' + doors.n + ' doors, the Daily Bee among them');
+    ok(doors.over <= 1 && !doors.cut.length, W + 'px: nothing on a door crosses its edge, and every name is whole' + (doors.over > 1 ? ' — ' + doors.who + ' over by ' + doors.over + 'px' : '') + (doors.cut.length ? ' — cut: ' + doors.cut.join(', ') : ''));
 
     // ---- one coin count, not two ----
     const coins = await pg.evaluate(async () => {
@@ -75,12 +47,12 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
         const r = e.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
       }).length;
-      const out = { games: count() };
+      const out = { explore: count() };
       app.setNav('collection'); await new Promise(r => setTimeout(r, 1200));
       out.hive = count();
       return out;
     });
-    ok(coins.games <= 1, W + 'px: Play shows the coin count once (' + coins.games + ')');
+    ok(coins.explore <= 1, W + 'px: Explore shows the coin count at most once (' + coins.explore + ')');
     ok(coins.hive <= 1, W + 'px: My Hive shows it once too (' + coins.hive + ')');
 
     await pg.evaluate(async () => { app.openSimple('today'); await new Promise(r => setTimeout(r, 900)); });
@@ -110,7 +82,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
       /* vocab: its card's four buttons made #/vocab 391px wide on a 390px phone (audit v4 §4), and the
          v5 audit measured 391 again (P0.25) — so the card is read turned over and on its Practise and
          Check tabs too, not only as it opens */
-      for (const nav of ['home', 'games', 'trail', 'coach', 'explore', 'collection', 'vocab']) {
+      for (const nav of ['trail', 'mylists', 'beeband', 'progress', 'collection', 'vocab']) {
         app.setNav(nav); await new Promise(r => setTimeout(r, 900));
         out[nav] = document.documentElement.scrollWidth;
       }
@@ -222,14 +194,13 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
     await until(pg, () => state.nav === 'simple', null, 15000);
 
     /* 4. A DRILL OPENS AT ITS TOP. Started from low on a page, the practice drill opened with its progress
-          bar already above the phone's edge: the window kept the old page's scroll. Three real doors, each
-          tapped after scrolling down to it: "Practise these words" at the foot of a concept chapter, the Word
-          Gym's Champ Challenge button and a list in its dock. What each opens must show its top under the top
-          bar. (An Atlas stop's "Train these words" is a door too, but a region page scrolls only ~80px at 844
-          tall — not enough to prove anything — so the long chapter page stands for it.) */
+          bar already above the phone's edge: the window kept the old page's scroll. Real doors, each tapped
+          after scrolling down to it: "Practise these words" at the foot of a concept chapter, a ready-made
+          list low on My lists, and a game low on Explore. What each opens must show its top. */
+    const scrolls = [];
     const inView = `(sel) => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel(); if (!e) return 'not drawn';
-      const r = e.getBoundingClientRect(), hd = document.querySelector('.sb-header-sticky'), tb = document.querySelector('nav.sb-tabbar');
-      const top = hd ? hd.getBoundingClientRect().bottom : 0, bot = tb && tb.getClientRects().length ? tb.getBoundingClientRect().top : innerHeight;
+      const r = e.getBoundingClientRect(), tb = document.querySelector('.sbs-bar');
+      const top = 0, bot = tb && tb.getClientRects().length ? tb.getBoundingClientRect().top : innerHeight;
       return r.top >= top - 1 && r.bottom <= bot + 1 ? '' : Math.round(r.top) + '–' + Math.round(r.bottom) + ' in a window ' + Math.round(top) + '–' + Math.round(bot) + ' (scrolled ' + Math.round(scrollY) + ')'; }`;
     await pg.evaluate(() => new Promise(r => SB_LAZY.need('concepts', r)));
     await pg.evaluate(() => { try { loadConcepts(); } catch (e) {} });
@@ -244,18 +215,21 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
     if (!trained) p17.push(W + 'px: "Practise these words" never opened the drill');
     else if (scrolled < 100) p17.push(W + 'px: the chapter page scrolled only ' + scrolled + 'px before Practise, so the drill check proves nothing');
     else if (t1) p17.push(W + 'px: the practice drill opened with its progress bar out of view — ' + t1);
-    for (const [door, sel, arrived, top] of [['the Champ Challenge', '[data-act="openChallenge"]', () => state.coachMode === 'challenge', '[data-act="chExit"], [data-act="chStart"]'],
-      ['a list in the dock', '[data-act="selectList"][data-arg="journey"]', () => state.coachMode === 'hub', () => [...document.querySelectorAll('#root span')].find(e => /^Card \d+ of \d+$/.test(e.textContent.trim()))]]) {
-      await pg.evaluate(() => { state.coachMode = null; app.setNav('coach'); });
+    for (const [door, go, sel, arrived, top] of [
+      ['a ready-made list', () => { active().tier = 'regional'; SB_ENT.setTier(active(), 'regional'); app.mlReady('all'); }, '[data-act="mlTake"]', () => state.nav === 'mylists' && !!document.querySelector('[data-ml="list"], [data-ml="page"], [data-act="mlCards"]') && !document.querySelector('[data-ml="ready"]'), '[data-ml] h1'],
+      ['the Spelling Gym', () => app.openSimple('explore'), '.sbs-tile[data-arg="gym"]', () => state.nav === 'gym' && document.querySelectorAll('.sg-hub-tile').length > 3, '.sbs-x'],
+      ['the quotes', () => app.openSimple('explore'), '.sbs-tile[data-door="lib-quotes"]', () => /quote/.test(state.nav) && !!document.querySelector('.sb-content h1, .sb-content h2'), '.sbs-x']]) {
+      await pg.evaluate(`(${go.toString()})()`);
       const there = await until(pg, s => !!document.querySelector(s), sel, 20000); await frames(pg, 2);
-      const sy = await pg.evaluate(s => { document.querySelector(s).scrollIntoView({ block: 'center' }); return Math.round(scrollY); }, sel);
-      await pg.evaluate(s => document.querySelector(s).click(), sel);
+      const sy = await pg.evaluate(s => { const L = document.querySelectorAll(s), e = L[L.length - 1]; e.scrollIntoView({ block: 'center' }); return Math.round(scrollY); }, sel);
+      await pg.evaluate(s => { const L = document.querySelectorAll(s); L[L.length - 1].click(); }, sel);
       const ok2 = await until(pg, arrived, null, 15000); await frames(pg, 2);
-      const t2 = await pg.evaluate(`(${inView})(${typeof top === 'string' ? JSON.stringify(top) : top.toString()})`);
+      const t2 = await pg.evaluate(`(${inView})(${JSON.stringify(top)})`), sy2 = await pg.evaluate(() => Math.round(scrollY));
+      scrolls.push(sy);
       if (!there || !ok2) p17.push(W + 'px: ' + door + ' did not open');
-      else if (sy < 100) p17.push(W + 'px: the Word Gym page was not scrolled to ' + door + ' (' + sy + 'px), so the check proves nothing');
-      else if (t2) p17.push(W + 'px: ' + door + ' opened with its top out of view — ' + t2);
+      else if (t2 || sy2 > 1) p17.push(W + 'px: ' + door + ' opened with its top out of view — ' + (t2 || 'scrolled ' + sy2));
     }
+    if (Math.max(...scrolls) < 100) p17.push(W + 'px: no page was scrolled before its door was tapped (' + scrolls.join(', ') + '), so the check proves nothing');
     if (errs.length) p17.push(W + 'px: page errors — ' + errs.slice(0, 2).join(' | '));
     await ctx.close();
   }

@@ -342,6 +342,7 @@ const MEDAL_GROUP={
   'Learning':         { s:()=>'M50 3C53 3 55 4 57 6L94 43C96 45 97 47 97 50 97 53 96 55 94 57L57 94C55 96 53 97 50 97 47 97 45 96 43 94L6 57C4 55 3 53 3 50 3 47 4 45 6 43L43 6C45 4 47 3 50 3Z', c:['#9BE3D0','#13A892'], rb:['#13A892','#FFD86E'] },
   'Explorer':         { s:()=>'M50 12a40 40 0 1 1 0 80a40 40 0 1 1 0-80ZM44 2H56V14H44Z', c:['#A9D8F5','#2E8FB8'], rb:['#2E8FB8','#F0B429'], cy:52, globe:1 },
   'Typing':           { s:()=>'M24 8H76C85 8 92 15 92 24V76C92 85 85 92 76 92H24C15 92 8 85 8 76V24C8 15 15 8 24 8Z', c:['#8C98AE','#3B4558'], rb:['#3B4558','#36D1FF'], key:1 },
+  'Trivia':           { s:()=>'M50 6C75 6 94 23 94 45 94 67 75 84 50 84 44 84 38 83 33 81L12 94 19 74C10 66 6 56 6 45 6 23 25 6 50 6Z', c:['#F5A3D4','#B8327E'], rb:['#B8327E','#FFD24D'], cy:45 },   /* the quiz left the app; a medal earned in it keeps its look */
   'Vocabulary':       { s:()=>'M16 4H84V96L50 76 16 96Z', c:['#B4B8FF','#4A3FB0'], rb:['#4A3FB0','#FFC83D'], cy:42 },
 };
 const MEDAL_METAL=[['#F3C49A','#A9652C'],['#F4F6FA','#9AA3B2'],['#FFF0A8','#D99A1C'],['#E8FBFF','#7FB6D6']];   /* bronze, silver, gold, platinum */

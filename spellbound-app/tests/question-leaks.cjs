@@ -60,12 +60,12 @@ const EVEN = (h, label) => { const n = h.reduce((a, b) => a + b, 0); const sh = 
     for (const w of SAMPLE) { state.sessionWords = [w]; app.startTrain(); state.showDef = true; state.showSent = true; state.showOrigin = true; render();
       if (has(vis(), w.w)) L('practice', w.w); }
     o.n.practice = SAMPLE.length;
-    /* while a word is live, the header search is off — and the Finder will not open */
-    o.searchOff = state.simple ? !document.querySelector('.sb-hsearch input, [data-act="simpleFind"]') : !!document.querySelector('.sb-hsearch input[disabled]');
+    /* while a word is live there is no search on the screen — and the Finder will not open */
+    o.searchOff = !document.querySelector('.sb-hsearch input, [data-act="simpleFind"]');
     app.hqType(SAMPLE[0].w.slice(0, 4)); o.searchIgnored = !state.hq && !document.querySelector('.sb-hsug');
     app.openFinder(); o.finderRefused = state.nav === 'train';
     state.typed = SAMPLE[0].w; app.check(); await W(50); app.exitTrain(); await W(100);
-    app.setNav('home'); await W(100); o.searchBackOn = !document.querySelector('.sb-hsearch input[disabled]') && (!state.simple || !!document.querySelector('[data-act="simpleFind"]'));
+    app.setNav('home'); await W(100); o.searchBackOn = !!document.querySelector('[data-act="simpleFind"]');
 
     /* ---- 2. the Atlas quiz gate, many builds over many stops ---- */
     state.devUnlock = true;   // testing mode opens every stop, so the generator runs over many units

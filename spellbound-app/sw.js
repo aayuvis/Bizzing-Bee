@@ -2,16 +2,24 @@
 
    ONE KEY: THE ?v= STAMP. index.html registers this file as `sw.js?v=<stamp>`, the same
    stamp every asset URL carries, so the deploy that bumps the stamp (one sed over
-   index.html) also installs a new worker, which opens a new cache and drops the old one.
-   There is no second version number to forget.
+   index.html) also installs a new worker, which opens a new cache, takes over from the old one
+   what has not changed, and drops the rest. There is no second version number to forget.
 
-   FOUR RULES
+   FIVE RULES
    · Pages (navigations) are NETWORK-FIRST. index.html is deliberately no-store so a device
      never runs an old build; online it always gets the newest document, and the cached
      copy is only the offline fallback.
    · Same-origin assets are CACHE-FIRST within the stamp's cache. Scripts and styles carry
      ?v= and are immutable under it; art, fonts and data are cached as they are fetched and
-     refreshed with the next stamp.
+     looked at again with the next stamp.
+   · AN UNCHANGED FILE IS NEVER SENT TWICE (25 Dec 2026). One new stamp gives every file a new address, so a release that
+     changed one line cost a phone all 11.9 MB again. The deploy writes files.json: the fingerprint (SHA-256) of what is in
+     each file. An address that is not in its own stamp's cache is looked for in the other stamps' caches, and the copy found
+     there is the answer if, and only if, ITS OWN BYTES have the fingerprint the new release gives that file. So a changed file, a
+     damaged copy, a file with no fingerprint or a missing list is simply fetched, as before. The outgoing worker does the
+     same for the new page it is handed (coreOf: a file is kept under the stamp in its address, not the worker's). When the page
+     hands over its list the new worker carries across the rest of what has not changed, and only then drops the old caches.
+     Guard: tests/release-cost.cjs.
    · Audio is cached AS HEARD, never ahead. The 128k word clips stream from
      raw.githubusercontent (voice-cdn.js) and are not precached — a clip the child has heard
      is kept (in its own cache, which survives a stamp change because the clip URL carries
@@ -48,11 +56,14 @@ var LOOK = 2500;                              // how long a look in the cache ma
    first visit never downloads the app twice. */
 self.addEventListener('install', function (e) { e.waitUntil(self.skipWaiting()); });
 
+/* every stamp's cache but one, newest first */
+function others(core) {
+  return caches.keys().then(function (keys) { return keys.filter(function (k) { return k.indexOf('bee-core-') === 0 && k !== core; }).sort().reverse(); });
+}
+/* no fetch is answered until this is done, so it does not carry anything: it drops only what is older than the last two */
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('bee-core-') === 0 && k !== CORE; })
-      .map(function (k) { return caches.delete(k); }));
-  }).catch(function () {}).then(function () { return self.clients.claim(); }));
+  e.waitUntil(others(CORE).then(function (keys) { return Promise.all(keys.slice(2).map(function (k) { return caches.delete(k); })); })
+    .catch(function () {}).then(function () { return self.clients.claim(); }));
 });
 
 function later(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -77,6 +88,60 @@ function net(req, opts) {
   function go() { return fetch(req, opts); }
   return go().then(function (res) { return res.status < 500 ? res : later(400).then(go).catch(function () { return res; }); },
     function () { return later(400).then(go); });
+}
+
+/* the cache an address belongs in: its own stamp's */
+function coreOf(url) { var v = url.searchParams.get('v'); return /^\d{8}[a-z]*$/.test(v || '') ? 'bee-core-' + v : CORE; }
+/* what is in each file of a release ({path: fingerprint}), or null */
+var LIST = {}, HOME = new URL('./', self.location.href).href;
+function list(core) {
+  var v = core.slice(9), at = HOME + 'files.json?v=' + v;
+  function read(res) { return !res || res.status !== 200 ? null : res.text().then(function (t) { var j = JSON.parse(t); return j && j.v === v && j.f ? { f: j.f, t: t } : null; }); }
+  return LIST[v] || (LIST[v] = look(core, at).then(read).catch(function () {}).then(function (got) {
+    return got || fetch(at, { credentials: 'same-origin' }).then(read).then(function (g) {      // another release's list is no list, and is not kept
+      if (g) keep(core, at, new Response(g.t, { headers: { 'Content-Type': 'application/json' } })); return g; });
+  }).then(function (g) { return g ? g.f : null; }).catch(function () { return null; }));
+}
+function print(res) {
+  return res.clone().arrayBuffer().then(function (b) { return self.crypto.subtle.digest('SHA-256', b); }).then(function (d) {
+    return Array.prototype.map.call(new Uint8Array(d, 0, 5), function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join(''); });
+}
+function nameOf(url) { try { var p = decodeURIComponent(url.origin + url.pathname); return p.indexOf(HOME) === 0 ? p.slice(HOME.length) : ''; } catch (e) { return ''; } }
+/* another release's copy of this file, if the contents are the same; or nothing: never an error, and never a long wait */
+function kin(url, core) {
+  if (LOOK < 1000) return Promise.resolve();          // this device's cache has gone silent: ask the network
+  var bare = url.origin + url.pathname, asked = others(core).then(function (names) {
+    return !names.length ? null : list(core).then(function (f) {
+      var want = f && f[nameOf(url)]; if (!want) return;
+      return names.reduce(function (p, n) {
+        return [url.href, bare + '?v=' + n.slice(9), bare].reduce(function (q, at) {
+          return q.then(function (hit) { return hit || look(n, at).then(function (r) { return r && print(r).then(function (h) { return h === want ? r : null; }); }); }); }, p);
+      }, Promise.resolve());
+    });
+  }).catch(function () {});
+  return Promise.race([asked, later(4000)]);
+}
+/* the new worker, once the page is up: everything else that has not changed comes across, then the old caches go */
+function carry() {
+  return others(CORE).then(function (names) {
+    names = names.filter(function (n) { return n < CORE; }); if (!names.length) return;      // a newer release's cache is not this one's to drop
+    return Promise.all([list(CORE), caches.open(CORE)]).then(function (a) {
+      var f = a[0], mine = a[1];
+      return !f ? null : names.reduce(function (p, n) {
+        return p.then(function () { return caches.open(n); }).then(function (old) { return old.keys().then(function (reqs) {
+          var i = 0;
+          function next() {
+            if (i >= reqs.length) return;
+            var req = reqs[i++], url = new URL(req.url), want = f[nameOf(url)], to = url.origin + url.pathname + (url.searchParams.has('v') ? '?v=' + STAMP : '');
+            return (want ? mine.match(to) : Promise.resolve(true)).then(function (have) {
+              return have || old.match(req).then(function (r) { return r && print(r).then(function (h) { return h === want ? mine.put(to, r) : null; }); });
+            }).catch(function () {}).then(next);
+          }
+          return Promise.all([next(), next(), next(), next()]);
+        }); });
+      }, Promise.resolve());
+    }).then(function () { return Promise.all(names.map(function (n) { return caches.delete(n); })); });
+  }).catch(function () {});
 }
 
 function isAudio(req, url) {
@@ -128,7 +193,7 @@ function page(req) {
     return caches.open(CORE).then(function (c) {
       return c.match(pageKey(req.url)).then(function (hit) {
         return hit || c.match(new URL('./', self.location.href).href) || c.match(new URL('index.html', self.location.href).href);
-      }).then(function (hit) { return hit || Response.error(); });
+      }).then(function (hit) { return hit || caches.match(pageKey(req.url)); }).then(function (hit) { return hit || Response.error(); });
     });
   });
 }
@@ -136,11 +201,13 @@ function page(req) {
 function asset(req, url) {
   var again = url.searchParams.has('again'), key = req, opts;
   if (again) { url.searchParams.delete('again'); key = url.href; opts = { cache: 'reload', credentials: 'same-origin' }; }
-  var kept = look(CORE, key);
+  var core = coreOf(url), kept = look(core, key);
   return (again ? Promise.resolve() : soon(kept)).then(function (hit) {
+    return hit || (again ? null : kin(url, core).then(function (old) { if (old) keep(core, key, old); return old; }));
+  }).then(function (hit) {
     if (hit) return hit;
     return net(key, opts).then(function (res) {
-      if (res.status === 200 && res.type === 'basic') keep(CORE, key, res);
+      if (res.status === 200 && res.type === 'basic') keep(core, key, res);
       return res;
     }, function (err) {                       // no network: a slow cache, or the copy the page asked past, is still an answer
       return Promise.race([kept, later(10000)]).then(function (hit) { if (hit) return hit; throw err; });
@@ -180,13 +247,16 @@ self.addEventListener('message', function (e) {
       var x = new URL(u, self.location.href); x.hash = '';
       var doc = x.pathname === new URL('./', self.location.href).pathname || /\/index\.html$/.test(x.pathname);
       var key = doc ? pageKey(x.href) : x.href;
+      if (!doc && coreOf(x) !== CORE) return;
       return c.match(key).then(function (hit) {
+        return hit || (doc ? null : kin(x, CORE).then(function (old) { return old && c.put(key, old).then(function () { return true; }); }));
+      }).then(function (hit) {
         if (hit) return;
         return fetch(x.href, { credentials: 'same-origin' }).then(function (res) {
           if (res && res.status === 200 && res.type === 'basic') return c.put(key, res);
         }).catch(function () {});
       });
     }));
-  });
+  }).catch(function () {}).then(carry);
   if (e.waitUntil) e.waitUntil(job);
 });

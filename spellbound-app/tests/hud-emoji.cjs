@@ -102,7 +102,7 @@ async function scan(pg) {
     await pg.evaluate(() => new Promise(r => SB_LAZY.need(['arcade', 'scrGames', 'quizhubs'], r)));
     /* ONLY=<regex> walks just the screens it names (a debugging aid for proving a break; the suite runs them all) */
     const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
-    for (const [name, open, ready] of GAMES.concat(BOARDS, [["the original layout's Play tab", () => { app.openOriginal(); app.setNav('games'); }, () => !!document.querySelector('[data-card]')]]).filter(([n]) => !only || only.test(n))) {
+    for (const [name, open, ready] of GAMES.concat(BOARDS).filter(([n]) => !only || only.test(n))) {
       await pg.evaluate(`(${open.toString()})()`).catch(e => errs.push(vp.n + ' ' + name + ': ' + e.message));
       const drawn = await W.until(pg, ready, null, 40000);
       ok(drawn, `${vp.n} · ${name}: the screen opened`);

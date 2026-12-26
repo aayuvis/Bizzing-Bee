@@ -6,10 +6,10 @@
    after the child had left the hall by the tab bar. Both are fixed at the cause in mockbee.js
    (ANN_HAVE lists the recorded lines; the queue is silent off the mockbee screen).
 
-   This walks the app as a child and a grown-up do — Home, the Atlas, Practice, the Library, Play,
-   My Hive, Settings, the parent zone behind the PIN, My Feed and a broad sample of hash routes,
-   then the things done ON those screens (the drawer, the wallet, the child menu, a practice miss, a
-   word card, a game, the Mock Bee and leaving it by the tab bar) — at a desktop and at a phone,
+   This walks the app as a child and a grown-up do — the five tabs, the Atlas, the games, My Hive, Settings, the parent zone
+   behind the PIN and a broad sample of hash routes, retired ones included (an old bookmark must land somewhere, quietly),
+   then the things done ON those screens (the wallet, a practice miss, a
+   word card, a game, the Mock Bee and leaving it by a tab) — at a desktop and at a phone,
    over http (as Pages serves it) and over file:// (as it runs from a folder). It fails on ANY
    console error and ANY page error, with one documented exception: word clips under voice/w/ are
    not checked out in a working copy on purpose (they stream from `main` on the hosted site), so
@@ -56,15 +56,15 @@ async function walk(b, base, vp, tag) {
     visited.push(await pg.evaluate(() => state.nav));
   }
   const acts = [
-    ['the drawer', () => { app.setNav('home'); state.drawerOpen = true; render(); }], ['drawer shut', () => { state.drawerOpen = false; render(); }],
+    ['the five tabs', () => { for (const t of ['today', 'learn', 'review', 'explore', 'me']) app.openSimple(t); }],
     ['the wallet', () => { state.walletOpen = true; render(); }], ['wallet shut', () => { state.walletOpen = false; render(); }],
-    ['the child menu', () => app.famMenu()], ['menu shut', () => app.famMenuClose()],
+    ['the analogies page', () => app.openAnalogies()], ['the ready-made lists', () => app.mlReady('all')], ['a list from them', () => app.mlTake('journey')],
     ['a practice drill', () => { state.sessionWords = [{ w: 'committee', d: 'a group chosen to decide things' }, { w: 'knight', d: 'a soldier on horseback' }]; app.startTrain(); }],
     ['a miss', () => { state.typed = 'comitee'; app.check(); }], ['next word', () => app.next()],
     ['a word card', () => { app.setNav('home'); app.hqPick && app.hqPick('necessary'); }],
-    ['Daily Buzz', () => { app.setNav('games'); app.playGame('buzz'); }], ['leave the game', () => { app.exitGame && app.exitGame(); app.setNav('games'); }],
+    ['the Daily Bee', () => { app.setNav('games'); app.playCard('daily'); }], ['leave the game', () => { app.exitGame && app.exitGame(); app.setNav('games'); }],
     ['the Mock Bee', () => app.mbOpen()], ['take the stage', () => app.mbStart()],
-    ['leave it by the tab bar', () => app.setNav('games')], ['…and wait', () => {}], ['…and wait more', () => {}],
+    ['leave it by a tab', () => app.simpleTab('learn')], ['…and wait', () => {}], ['…and wait more', () => {}],
     ['the parent zone', () => app.setNav('parent')], ['the PIN', () => '1234'.split('').forEach(k => app.pinKey(k))],
     ['the report', () => { state.progTab = 'parent'; render(); }],
   ];

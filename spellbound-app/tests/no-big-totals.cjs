@@ -18,12 +18,11 @@ const root=process.env.SB_ROOT||require('path').resolve(__dirname,'..');
     unlockedConcepts:{},unlockedLists:{},questPath:'journey',trail:{lap:1,done:{},chk:{},seen:{},elap:1,edone:{},echk:{}}}];
     state.activeIdx=0; state.screen='app'; try{loadConcepts();}catch(e){} });
   await pg.waitForTimeout(2500);
-  const screens=[['goHome','home'],['openTrail','atlas'],['openCoachDesk','coach'],
-    ['openCollection','hive'],['coachSetupOpen','library'],['openCoach','practice'],
-    ['openGames','arcade'],['openBuilder','builder']];
+  const screens=[['tab:today','today'],['tab:learn','learn'],['tab:review','review'],['tab:explore','explore'],['tab:me','me'],
+    ['openTrail','atlas'],['openCollection','hive'],['openMyLists','my lists'],['openGym','gym'],['openLore','lore'],['openBuilder','builder']];
   const hits={};
   for(const [act,name] of screens){
-    try{ await pg.evaluate(a=>app[a]&&app[a](), act); }catch(e){}
+    try{ await pg.evaluate(a=>a.startsWith('tab:')?app.simpleTab(a.slice(4)):app[a]&&app[a](), act); }catch(e){}
     await pg.waitForTimeout(900);
     const t=await pg.evaluate(()=>document.body.innerText);
     // X/Y or "X of Y" where Y is 40 or more

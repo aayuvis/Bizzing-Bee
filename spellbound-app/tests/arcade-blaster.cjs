@@ -239,7 +239,7 @@ async function stageCheck(pg, label) {
     const p9 = await ctx9.newPage(); await p9.goto(URL + '#/' + route); await booted(p9);
     /* the address opens the game (the engine kit's PLAY_SLUG route) or its start screen */
     const up = await until(p9, n => { const m = document.querySelector('.arc-menu .arcm-title, .arc-play[data-route] .arc-play-name'); return !!m && m.textContent.trim() === n; }, name, 15000);
-    await p9.goBack(); const back = await until(p9, () => !document.querySelector('.arc-menu,.arc-play') && (state.nav === 'games' || (state.nav === 'simple' && state.sTab === 'explore')), null, 8000);
+    await p9.goBack(); const back = await until(p9, () => !document.querySelector('.arc-menu,.arc-play') && state.nav === 'simple' && state.sTab === 'explore', null, 8000);
     ok(up && back, `T9 · #/${route} opens ${name} over the games' page, and Back closes it onto that page (Play, or Explore in the five-tab layout)`);
     await ctx9.close();
   }

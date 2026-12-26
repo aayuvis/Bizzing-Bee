@@ -25,8 +25,7 @@
                     tall and the page never scrolls sideways; a hall's lobby and its stage, Team Night's lobby and a call
                     pass the stage geometry (no control under the tab bar, the page does not scroll, nothing wider than
                     the phone) and every call button is 44 px tall
-     FAMILY (t14)   checkShell(page, {phone, bee:true}) returns [] on Home with the Circuit on the page, desk and phone,
-                    and Home's words are the same with it and without it
+     TODAY (t14)    Today's words are the same with the Circuit on the page and without it, desk and phone
      KEYS / TOUCH   a hall pin opens its hall by Enter and by a tap; Team Night's caller works by 1–9 + Enter and by taps;
                     the Atlas chip and a Visitor line call the Circuit's open
      NO EMOJI / NO LEAK  no emoji on a pin, the chip or Team Night's screens; a call never shows the word it asks about
@@ -40,8 +39,6 @@
                                                                              STORY ORDER fail
      trail.js  a stop refused until the Meadow's hall is unlocked ......... GATES fails (none false/false)
      trail.js  a 30 px pin with no label ................................... PHONE (t9) fails (33×33 on all nine)
-     trail.js  the chip's CSS leaking onto the family top bar ............. FAMILY (t14) fails, desk and phone (checkShell:
-                                                                             top bar 62px, Bee's is 56px …)
      mockbee   a call sent the moment it is picked ......................... the keys check fails (the first pick graded)
      mockbee   the word printed on the caller's card ....................... the call check fails (the word on the stage)
      trail.js  onHallOpen never told ......................................... STORY ORDER's onHallOpen check and REAL fail
@@ -130,7 +127,7 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
   }
   /* a region's board, laid out: its painting in, its stops drawn */
   async function board(pg, act) {
-    await pg.evaluate(a => app.trailHere('honey|' + a), act);
+    await pg.evaluate(a => app.trailAct('honey|' + a), act);
     return until(pg, a => { if (state.nav !== 'trail' || state.trailAct !== a) return false; const im = document.querySelector('#sb-pan .act-board img');
       return !!im && im.complete && im.naturalWidth > 0 && document.querySelectorAll('.act-board .atlas-stop').length > 0; }, act, 30000)
       .then(async ok1 => { if (ok1) { await quietRender(pg); await frames(pg, 2); } return ok1; });   /* and settled: no redraw pending */
@@ -244,7 +241,7 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
       ok(gone && back, 'STORY ORDER: the Team Night pin follows teamOpen(), not the Round IX record (played, and still shut until the Circuit opens it)');
     }
     /* the Visitor line on an ordinary stop's card, and what it calls */
-    await pg.evaluate(id => app.trailHere('honey|meadow', 0), null);
+    await pg.evaluate(() => app.trailAct('honey|meadow')); await board(pg, 'meadow'); await pg.evaluate(() => document.querySelectorAll('.act-board .atlas-stop')[0].click());   /* the visitor is at the region's first stop */
     await until(pg, () => !!document.querySelector('.atlas-pop .circ-vis'));
     const v = await pg.evaluate(() => { const e = document.querySelector('.atlas-pop .circ-vis'); const r = e.getBoundingClientRect(); return { h: r.height, t: e.textContent.trim(), wide: document.documentElement.scrollWidth - innerWidth }; });
     if (phone) await pg.tap('.atlas-pop .circ-vis'); else await pg.click('.atlas-pop .circ-vis');
@@ -308,14 +305,11 @@ const firstUnit = act => NODES.find(n => n.act === act && n.kind === 'unit').u.i
   for (const phone of [false, true]) {
     if (!run('family')) continue;
     const at = new Date(); const on = await open({ phone, cfg: ALL, at }), off = await open({ phone, cfg: null, at: process.env.CHB_HOUR ? new Date(+at + 36e5) : at });
-    /* the family's shell measurement is of the original's own bar and Home (kept behind the grown-ups' switch since 23 Dec 2026) */
-    const homeOf = async pg => { await pg.evaluate(() => app.openOriginal());
-      await until(pg, () => state.nav === 'home' && !!document.querySelector('.sb-fam-bar') && !!document.querySelector('.sb-content .sb-home-second'));
-      await until(pg, () => /QUOTE OF THE HOUR\s*“/i.test(document.querySelector('.sb-content').innerText), null, 15000); await frames(pg, 2);   // the quotes are a lazy file: one page had them and the other did not
-      return pg.evaluate(() => document.querySelector('.sb-content').innerText.replace(/\s+/g, ' ')); };
-    const hOn = await homeOf(on.pg), hOff = await homeOf(off.pg);
-    const f = await checkShell(on.pg, { phone, bee: true });
-    ok(!f.length && hOn === hOff, `FAMILY (t14) ${phone ? 'phone' : 'desktop'}: checkShell on Home with the Circuit on the page returns [] ${f.length ? JSON.stringify(f) : ''}, and Home says the same with it and without it${hOn === hOff ? '' : (() => { let k = 0; while (hOn[k] === hOff[k]) k++; return ` — with it "${hOn.slice(Math.max(0, k - 30), k + 60)}", without "${hOff.slice(Math.max(0, k - 30), k + 60)}"`; })()}`);
+    /* Today is the first screen a child meets: the Circuit must not add to it or take from it */
+    const todayOf = async pg => { await pg.evaluate(() => app.openSimple('today')); await until(pg, () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-act="simpleGo"]')); await frames(pg, 3);
+      return pg.evaluate(() => document.querySelector('.sbs-main').innerText.replace(/\s+/g, ' ')); };
+    const hOn = await todayOf(on.pg), hOff = await todayOf(off.pg);
+    ok(hOn === hOff && hOn.length > 60, `TODAY (t14) ${phone ? 'phone' : 'desktop'}: Today says the same with the Circuit on the page and without it${hOn === hOff ? '' : (() => { let k = 0; while (hOn[k] === hOff[k]) k++; return ` — with it "${hOn.slice(Math.max(0, k - 30), k + 60)}", without "${hOff.slice(Math.max(0, k - 30), k + 60)}"`; })()}`);
     await on.ctx.close(); await off.ctx.close();
   }
   /* ---------------- REAL: the real Circuit on the page, nothing stubbed (only once circuit.js is in the tree) ---------------- */

@@ -4,11 +4,9 @@
    report"). app3-homework.js, the top bar's button (family-shell hwBtn), the report card's Homework section (app3-grownups).
    Driven for real: Ahana (8–10, at the Meadow's third stop) has homework set the way the Teacher's Corner sets it (SB_HW.add,
    words drawn through the word door); Ravi, her brother, has none.
-     TOP BAR    the entry is there only for a child with homework, LEFT of the search bar (before it in the bar; on a desk its
-                right edge before the search's left), with a quiet dot while something is open and no number; on a desk and at
-                390px the search bar, the coin chip and the header stand exactly where they stand for Ravi (measured), nothing
-                spills sideways, and at 390 it is a 44px target (the eight points of a 44px circle land on it); the family's
-                checkShell(page,{phone,bee:true}) returns [] on Home with homework present — desk and phone, light and dusk
+     TODAY      the row "My homework" is there only for a child with homework still open: one quiet full-size button under
+                Today's ten, never the honey one, no number; nothing spills sideways; desk and phone, light and dusk. (Until
+                25 Dec 2026 it was a button in the original layout's top bar, and this measured that bar.)
      ROUTES     #/homework/<tab> lands on each of the four tabs (Concepts · Atlas · Word list · History), the tab marked
      WORD LIST  "Study the list" is a reading deck (the words in print, scoring nothing); "Spell them" never shows the word
                 while it is asked (#root's text and every attribute); 1 says it; a miss HOLDS on the shared miss panel and goes
@@ -30,10 +28,6 @@
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/homework.cjs        (SB_ROOT=<a scratch root> to point it elsewhere)
    Proved by breaking (15 Oct 2026; each a scratch root of symlinks with ONE file replaced, SB_ROOT pointed at it, the tree never
    touched; every one watched to fail):
-     family-shell.js the button drawn for a child with no homework → 4 fail (Ravi, desk/phone × light/dusk)
-     index.html the logo kept beside it on a phone → 4 fail (the search row pushed to y 96, a 147px header; checkShell names both)
-     index.html the search's narrower basis taken out → 1 fails (at 700px the bar wraps: a 159px header, the coins moved)
-     app3.js the button drawn after the search bar → 8 fail (left of the search, the search moved, checkShell "163px before the coins")
      app3-homework.js the word printed in the drill's header → 1 fails (five words leaked as text)
      app3-homework.js a `stop` coin paid for finishing a round → 2 fail (stop, stop in the ledger; the wallet moved by seven)
      app3-homework.js a miss moving on by itself → 1 fails (the panel gone before Next)
@@ -45,7 +39,6 @@
      app3-homework.js History saying "Overdue" → 1 fails
      app3.js isConceptUnlocked ignoring the grant → 2 fail (the chapter does not open from homework; never read) */
 'use strict';
-require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { booted, until, reloadSettled } = require('./lib/wait.cjs');
@@ -85,27 +78,20 @@ async function setHomework(pg) {
     save(); render();
     return { five: five.map((w) => w.w), late: late.map((w) => w.w), ahead, aheadTitle: D[ahead].title, gi, stop: fr.arg }; });
 }
-function hitTest(sel) {   /* touch-targets' measure: the eight points of a 44px circle centred on the control land on it */
-  const el = document.querySelector(sel); if (!el) return 'missing'; const r = el.getBoundingClientRect(); const cx = r.x + r.width / 2, cy = r.y + r.height / 2; const bad = [];
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = cx + Math.cos(a) * 21.5, y = cy + Math.sin(a) * 21.5; const hit = document.elementFromPoint(x, y);
-    if (!hit || !(hit === el || el.contains(hit))) bad.push(Math.round(x) + ',' + Math.round(y) + '→' + (hit ? (hit.getAttribute('class') || hit.tagName) : 'none')); }
-  return bad.length ? bad.join(' ') : ''; }
-function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
-  const bar = document.querySelector('.sb-fam-bar'), hw = document.querySelector('.sb-fam-hw'), s = document.querySelector('.sb-hsearch');
-  const kids = bar ? [...bar.children] : [];
-  return { hw: R(hw), search: R(document.querySelector('.sb-hsearch input')), coins: R(document.querySelector('.bz-coinchip')), header: R(document.querySelector('.sb-header-sticky')),
-    before: !!hw && !!s && kids.indexOf(hw) >= 0 && kids.indexOf(hw) < kids.indexOf(s), dot: !!document.querySelector('.sb-fam-hw .sb-fam-hwdot'), label: hw && hw.getAttribute('aria-label'),
-    num: hw ? /\d/.test(hw.textContent) : false, sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) }; }
+/* Today, as it stands: the homework row, the honey buttons, and how wide the page is */
+function todayRead() { const b = document.querySelector('.sbs-page [data-act="openHomework"]'), r = b && b.getBoundingClientRect();
+  const ten = [...document.querySelectorAll('.sbs-block')].find((x) => /Today's ten/.test(x.textContent));
+  return { b: r && { t: b.innerText.trim(), h: Math.round(r.height), w: Math.round(r.width), under: !!ten && r.top >= ten.getBoundingClientRect().bottom, honey: b.classList.contains('sbs-go') }, go: [...document.querySelectorAll('.sbs-page .sbs-go')].map((x) => x.dataset.act),
+    sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) }; }
 
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME });
   const errs = [];
-  const { checkShell } = await import(path.join(__dirname, 'lib', 'family', 'shell-check.mjs'));
   /* a medal earned on the way (a stop walked, a first mastered word) celebrates over the screen 0.7 s after a round ends
      (logActivity → checkNewBadges): real, and not what this test is about — so the medals are seen silently here */
   const calm = (pg) => pg.evaluate(() => { window.checkNewBadges = function () {}; if (state.celebrate) { state.celebrate = null; render(); } });
 
-  /* ================= 1. the top bar and the shell, desk and phone, light and dusk ================= */
+  /* ================= 1. the row on Today, desk and phone, light and dusk ================= */
   for (const vp of [{ n: 'desk', w: 1280, h: 800 }, { n: 'phone', w: 390, h: 844, m: 1 }]) {
     for (const mode of ['light', 'dusk']) {
       const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m, deviceScaleFactor: vp.m ? 2 : 1 });
@@ -113,44 +99,24 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
       const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
       await pg.goto(URL); await booted(pg);
       await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
-      /* Ravi first (no homework): the bar as it always was */
-      await pg.evaluate(() => SB_SHELL.switchChild(1)); await until(pg, () => state.activeIdx === 1 && state.nav === 'home');
-      await pg.evaluate(() => new Promise((r) => SB_LAZY.need(['atlas', 'scrHw'], r)));
-      await until(pg, () => !!document.querySelector('.sb-home'), null, 15000);
-      const R0 = await pg.evaluate(barRead);
-      ok(!R0.hw, `${vp.n} ${mode}: Ravi, with no homework, has no homework button — a family without a teacher sees no change`);
-      await pg.evaluate(() => SB_SHELL.switchChild(0)); await until(pg, () => state.activeIdx === 0 && state.nav === 'home');
-      await setHomework(pg);
-      await until(pg, () => !!document.querySelector('.sb-fam-hw'), null, 10000);
-      const R1 = await pg.evaluate(barRead);
-      const sameSearch = JSON.stringify(R1.search) === JSON.stringify(R0.search), sameCoins = JSON.stringify(R1.coins) === JSON.stringify(R0.coins), sameHead = R1.header[3] === R0.header[3];
-      ok(R1.hw && R1.before && (vp.m ? R1.hw[1] < R1.search[1] : R1.hw[0] + R1.hw[2] <= R1.search[0]) && R1.dot && !R1.num && /^My homework — something to do$/.test(R1.label),
-        `${vp.n} ${mode}: Ahana's homework button sits left of the search bar ${JSON.stringify(R1.hw)} (search ${JSON.stringify(R1.search)}), a quiet dot and no number ("${R1.label}")`);
-      ok(sameSearch && sameCoins && sameHead && R1.sw <= vp.w, `${vp.n} ${mode}: the search bar, the coin chip and the header stand exactly where they stand without it (search ${sameSearch}, coins ${sameCoins}, header ${R1.header[3]}px), nothing past ${vp.w}px (${R1.sw})`);
-      if (vp.m) { const hit = await pg.evaluate(hitTest, '.sb-fam-hw'); ok(hit === '', `phone ${mode}: the homework button is a 44px target` + (hit ? ' — ' + hit : '')); }
-      const f = await checkShell(pg, { phone: !!vp.m, bee: true });
-      ok(!f.length, `${vp.n} ${mode}: checkShell(bee) on Home with homework present: [] ${f.length ? JSON.stringify(f) : ''}`);
+      const today = async (i) => { await pg.evaluate((i) => { SB_SHELL.switchChild(i); app.openSimple('today'); }, i); await until(pg, (i) => state.activeIdx === i && state.sTab === 'today' && !!document.querySelector('.sbs-page'), i, 8000); return pg.evaluate(todayRead); };
+      const R0 = await today(1);
+      ok(!R0.b, `${vp.n} ${mode}: Ravi, with no homework, has no homework row — a family without a teacher sees no change`);
+      await today(0); await setHomework(pg);
+      await until(pg, () => !!document.querySelector('.sbs-page [data-act="openHomework"]'), null, 10000);
+      const R1 = await pg.evaluate(todayRead);
+      ok(R1.b && R1.b.t === 'My homework' && R1.b.h >= 44 && R1.b.under && !R1.b.honey && R1.go.length === 1 && R1.sw <= vp.w,
+        `${vp.n} ${mode}: Ahana's row stands under Today's ten, full size (${R1.b && R1.b.w + '×' + R1.b.h}), no number, and is not the page's one honey button (${R1.go.join()}); nothing past ${vp.w}px (${R1.sw})`);
       if (!vp.m && mode === 'light') {
-        /* the widths between: the button never wraps the bar where it did not wrap before (a flex line wraps on the basis) */
-        const W = [];
-        for (const w of [700, 1000, 1100]) {
-          await pg.setViewportSize({ width: w, height: 800 });
-          const a = await pg.evaluate(barRead); await pg.evaluate(() => SB_SHELL.switchChild(1)); await until(pg, () => state.activeIdx === 1);
-          const r0 = await pg.evaluate(barRead); await pg.evaluate(() => SB_SHELL.switchChild(0)); await until(pg, () => state.activeIdx === 0 && !!document.querySelector('.sb-fam-hw'));
-          W.push(w + ':' + (a.header[3] === r0.header[3] && JSON.stringify(a.coins) === JSON.stringify(r0.coins) && a.sw <= Math.max(w, r0.sw) ? 'same' : 'header ' + a.header[3] + ' vs ' + r0.header[3] + ', coins ' + a.coins + ' vs ' + r0.coins + ', ' + a.sw + ' vs ' + r0.sw + 'px wide'));
-        }
-        await pg.setViewportSize({ width: vp.w, height: vp.h });
-        ok(W.every((x) => /same$/.test(x)), `at 700, 1000 and 1100px the bar keeps its height and its coin chip with the button on it, and the page is no wider than without it (${W.join(', ')})`);
         /* the four tabs, each by its address */
         const T = [];
         for (const [tab, label] of [['concepts', 'Concepts'], ['atlas', 'Atlas'], ['words', 'Word list'], ['history', 'History']]) {
           await pg.evaluate((t) => { location.hash = '#/homework/' + t; }, tab);
           const got = await until(pg, (t) => state.nav === 'homework' && state.hwTab === t && !!document.querySelector('.hw-page[data-hw-tab="' + t + '"]'), tab, 20000);
-          const r = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('.hw-page [role="tab"]')].map((e) => e.textContent.trim()), sel: (document.querySelector('.hw-page [role="tab"][aria-selected="true"]') || {}).textContent, hash: location.hash, cur: (document.querySelector('.sb-fam-hw') || {}).getAttribute && document.querySelector('.sb-fam-hw').getAttribute('aria-current') }));
-          T.push(got && r.tabs.join('|') === 'Concepts|Atlas|Word list|History' && String(r.sel).trim() === label && r.hash === '#/homework/' + tab && r.cur === 'page');
+          const r = await pg.evaluate(() => ({ tabs: [...document.querySelectorAll('.hw-page [role="tab"]')].map((e) => e.textContent.trim()), sel: (document.querySelector('.hw-page [role="tab"][aria-selected="true"]') || {}).textContent, hash: location.hash }));
+          T.push(got && r.tabs.join('|') === 'Concepts|Atlas|Word list|History' && String(r.sel).trim() === label && r.hash === '#/homework/' + tab);
         }
         ok(T.every(Boolean), `#/homework/concepts · atlas · words · history each land on their tab, the four tabs drawn and the one shown marked (${T.join(',')})`);
-        await pg.evaluate(() => app.goHome());
       }
       await ctx.close();
     }
@@ -164,8 +130,8 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
   await pg.goto(URL); await booted(pg);
   const H = await setHomework(pg); await calm(pg);
   await pg.evaluate(() => { window.__said = []; const s = window.say; window.say = function (w) { window.__said.push(String(w)); }; });
-  await pg.tap('.sb-fam-hw');
-  ok(await until(pg, () => state.nav === 'homework' && !!document.querySelector('.hw-page'), null, 20000), 'a tap on the top bar\'s button opens My Homework');
+  await pg.tap('.sbs-page [data-act="openHomework"]');
+  ok(await until(pg, () => state.nav === 'homework' && !!document.querySelector('.hw-page'), null, 20000), 'a tap on Today\'s row opens My Homework');
   ok((await pg.evaluate(() => state.hwTab)) === 'concepts', 'it opens on the first tab with something open (Concepts)');
   {
     await pg.tap('[data-act="hwTab"][data-arg="words"]'); await until(pg, () => state.hwTab === 'words' && !!document.querySelector('[data-act="hwSpell"]'));
@@ -189,7 +155,7 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
     let W0 = await word(); { const l = await leak(); if (l) leaks.push(W0.w + ':' + l); }
     ok(W0.ws.join() === H.five.join() && W0.i === 0, 'the round is the list\'s words in its order');
     await pg.keyboard.press('1'); ok((await pg.evaluate(() => window.__said.slice(-1)[0])) === W0.w, 'the 1 key says the word');
-    ok(await pg.evaluate(() => !!document.querySelector('.hw-card[data-live-prompt]') && document.querySelector('.sb-hsearch input').disabled), 'the prompt is in the one live region, and the header search waits while the word is asked');
+    ok(await pg.evaluate(() => !!document.querySelector('.hw-card[data-live-prompt]') && !document.querySelector('.sbs-seek')), 'the prompt is in the one live region, and no search stands beside it while the word is asked');
     /* word 1: a miss, by keyboard */
     await type(W0.w.slice(0, -1) + (W0.w.endsWith('e') ? 'a' : 'e')); await pg.keyboard.press('Enter');
     await until(pg, () => !!document.querySelector('.hw-card .sb-miss'), null, 5000);
@@ -209,7 +175,7 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
     ok(mid.earned === 2 && mid.events.every((e) => e === 'answer'), `two right answers, two coins, both 'answer' (${mid.events.join(', ')})`);
     /* leave half way, reload, come back by address */
     const before = await word();
-    await pg.tap('.sb-tabbar [data-act="setNav"][data-arg="home"]'); await until(pg, () => state.nav === 'home');
+    await pg.tap('.sbs-x'); await until(pg, () => state.nav === 'simple');
     await reloadSettled(pg); await booted(pg); await calm(pg);
     await pg.evaluate(() => { location.hash = '#/homework/words'; });
     ok(await until(pg, () => state.nav === 'homework' && !!document.querySelector('.hw-card .hw-in'), null, 30000), 'reloaded and back at #/homework/words, the drill is on screen');
@@ -259,9 +225,14 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
     const nx = await pg.evaluate(() => { const n = SB_TRAIL_NEXT(); SB_HW.add(active(), { kind: 'stop', ref: n.arg, chk: n.kind === 'chk' ? 1 : 0, crs: 'honey', lap: 1, act: 'The Meadow', t: n.title, due: null }); save(); return { arg: n.arg, kind: n.kind }; });
     await pg.evaluate((u) => { app.trailUnit(u); }, nx.arg); await until(pg, (u) => state.trailUnit === u && state.trailView === 'unit', nx.arg, 20000);
     const w2 = await walk(nx.arg); await calm(pg);
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
+    await pg.evaluate(() => app.openSimple('today')); await until(pg, () => state.nav === 'simple');
     const s2 = await pg.evaluate((u) => { const it = SB_HW.items(active()).find((x) => x.kind === 'stop' && x.ref === u); return { done: it && it.done }; }, nx.arg);
     ok(nx.kind === 'unit' && w2.p >= 70 && !!s2.done, `a stop set as homework (${nx.arg}) and walked in the main Atlas shows done in homework`);
+  }
+  { /* the last open homework walked on the road takes the row off Today at once, no homework page opened between */
+    const row = await pg.evaluate(() => { const c = active(), keep = c.hw; const it = JSON.parse(JSON.stringify(keep.items.find((x) => x.kind === 'stop' && x.done))); delete it.done; delete it.res; c.hw = Object.assign({}, keep, { items: [it] });
+      const raw = !it.done; app.simpleTab('today'); const seen = !!document.querySelector('.sbs-page [data-act="openHomework"]'); c.hw = keep; render(); return { raw, seen, back: !!document.querySelector('.sbs-page [data-act="openHomework"]') }; });
+    ok(row.raw && !row.seen && row.back, 'a stop already walked on the road is not still asked for on Today; with others open, the row stays');
   }
   /* ---- the chapter set ahead of the Atlas ---- */
   {
@@ -301,8 +272,8 @@ function barRead() { const R = (e) => { if (!e) return null; const b = e.getBoun
   } else ok(false, 'axe-core is not installed — symlink the main checkout\'s node_modules');
   /* ---- the report card ---- */
   {
-    await pg.evaluate(() => app.goHome()); await until(pg, () => state.nav === 'home');
-    await pg.tap('.sb-fam-lock'); await until(pg, () => !!state.pinDlg);
+    await pg.evaluate(() => app.openSimple('today')); await until(pg, () => state.nav === 'simple');
+    await pg.evaluate(() => app.simpleTab('me')); await pg.locator('.sbs-page [data-act="setNav"][data-arg="parent"]').tap(); await until(pg, () => !!state.pinDlg);
     for (const d of '1234') await pg.tap(`[data-pin-dlg] [data-act="pinKey"][data-arg="${d}"]`);
     ok(await until(pg, () => !!document.querySelector('[data-rc-hw]'), null, 30000), 'the Parent Zone\'s report card carries a Homework section');
     const rc = await pg.evaluate(() => { const e = document.querySelector('[data-rc-hw]'), R = SB_HW.report(active());

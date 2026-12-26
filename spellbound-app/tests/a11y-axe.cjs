@@ -1,12 +1,11 @@
 /* ACCESSIBILITY — an automated axe-core pass (FIX-BEE L5, family standard §12/§15).
 
    axe-core (a devDependency; `npm install` in spellbound-app/) is injected into the live app
-   and run against WCAG 2.1 A + AA on eleven screens in all three looks (light, white, dusk)
-   at a phone (390×844) and a desktop (1280×900) width. That is 66 passes:
-   · the five tabs a child opens since 23 Dec 2026 — Today, Learn, Review, Explore, Me — and,
-     inside that layout, the Word Atlas, Practice and Settings;
-   · the original layout's own Home, Library and Play (Settings → Grown-ups still opens them).
-   Focus and reduced motion are asked of Today and of the original Home.
+   and run against WCAG 2.1 A + AA on ten screens in all three looks (light, white, dusk)
+   at a phone (390×844) and a desktop (1280×900) width. That is 60 passes:
+   · the five tabs a child opens — Today, Learn, Review, Explore, Me — and, opened from them, the Word Atlas, the
+     Spelling Gym, a game's start card, the Shop and Settings.
+   Focus and reduced motion are asked of Today and of Explore.
 
    It also checks the three things axe cannot see from a static snapshot:
    · focus is VISIBLE — tabbing to a control changes its outline or box-shadow;
@@ -24,7 +23,7 @@
    listed in KNOWN with the owner, reported every run, and do not fail it; anything NOT in
    KNOWN fails. Fix one and delete its line — a KNOWN entry that no longer occurs is reported
    as stale so the list can only shrink.
-   Run: node tests/a11y-axe.cjs        (A11Y_SCREENS=home,library to narrow)               */
+   Run: node tests/a11y-axe.cjs        (A11Y_SCREENS=today,explore to narrow)               */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const { booted, until, lazy, frames, STILL } = require('./lib/wait.cjs');
@@ -51,11 +50,10 @@ const SCREENS = {
   explore: () => app.openSimple('explore'),
   me: () => app.openSimple('me'),
   atlas: () => { app.openSimple(); app.setNav('trail'); },
-  practice: () => { app.openSimple(); app.setNav('coach'); },
+  practice: () => { app.openSimple(); app.openGym(); },
   settings: () => { app.openSimple(); state.pinDlg = null; app.openSettings(); },
-  home: () => app.openOriginal(),
-  library: () => { app.openOriginal(); app.setNav('explore'); },
-  arcade: () => { app.openOriginal(); app.setNav('games'); },
+  arcade: () => { app.openSimple('explore'); app.playCard('typeBlaster'); },
+  shop: () => { app.openSimple('me'); app.openShop('avatars'); },
 };
 /* what each screen must show before axe reads it — waited on, never slept for (tests/lib/wait.cjs).
    Home waits for the Quote of the hour card itself: its quotes arrive on the idle queue, and until
@@ -65,11 +63,10 @@ const TAB = (t, sel) => new Function(`return state.nav==='simple'&&(state.sTab||
 const READY = {
   today: TAB('today', '.sbs-now'), learn: TAB('learn', '[data-act="simpleStop"]'), review: TAB('review', '.sbs-block'),
   explore: TAB('explore', '[data-shelf="games"] .sbs-tile'), me: TAB('me', '.sbs-block'),
-  home: () => state.nav === 'home' && !!document.querySelector('#root .sb-home .sb-qoh-k'),
   atlas: () => state.nav === 'trail' && !!document.querySelector('#root .atlas-board'),
-  practice: () => (state.nav === 'coach' || state.nav === 'quest') && !!document.querySelector('#root [data-act]'),
-  library: () => state.nav === 'explore' && !!document.querySelector('#root .lib-grid .lib-tile'),
-  arcade: () => state.nav === 'games' && !!document.querySelector('#root .pl-card'),
+  practice: () => state.nav === 'gym' && !!document.querySelector('#root .sbs-x') && document.querySelectorAll('#root [data-act]').length > 4,
+  arcade: () => !!document.querySelector('.arc-menu .arcm-title') && !!document.querySelector('.arc-menu #arcm-go'),
+  shop: () => state.nav === 'shop' && !!document.querySelector('#root [data-act="buyAvatar"]'),
   settings: () => !!state.settingsOpen && !!document.querySelector('#sb-set-ov'),
 };
 /* text whose nearest painted background is a gradient, measured against the WORST stop of that gradient
@@ -141,8 +138,8 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
         }
       }
     }
-    /* focus is visible: tab to the first few controls and look at the ring — on Today, then on the original Home */
-    for (const front of ['today', 'home']) {
+    /* focus is visible: tab to the first few controls and look at the ring — on Today, then on Explore */
+    for (const front of ['today', 'explore']) {
     if (only.length && !only.includes(front)) continue;
     await pg.evaluate(`(()=>{ state.screen='app'; state.settingsOpen=false; app.setMode('light'); (${SCREENS[front].toString()})(); })()`);
     if (!(await until(pg, READY[front], null, 30000))) errs.push(`${size}: ${front} never drew for the focus walk`); await frames(pg, 2);

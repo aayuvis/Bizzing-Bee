@@ -1,7 +1,7 @@
 /* Spelling-bee-length words must not break a card.
    Reported: "psychoneuroendocrinological" and
    "pneumonoultramicroscopicsilicovolcanoconiosis" overflowing cards and chips.
-   The Learn card was `height:min(72vh,470px)` with `justify-content:center` and
+   A drill's card was `height:min(72vh,470px)` with `justify-content:center` and
    `overflow:auto` — a centred flex column overflows BOTH ends and a browser cannot scroll
    above the start of its content, so the top of the card became unreachable and the
    headword and the syllable line drew on top of each other.
@@ -36,7 +36,7 @@ const MID  = 'psychoneuroendocrinological';                     // 27
     }, [LONG, MID]);
 
     for (const idx of [0, 1]) {
-      await pg.evaluate(i => { app.openCoach(); state.coachMode = null; state.luTab = 'learn';
+      await pg.evaluate(async i => { await new Promise(r => SB_LAZY.need(['scrGym', 'card', 'words1'], r)); state.nav = 'train'; state.sessionOver = false;
         state.coachCardView = true; state.cardIdx = i; state.cardDone = false; render(); }, idx);
       await pg.waitForTimeout(800);
       const r = await pg.evaluate(() => {

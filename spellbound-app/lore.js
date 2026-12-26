@@ -60,11 +60,6 @@
     if (m === 'clock' || !b.n) return 'Best: ' + b.r + ' right';
     if (m === 'ladder') return 'Best: rung ' + b.r;
     return 'Best: ' + b.r + '/' + b.n; }
-  /* The Play card's line: the hub's best MODE, never a run count ("Best: 8/10 · Roots"). */
-  /* the Play card's line is app3's (playCardBest → SB_BESTS.top, names from SB_HUB_MODES) — the same record */
-  const cardBest = (h) => { try { const t = W.SB_BESTS && SB_BESTS.top(h); if (!t) return ''; const m = modeOf(h, t.mode);
-      return 'Best ' + (t.best.of ? t.best.right + '/' + t.best.of : t.best.right) + ' · ' + (m ? m.title : t.mode); } catch (e) { return ''; } };
-
   /* ------------------------------------------------------------------ levels (SB_LEVEL, g-found) */
   const LV = () => W.SB_LEVEL || null;
   const lkey = (h, m) => h + '/' + m;
@@ -825,13 +820,11 @@
     document.head.appendChild(s); }
 
   /* ------------------------------------------------------------------ the doors */
-  const API = { open, view, best: cardBest, start, finish, drop, modes: MODES, hubName,
+  const API = { open, view, start, finish, drop, modes: MODES, hubName,
     /* for the tests: the generators and the pay rule, so a bot can play them without a screen */
     _meaningRound: meaningRound, _originRound: originRound, _figRound: figRound, _trivDraw: trivDraw, _fromTriv: fromTriv, _owed: owed, _words: words, _topical: topical, _posOf: posOf, _rivalSays: rivalSays, _G: G, _cur: () => curQ(G()),
     _ladder: (lv) => { const g = { hub: 'lore', mode: 'ladder' }; buildLadder(g, lv); return g.qs || []; } };
   window.SB_QHUB = API;
-  /* the Play card's best line, for g-found's card: SB_QHUB_BEST('lore') → "Best: 8/10 · Roots" */
-  window.SB_QHUB_BEST = cardBest;
   try { (W.SB_HUB_OPEN = W.SB_HUB_OPEN || {}).lore = (id) => app.openLore(id); } catch (e) {}
   try {
     Object.assign(app, {

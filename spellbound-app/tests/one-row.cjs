@@ -3,8 +3,9 @@
    1. An avatar pack holds exactly eight and renders as ONE row. The pack row was auto-fill at
       112px, so at a 1280px desktop it fit seven and every pack wrapped 7 + 1, leaving its
       Legendary alone on a row. Now: eight across wherever a pack has room (every desktop width
-      measured here), four and four below that — never 7 + 1 or a ragged 3 + 3 + 2 — in the Shop
-      AND the Shop, with nothing on a card spilling out of it, on a 360px phone too.
+      measured here), four and four on a tablet, and on a phone two across (one at 360), each card lying down (25 Dec 2026:
+      four across left 60px for the words, and names broke in the middle) — never 7 + 1 or a ragged 3 + 3 + 2 —
+      with nothing on a card spilling out of it.
    2. The landing header is one line on a phone. At 390 and 360 "Start free" wrapped onto a line
       of its own. Now every control sits on the bar's one line, "Start free" whole and on screen.
    3. A game's header is one line on a phone (audit v4 §4): every arcade engine and Bizzillionaire.
@@ -20,7 +21,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
   const errs = [];
   /* ---- 1. packs ---- */
-  const WANT = { 1440: '8', 1280: '8', 1180: '8', 1024: '8', 820: '4+4', 641: '4+4', 390: '4+4', 360: '4+4' };
+  const WANT = { 1440: '8', 1280: '8', 1180: '8', 1024: '8', 820: '4+4', 641: '4+4', 390: '2+2+2+2', 360: '1+1+1+1+1+1+1+1' };
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(k => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] })); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, KID);
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
@@ -43,7 +44,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
       if (r.spill.length || r.ow) spill.push(`${w}px ${where}: ${r.ow ? 'page overflows; ' : ''}${r.spill.slice(0, 4).join(', ')}`);
     }
   }
-  ok(!bad.length, 'every pack is eight avatars in ONE row on a desktop (1024–1440) and 4 + 4 on a tablet or phone (820–360), in the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
+  ok(!bad.length, 'every pack is eight avatars in ONE row on a desktop (1024–1440), 4 + 4 on a tablet (820, 641) two across on a phone (390) and one on a small one (360), in the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
   ok(!spill.length, 'nothing on an avatar card spills out of it at any of those widths' + (spill.length ? ' — ' + spill.slice(0, 4).join(' | ') : ''));
   await ctx.close();
 
@@ -81,13 +82,13 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
     await p3.evaluate(() => new Promise(r => SB_LAZY.need('arcade', r)));
     const games = await p3.evaluate(() => (window.SB_ARCADE_GAMES || []).map(g => g.k));
     const measureBar = () => p3.evaluate(() => {
-      const bar = document.querySelector('.arc-play-top, .bz-top'); if (!bar) return { none: true };
+      const bar = document.querySelector('.arc-play-top'); if (!bar) return { none: true };
       const lines = el => { const rng = document.createRange(); rng.selectNodeContents(el);
         return new Set([...rng.getClientRects()].filter(r => r.height > 1 && r.width > 1).map(r => Math.round(r.top))).size; };
       const kids = [...bar.children].filter(k => k.getBoundingClientRect().width > 0 && (k.textContent || '').trim());
       const ctr = el => { const q = el.getBoundingClientRect(); return (q.top + q.bottom) / 2; };
-      const back = bar.querySelector('.arc-play-back, .bz-back').getBoundingClientRect();
-      return { name: (bar.querySelector('.arc-play-name, .bz-title') || {}).textContent, wrapped: kids.filter(k => lines(k) > 1).map(k => k.textContent.trim().slice(0, 18)),
+      const back = bar.querySelector('.arc-play-back').getBoundingClientRect();
+      return { name: (bar.querySelector('.arc-play-name') || {}).textContent, wrapped: kids.filter(k => lines(k) > 1).map(k => k.textContent.trim().slice(0, 18)),
         offRow: kids.filter(k => Math.abs(ctr(k) - ctr(kids[0])) > 6).map(k => k.textContent.trim().slice(0, 18)),
         past: kids.filter(k => k.getBoundingClientRect().right > innerWidth + 0.5).map(k => k.textContent.trim().slice(0, 18)), backH: Math.round(back.height) };
     });

@@ -6,8 +6,8 @@
        buttons — no text box, no editable field anywhere on the card or in the Parent Zone's sender;
      · a tap (or Tab + Enter) sends one line; the sibling's record gets {f: sender, m: line} — an index, never words — and
        a second kudos to the same sibling the same day is refused; nobody can send one to themselves;
-     · the receiver's Home shows ONE quiet chip ("Ahana sent you kudos", an outline, never a filled button), which opens
-       My page; once seen there, the chip is gone;
+     · the receiver reads it on My page (Me → My page), and no tab carries a sign of it (owner, 23 Dec 2026: "Don't bring
+       kudos and bee day countdown" to the five tabs);
      · a grown-up sends from the Parent Zone, after the PIN — the same action from a child's screen does nothing; the
        receiver sees "A grown-up";
      · the kudos never leave the device: supabase-sync's PROGRESS_KEYS (the cloud's allow-list) does not carry them.
@@ -15,7 +15,6 @@
    → "a second kudos the same day" fails; kudosGrown without its Parent Zone check → "from a child's screen" fails.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/kudos.cjs                                                */
 'use strict';
-require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { quietRender } = require('./lib/wait.cjs');
@@ -69,21 +68,18 @@ const KID = (n, av) => ({ name: n, age: 9, ageBand: '8-10', avatar: av, theme: '
     const again = await pg.evaluate(() => { app.kudosSend('1|0'); app.kudosSend('0|1'); return { ravi: (state.children[1].kudos || []).length, me: (state.children[0].kudos || []).length }; });
     ok(again.ravi === 1 && again.me === 0, `${vp.n}: a second kudos to Ravi the same day is refused, and nobody sends one to themselves (${again.ravi}, ${again.me})`);
     /* a grown-up's action from a child's screen does nothing */
-    const kid = await pg.evaluate(() => { app.setNav('home'); app.kudosGrown('0|0'); return (state.children[0].kudos || []).length; });
+    const kid = await pg.evaluate(() => { app.openSimple('today'); app.kudosGrown('0|0'); return (state.children[0].kudos || []).length; });
     ok(kid === 0, `${vp.n}: the grown-up's sender does nothing from a child's screen (${kid})`);
 
-    /* Ravi's Home: one quiet chip, which opens My page; seen there, it goes */
-    await pg.evaluate(() => { app.famSwitch ? app.famSwitch(1) : app.selectChild(1); app.setNav('home'); });
-    await pg.waitForTimeout(400);
-    const chip = await pg.evaluate(() => { const e = document.querySelector('.sb-content .sb-kudos-chip'); if (!e) return null; const s = getComputedStyle(e);
-      return { t: e.textContent.trim(), bg: s.backgroundColor, filled: s.backgroundColor === getComputedStyle(document.querySelector('.sb-content .sb-continue') || e).backgroundColor }; });
-    ok(!!chip && /Ahana sent you kudos/.test(chip.t) && !chip.filled, `${vp.n}: Ravi's Home shows one quiet chip — "${chip && chip.t}" — never a filled button`);
-    await tap('.sb-content .sb-kudos-chip');
+    /* Ravi, one tap away on Me: the line is on his My page, and nowhere on the tabs */
+    const go = async (s) => { const e = pg.locator(s + ':visible').first(); await e.scrollIntoViewIfNeeded(); await e[vp.touch ? 'tap' : 'click'](); };
+    await pg.evaluate(() => app.openSimple('me')); await go('.sbs [data-act="famSwitch"][data-arg="1"]'); await pg.waitForFunction(() => active().name === 'Ravi', null, { timeout: 8000 });
+    const tabs = await pg.evaluate(() => { const out = []; for (const t of ['today', 'learn', 'review', 'explore', 'me']) { app.simpleTab(t); if (/kudos|proud of you/i.test(document.querySelector('.sbs-page').innerText)) out.push(t); } return out; });
+    ok(!tabs.length, `${vp.n}: no tab says anything about kudos (${tabs.join(', ') || 'none'})`);
+    await go('.sbs [data-act="setNav"][data-arg="progress"]');
     await pg.waitForFunction(() => !!document.querySelector('[data-kudos] .sb-kudos-list'), null, { timeout: 20000 }).catch(() => {});
     const got = await pg.evaluate(() => ({ nav: state.nav, tab: state.progTab, line: ((document.querySelector('[data-kudos] .sb-kudos-list li') || {}).textContent || '').replace(/\s+/g, ' ').trim() }));
-    ok(got.nav === 'progress' && got.tab === 'me' && /Ahana/.test(got.line) && got.line.includes('Proud of you for not giving up.'), `${vp.n}: the chip opens My page, where the line reads "${got.line}"`);
-    await pg.waitForTimeout(300); await pg.evaluate(() => app.setNav('home')); await pg.waitForTimeout(300);
-    ok(await pg.evaluate(() => !document.querySelector('.sb-content .sb-kudos-chip')), `${vp.n}: seen on My page, the chip on Home is gone`);
+    ok(got.nav === 'progress' && got.tab === 'me' && /Ahana/.test(got.line) && got.line.includes('Proud of you for not giving up.'), `${vp.n}: Ravi's My page, from Me, reads "${got.line}"`);
 
     /* a grown-up, behind the PIN, to Ravi's sister */
     await pg.evaluate(() => app.setNav('parent'));
@@ -97,10 +93,10 @@ const KID = (n, av) => ({ name: n, age: 9, ageBand: '8-10', avatar: av, theme: '
     if (par && par.ok) {
       await pg.evaluate(() => { const d = [...document.querySelectorAll('[data-kudos-parent] details')].find((x) => /To Ahana/.test(x.textContent)); d.querySelector('[data-arg="0|0"]').click(); });
       await pg.waitForTimeout(300);
-      const g = await pg.evaluate(() => { const k = state.children[0].kudos || []; app.progTab('me'); app.famSwitch ? app.famSwitch(0) : app.selectChild(0); app.setNav('home'); return { n: k.length, f: k[0] && k[0].f, m: k[0] && k[0].m }; });
-      await pg.waitForTimeout(400);
-      const c2 = await pg.evaluate(() => ((document.querySelector('.sb-content .sb-kudos-chip') || {}).textContent || '').trim());
-      ok(g.n === 1 && g.f === '' && g.m === 0 && /A grown-up sent you kudos/.test(c2), `${vp.n}: Ahana gets the grown-up's line, and her Home says "${c2}"`);
+      const g = await pg.evaluate(() => { const k = state.children[0].kudos || []; app.famSwitch(0); app.progTab('me'); app.setNav('progress'); return { n: k.length, f: k[0] && k[0].f, m: k[0] && k[0].m }; });
+      await pg.waitForFunction(() => !!document.querySelector('[data-kudos] .sb-kudos-list li'), null, { timeout: 20000 }).catch(() => {});
+      const c2 = await pg.evaluate(() => ((document.querySelector('[data-kudos] .sb-kudos-list') || {}).textContent || '').replace(/\s+/g, ' ').trim());
+      ok(g.n === 1 && g.f === '' && g.m === 0 && /A grown-up/.test(c2), `${vp.n}: Ahana gets the grown-up's line, and her My page says "${c2}"`);
     }
     await ctx.close();
   }

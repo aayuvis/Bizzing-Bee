@@ -129,7 +129,7 @@
      (gateFeature) and the Advanced Pack's sales page, which asks for the PIN first (T3) */
   var DOOR = { quotes: 'openQuotes', vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', adv: 'openAdvanced',
     teacher: 'openTeacher' };   // the Teacher's Corner: its opener asks for the grown-up PIN, so #/teacher cannot skip it
-  var PARENT = { train: 'home', leveltest: 'home', mockbee: 'games', anlbee: 'games', anltool: 'explore', sq: 'games', reader: 'explore',
+  var PARENT = { train: 'home', leveltest: 'home', mockbee: 'games', anlbee: 'games', anltool: 'explore', reader: 'explore',
     debug: 'home', voicetest: 'home', evofeedback: 'home', parent: 'progress' };
 
   /* the route of the SCREEN, ignoring layers drawn over it */
@@ -243,7 +243,7 @@
     if (head === 'continue') { goNext(); return; }
     if (head === 'settings') { app.setNav('settings'); return; }
     leaveDrill();
-    if (head === 'home') { app.setNav('home'); return; }
+    if (head === 'home') { app.openSimple(null); return; }   // the first screen is Today
     if (head === 'atlas') {
       if (p[1] === 'ultra') { if (p[2] != null && app.ultraAct) app.ultraAct(+p[2]); else app.openTrail(); return; }
       if (p[1] && p[2]) { lazyNeed('atlas', function () { app.trailAct(p[1] + '|' + p[2]); }); return; }
@@ -295,7 +295,7 @@
       return;
     }
     if ((head === 'daily' || head === 'buzz') && typeof app.openDailyBee === 'function') { app.openDailyBee('route'); return; }   // Daily Bee; #/buzz was Daily Buzz, part of it since 25 Dec 2026
-    if (head === 'simple' || head === 'original') { app.openSimple(head === 'simple' && p[1] || null); return; }   // the five tabs, #/simple[/<tab>]; #/original was the layout before them, until 25 Dec 2026
+    if (head === 'simple' || head === 'original') { app.openSimple(head === 'simple' && p[1] || null); return; }   // the five tabs, #/simple[/<tab>], Today when none is named; #/original was the layout before them, until 25 Dec 2026
     if (head === 'walk') { if (p[1] === 'cards') { app.openMyLists(); return; } state.wkCards = null; state.wkOwn = p[1] === 'due' ? 'due' : p[1] === 'mine'; app.setNav('walk'); return; }   // a walk (app3-walk.js) resumes where it stands, else opens the next stop (#/walk/mine: the child's own list)
     if (head === 'swipe' || head === 'feed') { app.openSwipe(); return; }   // the swipe cards (app3-swipe.js), off Today; #/feed was My Feed, part of the pile since 25 Dec 2026
     if (head === 'mylists') { app.openMyLists(); return; }   // My lists (app3-lists.js), off Learn

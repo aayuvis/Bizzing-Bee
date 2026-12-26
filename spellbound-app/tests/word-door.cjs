@@ -28,7 +28,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 
 /* ---- 1. the grep: who reads the corpus, from which function ---- */
-const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|trivia-icons|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|game-art|kid-safe|word-|saga-art)/;
+const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|kid-safe|word-|saga-art)/;
 const DOOR = 'the door itself (games spec §1.1)';
 const ALLOW = {
   'app3.js': { corpusBands: DOOR, nwIndex: DOOR, nwPool: DOOR, nwDaily: DOOR, nwBandSlice: DOOR + ' — the corpus by step (wordband.js)',

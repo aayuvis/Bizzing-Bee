@@ -12,7 +12,7 @@
      · time travel past the due date makes it due again (and the Revisions page offers the check)
      · a miss drops it, and the report calls it "slipped"
      · the self-marks — card "Got it", Revisions "Complete", the card-deck swipe, the Ultra
-       scan's "Know it", completeWord — change nothing that counts
+       scan's "Know it", a stop's "Complete" — change nothing that counts
      · two children never share a record; the household's old luMastered is carried over as
        "not yet re-checked"; a vocabulary check writes nothing to spelling
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/mastery-evidence.cjs              */
@@ -89,8 +89,8 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     app.flashMark('done|reviseNav|knight');
     o.flashDone = snap() === s0;
     state.gi = 0; state.status = 'idle'; const s1 = snap();
-    app.completeWord();
-    o.completeWord = snap() === s1;
+    app.flashMark('done|noop|' + (state.sessionWords && state.sessionWords[0] ? state.sessionWords[0].w : 'necessary'));
+    o.complete = snap() === s1;
     active().missed = [{ w: 'knight', d: '', n: 1 }]; const s2 = snap();
     app.reviseComplete('knight');
     o.reviseComplete = snap() === s2;
@@ -143,7 +143,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(r.afterMiss && r.afterMiss.b === 1 && !r.afterMissLu && r.afterMiss.lp === 1, 'a miss drops it out of mastery (box 1, one lapse)');
   ok(r.slipped && r.slipped.indexOf('harbour') >= 0, 'and the report lists it as slipped since mastered');
   ok(r.flashDone, 'the card "Got it" self-mark changes nothing that counts');
-  ok(r.completeWord, 'completeWord changes nothing that counts');
+  ok(r.complete, '"Complete" on a stop\'s word card changes nothing that counts');
   ok(r.reviseComplete, 'Revisions "Complete" changes nothing that counts');
   ok(r.cardSwipe, 'the card-deck swipes change nothing that counts');
   ok(r.ultraScan && !r.scanErr, 'the Ultra scan\'s "Know it" masters nothing' + (r.scanErr ? ' (' + r.scanErr + ')' : ''));

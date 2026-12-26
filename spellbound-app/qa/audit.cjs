@@ -38,13 +38,11 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8991/index.html';
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
-const NAVS = ['home','concepts','levelup','train','coach','quest','explore','themes','figurative',
+const NAVS = ['simple','concepts','mylists','swipe','themes','figurative',
   'vocab','quotes','ipatrain','trail','typing','builder','leveltest','traps','revisions',
-  'evolution','worlds','collection','finder','games','mockbee','adv','shop','progress',
-  'parent','journeys','settings','voicetest','evofeedback','sq','debug'];
-const ENGINES = ['honeycombRun','keepFlying','wordHive','beeGrandPrix','whackAMoth','spellShield',
-  'spotlightSimon','unscrambleStars','wordSnake','combCatcher','stageRhythm','constellationConnect',
-  'typeBlaster','spellScene'];
+  'evolution','collection','finder','gym','daily','mockbee','shop','progress',
+  'parent','journeys','teacher','homework','help','beeband','coachdesk','voicetest','evofeedback','debug'];
+const ENGINES = ['honeycombRun','beeGrandPrix','typeBlaster'];
 const FAMS = ['Baloo 2','Bangers','Bungee','Comfortaa','Fraunces','Fredoka','Hanken Grotesk',
   'Quicksand','Righteous','Sono','Verdana','Geneva'];
 

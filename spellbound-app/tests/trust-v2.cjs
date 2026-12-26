@@ -8,7 +8,7 @@
    3. Magic Squares promises only what it pays (a claimed square = a finished round).
    4. The mastery coin fires on mastery EVIDENCE (a Stage mastered on two separate days), never on
       an XP stage-up.
-   5. Esc closes the Settings sheet and the ☰ drawer, and Tab stays inside them.
+   5. Esc closes the Settings sheet, and Tab stays inside it.
    6. Spell Scene's result counts the word the round was lost on and never offers a map the
       arcade does not have.
    15. (P0.23/P0.24) the Parent Zone's plan card states today's world and avatar rule from the engine
@@ -79,15 +79,12 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     return o; });
   for (const [k, v] of Object.entries(eff)) ok(v, `Settings control "${k}" has an effect`);
 
-  /* ---- 5. Esc closes the sheet and the drawer; Tab stays inside ---- */
+  /* ---- 5. Tab stays inside the sheet; Esc closes it ---- */
+  const inside = [];
+  for (let i = 0; i < 40; i++) { await pg.keyboard.press('Tab'); inside.push(await pg.evaluate(() => !!document.activeElement.closest('[data-trap="settings"]'))); }
+  ok(inside.every(Boolean), 'Tab cycles inside the Settings sheet and never escapes behind the scrim');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
   ok(!(await pg.evaluate(() => state.settingsOpen)), 'Esc closes the Settings sheet');
-  await pg.evaluate(() => { app.openOriginal(); app.openDrawer(); }); await pg.waitForTimeout(400);   // the ☰ drawer is the original layout's; the five tabs have none
-  const inside = [];
-  for (let i = 0; i < 40; i++) { await pg.keyboard.press('Tab'); inside.push(await pg.evaluate(() => !!document.activeElement.closest('[data-trap="drawer"]'))); }
-  ok(inside.every(Boolean), 'Tab cycles inside the ☰ drawer and never escapes behind the scrim');
-  await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
-  ok(!(await pg.evaluate(() => state.drawerOpen)), 'Esc closes the ☰ drawer');
 
   /* ---- 3. Magic Squares: no line bonus is promised, a claimed square pays a finished round ---- */
   const app3 = require('./lib/app3-src.cjs').all(SRC);   /* Magic Squares lives in app3-games.js since the P1.13 split */
@@ -115,61 +112,11 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(ms.ups === 1 && !ms.afterUp.includes('mastery'), `an XP stage-up pays no mastery coin (${JSON.stringify(ms.afterUp)})`);
   ok(ms.midway === 0 && ms.once === 1 && ms.again === 1, `the coin fires once, when the last of ${ms.words} words is mastered on a second day — and never twice`);
 
-  /* ---- 7. (B5) the buddy's hello comes from what the child did, and changes each visit ---- */
-  /* the hello is on the original layout's Home (the five-tab Today opens on the day's work) */
-  const gr = await pg.evaluate(async () => { const W = () => new Promise(r => setTimeout(r, 80)); const c = active(); app.openOriginal();
-    await new Promise(r => SB_LAZY.need('trail', r));   /* the hello waits for the trail (audit v4 B5) — wait on that, not on time */
-    c.missed = [{ w: 'rhythm', n: 1 }]; c.trapsBeaten = { necessary: 1 };
-    const seen = []; const txt = () => (document.querySelector('.sb-home-greet') || {}).textContent || '';
-    for (let i = 0; i < 6; i++) { app.setNav('games'); await W(); app.setNav('home'); await W(); const a = txt(); render(); await W(); seen.push({ a, b: txt(), k: (JSON.parse(SB_STORE.get('greet') || '{}')[c.name] || [])[1] }); }
-    return { seen, leak: seen.some(x => /rhythm/i.test(x.a)) }; });
-  ok(gr.seen.every(x => x.a && x.a === x.b), 'the hello holds still while the child is on Home (a re-render keeps it)');
-  ok(gr.seen.every((x, i) => !i || x.k !== gr.seen[i - 1].k), 'it is never the same hello two visits running: ' + gr.seen.map(x => x.k).join(' → '));
-  ok(gr.seen.some(x => x.k === 'miss') && gr.seen.some(x => x.k === 'trap') && !gr.leak, 'it speaks from evidence (a word to try again, a trap beaten) and never prints the missed word');
-  /* audit v4 B5: a VISIT is a page load. The pick used to be made at Home's first paint, before
-     trail-data.js (the next stop) had landed — so a quiet child (no misses, no traps) had one candidate
-     and heard the buddy's line on every visit. Reload five times: never the same hello twice running,
-     and the next stop is among them. */
-  /* The reloads run in a PERSISTENT profile (10 Oct 2026): an off-the-record context keeps localStorage in
-     memory, and on a loaded machine a reload there sometimes starts the page on EMPTY storage — the seed comes
-     back, the greet record is gone, and the same hello repeats (failed twice in combined runs, 0 of 3 alone).
-     pin-mandatory measured it (off-the-record 3 of 48 reloads empty, on-disk 0 of 72). Each visit also says
-     what storage it started on, so a lost store can never again read as the app repeating itself. */
-  /* 13 Oct 2026 (P3 full runs 6 and 7): in this headless Chromium about one boot in eight of a FRESH profile ends with the
-     page's storage link broken — every write after load stays in that renderer and never reaches the browser (a second
-     page never sees it, not even one written seconds later; measured 6 of 30 cold, 3 of 30 on a pre-warmed profile, 0 on
-     a bare page). A reload that lands in another process then starts on old storage and the hello repeats — the browser,
-     not the app. So the walk trusts a reload only when reloadSettled CONFIRMED the browser holds what the page left; an
-     attempt with a broken link is discarded and the walk starts again in a fresh profile, three attempts at most, and
-     the checks below always judge the last one (said in the output). The app's checks are not loosened by a hair. */
-  let visits = [], attempt = 0, broken = 0;
-  for (attempt = 1; attempt <= 3; attempt++) {
-    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-hello-profile-'));
-    const c2 = await chromium.launchPersistentContext(dir, { viewport: { width: 1100, height: 900 },
-      executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
-    await c2.addInitScript(s => { window.SB_LAYOUT = 'original'; try { window.__startKeys = localStorage.length; if (!localStorage.getItem('sb_t_q')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_q', '1'); localStorage.setItem('sb_splash', '0'); } } catch (e) {} },
-      Object.assign({}, seed, { pin: '2468', children: [Object.assign({}, seed.children[0], { name: 'Quiet', missed: [] })] }));
-    const p2 = c2.pages()[0] || await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
-    visits = []; let linked = true;
-    await p2.goto('file://' + SRC + '/index.html');
-    for (let i = 0; i < 5; i++) {
-      const up = await p2.waitForFunction(() => typeof state !== 'undefined' && document.querySelector('.sb-home-greet:not(.sb-card)') && !document.querySelector('.sb-greet-hold'), null, { timeout: 45000 }).then(() => true, () => false);
-      visits.push(up ? await p2.evaluate(() => ({ k: (JSON.parse(SB_STORE.get('greet') || '{}').Quiet || [])[1], t: (document.querySelector('.sb-home-greet:not(.sb-card)') || {}).textContent || '', keys: window.__startKeys })) : { k: 'never-drawn', t: '' });
-      if (!(await require('./lib/wait.cjs').reloadSettled(p2))) linked = false;
-    }
-    await c2.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
-    if (linked) break;
-    broken++; console.log(`  note attempt ${attempt}: the browser never held what the page wrote before a reload (a broken storage link) — ${attempt < 3 ? 'starting again in a fresh profile' : 'judging this attempt anyway'}`);
-  }
-  {
-    ok(visits.slice(1).every(v => v.keys > 0), 'every reloaded visit starts on the storage the last one left (keys at start: ' + visits.map(v => v.keys).join(', ') + ')');
-    ok(visits.every(v => v.k && v.t) && visits.every((v, i) => !i || v.k !== visits[i - 1].k) && visits.some(v => v.k === 'next'),
-      'a quiet child\'s hello changes on every visit (a reload), and the next stop is one of them: ' + visits.map(v => v.k).join(' → '));
-  }
+  /* 7 was the buddy's hello on the old Home. That Home left on 25 Dec 2026; Today opens on the day's work and greets by name. */
 
   /* ---- 8. (T3) no paywall on a child's screen: no price, no plan button, no sales page ---- */
   const pw = await pg.evaluate(async () => { const W = ms => new Promise(r => setTimeout(r, ms)); const out = [];
-    for (const n of ['home', 'trail', 'coach', 'quest', 'explore', 'concepts', 'games', 'collection', 'shop']) { app.setNav(n); await W(400);
+    for (const n of ['home', 'tab learn', 'tab review', 'explore', 'tab me', 'trail', 'mylists', 'concepts', 'collection', 'shop']) { if (/^tab /.test(n)) app.openSimple(n.slice(4)); else app.setNav(n); await W(400);
       const t = (document.querySelector('.sb-content') || document.body).textContent;
       const bad = [/ask a grown-up/i.test(t) && 'ask a grown-up', /\$\s?\d/.test(t) && 'a price', !!document.querySelector('.sb-content [data-act="openTiers"],.sb-content [data-act="showTiers"]') && 'a plan button', /Manage plan/.test(t) && 'Manage plan'].filter(Boolean);
       if (bad.length) out.push(n + ': ' + bad.join(', ')); }
@@ -190,8 +137,8 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     state.pinDlg = null; render();
     await new Promise(r => SB_LAZY.need('atlas', r)); app.openTrail(); await W(700);
     const atlas = { line: !!document.querySelector('.atlas-more'), door: !!document.querySelector('.sb-content [data-act="atlasAdvDoor"]'), grown: /Show a grown-up/i.test(txt()) };
-    app.setNav('explore'); await W(500);
-    const lib = { shelf: !!document.querySelector('.bk-shelf'), plan: /Regional Speller/i.test(txt()) || /👑/.test(txt()), crown: !!document.querySelector('.bk-shelf .bk-all'), quiet: /Comes with the family plan/.test(txt()) };
+    app.simpleTab('explore'); await W(900); const bk = document.querySelector('.sbs-tile[data-act="openBooks"]'), says = bk ? bk.innerText + ' ' + bk.getAttribute('aria-label') : '';
+    const lib = { shelf: !!bk, plan: /Regional Speller/i.test(document.querySelector('.sbs').innerText) || /👑/.test(document.querySelector('.sbs').innerText), quiet: /Family plan/.test(says) && /comes with the family plan/i.test(says) };
     app.setNav('parent'); await W(200); const asked = !!state.pinDlg; let pz = { line: false };
     for (const k of '2468') app.pinKey(k); await W(300);
     const L = document.querySelector('.sb-pz-adv');
@@ -200,7 +147,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     state.progTab = 'me'; app.setNav('home'); await W(200);
     return { atlas, lib, asked, pz }; });
   ok(t3.atlas.line && !t3.atlas.door && !t3.atlas.grown, 'the child\'s Atlas keeps its one quiet line and carries no "Show a grown-up" door ' + JSON.stringify(t3.atlas));
-  ok(t3.lib.shelf && !t3.lib.plan && !t3.lib.crown && t3.lib.quiet, 'the child\'s Library names no plan and wears no crown: the locked shelf says "Comes with the family plan" ' + JSON.stringify(t3.lib));
+  ok(t3.lib.shelf && !t3.lib.plan && t3.lib.quiet, 'the books on Explore name no plan and wear no crown: a locked shelf says "Family plan", and in its label "comes with the family plan" ' + JSON.stringify(t3.lib));
   ok(t3.asked && t3.pz.line && t3.pz.one && t3.pz.words && !t3.pz.price && t3.pz.again, 'the Advanced Pack\'s door is one quiet line in the Parent Zone, behind the PIN, and the pack\'s page asks for the PIN again ' + JSON.stringify(t3.pz));
 
   /* ---- 9. (S3) the three privacy statements say the same thing as privacy.html ---- */

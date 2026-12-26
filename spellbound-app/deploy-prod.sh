@@ -163,7 +163,7 @@ rm -f "$WT"/words-full.js "$WT"/words-hard.js
 rm -f "$WT"/voice/tq*.mp3
 
 # TREES THE SOURCE OWNS WHOLE ARE MIRRORED, NOT MERGED (road to 4.5, P1.12/P1.14). The copy above extracts over the
-# live branch and never deletes, so a file the source REPLACED stays on the site for good: the 111 JPEG plates that
+# live branch and never deletes, so a file the source REPLACED would stay on the site for good: the 111 JPEG plates that
 # became WebP (24.5 MB), a library chunk renamed by a re-cut. app-art/, words-full/ and reader-art/ are written only
 # by the source (tools/art/webp.py, tools/library-chunks.cjs, tools/art/reader-art.py), so whatever the source no longer has is removed from the deploy tree.
 # Step 6 still counts both trees against the source, so the mirror cannot quietly drop what the source does have.
@@ -201,6 +201,14 @@ node "$SRC/tools/minify.cjs" "$WT" || die "minifying the deploy copy failed"
 # tools/ is the build scripts and their ledgers (9.5 MB); no page asks for a file in it (tests/asset-budget.cjs)
 rm -rf "$WT/tests" "$WT/tools"
 [ ! -e "$WT/tests" ] && [ ! -e "$WT/tools" ] || die "tests/ or tools/ is still in the deploy tree"
+
+# ---------- 3d. nothing but the app, and what is in each file ----------
+# tools/site-tree.cjs holds the one rule for what is on the site: a page that left the app leaves the site with it, and review
+# notes and ledgers never get there. files.json (every file's fingerprint) lets a phone keep what a release did not change.
+# After minifying, because the fingerprint is of what is served; before the checks below, which read the finished tree.
+say "3d. Only the app's files"
+node "$SRC/tools/site-tree.cjs" tidy "$SRC" "$WT" || die "the deploy tree is not the app's files"
+node "$SRC/tools/site-tree.cjs" list "$WT" "$STAMP" || die "could not write files.json"
 
 # ---------- 4. THE CNAME GUARD ----------
 say "4. CNAME"

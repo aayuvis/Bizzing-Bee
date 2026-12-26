@@ -3,8 +3,8 @@
    Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating
    new"; then, while it was being built: "Check the UI and see if text fits in the boxes". Driven for real, over http:
      THE FRAME — #/simple opens it and the address follows the tabs; the five tabs are a bar on a phone and a rail on a
-       desktop; the family top bar is not drawn; openOriginal and toggleOriginal go to the original and back, kept on the device (`simple`; the
-       grown-ups' row and the default are new-default.cjs's); a page that fits does not scroll and the rail ends at the window's foot;
+       desktop; an address of the layout that left (#/home, #/original, #/practice, #/play, #/library) opens its place here, and nothing of
+       that layout is drawn; a page that fits does not scroll and the rail ends at the window's foot;
      ONE NEXT STEP — at most one honey button on any tab, exactly one on Today and on Learn; Today opens on the swipe cards,
        then Today's ten, then the next stop, and the honey button is the first of them not done;
      THE SAME APP UNDERNEATH — Start beside Today's ten opens Today's ten (today.js) with NO tab on the page and one close button;
@@ -73,10 +73,9 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
   const open = async (kids, vp, opts) => {
     opts = opts || {};
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
-    await ctx.addInitScript(([ks, mode, simple, size, font]) => { try { if (!localStorage.getItem('t_seed')) {
+    await ctx.addInitScript(([ks, mode, size, font]) => { try { if (!localStorage.getItem('t_seed')) {
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode, pin: '1234', tz: size || 'normal', af: font || 'std', activeIdx: 0, children: ks }));
-      localStorage.setItem('sb_simple', simple ? '1' : '0');   /* '0': the original, chosen on this device */
-      localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.simple !== false, opts.size, opts.font]);
+      localStorage.setItem('t_seed', '1'); } } catch (e) {} }, [kids, opts.mode || 'light', opts.size, opts.font]);
     if (opts.hold) await ctx.route(/words-data\.js/, () => {});   /* the boot word tier never arrives */
     let free = null; if (opts.late) { const gate = new Promise((r) => { free = r; }); await ctx.route(/words-data-2\.js/, async (r) => { await gate; r.continue(); }); }
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
@@ -128,13 +127,12 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
 
   /* ================= 1. the frame, the one next step, the same app underneath (phone, then desktop) ================= */
   for (const vp of [{ n: 'phone', w: 390, h: 844, m: 1 }, { n: 'desk', w: 1280, h: 800 }]) {
-    const { ctx, pg } = await open([KID()], vp, { simple: false, hash: '#/simple' });
+    const { ctx, pg } = await open([KID()], vp, { hash: '#/simple' });
     await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 15000);
-    const fr = await pg.evaluate(() => ({ fam: !!document.querySelector('.sb-fam-bar'), bar: getComputedStyle(document.querySelector('.sbs-bar')).display, rail: getComputedStyle(document.querySelector('.sbs-rail')).display,
-      tabs: [...document.querySelectorAll(innerWidth < 900 ? '.sbs-bar .sbs-tab' : '.sbs-rail .sbs-tab')].map((t) => t.innerText.trim().toLowerCase()), hash: location.hash, key: SB_STORE.get('simple') }));
+    const fr = await pg.evaluate(() => ({ fam: !!document.querySelector('.sb-fam-bar,.sb-tabbar,.sb-header-sticky'), bar: getComputedStyle(document.querySelector('.sbs-bar')).display, rail: getComputedStyle(document.querySelector('.sbs-rail')).display,
+      tabs: [...document.querySelectorAll(innerWidth < 900 ? '.sbs-bar .sbs-tab' : '.sbs-rail .sbs-tab')].map((t) => t.innerText.trim().toLowerCase()), hash: location.hash }));
     ok(!fr.fam && fr.tabs.join() === 'today,learn,review,explore,me' && (vp.n === 'phone' ? fr.bar === 'flex' && fr.rail === 'none' : fr.rail === 'flex' && fr.bar === 'none'),
       `${vp.n}: #/simple draws the simple frame — five tabs as a ${vp.n === 'phone' ? 'bottom bar' : 'left rail'}, no family top bar (${fr.tabs.join(' ')})`);
-    ok(fr.key === '1', `${vp.n}: the switch is kept on the device (sb_simple = ${fr.key})`);
     for (const t of ['today', 'learn', 'review', 'explore', 'me']) {
       await tab(pg, t); const h = await honey(pg), hash = await pg.evaluate(() => location.hash);
       const want = t === 'today' || t === 'learn' || t === 'review' ? 1 : 0;
@@ -195,12 +193,10 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     const back = await pg.evaluate(() => ({ tab: state.sTab, txt: (document.querySelector('.sbs-block [data-act="openToday"]') || document.body).closest('.sbs-block,body').innerText.replace(/\s+/g, ' ') }));
     ok(back.tab === 'today' && /Carry on/.test(back.txt || '') && /words done/.test(back.txt || ''), `${vp.n}: the X comes back to Today, which says the ten are under way (${back.txt})`);
     if (vp.n === 'desk') {
-      /* the original and back (the grown-ups' switch itself, behind its PIN, is new-default.cjs's) */
-      await pg.evaluate(() => app.openOriginal());
-      await until(pg, () => !!document.querySelector('.sb-fam-bar'), null, 8000);
-      ok(await pg.evaluate(() => !state.simple && SB_STORE.get('simple') === '0' && !document.querySelector('.sbs') && state.nav === 'home'), 'desk: the original layout comes back whole, and is remembered');
-      await pg.evaluate(() => app.toggleOriginal()); await until(pg, () => !!document.querySelector('.sbs .sbs-page'), null, 8000);
-      ok(await pg.evaluate(() => state.simple && SB_STORE.get('simple') === '1' && !state.settingsOpen), 'desk: and the same switch brings this one back');
+      /* the addresses of the layout that left (24 Dec 2026: "replace originial with the new one"; 25 Dec: "original layout then can go") */
+      { const out = []; for (const [h, nav, tab] of [['#/home', 'simple', 'today'], ['#/original', 'simple', 'today'], ['#/play', 'simple', 'explore'], ['#/library', 'simple', 'explore'], ['#/practice', 'mylists'], ['#/quest', 'mylists']]) { await pg.evaluate((h) => { app.simpleTab('me'); location.hash = h; }, h);
+          if (!await until(pg, ([n, t]) => state.nav === n && (!t || state.sTab === t) && !!document.querySelector('.sbs'), [nav, tab], 8000)) out.push(h + ' → ' + await pg.evaluate(() => state.nav + '/' + state.sTab)); }
+        ok(!out.length && await pg.evaluate(() => !app.openOriginal && !app.toggleOriginal && !document.querySelector('.sb-fam-bar,.sb-tabbar,.sb-header-sticky,.sb-drawer')), 'desk: every address of the layout that left opens its place here ' + out.join('; ')); }
       /* a page that fits does not scroll, and the rail ends where the window does: #root is drawn at 1.09, and a frame sized to a bare 100dvh
          scrolled every short page 72px into nothing and hung the rail's foot below the glass */
       { const out = []; for (const [n, go] of [['Review', () => app.simpleTab('review')], ['a tool', () => app.setNav('quotes')], ['a game on its stage', () => app.mbOpen()]]) { await pg.evaluate(go); await until(pg, () => state.nav !== 'mockbee' || !!document.querySelector('.sb-stage'), null, 20000); await pg.waitForTimeout(500);
@@ -213,7 +209,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
       await c2.addInitScript((k) => { for (const x in k) localStorage.setItem(x, k[x]); }, kept);
       const p2 = await c2.newPage(); p2.on('pageerror', (e) => errs.push(e.message)); await p2.goto(URL);
       await until(p2, () => !!document.querySelector('.sbs .sbs-page'), null, 20000);
-      ok(await p2.evaluate(() => state.nav === 'simple' && !document.querySelector('.sb-fam-bar')), 'desk: the next visit opens in the simple layout'); await c2.close();
+      ok(await p2.evaluate(() => state.nav === 'simple' && (state.sTab || 'today') === 'today' && !!document.querySelector('.sbs-main .sbs-now')), 'desk: the next visit opens on Today'); await c2.close();
       /* keyboard: Tab to the one honey button, Enter opens what it names */
       await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); });
       let hit = false; for (let i = 0; i < 24 && !hit; i++) { await pg.keyboard.press('Tab'); hit = await pg.evaluate(() => !!document.activeElement && document.activeElement.matches('.sbs-block.sbs-now .sbs-go')); }
@@ -261,13 +257,10 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     await tab(pg, 'explore');
     const want = await pg.evaluate(() => playCardsShown().map((o) => o.k).concat(LIB_DOORS.map((d) => 'lib-' + d[3]), ['books'], anlOpen() ? ['analogy'] : []));
     const got = await pg.evaluate(() => [...document.querySelectorAll('.sbs-tile')].map((t) => t.dataset.door));
-    ok(want.length > 17 && want.join() === got.join(), `${vp.n}: Explore holds every Play card and every Library tool (${got.length} tiles${want.filter((k) => !got.includes(k)).length ? '; missing ' + want.filter((k) => !got.includes(k)).join(' ') : ''})`);
-    if (vp.n === 'phone') { const DOOR = { home: ['today', '.sbs-now'], trail: ['learn', '[data-act="openTrail"]'], analogy: ['explore', '[data-door="analogy"]'], explore: ['explore', '[data-shelf="library"] .sbs-tile'], games: ['explore', '[data-shelf="games"] .sbs-tile'], feed: ['explore', '[data-act="setNav"][data-arg="feed"]'] };
-      const keys = await pg.evaluate(() => NAV_TABS().map((t) => t[0])), none = [];
-      for (const k of keys) { const d = DOOR[k]; if (!d) { none.push(k); continue; } await tab(pg, d[0]); if (!await pg.$('.sbs-page ' + d[1])) none.push(k); }
-      ok(keys.length >= 5 && !none.length, `every tab of the full app has a door in the simple one (${keys.join(' ')}${none.length ? ' — none for ' + none.join(' ') : ''})`);
-      for (const [t, sel, nav] of [['review', '[data-act="openCoach"]', /^(quest|coach)$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="openShop"][data-arg="avatars"]', /^shop$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
-        await tab(pg, t); await pg.click('.sbs-page ' + sel); await until(pg, () => state.nav !== 'simple', null, 20000).catch(() => {}); const n = await pg.evaluate(() => state.nav); await pg.waitForSelector('.sbs-x', { timeout: 15000 }); await pg.click('.sbs-x');
+    ok(want.length > 13 && want.join() === got.join(), `${vp.n}: Explore holds every Play card and every Library tool (${got.length} tiles${want.filter((k) => !got.includes(k)).length ? '; missing ' + want.filter((k) => !got.includes(k)).join(' ') : ''})`);
+    if (vp.n === 'phone') {
+      for (const [t, sel, nav] of [['review', '[data-act="openGym"]', /^gym$/], ['learn', '.sbs-hrow [data-act="openMyLists"]', /^mylists$/], ['explore', '[data-act="openFinder"]', /^finder$/], ['me', '[data-act="openShop"][data-arg="avatars"]', /^shop$/], ['me', '[data-act="drawer"][data-arg="medals"]', /^collection$/], ['learn', '[data-act="openTrail"]', /^trail$/]]) {
+        await tab(pg, t); await pg.click('.sbs-page ' + sel); await until(pg, () => state.nav !== 'simple', null, 20000).catch(() => {}); const n = await pg.evaluate(() => state.nav), X = pg.locator('.sbs-focus .sbs-x:visible, .sbs-focus .sb-stage .sg-exit:visible').first(); await X.waitFor({ timeout: 15000 }); await X.click();   // a painted game carries the X in its own bar
         ok(nav.test(n) && await pg.evaluate((t) => state.nav === 'simple' && state.sTab === t, t), `${t}: ${sel.replace(/\[data-(act|arg)=|[\]"]/g, ' ').trim()} opens ${n}, and the X comes back to ${t}`); } }
     const bad = [], locks = []; let stages = 0;
     for (const k of got) { await tab(pg, 'explore'); const tile = pg.locator(`.sbs-tile[data-door="${k}"]`), lock = await tile.evaluate((e) => e.classList.contains('locked'));   /* a locator: a lazy file landing redraws the page under a held handle */

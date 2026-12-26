@@ -158,7 +158,7 @@ const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
     const levers = (root) => [...root.querySelectorAll('[data-act]')].filter(el => LEVER.test(el.getAttribute('data-act')) && !el.closest('details')).map(el => el.getAttribute('data-act'));
     const seen = new Set();
     state.parentPin = '1234';
-    for (const nav of ['home', 'trail', 'coach', 'games', 'collection', 'progress', 'revisions']) { try { app.setNav(nav); } catch (e) {} await W(120); levers(document).forEach(x => seen.add(nav + ':' + x)); state.pinDlg = null; }
+    for (const nav of ['tab:today', 'tab:learn', 'tab:review', 'tab:explore', 'tab:me', 'trail', 'mylists', 'collection', 'progress', 'revisions']) { try { nav.startsWith('tab:') ? app.simpleTab(nav.slice(4)) : app.setNav(nav); } catch (e) {} await W(120); levers(document).forEach(x => seen.add(nav + ':' + x)); state.pinDlg = null; }
     state.progTab = 'parent'; state.nav = 'progress'; render(); await W(120); levers(document).forEach(x => seen.add('parent:' + x));
     /* Settings' Testing tools sit behind the Grown-ups PIN now (FIX-BEE v2, §5): pass it, then look */
     state.settingsOpen = true; state.nav = 'settings'; state._setGrown = true; render(); await W(120);

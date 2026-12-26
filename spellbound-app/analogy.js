@@ -531,7 +531,8 @@
     const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
     return `<h2 class="anl-h2">Play with links</h2><div class="anl-games">
       <button class="anl-game bee" data-act="openAnlBee"><span class="anl-gic">${ic('trophy', 26)}</span><span class="anl-gt">Mock Analogy Bee</span><span class="anl-gp">Your rivals, one analogy each. Miss the link and you sit down.</span>${bee.played ? `<span class="anl-gb">Best finish: ${ord(bee.best || 7)}</span>` : ''}</button>
-      <button class="anl-game clk" data-act="anl" data-arg="clock"><span class="anl-gic">${ic('timer', 26)}</span><span class="anl-gt">Against the Clock</span><span class="anl-gp">Sixty seconds of analogies. A wrong link costs two seconds.</span>${best ? `<span class="anl-gb">${esc(best)}</span>` : ''}</button></div>`; }
+      <button class="anl-game clk" data-act="anl" data-arg="clock"><span class="anl-gic">${ic('timer', 26)}</span><span class="anl-gt">Against the Clock</span><span class="anl-gp">Sixty seconds of analogies. A wrong link costs two seconds.</span>${best ? `<span class="anl-gb">${esc(best)}</span>` : ''}</button>
+      <button class="anl-game fin" data-act="openAnlTool"><span class="anl-gic">${ic('search', 26)}</span><span class="anl-gt">Link Finder</span><span class="anl-gp">Type a word and see every link it has here.</span></button></div>`; }
   /* ------------------------------------------------------------------ Learn: one idea a screen, the child doing something on most
      (owner, 10 Oct 2026: "the UI is primitive and it's not step by step learning"). Eight steps from the lesson's own words and
      its hand-written stem pairs: the idea → say the link → name a link yourself → how to spot it → the trap → build an analogy
@@ -1175,6 +1176,7 @@
 .anl-game{text-align:left;min-height:120px;padding:16px;border-radius:18px;border:0;color:#FFFFFF;display:grid;gap:4px;align-content:start}
 .anl-game.bee{background:linear-gradient(140deg,#20385E,#16233F)}
 .anl-game.clk{background:linear-gradient(140deg,#1F6E5A,#124C3E)}
+.anl-game.fin{grid-column:1/-1;min-height:0;background:linear-gradient(140deg,#5B3A86,#3A2459)}
 .anl-gic{color:#FFD98A}.anl-gt{font-family:var(--display);font-weight:900;font-size:19px}.anl-gp{font-size:13px;opacity:.9;line-height:1.4}.anl-gb{font-size:12px;color:#FFD98A;font-weight:700}
 .anl-lesson p{line-height:1.55;max-width:66ch}
 .anl-big{font-size:17px;line-height:1.5;margin:0}

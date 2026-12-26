@@ -38,10 +38,10 @@ const REAL = {
       leave: bar && (bar.querySelector('a') || {}).getAttribute && bar.querySelector('a').getAttribute('href'),
       done: n.ready ? n.done : -1, mastered: Object.keys(state.luMastered || {}).length, days: (c.daysPlayed || []).length,
       span: (() => { const d = (c.daysPlayed || []).slice().sort(); return d.length ? Math.round((Date.parse(d[d.length - 1]) - Date.parse(d[0])) / 864e5) : 0; })(),
-      splash: !!document.querySelector('#sb-splash'), menuTag: (() => { app.openOriginal(); app.famMenu(); const t = (document.querySelector('.sb-fam-menu') || {}).textContent || ''; app.famMenuClose(); app.openSimple('today'); return t; })() }; });   /* the child menu is the original layout's own */
+      splash: !!document.querySelector('#sb-splash'), meTag: (() => { app.openSimple('me'); const t = document.querySelector('.sbs').textContent; app.openSimple('today'); return t; })() }; });
   await pg.waitForTimeout(400);
   ok(s.demo && s.kids === 1 && s.name === 'Mira' && s.sample, '?demo opens one sample child (Mira), not the household on this device');
-  ok(/Sample/.test(s.label || '') && s.barVis && /Sample/.test(s.menuTag), 'she is labelled "Sample" at the top of the screen and in the child menu');
+  ok(/Sample/.test(s.label || '') && s.barVis && /Mira/.test(s.meTag), 'she is labelled "Sample" at the top of the screen, and Me is hers');
   ok(s.leave === 'index.html', 'the label says how to leave the sample');
   ok(s.done >= 7 && s.mastered >= 100 && s.days >= 10 && s.span >= 14, `a few weeks of believable progress: ${s.done} Atlas stops behind her, ${s.mastered} words mastered, ${s.days} days over ${s.span} days`);
   ok(!s.splash, 'no opening splash in front of the sample');

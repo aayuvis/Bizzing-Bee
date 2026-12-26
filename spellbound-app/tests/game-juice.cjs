@@ -183,29 +183,23 @@ function rig() {
 
   /* ---------------------------------------------------------------- 7. page transitions (P3.8) */
   console.log('\n7. A screen the child asks for fades in; one the app opens by itself does not; Reduce motion stills it');
-  const tab = async (k) => { await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.waitForTimeout(100); await pg.click(`button[data-act="setNav"][data-arg="${k}"]:visible`); await W.until(pg, k => state.nav === k || (k === 'games' && state.nav === 'games'), k, 15000); await pg.waitForTimeout(250); };
-  /* the five-tab layout: a door that opens a full screen */
-  await pg.evaluate(() => app.openSimple('explore')); await W.until(pg, () => !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile'), null, 20000); await pg.waitForTimeout(800);
-  await clearFx(); await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.click('.sbs-main .sbs-tile[data-arg="lore"]'); await W.until(pg, () => state.nav === 'lore', null, 20000); await pg.waitForTimeout(200);
+  const door1 = async (arg, nav) => { await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} app.openSimple('explore'); }); await W.until(pg, () => !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile'), null, 20000); await pg.waitForTimeout(700); await clearFx();
+    await pg.click(`.sbs-main .sbs-tile[data-arg="${arg}"]`); await W.until(pg, (n) => state.nav === n, nav, 20000); await pg.waitForTimeout(250); };
+  await door1('lore', 'lore');
   const door = await fx('sb-enter', 'sb-content');
   ok(door.length >= 1 && door[0].an === 'sb-enter', `a tile's full screen fades in (${door.length} seen, animation "${door[0] ? door[0].an : ''}")`);
-  /* the original layout's tabs */
-  await pg.evaluate(() => app.openOriginal()); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(800);
-  await clearFx(); await tab('games');
-  const enter = await fx('sb-enter', 'sb-content');
-  ok(enter.length >= 1 && enter[0].an === 'sb-enter', `a tapped tab's screen fades in (${enter.length} seen, animation "${enter[0] ? enter[0].an : ''}")`);
   await pg.waitForTimeout(800); await clearFx();
-  await pg.evaluate(() => app.setNav('home')); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(300);
+  await pg.evaluate(() => app.setNav('themes')); await W.until(pg, () => state.nav === 'themes', null, 10000); await pg.waitForTimeout(300);
   ok(!(await fx('sb-enter', 'sb-content')).length, 'a screen the app opens by itself (no tap or key just before) does not flash');
   await pg.waitForTimeout(400); await clearFx();
   await pg.evaluate(() => { const c = document.querySelector('#root .sb-content'); window.__c0 = c; });
   await pg.evaluate(() => render()); await pg.waitForTimeout(200);
   ok(!(await fx('sb-enter', 'sb-content')).length, 'a re-render of the same screen does not fade');
-  await pg.emulateMedia({ reducedMotion: 'reduce' }); await clearFx(); await tab('games');
+  await pg.emulateMedia({ reducedMotion: 'reduce' }); await door1('lore', 'lore');
   const still1 = await fx('sb-enter', 'sb-content');
   ok(still1.length >= 1 && still1.every(x => x.an === 'none'), `prefers-reduced-motion: the new screen arrives still (${still1.map(x => x.an).join(', ') || 'none seen'})`);
   await pg.emulateMedia({ reducedMotion: 'no-preference' });
-  await pg.evaluate(() => { state.a11yMotion = true; render(); }); await pg.waitForTimeout(700); await clearFx(); await tab('home');
+  await pg.evaluate(() => { state.a11yMotion = true; render(); }); await pg.waitForTimeout(700); await door1('lore', 'lore');
   const still2 = await fx('sb-enter', 'sb-content');
   ok(still2.length >= 1 && still2.every(x => x.an === 'none'), `the app's Reduce motion: the new screen arrives still (${still2.map(x => x.an).join(', ') || 'none seen'})`);
   await pg.evaluate(() => { state.a11yMotion = false; render(); });

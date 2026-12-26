@@ -26,7 +26,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const APP = path.resolve(__dirname, '..');
 const MONEY = /\$\s?\d|\d\s*\/\s*(yr|year|mo|month)\b|per (year|month)|[₹£€]\s?\d/i;
-const OPENER = /reach level|opens? |finish|master|spell|grown-up|comes with|advanced pack|clear the earlier|earlier stops|the plan|family plan|ultra|first: /i;
+const OPENER = /reach level|opens? |finish|master|spell|grown-up|comes with|advanced pack|clear the earlier|earlier stops|the plan|family plan|ultra|first: |in the shop/i;   /* a world on My page says where it opens; the Shop then says how */
 
 const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0, pin: '1234',
   children: [{ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'spellbound', coins: 900,
@@ -55,7 +55,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     const out = { n: 0, money: [], mute: [], coin: [], kinds: new Set() };
     for (const l of locks) { const host = l.closest('button,a,[data-act],.sb-card,.sb-cover-card') || l.parentElement;
       if (!host || !host.offsetParent && getComputedStyle(host).position !== 'fixed') continue;
-      out.n++; const t = (host.innerText || host.textContent || '').replace(/\s+/g, ' ').trim();
+      out.n++; const t = ((host.innerText || host.textContent || '') + ' ' + (host.getAttribute('aria-label') || '')).replace(/\s+/g, ' ').trim();   /* a cell on the road says it in its name, and at the tap (below) */
       if (l.dataset && l.dataset.lock) out.kinds.add(l.dataset.lock + ':' + getComputedStyle(l).borderStyle);
       if (MRX.test(t)) out.money.push(t.slice(0, 70));
       if (/🪙|Unlock ·/.test(t) || host.querySelector('[class*="coin"]')) out.coin.push(t.slice(0, 70));
@@ -67,16 +67,20 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     out.kinds = [...out.kinds]; return out; }, { MONEY: MONEY.source, OPENER: OPENER.source });
 
   const walk = [
-    ['home', () => app.setNav('home')],
+    ['today', () => app.openSimple('today')],
+    ['learn', () => app.openSimple('learn')],
+    ['review', () => app.openSimple('review')],
+    ['me', () => app.openSimple('me')],
     ['atlas map', () => app.setNav('trail')],
     ['atlas region', () => app.trailAct('honey|meadow')],
-    ['practice', () => app.setNav('coach')],
-    ['word lists', () => app.coachSetupOpen()],
-    ['practice paths', () => app.setNav('quest')],
+    ['the ready-made lists', () => app.mlReady('all')],
+    ['the Champion Ladder lists', () => app.mlReady('ladder')],
+    ['the List Builder', () => app.openBuilder()],
+    ['the Spelling Gym', () => app.openGym()],
     ['concepts', () => app.setNav('concepts')],
     ['concept shelf', () => { app.setNav('concepts'); const e = document.querySelector('[data-act="openConceptChapter"]'); if (e) e.click(); }],
-    ['library', () => app.setNav('explore')],
-    ['arcade', () => app.setNav('games')],
+    ['explore', () => app.openSimple('explore')],
+    ['a game\'s start card', () => app.playCard('typeBlaster')],
     ['shop avatars', () => app.openShop('avatars')],
     ['shop worlds', () => app.openShop('worlds')],
     ['legendary card', () => { const a = SB_AVATARS.list.find(x => SB_AVATARS.tierOf(x) === 'legendary' && !avOwned(active(), x.id)); app.showAvCard(a.id); }],
@@ -84,6 +88,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     ['your level', () => app.setNav('beeband')],
     ['your bee', () => app.setNav('evolution')],
     ['themes', () => app.setNav('themes')],
+    ['word journeys', () => { arcadeClose(); app.openJourneys(); }],
   ];
   let total = 0; const money = [], mute = [], coin = [], pageMoney = [], kinds = new Set();
   for (const [name, go] of walk) {
@@ -107,11 +112,13 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     const w = THEMES.find(t => !isThemeUnlocked(t.id)); state.toast = ''; let said = '';
     const realFlash = window.flash; try { flash = (m) => { said = m; }; } catch (e) {}
     app.buyTheme(w.id); out.world = { said, nav: state.nav, tab: state.shopTab, txt: (document.querySelector('.sb-content') || {}).innerText || '' }; try { flash = realFlash; } catch (e) {}
+    { said = ''; try { flash = (m) => { said = m; }; } catch (e) {} app.openSimple('learn'); const r = document.querySelector('.sbs-row.locked'); if (r) r.click(); out.stop = { said, nav: state.nav }; try { flash = realFlash; } catch (e) {} }
     const ci = (state.conceptData || []).findIndex((ch, i) => !ch.adv && !isConceptUnlocked(i));
     state.pinDlg = null; app.buyConcept(ci); out.concept = { nav: state.nav, pin: !!state.pinDlg, act: state.trailAct };
     state.pinDlg = null; app.askPlan('avatarPacks'); out.plan = { pin: !!state.pinDlg, sheet: !!document.querySelector('[data-act="closeTiers"]') };
     state.pinDlg = null; render(); return out; });
   ok(lead.world.nav === 'shop' && /240/.test(lead.world.txt) && /family plan/i.test(lead.world.txt), 'a locked world, tapped, opens the Shop\'s Worlds tab, which says how it opens: the family plan or 240 Bizzing coins (' + lead.world.nav + '/' + lead.world.tab + ')');
+  ok(lead.stop.nav === 'simple' && /opens when the one before it is walked/.test(lead.stop.said), 'a locked stop on the road, tapped, says what opens it ("' + lead.stop.said + '")');
   ok(lead.concept.nav === 'trail' || lead.concept.pin, 'a locked chapter, tapped, goes to the Atlas stop that opens it (or to a grown-up) — nav ' + lead.concept.nav + (lead.concept.act ? ' / ' + lead.concept.act : ''));
   ok(lead.plan.pin && !lead.plan.sheet, 'a plan lock, tapped, asks for a grown-up — the plan sheet waits behind the PIN');
 

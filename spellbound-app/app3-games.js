@@ -60,7 +60,7 @@ function viewDaily(){
   return `<div id="db-host" class="db-host" role="region" aria-label="Today's Daily Bee">${window.SB_DAILY?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
 }
 function viewGym(){ return `<div class="sb-gympage"><div id="gym-host" class="gym-host" role="region" aria-label="${escA(hubName('gym'))}">${window.SB_GYM?'':hiveLoader('opening the gym…')}</div></div>`; }
-function viewGames(){ const g=state.game; if(!g) return gamesHub();
+function viewGames(){ const g=state.game; if(!g) return '';   /* no game on: Explore's shelf (viewApp) */
   if(g.type==='duel') return duelView();
   if(g.type==='magic') return magicView();
   if(g.type==='beat' && g.phase==='mode') return beatModePicker();
@@ -168,60 +168,6 @@ function magicView(){ const g=state.game; const S=state;
       ? `<button data-act="magicNew" style="flex:1;padding:13px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Round ${(g.round||1)+1} — 9 new cells →</button><button data-act="exitGame" style="padding:13px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:15px">Done</button>`
       : `<button data-act="magicBoard" style="flex:1;padding:13px;border-radius:14px;background:${r.win?'var(--accent)':'var(--surface2)'};color:${r.win?'#fff':'var(--text)'};font-weight:800;font-size:15px;${r.win?'box-shadow:var(--edge)':'border:1px solid var(--line)'}">Back to the board</button>`}</div>
   </div>`; }
-/* the drawn face of a wide card with no painting: the two bees' avatars, a game's glyph */
-function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
-  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
-  return A.game?gameArtSVG(A.game,ga):''; }
-const PLAY_DOORS = [['compete','Compete'],['train','Train'],['play','Play']];
-function gamesHub(){ const c=active();
-  const shown=playCardsShown();
-  const card=(o,span)=>{ const A=PLAY_ART[o.k]||{}; const name=playCardName(o.k); const live=playCardLive(o);
-    const promise=(PLAY_TEXT[o.k]&&PLAY_TEXT[o.k].p)||(((window.SB_ARCADE_GAMES||[]).find(x=>x.k===o.k)||{}).blurb)||'';
-    const best=live?playCardBest(o,c):''; const pic=playCardPicture(o,span>1);
-    const chip=SB_LEVEL.chip(o.k,name);
-    const go=live?(A.cta||'Play'):'Coming';
-    if(span>1){   /* a flagship: the large painted tile */
-      const art=pic?'':playCardFace(o,116,96);
-      return `<div class="pl-card pl-big" data-card="${o.k}" style="grid-column:${span>=4?'1 / -1':'span 2'}">
-        <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-hero${live?'':' pl-coming'}">
-          <span aria-hidden="true" style="position:absolute;inset:0;background:${A.grad||'var(--accent)'}"></span>
-          ${pic?`<span aria-hidden="true" class="arc-hero-img" style="background-image:url('${pic}')"></span>`:''}
-          ${art?`<span class="arc-hero-art">${art}</span>`:''}
-          <span class="arc-hero-in">
-            <span class="arc-tag" style="color:#FFD98A;background:rgba(255,194,61,.14);border:1px solid rgba(255,194,61,.35)">${iconSVG(o.door==='compete'?'trophy':'joystick',12,2.4)} ${esc(live?o.tag:'Coming')}</span>
-            <span class="arc-hero-title" style="display:block">${esc(name)}</span>
-            <span class="arc-hero-blurb" style="display:block">${esc(promise)}</span>
-            <span class="arc-hero-cta"><span class="arc-hero-go">${esc(go)}${live?' →':''}</span>${best?`<span class="arc-hero-sub">${esc(best)}</span>`:''}</span>
-          </span></button>
-        <span class="pl-chip">${chip}</span></div>`; }
-    const top=`url('${pic}') center/cover`;
-    return `<div class="arc-tile pl-card" data-card="${o.k}"${span>1?` style="grid-column:span ${span}"`:''}>
-      <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-tile-play${live?'':' pl-coming'}">
-        <span class="arc-tile-top" style="background:${top}"><span class="arc-badge">${esc(live?o.tag:'Coming')}</span></span>
-        <span class="arc-tile-body">
-          <span class="arc-tile-title" style="display:block">${esc(name)}</span>
-          <span class="arc-tile-blurb" style="display:block">${esc(promise)}</span>
-          <span class="arc-tile-foot"><span class="arc-cta" style="background:${live?'var(--accent)':'var(--muted)'}">${live?iconSVG('joystick',14)+' Play':'Coming soon'}</span>${best?`<span class="arc-stat">${esc(best)}</span>`:''}</span>
-        </span></button>
-      ${chip}
-    </div>`; };
-  /* spans that fill every row: full = the row, big = two, small = one; bigs first, and a door that
-     would leave a hole widens its last small cards (4 columns; 2 below 720px — a big is a phone row) */
-  const doorHTML=([id,label])=>{ const cards=shown.filter(x=>x.door===id); if(!cards.length) return '';
-    let items=cards.map(x=>({x,span:x.size==='full'?4:x.size==='big'?2:1}));
-    items=items.filter(i=>i.span===4).concat(items.filter(i=>i.span===2),items.filter(i=>i.span===1));
-    let tot=items.reduce((t,i)=>t+i.span,0);
-    for(let j=items.length-1;j>=0&&tot%4;j--){ if(items[j].span===1){ items[j].span=2; tot++; } }
-    for(let j=items.length-1;j>=0&&tot%4;j--){ if(items[j].span===2){ items[j].span=4; tot+=2; } }
-    items=items.filter(i=>i.span===4).concat(items.filter(i=>i.span===2),items.filter(i=>i.span===1));
-    return `<section class="pl-door" data-door="${id}" aria-label="${escA(label)}">
-      <h2 class="pl-door-h">${esc(label)}</h2>
-      <div class="pl-grid">${items.map(i=>card(i.x,i.span)).join('')}</div></section>`; };
-  return `<div style="max-width:860px;margin:0 auto">
-    ${tabHead('Bizzy&rsquo;s Great Spelling Arcade',{icon:arcadeLogoSVG(34),right:coinChip()})}
-    ${PLAY_DOORS.map(doorHTML).join('')}
-  </div>`;
-}
 function gameReveal(g){ const rw=(g&&g.rw)||[]; if(!rw.length) return '';
   const right=rw.filter(x=>x.ok), wrong=rw.filter(x=>!x.ok); const idx=wordIndex();
   const chip=(w,ok)=>`<button data-act="say" data-arg="${escA(w)}" style="font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;background:${ok?'var(--mastered-tint,#E1F4E8)':'var(--fix-tint,#FBE9E7)'};color:${ok?'var(--mastered,#178A4C)':'var(--fix,#C4453C)'}">${esc(w)}</button>`;

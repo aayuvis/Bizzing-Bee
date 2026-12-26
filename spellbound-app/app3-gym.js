@@ -8,7 +8,6 @@
    bare name and app3 never reads its names except through those three doors. The code is app3's, moved verbatim.
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
-const LEVEL_WORDS = WORDS;
 function speakSlow(){ deviceSpeak(curWord().w, 0.55); }
 const bandArt=(b)=>{ try{ return rankArt(Math.max(0,Math.min(9,(b|0)-1))); }catch(e){ return ''; } };
 /* The Practice shell, reused: back link + title row, the List Dock, the tab bar, then

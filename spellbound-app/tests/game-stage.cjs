@@ -64,8 +64,8 @@ async function mount(pg, html, plate) {
     await pg.evaluate(() => { SB_HUB_OPEN.gymtest = id => window.__hubOpened(id); });
     await mount(pg, await pg.evaluate(M => SB_HUB({ key: 'gymtest', title: 'Spelling Gym', plate: 'gym', modes: M, last: 'spot' }), MODES), 'gym');
     const hub = await pg.evaluate(() => {
-      const st = document.querySelector('.sb-stage'), r = st.getBoundingClientRect(), hdr = document.querySelector('.sb-header-sticky,.sbs-fbar').getBoundingClientRect();
-      const tb = document.querySelector('.sb-tabbar'); const tbTop = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().top : innerHeight;
+      const st = document.querySelector('.sb-stage'), r = st.getBoundingClientRect(), hdr = document.querySelector('.sbs-fbar').getBoundingClientRect();
+      const tbTop = innerHeight;   /* a game owns the screen: no tab bar under it */
       const bg = getComputedStyle(st).backgroundImage;
       return { top: r.top - hdr.bottom, bot: tbTop - r.bottom, left: r.left, right: innerWidth - r.right, bg,
         tiles: [...st.querySelectorAll('.sg-hub-tile')].map(t => ({ id: t.dataset.mode, chip: !!t.querySelector('.sg-hub-meta [data-act="levelChip"], .sg-hub-meta .sg-hub-lvl'),

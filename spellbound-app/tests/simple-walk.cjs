@@ -66,7 +66,7 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, o]) => { try { if (localStorage.getItem('t_seed')) return; if (o.kept) { for (const x in o.kept) localStorage.setItem(x, o.kept[x]); return; }
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: ks }));
-      localStorage.setItem('sb_simple', o.full ? '0' : '1'); localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
+      localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(URL + (o.hash || ''));
     await until(pg, () => typeof app === 'object' && !!document.querySelector('#root > div'), null, 20000);
     if (!o.moving) await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' + (o.font === 'easy' ? EASY : '') });
@@ -275,8 +275,7 @@ const AT = () => { const W = active().walk, s = W && !W.done && W.steps[W.i]; re
     { const f = await pg.evaluate(fitCheck); if (f.bad.length) fits.push('over: ' + f.bad.slice(0, 2).join('; ')); }
     ok(!fits.length, 'its screens fit ' + fits.slice(0, 4).join(' | ')); ok(!leak.length, 'and leak nothing ' + leak.slice(0, 3).join('; '));
     await tap(pg, '.tq-go'); await until(pg, () => state.nav === 'simple', null, 8000); await pg.waitForTimeout(200); const aft = await pg.evaluate(() => [state.nav + '/' + state.sTab, (document.querySelector('.sbs-now b') || {}).textContent || '']); ok(aft[0] === 'simple/learn' && aft[1] && aft[1] !== nm, `passed, it goes back to the road, one cell on (${aft[1]})`); await ctx.close();
-    const F = await open([KID(4)], { w: 1280, h: 800 }, { full: true }); await F.pg.evaluate(() => new Promise((r) => SB_LAZY.need('atlas', r))); await F.pg.evaluate(() => { const n = SB_TRAIL_NEXT(); app[n.go](n.arg); }); await until(F.pg, () => !!document.querySelector('.tq'), null, 30000);
-    ok(await F.pg.evaluate(() => { const b = document.querySelector('.tq-quit'); return !document.querySelector('.sbs') && !!b && b.getClientRects().length > 0 && b.dataset.act === 'trailBack' && getComputedStyle(document.querySelector('.tq-keys')).display !== 'none'; }), 'the full app\'s own quiz keeps its Quit, its counter and its keys line'); await F.ctx.close(); }
+  }
 
   /* ================= 8. text fits ================= */
   if (part('fit')) { const bad = []; let n = 0; const P = { w: 360, h: 740, m: 1 }, Q = { w: 390, h: 844, m: 1 };

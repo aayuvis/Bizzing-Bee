@@ -87,8 +87,8 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(k1.dlg && k1.dlg.make && k1.dlg.first && !k1.pin && !k2.dlg && SB_STORE_REC.test(k2.pin || '') && k2.nav === 'progress' && k2.tab === 'parent',
     'choosing a PIN by keyboard: top row and numpad type, Backspace takes one back, typed twice it is saved and the parent zone opens');
   await pg.evaluate(() => { state.progTab = 'me'; app.setNav('home'); });
-  const HOME = await pg.evaluate(() => state.simple ? 'simple' : 'home');   // the five-tab layout's Home is its Today tab
-  await pg.evaluate(() => { if (state.simple) app.simpleFind(); });
+  const HOME = 'simple';   // the five-tab layout's Home is its Today tab
+  await pg.evaluate(() => { app.simpleFind(); });
   await pg.evaluate(() => { const i = document.querySelector('.sb-hsearch input,input'); if (i) i.focus(); window.__box = !!i; app.setNav('parent'); });
   await press(['Digit7']);
   const under = await pg.evaluate(() => [...document.querySelectorAll('input')].map(i => i.value).join(''));

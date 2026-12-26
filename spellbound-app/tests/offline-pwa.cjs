@@ -11,7 +11,7 @@
       maskable one, an apple-touch-icon;
    2. a first visit installs the worker, which takes control and is handed what the page
       already fetched (the warm-up), into a cache named for the ?v= stamp; a stale stamp's
-      cache is deleted on activation;
+      cache is dropped once what had not changed has come across (tests/release-cost.cjs);
    3. THEN THE NETWORK GOES — the context is set offline AND the server is shut — and a
       reload still boots to Home with the speller's name on it; the opening page boots too;
    4. under file:// nothing is registered and nothing throws;
@@ -71,29 +71,29 @@ const pngSize = f => { const b = fs.readFileSync(f); return b.slice(1, 4).toStri
   await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb_t_seeded')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_seeded', '1'); } } catch (e) {} }, seed);
   const pg = ctx.pages()[0] || await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(srv.url + 'index.html');
-  await pg.evaluate(() => caches.open('bee-core-STALE').then(c => c.put('stale', new Response('old build'))));
+  await pg.evaluate(() => caches.open('bee-core-20250101a').then(c => c.put('stale', new Response('old build'))));
   const t0 = Date.now(); let st = {};
   while (Date.now() - t0 < 30000) {
     st = await pg.evaluate(async () => {
-      const keys = await caches.keys(); const core = keys.find(k => /^bee-core-/.test(k) && k !== 'bee-core-STALE');
+      const keys = await caches.keys(); const core = keys.find(k => /^bee-core-/.test(k) && k !== 'bee-core-20250101a');
       const n = core ? (await (await caches.open(core)).keys()).length : 0;
       const has = core ? !!(await (await caches.open(core)).match(location.href.split('#')[0].split('?')[0])) : false;
       const app3 = core ? (await (await caches.open(core)).keys()).some(r => /app3\.js/.test(r.url)) : false;
       return { ctrl: !!navigator.serviceWorker.controller, keys, core, n, has, app3, regs: (await navigator.serviceWorker.getRegistrations()).map(r => r.active && r.active.scriptURL) };
     });
-    if (st.ctrl && st.has && st.app3 && st.n > 20 && !st.keys.includes('bee-core-STALE')) break;
+    if (st.ctrl && st.has && st.app3 && st.n > 20 && !st.keys.includes('bee-core-20250101a')) break;
     await pg.waitForTimeout(500);
   }
   ok(st.ctrl, 'a first visit installs the service worker and it takes control (' + (st.regs || []).join(', ') + ')');
   ok(st.core === 'bee-core-' + stamp, `its cache is named for the ?v= stamp (${st.core}, stamp ${stamp})`);
   ok(st.has && st.app3 && st.n > 20, `the warm-up put what the page had already fetched into it (${st.n} entries, the page and app3.js among them)`);
-  ok(!(st.keys || []).includes('bee-core-STALE'), 'a stale stamp\'s cache is deleted when the new worker activates');
+  ok(!(st.keys || []).includes('bee-core-20250101a'), 'a stale stamp\'s cache is dropped once the new worker has taken over what had not changed');
   /* THE CHILD'S FIRST TAP (road to 4.5, P1.13): the boot word tier is no longer a boot script — boot-lazy's idle queue,
      which the first tap starts, fetches it first (the words1 bundle), and the worker keeps it as it arrives. A device
      that has never been tapped online has no words offline; one that has, has them. Asked for here as that queue would. */
   await pg.evaluate(() => new Promise(r => SB_LAZY.need('words1', r)));
   const t1 = Date.now(); let tier = false;
-  while (Date.now() - t1 < 15000) { tier = await pg.evaluate(async () => { const k = (await caches.keys()).find(x => /^bee-core-/.test(x) && x !== 'bee-core-STALE');
+  while (Date.now() - t1 < 15000) { tier = await pg.evaluate(async () => { const k = (await caches.keys()).find(x => /^bee-core-/.test(x) && x !== 'bee-core-20250101a');
       const ks = k ? (await (await caches.open(k)).keys()).map(r => r.url) : []; return ['words-data.js', 'words-extra.js', 'words-patch.js', 'curriculum-ladder.js'].every(f => ks.some(u => u.indexOf('/' + f) >= 0)); });
     if (tier) break; await pg.waitForTimeout(300); }
   ok(tier, 'the boot word tier fetched at the first tap is kept by the worker (words-data, words-extra, words-patch, the ladder)');

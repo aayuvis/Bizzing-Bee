@@ -65,10 +65,10 @@ const swFitsR = (x) => !x.play && x.body && String(x.body).length <= (x.kind ===
 function swTitle(x){ const cut = String(x.title || '').split(' · '); return cut.length > 1 && !/^(story|character)$/.test(x.kind) ? cut.slice(1).join(' · ') : cut.join(' · '); }
 /* why it is here, when that says something: a word that slipped, a stop just finished. "For the Meadow" and the kind's own reason say nothing the card does not */
 const swWhy = (w) => (/^(A word that slipped|A word you have spelled|You are at|Because you finished|From “|Coming up on)/.test(w || '') ? w : '');
-const swText = (x) => ' ' + [x.t, x.q, x.b, x.s, x.after, x.w, x.y].concat(x.o || []).join(' ').toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
+const swText = (x) => ' ' + [x.t, x.q, x.b, x.s, x.after, x.w, x.why].concat(x.o || []).join(' ').toLowerCase().replace(/[^\p{L}]+/gu, ' ') + ' ';
 /* a feed card, as the round keeps it: whole, so it opens again with no file and no network */
 function swFeed(x){ const key = x.key ? String(x.key).slice(5) : '';
-  const y = { k: x.kind, id: x.id, art: x.art }, why = swWhy(x.why); if(why) y.y = why;
+  const y = { k: x.kind, id: x.id, art: x.art }, why = swWhy(x.why); if(why) y.why = why;
   if(x.play){ const ix = BZ_FEED.order(x.id, x.play.opts.length); y.q = x.play.q; y.o = ix.map((i) => x.play.opts[i]); y.ok = ix.indexOf(0); if(x.play.after) y.after = x.play.after; if(key) y.w = key; return y; }
   y.t = swTitle(x); y.b = x.body; if(x.route) y.go = x.route; if(x.source) y.s = x.source; if(x.roman) y.p = x.roman; if(key) y.w = key;
   return y; }
@@ -103,7 +103,7 @@ function swDeal(c){ const S = swRec(c); if(S.r >= SW_MAX) return null; const lat
   const seed = c.name + '|' + S.d + '|' + S.r, used = new Set(), uniq = (x) => { const k = x.w || x.id; if(used.has(k)) return false; used.add(k); return true; };
   const woh = S.r === 0 ? swWoh() : null; if(woh) uniq(woh);
   /* ONE KIND NEVER TAKES THE ROUND: of the kinds a list holds, the next in turn (another start each round), a word that slipped before any; one analogy at most */
-  const spin = SB_WALK.hash(seed + '|kinds'), kindsOf = (a) => [...new Set(a.map((x) => x.k))].sort(), slip = (x) => /^A word that slipped/.test(x.y || '');
+  const spin = SB_WALK.hash(seed + '|kinds'), kindsOf = (a) => [...new Set(a.map((x) => x.k))].sort(), slip = (x) => /^A word that slipped/.test(x.why || '');
   const asked = (asks || []).filter(swFitsQ).map(swFeed).filter(uniq), Q = []; while(Q.length < 4){ const s = asked.findIndex(slip), K = kindsOf(asked).filter((k) => k !== 'analogy' || !Q.some((x) => x.k === k)); if(!K.length) break; const k = K[(spin + Q.length) % K.length]; Q.push(asked.splice(s >= 0 && !Q.length ? s : asked.findIndex((x) => x.k === k), 1)[0]); }
   const nice = (a) => (a || []).filter(swFitsR).map(swFeed).filter(uniq), treat = nice(funs), wordy = nice(reads), go = nice(doors);
   /* the reading cards take turns: one for fun, one that leads somewhere (a lesson, a place, a game), one for the word, each of another kind than the ones before it while there are some */
@@ -159,7 +159,7 @@ function swInner(x){ const done = x.a != null;
   const word = !!x.w && !/^(story|character)$/.test(x.k), src = x.k === 'origin' && x.w ? etymSrcHTML(x.w) : '';
   return `<p class="${word ? 'sw-w' : 'sw-h'}">${esc(x.t)}</p>${x.p ? `<p class="sw-p">${esc(x.p)}</p>` : ''}<p class="sw-b">${esc(swCap(x.b))}</p>${x.s ? `<p class="sw-s">${esc(x.s)}</p>` : ''}${src}`; }
 function swFace(x, cls, foot){ return `<div class="sw-card ${cls}${x.a != null ? (x.r ? ' yes' : ' oops') : ''}" data-k="${x.k}"><img class="sw-art" src="${escA(x.art || 'app-art/feed/word.webp')}" alt="">
-    <div class="sw-in-c"><p class="sw-tag">${esc(SW_KIND[x.k] || 'A card')}</p>${swInner(x)}${x.y && x.a == null ? `<p class="sw-y">${esc(x.y)}</p>` : ''}</div>${foot || ''}</div>`; }
+    <div class="sw-in-c"><p class="sw-tag">${esc(SW_KIND[x.k] || 'A card')}</p>${swInner(x)}${x.why && x.a == null ? `<p class="sw-y">${esc(x.why)}</p>` : ''}</div>${foot || ''}</div>`; }
 function viewSwipe(){ const c = swKid(); if(!c) return ''; swCss(); if(state.feedOff){ state.nav = 'simple'; state.sTab = 'today'; return SB_SIMPLE.home(); }
   let S = swRec(c); if(!S.cards.length){ const D = swDeal(c); if(D === 'wait') return hiveLoader('shuffling the cards…');
     if(!D) return `<div class="sw"><div class="sw-card sw-top sw-fin"><div class="sw-in-c"><h1 class="sw-h">No cards just now</h1><p class="sw-b">They come back tomorrow.</p></div><div class="sw-foot"><button class="sbs-go sw-next" data-act="simpleBack">Back to Today</button></div></div></div>`; S = D; }

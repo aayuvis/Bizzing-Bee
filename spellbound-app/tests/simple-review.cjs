@@ -46,7 +46,7 @@ const AT = () => { const W = active().dwalk, s = W && !W.done && W.steps[W.i]; r
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, o]) => { try { if (localStorage.getItem('t_seed')) return;
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: ks }));
-      localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
+      localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
     if (o.hold) await ctx.route(/words-data\.js/, () => {});
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(URL + (o.hash || ''));
     await until(pg, () => typeof app === 'object' && !!document.querySelector('.sbs-page'), null, 25000);

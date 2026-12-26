@@ -12,12 +12,13 @@
      · the word results are still there, and the place half costs well under a millisecond a
        keystroke (it runs on every key, on every screen).
    Road to 4.5, P3.27 (13 Oct 2026): it also finds what is INSIDE a concept chapter (a card's heading — opening its
-   chapter through the chapter's route) and the medals (opening the Medals shelf as the drawer's row does), ranked after
+   chapter through the chapter's route) and the medals (opening the Medals shelf as Me's button does), ranked after
    every place. Proved by breaking (13 Oct 2026): the contents taken out of the index → the headings check fails; a medal
    opening Home → the Medals check fails (phone and desktop); the contents ranked with the places (no `sec`) → "places
    rank before" fails (that check FINDS its query — one a heading outmatches — after "meadow" was shown to hold nothing).
+   MOVED to the five tabs' search page 25 Dec 2026 (owner: "original layout then can go"): the magnifier on every tab, the same
+   headerSuggest underneath.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/header-places.cjs */
-require('./lib/original.cjs');   /* its subject is the original layout's own bar, Home or tabs, kept behind the grown-ups' switch (23 Dec 2026) */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
@@ -41,23 +42,24 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
     await pg.waitForFunction(() => typeof state !== 'undefined' && typeof app !== 'undefined', null, { timeout: 30000 });
     const reset = (tier) => pg.evaluate(k => { try { arcadeClose(); } catch (e) {}
       state.children = [k]; state.activeIdx = 0; state.screen = 'app'; state.pinDlg = null; state.showTiers = false; state.showPaywall = false;
-      state.conceptSel = null; state.trailAct = null; state.trailUnit = null; state.trailView = 'map'; state.hq = ''; state.hqSel = -1; app.setNav('home'); }, KID(tier));
+      state.conceptSel = null; state.trailAct = null; state.trailUnit = null; state.trailView = 'map'; state.hq = ''; state.hqSel = -1; app.simpleTab('today'); }, KID(tier));
     await reset('free');
     await pg.evaluate(() => new Promise(r => SB_LAZY.need(['atlas', 'words'], r)));
     await pg.waitForTimeout(400);
 
     const type = async q => {
-      if (vp.touch) await pg.tap('.sb-hsearch input'); else await pg.click('.sb-hsearch input');
-      await pg.fill('.sb-hsearch input', ''); await pg.keyboard.type(q, { delay: 15 }); await pg.waitForTimeout(250);
-      return pg.evaluate(() => [...document.querySelectorAll('.sb-hsug-row')].map(e => ({ place: e.classList.contains('sb-hsug-place'),
-        w: (e.querySelector('.sb-hsug-w') || {}).textContent || '', d: (e.querySelector('.sb-hsug-d') || {}).textContent || '' })));
+      if (!(await pg.$('.sbs-fbox input'))) { if (vp.touch) await pg.tap('.sbs-seek'); else await pg.click('.sbs-seek'); await pg.waitForSelector('.sbs-fbox input'); }
+      if (vp.touch) await pg.tap('.sbs-fbox input'); else await pg.click('.sbs-fbox input');
+      await pg.fill('.sbs-fbox input', ''); await pg.keyboard.type(q, { delay: 15 }); await pg.waitForTimeout(250);
+      return pg.evaluate(() => [...document.querySelectorAll('.sbs-hit')].map(e => ({ place: e.dataset.act === 'hqPlace',
+        w: (e.querySelector('b') || {}).textContent || '', d: (e.querySelector('span') || {}).textContent || '' })));
     };
     /* pick the row that names `title`: ↓ to it and Enter on a desktop, a tap on a phone */
     const pick = async (rows, title) => {
       const i = rows.findIndex(r => r.place && r.w === title); if (i < 0) return false;
-      if (vp.touch) await pg.tap(`.sb-hsug-row:nth-child(${i + 1})`);
+      if (vp.touch) await pg.tap(`.sbs-hit:nth-child(${i + 1})`);
       else { for (let k = 0; k <= i; k++) { await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(60); }
-        const on = await pg.evaluate(() => { const e = document.querySelector('.sb-hsug-row.on .sb-hsug-w'); return e ? e.textContent : ''; });
+        const on = await pg.evaluate(() => { const e = document.querySelector('.sbs-hit.on b'); return e ? e.textContent : ''; });
         if (on !== title) { ok(false, `${vp.n}: ↓ did not reach "${title}" (highlighted "${on}")`); return false; }
         await pg.keyboard.press('Enter'); }
       await pg.waitForTimeout(900);
@@ -91,8 +93,8 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
 
     // the same as the Library tile's tap, for the free child
     await reset('free');
-    await pg.evaluate(() => app.setNav('explore')); await pg.waitForTimeout(300);
-    await pg.evaluate(() => { const t = [...document.querySelectorAll('.lib-tile')].find(e => /Quotes/.test(e.textContent)); t.click(); });
+    await pg.evaluate(() => app.simpleTab('explore')); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { const t = [...document.querySelectorAll('.sbs-tile')].find(e => /Quotes/.test(e.textContent)); t.click(); });
     await pg.waitForTimeout(500);
     const tapS = await pg.evaluate(SNAP);
     await reset('free');
@@ -139,7 +141,7 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
       ok(!!hit && hit.d === inside.kind, `${vp.n}: a chapter's contents are found — "${inside.t}" (${hit && hit.d})`);
       if (hit) { await pick(rows, inside.t); const s = await pg.evaluate(SNAP);
         ok(s.nav === inRoute.nav && s.concept === inRoute.concept && s.pin === inRoute.pin, `${vp.n}: it opens its chapter where #/concepts/${inside.i} does — ${s.concept || s.nav}`); } }
-    /* …and the medals: a medal's name opens the Medals shelf, as the drawer's Medals row does */
+    /* …and the medals: a medal's name opens the Medals shelf, as Me's Medals button does */
     await reset('free');
     const medal = await pg.evaluate(() => { _placeIdx = null; const M = placeIndex().filter(p => p.kind === 'Medal');
       const p = M.find(x => suggestPlaces(x.t, 3).some(y => y.w === x.t)); return { n: M.length, t: p && p.t }; });
@@ -164,7 +166,7 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
     // Escape still closes; the place half costs nothing per keystroke
     await reset('free');
     await type('meadow'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
-    ok(!(await pg.evaluate(() => !!document.querySelector('.sb-hsug'))), `${vp.n}: Escape closes the list`);
+    ok(!(await pg.evaluate(() => !!document.querySelector('.sbs-hits'))), `${vp.n}: Escape closes the list`);
     const ms = await pg.evaluate(() => { const qs = ['mea', 'mead', 'meadow', 'gra', 'grand p', 'roman f', 'quo', 'bee', 'sil', 'zzz'];
       const t0 = performance.now(); for (let i = 0; i < 50; i++) qs.forEach(q => suggestPlaces(q, 3)); return (performance.now() - t0) / (50 * qs.length); });
     ok(ms < 0.5, `${vp.n}: the place half costs ${ms.toFixed(3)}ms a keystroke (budget 0.5ms)`);
@@ -172,6 +174,6 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
   }
   await b.close();
   ok(!errs.length, 'no page errors' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
-  console.log(fails ? `\n${fails} FAILED` : '\nPASS — the header search finds places, and opens them as a tap would');
+  console.log(fails ? `\n${fails} FAILED` : '\nPASS — the search finds places, and opens them as a tap would');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

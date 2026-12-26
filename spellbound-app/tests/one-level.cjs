@@ -7,7 +7,7 @@
    Band stays underneath as WORD DIFFICULTY, the dial that picks words, never called a level.
 
    This proves:
-     • home and the header show one level, and it is oneLevel's — no band, stage or tier
+     • the five tabs show one level (on Me), and it is oneLevel's — no band, stage or tier
        shown as a rank beside it;
      • right answers move it, one step each;
      • time on the app, coins earned and spent, and luck (caches, wisps, a won race, a
@@ -33,33 +33,13 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   await pg.evaluate(() => { state.screen = 'app'; app.setNav('home'); });
   await pg.waitForTimeout(1200);
 
-  /* ---- the five-tab layout: Today, then Me, where the level lives ---- */
+  /* ---- the five tabs: Today, then Me, where the level lives. Stage (a list's place) and Tier (which pass of the
+     Atlas) are POSITIONS on two paths, shown on their own cards — never called a level, never a rank. What may not
+     appear is a second RANK: the band shown as a level, a bee form counted as one, or a different Level number. ---- */
   const five = await pg.evaluate(async () => { const out = { L: oneLevel().level, all: [], me: [], ladders: [] };
     for (const t of ['today', 'learn', 'review', 'explore', 'me']) { app.simpleTab(t); await new Promise(r => setTimeout(r, 400)); const s = document.querySelector('.sbs-main').innerText;
-      const n = [...s.matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]); out.all.push(...n); if (t === 'me') out.me = n; out.ladders.push(...(s.match(/\b(Bee Band|Band \d|word difficulty \d|form \d+ of 10|spelling level|your rank|Rank \d)\b/gi) || [])); }
-    app.openOriginal(); await new Promise(r => setTimeout(r, 900)); return out; });
+      const n = [...s.matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]); out.all.push(...n); if (t === 'me') out.me = n; out.ladders.push(...(s.match(/\b(Bee Band|Band \d|word difficulty \d|form \d+ of 10|spelling level|your rank|Rank \d)\b/gi) || [])); } return out; });
   ok(five.me.length >= 1 && five.all.every(n => n === five.L) && !five.ladders.length, `the five tabs: Me says the one level, and no tab says another (${five.all.join(',')} — oneLevel says ${five.L}${five.ladders.length ? '; ' + five.ladders.join(', ') : ''})`);
-
-  /* ---- the original: one level on home and in the header ---- */
-  const home = await pg.evaluate(() => {
-    const parts = [...document.querySelectorAll('header, .sb-hdr, main, #app')].filter(e => e.offsetParent || e.tagName === 'HEADER');
-    const t = (document.querySelector('#app') || document.body).innerText;
-    const L = oneLevel(); const levels = [...t.matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]);
-    return { L: L.level, label: L.label, levels, meters: document.querySelectorAll('.sb-one-level').length,
-      /* Stage (a list's place on Practice's path) and Tier (which pass of the Atlas) are
-         POSITIONS on two paths, shown on their own cards — never called a level, never a
-         rank. What may not appear is a second RANK: the band shown as a level, a bee form
-         counted as one, "your spelling level", or a different Level number. */
-      ladders: (t.match(/\b(Bee Band|Band \d|word difficulty \d|form \d+ of 10|spelling level|your rank|Rank \d)\b/gi) || []) }; });
-  ok(home.meters === 1, 'home carries exactly one level meter (' + home.meters + ')');
-  ok(home.levels.length >= 1 && home.levels.every(n => n === home.L), `every "Level N" on home and in the header is the one level (${home.levels.join(',')} — oneLevel says ${home.L})`);
-  ok(!home.ladders.length, 'no second rank beside it — no band, bee form or "spelling level" shown as a level' + (home.ladders.length ? ' — ' + home.ladders.join(', ') : ''));
-  /* the drawer's head (road to 4.5, P3) named a bee form from heroLevel — the per-list evolution ladder — so a child
-     read "Larva" in the menu and "Level 8 · Grub" on Home. It says the one level now. Proved by breaking: the old
-     rankName(formIdx(heroLevel(c))) put back → fails. */
-  const dr = await pg.evaluate(() => { state.drawerOpen = true; render(); const t = (document.querySelector('.bz-drawer .bz-dr-who') || {}).innerText || '';
-    state.drawerOpen = false; render(); return { t, label: oneLevel().label }; });
-  ok(dr.t.includes(dr.label), `the menu's head says the one level (${JSON.stringify(dr.t.replace(/\s+/g, ' '))} — oneLevel says ${dr.label})`);
 
   /* ---- the level page says the band is NOT a level ---- */
   await pg.evaluate(() => app.setNav('beeband')); await pg.waitForTimeout(600);

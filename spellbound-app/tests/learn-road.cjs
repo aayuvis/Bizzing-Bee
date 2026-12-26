@@ -42,7 +42,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   const srv = await require('./lib/serve.cjs').serve(ROOT), b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium' }), errs = [];
   const open = async (w, h, o) => { o = o || {};
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900, reducedMotion: o.calm ? 'reduce' : 'no-preference' });
-    await ctx.addInitScript(([k, o]) => { try { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: [k] })); localStorage.setItem('sb_simple', '1'); } catch (e) {} }, [KID, o]);
+    await ctx.addInitScript(([k, o]) => { try { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: [k] })); } catch (e) {} }, [KID, o]);
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(srv.url + 'index.html#/simple/learn'); await until(pg, () => typeof app === 'object' && !!document.querySelector('.sbs-row.sbs-now'), null, 25000);
     if (!o.move) await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' + (o.font === 'easy' ? EASY : '') });
     /* THE WHOLE ATLAS ON THE ROAD: every stop of a region whatever its tier, a checkpoint after every fourth, the child standing on stop `at` with `open` more stops open ahead */

@@ -20,7 +20,7 @@ const { scan, enclosing } = require('./lib/js-scan.cjs');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
-const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|trivia-icons|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|game-art|kid-safe|word-|saga-art|bizzing-wallet)/;
+const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|kid-safe|word-|saga-art|bizzing-wallet)/;
 const PASS = /\b(won|win|wins|pass|passed|pct|podium|place|placing|top3|score|right)\b[^;]*?(>=|>|===|\?|&&)|\b(if|&&|\?)\s*\(?\s*!?\s*[\w.]*\b(won|win|pass|passed|podium|top3)\b/i;
 const files = fs.readdirSync(ROOT).filter(f => /\.js$/.test(f) && !DATA.test(f));
 const finishPay = [], numberPay = [], oddEvent = []; let contests = 0, calls = 0;

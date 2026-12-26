@@ -5,30 +5,21 @@
    its edge (elementFromPoint, so an invisible hit area counts, rounded corners are honoured, and a
    neighbour lying over it does not). Every point must land on the control itself.
 
-   EVERY control means every one: the tab bar's tabs and the family top bar are measured too (they were
+   EVERY control means every one: the tab bar's tabs are measured too (they were
    left out), and a control that cannot be centred on the screen after it is scrolled into view (it sits
    so near an edge that its 44px circle would leave the screen) FAILS as "too near the edge" instead of
    being skipped. Nineteen screens (the brief asks for twelve): the eleven of audit v4, and the games
    P3.10 named — a Spelling Gym round (Spot the Error's tokens), the Word Lore hub (its level chips) and a
-   Lore round (its Back), Daily Buzz (its keys), the Analogy Atlas, an analogy round, the Mock Analogy Bee
+   Lore round (its Back), the Daily Bee (its keys), the Analogy Atlas, an analogy round, the Mock Analogy Bee
    and the Mock Spelling Bee — and since 15 Oct 2026 a Mock Bee TURN with its letter keys, and My Homework and
    the Teacher's Corner.
 
    EXEMPT, each for a stated reason that is still true (and listed when the test runs):
-     · the ⬡ Hive button and the search row of the family top bar — pinned by the family's shell-check
-       (tests/lib/family/shell-check.mjs REF.phone: ⬡ [14,9,37,37] four pixels from ☰ [55,9,37,37], the
-       search row 41px tall). Two 44px targets cannot both fit 41px apart; the ☰ takes the room (P3.11:
-       "☰ included") and the ⬡ keeps its pinned box. Every other top-bar control is measured (was: the
-       whole bar exempt — untrue for ☰, the coins, the theme, the lock, the child switcher and the logo,
-       whose phone boxes the shell-check does not pin);
-     · (no longer: Daily Buzz's ten-across letter keys — measured since 4 Oct 2026);
      · the Atlas overview's region medallions on a narrow board — the 44px key rows under the board
        are the same doors (atlasKey; WCAG's "equivalent" exception);
      · links inside a sentence (WCAG's inline exception).
    Proved by breaking (13 Oct 2026, the fault put back in a scratch copy and the test watched to fail):
-     · the ☰'s hit area taken out (a11y.css): "openDrawer Menu 37×37" fails on all nineteen screens;
      · Spot the Error's tokens back to min-height 34px (gym.js): the gym round fails on its word tokens (37px);
-     · the level chip's hit area taken out (a11y.css §6): the Play tab fails on every card's chip (59×25);
      · (15 Oct 2026) the Mock Bee's keys without the gutter (index.html `.sb-stage.mb-stage .mb-keys` rule taken
        out): the turn fails on its letter keys (43×48).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/touch-targets.cjs                       */
@@ -49,8 +40,11 @@ const SCREENS = [
   ['the me tab', () => app.openSimple('me'), () => state.nav === 'simple' && !!document.querySelector('.sbs-main [data-shelf="worlds"]')],
   ['atlas', () => app.setNav('trail'), () => !!document.querySelector('.atlas-board')],
   ['a region', () => { location.hash = '#/atlas/honey/meadow'; }, () => !!document.querySelector('.act-board')],
-  ['practice', () => app.setNav('coach'), () => (state.nav === 'coach' || state.nav === 'quest') && !document.querySelector('.sb-content .sb-hive')],
-  ['my feed', () => app.setNav('feed'), () => state.nav === 'feed' && !document.querySelector('.sb-content .sb-hive')],
+  ['my lists', () => app.openMyLists(''), () => !!document.querySelector('[data-ml] [data-act="mlReady"]')],
+  ['the ready-made lists', () => app.mlReady('all'), () => !!document.querySelector('[data-ml="ready"] [data-act="mlTake"]')],
+  ['a game\'s start card (Type Blaster)', () => app.playCard('typeBlaster'), () => !!document.querySelector('.arc-menu')],
+  ['the typing lessons', () => { arcadeClose(); SB_ENT.setTier(active(), 'regional'); app.openTyping(); }, () => state.nav === 'typing' && !document.querySelector('.sb-content .sb-hive')],
+  ['the swipe cards', () => app.openSwipe ? app.openSwipe() : app.setNav('swipe'), () => state.nav === 'swipe' && !document.querySelector('.sb-content .sb-hive')],
   ['medals', () => { state.collTab = 'badges'; app.openCollection(); }, () => state.nav === 'collection' && !document.querySelector('.sb-content .sb-hive')],
   ['shop', () => app.openShop('avatars'), () => state.nav === 'shop' && !document.querySelector('.sb-content .sb-hive')],
   ['vocabulary', () => app.setNav('vocab'), () => state.nav === 'vocab' && !document.querySelector('.sb-content .sb-hive')],
@@ -75,10 +69,7 @@ const SCREENS = [
       app.openHomework('words'); }); }, () => !!document.querySelector('.hw-page [data-act="hwSpell"]')],
   ['a homework word list being spelled', () => { const it = SB_HW.items(active())[0]; app.hwSpell(it.id); }, () => !!document.querySelector('.hw-card .hw-in')],
   ["the teacher's corner", () => { state.nav = 'teacher'; state.screen = 'app'; state.teachOk = true; render(); }, () => !!document.querySelector('.tc-page [data-tc-list]')],
-  /* the original layout's own pages, kept behind the grown-ups' switch */
-  ['the original home', () => app.openOriginal(), () => !!document.querySelector('.sb-home')],
-  ['the original library', () => app.setNav('explore'), () => state.nav === 'explore' && !document.querySelector('.sb-content .sb-hive')],
-  ['the original play page', () => app.setNav('games'), () => !!document.querySelector('[data-card]')],];
+];
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
@@ -100,11 +91,11 @@ const SCREENS = [
     for (let tries = 0; tries < 3; tries++) { await W.quietRender(pg, 500);
     r = await pg.evaluate(async () => {
       const SEL = 'button, a[href], [data-act], input, select, textarea, [role="button"], summary';
-      const why = e => e.matches('.sb-fam-hive') ? 'the ⬡ Hive button (pinned 4px from ☰ by the family shell-check)'
-        : e.closest('.sb-hsearch') ? 'the search row (pinned 41px tall by the family shell-check)'
-        : (e.matches('.atlas-pin') && e.closest('.atlas-wrap') && getComputedStyle(e.closest('.atlas-wrap').querySelector('.atlas-key') || document.body).display !== 'none') ? 'Atlas medallions (the 44px key is the same door)'
+      const why = e => (e.matches('.atlas-pin') && e.closest('.atlas-wrap') && getComputedStyle(e.closest('.atlas-wrap').querySelector('.atlas-key') || document.body).display !== 'none') ? 'Atlas medallions (the 44px key is the same door)'
         : (e.tagName === 'A' && e.closest('p') && e.closest('p').textContent.trim().length > e.textContent.trim().length + 12) ? 'a link inside a sentence' : '';
-      const els = [...document.querySelectorAll(SEL)].filter(e => !e.closest('[aria-hidden="true"]') && !(e.parentElement && e.parentElement.closest(SEL)) && !e.disabled
+      /* a game's start card is a fixed sheet over the whole screen: what a finger can reach is the card, not the page under it */
+      const top = document.querySelector('.arc-menu') || document;
+      const els = [...top.querySelectorAll(SEL)].filter(e => !e.closest('[aria-hidden="true"]') && !(e.parentElement && e.parentElement.closest(SEL)) && !e.disabled
         && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none');
       const out = [], ex = []; let detached = 0;
       for (const e of els) {

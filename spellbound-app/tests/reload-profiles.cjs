@@ -50,8 +50,6 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
 
 /* Files exempt from the rule, each with a reason a person can check. */
 const ALLOW = {
-  'ux-personas.cjs': 'not a test: a persona walk-through that writes a report (run.cjs SKIPs it), and its one in-page reload ' +
-    'follows its own localStorage.clear() — it means to start on empty storage',
 };
 
 /* ---- the reader: code only, offsets kept ---- */

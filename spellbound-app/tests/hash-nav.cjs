@@ -3,25 +3,21 @@
    There was no hash routing: one dummy history entry sent every Back to Home, deep links did
    not exist, and a second Back on Home left the app. Now state is mirrored into the hash after
    every render (family-shell.js) and popstate maps it back through the same openers a tap uses:
-     · each main screen has its own route (#/home, #/atlas, #/stop/u1, #/practice, #/library,
-       #/play, #/hive/…, #/concepts/n);
-     · Back retraces them in order, closes a layer (drawer, Settings) before it leaves a screen,
-       stops a drill it leaves, and at the bottom of the stack climbs back onto Home instead of
-       leaving the app;
+     · each tab and each main screen has its own route (#/simple[/<tab>], #/atlas, #/stop/u1, #/shop/…,
+       #/concepts/n);
+     · Back retraces them in order, closes a layer (Settings, a PIN) before it leaves a screen, stops a drill it
+       leaves, and at the bottom of the stack climbs back onto Today instead of leaving the app;
      · #/atlas and #/stop/u1 open where they say; a locked stop is NOT opened by its address;
-     · #/continue lands exactly where Home's Continue goes — the Atlas, on the child's region
-       with their stop selected (owner, 4 Oct 2026) — and Back from there is Home;
-     · ?from=hive shows "← back to my day", pointing at the Hive, and hides inside a drill;
-     · (FIX2) a typed address is never swallowed by a PIN dialog or any other layer, and
-       #/journeys opens Word Journeys rather than a PIN over the screen beneath;
-     · (audit v4 N2) the daily game is a screen in the shell, #/daily: the top bar and tab bar
-       around its board, Play marked, Back to #/play with nothing left standing, and its keys
-       never steal what is typed into the search box.
-       REWRITTEN 4 Oct 2026 (games spec §5.2): Daily Bee replaced Daily Buzz on #/daily. Its board
-       is 6 × the length of the day's word (not 6 × 5), the file and the corpus are lazy (so the
-       checks wait on the board, not on 700ms), and the same five promises are held for it.
+     · #/continue (the Hive's link) goes where Learn's Start goes, into the next stop's walk — and Back from there is
+       Today;
+     · ?from=hive shows "Back to my day" on Today, pointing at the Hive, and nowhere inside a drill;
+     · (FIX2) a typed address is never swallowed by a PIN dialog or any other layer, and #/journeys opens Word
+       Journeys rather than a PIN over the screen beneath;
+     · the daily game is a screen in the shell, #/daily: its board inside #root under the one close button, Back to
+       Explore with nothing left standing, its letters kept over a re-render and a return.
+   MOVED to the five tabs 25 Dec 2026 (owner: "original layout then can go"): the walk goes by the tabs a child taps now.
+   It also holds the ADDRESSES OF WHAT LEFT the app that day: each opens the page that took over, never a blank one.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/hash-nav.cjs                         */
-require('./lib/original.cjs');   // the original layout is the subject here (lib/original.cjs)
 const { chromium } = require('playwright');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
@@ -42,7 +38,7 @@ async function open(b, url, errs, vp) {
 }
 /* off the app entirely (Back left it) there is no `state` — report the page we landed on */
 const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: location.href, h: location.hash, screen: null } : ({ h: location.hash, url: location.href, screen: state.screen, nav: state.nav, tv: state.trailView, tu: state.trailUnit || state.trailReturn,
-  drawer: !!state.drawerOpen, settings: !!state.settingsOpen, sel: !!state.conceptSel, act: state.trailAct, stop: state.trailStop }));
+  tab: state.sTab, settings: !!state.settingsOpen, sel: !!state.conceptSel, act: state.trailAct, stop: state.trailStop }));
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
@@ -51,42 +47,30 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   /* ---- 1. every screen writes its own route, by real taps ---- */
   let { ctx, pg } = await open(b, URL, errs);
   const seen = {};
-  const tab = async (arg) => { await pg.click('.sb-topnav [data-act="setNav"][data-arg="' + arg + '"]'); await pg.waitForTimeout(900); };
-  /* the Word Gym is no longer a tab (owner, 10 Oct 2026 — the road to 4.5: "Word Gym stops being a top tab. It becomes
-     the second sub-nav of Word Atlas (Atlas | Gym)"), so the walk reaches it the way a child now does — the Atlas's
-     Gym chip — and comes back by the Atlas chip; its address is unchanged */
-  const sub = async (n) => { await pg.click('.sb-content .sb-subnav button:nth-child(' + n + ')'); await pg.waitForTimeout(900); };
-  seen.home = (await where(pg)).h;
-  await tab('trail'); seen.atlas = (await where(pg)).h;
-  await sub(2); seen.practice = (await where(pg)).h;
-  await sub(1);
-  await pg.evaluate(() => app.trailUnit('u3')); await pg.waitForTimeout(900); seen.stop = (await where(pg)).h;
-  await tab('explore'); seen.library = (await where(pg)).h;
-  await tab('games'); seen.play = (await where(pg)).h;
-  /* the coin chip opens the wallet sheet (FIX-BEE v2, §1.1); its "Open the Shop" is a real screen with a route */
-  await pg.click('.bz-coinchip'); await pg.waitForTimeout(400); await pg.click('.bz-sheet [data-act="openShop"]'); await pg.waitForTimeout(700); seen.hive = (await where(pg)).h;
-  ok(seen.home === '#/home' && seen.atlas === '#/atlas' && seen.stop === '#/stop/u3' && /^#\/(practice|quest)$/.test(seen.practice)
-    && seen.library === '#/library' && seen.play === '#/play' && /^#\/shop/.test(seen.hive),
-    'each screen has its own route: ' + Object.values(seen).join(' '));
+  const see = async (k) => { await pg.waitForTimeout(900); seen[k] = (await where(pg)).h; };
+  const tab = async (k) => { await pg.locator('.sbs-tab[data-arg="' + k + '"]:visible').click(); await see(k); };
+  await see('today'); await tab('learn');
+  await pg.evaluate(() => app.trailUnit('u3')); await see('stop');
+  await pg.evaluate(() => { location.hash = '#/atlas'; }); await see('atlas');
+  await pg.locator('.sbs-x').click(); await tab('explore');
+  await pg.locator('.sbs-tile[data-arg="concepts"]').click(); await see('concepts');
+  await pg.locator('.sbs-x').click(); await tab('me');
+  await pg.evaluate(() => app.openShop()); await see('shop');
+  ok(/^#\/simple$|^#\/simple\/today$/.test(seen.today) && seen.learn === '#/simple/learn' && seen.stop === '#/stop/u3' && /^#\/atlas/.test(seen.atlas) && seen.explore === '#/simple/explore'
+    && seen.concepts === '#/concepts' && seen.me === '#/simple/me' && /^#\/shop/.test(seen.shop), 'each screen has its own route: ' + Object.values(seen).join(' '));
 
   /* ---- 2. Back retraces them, inside the app ---- */
   const back = async () => { await pg.goBack({ timeout: 4000 }).catch(() => null); await pg.waitForTimeout(900); return where(pg); };
-  let w = await back(); const b1 = w.nav === 'games' && w.h === '#/play';
-  w = await back(); const b2 = w.nav === 'explore' && w.h === '#/library';
-  w = await back(); const b3 = w.nav === 'trail' && w.tv === 'unit' && w.tu === 'u3';
-  w = await back(); const b4 = w.nav === 'trail' && w.tv === 'map';
-  w = await back(); const b5 = w.nav === 'coach' || w.nav === 'quest';
-  w = await back(); const b6 = w.nav === 'trail' && w.tv === 'map';
-  w = await back(); const b7 = w.nav === 'home' && w.h === '#/home';
-  ok(b1 && b2 && b3 && b4 && b5 && b6 && b7, `Back walks the Shop → Play → Library → the stop → the Atlas → the Word Gym → the Atlas → Home (${[b1, b2, b3, b4, b5, b6, b7].map(x => x ? '✓' : '✗').join('')})`);
+  const spot = (w) => w.nav === 'simple' ? w.tab : w.nav === 'trail' ? w.tv === 'unit' ? w.tu : 'atlas' : w.nav;
+  let w, path_ = [];
+  for (let i = 0; i < 12 && (w = await back(), path_.push(spot(w)), spot(w) !== 'today'); i++);
+  const lean = path_.filter((x, i) => x !== path_[i - 1]).join(' ');
+  ok(/^me explore concepts explore .*atlas u3 learn today$/.test(lean), `Back walks the Shop → Me → Explore → Concepts → Explore → the Atlas → the stop → Learn → Today (${lean})`);
   w = await back(); w = await back(); w = await back();
-  ok(w.url.indexOf('index.html') > 0 && w.screen === 'app' && w.nav === 'home', 'three more Backs on Home never leave the app (' + w.url.split('/').pop() + ')');
+  ok(w.url.indexOf('index.html') > 0 && w.screen === 'app' && spot(w) === 'today', 'three more Backs on Today never leave the app (' + w.url.split('/').pop() + ')');
 
   /* ---- 3. a layer closes before the screen goes ---- */
-  await tab('trail');
-  await pg.evaluate(() => { state.drawerOpen = true; render(); }); await pg.waitForTimeout(200);
-  w = await back();
-  ok(!w.drawer && w.nav === 'trail', 'Back with the drawer open closes the drawer and stays on the Atlas');
+  await pg.evaluate(() => { location.hash = '#/atlas'; }); await pg.waitForTimeout(900);
   /* this household has a PIN, so Settings asks for it first */
   await pg.evaluate(() => { app.setNav('settings'); '1234'.split('').forEach(k => app.pinKey(k)); }); await pg.waitForTimeout(400);
   const hs = (await where(pg)).h;
@@ -97,11 +81,9 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   await pg.evaluate(() => app.trailUnit('u3')); await pg.waitForTimeout(700);
   await pg.evaluate(() => app.trailPractice()); await pg.waitForTimeout(1500);
   const d1 = await where(pg);
-  const hiveInDrill = await pg.evaluate(() => !!document.querySelector('.sb-fam-hive'));
   w = await back();
   ok(d1.nav === 'train' && d1.h === '#/practice/drill' && w.nav === 'trail' && w.tu === 'u3' && w.h === '#/stop/u3',
     `a drill has its route (${d1.h}); Back stops it and returns to the stop (${w.h})`);
-  ok(!hiveInDrill && await pg.evaluate(() => !!document.querySelector('.sb-fam-hive')), 'the ⬡ back-to-Hive hides while the drill word is live, and returns after');
   await ctx.close();
 
   /* ---- 5. deep links open where they say, through the same gates ---- */
@@ -120,23 +102,23 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   ({ ctx, pg } = await open(b, URL + '#/continue', errs));
   await pg.waitForTimeout(800);
   w = await where(pg);
-  const want = await pg.evaluate(() => { const n = SB_NEXT_STEP(); return { act: n.actId, node: n.node, h: '#/atlas/' + n.crs + '/' + n.actId }; });
-  ok(w.nav === 'trail' && w.tv === 'act' && w.act === want.act && w.stop === want.node && w.h === want.h, `#/continue opens where Continue goes — the Atlas region, the stop selected (${w.h} stop ${w.stop} = ${want.h} stop ${want.node})`);
-  w = await back(); if (w.nav !== 'home') w = await back();
-  ok(w.nav === 'home' && w.screen === 'app', 'and Back from there walks back to Home, not out to the Hive');
+  await pg.waitForFunction(() => state.nav === 'walk' && !!document.querySelector('.wk-card'), null, { timeout: 30000 }).catch(() => null); w = await where(pg);
+  ok(w.nav === 'walk' && w.h === '#/walk' && await pg.evaluate(() => active().walk.uid === SB_NEXT_STEP().arg), `#/continue goes where Learn's Start goes — into the next stop's walk (${w.h})`);
+  w = await back(); if (spot(w) !== 'today') w = await back();
+  ok(spot(w) === 'today' && w.screen === 'app', 'and Back from there walks back to Today, not out to the Hive');
   await ctx.close();
 
-  /* ---- 6. ?from=hive: the chip home to the family's day ---- */
-  ({ ctx, pg } = await open(b, URL.replace('index.html', 'index.html?from=hive') + '#/continue', errs, { width: 390, height: 844 }));
-  await pg.waitForTimeout(600);
-  const chip = await pg.evaluate(() => { const a = document.querySelector('a.sb-fam-day'); if (!a) return null; const r = a.getBoundingClientRect();
-    return { href: a.getAttribute('href'), txt: a.textContent, vis: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight, ow: document.documentElement.scrollWidth > innerWidth + 1 }; });
-  ok(!!chip && chip.href === HIVE && /my day/.test(chip.txt) && chip.vis && !chip.ow, '?from=hive shows "← back to my day" in the top bar, pointing at the Hive, with no overflow at 390px');
-  w = await where(pg);
-  ok(w.nav === 'trail' && w.tv === 'act' && w.stop === await pg.evaluate(() => SB_NEXT_STEP().node), `and ?from=hive#/continue lands on the Atlas region too, the stop selected (${w.h})`);
-  await pg.evaluate(() => { app.trailPractice && app.trailUnit(SB_NEXT_STEP().arg); }); await pg.waitForTimeout(600);
+  /* ---- 6. ?from=hive: the way home to the family's day ---- */
+  ({ ctx, pg } = await open(b, URL.replace('index.html', 'index.html?from=hive'), errs, { width: 390, height: 844 }));
+  const chip = () => pg.evaluate((h) => { const a = [...document.querySelectorAll('#root a')].find((e) => e.getAttribute('href') === h); if (!a) return null; a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect();
+    return { txt: a.textContent.trim(), vis: r.width > 0 && r.height >= 44, ow: document.documentElement.scrollWidth > innerWidth + 1 }; }, HIVE);
+  const c1 = await chip();
+  ok(!!c1 && /my day/i.test(c1.txt) && c1.vis && !c1.ow, '?from=hive shows "Back to my day" on Today, pointing at the Hive, with no overflow at 390px (' + JSON.stringify(c1) + ')');
+  await pg.evaluate(() => { location.hash = '#/continue'; }); await pg.waitForFunction(() => state.nav === 'walk', null, { timeout: 30000 }).catch(() => null);
+  ok(await pg.evaluate(() => state.nav === 'walk'), 'and #/continue goes into the next stop from there');
+  await pg.evaluate(() => app.trailUnit(SB_NEXT_STEP().arg)); await pg.waitForTimeout(600);
   await pg.evaluate(() => app.trailPractice()); await pg.waitForTimeout(1500);
-  ok(await pg.evaluate(() => state.nav === 'train' && !document.querySelector('a.sb-fam-day')), 'and the chip hides inside a drill');
+  ok(await pg.evaluate(() => state.nav === 'train') && !(await chip()), 'and no way out to the Hive stands inside a drill');
   await ctx.close();
 
   /* ---- 7. (FIX2 #5) no screen is ever trapped under a layer ----
@@ -145,7 +127,7 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
      opens for them; a NEW address closes whatever layer is up and goes where it says; Back still
      closes a layer first and stays, because Back is not an address. */
   ({ ctx, pg } = await open(b, URL + '#/journeys', errs));
-  const layers = () => pg.evaluate(() => ({ h: location.hash, nav: state.nav, pin: !!state.pinDlg, drawer: !!state.drawerOpen, card: !!state.wordCard, tiers: !!state.showTiers,
+  const layers = () => pg.evaluate(() => ({ h: location.hash, nav: state.nav, tab: state.sTab, pin: !!state.pinDlg, card: !!state.wordCard, tiers: !!state.showTiers,
     modal: !!document.querySelector('[data-pin-dlg],[data-act="closeTiers"],[data-act="closePaywall"]') }));
   let L = await layers();
   ok(L.nav === 'journeys' && !L.pin && !L.modal && L.h === '#/journeys', `#/journeys opens Word Journeys for a child, with no PIN in front of it (${L.nav}${L.pin ? ', PIN up' : ''})`);
@@ -155,18 +137,18 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   L = await go('#/atlas');
   const t1 = pinUp && L.nav === 'trail' && !L.pin && !L.modal && L.h === '#/atlas';
   L = await go('#/library');
-  const t2 = L.nav === 'explore' && !L.pin && L.h === '#/library';
+  const t2 = L.nav === 'simple' && L.tab === 'explore' && !L.pin && L.h === '#/simple/explore';
   ok(t1 && t2, `with a PIN dialog left open, a typed address closes it and goes there — and so does the next (${t1 ? '✓' : '✗'}${t2 ? '✓' : '✗'} ${L.h})`);
-  await pg.evaluate(() => { state.drawerOpen = true; state.wordCard = { w: 'necessary' }; state.showTiers = true; render(); }); await pg.waitForTimeout(200);
-  L = await go('#/play');
-  ok(L.nav === 'games' && !L.drawer && !L.card && !L.tiers && !L.pin && !L.modal, 'every other layer goes with it: drawer, word card and plan sheet are gone and Play is on screen (' + JSON.stringify(L) + ')');
+  await pg.evaluate(() => { state.wordCard = { w: 'necessary' }; state.showTiers = true; render(); }); await pg.waitForTimeout(200);
+  L = await go('#/figurative');
+  ok(L.nav === 'figurative' && !L.card && !L.tiers && !L.pin && !L.modal, 'every other layer goes with it: the word card and the plan sheet are gone and the page asked for is on screen (' + JSON.stringify(L) + ')');
   await pg.evaluate(() => app.setNav('parent')); await pg.waitForTimeout(250);
-  await pg.evaluate(() => { const a = document.createElement('a'); a.href = '#/play'; document.body.appendChild(a); a.click(); a.remove(); }); await pg.waitForTimeout(700);
+  await pg.evaluate(() => { const a = document.createElement('a'); a.href = '#/figurative'; document.body.appendChild(a); a.click(); a.remove(); }); await pg.waitForTimeout(700);
   L = await layers();
-  ok(L.nav === 'games' && !L.pin && !L.modal, 'a link to the screen already beneath the dialog uncovers it too');
+  ok(L.nav === 'figurative' && !L.pin && !L.modal, 'a link to the screen already beneath the dialog uncovers it too');
   await pg.evaluate(() => app.setNav('parent')); await pg.waitForTimeout(250);
   w = await back(); L = await layers();
-  ok(!L.pin && L.nav === 'games' && L.h === '#/play', 'Back with the PIN open still only closes it and stays on Play (' + L.h + ')');
+  ok(!L.pin && L.nav === 'figurative' && L.h === '#/figurative', 'Back with the PIN open still only closes it and stays on the page (' + L.h + ')');
   await ctx.close();
 
   /* ---- 8. (audit v4) an address to a gated tool meets the same lock as a tap on its tile ----
@@ -190,37 +172,34 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
     }
     await ctx.close();
   }
-  /* THE DAILY GAME IS A SCREEN IN THE SHELL (audit v4 N2). Daily Buzz opened as a full-screen overlay
-     with only "← Games" on it — no top bar, no tabs, no address — and Back left it standing over the
-     next screen. Daily Bee replaced it on the same route (4 Oct 2026, games spec §5.2) and keeps every
-     one of these promises; its board is 6 rows × the day's word, and it loads lazily. */
-  ({ ctx, pg } = await open(b, URL + '#/play', errs, { width: 390, height: 844 }));
-  const daily = () => pg.evaluate(() => { const tab = document.querySelector('nav.sb-tabbar [data-arg="games"]');
-    return { h: location.hash, nav: state.nav, bar: !!document.querySelector('#root .sb-fam-bar'), tabbar: !!document.querySelector('#root nav.sb-tabbar'),
-      play: !!tab && tab.getAttribute('aria-current') === 'page', inRoot: document.querySelectorAll('#root #db-host .db-grid:not(.db-mini) .db-cell').length,
-      want: window.SB_DBEE ? 6 * SB_DBEE.len() : -1,
+  /* THE DAILY GAME IS A SCREEN IN THE SHELL (audit v4 N2): an address, its board inside #root, nothing left standing after
+     Back. Its board is 6 rows × the day's word, and it loads lazily. */
+  ({ ctx, pg } = await open(b, URL + '#/simple/explore', errs, { width: 390, height: 844 }));
+  const daily = () => pg.evaluate(() => ({ h: location.hash, nav: state.nav, tab: state.sTab, x: document.querySelectorAll('#root .sbs-x').length, tabs: document.querySelectorAll('#root .sbs-tab').length,
+      inRoot: document.querySelectorAll('#root #db-host .db-grid:not(.db-mini) .db-cell').length, want: window.SB_DBEE ? 6 * SB_DBEE.len() : -1,
       loose: [...document.body.children].filter(e => /(^|\s)db-/.test(e.className || '')).length,
-      row0: [...document.querySelectorAll('#db-host .db-grid:not(.db-mini) .db-row[data-r="0"] .db-cell')].map(c => c.textContent).join('') }; });
+      row0: [...document.querySelectorAll('#db-host .db-grid:not(.db-mini) .db-row[data-r="0"] .db-cell')].map(c => c.textContent).join('') }));
   const board = () => pg.waitForFunction(() => !!document.querySelector('#root #db-host .db-grid') && window.SB_DBEE && SB_DBEE.len() > 0, null, { timeout: 60000 }).catch(() => null);
-  /* its door on the Play tab: the lineup's card (games spec §3) or, before that lands, the banner */
-  await pg.evaluate(() => document.querySelector('[data-act="playCard"][data-arg="dailyBee"], [data-act="openDailyBee"], [data-act="openDaily"]').click()); await board();
+  await pg.locator('.sbs-tile[data-arg="dailyBee"]').click(); await board();
   let D = await daily();
-  ok(D.h === '#/daily' && D.nav === 'daily' && D.bar && D.tabbar && D.play && D.want >= 24 && D.inRoot === D.want && !D.loose,
-    'Daily Bee opens as a screen in the shell — #/daily, the top bar and the tab bar around its board, Play marked, nothing drawn over the app (' + JSON.stringify(D) + ')');
+  ok(D.h === '#/daily' && D.nav === 'daily' && D.x === 1 && !D.tabs && D.want >= 24 && D.inRoot === D.want && !D.loose,
+    'Daily Bee opens as a screen in the shell — #/daily, one close button, nothing drawn over the app (' + JSON.stringify(D) + ')');
   for (const k of 'cat') await pg.keyboard.press(k);
   await pg.evaluate(() => render()); await pg.waitForFunction(() => !!document.querySelector('#db-host .db-grid'), null, { timeout: 5000 }).catch(() => null);
   D = await daily();
   ok(D.row0 === 'cat', 'letters typed on a keyboard land on the board and survive a re-render of the screen (' + D.row0 + ')');
-  await pg.focus('.sb-hsearch input'); await pg.keyboard.type('dog');
-  const sv = await pg.evaluate(() => document.querySelector('.sb-hsearch input').value);
-  D = await daily();
-  ok(D.row0 === 'cat' && sv === 'dog', 'typing into the search box types into the search box, not the board (' + D.row0 + ' / ' + sv + ')');
-  await pg.evaluate(() => { const i = document.querySelector('.sb-hsearch input'); i.value = ''; i.blur(); });
   await back(); D = await daily();
-  ok(D.h === '#/play' && D.nav === 'games' && !D.inRoot && !D.loose, 'Back goes to #/play and leaves nothing of Daily Bee on screen (' + D.h + ')');
+  ok(D.h === '#/simple/explore' && D.nav === 'simple' && !D.inRoot && !D.loose, 'Back goes to Explore and leaves nothing of Daily Bee on screen (' + D.h + ')');
   await pg.evaluate(() => { location.hash = '#/daily'; }); await board();
   D = await daily();
-  ok(D.nav === 'daily' && D.inRoot === D.want && D.bar && D.row0 === 'cat', 'the address #/daily opens it directly, today\'s letters still there (' + D.nav + ')');
+  ok(D.nav === 'daily' && D.inRoot === D.want && D.row0 === 'cat', 'the address #/daily opens it directly, today\'s letters still there (' + D.nav + ')');
+
+  /* ---- 9. THE ADDRESSES OF WHAT LEFT (25 Dec 2026): an old link or an old home-screen shortcut opens the page that took over ---- */
+  const LEFT = { practice: 'mylists', home: 'today', library: 'explore', original: 'today', play: 'explore', quest: 'mylists', feed: 'swipe', buzz: 'daily', forge: 'explore', bizz: 'explore', trivtrain: 'lore' }, lost = [];
+  for (const [r, to] of Object.entries(LEFT)) {
+    await pg.evaluate((r) => { location.hash = '#/' + r; }, r); await pg.waitForTimeout(900);
+    const g = await pg.evaluate(() => ({ at: state.nav === 'simple' ? state.sTab : state.nav, n: document.querySelector('#root').innerText.trim().length })); if ((to !== g.at) || g.n < 40) lost.push(r + ' → ' + JSON.stringify(g)); }
+  ok(!lost.length, 'every address of a page that left opens the page that took over ' + lost.join('; '));
   await ctx.close();
 
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

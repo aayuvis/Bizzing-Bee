@@ -58,7 +58,6 @@ const APP = path.resolve(HERE, '..');                  // spellbound-app
 
 /* Not tests. Each needs a reason a person can check. */
 const SKIP = {
-  'ux-personas.cjs': 'a persona walk-through that WRITES A REPORT (no pass/fail exit code, and its output path is an old session\'s scratchpad) — run it by hand when you want the report',
 };
 
 /* Tests that assert on SOURCE TEXT — a comment, a quoted constant, a function's

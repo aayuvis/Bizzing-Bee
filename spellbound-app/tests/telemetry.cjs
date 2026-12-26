@@ -33,7 +33,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     await W(600);
     let log = SB_TM.list();
     const tap = log.find(e => e.k === 'tap');
-    out.tapShape = !!tap && tap.x > 0 && tap.x <= 100 && tap.y > 0 && tap.y <= 100 && tap.nav === (state.simple ? 'simple' : 'home') && !!tap.act;
+    out.tapShape = !!tap && tap.x > 0 && tap.x <= 100 && tap.y > 0 && tap.y <= 100 && tap.nav === 'simple' && !!tap.act;
     out.sessShape = log.some(e => e.k === 'sess' && e.r === 8 && e.d === 10);
     out.armMark = log.some(e => e.k === 'arm');
 

@@ -113,7 +113,7 @@ const ULTRA = ['uproving', 'ulibrary', 'ucrucible', 'uobservatory', 'uchampionsh
         for (const piece of seqp) { const pool = it.kit === 'comb' ? it.tiles : it.pool;
           const k = pool.findIndex((t2, j) => (it.kit === 'comb' ? t2.t === piece : t2.L === piece) && !(state.kitBuf || []).includes(j));
           app.kitTile(String(k)); await new Promise(r => setTimeout(r, 40)); } }
-      else { app.tqType(it.w); app.tqGo(); }
+      else { app.tqInput(it.w); app.tqSpell(); }
       await new Promise(r => setTimeout(r, 1400));
     }
     await new Promise(r => setTimeout(r, 400));

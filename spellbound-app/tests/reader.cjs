@@ -102,7 +102,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
 
     // ---- back walks reader -> volume -> Library ----
     app.readerBack(); await W(150); out.backVol = state.readerCh == null && state.nav === 'reader';
-    app.readerBack(); await W(150); out.backLib = state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore';
+    app.readerBack(); await W(150); out.backLib = state.nav === 'simple' && state.sTab === 'explore';
     // ---- the whole shelf, in the app ----
     app.openBooks(); await W(500);
     const bk = [...document.querySelectorAll('.rd-book')]; out.shelfN = bk.length + ' books, nav ' + state.nav;
@@ -115,7 +115,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     if (bk[0]) bk[0].click(); await W(250); const picked = state.readerBook;
     app.readerBack(); await W(150); const shelfAgain = state.nav === 'reader' && !state.readerBook && !!document.querySelector('.rd-book');
     app.readerBack(); await W(150);
-    out.shelfBack = picked === 'book-01' && shelfAgain && (state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore');
+    out.shelfBack = picked === 'book-01' && shelfAgain && state.nav === 'simple' && state.sTab === 'explore';
     return out;
   });
   ok(r.inApp, 'a spine opens the reader IN the app');

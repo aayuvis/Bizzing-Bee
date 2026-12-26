@@ -118,7 +118,9 @@ const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn
 
 /* homework a grown-up set, while any of it is open: the top bar carries this door in the full app, and there is no top bar here */
 function sbsHomework(c){
-  const open = ((c.hw && c.hw.items) || []).filter((x) => x && !x.done).length; if(!open) return '';
+  let open = ((c.hw && c.hw.items) || []).filter((x) => x && !x.done).length; if(!open) return '';
+  /* a stop walked on the road or a chapter read in Concepts finishes the homework that asked for it: the homework file works that out */
+  try{ if(window.SB_HW) open = SB_HW.openCount(c); else lazyNeed('scrHw', () => { if(state.nav === 'simple' && state.sTab === 'today') render(); }); }catch(e){} if(!open) return '';
   return `<section class="sbs-list">${sbsBtn('My homework', 'openHomework', null, 'pencil')}</section>`; }
 
 /* the quiz's region and its progress: a bar in the frame's own row, in place of the quiz's second Quit and its counter */
