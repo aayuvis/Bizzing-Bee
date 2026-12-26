@@ -314,7 +314,7 @@ function wkLive(){ return state.nav === 'walk' && state.screen === 'app' && wkTy
 function wkEnter(W){ const s = wkStep(W); if(!s) return; W.err = 0; W.pick = null; W.typed = ''; W.last = '';
   W.ph = s[0] === 'bu' || s[0] === 'lo' || s[0] === 're' ? 'look' : 'ask'; if(s[0] === 'bu') W.put = 0; }
 /* what a step says when it appears */
-function wkArrive(){ const W = wkRec(), s = wkStep(W); if(!s || state.nav !== 'walk') return; const at = W.i, ph = W.ph;
+function wkArrive(){ const W = wkRec(), s = wkStep(W); if(!s || state.nav !== 'walk') return; const at = W.i, ph = W.ph; try{ voiceReady(W.ws); }catch(e){}
   setTimeout(() => { const X = wkRec(), now = wkStep(X); if(state.nav !== 'walk' || state.settingsOpen || !now || X.i !== at || X.ph !== ph || now[0] !== s[0] || now[1] !== s[1]) return;
     if(s[0] === 'sc') wkNarrate(X, s[1]); else if(ph !== 'right' && ph !== 'miss') wkSay(X.ws[s[1]].w, X); }, 380);
   wkFocus(); }

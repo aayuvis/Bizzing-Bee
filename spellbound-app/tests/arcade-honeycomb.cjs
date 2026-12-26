@@ -158,15 +158,20 @@ const wallet = pg => pg.evaluate(() => { try { return BZ_WALLET.balance(walletWh
   console.log('\n  C · clocks and lives');
   await launch(pg, 'champ');
   const c2 = await pg.evaluate(async () => { const t = _maze.state().t, way = _maze.way().length;
-    /* fly straight into a moth, three times (two seconds of grace after each hit) */
-    for (let k = 0; k < 8 && !_maze.state().over && _maze.state().lives > 0; k++) { const L = _maze.state().lives;
-      await _U(() => { const mo = _maze.state().moths[0]; if (mo) _maze.warp(mo.px, mo.py); return _maze.state().lives < L || _maze.state().over; }, 3500);
+    /* fly straight into a moth, three times (two seconds of grace after each hit). A moth can be standing on a flower: its spell card
+       holds the moths and the clock, as it should, so "Not now" is pressed first (a full run failed on that, 25 Dec 2026). It starts with a card up. */
+    const later = async () => { const n = document.querySelector('#hc-later'); if (n) { n.click(); await _U(() => !_maze.state().card, 2000); } };
+    { const g = _maze.state().gates[0]; _maze.rearm(); _maze.warp(g.fc, g.fr); await _U(() => !!_maze.state().card, 4000); }
+    const card0 = _maze.state().card, lives0 = _maze.state().lives;
+    for (let k = 0; k < 12 && !_maze.state().over && _maze.state().lives > 0; k++) { const L = _maze.state().lives; await later();
+      await _U(() => { if (_maze.state().card) return true; const mo = _maze.state().moths[0]; if (mo) _maze.warp(mo.px, mo.py); return _maze.state().lives < L || _maze.state().over; }, 3500);
       await new Promise(r => setTimeout(r, 2100)); }
     await _U(() => !!document.querySelector('#arc-host .sg-endcard'), 4000);
     const end = document.querySelector('#arc-host .sg-endcard');
-    return { t, way, lives: _maze.state().lives, title: end ? end.querySelector('.sg-end-h').textContent : '' }; });
+    return { t, way, card0, lives0, lives: _maze.state().lives, title: end ? end.querySelector('.sg-end-h').textContent : '' }; });
   ok(c2.t >= 119 && c2.t <= 120, `C · Champ's clock starts at 2:00 (${c2.t.toFixed(1)} s)`);
   ok(c2.way === 0, `W · on Champ no arrows lead the way (${c2.way} cells)`);
+  ok(c2.card0 === 'gate' && c2.lives0 === 3, `C · a spell card put off costs no life (${c2.card0}, ${c2.lives0} lives)`);
   ok(c2.lives === 0 && c2.title === 'Out of lives', `C · three hits and the round ends "Out of lives" ("${c2.title}")`);
   await close(pg);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs[0] : ''));

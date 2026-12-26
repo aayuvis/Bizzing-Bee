@@ -582,7 +582,8 @@
       AQ.cur = null; AQ.busy = false;
       setTimeout(aqPump, it.gap == null ? 140 : it.gap);
     };
-    const missed = () => { if (it.miss) { try { it.miss(); } catch (e) {} } done(); };
+    /* a word whose recording will not play is said by the device voice: the bee never asks for a word in silence */
+    const missed = () => { if (it.miss) { try { it.miss(); } catch (e) {} } if (it.tx) { try { window.speechSynthesis.speak(utter(it.tx, 0.92)); } catch (e) {} setTimeout(done, 1400); } else done(); };
     try {
       if (it.kind === 'cb') { try { it.fn(); } catch (e) {} return done(); }
       if (it.kind === 'tts') {
@@ -595,10 +596,7 @@
         const syl = Math.max(1, (String(it.text).match(/[aeiouy]+/gi) || [1]).length);
         setTimeout(done, Math.min(2600, 420 + syl * 320));
       } else {
-        const a = new Audio(it.src);
-        AQ.cur = a;
-        a.onended = done; a.onerror = missed;
-        a.play().catch(missed);
+        AQ.cur = voicePlay(it.src, { end: done, fail: missed });
         setTimeout(done, it.max || 9000);
       }
     } catch (e) { done(); }
@@ -606,7 +604,7 @@
   function aqWord(w) {
     const t = String(w || '').trim(); if (!t) return;
     let clip = null; try { clip = wordClip(t); } catch (e) {}
-    aqPush(clip ? { kind: 'clip', src: clip, gap: 220 } : { kind: 'tts', text: t, gap: 220 });
+    aqPush(clip ? { kind: 'clip', src: clip, tx: t, gap: 220 } : { kind: 'tts', text: t, gap: 220 });
   }
   /* the recorded announcer lines are exactly the files in voice/ann/ (tests/console-clean.cjs
      holds this list to the folder). An unrecorded line is shown and never asked for. */

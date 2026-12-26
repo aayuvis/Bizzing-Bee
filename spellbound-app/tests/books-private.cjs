@@ -13,13 +13,12 @@ if (!files.length) files = fs.readdirSync(path.join(ROOT, 'books')).map((f) => '
 const vol = files.filter((f) => /^books\/(.*\.(html|pdf|jpe?g|webp|zip)|art\/|design-system\/|mkbooks|trivia-rounds)/.test(f));
 ok(!vol.length, 'no printed volume, plate, quiz bank or book generator is in the repo' + (vol.length ? ' — ' + vol.slice(0, 4).join(', ') : ` (${files.length} files read)`));
 
-/* 2. the app never opens a printed volume: the picture host is read for pictures, and only by the reader */
+/* 2. the app has nothing to do with the books repo: no shipped file names it, so it can be private. The reader's pictures
+   ship with the app (reader-art/, stamp 20261225c) */
 const js = fs.readdirSync(ROOT).filter((f) => /\.js$/.test(f)); const out = [];
-for (const f of js) { const t = read(f); if (!/SB_BOOKS_URL|bizzing-bee-books/.test(t)) continue;
-  if (!/^(app3|reader)\.js$/.test(f)) out.push(f + ' names the books site');
-  if (/window\.open\([^)]*(SB_BOOKS_URL|SITE|bizzing-bee-books)/.test(t)) out.push(f + ' opens it'); }
-ok(js.length > 60 && !out.length, 'nothing in the app opens the site the books were on' + (out.length ? ' — ' + out.join(' · ') : ''));
-ok(/const ART = SITE \+ 'art\/'/.test(read('reader.js')) && (read('reader.js').match(/\bSITE\b/g) || []).length === 2, 'the reader uses that address for pictures and for nothing else');
+for (const f of js.concat(fs.readdirSync(ROOT).filter((x) => /\.(html|css|json|webmanifest)$/.test(x)))) if (/SB_BOOKS_URL|bizzing-bee-books/.test(read(f))) out.push(f);
+ok(js.length > 60 && !out.length, 'no shipped file names the books repo or its site' + (out.length ? ' — ' + out.join(' · ') : ''));
+ok(/const ART = 'reader-art\/';/.test(read('reader.js')), 'the reader takes its pictures from the app (reader-art/)');
 
 /* 3. both deploys ship the three chapter files the reader loads, from the source, and refuse a printed volume */
 const lazy = read('boot-lazy.js').match(/books\/[a-z-]+\.js/g) || [];

@@ -7,6 +7,24 @@
    bare name and app3 never reads its names except through those three doors. The code is app3's, moved verbatim.
    The rules for adding to it are in CLAUDE.md, "Road to 4.5, P1 — the app3 split". */
 
+// Group the concepts into manageable CHAPTERS (ordered by family, then difficulty; 121 → 11 chapters).
+/* Shelves, not slices. The hub used to cut the sorted course into ten equal
+   chapters, which put a prefix family and a subject list on the same shelf and —
+   once the Advanced Pack chapters joined the same list — would have mixed free and
+   locked chapters inside one cover. Each shelf is now one real family, in teaching
+   order, and a shelf is either free or Advanced Pack, never both. */
+function conceptChapters(){ const chs=state.conceptData||[]; if(state._cchap && state._cchap._n===chs.length) return state._cchap||[];
+  const dr={easy:0,medium:1,hard:2};
+  const byFam={};
+  chs.forEach((c,i)=>{ const g=catGroup(c.category); (byFam[g]=byFam[g]||[]).push({c,i}); });
+  const out=[];
+  for(const fam of CONCEPT_FAM_ORDER){ const items=byFam[fam]; if(!items||!items.length) continue;
+    items.sort((a,b)=>{ const da=dr[a.c.difficulty]??1, db=dr[b.c.difficulty]??1; return (da-db)||(a.i-b.i); });
+    out.push({ n:out.length+1, name:fam, adv:!!ADV_FAMS[fam], items:items.map(o=>o.c) }); }
+  /* anything with an unexpected category still gets a home */
+  for(const fam of Object.keys(byFam)){ if(CONCEPT_FAM_ORDER.indexOf(fam)>=0) continue;
+    out.push({ n:out.length+1, name:fam, adv:!!ADV_FAMS[fam], items:byFam[fam].map(o=>o.c) }); }
+  out._n=chs.length; state._cchap=out; return out; }
 // light markdown: escape, then **bold** / *italic*
 function mdInline(t){ return esc(t||'').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>'); }
 // map a lesson's 5 words to full word objects (enriched from the 130k DB; etymology kept as the hook)

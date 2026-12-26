@@ -95,7 +95,7 @@
   function load() { try { return SB_STORE.getJSON('daily', {}) || {}; } catch (e) { return {}; } }
   function save(s) { try { SB_STORE.setJSON('daily', s); } catch (e) {} }
 
-  var overlay = null, answer = '', guesses = [], cur = '', over = false, won = false, kbState = {}, day = '', flipRow = -1, keyOn = false, sizeOn = false;
+  var overlay = null, answer = '', guesses = [], cur = '', over = false, won = false, kbState = {}, day = '', flipRow = -1, keyOn = false, sizeOn = false, note = null;   /* note: what the board last said, kept over a background redraw */
 
   function evalGuess(g) {
     var res = ['miss', 'miss', 'miss', 'miss', 'miss'], pool = answer.split('');
@@ -123,7 +123,7 @@
     }
     html += '</div>';
     var used = guesses.length, key = ['hit', 'near', 'miss'].map(function (k, i) { return '<span><i class="' + k + '"></i>' + KEYL[i] + '</span>'; }).join('');
-    var play = over ? doneHtml(html) : '<div class="dz-msg" id="dz-msg" data-live-prompt="">' + (used ? '' : GREET) + '</div>' + html + '<div class="dz-key" aria-hidden="true">' + key + '</div>';
+    var play = over ? doneHtml(html) : '<div class="dz-msg" id="dz-msg" data-live-prompt="">' + (note != null ? note : used ? '' : GREET) + '</div>' + html + '<div class="dz-key" aria-hidden="true">' + key + '</div>';
     overlay.innerHTML = '<div class="dz-wrap">' + SGUI.stage({ name: 'buzz', plate: 'daily', label: 'Daily Buzz', region: false, cls: over ? (won ? 'is-right' : 'sg-end') : '',
       hud: { left: SGUI.exit('Close Daily Buzz'), center: '<div class="sg-mid"><h1 class="sg-st-title">Daily Buzz</h1>' + (over ? '' : SGUI.prog(used, 6, used + (used === 1 ? ' try' : ' tries') + ' used')) + '</div>', right: '<span class="sg-st-n">' + used + '</span><span class="sg-st-t">of 6 tries</span>' },
       play: '<div class="dz-play" id="dz-body">' + play + (over ? '' : '<div class="dz-pal" aria-hidden="true">' + SGUI.hero('buzz') + '</div>') + '</div>',
@@ -203,7 +203,7 @@
     return lines.join('\n');
   }
 
-  function msg(t) { var m = overlay && overlay.querySelector('#dz-msg'); if (m && m.textContent !== t) { m.textContent = t; fit(); } try { if (t && window.SB_LIVE) SB_LIVE.say([t]); } catch (e) {} }
+  function msg(t) { note = t; var m = overlay && overlay.querySelector('#dz-msg'); if (m && m.textContent !== t) { m.textContent = t; fit(); } try { if (t && window.SB_LIVE) SB_LIVE.say([t]); } catch (e) {} }
   function flashRow() { var row = overlay.querySelector('.dz-row[data-r="' + guesses.length + '"]'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); } }
   function typeCh(ch) { if (over || cur.length >= 5) return; cur += ch; paintCur(); }
   function backCh() { if (over) return; cur = cur.slice(0, -1); paintCur(); }
@@ -245,7 +245,7 @@
     answer = todaysWord();
     var s = load(); guesses = (s.day === todayKey() && s.guesses) ? s.guesses.slice() : []; cur = '';
     over = (s.day === todayKey() && s.over) || false; won = (s.day === todayKey() && s.won) || false;
-    kbState = {}; paintKb(); day = todayKey(); flipRow = -1;
+    kbState = {}; paintKb(); day = todayKey(); flipRow = -1; note = null;
   }
   /* Draw the board into the app's #dz-host. Called after every app render while nav is 'dailybuzz';
      today's game is read from storage once a day, then lives here between renders. */

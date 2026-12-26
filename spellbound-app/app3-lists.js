@@ -108,7 +108,7 @@ const ML_HAND = { on: mlCan, can: (d) => { const K = state.wkCards; return d > 0
 function mlKeepAt(K){ const c = active(), R = ownPath(c, K.key); if(!R) return; const done = K.i >= K.ws.length; if(done) state.mlSeen = K.id;
   if(R.next.id === K.id){ if(done) ownOpen(c, K.key, K.id, 'seen'); R.P.c = done ? null : { id: K.id, k: nkey(K.ws[K.i]) }; try{ save(); }catch(e){} } }
 function mlDeal(key, id, ws){ const c = active(), R = ownPath(c, key); if(!R || !ws.length) return; ownOpen(c, key, id); const at = R.P.c && R.P.c.id === id && R.next.id === id ? ws.findIndex((w) => nkey(w) === R.P.c.k) : 0;
-  state.mlOpen = key; state.mlSeen = null; state.wkCards = { key, id, ws: ws.slice(), i: Math.max(0, at), back: false }; state.wkAsk = null; state.wkOwn = true; set({ nav: 'walk', screen: 'app' }); mlTop(); mlSay(); if(window.SB_SWIPE) SB_SWIPE.focus(); }
+  state.mlOpen = key; state.mlSeen = null; state.wkCards = { key, id, ws: ws.slice(), i: Math.max(0, at), back: false }; state.wkAsk = null; state.wkOwn = true; try{ voiceReady(ws); }catch(e){} set({ nav: 'walk', screen: 'app' }); mlTop(); mlSay(); if(window.SB_SWIPE) SB_SWIPE.focus(); }
 let _mlFresh = '';
 const ML_ART = ['word', 'story', 'sounds', 'usage', 'origin', 'hook'];
 function mlDeck(){ const c = active(), K = state.wkCards; mlCss(); if(!window.SB_SWIPE || !scrReady('scrSwipe')){ lazyNeed('scrSwipe', render); return hiveLoader('shuffling the cards…'); }

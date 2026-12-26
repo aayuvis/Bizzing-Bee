@@ -341,7 +341,11 @@ function sbsPalette(id, look){ const key = id + look; if(_sbsWorlds[key]) return
   return (_sbsWorlds[key] = P); }
 const sbsWorld = (id, look) => { const P = sbsPalette(id, look); return P ? ` data-world="${escA(id)}" style="${Object.keys(P).map((k) => '--s-' + k + ':' + P[k]).join(';')}"` : ''; };
 
-function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
+/* A WINDOW'S HEIGHT INSIDE #root'S ZOOM: Chromium draws 100dvh there times --rz, the iPhone's engine draws it plain, so dividing by --rz left a strip of
+   the world's painting under every short page. Ask the browser once (html.vh-plain). */
+function sbsVh(){ try{ const R=document.getElementById('root'), z=parseFloat(getComputedStyle(R).zoom)||1, p=document.createElement('i'); p.style.cssText='position:absolute;visibility:hidden;width:0;height:100dvh'; R.appendChild(p);
+  const r=p.getBoundingClientRect().height/innerHeight; p.remove(); document.documentElement.classList.toggle('vh-plain',z!==1&&Math.abs(r-1)<Math.abs(r-z)); }catch(e){} }
+function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
 .sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1B7C44;--s-accd:#B57900;--s-hi:#4A35B8;
   --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);--s-vh:calc(100dvh / var(--rz,1));
   position:relative;z-index:1;min-height:var(--s-vh);background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
@@ -350,7 +354,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; const st = doc
    set tight), text (400–800), spelled words (700, open spacing). Sono stays for the miss panel's letter-by-letter compare,
    where equal widths line the letters up. The easy-to-read font (Settings) wins over all three, as in the full app. */
 :root[data-font="easy"] .sbs{--s-text:var(--body)}
-.sbs *{box-sizing:border-box}
+.sbs *{box-sizing:border-box}.vh-plain .sbs{--s-vh:100dvh}
 .sbs .sbs-main{max-width:1000px;margin:0 auto;padding:20px 20px 110px}
 .sbs-page{display:flex;flex-direction:column;gap:14px}
 .sbs-h{margin:2px 0 6px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,10vw,60px);line-height:1;color:var(--s-ink)}
@@ -539,10 +543,14 @@ function sbsWarm(){ try{ if(navigator.connection && navigator.connection.saveDat
    a long word: any label whose longest word is wider than its box steps down until it fits, never under 13px (the smallest
    size anything here is set in). It runs on every draw, when the font lands and when the window turns. */
 const SBS_FIT = '.sc-word>span,.sc-name,.sbs-place b,.sbs-name b,.wk-word,.wk-h,.wk-h3,.wk-do,.wk-opt,.wk-tile,.wk-slot,.wk-soft span,.wk-soft,.wk-yes b,.wk-cap,.wk-mean,.tq-opt span,.tq-q,.tq-go,.sbs-h,.sbs-h2,.sbs-go,.sbs-btn,.sbs-page b,.sbs-page .sbs-num,.sbs-tag,.ml-w,.ml-ask,.sbs-bt span,.sbs-learn-t span,.sbs-stat span,.sbs-st span,.sbs-rt span,.sbs-tt span,.sbs-chip,.sbs-tab span,.sbs .td-chip';
+/* ONE PIXEL OVER is asked again of the letters themselves: the iPhone's engine rounds the two widths apart under #root's zoom (364 against 363), and
+   "My world" went down to 13px there, while a 21-letter word in Large text and the easy font is truly a pixel out of its chip */
+const sbsOver = (e) => { const d = e.scrollWidth - e.clientWidth; if(d !== 1) return d > 1;
+  const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.right > b.right || t.left < b.left; };
 function sbsFit(){ try{
   const over = [...document.querySelectorAll('.sbs')].flatMap((r) => [...r.querySelectorAll(SBS_FIT)]).filter((e) => { e.style.fontSize = ''; return true; })
-    .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth);
-  over.forEach((e) => { let f = parseFloat(getComputedStyle(e).fontSize); while(f > 13 && e.scrollWidth > e.clientWidth){ f = Math.max(13, f - .5); e.style.fontSize = f + 'px'; } });
+    .filter((e) => e.clientWidth > 0 && sbsOver(e));
+  over.forEach((e) => { let f = parseFloat(getComputedStyle(e).fontSize); while(f > 13 && sbsOver(e)){ f = Math.max(13, f - .5); e.style.fontSize = f + 'px'; } });
   sbsFitWord(document.querySelector('.sbs .td-in')); }catch(e){} }
 try{ document.fonts.ready.then(sbsFit); document.fonts.addEventListener('loadingdone', sbsFit); }catch(e){}
 window.addEventListener('resize', () => { if(state.simple) sbsFit(); });

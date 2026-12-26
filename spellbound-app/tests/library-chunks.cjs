@@ -138,7 +138,7 @@ ok(/fullFor\(q\)/.test(body('finderResults')) && /fullFor\(q\)/.test(body('sugge
   'the Word Finder and the header search look a word up through its own chunk (fullFor → SB_LIB.forKey)');
 for (const f of ['deploy-prod.sh', 'deploy-internal.sh']) {
   const s = read(f);
-  ok(/--exclude=\.\/words-full\.js/.test(s) && /--exclude=\.\/words-hard\.js/.test(s) && /rm -f "\$(WT|STG)"\/words-full\.js "\$(WT|STG)"\/words-hard\.js/.test(s) && /for d in app-art avatars words-full; do/.test(s),
+  ok(/--exclude=\.\/words-full\.js/.test(s) && /--exclude=\.\/words-hard\.js/.test(s) && /rm -f "\$(WT|STG)"\/words-full\.js "\$(WT|STG)"\/words-hard\.js/.test(s) && /for d in app-art avatars words-full reader-art; do/.test(s),
     `${f}: the two sources stay off the site (excluded, and any live copy deleted) and the chunk tree is counted like the art trees`);
 }
 

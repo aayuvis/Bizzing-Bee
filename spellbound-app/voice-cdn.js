@@ -50,14 +50,12 @@
        A WORD RECORDED SINCE DEC 2026 is bundled too: voice/n/<word>.mp3, listed in
        SB_WVOICE_N (voice-words.js). A few hundred clips, not the corpus. */
     var LOCAL = /^voice\/(?:[ca]\d+-\d+|ann\/[a-z0-9]+-\d+|n\/[a-z0-9-]+)\.mp3$/i;
-    var Wrapped = function (src) {
-      if (typeof src === 'string' && src.slice(0, 6) === 'voice/' && !LOCAL.test(src)) {
-        // version query busts browser + CDN caches on each voice deploy
-        // (SB_VOICE_VER is bumped in voice-review.js every rebuild round)
-        src = BASE + src + '?v=' + (window.SB_VOICE_VER || '0');
-      }
-      return src === undefined ? new Native() : new Native(src);
+    // version query busts browser + CDN caches on each voice deploy
+    // (SB_VOICE_VER is bumped in voice-review.js every rebuild round)
+    var real = window.SB_VOICE_URL = function (src) {        // where a clip really is: app3's voiceGrab fetches it by hand
+      return typeof src === 'string' && src.slice(0, 6) === 'voice/' && !LOCAL.test(src) ? BASE + src + '?v=' + (window.SB_VOICE_VER || '0') : src;
     };
+    var Wrapped = function (src) { return src === undefined ? new Native() : new Native(real(src)); };
     Wrapped.prototype = Native.prototype;
     window.Audio = Wrapped;
     window.SB_AUDIO_BASE = BASE;   // exposed for any non-constructor callers added later

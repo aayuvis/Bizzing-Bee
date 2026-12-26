@@ -500,7 +500,7 @@
   function stopAud() { try { if (_aud) { _aud.pause(); _aud = null; } } catch (e) {} }
   function speakCur(g) { const q = curQ(g); if (!q) return;
     try { if (q.kind === 'origin') { if (q.stage !== 'done') say(q.word.w); return; }
-      if (q.clip) { stopAud(); _aud = new Audio('voice/' + q.clip); _aud.play().catch(() => { try { say(q.say || q.prompt); } catch (e) {} }); return; }
+      if (q.clip) { stopAud(); _aud = voicePlay('voice/' + q.clip, { fail: () => { try { say(q.say || q.prompt); } catch (e) {} } }); return; }
       if (q.say) say(q.say); } catch (e) {} }
 
   /* ------------------------------------------------------------------ BUILD A WORD (road to 4.5, P3.16)

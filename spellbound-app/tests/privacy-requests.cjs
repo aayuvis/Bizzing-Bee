@@ -27,7 +27,6 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
 /* The named exceptions — each one is disclosed in privacy.html §5/§6. */
 const NAMED = {
   'raw.githubusercontent.com': 'word audio clips (GitHub, privacy.html §6)',
-  'aayuvis.github.io': 'the printed books\' cover art, on the books site (GitHub Pages, privacy.html §6)',
 };
 const HOST = 'bee.test';            // a hosted origin (not localhost) mapped to the local server
 const NAME = 'Zephyrine';           // a name no app string contains, so any hit is the child's

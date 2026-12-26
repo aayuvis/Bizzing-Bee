@@ -16,6 +16,8 @@
    The first screens' image bytes are held by tests/first-load.cjs (its `img` ceiling) — the same budget measured as
    a phone pays it.
      5. A REPLACED PLATE DOES NOT LINGER: both deploy scripts mirror app-art/ to the source after the copy.
+     6. TOOLS STAY HOME: neither deploy script ships tools/, and no shipped file loads from it.
+   The in-app reader's pictures (reader-art/) have their own budget in tests/reader-art.cjs.
    Proved by breaking (each put back after): a JPEG plate restored beside its WebP (1 fails); trail.js asking for
    '.jpg' again (1 and 3 fail); a panorama re-encoded at q95 (2 fails three ways: 1,419 KB, and both ratchets); an
    analogy map renamed (3 fails); the Library tiles' loading="lazy" removed (4 fails); the mirror loop taken out of
@@ -116,9 +118,16 @@ ok(!eager.length, `every plate <img> below the fold waits (loading="lazy" or dat
    gh-pages for good (24.5 MB) — both scripts mirror app-art/ (and words-full/) to the source after the copy */
 for (const f of ['deploy-prod.sh', 'deploy-internal.sh']) {
   const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
-  ok(/for d in app-art words-full; do\n\s*\[ -d "\$(WT|STG)\/\$d" \] \|\| continue[\s\S]{0,240}\[ ! -e "\$SRC\/\$d\/\$rel" \][\s\S]{0,40}rm -f "\$f"/.test(t) && t.indexOf('mirror the source') < t.indexOf('3b. Minify the copy'),
+  ok(/for d in app-art words-full reader-art; do\n\s*\[ -d "\$(WT|STG)\/\$d" \] \|\| continue[\s\S]{0,240}\[ ! -e "\$SRC\/\$d\/\$rel" \][\s\S]{0,40}rm -f "\$f"/.test(t) && t.indexOf('mirror the source') < t.indexOf('3b. Minify the copy'),
     `${f} mirrors app-art/ to the source after the copy, before minifying (a replaced plate does not stay on the site)`);
 }
+
+/* ---- 6. the build tools stay off the site ---- */
+/* tools/ is scripts and ledgers, 9.5 MB: it shipped until 25 Dec 2026 for nothing. No shipped file may fetch from it. */
+const wantsTools = Object.entries(src).filter(([, t]) => /(?:src|href)=["']\.?\/?tools\/|(?:fetch|import|need|loadScript)\(\s*['"`]\.?\/?tools\//.test(t)).map(([f]) => f);
+ok(!wantsTools.length, 'no shipped file loads anything from tools/' + some(wantsTools));
+for (const f of ['deploy-prod.sh', 'deploy-internal.sh']) { const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  ok(/--exclude=\.\/tools /.test(t) && /rm -rf "\$(WT|STG)\/tests" "\$\1\/tools"/.test(t), `${f} leaves tools/ out and takes an old copy off the site`); }
 
 console.log(fails ? `\n${fails} FAILED` : '\nthe art is WebP, in budget, shipped, and lazy where it can wait');
 process.exit(fails ? 1 : 0);
