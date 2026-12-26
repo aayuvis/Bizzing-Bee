@@ -11,7 +11,8 @@
        the same answers on the same inputs, including on a broken catalogue;
      • the wallet's earn/spend/refund/migrate/cap match, with the ONE documented Bee deviation
        (a migration line does not count toward the day's cap) held to exactly that.
-     • bizzing-feed.css is byte-identical and bizzing-feed.js (My Feed, §6a) is the drop-in line for line,
+     • bizzing-feed.js (My Feed's ranking, §6a: the swipe pile's since 25 Dec 2026, when Bee's own page and its
+       stylesheet went) is the drop-in line for line,
        ranking, ordering and drawing exactly as the original does.
    Proved by breaking: change a price in the port (rare 120 → 125) and four checks fail; change
    the feed's SPREAD (1.5 → 0.2) in the port and the line-for-line and ranking checks fail.
@@ -101,9 +102,7 @@ ok(rp[130 + CAT.length] === true && rp[131 + CAT.length] === true && rp[132 + CA
 ok(rp[133 + CAT.length] === 240 && rp[134 + CAT.length] === 0, 'refund() gives back exactly what was paid, once');
 ok(typeof P.W.refund === 'function', 'the wallet port carries refund() (added upstream after the first port)');
 
-/* ---- My Feed (FAMILY-STANDARD §6a): bizzing-feed.css byte for byte, bizzing-feed.js as a classic port ---- */
-ok(fs.readFileSync(path.join(APP, 'bizzing-feed.css'), 'utf8') === fs.readFileSync(path.join(FAM, 'bizzing-feed.css'), 'utf8'),
-  'bizzing-feed.css is byte-identical to the family drop-in');
+/* ---- My Feed (FAMILY-STANDARD §6a): bizzing-feed.js as a classic port ---- */
 {
   const oc = { console, Date, Math, JSON, Object, Array, Set, Number, String };
   vm.createContext(oc);

@@ -285,9 +285,10 @@ directly. Assign each to a named persona or they will not get tested.
 
 ## 8. Instantiation — Bizzing Bee
 
-> **Provenance.** Six personas are **ESTABLISHED**: driven end to end by
-> [`tests/ux-personas.cjs`](tests/ux-personas.cjs) at the exact viewports listed. Where
-> this file and that file disagree, **the code wins** — it is the one that runs.
+> **Provenance.** Six personas are **ESTABLISHED**: they were driven end to end by
+> `tests/ux-personas.cjs` at the exact viewports listed, until the original layout it walked
+> left the app on 25 Dec 2026 (the file is in git at `eecba3cdd`). The five-tab layout has no
+> persona walk yet.
 > **Liam** is named in `TESTING-PROTOCOL.md` §2.5 as the accessibility persona and was
 > never written down; reconstructed here from what §7 checks.
 > The remaining rows are **PROPOSED** — a starting point to accept, edit or cut. The

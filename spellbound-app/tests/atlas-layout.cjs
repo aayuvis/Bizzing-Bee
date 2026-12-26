@@ -371,6 +371,37 @@ const atlas = (pg, mode, dev) => pg.evaluate(async ([mode, dev]) => {
       await pg.close(); }
   }
 
+  /* ---- the camera stays on the stop until the board has really laid out ---- (moved here from the old Home's test, 25 Dec 2026)
+     A fresh region view asks the camera to open on the child's stop, but the clamp only trusts a panorama with its real
+     width; asked too early it gave up, and the next render (a lazy file landing, a toast) passed no home at all: the board
+     sat at its west end with the stop and its card off screen, on a loaded machine about one phone landing in five. Here the
+     board is held narrow for the first clamp, then let go with a render: the stop must still end up on screen. */
+  {
+    const FAR = { name: 'Kofi', age: 10, ageBand: '8-10', avatar: 'panda', theme: 'spellbound', coins: 10, lists: { journey: { xp: 40 } }, activeList: 'journey',
+      trail: { lap: 1, done: {}, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} } };
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(k => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] })); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, FAR);
+    const pg = await ctx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('file://' + SRC + '/index.html'); await pg.waitForTimeout(2500);
+    await pg.evaluate(() => new Promise(r => SB_LAZY.need('atlas', r)));
+    /* fifty-two stops and checkpoints walked: the Storm of Elements, well east on its panorama */
+    await pg.evaluate(() => { const c = active(), T = SB_TRAIL, per = T.rules.checkpointEvery || 4; let k = 0;
+      for (const act of T.honey.acts) { let n = 0; for (const id of act.units) { const u = T.honey.units.find(x => x.id === id); if (!(u.laps || [u.lap || 1]).includes(1)) continue;
+        if (k++ < 52) c.trail.done[id] = { 1: 90 }; if (++n % per === 0 && k++ < 52) c.trail.chk['1:' + act.id + ':' + n] = 90; } }
+      save(); app.trailAct('honey|' + SB_NEXT_STEP().actId); }); await pg.waitForTimeout(1500);   // the panorama is in the cache
+    await pg.evaluate(() => app.simpleTab('learn')); await pg.waitForTimeout(400);
+    await pg.addStyleTag({ content: '#sb-pan>.atlas-board{width:100px!important;min-width:0!important}' });
+    const held = await pg.evaluate(async () => { app.trailAct('honey|' + SB_NEXT_STEP().actId); await new Promise(r => setTimeout(r, 500)); const bd = document.querySelector('#sb-pan>.atlas-board'); return bd ? Math.round(bd.getBoundingClientRect().width) : 0; });
+    await pg.evaluate(() => { document.querySelectorAll('style').forEach(t => { if (/width:100px!important/.test(t.textContent)) t.remove(); }); render(); });
+    await pg.waitForTimeout(1200);
+    const cam = await pg.evaluate(() => { const ns = SB_NEXT_STEP(), on = document.querySelector('.atlas-stop.on') || document.querySelector('.atlas-stop[aria-label="Stop ' + ns.stop + ' of ' + ns.stops + '"]'), pan = document.getElementById('sb-pan');
+      const r = on && on.getBoundingClientRect(), w = pan && pan.getBoundingClientRect(); return { act: ns.actId, on: on && on.getAttribute('aria-label'), want: 'Stop ' + ns.stop + ' of ' + ns.stops, scroll: pan ? Math.round(pan.scrollLeft) : -1,
+        seen: !!(r && w && r.left >= w.left - 1 && r.right <= w.right + 1 && r.left >= 0 && r.right <= innerWidth) }; });
+    ok(held > 0 && held < 200 && cam.seen && cam.on === cam.want, `the camera homes on her stop once the board has really laid out, through a render (${cam.act}: ${cam.on}, wanted ${cam.want}; panned ${cam.scroll}px; board first held at ${held}px)`);
+    ok(!errs.length, 'the camera: no page errors ' + errs.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+
   await b.close();
   console.log(fails ? `\n${fails} FAILED\n` : '\nall good\n');
   process.exit(fails ? 1 : 0);

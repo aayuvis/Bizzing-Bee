@@ -33,7 +33,7 @@ const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', a
     const ctx = await b.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: !!vp.m, hasTouch: !!vp.m });
     await ctx.addInitScript(([ks, o]) => { try { if (localStorage.getItem('t_seed')) return; if (o.kept) { for (const x in o.kept) localStorage.setItem(x, o.kept[x]); return; }
       localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: o.theme || 'spellbound', mode: o.mode || 'light', pin: '1234', tz: o.size || 'normal', af: o.font || 'std', activeIdx: 0, children: ks }));
-      localStorage.setItem('sb_simple', '1'); localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
+      localStorage.setItem('t_seed', '1'); } catch (e) {} }, [kids, o]);
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto(URL + (o.hash || ''));
     await until(pg, () => typeof app === 'object' && !!document.querySelector('.sbs-page'), null, 25000);
     await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' + (o.font === 'easy' ? EASY : '') });
@@ -60,7 +60,7 @@ const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', a
   for (const vp of [{ w: 390, h: 844, m: 1 }, { w: 1280, h: 800 }]) { const tag = vp.m ? 'phone' : 'desk'; const { ctx, pg } = await open([KID()], vp); await pg.evaluate(() => app.simpleTab('me'));
     const tiles = await pg.evaluate(() => ({ ids: [...document.querySelectorAll('.sbs-world')].map((e) => e.dataset.arg).sort().join(), all: THEMES.map((t) => t.id).sort().join(), on: [...document.querySelectorAll('.sbs-world[aria-pressed="true"]')].map((e) => e.dataset.arg).join(), shop: [...document.querySelectorAll('.sbs-world.locked')].map((e) => e.innerText.replace(/\s+/g, ' ')), money: /\d+\s*(coins?|\$)|\$/.test((document.querySelector('[data-shelf="worlds"]') || {}).innerText || '') }));
     ok(tiles.ids === tiles.all && tiles.on === 'spellbound' && tiles.shop.length > 0 && tiles.shop.every((t) => /In the Shop/.test(t)) && !tiles.money, `${tag}: Me shows every world, the one worn marked, ${tiles.shop.length} in the Shop, and no price`);
-    const press = async (sel) => { await pg.locator(sel).scrollIntoViewIfNeeded(); if (vp.m) { await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); const r = await pg.locator(sel).boundingBox(); await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); } else { await pg.locator(sel).focus(); await pg.keyboard.press('Enter'); } };
+    const press = async (sel) => { await pg.waitForSelector(sel); if (vp.m) { await pg.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel); const r = await pg.locator(sel).boundingBox(); await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); } else await pg.locator(sel).press('Enter'); };
     const bg = () => pg.evaluate(() => getComputedStyle(document.querySelector('.sbs')).backgroundColor), was = await bg(); await press('.sbs-world[data-arg="science"]'); await until(pg, () => state.theme === 'science', null, 5000); const now = await bg();
     ok(now !== was && await pg.evaluate(() => document.querySelector('.sbs').dataset.world === 'science' && document.querySelector('.sbs-world.on').dataset.arg === 'science'), `${tag}: an open world recolours the page at the ${vp.m ? 'tap' : 'key'} (${was} → ${now})`);
     const all = []; for (const t of ['today', 'learn', 'review', 'explore']) { await pg.evaluate((t) => app.simpleTab(t), t); all.push(await bg()); } await pg.evaluate(() => app.simpleTab('today')); const top = await pg.evaluate(() => { const e = document.querySelector('.sbs-page').firstElementChild; return { t: e.innerText.trim(), img: e.tagName === 'IMG' || !!e.querySelector('img') }; });
@@ -70,7 +70,7 @@ const KID = (extra) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', a
     const shop = await pg.evaluate(() => ({ nav: state.nav, theme: state.theme, coins: active().coins, hash: location.hash })); ok(/shop/.test(shop.nav + shop.hash) && shop.theme === 'science' && shop.coins === coins, `${tag}: a closed world opens the Shop and spends nothing (${shop.hash}, ${shop.coins} coins)`);
     await pg.evaluate(() => app.simpleBack()); const kept = await pg.evaluate(() => Object.assign({}, localStorage)); await ctx.close();
     const n = await open([], vp, { kept }); ok(await n.pg.evaluate(() => state.theme === 'science' && document.querySelector('.sbs').dataset.world === 'science'), `${tag}: and it is there at the next visit`);
-    await n.pg.evaluate(() => app.openOriginal()); await until(n.pg, () => !document.querySelector('.sbs'), null, 8000); ok(await n.pg.evaluate(() => state.theme === 'science'), `${tag}: the full app wears the same world`); await n.ctx.close(); }
+    await n.pg.evaluate(() => app.openLore()); await until(n.pg, () => !!document.querySelector('.sg-hub-tile'), null, 20000); ok(await n.pg.evaluate(() => state.theme === 'science'), `${tag}: a game's own screen is in the same world`); await n.ctx.close(); }
 
   /* what was bought is worn on the child's card here too: the card's own drawing, read from the app's own rows */
   { const { ctx, pg } = await open([KID()], { w: 390, h: 844, m: 1 }); await pg.evaluate(() => app.simpleTab('me')); await pg.waitForTimeout(400);

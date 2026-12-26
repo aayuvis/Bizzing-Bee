@@ -84,7 +84,7 @@ files.forEach((f) => { code[f] = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replac
 { const b = {}; for (const [id, s, o] of [['band3', 2, 3], ['band5', 4, 5], ['band7', 5, 7], ['band9', 6, 9]]) b[id] = new RegExp("id:'" + id + "'[^\\n]*done:proven\\(" + s + ',' + o + '\\)').test(app3); ok(Object.values(b).every(Boolean) && /const proven=\(s,old\)=>\(c\.proven\|\|0\)>=s\|\|\(c\.band\|\|0\)>=old/.test(app3), 'the four medals are won on steps 2, 4, 5 and 6, and the old band that won one still does'); }
 
 /* ---- wiring ---- */
-{ const bl = read('boot-lazy.js'), miss = ['themes', 'lists', 'coach', 'atlas', 'advanced', 'forge', 'arcade', 'gym', 'mockbee', 'scrLib', 'scrGym', 'scrGrown', 'feed'].filter((g) => !new RegExp("^\\s+" + g + ": \\[[^\\]]*'wordband'", 'm').test(bl)); ok(!miss.length, 'every group that cuts words by step brings the step file' + some(miss)); }
+{ const bl = read('boot-lazy.js'), miss = ['themes', 'lists', 'coach', 'atlas', 'advanced', 'arcade', 'gym', 'mockbee', 'scrLib', 'scrGym', 'scrGrown', 'feed'].filter((g) => !new RegExp("^\\s+" + g + ": \\[[^\\]]*'wordband'", 'm').test(bl)); ok(!miss.length, 'every group that cuts words by step brings the step file' + some(miss)); }
 
 { const i = app3.indexOf('function nwPool('), d = app3.slice(i, app3.indexOf('\n/* the same word for every child', i)); ok(/if\(out\.length<60\) try\{ if\(!SB_LAZY\.ready\('words2'\)\) SB_LAZY\.need\('words2'\)/.test(d) && /g\.phase === 'empty' && !g\.more && W\.SB_LAZY && !SB_LAZY\.ready\('words2'\)/.test(read('lore.js')), 'a level that is thin before the library lands sends for it, and Word Lore waits (run: tests/lore-hubs.cjs)'); }
 

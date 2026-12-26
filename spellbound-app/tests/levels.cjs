@@ -68,8 +68,8 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
     /* hub default */
     L.set('lore', 'champ'); o.hub = [L.get('lore/roots'), L.get('lore/clock')]; L.set('lore/roots', 'easy'); o.hub.push(L.get('lore/roots'), L.get('lore/clock'));
     /* offer up */
-    L.set('wordForge', 'medium'); const u1 = L.after('wordForge', 85), u2 = L.after('wordForge', 90);
-    o.offer = [u1.offerUp, u2.offerUp]; o.upBtn = L.upButton('wordForge', u2);
+    L.set('honeycombRun', 'medium'); const u1 = L.after('honeycombRun', 85), u2 = L.after('honeycombRun', 90);
+    o.offer = [u1.offerUp, u2.offerUp]; o.upBtn = L.upButton('honeycombRun', u2);
     L.set('dailyBee', 'champ'); L.after('dailyBee', 90); o.champ = L.after('dailyBee', 95).offerUp;
     L.OFFER_UP = false; L.set('mockbee', 'easy'); L.after('mockbee', 90); o.off = L.after('mockbee', 90).offerUp; L.OFFER_UP = true;
     /* the chip */
@@ -87,7 +87,7 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   ok(r.stick === 'hard', `a hand-set level sticks through renders and other games' rounds (${r.stick})`);
   ok(r.autoIs === 'medium' && r.autoDrop === 'easy↓', `Auto drops from the level it stands for (Auto = ${r.autoIs} → ${r.autoDrop})`);
   ok(r.hub.join() === 'champ,champ,easy,champ', `a hub's level is its modes' default until a mode has its own (${r.hub.join(', ')})`);
-  ok(r.offer[0] === null && r.offer[1] === 'hard' && /data-act="levelUp"[^>]*data-arg="wordForge\|hard"[^>]*>Ready for Hard\?</.test(r.upBtn), `two rounds at 80%+ offer the next level as a tap: "${r.upBtn.replace(/<[^>]+>/g, '')}"`);
+  ok(r.offer[0] === null && r.offer[1] === 'hard' && /data-act="levelUp"[^>]*data-arg="honeycombRun\|hard"[^>]*>Ready for Hard\?</.test(r.upBtn), `two rounds at 80%+ offer the next level as a tap: "${r.upBtn.replace(/<[^>]+>/g, '')}"`);
   ok(r.champ === null && r.off === null, 'no offer above Champ, and none with OFFER_UP switched off');
   ok(r.chip.tag === 'BUTTON' && r.chip.act === 'levelChip' && r.chip.arg === 'mockbee' && /^Word level for Mock Spelling Bee: Easy\. Tap for Medium$/.test(r.chip.label) && r.chip.text === 'Easy ▾', `the chip is a labelled button (${r.chip.label})`);
   ok(r.stepped === 'medium', `tapping it steps the level (Easy → ${r.stepped})`);

@@ -21,7 +21,7 @@ const { scan, chain } = require('./lib/js-scan.cjs');
 const ROOT = process.env.SB_ROOT || path.resolve(__dirname, '..');
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
-const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|trivia-icons|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|game-art|kid-safe|word-|saga-art)/;
+const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|kid-safe|word-|saga-art)/;
 /* presentation-only randomness that sits inside one of those paths, each with its reason (none today) */
 const ALLOW = {};
 const GRADE = /^(grade|judge|check|submit|answer|score|verdict)|(Grade|Answer|Submit|Judge|Verdict)/;

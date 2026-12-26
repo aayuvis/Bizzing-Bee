@@ -10,7 +10,7 @@
    3. Quotes need a source. None of the library's ~5,000 had one, and sourcing them honestly is
       research, not a find-and-replace — so this is a RATCHET: the count of unsourced quotes may
       only fall. Add a `src` or remove a quote and lower UNSOURCED_MAX in the same commit.
-   4. No trivia question asks about a saying credited to a whole people.
+   4. No question of Word Lore's bank credits a saying to a whole people, and the bank's index counts right.
    Run: node tests/data-lint.cjs                                                              */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
@@ -98,12 +98,12 @@ const unsourced = Q.filter(q => !q.src).length;
 ok(unsourced <= UNSOURCED_MAX, `unsourced quotations may only fall — ${unsourced} (ceiling ${UNSOURCED_MAX})`);
 if (unsourced < UNSOURCED_MAX - 25) console.log(`  NOTE unsourced is ${unsourced}: lower UNSOURCED_MAX to lock in the gain`);
 
-/* ---- 4. trivia ---- */
+/* ---- 4. Word Lore's question bank ---- */
 const items = []; ctx.SB_TRIVIA = { _add: (lv, a) => a.forEach(x => items.push(x)) };
 for (let i = 1; i <= 5; i++) run('trivia-q' + i + '.js');
-const CITE = /\b(native american|chief seattle|cherokee|hopi|lakota|sioux|apache|dakota|cheyenne|arapaho|indigenous|aboriginal)\b|\b(african|latin american|middle eastern) proverb/i;
-const tb = items.filter(x => x.th === 'quotes' && CITE.test(x.q + ' ' + x.c.join(' ') + ' ' + x.f));
-ok(items.length > 30000 && tb.length === 0, `no trivia question asks about a saying credited to a whole people — ${tb.length}` + (tb.length ? ': ' + tb.map(x => x.id).join(' ') : ''));
+const CITE = /\b(native american|chief seattle|cherokee|hopi|lakota|sioux|apache|dakota|cheyenne|arapaho|indigenous|aboriginal)('s)? (proverb|saying)\b|\bchief seattle\b|\b(african|latin american|middle eastern) proverb/i;
+const tb = items.filter(x => CITE.test(x.q + ' ' + x.c.join(' ') + ' ' + x.f));
+ok(items.length > 8500 && tb.length === 0, `no question credits a saying to a whole people — ${tb.length}` + (tb.length ? ': ' + tb.map(x => x.id).join(' ') : ''));
 /* the index the app reads must agree with the shards it describes */
 run('trivia-data.js');
 const by = {}; items.forEach(x => { by[x.lv] = (by[x.lv] || 0) + 1; });

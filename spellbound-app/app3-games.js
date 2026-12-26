@@ -1,5 +1,5 @@
 "use strict";
-/* app3-games.js — the classic in-app games under the Play tab (viewGames, the typed games, the duel, magic squares…) and the thin Gym / Daily / Forge / Daily Buzz screens.
+/* app3-games.js — the classic in-app games under the Play tab (viewGames, the typed games, the duel, magic squares…) and the thin Gym / Daily Bee screens.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrGames`, its group carries app3-shared.js and the boot word tier) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -59,15 +59,8 @@ function diffSlice(pool){ return SB_BAND.pick(null,pool,0,{level:active().gameDi
 function viewDaily(){
   return `<div id="db-host" class="db-host" role="region" aria-label="Today's Daily Bee">${window.SB_DAILY?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
 }
-/* DAILY BUZZ: the 4 Oct game (restored 5 Oct 2026), its own card and its own game, on the kit's stage in the games' look since
-   24 Dec 2026. The stage is daily-buzz.js's, mounted into #dz-host by render(); the loader stands until the lazy file lands. */
-function viewDailyBuzz(){
-  return `<div id="dz-host" class="dz-host" role="region" aria-label="Today's Daily Buzz">${window.SB_DAILY_BUZZ?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
-}
-/* WORD FORGE, IN THE SHELL: the stage is forge.js's, mounted into #fg-host by render(). */
-function viewForge(){ return `<div id="fg-host" class="fg-host" role="region" aria-label="Word Forge"></div>`; }
 function viewGym(){ return `<div class="sb-gympage"><div id="gym-host" class="gym-host" role="region" aria-label="${escA(hubName('gym'))}">${window.SB_GYM?'':hiveLoader('opening the gym…')}</div></div>`; }
-function viewGames(){ const g=state.game; if(!g) return gamesHub();
+function viewGames(){ const g=state.game; if(!g) return '';   /* no game on: Explore's shelf (viewApp) */
   if(g.type==='duel') return duelView();
   if(g.type==='magic') return magicView();
   if(g.type==='beat' && g.phase==='mode') return beatModePicker();
@@ -75,7 +68,7 @@ function viewGames(){ const g=state.game; if(!g) return gamesHub();
   if(g.qs) return (g.status==='done')?mcDone():mcGame();
   return (g.status==='done'||g.status==='won'||g.status==='lost')?typedDone():typedGame(); }
 function gamePickerShell(title,sub,cards){ return `<div style="max-width:620px;margin:0 auto;animation:sb-rise .3s ease both">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${backPill('exitGame','Arcade',null)}<span style="font-family:var(--display);font-weight:800;font-size:20px">${esc(title)}</span></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${backPill('exitGame','Explore',null)}<span style="font-family:var(--display);font-weight:800;font-size:20px">${esc(title)}</span></div>
     <p style="margin:0 0 16px;color:var(--muted);font-size:13px">${sub}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">${cards}</div></div>`; }
 function pickerCard(act,arg,c,ic,name,desc){ return `<button data-act="${act}" data-arg="${arg}" style="text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 16px 15px;box-shadow:var(--sh-rest);display:flex;flex-direction:column;gap:7px">
@@ -85,7 +78,6 @@ function pickerCard(act,arg,c,ic,name,desc){ return `<button data-act="${act}" d
 function beatModePicker(){ return gamePickerShell('Beat the Buzzer','Pick how you want to play.',
   pickerCard('beatStart','sprint','#FF5FA2','target','60-Second Sprint','Spell as many as you can before the clock runs out.')+
   pickerCard('beatStart','warmup','#E0922E','flame','10-Word Warm-Up','A relaxed, untimed round of ten mixed words — your daily warm-up.')+
-  pickerCard('openChallenge','journey','#7C5CFF','trophy','Stage Challenge','Beat the clock or a set number — pass your Stage to test out.')+
   pickerCard('playGame','duel','#C43D5A','swords','Spelling Duel','Pass the device — same 10 words, two spellers. Who takes the crown?')+
   ''); }
 function wordQuizPicker(){ return gamePickerShell('Word Quiz','Choose a round — each is 10 questions.',
@@ -94,7 +86,7 @@ function wordQuizPicker(){ return gamePickerShell('Word Quiz','Choose a round �
   ''); }
 /* ---- Spelling Duel: pass-the-device, same 10 words, two spellers ---- */
 function duelView(){ const S=state; const g=S.game; const shell=(inner)=>`<div style="max-width:560px;margin:0 auto;animation:sb-rise .3s ease both">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">${backPill('exitGame','Arcade',null)}<span style="font-family:var(--display);font-weight:800;font-size:20px">Spelling Duel</span></div>${inner}</div>`;
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">${backPill('exitGame','Explore',null)}<span style="font-family:var(--display);font-weight:800;font-size:20px">Spelling Duel</span></div>${inner}</div>`;
   if(g.phase==='setup') return shell(`<div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--sh-rest);text-align:center">
       <div style="width:84px;height:92px;margin:0 auto 10px">${mascotSVG('excited')}</div>
       <div style="font-family:var(--display);font-weight:800;font-size:24px;margin-bottom:6px">${esc(g.p[0].name)} vs …</div>
@@ -112,7 +104,7 @@ function duelView(){ const S=state; const g=S.game; const shell=(inner)=>`<div s
       <div style="font-family:var(--display);font-weight:800;font-size:28px;margin-bottom:10px">${tie?'It\'s a tie!':esc(win.name)+' wins! 🏆'}</div>
       <div style="display:flex;justify-content:center;gap:22px;margin-bottom:16px">${[a,b].map(pp=>`<div><div style="font-family:var(--display);font-weight:800;font-size:36px;line-height:1;color:${pp===win&&!tie?'var(--treasure-deep,#8A5B00)':'var(--ink,var(--text))'}">${pp.right}</div><div style="font-size:13px;color:var(--muted);font-weight:650">${esc(pp.name)}</div></div>`).join('')}</div>
       <p style="font-size:13px;color:var(--muted);margin:0 0 16px">${tie?'Both':'Winner'} earned ${tie?'8':'12'} 🪙 · rematch with fresh words any time.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-act="playGame" data-arg="duel" style="padding:13px 22px;border-radius:10px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:14px;box-shadow:var(--edge)">Rematch →</button><button data-act="exitGame" style="padding:13px 22px;border-radius:10px;background:var(--surface2);color:var(--text);font-weight:800;font-size:14px">Back to Arcade</button></div></div>`); }
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-act="playGame" data-arg="duel" style="padding:13px 22px;border-radius:10px;background:var(--action,var(--accent));color:var(--action-ink,#fff);font-weight:800;font-size:14px;box-shadow:var(--edge)">Rematch →</button><button data-act="exitGame" style="padding:13px 22px;border-radius:10px;background:var(--surface2);color:var(--text);font-weight:800;font-size:14px">Back to Explore</button></div></div>`); }
   const pl=g.p[g.turn]; const w=g.list[g.i];
   return shell(`<div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:clamp(22px,5vw,30px);box-shadow:var(--sh-rest);text-align:center">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:800;font-size:14px;color:var(--action,var(--accent))">${esc(pl.name)}'s turn</span><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)">${g.i+1}/10 · ✓ ${pl.right}</span></div>
@@ -122,7 +114,7 @@ function duelView(){ const S=state; const g=S.game; const shell=(inner)=>`<div s
 }
 /* ---- Magic Squares view: board → 5-question cell → result (+ line celebrations) ---- */
 function magicView(){ const g=state.game; const S=state;
-  const head=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">${backPill('exitGame','Arcade',null)}<span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:20px;margin-left:4px">${iconSVG('palette',21)} Magic Squares</span><span style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900;font-size:13px">${coinIc(14)} +${g.coins}</span></div>`;
+  const head=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">${backPill('exitGame','Explore',null)}<span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:20px;margin-left:4px">${iconSVG('palette',21)} Magic Squares</span><span style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900;font-size:13px">${coinIc(14)} +${g.coins}</span></div>`;
   if(g.status==='board'){
     const tiles=g.board.map((cell,i)=>{ const cl=magicClusterOf(cell);
       const doneBG=`${themeCoverBG(cl)};color:#fff`;
@@ -176,60 +168,6 @@ function magicView(){ const g=state.game; const S=state;
       ? `<button data-act="magicNew" style="flex:1;padding:13px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Round ${(g.round||1)+1} — 9 new cells →</button><button data-act="exitGame" style="padding:13px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:15px">Done</button>`
       : `<button data-act="magicBoard" style="flex:1;padding:13px;border-radius:14px;background:${r.win?'var(--accent)':'var(--surface2)'};color:${r.win?'#fff':'var(--text)'};font-weight:800;font-size:15px;${r.win?'box-shadow:var(--edge)':'border:1px solid var(--line)'}">Back to the board</button>`}</div>
   </div>`; }
-/* the drawn face of a wide card with no painting: the two bees' avatars, a game's glyph */
-function playCardFace(o,av,ga){ const A=PLAY_ART[o.k]||{};
-  if((o.k==='mockbee'||o.k==='mockAnalogy')&&window.SB_AVATAR){ try{ const want=o.k==='mockbee'?'goldlegend':'scopey'; const hid=SB_AVATARS.byId[want]?want:((SB_AVATARS.list[o.k==='mockbee'?0:1]||{}).id); const h=SB_AVATAR(hid,av,{dark:true}); if(h) return h; }catch(e){} }
-  return A.game?gameArtSVG(A.game,ga):''; }
-const PLAY_DOORS = [['compete','Compete'],['train','Train'],['play','Play']];
-function gamesHub(){ const c=active();
-  const shown=playCardsShown();
-  const card=(o,span)=>{ const A=PLAY_ART[o.k]||{}; const name=playCardName(o.k); const live=playCardLive(o);
-    const promise=(PLAY_TEXT[o.k]&&PLAY_TEXT[o.k].p)||(((window.SB_ARCADE_GAMES||[]).find(x=>x.k===o.k)||{}).blurb)||'';
-    const best=live?playCardBest(o,c):''; const pic=playCardPicture(o,span>1);
-    const chip=o.nolevel?'':SB_LEVEL.chip(o.k,name);   // Daily Buzz has no level: a chip there would step nothing
-    const go=live?(A.cta||'Play'):'Coming';
-    if(span>1){   /* a flagship: the large painted tile */
-      const art=pic?'':playCardFace(o,116,96);
-      return `<div class="pl-card pl-big" data-card="${o.k}" style="grid-column:${span>=4?'1 / -1':'span 2'}">
-        <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-hero${live?'':' pl-coming'}">
-          <span aria-hidden="true" style="position:absolute;inset:0;background:${A.grad||'var(--accent)'}"></span>
-          ${pic?`<span aria-hidden="true" class="arc-hero-img" style="background-image:url('${pic}')"></span>`:''}
-          ${art?`<span class="arc-hero-art">${art}</span>`:''}
-          <span class="arc-hero-in">
-            <span class="arc-tag" style="color:#FFD98A;background:rgba(255,194,61,.14);border:1px solid rgba(255,194,61,.35)">${iconSVG(o.door==='compete'?'trophy':'joystick',12,2.4)} ${esc(live?o.tag:'Coming')}</span>
-            <span class="arc-hero-title" style="display:block">${esc(name)}</span>
-            <span class="arc-hero-blurb" style="display:block">${esc(promise)}</span>
-            <span class="arc-hero-cta"><span class="arc-hero-go">${esc(go)}${live?' →':''}</span>${best?`<span class="arc-hero-sub">${esc(best)}</span>`:''}</span>
-          </span></button>
-        <span class="pl-chip">${chip}</span></div>`; }
-    const top=`url('${pic}') center/cover`;
-    return `<div class="arc-tile pl-card" data-card="${o.k}"${span>1?` style="grid-column:span ${span}"`:''}>
-      <button data-act="playCard" data-arg="${escA(o.k)}" class="arc-tile-play${live?'':' pl-coming'}">
-        <span class="arc-tile-top" style="background:${top}"><span class="arc-badge">${esc(live?o.tag:'Coming')}</span></span>
-        <span class="arc-tile-body">
-          <span class="arc-tile-title" style="display:block">${esc(name)}</span>
-          <span class="arc-tile-blurb" style="display:block">${esc(promise)}</span>
-          <span class="arc-tile-foot"><span class="arc-cta" style="background:${live?'var(--accent)':'var(--muted)'}">${live?iconSVG('joystick',14)+' Play':'Coming soon'}</span>${best?`<span class="arc-stat">${esc(best)}</span>`:''}</span>
-        </span></button>
-      ${chip}
-    </div>`; };
-  /* spans that fill every row: full = the row, big = two, small = one; bigs first, and a door that
-     would leave a hole widens its last small cards (4 columns; 2 below 720px — a big is a phone row) */
-  const doorHTML=([id,label])=>{ const cards=shown.filter(x=>x.door===id); if(!cards.length) return '';
-    let items=cards.map(x=>({x,span:x.size==='full'?4:x.size==='big'?2:1}));
-    items=items.filter(i=>i.span===4).concat(items.filter(i=>i.span===2),items.filter(i=>i.span===1));
-    let tot=items.reduce((t,i)=>t+i.span,0);
-    for(let j=items.length-1;j>=0&&tot%4;j--){ if(items[j].span===1){ items[j].span=2; tot++; } }
-    for(let j=items.length-1;j>=0&&tot%4;j--){ if(items[j].span===2){ items[j].span=4; tot+=2; } }
-    items=items.filter(i=>i.span===4).concat(items.filter(i=>i.span===2),items.filter(i=>i.span===1));
-    return `<section class="pl-door" data-door="${id}" aria-label="${escA(label)}">
-      <h2 class="pl-door-h">${esc(label)}</h2>
-      <div class="pl-grid">${items.map(i=>card(i.x,i.span)).join('')}</div></section>`; };
-  return `<div style="max-width:860px;margin:0 auto">
-    ${tabHead('Bizzy&rsquo;s Great Spelling Arcade',{icon:arcadeLogoSVG(34),right:coinChip()})}
-    ${PLAY_DOORS.map(doorHTML).join('')}
-  </div>`;
-}
 function gameReveal(g){ const rw=(g&&g.rw)||[]; if(!rw.length) return '';
   const right=rw.filter(x=>x.ok), wrong=rw.filter(x=>!x.ok); const idx=wordIndex();
   const chip=(w,ok)=>`<button data-act="say" data-arg="${escA(w)}" style="font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;background:${ok?'var(--mastered-tint,#E1F4E8)':'var(--fix-tint,#FBE9E7)'};color:${ok?'var(--mastered,#178A4C)':'var(--fix,#C4453C)'}">${esc(w)}</button>`;
@@ -257,7 +195,7 @@ function typedDone(){ const S=state; const g=S.game; let title,big,sub;
       <div style="display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900;font-size:15px">${coinIc(15)} +${g.bonus||0} coins earned</div>
       ${gameReveal(g)}
     </div>
-    <div style="display:flex;gap:10px;justify-content:center">${backPill('exitGame','Arcade',null)}<button data-act="gReplay" style="padding:13px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Play again →</button></div>
+    <div style="display:flex;gap:10px;justify-content:center">${backPill('exitGame','Explore',null)}<button data-act="gReplay" style="padding:13px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Play again →</button></div>
   </div>`; }
 function mcGame(){ const S=state; const g=S.game; const q=g.qs[g.i]; const mono=q.kind==='spell';
   /* the key hint is chrome, and chrome must not say the word being asked ("which word means to do or say
@@ -296,7 +234,7 @@ function mcDone(){ const g=state.game; const pct=Math.round(g.right/(g.qs.length
       <div style="display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-weight:900;font-size:15px">${coinIc(15)} +${g.bonus||0} coins earned</div>
       ${gameReveal(g)}
     </div>
-    <div style="display:flex;gap:10px;justify-content:center">${backPill('exitGame','Arcade',null)}<button data-act="gReplay" style="padding:13px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Play again →</button></div>
+    <div style="display:flex;gap:10px;justify-content:center">${backPill('exitGame','Explore',null)}<button data-act="gReplay" style="padding:13px 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Play again →</button></div>
   </div>`; }
 
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrGames) */

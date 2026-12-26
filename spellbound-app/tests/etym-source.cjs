@@ -1,16 +1,15 @@
 /* AN ORIGIN NAMES ITS SOURCE DICTIONARY — ONLY WHERE THE DATA NAMES ONE (road to 4.5, P3.31; rubric Z1).   @check
 
-   Of the app's etymology, only Word Forge's table (forge-data.js, generated from cited sources) names a dictionary:
-   each row cites the entry it was checked against (`src.entry`), and the table names the dictionary
-   (`sources.etymology`). app3's etymSource / etymSrcHTML read exactly that, so this holds, in node, from the shipped
+   Of the app's etymology, only etym-src.js names a dictionary: each of its words cites the entry it was checked against
+   (the word parts checked for Word Forge, retired 25 Dec 2026 — the citations stayed), and the file names the dictionary. app3's etymSource / etymSrcHTML read exactly that, so this holds, in node, from the shipped
    source run beside the shipped table:
      · every cited row's word gets a source line naming the TABLE's dictionary (not a name typed in app3 — the test
        renames it in the data and the card follows), the row's own entry, and the facts the row took from it;
      · a word with no cited row — and the library's words outside the table — get NO source line: nothing invented;
      · before the table has landed a card names nothing (and asks for it), never a guess;
-     · the line is wired where a child meets an origin: the word card, the set deck and My Feed's origin cards.
+     · the line is wired where a child meets an origin: the word card, the set deck and the swipe pile's origin cards.
    Proved by breaking: a fallback dictionary name typed into etymSrcHTML → "names none" fails; the name read from a
-   constant instead of the data → "the table's own dictionary" fails; the feed's wiring removed → "wired" fails.
+   constant instead of the data → "the table's own dictionary" fails; the pile's wiring removed → "wired" fails.
    Run: node tests/etym-source.cjs                                                                          */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -29,14 +28,14 @@ vm.runInContext(line(/^const nkey = .*$/m) + '\n' + line(/^const esc = .*$/m) + 
 const E = ctx.__E;
 
 /* before the table lands: nothing, and it is asked for */
-ok(E.etymSrcHTML('audible') === '' && asked.includes('forgeData'), 'before the table lands a card names nothing, and asks for the table (forgeData)');
+ok(E.etymSrcHTML('audible') === '' && asked.includes('etymSrc'), 'before the table lands a card names nothing, and asks for the table (etymSrc)');
 
-vm.runInContext(read('forge-data.js'), ctx);
-const F = ctx.SB_FORGE, cited = F.rows.filter((r) => r.src && r.src.entry);
-const dict = String(F.sources.etymology).split(' — ')[0].trim();
-ok(cited.length >= 100, `Word Forge's table cites ${cited.length} words, each against its own entry`);
+vm.runInContext(read('etym-src.js'), ctx);
+const F = ctx.SB_ETYM_SRC, cited = Object.keys(F.w).map((w) => ({ w, from: F.w[w][1], entry: F.base + F.w[w][0] }));
+const dict = F.name;
+ok(cited.length >= 149, `the table cites ${cited.length} words, each against its own entry`);
 const bad = cited.filter((r) => { const h = E.etymSrcHTML(r.w), s = E.etymSource(r.w);
-  return !s || s.name !== dict || s.entry !== r.src.entry || !h.includes(dict) || !h.includes(r.src.entry.replace(/^https?:\/\/(www\.)?/, '')) || (r.origin && !h.includes(r.origin)); });
+  return !s || s.name !== dict || s.entry !== r.entry || !h.includes(dict) || !h.includes(r.entry.replace(/^https?:\/\/(www\.)?/, '')) || (r.from && !h.includes(r.from)); });
 ok(!bad.length, `every cited word's card names ${dict}, its own entry and the row's origin (${cited.length - bad.length}/${cited.length})${bad.length ? ' — ' + bad.slice(0, 3).map((r) => r.w).join(', ') : ''}`);
 
 /* nothing is invented: words with no cited row get no line */
@@ -48,17 +47,17 @@ ok(lib.length > 5000 && !invented.length, `${lib.length} library words outside t
 ok(E.etymSrcHTML('') === '' && E.etymSrcHTML('zzzzqq') === '', 'an unknown word names no source');
 
 /* the name is the table's own: rename it in the data and the card follows */
-F.sources.etymology = 'A Renamed Dictionary — https://example.invalid/'; delete F._srcIx;
-ok(E.etymSrcHTML(cited[0].w).includes('A Renamed Dictionary') && !E.etymSrcHTML(cited[0].w).includes(dict), 'the dictionary named is the table\'s own (sources.etymology), never one typed in app3');
+F.name = 'A Renamed Dictionary';
+ok(E.etymSrcHTML(cited[0].w).includes('A Renamed Dictionary') && !E.etymSrcHTML(cited[0].w).includes(dict), 'the dictionary named is the table\'s own, never one typed in app3');
 
 /* wired where a child meets an origin */
-const lib3 = read('app3-library.js'), feed = read('bee-feed.js');
+const lib3 = read('app3-library.js'), pile = read('app3-swipe.js');
 const card = lib3.slice(lib3.indexOf('function viewWordCardPop('), lib3.indexOf('function chevSVG('));
 const deck = lib3.slice(lib3.indexOf('function setDeckCard('), lib3.indexOf('function viewSetDeck('));
-/* the feed's line must reach the card it builds, not only be asked for */
-const feedUses = /var src = etymSrcHTML\(lw\[1\]\); if \(src\) h = h\.replace\('<div class="bzf-row">', src \+ '<div class="bzf-row">'\)/.test(feed);
-ok(/\$\{chips\}\$\{etymSrcHTML\(w\.w\)\}/.test(card) && /\$\{etymSrcHTML\(w\.w\)\}/.test(deck) && /\^lore:/.test(feed) && feedUses,
-  'the source line is wired into the word card, the set deck and My Feed\'s origin cards');
+/* the pile's line must reach the card it draws, not only be asked for (drawn for real: tests/feed-cards.cjs) */
+const feedUses = /src = x\.k === 'origin' && x\.w \? etymSrcHTML\(x\.w\) : ''/.test(pile) && /\$\{src\}`; \}/.test(pile);
+ok(/\$\{chips\}\$\{etymSrcHTML\(w\.w\)\}/.test(card) && /\$\{etymSrcHTML\(w\.w\)\}/.test(deck) && feedUses,
+  'the source line is wired into the word card, the set deck and the swipe pile\'s origin cards');
 
 console.log(fails ? `\n${fails} FAILED\n` : '\nall good\n');
 process.exit(fails ? 1 : 0);

@@ -106,7 +106,7 @@ function kidAt(upto) {
   }
   /* the Big Stage's board, laid out and settled */
   async function board(pg) {
-    await pg.evaluate(() => app.trailHere('honey|stage'));
+    await pg.evaluate(() => { app.trailToMap(); app.trailAct('honey|stage'); });
     const laid = await until(pg, () => { if (state.nav !== 'trail' || state.trailAct !== 'stage') return false; const im = document.querySelector('#sb-pan .act-board img');
       return !!im && im.complete && im.naturalWidth > 0 && document.querySelectorAll('.act-board .atlas-stop').length > 0; }, null, 30000);
     if (laid) { await quietRender(pg); await frames(pg, 2); }

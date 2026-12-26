@@ -160,7 +160,7 @@ const TAUGHT = new Set(['vasectomy', 'coquette', 'niggardly', 'klan', 'hussy', '
 const ADV_PENDING = new Set(['matricide', 'parricide', 'patricide', 'goniolatry', 'dagga', 'abdominohysterectomy', 'dumdum']);
 const T = { console: { log() {}, warn() {}, error() {} } }; T.window = T; const TQ = [];
 T.SB_TRIVIA = { questions: TQ, themes: [], byLevel: {}, _add: (lv, a) => TQ.push(...a) }; vm.createContext(T);
-for (const f of ['concepts-data.js', 'adv-concepts-data.js', 'southasia-data.js', 'trail-data.js', 'lessons-data.js', 'trivia-words.js',
+for (const f of ['concepts-data.js', 'adv-concepts-data.js', 'southasia-data.js', 'trail-data.js', 'lessons-data.js',
   'trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), T, { filename: f });
 const words = (chs) => (chs || []).flatMap((ch, i) => (ch.words || []).map((x) => [i, String(x.w || '').toLowerCase()]));
 bad = words(T.SB_CONCEPTS.chapters).concat(words(Array.isArray(T.SB_SOUTHASIA) ? T.SB_SOUTHASIA : Object.values(T.SB_SOUTHASIA || {}))).filter(([, w]) => gone(w) || TAUGHT.has(w)).map(([i, w]) => i + ':' + w);
@@ -185,14 +185,13 @@ bad = [];
 for (const c of ['honey', 'expedition']) (T.SB_TRAIL[c].units || []).forEach((u) => (u.qs || []).forEach((q, j) => (q.c || []).forEach((o) => {
   if (gone(o) || TAUGHT.has(String(o).toLowerCase()) || toks(o).some((t) => TAUGHT.has(t))) bad.push(u.id + ':' + j + ':' + String(o).slice(0, 30)); })));
 ok(!bad.length, 'quiz: no Atlas quiz option is a struck word or names one decided here' + some(bad));
-/* trivia-words.js REASSIGNS SB_TRIVIA.questions (…questions.concat([…])) while the level shards _add to
-   the array they were handed — read both */
-const ALLQ = T.SB_TRIVIA.questions === TQ ? TQ : TQ.concat(T.SB_TRIVIA.questions);
-ok(ALLQ.some((q) => q.id === 'w5068') && ALLQ.some((q) => q.id === 't10162'), 'trivia: the word bank and the level shards are both read');
+/* Word Lore's question bank: word questions only since 25 Dec 2026 (general knowledge moved to another app) */
+const ALLQ = TQ, WORD_TH = ['wroots', 'wbreak', 'wmeaning', 'wstories', 'eponyms', 'words'];
+ok(ALLQ.some((q) => q.id === 'w5068') && ALLQ.every((q) => WORD_TH.includes(q.th)), 'bank: the word questions are read, and no general-knowledge question came back' + some(ALLQ.filter((q) => !WORD_TH.includes(q.th)).map((q) => q.id + ' ' + q.th)));
 /* EVERY LEVEL, ANSWERS AND OPTIONS. The level shards hold exactly what trivia-data.js's byLevel says
    (seven questions about lynching, sadism, masochism, the Kamasutra, a testicle and Oedipus were
    deleted on 4 Oct 2026 and the counts moved with them; six more lost only a distractor). No answer
-   and no option, at any level or in the word bank, is an insult, a word decided here or one of
+   and no option, at any level, is an insult, a word decided here or one of
    those. Every OTHER option that happens to be on the strike lists is a name or a spelling foil —
    Disney, Hebe, Galen, the ABC, "Tooths" in a plurals question — and they are a RATCHET below. */
 const TRIVIA_GONE = ['lynch', 'lynching', 'sadism', 'masochism', 'kamasutra', 'testicle', 'oedipal'];
@@ -200,17 +199,17 @@ const lvN = {}; TQ.forEach((q) => { lvN[q.lv] = (lvN[q.lv] || 0) + 1; });
 const TD = { console: { log() {} } }; TD.window = TD; vm.createContext(TD);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'trivia-data.js'), 'utf8').replace(/\bdocument\b/g, 'undefined'), TD);
 const byLevel = (TD.SB_TRIVIA || {}).byLevel || {};
-ok([1, 2, 3, 4, 5].every((l) => lvN[l] > 1000 && lvN[l] === byLevel[l]), 'trivia: all five level shards are read, and each holds what byLevel says — ' + JSON.stringify(lvN));
+ok([1, 2, 3, 4, 5].every((l) => lvN[l] > 300 && lvN[l] === byLevel[l]), 'trivia: all five level shards are read, and each holds what byLevel says — ' + JSON.stringify(lvN));
 bad = ['t30368', 't30789', 't30778', 't30779', 't27024', 't22587', 't30223'].filter((id) => ALLQ.some((q) => q.id === id));
 ok(!bad.length, 'trivia: the seven questions built on a struck word are gone' + some(bad));
 const opt = (o) => String(o).toLowerCase();
 bad = ALLQ.filter((q) => (q.c || []).some((o) => TAUGHT.has(opt(o)) || INSULT.includes(opt(o)) || TRIVIA_GONE.includes(opt(o)))).map((q) => q.id);
-ok(ALLQ.length > 30000 && !bad.length, `trivia: no answer or option of ${ALLQ.length} questions, any level, is an insult or a word decided here` + some(bad));
+ok(ALLQ.length > 8500 && !bad.length, `trivia: no answer or option of ${ALLQ.length} questions, any level, is an insult or a word decided here` + some(bad));
 /* 112 on 4 Oct 2026: names (Disney, Hebe, Galen, Bede, Meg, Fagin, Shylock as Shakespeare's
    character), acronyms (ABC, UFO, GPS, DDT), spelling foils in plural questions (Tooths, Womans,
    Leafs) — plus a handful left for a person: Casanova and Saturnalia as answers, Lothario, Ricin,
    Shotgun, mauser, Hebephrenia, Snot, and Mentorless (a coinage) as the answer to t30510. */
-const TRIVIA_STRUCK_MAX = 112;
+const TRIVIA_STRUCK_MAX = 27;   /* 112 until the general questions left (25 Dec 2026) */
 const hits = []; ALLQ.forEach((q) => (q.c || []).forEach((o, i) => { if (gone(o)) hits.push(q.id + (i ? '' : '*') + ':' + o); }));
 ok(hits.length <= TRIVIA_STRUCK_MAX, `trivia: at most ${TRIVIA_STRUCK_MAX} options sit on the strike lists as names or foils (${hits.length}; * = the answer)` + some(hits));
 

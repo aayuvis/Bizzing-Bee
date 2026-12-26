@@ -141,7 +141,7 @@
      and — deliberately — no spelling-progress writes: reading is not drilling. */
   app2.readerTry = () => { const ch = chapters(state.readerBook)[state.readerCh]; if (!ch) return;
     const pool = (ch.words || []).filter(x => x.w && x.d);
-    if (pool.length < 4) { flash('This chapter drills its words in the Word Gym instead'); return; }
+    if (pool.length < 4) { flash('This chapter has too few words for a round'); return; }
     /* real shuffles (sample = Fisher-Yates): sort(()=>Math.random()-.5) is biased by position,
        which leaks an answer slot without any text giving it away (FIX-BEE D8) */
     const pick = sample(pool, 4);
@@ -195,8 +195,8 @@
       ${chs.length ? `<div style="display:flex;flex-direction:column;gap:8px">${toc}</div>`
         : v.kind === 'quizbook'
           ? `<div class="sb-card" style="padding:18px;text-align:center"><div style="font-size:34px;margin-bottom:6px">✏️</div>
-             <p style="font-size:13.5px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 auto 12px">The Long Quiz is made for <b>paper</b> and a pencil: fifty write-in rounds, crosswords and letter squares. For a quiz on the screen, play Bee Trivia or Bizzillionaire.</p>
-             <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button data-act="openGames" style="padding:8px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">🕹 To the Arcade</button></div></div>`
+             <p style="font-size:13.5px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 auto 12px">The Long Quiz is made for <b>paper</b> and a pencil: fifty write-in rounds, crosswords and letter squares. For a quiz on the screen, play Word Lore.</p>
+             <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button data-act="openLore" style="min-height:44px;padding:8px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px">Open Word Lore</button></div></div>`
           : `<div class="sb-cn">This volume's chapters are still loading — one moment.</div>`}
     </div>`;
   }

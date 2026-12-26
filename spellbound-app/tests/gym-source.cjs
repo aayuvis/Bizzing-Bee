@@ -31,7 +31,7 @@ ok(/if \(n === 'gym'\) return 'gym'/.test(shell), 'the shell writes #/gym/<mode>
 const GAMES = (app3.match(/const GAMES=\[[\s\S]*?\];/) || [''])[0];
 ok(!/type:'beat'/.test(GAMES) && !/title:'Magic Squares'/.test(app3), 'Beat the Buzzer and Magic Squares are off the Play tab');
 ok(!/pickerCard\('wqStart','spell'/.test(app3), 'Word Quiz no longer offers its spelling round (Spot the Error replaces it)');
-ok(!/act\('startBuzz'/.test(app3) && /act\('openGym','flame','Warm-up','#E8845C','warmup'\)/.test(app3), "the Word Gym tab's quick action is Warm-up, opening the gym's Warm-up");
+ok(/sbsBtn\('More practice in the Spelling Gym', 'openGym'/.test(fs.readFileSync(path.join(ROOT, 'app3-simple.js'), 'utf8')), 'Review has a door to the Spelling Gym');
 const shipped = fs.readdirSync(ROOT).filter(f => f.endsWith('.js'));
 const nat = shipped.filter(f => /National-ready/.test(read(f)));
 ok(!nat.length, `no shipped script carries the "National-ready" verdict${nat.length ? ' (' + nat.join(', ') + ')' : ''}`);

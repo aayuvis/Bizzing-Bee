@@ -197,7 +197,7 @@ const AUDIT = (sel) => { const root = document.querySelector(sel); if (!root) re
     await pg.evaluate(() => { state.nav = 'trail'; state.trailView = 'act'; SB_CIRCUIT.onLevelUp(8); SB_CIRCUIT.showMoment(); });
     await until(pg, () => !!document.querySelector('.hp-moment'), null, 5000);
     await pg.evaluate(() => app.setNav('home')); await settle(pg);
-    ok(await pg.evaluate(() => !document.querySelector('.hp-moment') && state.nav === (state.simple ? 'simple' : 'home')), 'leaving the board closes the moment card — it never stands over another screen');
+    ok(await pg.evaluate(() => !document.querySelector('.hp-moment') && state.nav === 'simple'), 'leaving the board closes the moment card — it never stands over another screen');
     await ctx.close();
   }
 

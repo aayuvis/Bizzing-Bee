@@ -26,14 +26,14 @@ const kid = (over) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', av
   const boot = async (child, o) => {
     /* o.persist: a PERSISTENT profile (13 Oct 2026) for the child that reloads and is read back. An off-the-record context
        can start a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-    const dir = o && o.persist ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-medals-profile-')) : null;
-    const ctx = dir ? await chromium.launchPersistentContext(dir, { viewport: { width: 1100, height: 950 }, executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' })
-      : await b.newContext({ viewport: { width: 1100, height: 950 } });
+    const errs = [], VP = { viewport: { width: 1100, height: 950 } }, prep = async (ctx, pg) => { pg.on('pageerror', e => errs.push(e.message));
     await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb_md_seeded')) {
       localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_md_seeded', '1'); } } catch (e) {} },
-      { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0, pin: '1234', children: [child] });
-    const pg = ctx.pages()[0] || await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-    await pg.goto('file://' + APP + '/index.html'); await pg.waitForTimeout(3200);
+      { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0, pin: '1234', children: [child] }); };
+    let ctx, pg, dir = null;
+    if (o && o.persist) ({ ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, APP, 'sb-medals-profile-', VP, prep));
+    else { ctx = await b.newContext(VP); pg = await ctx.newPage(); await prep(ctx, pg); await pg.goto('file://' + APP + '/index.html'); }
+    await pg.waitForTimeout(3200);
     await pg.evaluate(() => { state.screen = 'app'; app.setNav('home'); });
     return { pg, ctx, errs, dir };
   };

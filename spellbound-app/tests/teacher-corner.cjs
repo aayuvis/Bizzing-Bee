@@ -246,7 +246,7 @@ const HOUSE = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, c
     await pg.click('[data-act="tcPrintGo"]');
     ok((await pg.evaluate(() => window.__printed)) === 1, 'Print calls window.print once — nothing is downloaded or sent');
     await pg.emulateMedia({ media: 'print' });
-    const pm = await pg.evaluate(() => ({ head: getComputedStyle(document.querySelector('.sb-header-sticky,.sbs-fbar')).display, page: [...document.querySelectorAll('.sbs')].every((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)'), bar: getComputedStyle(document.querySelector('.tc-pbar')).display }));
+    const pm = await pg.evaluate(() => ({ head: getComputedStyle(document.querySelector('.sbs-fbar')).display, page: [...document.querySelectorAll('.sbs')].every((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)'), bar: getComputedStyle(document.querySelector('.tc-pbar')).display }));
     await pg.emulateMedia({ media: 'screen' });
     ok(pm.head === 'none' && pm.bar === 'none' && pm.page, 'printed, the app\'s top bar (the X\'s bar in the five-tab layout) and the print view\'s own buttons are hidden, on white paper');
     await pg.click('[data-act="tcPrintBack"]'); await settledList(pg);

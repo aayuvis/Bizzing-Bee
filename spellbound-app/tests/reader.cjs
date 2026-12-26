@@ -84,9 +84,13 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.readerCh(0); await W(300);
     app.readerPg('next'); await W(250);
     out.poems = /Shakespeare|Wordsworth|Dickinson|Frost|Henley|Kipling/i.test(document.body.textContent) && !!document.querySelector('[data-act="readerSayHard"]');
-    // ---- the quiz companion says honestly: paper book, print it / play trivia ----
+    // ---- the quiz companion says honestly: paper book, print it / play the word questions ----
     app.openBook('book-quiz'); await W(300);
-    out.quizBook = /paper/.test(document.body.textContent) && !!document.querySelector('[data-act="openGames"]');
+    /* its other door was the games page's trivia; Bizzing Trivia left on 25 Dec 2026, so the door is Word Lore: named, and it opens */
+    const qd = document.querySelector('[data-act="openLore"]');
+    out.quizBook = /paper/.test(document.body.textContent) && /play Word Lore/.test(document.body.textContent) && !/Bee Trivia|Bizzillionaire|Arcade/.test(document.body.textContent) && !!qd;
+    if (qd) qd.click(); await W(400);
+    out.quizDoor = state.nav === 'lore';
 
     // ---- an advanced volume honours the pack gate ----
     state.devUnlock = false;
@@ -102,7 +106,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
 
     // ---- back walks reader -> volume -> Library ----
     app.readerBack(); await W(150); out.backVol = state.readerCh == null && state.nav === 'reader';
-    app.readerBack(); await W(150); out.backLib = state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore';
+    app.readerBack(); await W(150); out.backLib = state.nav === 'simple' && state.sTab === 'explore';
     // ---- the whole shelf, in the app ----
     app.openBooks(); await W(500);
     const bk = [...document.querySelectorAll('.rd-book')]; out.shelfN = bk.length + ' books, nav ' + state.nav;
@@ -115,7 +119,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     if (bk[0]) bk[0].click(); await W(250); const picked = state.readerBook;
     app.readerBack(); await W(150); const shelfAgain = state.nav === 'reader' && !state.readerBook && !!document.querySelector('.rd-book');
     app.readerBack(); await W(150);
-    out.shelfBack = picked === 'book-01' && shelfAgain && (state.simple ? state.nav === 'simple' && state.sTab === 'explore' : state.nav === 'explore');
+    out.shelfBack = picked === 'book-01' && shelfAgain && state.nav === 'simple' && state.sTab === 'explore';
     return out;
   });
   ok(r.inApp, 'a spine opens the reader IN the app');
@@ -141,7 +145,8 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(r.advanced2, 'Done marks the chapter read and moves to the next');
   ok(r.tocNote, 'the TOC shows the note and the read tick');
   ok(r.poems, 'Lines Worth Keeping renders whole pieces with hard-word chips');
-  ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, or play trivia in the Arcade');
+  ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, and it names Word Lore for a quiz on the screen');
+  ok(r.quizDoor, 'its door opens Word Lore');
   ok(r.advLocked, 'an advanced volume is locked without the pack');
   ok(r.advOpens, 'and opens with it');
   ok(r.backVol && r.backLib, 'back retraces chapter → volume → Library');

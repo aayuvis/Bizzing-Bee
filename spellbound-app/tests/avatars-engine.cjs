@@ -48,14 +48,14 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(!cat.starter, '"Starter" is called "Common" now');
 
   /* ---- every card says its path, in the engine's words ---- */
-  const cards = await pg.evaluate(async () => { state.collTab = 'avatars'; app.openCollection(); await new Promise(r => setTimeout(r, 400));
+  const cards = await pg.evaluate(async () => { app.openShop('avatars'); await new Promise(r => setTimeout(r, 400));
     const out = { n: 0, match: 0, bad: [], plan: 0 };
     document.querySelectorAll('.bz-av[data-av]').forEach(el => { out.n++; const a = SB_AVATARS.byId[el.dataset.av]; const s = avState(a);
       const say = el.querySelector('.bz-av-say').innerText.trim(); const want = avOwned(active(), a.id) ? (a.rarity === 'free' ? 'Free for everyone' : 'Yours') : s.say;
       if (say === want) out.match++; else out.bad.push(a.id + ': ' + say + ' ≠ ' + want);
       if (/ask a grown-up|comes with the plan/i.test(el.innerText)) out.plan++; });
     return out; });
-  ok(cards.n === 96 && cards.match === 96, `the Collection shows all 96, each with the engine's own words for its path (${cards.match}/${cards.n}) ${cards.bad.slice(0, 2).join(' | ')}`);
+  ok(cards.n === 96 && cards.match === 96, `the Shop shows all 96, each with the engine's own words for its path (${cards.match}/${cards.n}) ${cards.bad.slice(0, 2).join(' | ')}`);
   ok(cards.plan === 0, 'no card says "ask a grown-up" or "comes with the plan"');
 
   /* ---- a FREE child buys ---- */
@@ -107,7 +107,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(!old.live && old.art && old.own, 'Turbo left the store, and the child who owns it still has it, drawn');
 
   /* ---- night: the tier glows (bizzing-avatars.css + data-bz-dark) ---- */
-  const glow = await pg.evaluate(async () => { app.setModePref('dusk'); state.collTab = 'avatars'; app.openCollection(); await new Promise(r => setTimeout(r, 300));
+  const glow = await pg.evaluate(async () => { app.setModePref('dusk'); app.openShop('avatars'); await new Promise(r => setTimeout(r, 300));
     const el = document.querySelector('.bz-av[data-tier="legendary"]'); const g = el ? getComputedStyle(el).boxShadow : ''; app.setModePref('light');
     return { dark: true, g }; });
   ok(!!glow.g && glow.g !== 'none', 'in the dark the tier glows (Legendary box-shadow: ' + glow.g.slice(0, 40) + '…)');

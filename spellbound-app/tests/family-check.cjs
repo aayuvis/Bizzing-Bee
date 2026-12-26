@@ -5,7 +5,7 @@
      back stays in the app · Continue is the only primary on Home · the grown-ups area needs the
      PIN · no third-party requests · no overflow at 390px (measured against the device width) ·
      contrast in every theme · the activity feed is written · coins only from standard events.
-   The deep versions live in their own tests (home-continue, hash-nav, pin-mandatory,
+   The deep versions live in their own tests (today-session, hash-nav, pin-mandatory,
    privacy-requests, a11y-axe, hive-activity, wallet-coins); this one is the family's checklist,
    run together, so a regression in any of them shows up under the standard's own name.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/family-check.cjs                     */
@@ -20,7 +20,7 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
     trail: { lap: 1, done: { u1: { 1: 90 } }, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} } },
   { name: 'Ravi', age: 12, ageBand: '11-13', avatar: 'froggy', theme: 'spellbound', coins: 5, lists: { journey: { xp: 1 } }, activeList: 'journey', trail: { lap: 1, done: {}, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} } } ] };
 
-function filledPrimaries() {   // the same measure as tests/home-continue.cjs
+function filledPrimaries() {   // every control painted in the look's own action or accent colour
   const home0 = document.querySelector('.sb-content'); const probe = document.createElement('span');
   probe.style.cssText = 'position:absolute;left:-99px;background:var(--action,var(--accent))';
   document.body.appendChild(probe); const act = getComputedStyle(probe).backgroundColor;
@@ -42,7 +42,7 @@ function lowContrast() {
   const lum = c => { const m = rgb(c); if (!m) return null; const [r, g, b] = m.slice(0, 3).map(v => { v = v / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const bgOf = el => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.backgroundImage && s.backgroundImage !== 'none') return null; const m = rgb(s.backgroundColor); if (m && (m.length < 4 || +m[3] > 0.95)) return s.backgroundColor; } return 'rgb(255,255,255)'; };
   const bad = [];
-  document.querySelectorAll('.sb-content *, .sb-fam *').forEach(el => {
+  document.querySelectorAll('.sb-content *').forEach(el => {
     if (!el.childNodes.length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 2)) return;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return;
     const s = getComputedStyle(el); if (s.visibility === 'hidden' || +s.opacity < 0.5) return;
@@ -57,16 +57,16 @@ function lowContrast() {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || (fs.existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined) });
   const errs = [];
-  for (const L of ['five tabs', 'original']) for (const vp of [{ n: 'desktop', width: 1280, height: 860 }, { n: 'phone', width: 390, height: 844, mobile: true }]) {   // the family's contract holds on both layouts
+  for (const vp of [{ n: 'desktop', width: 1280, height: 860 }, { n: 'phone', width: 390, height: 844, mobile: true }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile, deviceScaleFactor: vp.mobile ? 2 : 1 });
-    await ctx.clock.install(); if (L === 'original') await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
+    await ctx.clock.install();
     await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } } catch (e) {} }, SEED);
     const ext = [];
     ctx.on('request', r => { const u = r.url(); if (!/^(file|data|blob|about):/.test(u)) ext.push(u.slice(0, 80)); });
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(vp.n + ': ' + e.message));
     await pg.goto(URL); await pg.clock.runFor(3000);
     await pg.evaluate(() => { state.screen = 'app'; app.setNav('home'); }); await pg.clock.runFor(800);
-    const T = L + ' · ' + vp.n;
+    const T = vp.n;
 
     /* transitions off before anything is measured by its colour: the Continue pill carries
        `transition: all`, and one caught mid-fade on a loaded machine is no colour at all (the gate
@@ -75,7 +75,7 @@ function lowContrast() {
     await pg.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
     /* 1. Continue is the only primary on Home */
     const prim = await pg.evaluate(filledPrimaries);
-    ok(prim.length === 1 && (L !== 'original' || /^goNext:/.test(prim[0])), `${T}: one filled primary on the first screen, the next thing to do (${prim.join(' | ')})`);
+    ok(prim.length === 1, `${T}: one filled primary on the first screen, the next thing to do (${prim.join(' | ')})`);
     /* 2. no overflow at the device width */
     const ov = await pg.evaluate(w => ({ sw: document.documentElement.scrollWidth, bw: document.body.scrollWidth, w }), vp.width);
     ok(Math.max(ov.sw, ov.bw) <= vp.width, `${T}: nothing runs past the screen edge (${Math.max(ov.sw, ov.bw)}px in a ${vp.width}px viewport)`);
@@ -85,13 +85,12 @@ function lowContrast() {
     await pg.evaluate(() => { state.mode = 'light'; render(); });
     ok(Object.values(contrast).every(a => a.length === 0), `${T}: every line of text on Home clears WCAG AA in light, white and dusk` + (Object.values(contrast).some(a => a.length) ? ' — ' + JSON.stringify(contrast).slice(0, 300) : ''));
     /* 4. the grown-ups area needs the PIN */
-    if (L === 'original') await pg.click('.sb-fam-lock');
-    else { await pg.evaluate(() => app.simpleTab('me')); await pg.clock.runFor(300); await pg.click('.sbs-main [data-act="setNav"][data-arg="parent"]'); }
+    await pg.evaluate(() => app.simpleTab('me')); await pg.clock.runFor(300); await pg.click('.sbs-main [data-act="setNav"][data-arg="parent"]');
     await pg.clock.runFor(300);
     const gate = await pg.evaluate(() => ({ dlg: !!state.pinDlg, parent: state.progTab === 'parent' && state.nav === 'progress' }));
     for (const k of '1234') await pg.evaluate(k => app.pinKey(k), k); await pg.clock.runFor(300);
     const opened = await pg.evaluate(() => state.progTab === 'parent' && !state.pinDlg);
-    ok(gate.dlg && !gate.parent && opened, `${T}: 🔒 asks for the grown-up PIN before the grown-ups area opens`);
+    ok(gate.dlg && !gate.parent && opened, `${T}: Grown-ups on Me asks for the grown-up PIN before the grown-ups area opens`);
     /* 5. back stays in the app — through three screens and past the start */
     await pg.evaluate(() => app.setNav('home')); await pg.clock.runFor(300);
     for (const n of ['trail', 'library', 'games']) { await pg.evaluate(n => app.setNav(n), n); await pg.clock.runFor(400); }

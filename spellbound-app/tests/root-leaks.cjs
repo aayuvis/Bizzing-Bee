@@ -15,7 +15,7 @@
      ledger    qc-trivia-leaks.json records each deleted question, and none of them is served
      Lore      Roots mode draws only from that bank (lore.js ROOT_TH through trivDraw)
    The feed is held to the same rule by tests/feed-content.cjs ("every src resolves").
-   Proved by breaking (10 Oct 2026, in a scratch copy of the tree, each put back): trivia-words.js from the
+   Proved by breaking (10 Oct 2026, in a scratch copy of the tree, each put back): the question bank from the
    commit before → 3 fail ("bank" with 89, w5878 back, "ledger" with 89 served again); the rule's stem made the
    whole answer → the "rule" probes fail (capacity, to know, practitioner, small + coat).
    Run: node tests/root-leaks.cjs                                                                   */
@@ -49,7 +49,7 @@ ok(THEMES.join() === 'wroots,wbreak', 'the root themes are wroots and wbreak');
 /* ---- the bank ---- */
 const T = { console: { log() {}, warn() {}, error() {} } }; T.window = T; const TQ = [];
 T.SB_TRIVIA = { questions: TQ, themes: [], byLevel: {}, _add: (lv, a) => TQ.push(...a) }; vm.createContext(T);
-for (const f of ['trivia-words.js', 'trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(read(f), T, { filename: f });
+for (const f of ['trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(read(f), T, { filename: f });
 const ALL = T.SB_TRIVIA.questions === TQ ? TQ : TQ.concat(T.SB_TRIVIA.questions);
 const roots = ALL.filter((q) => THEMES.includes(q.th));
 const bad = roots.filter((q) => leak(q)).map((q) => q.id + ' ' + q.c[0] + ' (' + leak(q) + ')');

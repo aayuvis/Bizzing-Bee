@@ -1,18 +1,17 @@
 /* THE BOOT WORD TIER IS LAZY, AND NOTHING A CHILD SEES CHANGES (road to 4.5, P1.13 step 1 — first-load JS ≤ 400 KB).
 
    words-data.js + words-extra.js + words-patch.js (~368 KB gz) are boot-lazy's `words1` bundle now, not boot scripts.
-   Home draws from SB_CURRICULUM (curriculum-data.js, generated — tests/curriculum.cjs holds it to app3's own algorithm).
+   Today draws from SB_CURRICULUM (curriculum-data.js, generated — tests/curriculum.cjs holds it to app3's own algorithm).
    Here, in a browser, served gzipped and minified as deploy ships it:
-     1. A RETURNING SPELLER'S HOME fetches no word file and draws every card (no page error); when the tier lands
-        (asked for here, as the first tap's idle queue would) Home is the SAME — the word of the hour, the greeting,
-        "You are here", the second card and the ribbon do not rewrite themselves.
+     1. A RETURNING SPELLER'S TODAY fetches no word file and draws every block (no page error); when the tier lands
+        (asked for here, as the first tap's idle queue would) Today is the SAME — nothing on it rewrites itself.
      2. THE LIVE CURRICULUM: once the tier is in, defaultStages() and journeySorted() are the generated words mapped onto
         the page's own records — the very objects buildDefaultStages / buildJourneySorted pick from the loaded tier —
         every boot record is scored (trickSeal), and the second shard lands after it, in order.
      3. A TAP BEFORE THE TIER WAITS, THEN RUNS: with words-data.js held back on the wire, a tap on Today's ten shows
         the hive loader, nothing else can be tapped, and Today opens with its words once the tier lands. The shell's
         own controls (the drawer) answer at once.
-     4. AN ADDRESS BEFORE THE TIER WAITS TOO: a reload on #/practice lands on the Word Gym with its words.
+     4. AN ADDRESS BEFORE THE TIER WAITS TOO: a reload on #/gym opens the Spelling Gym with the words in.
      5. SETUP ENDS ON A WORD: a new visitor walks the landing and onboarding without the tier; the first word is one
         of app3's own ten (firstWord reads the word index — with no tier it would always be "bee").
      6. file:// loads the bundle too (the three files run in order).
@@ -45,28 +44,24 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
     return ctx;
   };
 
-  /* ---- 1. Home without the tier, and when it lands ---- */
+  /* ---- 1. Today without the tier, and when it lands ---- */
   {
-    /* the original's Home, card by card; the five tabs are drawn with the word file held back in simple-layout.cjs */
-    const ctx = await ctxFor(KID); await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
+    const ctx = await ctxFor(KID);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('home: ' + e.message));
     const asked = []; pg.on('request', r => { if (WORD_FILES.test(r.url())) asked.push(r.url().replace(/^.*\//, '').replace(/\?.*/, '')); });
     await pg.goto(srv.url + 'index.html');
     await booted(pg);
-    await until(pg, () => !!document.querySelector('#root .sb-here') && !!document.querySelector('#root .sb-home-woh') && !document.querySelector('#root .sb-greet-hold'), null, 20000);
+    await until(pg, () => document.querySelectorAll('#root .sbs-main .sbs-block').length >= 2 && !!document.querySelector('#root [data-act="openToday"]') && !!document.querySelector('#root [data-act="simpleGo"]'), null, 20000);
     await pg.waitForTimeout(2500);
-    const before = await pg.evaluate(() => ({ st: SB_LAZY.state('words1'), n: SB_DATA.nsf.length,
-      woh: (document.querySelector('#root .sb-home-woh') || {}).outerHTML, greet: (document.querySelector('#root .sb-home-greet') || {}).outerHTML,
-      r2: (document.querySelector('#root .sb-home-r2') || {}).outerHTML, hold: document.querySelectorAll('#root .sb-hold').length }));
-    ok(!asked.length && before.st == null && before.n === 0, `a returning speller's Home asks for no word file and holds no record (asked: ${asked.join(', ') || 'none'}, nsf ${before.n})`);
-    ok(before.woh && before.greet && before.r2 && !before.hold, 'every card on Home is drawn — the word of the hour (from the seed), the hello, "You are here", the second card and the ribbon; no card is holding');
+    const look = () => pg.evaluate(() => ({ st: SB_LAZY.state('words1'), n: SB_DATA.nsf.length, blocks: document.querySelectorAll('#root .sbs-main .sbs-block').length, hold: document.querySelectorAll('#root .sb-hold').length,
+      page: document.querySelector('#root .sbs-main').innerText.replace(/\s+/g, ' ') }));
+    const before = await look();
+    ok(!asked.length && before.st == null && before.n === 0, `a returning speller's Today asks for no word file and holds no record (asked: ${asked.join(', ') || 'none'}, nsf ${before.n})`);
+    ok(before.blocks >= 2 && !before.hold, `every block on Today is drawn and none is holding (${before.blocks})`);
     await lazy(pg, 'words1'); await pg.waitForTimeout(600);
-    const after = await pg.evaluate(() => ({ st: SB_LAZY.state('words1'), n: SB_DATA.nsf.length,
-      woh: (document.querySelector('#root .sb-home-woh') || {}).outerHTML, greet: (document.querySelector('#root .sb-home-greet') || {}).outerHTML,
-      r2: (document.querySelector('#root .sb-home-r2') || {}).outerHTML }));
+    const after = await look();
     ok(after.st === 'done' && after.n > 7000, `the tier lands as one bundle (${after.n} records)`);
-    ok(after.woh === before.woh, 'the word of the hour does not rewrite itself when the tier lands');
-    ok(after.greet === before.greet && after.r2 === before.r2, 'nor does the hello, "You are here", the second card or the ribbon');
+    ok(after.page === before.page && after.blocks === before.blocks, 'and nothing on Today rewrites itself when it lands' + (after.page === before.page ? '' : ` — "${before.page.slice(0, 160)}" → "${after.page.slice(0, 160)}"`));
 
     /* ---- 2. the live curriculum ---- */
     await lazy(pg, 'wordband');   /* the algorithm sorts by the six steps, which are their own lazy file; the data was cut with them in hand */
@@ -126,11 +121,10 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
   /* ---- 4. an address before the tier ---- */
   {
     const ctx = await ctxFor(KID); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('route: ' + e.message));
-    await pg.goto(srv.url + 'index.html#/practice'); await booted(pg);
-    const gymOk = await until(pg, () => (state.nav === 'coach' || state.nav === 'quest') && SB_LAZY.ready('words1') && !state.wordsWait, null, 30000);
+    await pg.goto(srv.url + 'index.html#/gym'); await booted(pg);
+    const gymOk = await until(pg, () => state.nav === 'gym' && SB_LAZY.ready('words1') && !state.wordsWait && document.querySelectorAll('.sg-hub-tile').length > 3, null, 30000);
     const nwords = await pg.evaluate(() => { try { return stageWords(activeListKey()).filter(w => w.d).length; } catch (e) { return -1; } });
-    const nav = await pg.evaluate(() => state.nav);
-    ok(gymOk && nwords > 0, `a reload on #/practice waits for the tier and lands on the Word Gym (${nav}) with its words (${nwords} with meanings)`);
+    ok(gymOk && nwords > 0, `a reload on #/gym waits for the tier and opens the Spelling Gym, the child's words in (${nwords} with meanings)`);
     await ctx.close();
   }
 
@@ -141,7 +135,7 @@ const WORD_FILES = /\/(words-data|words-extra|words-patch|curriculum-ladder)\.js
     await pg.goto(srv.url + 'index.html'); await booted(pg);
     await pg.waitForTimeout(1500);
     const landAsked = asked.length;
-    await pg.evaluate(() => { app.startFree ? app.startFree() : set({ screen: 'onboarding', onbStep: 0 }); });
+    await pg.evaluate(() => { set({ screen: 'onboarding', onbStep: 0 }); });
     await until(pg, () => state.screen === 'onboarding');
     await pg.evaluate(() => { state.draft.name = 'Mira'; state.draft.ageBand = '8-10'; state.draft.age = 9; });
     for (let i = 0; i < 8; i++) { const done = await pg.evaluate(() => { if (state.screen !== 'onboarding') return true; app.onbNext(); return false; }); if (done) break; await pg.waitForTimeout(150); }

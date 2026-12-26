@@ -2,14 +2,14 @@
 
    (P3.8 rides here too: a page transition is the same kind of motion.) The quiz games got their feel: a sting on a right answer, a calm shake on a miss, a card that flips in, a round's end
    that lands. The owner's rule bounds all of it: no streaks or run counts anywhere (FIX-BEE removed them; lore-hubs fails on
-   "in a row"). So this holds, live, in Word Lore, Hive Mind, the Spelling Gym, Daily Bee, Word Forge and the Analogies:
+   "in a row"). So this holds, live, in Word Lore, the Spelling Gym, Daily Bee and the Analogies (Hive Mind left the app on 25 Dec 2026):
      1. a right answer plays the game's OWN sting (SGUI.sting, oscillators on the one AudioContext — counted here by
         wrapping createOscillator), and the notes of the first right answer and the fourth are the SAME: nothing climbs,
         counts or reads the round's history; two hubs do not share a sting;
      2. a right pick pops, a missed pick shakes (calmly), the miss card arrives with one shake, a new question card flips
         in and the round's end card lands — each seen as the class arrives (a MutationObserver from the first paint, so a
         loaded machine cannot miss a 400 ms window);
-     3. a finished round plays the game's 'done' sting (Lore, the Gym, Daily Bee, Forge) — never one for a run of rights;
+     3. a finished round plays the game's 'done' sting (Lore, the Gym, Daily Bee) — never one for a run of rights;
      4. the stings are OFF in Calm mode and when sound effects are off (the plain tone, or nothing at all), and at volume 0;
      5. all of that motion is OFF under Reduce motion: the OS setting (prefers-reduced-motion) and the app's own
         (data-motion="off") each leave every juice class with no animation;
@@ -102,16 +102,6 @@ function rig() {
   ok((await fx('sg-fx-done', 'qz-done')).length >= 1, 'the round\'s end card lands');
   await noRun('Word Lore\'s round end');
 
-  /* ---------------------------------------------------------------- Hive Mind */
-  console.log('\n1. Hive Mind: its own sting');
-  await pg.evaluate(() => app.openHive('classic'));
-  await W.until(pg, () => state.qz && state.qz.hub === 'hive' && state.qz.mode === 'classic' && /^(intro|play)$/.test(state.qz.phase), null, 60000);
-  if (await pg.evaluate(() => state.qz.phase === 'intro')) await pg.evaluate(() => app.qzGo());   // the themes card: Start
-  await W.until(pg, () => state.qz.phase === 'play' && !!document.querySelector('.qz-opt:not([disabled])'), null, 30000);
-  const h1 = await lv(false);
-  ok(h1.added.length === 1 && h1.added[0].game === 'hive' && h1.added[0].kind === 'right' && h1.added[0].notes !== r1.added[0].notes,
-    `Hive Mind's right answer plays its own sting, not Word Lore's (${JSON.stringify(h1.added.map(s => s.game + '/' + s.kind))})`);
-
   /* ---------------------------------------------------------------- the Spelling Gym */
   console.log('\n1–3. The Spelling Gym: a typed right answer, the round');
   await pg.evaluate(() => { app.qzBack && app.qzBack(); app.openGym('warmup'); });
@@ -144,20 +134,6 @@ function rig() {
   const lastD = (await stung()).slice(-1)[0] || {};
   ok(lastD.game === 'daily' && lastD.kind === 'done', `a solved Daily Bee plays its own sting (${lastD.game}/${lastD.kind})`);
   ok((await fx('sg-fx-done', 'db-end')).length >= 1, 'the Daily Bee\'s end card lands');
-
-  /* ---------------------------------------------------------------- Word Forge (tester: the table is unsigned) */
-  console.log('\n1. Word Forge: a forged word');
-  await pg.evaluate(() => { state.tester = true; app.openForge(); });
-  await W.until(pg, () => window.SB_FORGE_UI && state.nav === 'forge' && !!document.querySelector('#fg-host'), null, 60000);
-  await pg.evaluate(() => { SB_FORGE_UI.start('medium'); SB_FORGE_UI.begin(); });
-  await W.until(pg, () => SB_FORGE_UI.state().phase === 'forge', null, 6000);
-  const s0 = await now();
-  const keys = await pg.evaluate(() => { const G = SB_FORGE_UI.state(), r = SB_FORGE_UI.cur(), used = {};
-    return r.parts.map(p => { const i = G.rack.findIndex((t, k) => t.s === p && !used[k] && !t.used); used[i] = 1; return String(i + 1); }); });
-  for (const k of keys) await pg.keyboard.press(k); await pg.keyboard.press('Enter');
-  await W.until(pg, () => ['fused', 'done'].includes(SB_FORGE_UI.state().phase), null, 4000);
-  const f1 = await stung(s0);
-  ok(f1.length === 1 && f1[0].game === 'forge' && f1[0].kind === 'right', `a forged word plays the forge's own sting (${JSON.stringify(f1.map(s => s.game + '/' + s.kind))})`);
 
   /* ---------------------------------------------------------------- the Analogies (tester: gated) */
   console.log('\n1. The Analogies: a right pick');
@@ -207,29 +183,23 @@ function rig() {
 
   /* ---------------------------------------------------------------- 7. page transitions (P3.8) */
   console.log('\n7. A screen the child asks for fades in; one the app opens by itself does not; Reduce motion stills it');
-  const tab = async (k) => { await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.waitForTimeout(100); await pg.click(`button[data-act="setNav"][data-arg="${k}"]:visible`); await W.until(pg, k => state.nav === k || (k === 'games' && state.nav === 'games'), k, 15000); await pg.waitForTimeout(250); };
-  /* the five-tab layout: a door that opens a full screen */
-  await pg.evaluate(() => app.openSimple('explore')); await W.until(pg, () => !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile'), null, 20000); await pg.waitForTimeout(800);
-  await clearFx(); await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} }); await pg.click('.sbs-main .sbs-tile[data-arg="lore"]'); await W.until(pg, () => state.nav === 'lore', null, 20000); await pg.waitForTimeout(200);
+  const door1 = async (arg, nav) => { await pg.evaluate(() => { try { if (document.querySelector('[data-act="celebrateClose"]')) app.celebrateClose(); } catch (e) {} app.openSimple('explore'); }); await W.until(pg, () => !!document.querySelector('.sbs-main [data-shelf="games"] .sbs-tile'), null, 20000); await pg.waitForTimeout(700); await clearFx();
+    await pg.click(`.sbs-main .sbs-tile[data-arg="${arg}"]`); await W.until(pg, (n) => state.nav === n, nav, 20000); await pg.waitForTimeout(250); };
+  await door1('lore', 'lore');
   const door = await fx('sb-enter', 'sb-content');
   ok(door.length >= 1 && door[0].an === 'sb-enter', `a tile's full screen fades in (${door.length} seen, animation "${door[0] ? door[0].an : ''}")`);
-  /* the original layout's tabs */
-  await pg.evaluate(() => app.openOriginal()); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(800);
-  await clearFx(); await tab('games');
-  const enter = await fx('sb-enter', 'sb-content');
-  ok(enter.length >= 1 && enter[0].an === 'sb-enter', `a tapped tab's screen fades in (${enter.length} seen, animation "${enter[0] ? enter[0].an : ''}")`);
   await pg.waitForTimeout(800); await clearFx();
-  await pg.evaluate(() => app.setNav('home')); await W.until(pg, () => state.nav === 'home', null, 10000); await pg.waitForTimeout(300);
+  await pg.evaluate(() => app.setNav('themes')); await W.until(pg, () => state.nav === 'themes', null, 10000); await pg.waitForTimeout(300);
   ok(!(await fx('sb-enter', 'sb-content')).length, 'a screen the app opens by itself (no tap or key just before) does not flash');
   await pg.waitForTimeout(400); await clearFx();
   await pg.evaluate(() => { const c = document.querySelector('#root .sb-content'); window.__c0 = c; });
   await pg.evaluate(() => render()); await pg.waitForTimeout(200);
   ok(!(await fx('sb-enter', 'sb-content')).length, 'a re-render of the same screen does not fade');
-  await pg.emulateMedia({ reducedMotion: 'reduce' }); await clearFx(); await tab('games');
+  await pg.emulateMedia({ reducedMotion: 'reduce' }); await door1('lore', 'lore');
   const still1 = await fx('sb-enter', 'sb-content');
   ok(still1.length >= 1 && still1.every(x => x.an === 'none'), `prefers-reduced-motion: the new screen arrives still (${still1.map(x => x.an).join(', ') || 'none seen'})`);
   await pg.emulateMedia({ reducedMotion: 'no-preference' });
-  await pg.evaluate(() => { state.a11yMotion = true; render(); }); await pg.waitForTimeout(700); await clearFx(); await tab('home');
+  await pg.evaluate(() => { state.a11yMotion = true; render(); }); await pg.waitForTimeout(700); await door1('lore', 'lore');
   const still2 = await fx('sb-enter', 'sb-content');
   ok(still2.length >= 1 && still2.every(x => x.an === 'none'), `the app's Reduce motion: the new screen arrives still (${still2.map(x => x.an).join(', ') || 'none seen'})`);
   await pg.evaluate(() => { state.a11yMotion = false; render(); });

@@ -10,10 +10,10 @@
    It is a RATCHET: the five "is …" glosses no mechanical fix reads well for (burns, codeine,
    hippopotamus, vanilla, poinsettia) wait for a person, and so does levantine, whose label hides a
    people named as such from data-lint's proper-noun rule; the ceilings may only fall.
-   The chapter word meanings (concepts-data.js) and the trivia meaning options (trivia-words.js) were
+   The chapter word meanings (concepts-data.js) and the meaning options of Word Lore's bank (trivia-q1.js … q5.js) were
    cleaned the same way and are held the same way, below.
    Proved by breaking (4 Oct 2026): the base commit's shards → four checks fail; a "(law)" put back
-   on one gloss → the label check fails; the base commit's concepts-data.js / trivia-words.js → the
+   on one gloss → the label check fails; the base commit's concepts-data.js / question bank → the
    chapter and trivia checks fail.
    21 Dec 2026: the bands 1–4 rewrite (tools/word-review/REWRITE.md) gave comfortable and verily meanings in plain words, so
    the cleaner's curled quote and cut credit are held on anorak and stolid instead — words the cleaner changed and the
@@ -57,8 +57,8 @@ ok(/^in law, /.test(g('bequest')) && /^in Judaism, /.test(g('mitsvah')) && /\(us
    wait for a person, as in the shards. Ratchets: the ceilings may only fall. */
 const CH_MAX = 1, TQ_MAX = 11;
 const fs = require('fs'), vm = require('vm');
-const X = { console: { log() {} } }; X.window = X; X.SB_TRIVIA = { questions: [], themes: [], byLevel: {} }; vm.createContext(X);
-for (const f of ['concepts-data.js', 'trivia-words.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), X, { filename: f });
+const X = { console: { log() {} } }; X.window = X; X.SB_TRIVIA = { questions: [], themes: [], byLevel: {}, _add(lv, a) { this.questions.push(...a); } }; vm.createContext(X);
+for (const f of ['concepts-data.js', 'trivia-q1.js', 'trivia-q2.js', 'trivia-q3.js', 'trivia-q4.js', 'trivia-q5.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), X, { filename: f });
 const chDefs = X.SB_CONCEPTS.chapters.flatMap((ch) => (ch.words || []).filter((x) => typeof x.def === 'string' && x.def.trim()).map((x) => [x.w, x.def]));
 a = chDefs.filter(([, d]) => !OK(d)).map(([w]) => w);
 ok(chDefs.length > 1500 && a.length <= CH_MAX, `chapter word meanings: at most ${CH_MAX} of ${chDefs.length} fail the check (${a.length})` + show(a));

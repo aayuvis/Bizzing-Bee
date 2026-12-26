@@ -42,7 +42,6 @@ async function open(b, o) {
   o = o || {};
   const vp = o.vp || { width: 1180, height: 900 }, phone = vp.width < 500;
   const ctx = await b.newContext({ viewport: vp, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
-  if (o.orig) await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });   // the bars, Play's banners and the Library's band are the original layout's own
   await ctx.addInitScript(([k]) => { if (!localStorage.getItem('t_seed')) {
     localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] }));
     localStorage.setItem('sb_splash', '0'); localStorage.setItem('sb_tester', '1'); localStorage.setItem('t_seed', '1'); } }, [Object.assign({}, KID, o.kid || {})]);
@@ -75,16 +74,11 @@ async function round(pg, rights) { const n = (await run(pg)).n;
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
   const errs = [];
   try {
-    /* 1 — the tab, after Word Atlas, on both bars (owner, 10 Oct 2026: "Home · Word Atlas · Analogies · Library · Play ·
-       My Feed" — it stood after Word Gym until the Word Gym became Word Atlas's sub-nav) */
+    /* 1 — its door: the Analogies tile on Explore */
     let { ctx, pg, errs: e1 } = await open(b);
-    /* the two bars are the original layout's (23 Dec 2026: the five-tab layout is what a child opens, and its door to the Analogies is
-       Explore's tile, simple-layout.cjs). So the bar is read there, and the rest of this walk runs in the layout a child has. */
-    await pg.evaluate(() => app.openOriginal()); await W.until(pg, () => !!document.querySelector('.sb-topnav'), null, 15000);
-    const desk = await pg.evaluate(() => [...document.querySelectorAll('.sb-topnav [data-act="setNav"]')].map(x => x.getAttribute('data-arg')));
-    ok(desk.join() === 'home,trail,analogy,explore,games,feed', `the desktop bar has Analogies right after Word Atlas (${desk.join(' · ')})`);
-    await pg.click('.sb-topnav [data-arg="analogy"]'); await atlas(pg);
-    ok(await pg.evaluate(() => location.hash) === '#/analogies' || /^#\/analogies/.test(await pg.evaluate(() => location.hash)), 'the tab opens the Analogy Atlas at #/analogies');
+    await pg.evaluate(() => app.openSimple('explore')); await W.until(pg, () => !!document.querySelector('.sbs-tile[data-arg="analogy"]'), null, 15000);
+    await pg.click('.sbs-tile[data-arg="analogy"]'); await atlas(pg);
+    ok(/^#\/analogies/.test(await pg.evaluate(() => location.hash)), 'the Analogies tile on Explore opens the Analogy Atlas at #/analogies');
     const stops = await pg.evaluate(() => [...document.querySelectorAll('.anl-board .anl-stop')].map(s => ({ chk: s.classList.contains('chk'), locked: s.classList.contains('locked'), w: s.getBoundingClientRect().width, h: s.getBoundingClientRect().height })));
     ok(stops.length >= 4 && stops[stops.length - 1].chk, `the first region's road has ${stops.length - 1} stops and a level check at the end`);
     ok(!stops[0].locked && stops.slice(1).every(s => s.locked), 'only the first stop is open on a first visit; the rest wait their turn');
@@ -212,13 +206,11 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     ok((await run(pg)).paid === 0, 'a run that ends with one wrong answer pays nothing');
     e1.length && errs.push(...e1); await ctx.close();
 
-    /* 8 — Mock Analogy Bee: the half banners, and a bee to its end */
-    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/play', orig: true }));
-    await W.until(pg, () => !!document.querySelector('[data-card="mockAnalogy"]'), null, 20000);
-    const ban = await pg.evaluate(() => { const r = (k) => document.querySelector(`[data-card="${k}"]`).getBoundingClientRect(); const a = r('mockbee'), m = r('mockAnalogy'); return { a: [a.top, a.width, a.height], m: [m.top, m.width, m.height] }; });
-    ok(Math.abs(ban.a[0] - ban.m[0]) < 2 && Math.abs(ban.a[1] - ban.m[1]) < 4 && Math.abs(ban.a[2] - ban.m[2]) < 4, `Mock Spelling Bee and Mock Analogy Bee stand side by side as two half banners (${ban.a.map(Math.round)} vs ${ban.m.map(Math.round)})`);
-    await pg.click('[data-card="mockAnalogy"] button'); await W.until(pg, () => !!document.querySelector('.anl-field'), null, 20000);
-    ok(/#\/anlbee/.test(await pg.evaluate(() => location.hash)), 'the card opens Mock Analogy Bee at #/anlbee');
+    /* 8 — Mock Analogy Bee: its tile on Explore, and a bee to its end */
+    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/play' }));
+    await W.until(pg, () => !!document.querySelector('.sbs-tile[data-arg="mockAnalogy"]'), null, 20000);
+    await pg.click('.sbs-tile[data-arg="mockAnalogy"]'); await W.until(pg, () => !!document.querySelector('.anl-field'), null, 20000);
+    ok(/#\/anlbee/.test(await pg.evaluate(() => location.hash)), 'its tile on Explore opens Mock Analogy Bee at #/anlbee');
     /* the seats are Mock Bee's cast: its names, its faces, and never the child's own (the panda, here) */
     await W.until(pg, () => !!window.MOCKBEE && document.querySelectorAll('.anl-field .anl-rival:not(.me)').length === 7, null, 20000);
     const lobby = await pg.evaluate(() => [...document.querySelectorAll('.anl-field .anl-rival:not(.me) span')].map(x => x.textContent.trim()));
@@ -241,15 +233,13 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     ok((end.place <= 3) === (end.coins >= 10), `only a podium pays a contest coin (place ${end.place}, ${end.coins} coins)`);
     e1.length && errs.push(...e1); await ctx.close();
 
-    /* 10 — the Library's Link Finder (owner, 10 Oct 2026: "analogy tool in the library … a full page stretch thin banner
-       under the book series"): the banner sits under the shelf, spans it, stays thin, and opens #/links; typing suggests,
-       a word shows its links by kind, a link builds an analogy that answers by key, and #/links/<word> opens straight in */
-    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/explore', orig: true }));
-    await W.until(pg, () => !!document.querySelector('.lib-anlband'), null, 10000);
-    const band = await pg.evaluate(() => { const bn = document.querySelector('.lib-anlband').getBoundingClientRect(), sh = document.querySelector('.lib-anlband').previousElementSibling.getBoundingClientRect();
-      const grid = document.querySelector('.lib-grid').getBoundingClientRect(); return { h: bn.height, w: bn.width, shW: sh.width, under: bn.top >= sh.bottom - 1, aboveTiles: bn.bottom <= grid.top + 1 }; });
-    ok(band.under && band.aboveTiles && Math.abs(band.w - band.shW) < 4 && band.h <= 96, `the Link Finder banner sits under the book shelf, as wide as it (${Math.round(band.w)}px) and thin (${Math.round(band.h)}px)`);
-    await pg.click('.lib-anlband'); await W.until(pg, () => !!document.querySelector('.anl-tbox input'), null, 15000);
+    /* 10 — the Link Finder: its button under "Play with links" on the Analogies page (the Library's banner left with the old
+       layout, 25 Dec 2026) opens #/links; typing suggests, a word shows its links by kind, a link builds an analogy that
+       answers by key, and #/links/<word> opens straight in */
+    ({ ctx, pg, errs: e1 } = await open(b, { hash: '#/analogies' })); await atlas(pg);
+    const fin = await pg.evaluate(() => { const r = document.querySelector('.anl-game.fin').getBoundingClientRect(), p = document.querySelector('.anl-game.bee').getBoundingClientRect(); return { h: r.height, under: r.top >= p.bottom, w: Math.round(r.width), pw: Math.round(p.width) }; });
+    ok(fin.h >= 44 && fin.under && fin.w > fin.pw, `the Link Finder has its button under the two games (${fin.w}px wide, ${Math.round(fin.h)}px high)`);
+    await pg.click('.anl-game.fin'); await W.until(pg, () => !!document.querySelector('.anl-tbox input'), null, 15000);
     ok(/^#\/links$/.test(await pg.evaluate(() => location.hash)) && (await pg.evaluate(() => document.querySelectorAll('.anl-lcard').length)) === (await pg.evaluate(() => SB_ANALOGY.lessons.length)), 'it opens the Link Finder at #/links, with every kind of link to browse');
     await pg.click('.anl-tbox input'); await pg.keyboard.type('bi'); await W.until(pg, () => document.querySelectorAll('.anl-sugs.typed .anl-sug').length > 0, null, 4000);
     const sugs = await pg.evaluate(() => [...document.querySelectorAll('.anl-sugs.typed .anl-sug')].map((x) => x.textContent));
@@ -269,11 +259,8 @@ async function round(pg, rights) { const n = (await run(pg)).n;
     ok(await pg.evaluate((w) => location.hash === '#/links/' + encodeURIComponent(w), w2), `tapping the other word walks on to it (${w2})`);
     e1.length && errs.push(...e1); await ctx.close();
 
-    /* 1b — the phone bar carries the tab too, and nothing spills sideways */
+    /* 1b — nothing spills sideways on a phone */
     ({ ctx, pg, errs: e1 } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/analogies' })); await atlas(pg);
-    await pg.evaluate(() => { app.openOriginal(); app.openAnalogies(); }); await atlas(pg);
-    const tabs = await pg.evaluate(() => [...document.querySelectorAll('.sb-tabbar button')].map(x => x.getAttribute('data-arg')));
-    ok(tabs.join() === 'home,trail,analogy,explore,games,feed', `the phone bar has the tab after Word Atlas, six in all (${tabs.join(' · ')})`);
     ok(await pg.evaluate(() => document.documentElement.scrollWidth <= 391), 'at 390px nothing spills sideways');
     e1.length && errs.push(...e1); await ctx.close();
   } catch (e) { ok(false, 'the walk ran to its end — ' + (e && e.message)); }

@@ -22,7 +22,6 @@ const seed = (coins, themes) => ({
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => require('fs').existsSync(p)) });
-  const url = 'file://' + require('path').resolve(__dirname, '..') + '/index.html';
   const errs = [];
   /* The seed goes in through an init script, not a setItem on a live page: save() fires
      on nearly every render, so a save written into a running app is overwritten by the
@@ -31,22 +30,19 @@ const seed = (coins, themes) => ({
   const boot = async (state0) => {
     /* a PERSISTENT profile (13 Oct 2026): every boot here reloads and reads the purse back. An off-the-record context can start
        a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-aurora-profile-'));
-    const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 900, height: 1000 },
-      executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
+    const { ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, path.resolve(__dirname, '..'), 'sb-aurora-profile-', { viewport: { width: 900, height: 1000 } }, async (ctx, pg) => {
     await ctx.addInitScript(s => { try {
       if (!localStorage.getItem('sb_seeded')) {
         localStorage.setItem('sb_saas_v2', JSON.stringify(s));
         localStorage.setItem('sb_seeded', '1');
       } } catch (e) {} }, state0);
-    const pg = ctx.pages()[0] || await ctx.newPage();
-    pg.on('pageerror', e => errs.push(e.message));
+    pg.on('pageerror', e => errs.push(e.message)); });
     const read = () => pg.evaluate(() => {
       const c = state.children[0] || {};
       return { coins: c.coins, themes: (c.unlockedThemes || []).slice(), theme: c.theme,
                owned: isThemeUnlocked('aurora'), cost: COST.theme, free: FREE_THEMES.slice() };
     });
-    await pg.goto(url); await pg.waitForTimeout(3200);
+    await pg.waitForTimeout(3200);
     const first = await read();
     await require('./lib/wait.cjs').reloadSettled(pg); await pg.waitForTimeout(3200);
     const second = await read();

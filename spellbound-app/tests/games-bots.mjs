@@ -6,7 +6,7 @@
      T2  the random bot scores under 25% of the perfect bot             (drivers that report a score)
      T2b THE SKILL GATE (road to 4.5, P1.20; rubric W2): the random bot's SCORE as a share of the perfect bot's —
          the game's own score, `right` — is printed for every game, and held to ≤ 15% for every typed game and
-         every quiz CLOCK (Word Lore's, Hive Mind's, the Analogies'). A fixed round of four options declares
+         every quiz CLOCK (Word Lore's, the Analogies'). A fixed round of four options declares
          `chance` and stays held to chance by T2 instead: 25% is what four options are, whatever the game does,
          and the summary says so beside its number.
      T6  the finish card's coins are the ledger's change (lib/coins.cjs) (drivers that name a card)

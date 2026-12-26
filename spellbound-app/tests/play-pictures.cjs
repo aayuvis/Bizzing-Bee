@@ -9,7 +9,9 @@
           and day and dusk differ;
      PP3  Explore draws them: every game tile's picture is its own, loaded, by day and by dusk, at 390 and 1280, with no
           empty tile, and swaps when the child turns the lights down;
-     PP4  no game tile paints a photograph or a stage's backdrop instead.
+     PP4  no game tile paints a photograph or a stage's backdrop instead;
+     PP5  the shelf is the lineup (SB_PLAY_CARDS, in its order), the hubs carry the names of SB_HUB_NAMES, and none of the games
+          that left the app is on it (from arcade-hub.cjs, which tested the old Play page and left with it, 25 Dec 2026).
 
    Proved by breaking (24 Dec 2026) in a scratch root: one -night picture deleted → PP1 and PP3; the Word Gym's --g changed in
    saga2.css → PP2; gym.webp overwritten with lore.webp → PP2; playCardPicture answering the old art → PP3 and PP4; the
@@ -30,7 +32,7 @@ const LOOK = Object.fromEntries([...tool.matchAll(/^\s{2}(\w+): \{ look: '(\w+)'
   const keys = await pg.evaluate(() => SB_PLAY_CARDS.map((x) => x.k)), dir = path.join(ROOT, 'app-art/play'), have = fs.readdirSync(dir).sort();
   const need = keys.flatMap((k) => [k + '.webp', k + '-night.webp']).sort(), miss = need.filter((f) => !have.includes(f)), extra = have.filter((f) => !need.includes(f));
   console.log('\n— PP1: a picture a game —');
-  ok(keys.length > 8 && !miss.length && !extra.length, `${keys.length} games, ${have.length} pictures` + (miss.length ? '; missing: ' + miss.join(', ') : '') + (extra.length ? '; no game for: ' + extra.join(', ') : ''));
+  ok(keys.length >= 8 && !miss.length && !extra.length, `${keys.length} games, ${have.length} pictures` + (miss.length ? '; missing: ' + miss.join(', ') : '') + (extra.length ? '; no game for: ' + extra.join(', ') : ''));
   ok(keys.every((k) => LOOK[k]), 'each is drawn from a named look (' + keys.filter((k) => !LOOK[k]).join(', ') + ')');
 
   console.log('\n— PP2: it stands on its own game’s colours —');
@@ -54,6 +56,14 @@ const LOOK = Object.fromEntries([...tool.matchAll(/^\s{2}(\w+): \{ look: '(\w+)'
     let T = []; for (let i = 0; i < 40; i++) { T = await seen(); if (T.length && T.every((t) => t.w)) break; await p.waitForTimeout(150); }
     const wrong = T.filter((t) => !(t.src || '').split('?')[0].endsWith('app-art/play/' + t.k + (mode === 'dusk' ? '-night' : '') + '.webp')), empty = T.filter((t) => !t.w || !t.big);
     ok(T.length === shown && !wrong.length && !empty.length, `${name} ${mode}: ${T.length} tiles, each with its own picture` + (wrong.length ? '; another picture on ' + wrong.map((t) => t.k + ' (' + t.src + ')').join(', ') : '') + (empty.length ? '; empty: ' + empty.map((t) => t.k).join(', ') : '')); }
+
+  console.log('\n— PP5: the shelf is the lineup —');
+  const L = await pg.evaluate(async () => { const read = () => [...document.querySelectorAll('[data-shelf="games"] .sbs-tile')].map((t) => [t.dataset.door, t.innerText.replace(/\s+/g, ' ').trim()]);
+    const a = read(), hub = ['gym', 'lore'].map((k) => [k, SB_HUB_NAMES[k]]), was = SB_HUB_NAMES.gym; SB_HUB_NAMES.gym = 'Buzz Lab'; render(); await new Promise((r) => requestAnimationFrame(r)); const b = read(); SB_HUB_NAMES.gym = was; render();
+    return { a, hub, renamed: (b.find((x) => x[0] === 'gym') || [])[1], want: playCardsShown().map((x) => x.k), all: document.querySelector('.sbs').innerText }; });
+  ok(L.a.map((x) => x[0]).join() === L.want.join() && L.hub.every(([k, n]) => (L.a.find((x) => x[0] === k) || [])[1].includes(n)) && /Buzz Lab/.test(L.renamed), `the shelf holds the lineup in its order, the hubs under their own names (${L.a.map((x) => x[0]).join(' ')})`);
+  const GONE = ['Bizzillionaire', 'Beat the Buzzer', 'Magic Squares', 'Word Quiz', 'Trivia', 'Word Snake', 'Unscramble Stars', 'Spell Scene', 'Daily Buzz', 'Word Forge', 'Hive Mind', 'Typing Trainer', 'Word Gym', 'My Feed'].filter((n) => L.all.includes(n));
+  ok(!GONE.length, 'none of the games that left the app is on Explore' + (GONE.length ? ' — ' + GONE.join(', ') : ''));
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); console.log(fails ? `\nplay-pictures: FAILED (${fails})` : '\nplay-pictures: PASSED'); process.exit(fails ? 1 : 0);

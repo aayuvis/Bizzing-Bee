@@ -331,7 +331,7 @@ const marksOnly = (s) => JSON.stringify({ stops: s.anl.stops, regs: s.anl.regs, 
       await lazy(pg);
       await pg.evaluate(() => app.anl('hall:ponds')); const a = await pg.evaluate(() => ({ nav: state.nav, hall: state.anlBee && state.anlBee.hall }));
       await pg.evaluate(() => app.anl('note:ponds')); const n2 = await pg.evaluate(() => ({ nav: state.nav, v: state.anl && state.anl.v }));
-      const HOME = await pg.evaluate(() => state.simple ? 'simple' : 'home');   // Home is the five-tab layout's Today there
+      const HOME = 'simple';   // Home is the five-tab layout's Today there
       ok(!shut.open && shut.nav === HOME && a.nav === HOME && !a.hall && n2.nav === HOME, `the release line false, no tester: the tab is shut, and a stale tap at a hall (${a.nav}) or a kept notebook page (${n2.nav}) lands on Home`);
       e1.length && errs.push(...e1); await ctx.close();
       const t = await open(b, { closed: true, tester: true, kid: seeded, hash: '#/analogies/ponds' }); await lazy(t.pg);

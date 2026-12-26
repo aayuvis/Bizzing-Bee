@@ -740,7 +740,7 @@
      Every game is ONE solid colour and ONE character: big type on the colour, solid blocks, one button, a big score. The colours are
      in saga2.css (`[data-look]`, light and dusk); the character is a painting the app already has (avatars/<id>.webp). A stage's
      name picks its look; a new game gets a row here and a colour there, and nothing else. */
-  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', buzz:'waggle', forge:'ember', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
+  const LOOKS={ lore:'wordowl', gym:'panda', daily:'bizzy', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
   function lookOf(name){ const n=String(name||''); if(LOOKS[n]&&n!=='trophy') return n; if(/^anl/.test(n)) return 'anl'; if(/^case/.test(n)) return 'case'; if(/^gym|clinic/.test(n)) return 'gym'; return ''; }
   SGUI.look=lookOf;
   SGUI.hero=function(look, cls){ const id=LOOKS[look]; return id?'<img class="sg-hero'+(cls?' '+cls:'')+'" src="avatars/'+id+'.webp'+AV()+'" alt="" width="384" height="384" decoding="async">':''; };
@@ -751,7 +751,7 @@
   /* where the child is in a round: one block a question, filled as they go. Drawn, not written: the count is in its label. */
   SGUI.prog=function(i, n, label){ i=Math.max(0,i|0); n=Math.max(1,n|0); if(n>20) return '<div class="sg-prog bar" role="img" aria-label="'+esc2(label||(i+' of '+n))+'"><i style="width:'+Math.round(100*Math.min(1,i/n))+'%"></i></div>';
     return '<div class="sg-prog" role="img" aria-label="'+esc2(label||(Math.min(n,i+1)+' of '+n))+'">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?'d':k===i?'n':'')+'"></i>').join('')+'</div>'; };
-  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ try{ if(state.simple && app.simpleBack) return app.simpleBack(); }catch(e){} app.openGames(); };
+  if(typeof app!=='undefined' && app && typeof app.gameOut!=='function') app.gameOut=function(){ app.simpleBack(); };
   SGUI.stage=function(o){ o=o||{}; const hud=o.hud||{};
     const side=(x,cls)=>'<div class="sg-st-side '+cls+'">'+(x==null||x===''?'':'<div class="sg-st-stat sg-panel">'+x+'</div>')+'</div>';
     const look=o.look||lookOf(o.name||o.plate);
@@ -762,10 +762,8 @@
   function stageFit(){ try{
     const st=document.querySelectorAll('.sb-stage'); if(!st.length) return;
     const root=document.getElementById('root'); const z=root?(parseFloat(getComputedStyle(root).zoom)||1):1;
-    const top=Math.max(0,...[...document.querySelectorAll('.sb-header-sticky,.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
-    const tb=document.querySelector('.sb-tabbar'); let bot=0;
-    if(tb&&getComputedStyle(tb).display!=='none'){ const r=tb.getBoundingClientRect(); if(r.height) bot=Math.max(0,innerHeight-r.top); }
-    st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom=(bot/z).toFixed(2)+'px'; });
+    const top=Math.max(0,...[...document.querySelectorAll('.sbs-fbar,.sb-demo-bar')].map(e=>e.getClientRects().length?e.getBoundingClientRect().bottom:0));   /* the sample's own line too: with the frame's bar gone (.sg-exit) it is all that is above */
+    st.forEach(s=>{ s.style.top=(top/z).toFixed(2)+'px'; s.style.bottom='0px'; });
     document.documentElement.classList.add('sb-stage-on');
   }catch(e){} }
   SGUI.stageFit=stageFit;
@@ -773,18 +771,17 @@
     const root=document.getElementById('root'); if(!root) return;
     const fitNow=()=>{ if(!document.querySelector('.sb-stage')) document.documentElement.classList.remove('sb-stage-on'); else stageFit(); };
     let raf=0; const kick=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; fitNow(); }); };
-    /* A render replaces #root's children, and the new stage is drawn at its CSS default (top 64px, bottom 0 — under
-       the phone's tab bar) until it is fitted. Fit it in the observer's own callback, the microtask right after the
+    /* A render replaces #root's children, and the new stage is drawn at its CSS default (top 64px, bottom 0) until it is fitted. Fit it in the observer's own callback, the microtask right after the
        render, not a frame later: anything that measures the stage between the render and the next frame (a test, a
-       game's own layout) saw it over the tab bar. Chrome 158 put mockbee-stage's pixel check in that gap every time
-       ("pure white 7.3%" was the tab bar). Resizes still wait for a frame. */
+       game's own layout) saw it in the wrong place. Chrome 158 put mockbee-stage's pixel check in that gap every time.
+       Resizes still wait for a frame. */
     new MutationObserver(fitNow).observe(root,{childList:true});
     addEventListener('resize',kick); kick();
   }catch(e){} })();
 
   /* ---- 4b. STINGS (road to 4.5, P3.15). A short phrase on a right answer and a longer one when a round is done,
      composed in code (WebAudio, like music.js and sfx()) — one per game, in its own key, timbre and figure, so Word
-     Lore's right answer is not Hive Mind's. The rules it keeps:
+     Lore's right answer is not the Gym's. The rules it keeps:
        · ONE volume: SB_VOL.fx(), the scale every effect plays at — 0 or muted is silence;
        · DUCKED: the music dips under it (SB_VOL.duck), as it does under every word;
        · OFF in Calm mode and when sound effects are off (state.sound===false) — it returns false and the caller plays
@@ -795,12 +792,10 @@
      Guard: tests/game-juice.cjs. */
   const STING={
     lore:   {root:523.25, wave:'triangle', right:[[0,0,.1],[4,.07,.1],[7,.14,.2]],          done:[[0,0,.14],[4,.1,.14],[7,.2,.14],[12,.3,.42],[7,.3,.42]]},
-    hive:   {root:587.33, wave:'sine',     right:[[0,0,.1],[7,.08,.1],[12,.16,.22]],         done:[[12,0,.14],[7,.1,.14],[9,.2,.14],[12,.3,.18],[16,.42,.46],[12,.42,.46]]},
     analogy:{root:659.25, wave:'triangle', right:[[0,0,.09],[7,.07,.09],[2,.17,.09],[9,.24,.2]], done:[[0,0,.12],[7,.09,.12],[2,.2,.12],[9,.29,.12],[12,.4,.46],[7,.4,.46]]},
     anlbee: {root:440,    wave:'square',   right:[[0,0,.08],[12,.08,.2]],                     done:[[0,0,.14],[5,.12,.14],[9,.24,.14],[12,.36,.5],[5,.36,.5]]},
     gym:    {root:698.46, wave:'triangle', right:[[0,0,.07],[4,.06,.07],[7,.12,.07],[12,.18,.18]], done:[[0,0,.12],[7,.1,.12],[12,.2,.12],[16,.3,.44],[12,.3,.44]]},
     daily:  {root:392,    wave:'sine',     right:[[0,0,.12],[2,.09,.12],[4,.18,.24]],         done:[[0,0,.16],[4,.14,.16],[7,.28,.16],[11,.42,.16],[12,.56,.5]]},
-    forge:  {root:349.23, wave:'sawtooth', right:[[0,0,.06],[0,.09,.06],[7,.18,.24]],         done:[[0,0,.14],[7,.14,.14],[12,.28,.5],[7,.28,.5]]},
     build:  {root:493.88, wave:'triangle', right:[[0,0,.09],[5,.08,.09],[9,.16,.22]],         done:[[0,0,.12],[5,.1,.12],[9,.2,.12],[12,.32,.46],[9,.32,.46]]} };
   function stingOn(){ try{ const S=(typeof state!=='undefined')?state:null; if(S&&(S.sound===false||S.calmMode)) return false;
       if(W().SB_CALM) return false; if(W().SB_VOL&&SB_VOL.fx()<=0) return false; return true; }catch(e){ return false; } }
@@ -851,12 +846,12 @@
     const art=a=>!a?'<span class="sg-hub-art none" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 7l14.7 8.5v17L24 41 9.3 32.5v-17z" fill="color-mix(in srgb,var(--treasure,#F0B429) 55%,transparent)" stroke="var(--treasure-deep,#8A5B00)" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 15.5l7.4 4.25v8.5L24 32.5l-7.4-4.25v-8.5z" fill="none" stroke="var(--treasure-deep,#8A5B00)" stroke-width="1.8" stroke-linejoin="round" opacity=".6"/></svg></span>':/^</.test(String(a).trim())?'<span class="sg-hub-art" aria-hidden="true">'+a+'</span>'
       :'<span class="sg-hub-art" aria-hidden="true"><img src="'+esc2(a)+'" alt="" loading="lazy"></span>';
     const tiles=modes.map(m=>{ const k=key+'/'+m.id, isLast=(m.id===last);
-      return '<div class="sg-hub-tile sg-panel'+(isLast?' last':'')+'" data-mode="'+esc2(m.id)+'">'+
+      return '<div class="sg-hub-tile sg-panel'+(isLast?' last':'')+(m.best&&!m.plain?' played':'')+'" data-mode="'+esc2(m.id)+'">'+
         (isLast?'<span class="sg-hub-lastmark">Last played</span>':'')+
         '<button type="button" class="sg-hub-go" data-act="hubMode" data-arg="'+esc2(k)+'" aria-label="'+esc2(m.title+(m.isNew?', new':'')+(m.promise?'. '+m.promise:'')+(isLast?'. Played last':''))+'">'+art(m.art)+
           '<span class="sg-hub-name">'+esc2(m.title)+(m.isNew?'<i class="sg-hub-new" title="Not played yet"><span class="sg-sr">new</span></i>':'')+'</span>'+
           '<span class="sg-hub-promise">'+esc2(m.promise||'')+'</span></button>'+
-        '<div class="sg-hub-meta">'+levelChip(k)+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
+        '<div class="sg-hub-meta">'+(m.plain?'':levelChip(k))+'<span class="sg-hub-best">'+(m.best?esc2(m.best):'')+'</span></div></div>'; }).join('');
     /* the X took the left of the bar, so the good days stand under the hub's name */
     const center='<h1 class="sg-st-title">'+esc2(def.title||'')+'</h1>'+(lookOf(key)&&!(def.hud&&def.hud.left!=null)?'<span class="sg-under">'+gd+' good day'+(gd===1?'':'s')+' this week</span>':'');
     const n=modes.length, rd=Math.max(1,Math.ceil(n/(n===4||n<=2?2:3)));

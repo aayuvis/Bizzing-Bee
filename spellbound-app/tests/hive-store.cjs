@@ -23,7 +23,7 @@ const path=require('path').resolve(__dirname,'..');
         beeAcc:{},unlockedConcepts:{},unlockedLists:{}}];
       st.activeIdx=0; st.screen='app'; st.premium=true; st.devUnlock=false; try{ window.SB_ENT.avatarPackLimit=()=>'all'; }catch(e){}
     });
-    for(const [tab,label] of [['badges','Medals'],['avatars','Avatars'],['worlds','Worlds']]){   // the Badges tab reads Medals now (FIX-BEE I4); its key is still 'badges'
+    for(const [tab,label] of [['badges','Medals'],['avatars','Avatars'],['worlds','Worlds']]){   // the Badges tab reads Medals now (FIX-BEE I4); avatars and worlds are the Shop's tabs since 25 Dec 2026
       await pg.evaluate(t=>{ state.collTab=t; app.openCollection(); }, tab);
       await pg.waitForTimeout(400);
       const r=await pg.evaluate(()=>({
@@ -62,7 +62,7 @@ const path=require('path').resolve(__dirname,'..');
     }
     // My Hive is one page: no section bar at all (Worlds is a tab, the bee moved to the
     // Bee Band page), and certainly no Store segment.
-    await pg.evaluate(()=>app.openCollection()); await pg.waitForTimeout(300);
+    await pg.evaluate(()=>{ state.collTab='badges'; app.openCollection(); }); await pg.waitForTimeout(300);
     const segs=await pg.evaluate(()=>[...document.querySelectorAll('[data-act="openEvo"],[data-act="openWorlds"]')].length);
     if(segs) errs.push(vp.n+' a section bar is still above My Hive ('+segs+' segments)');
     // artifact grant path

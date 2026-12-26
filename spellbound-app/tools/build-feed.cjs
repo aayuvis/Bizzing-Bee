@@ -27,7 +27,7 @@
      hook       the chapter's memory hook for the word (`hook`)                … .hook
      origin     the word's etymology (`r`)                                     words-lore.js [0]
      spotlight  a library word from the stop's word map: meaning, respelling   words-data*.js
-     play       a word question from the trivia bank, c[0] right              trivia-words.js
+     play       a word question from Word Lore's bank, c[0] right              trivia-q1.js … q5.js
      story      an avatar pack's story: its opening (`log`) and each moment    story-data.js (live packs)
      character  each character's part in it (`a` — never the unsourced
                 animal fact `f`)
@@ -262,7 +262,7 @@ const DIFF = { easy: undefined, medium: from('8-10'), hard: from('11-13') };
 /* word stories — eponyms and literal origins, asked as a question */
 C.TRIVIA.filter((q) => q.th === 'wstories' && q.c && q.c.length >= 3 && new Set(q.c.slice(0, 4)).size === Math.min(4, q.c.length)
   && !q.q.toLowerCase().includes(String(q.c[0]).toLowerCase())).forEach((q) =>
-  add({ id: 'pq-' + q.id, kind: 'play', bands: q.lv >= 4 ? from('11-13') : undefined, topics: ['stories'], src: 'trivia:' + q.id, route: '#/trivia',
+  add({ id: 'pq-' + q.id, kind: 'play', bands: q.lv >= 4 ? from('11-13') : undefined, topics: ['stories'], src: 'trivia:' + q.id, route: '#/lore/roots',
     cta: 'More word stories', title: 'Word story', play: { q: q.q, opts: q.c.slice(0, 4), after: q.f || '' } }));
 
 /* ------------------------------------------------------------- no near-duplicates */

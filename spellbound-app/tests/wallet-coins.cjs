@@ -50,18 +50,16 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
   /* a PERSISTENT profile (13 Oct 2026): this context reloads twice and reads the wallet back. An off-the-record context can
      start a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sb-wallet-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1000, height: 900 },
-    executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const errs = [];
+  const { ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, APP, 'sb-wallet-profile-', { viewport: { width: 1000, height: 900 } }, async (ctx, pg) => {
   await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb_wc_seeded')) {
     localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_wc_seeded', '1'); } } catch (e) {} }, seed);
-  const pg = ctx.pages()[0] || await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  const url = 'file://' + APP + '/index.html';
+  pg.on('pageerror', e => errs.push(e.message)); });
   const wallet = () => pg.evaluate(() => JSON.parse(localStorage.getItem('bizzing.wallet') || 'null'));
   const purse = () => pg.evaluate(() => state.children[0].coins);
 
   /* ---- 1. the migration: 1:1, once, after the boot refunds ---- */
-  await pg.goto(url); await pg.waitForTimeout(3000);
+  await pg.waitForTimeout(3000);
   let w = await wallet();
   const kid = w && w.kids && w.kids.ahana;
   // the seed owned Aurora, so the Aurora refund (COST.theme) lands first and migrates with the rest

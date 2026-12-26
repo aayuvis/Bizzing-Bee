@@ -87,12 +87,14 @@ const TARGET = { total: 1.5 * MB, js: 400 * KB };
    tips-data.js left both first screens to pay for it. Measured: new visitor 642 KB / JS 359, returning ~600 / JS 375. */
 /* THE GAMES' ONE LOOK (24 Dec 2026): the Mock Bee's old painted CSS left index.html (33 KB). Measured: new visitor 641 KB / JS 358, returning 600 / 374;
    the two totals came down with it (665 → 655, 680 → 640). */
-const CEILING = { 'new visitor': { total: 655 * KB, js: 366 * KB, img: 90 * KB }, 'returning speller': { total: 640 * KB, js: 377 * KB, img: 105 * KB } };
+/* THE APP MADE SIMPLER (25 Dec 2026): the original layout, the Word Gym page, My Feed's page, Word Forge, Bizzing Trivia and Hive Mind left. Measured: new visitor
+   594 KB / JS 328, returning 554 / 346; the four came down with it (655 → 605, 366 → 333, 640 → 575, 377 → 351). */
+const CEILING = { 'new visitor': { total: 605 * KB, js: 333 * KB, img: 90 * KB }, 'returning speller': { total: 575 * KB, js: 351 * KB, img: 105 * KB } };
 /* Scripts that LEFT the boot list (P1.13) or never belonged on it. One coming back to a first screen fails, by name:
    the boot word tier and the ladder that rides with it are among them (step 1), app3's lazy screen files (step 2), and
    the Word Atlas's code and curriculum (step 3 — on BOTH first screens now; it used to be the opening page only, as
    OFF_LANDING, while Home's card waited for trail-data.js). */
-const OFF_BOOT = /(^|\/)(voice-review-lists|trivia|trivia-icons|advanced|library|words-data|words-extra|words-patch|curriculum-ladder|app3-[a-z0-9-]+|trail|trail-data)\.js$|^words-full\//;
+const OFF_BOOT = /(^|\/)(voice-review-lists|advanced|library|words-data|words-extra|words-patch|curriculum-ladder|app3-[a-z0-9-]+|trail|trail-data)\.js$|^words-full\//;
 const zlib = require('zlib');
 const { minifyJs } = require('../tools/minify.cjs');
 /* raw (the source file) · minified (as deploy-*.sh ships it) · gzip (of the minified bytes, level 6 — what the
@@ -159,7 +161,7 @@ const fmt = n => (n / KB).toFixed(1).padStart(8) + ' KB';
     /* THE FAMILY'S LINE, HARD (P1.13 step 3): met on both first screens, so it is a limit now, not a target */
     ok(m.by.js <= TARGET.js, `${name}: initial JavaScript ${(m.by.js / KB).toFixed(0)} KB gzipped — the family's hard line is ${TARGET.js / KB} KB, whatever the ratchet says`);
     const back = m.rows.filter(r => OFF_BOOT.test(r.short.split('?')[0]) && !(seededScreen(name) && /(^|\/)app3-simple\.js/.test(r.short)));
-    ok(!back.length, `${name}: nothing that left the boot list comes back (the voice tester's lists, trivia, the Advanced Pack, the library, the boot word tier, app3's screen files, the Word Atlas and its curriculum)` + (back.length ? ' — ' + back.map(r => r.short).join(', ') : ''));
+    ok(!back.length, `${name}: nothing that left the boot list comes back (the voice tester's lists, the Advanced Pack, the library, the boot word tier, app3's screen files, the Word Atlas and its curriculum)` + (back.length ? ' — ' + back.map(r => r.short).join(', ') : ''));
     console.log(`  TARGET family §11: ${(m.total / KB).toFixed(0)}/${TARGET.total / KB} KB total` + (m.total > TARGET.total ? ` — ${((m.total - TARGET.total) / KB).toFixed(0)} KB to go` : ' — MET') +
       `; ${(m.by.js / KB).toFixed(0)}/${TARGET.js / KB} KB JS` + (m.by.js > TARGET.js ? ` — ${((m.by.js - TARGET.js) / KB).toFixed(0)} KB to go` : ' — MET'));
     /* The splash's own cue and stinger (app-art/*.mp3) are the opening show's, reported as

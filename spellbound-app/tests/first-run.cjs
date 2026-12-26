@@ -60,11 +60,9 @@ async function walkSetup(pg, stopAtLast, band) {
   /* ---- 1. a stranger, on a phone, from the landing page to the first lesson ---- */
   /* a PERSISTENT profile (13 Oct 2026): this walk reloads on the first day and reads the new child back. An off-the-record context
      can start a reloaded page on EMPTY storage under load (pin-mandatory measured it: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-firstrun-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 390, height: 844 }, hasTouch: true,
-    executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
-  const pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto(URL); await pg.waitForTimeout(2600);
+  const { ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, path.resolve(__dirname, '..'), 'sb-firstrun-profile-', { viewport: { width: 390, height: 844 }, hasTouch: true },
+    async (ctx, pg) => { pg.on('pageerror', e => errs.push(e.message)); });
+  await pg.waitForTimeout(2600);
   ok(await pg.evaluate(() => state.screen === 'landing' && !document.querySelector('#sb-splash')), 'a new device opens on the landing page, with no splash in front of it');
   await pg.click('[data-act="goSignup"]');
   await pg.waitForTimeout(250);

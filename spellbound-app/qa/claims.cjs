@@ -47,9 +47,9 @@ const { chromium } = require('playwright');
     try {
       const bl = SB_TRIVIA.byLevel || {};
       const tot = Object.values(bl).reduce((s, v) => s + (+v || 0), 0);
-      n('trivia questions', tot, '5,000');
-      n('trivia themes', cnt(SB_TRIVIA.themes || []), '20');
-    } catch (e) { n('trivia', 'ERR', '5,000'); }
+      n('questions about words', tot, '8,814');
+      n('question themes', cnt(SB_TRIVIA.themes || []), '6');
+    } catch (e) { n('questions', 'ERR', '8,814'); }
     try { n('concept chapters (free)', SB_CONCEPTS.chapters.length, '—'); } catch (e) {}
     try { n('advanced chapters', SB_ADV_CONCEPTS.chapters.length, '—'); } catch (e) {}
     try { n('champion techniques (SB_ADV_TIPS)', cnt(SB_ADV_TIPS), '36'); } catch (e) {}

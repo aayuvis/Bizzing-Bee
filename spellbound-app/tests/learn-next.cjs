@@ -1,6 +1,6 @@
-// The Learn card view keeps a REAL Next button. Complete / Mark-for-revision record
-// the word; Next just moves on — browsing the deck must never require a verdict.
-// Regression guard: the selfMark footer twice shipped with only "pick one to continue".
+// Every deck of word cards keeps a REAL Next button that records nothing: a drill's own cards (See every card →
+// Open) and a stop's "Meet the words". Complete / ⚑ mark the word; Next just moves on — browsing a deck must never
+// require a verdict. Regression guard: the selfMark footer twice shipped with only "pick one to continue".
 const { chromium } = require('playwright');
 const SRC = process.env.SRC || __dirname + '/..';
 let fails = 0;
@@ -17,28 +17,20 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
       trail: { lap: 1, done: {}, chk: {}, seen: {}, elap: 1, edone: {}, echk: {} } }];
     state.activeIdx = 0; state.screen = 'app'; state.devUnlock = true;
 
-    // ---- Practice → Learn: Next exists and advances WITHOUT recording anything ----
-    await new Promise(res => SB_LAZY.need('scrGym', res));   // the Word Gym is a lazy file: its screen, not a fixed 200 ms
-    state.nav = 'coach'; state.luTab = 'revise'; state.coachCardView = false; state.reviseIdx = 0; render(); await W(200);
-    const nextBtn = document.querySelector('[data-act="reviseNav"][data-arg="next"]');
-    out.hasNext = !!nextBtn && /Next/.test(nextBtn.textContent);
-    out.hasBack = !!document.querySelector('[data-act="reviseNav"][data-arg="prev"]');
-    out.hasMarks = !!document.querySelector('[data-act="flashMark"]');
+    // ---- a drill's cards, opened from its deck: Next and Previous walk them and record nothing; ⚑ marks one ----
+    await new Promise(res => SB_LAZY.need('scrGym', res)); await new Promise(res => SB_LAZY.need('words1', res));
+    state.sessionWords = [{ w: 'necessary', d: 'needed' }, { w: 'rhythm', d: 'a beat' }, { w: 'separate', d: 'apart' }]; app.startTrain(); await W(600);
+    app.deckOpen(); await W(200); app.deckTog('0'); await W(200); const open1 = document.querySelector('[data-act="deckGo"][data-arg="0"]'); out.deck = !!open1; if (open1) open1.click(); await W(300);
+    const q = (a) => document.querySelector('.coach-card button[data-act="' + a + '"]');
+    out.hasNext = !!q('cardNext'); out.hasBack = !!q('cardBack'); out.hasMarks = !!q('cardRevise');
     const mastered0 = JSON.stringify(state.luMastered), missed0 = (active().missed || []).length;
-    if (nextBtn) nextBtn.click(); await W(150);
-    out.advances = (state.reviseIdx || 0) === 1;
+    if (q('cardNext')) q('cardNext').click(); await W(150); out.advances = (state.cardIdx || 0) === 1;
     out.noWrites = JSON.stringify(state.luMastered) === mastered0 && (active().missed || []).length === missed0;
-    document.querySelector('[data-act="reviseNav"][data-arg="prev"]').click(); await W(150);
-    out.backs = (state.reviseIdx || 0) === 0;
-
-    // ---- last card: a LIVE "Finish 🎉" that celebrates and hands over to practice ----
-    const N = (state.sessionWords && state.sessionWords.length) || (typeof LEVEL_WORDS !== 'undefined' ? LEVEL_WORDS.length : 1);
-    state.reviseIdx = N - 1; render(); await W(150);
-    const fin = document.querySelector('[data-act="deckFinish"]');
-    out.lastFinish = !!fin && /Finish/.test(fin.textContent);
-    if (fin) fin.click(); await W(200);
-    out.finishHandsOver = state.luTab === 'practice';
-    state.luTab = 'revise'; state.reviseIdx = 0;
+    if (q('cardBack')) q('cardBack').click(); await W(150); out.backs = (state.cardIdx || 0) === 0;
+    if (q('cardRevise')) q('cardRevise').click(); await W(150); out.marks = (active().missed || []).length === missed0 + 1 && state.cardIdx === 1;
+    for (let k = 0; k < 2; k++) { if (q('cardNext')) q('cardNext').click(); await W(150); }
+    const fin = document.querySelector('[data-act="cardToPractice"]'); out.lastFinish = !!fin; if (fin) fin.click(); await W(200);
+    out.finishHandsOver = state.nav === 'train' && !state.coachCardView;
 
     // ---- the Atlas "Meet the words" screen: exactly ONE Back and ONE Next ----
     await new Promise(res => SB_LAZY.need('atlas', res)); await W(300);
@@ -57,13 +49,13 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     Math.random = R;
     return out;
   });
-  ok(r.hasNext, 'Practice → Learn shows a Next button');
-  ok(r.hasBack && r.hasMarks, 'Back and the Complete/⚑ marks are still there beside it');
+  ok(r.deck, 'a drill\'s deck opens a card at its word');
+  ok(r.hasNext && r.hasBack && r.hasMarks, 'the card has Next, Previous and ⚑');
   ok(r.advances, 'Next advances the card');
   ok(r.noWrites, 'and records NOTHING — no mastery, no revise entry');
-  ok(r.backs, 'Back returns to the previous card');
-  ok(r.lastFinish, 'the last card wears a live "Finish 🎉"');
-  ok(r.finishHandsOver, 'finishing the deck celebrates and hands over to Practice Spelling');
+  ok(r.backs, 'Previous returns to the card before');
+  ok(r.marks, '⚑ puts that one word in Review and moves on');
+  ok(r.lastFinish && r.finishHandsOver, 'after the last card, "Practice & test" hands back to the drill');
   ok(r.atlasView, 'the Atlas Meet-the-words screen opens');
   ok(r.atlasNext && r.atlasBack, 'it has exactly ONE Next and ONE Back (no doubled row)');
   ok(r.atlasAdvances, 'and its Next walks the deck');

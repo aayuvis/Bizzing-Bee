@@ -32,7 +32,7 @@
       "fallback": { "from": "app-art/w-origami-r3.webp", "box": [0.04, 0.0, 0.96, 1.0] },
       "prompt": "A wide, low banner scene: a huge open storybook lying in a moonlit meadow, its blank pages lifting into a little paper landscape of folded hills, a tiny paper castle and paper cranes taking flight, warm lantern light glowing from inside the folds, deep blue night sky." },
     { "id": "feed-game", "out": "app-art/feed/game.webp", "size": [720, 240], "use": "My Feed: a game from the arcade (kind game)",
-      "fallback": { "from": "app-art/arc-grandprix.webp", "box": [0.0, 0.28, 1.0, 0.82] } },
+      "fallback": { "from": "app-art/play/beeGrandPrix.webp", "box": [0.0, 0.2, 1.0, 0.793] } },
     { "id": "feed-lesson", "out": "app-art/feed/lesson.webp", "size": [720, 240], "use": "My Feed: a lesson card whose stop names no region (lesson cards normally wear their own region's painting)",
       "fallback": { "from": "app-art/w-grandtrunk-r2.webp", "box": [0.04, 0.0, 0.96, 1.0] },
       "prompt": "A wide, low banner scene: a winding road of honey-coloured paving stones leading through a sunlit valley towards a distant hill with a great hive-shaped library on top, signposts along the road are plain wooden posts with blank boards, wildflowers at the edges." },
@@ -52,13 +52,6 @@
     { "id": "world-race", "out": "app-art/wt/race.webp", "size": [480, 240], "use": "World tile: Race",
       "fallback": { "from": "app-art/sgw-track.webp", "box": [0.0, 0.0, 1.0, 1.0], "tone": [1.18, 1.12] } },
     { "id": "world-dino", "out": "app-art/wt/dino.webp", "size": [480, 240], "use": "World tile: the lost valley",
-      "fallback": { "from": "app-art/sgw-forest.webp", "box": [0.0, 0.0, 1.0, 1.0], "tone": [1.18, 1.12] } },
-
-    { "id": "home-tip", "out": "app-art/home/tip.webp", "size": [128, 128], "use": "Home: the small illustration on today's bee tip (below the fold on a phone, lazy)",
-      "fallback": { "from": "app-art/lib-concepts.webp", "box": [0.47, 0.18, 0.92, 0.85] },
-      "prompt": "A small square vignette, simple and readable at a thumbnail size: one glowing honeycomb hexagon lamp hanging from a curl of vine, a single golden bee-shaped spark of light beside it, plain warm cream background fading at the edges. Bold, simple shapes, few details." },
-    { "id": "home-quote", "out": "app-art/home/quote.webp", "size": [128, 128], "use": "Home: the small illustration on the quote of the hour (below the fold on a phone, lazy)",
-      "fallback": { "from": "app-art/lib-quotes.webp", "box": [0.08, 0.1, 0.62, 0.9] },
-      "prompt": "A small square vignette, simple and readable at a thumbnail size: an open book with blank pages floating in warm light, a quill pen above it trailing a ribbon of gold, plain warm cream background fading at the edges. Bold, simple shapes, few details." }
+      "fallback": { "from": "app-art/sgw-forest.webp", "box": [0.0, 0.0, 1.0, 1.0], "tone": [1.18, 1.12] } }
   ]
 }

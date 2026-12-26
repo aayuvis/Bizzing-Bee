@@ -50,7 +50,8 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
   ok(await where(() => app.setNav('home')) === 'home', 'Home plays the Home loop');
   ok(await where(() => app.openTrail && app.openTrail()) === 'race', 'the Atlas plays the world\'s own loop (Race Zone)');
   ok(await where(() => app.openGames()) === 'games', 'the Arcade plays the games loop');
-  ok(await where(() => app.openCoach()) === null, 'Practice stays quiet — the working screens are still');
+  ok(await where(() => app.openToday()) === null, 'Today\'s ten stays quiet — the working screens are still');
+  ok(await where(() => app.setNav('homework')) === null, 'and so does My homework');
   /* the five tabs: Explore holds the games, Learn is the road, Review is a working screen, Today and Me are Home */
   const tabs = {}; for (const t of ['explore', 'learn', 'review', 'me', 'today']) { await pg.evaluate(t => app.simpleTab(t), t); await W(900); tabs[t] = await pg.evaluate(() => SB_MUSIC.want()); }
   ok(tabs.explore === 'games' && tabs.learn === 'race' && tabs.review === null && tabs.me === 'home' && tabs.today === 'home', 'each tab has its own: ' + Object.entries(tabs).map(x => x.join(' ')).join(' · '));

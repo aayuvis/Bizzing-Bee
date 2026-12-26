@@ -133,8 +133,8 @@ const MODES = ['warmup', 'sprint', 'dictation', 'spot', 'squares', 'doctor', 'ch
       const got = await until(pg, m => SB_GYM.peek().mode === m || (state.gymMode === m && SB_GYM.peek().view === 'locked'), m, 30000);
       seen.push(m + (got ? '' : '✗')); }
     ok(!seen.some(s => s.endsWith('✗')), `T9: every mode opens from its address (${seen.join(' ')})`);
-    await pg.evaluate(() => { location.hash = '#/practice'; }); const wg = await until(pg, () => /^(coach|quest)$/.test(state.nav));
-    ok(wg, '#/practice still opens the Word Gym tab (the tab was never renamed, only its old #/gym alias moved to the hub)');
+    await pg.evaluate(() => { location.hash = '#/practice'; }); const wg = await until(pg, () => state.nav === 'mylists');
+    ok(wg, '#/practice, the old Word Gym page\'s address, opens My lists');
     await ctx.close();
   }
 

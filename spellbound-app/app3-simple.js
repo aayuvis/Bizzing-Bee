@@ -1,22 +1,17 @@
 "use strict";
-/* app3-simple.js — BEE SIMPLE: the same app, a simpler layout (23 Dec 2026).
+/* app3-simple.js — THE APP'S LAYOUT: five tabs (23 Dec 2026; the only layout since 25 Dec 2026).
 
-   Owner: "create a sub app within bizzing bee that is more simplistic but uses all of bee's resources without creating
-   new … it also simplifies the ui in terms of how kids learn spelling … then I can decide what to keep in current
-   bizzing bee and what to change with the new layout learned from bizzingpath".
-
-   WHAT IT IS. A second SHELL over the one app, not a second app: the same household, the same child, the same words,
-   recordings, art, mastery, coins and Atlas. Anything a child does here counts in the full app, and the other way
-   round. It is switched on by #/simple (store key `simple`, per device) and off from its Me tab; viewApp draws this
-   shell instead of the family top bar while `state.simple` is on.
+   Owner: "more simplistic but uses all of bee's resources … it also simplifies the ui in terms of how kids learn spelling",
+   and on 25 Dec 2026 "original layout then can go". It began as a second shell beside the family top bar, switched by
+   `state.simple`; viewApp draws every screen in this one now, and #/original opens Today.
 
    HOW KIDS LEARN TO SPELL, AS FIVE TABS. Today (practise: Today's ten, the day's one session) · Learn (the Word Atlas's
    road as a numbered list: a stop's lesson, then its practice) · Review (the words that slipped, spelled again on a
    later day) · Explore (everything a child goes to because they want to) · Me (what is done, and what is theirs).
 
    EVERY PART OF THE FULL APP HAS A PLACE HERE (owner: "ensure there is a place to park assets that are critical, like the
-   games and library … find where they fit"): the games, the Library, the books, My Feed, the Analogies and the word
-   search on Explore; the painted map on Learn; the Word Gym on Review; homework on Today while some is set; avatars,
+   games and library … find where they fit"): the games, the Library, the books, the Analogies and the word
+   search on Explore; the painted map and My lists on Learn; the Spelling Gym on Review; homework on Today while some is set; avatars,
    medals and the Shop on Me. Explore is DRAWN FROM THE APP'S OWN LISTS (SB_PLAY_CARDS, LIB_DOORS), so a game or a Library
    tool added there is parked here the same day; the test walks the full app's tabs and fails on one with no door.
 
@@ -100,8 +95,8 @@ function sbsToday(c){
   </div>`; }
 
 /* the pile of swipe cards (app3-swipe.js): what is on top, how far today's round has got, and its edge — a stroke a card. Read
-   from the child's record alone, so Today still draws with no word and no card file on the page. A grown-up who switched the
-   feed off switched this off too: it is dealt from the same cards. */
+   from the child's record alone, so Today still draws with no word and no card file on the page. A grown-up can
+   switch it off (Settings, behind the PIN). */
 function sbsPile(c, first){ if(state.feedOff) return { first: false, html: '' };
   const S = c.swipe && c.swipe.d === todayKey() && Array.isArray(c.swipe.cards) ? c.swipe : null, C = S ? S.cards : [], on = C.length > 0 && S.at < C.length, n = (S && S.n) || 0, fin = !!S && S.r > 0 && !on, last = fin && S.r >= 4;
   const lead = !first && !fin && !(S && S.r > 1), top = on ? C[S.at] : null, label = on ? 'Carry on' : fin ? '12 more' : 'Start';
@@ -123,7 +118,9 @@ const sbsHive = (t) => window.SB_SHELL && SB_SHELL.HIVE_URL ? `<a class="sbs-btn
 
 /* homework a grown-up set, while any of it is open: the top bar carries this door in the full app, and there is no top bar here */
 function sbsHomework(c){
-  const open = ((c.hw && c.hw.items) || []).filter((x) => x && !x.done).length; if(!open) return '';
+  let open = ((c.hw && c.hw.items) || []).filter((x) => x && !x.done).length; if(!open) return '';
+  /* a stop walked on the road or a chapter read in Concepts finishes the homework that asked for it: the homework file works that out */
+  try{ if(window.SB_HW) open = SB_HW.openCount(c); else lazyNeed('scrHw', () => { if(state.nav === 'simple' && state.sTab === 'today') render(); }); }catch(e){} if(!open) return '';
   return `<section class="sbs-list">${sbsBtn('My homework', 'openHomework', null, 'pencil')}</section>`; }
 
 /* the quiz's region and its progress: a bar in the frame's own row, in place of the quiz's second Quit and its counter */
@@ -221,7 +218,7 @@ function sbsReview(c){
     ${due.length ? `<section class="sbs-chips">${due.slice(0, 30).map(chip).join('')}</section>` : ''}
     ${soon.length ? `<h2 class="sbs-h2">Back tomorrow</h2><section class="sbs-chips">${[...new Set(soon)].slice(0, 30).map(chip).join('')}</section>` : ''}
     ${ready ? `<section class="sbs-block"><div class="sbs-num">${Math.min(10, ready)}</div><div class="sbs-bt"><b>Quick check</b><span>${ready === 1 ? 'a word' : 'words'} you spelled right before</span></div>${sbsBtn('Check', 'simpleCheck')}</section>` : ''}
-    <section class="sbs-list">${sbsBtn('My missed words', 'openRevisions', null, 'cards')}${sbsBtn('More practice in the Word Gym', 'openCoach', null, 'pencil')}</section>
+    <section class="sbs-list">${sbsBtn('My missed words', 'openRevisions', null, 'cards')}${sbsBtn('More practice in the Spelling Gym', 'openGym', null, 'pencil')}</section>
   </div>`; }
 
 /* ------------------------------------------------------------------ Explore: the games, the Library and the rest, parked */
@@ -241,7 +238,6 @@ function sbsExplore(){
   if(anlOpen()) lib.push(sbsTile({ k: 'analogy', name: 'Analogies', act: 'setNav', arg: 'analogy', pic: 'app-art/anl-ponds.webp' }));
   return `<div class="sbs-page">
     ${sbsHead('Explore')}
-    <section class="sbs-list">${sbsBtn('Look up any word', 'openFinder', null, 'search')}${state.feedOff ? '' : sbsBtn('My Feed', 'setNav', 'feed', 'feed')}</section>
     <h2 class="sbs-h2">Games</h2>
     <section class="sbs-tiles" data-shelf="games">${games}</section>
     <h2 class="sbs-h2">Library</h2>
@@ -261,7 +257,7 @@ function sbsMe(c){
   return `<div class="sbs-page">
     ${sbsHead('Me')}
     <section class="sbs-block sbs-me">
-      <div class="sbs-av${cardBg(c)}">${(() => { try{ return framed(avatarSVG(c.avatar, 72), c, 72); }catch(e){ return ''; } })()}</div>
+      <button class="sbs-av${cardBg(c)}" data-act="openAvDeck" aria-label="Your avatar cards">${(() => { try{ return framed(avatarSVG(c.avatar, 72), c, 72); }catch(e){ return ''; } })()}</button>
       <div class="sbs-bt"><b>${plated(esc(c.name || 'Speller'), c)}</b><span>${esc(lv.label)}</span></div></section>
     <section class="sbs-stats">${sbsStat(masteredCount(), 'words mastered')}${sbsStat(stops, stops === 1 ? 'stop walked' : 'stops walked')}${sbsStat(c.coins || 0, 'coins')}</section>
     ${others ? `<h2 class="sbs-h2">Switch speller</h2><section class="sbs-list">${others}</section>` : ''}
@@ -269,16 +265,15 @@ function sbsMe(c){
     <section class="sbs-tiles" data-shelf="worlds">${worlds}</section>
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">
-      ${sbsBtn('My page', 'drawer', 'mypage', 'chart')}
+      ${sbsBtn('My page', 'setNav', 'progress', 'chart')}
       ${sbsBtn('My bee', 'openEvo', null, 'sparkle')}
-      ${sbsBtn('Avatars', 'drawer', 'collection', 'user')}
-      ${sbsBtn('Medals', 'drawer', 'medals', 'medal')}
-      ${sbsBtn('Shop', 'setNav', 'shop', 'shop')}
+      ${sbsBtn('Avatars and Shop', 'openShop', 'avatars', 'shop')}
+      ${sbsBtn('Medals', 'openMedals', null, 'medal')}
     </section>
     <h2 class="sbs-h2">Settings</h2>
     <section class="sbs-list">
       ${sbsBtn('Sound, look and comfort', 'openSettings', null, 'gear')}
-      ${sbsBtn('Help', 'drawer', 'help', 'help')}
+      ${sbsBtn('Help', 'openHelp', null, 'help')}
       ${sbsBtn('Grown-ups', 'setNav', 'parent', 'lock')}
       ${sbsHive('Bizzing Hive')}
     </section>
@@ -553,7 +548,7 @@ function sbsFit(){ try{
   over.forEach((e) => { let f = parseFloat(getComputedStyle(e).fontSize); while(f > 13 && sbsOver(e)){ f = Math.max(13, f - .5); e.style.fontSize = f + 'px'; } });
   sbsFitWord(document.querySelector('.sbs .td-in')); }catch(e){} }
 try{ document.fonts.ready.then(sbsFit); document.fonts.addEventListener('loadingdone', sbsFit); }catch(e){}
-window.addEventListener('resize', () => { if(state.simple) sbsFit(); });
+window.addEventListener('resize', sbsFit);
 function sbsFitWord(el){ if(!el) return;
   el.style.fontSize = el.style.letterSpacing = ''; if(!el.value) return;
   const cs = getComputedStyle(el), max = parseFloat(cs.fontSize) || 30, ls = (parseFloat(cs.letterSpacing) || 0) / max, n = el.value.length;
@@ -569,7 +564,7 @@ document.addEventListener('input', (e) => { if(e.target && e.target.matches && e
 /* ------------------------------------------------------------------ actions */
 window.addEventListener('keydown', (e) => { try{
   if((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if(!state.simple || state.nav !== 'simple' || state.screen !== 'app' || document.querySelector('[data-trap],.arc-play,.arc-menu')) return;
+  if(state.nav !== 'simple' || state.screen !== 'app' || document.querySelector('[data-trap],.arc-play,.arc-menu')) return;
   if(state.sFind || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
   e.preventDefault(); app.simpleSwipe(e.key === 'ArrowRight' ? 1 : -1); }catch(_){} });
 

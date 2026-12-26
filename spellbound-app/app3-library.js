@@ -1,5 +1,5 @@
 "use strict";
-/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, Quotes, Trivia Training, the Word Finder; the word-card, quote-word, deck, full-list and trivia-list pop-ups.
+/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, Quotes, the Word Finder; the word-card, quote-word, deck, full-list and trivia-list pop-ups.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrLib`, its group carries app3-shared.js and the boot word tier) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -314,43 +314,44 @@ function tyKeyboardHTML(){ const rows=['qwertyuiop','asdfghjkl;','zxcvbnm,.'];
     return `<button data-act="tyTap" data-arg="${escA(ch)}" id="ty-k-${esc(ch)}" style="width:clamp(26px,3.4vw,40px);height:clamp(34px,4vw,46px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid ${col};font-weight:800;font-size:14px;color:var(--text);transition:.1s">${ch===';'?';':ch.toUpperCase()}</button>`; };
   return `<div style="display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none">
     ${rows.map(r=>`<div style="display:flex;gap:5px">${r.split('').map(key).join('')}</div>`).join('')}
-    <div style="display:flex;gap:5px"><button data-act="tyTap" data-arg=" " id="ty-k-space" style="width:min(46vw,300px);height:clamp(34px,4vw,44px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid #9A93AB;font-weight:700;font-size:11px;color:var(--muted)">SPACE — thumbs</button></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;font-size:10.5px;font-weight:700;color:var(--muted)">
+    <div style="display:flex;gap:5px"><button data-act="tyTap" data-arg=" " id="ty-k-space" style="width:min(46vw,300px);height:clamp(34px,4vw,44px);border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom:3px solid #9A93AB;font-weight:700;font-size:13px;color:var(--muted)">SPACE — thumbs</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;font-size:13px;font-weight:700;color:var(--muted)">
       ${[['#E8458C','pinky'],['#F0A82A','ring'],['#13A892','middle'],['#3D7DF0','left index'],['#7B52E0','right index']].map(x=>`<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:3px;background:${x[0]}"></span>${x[1]}</span>`).join('')}
     </div></div>`; }
 function viewTyping(){ const S=state; const c=active(); const st=tyStats(c);
   if(S.ty && !S.ty.done){ const t=S.ty;
     const chars=t.seq.split('').map((ch,i)=>`<span id="ty-c${i}" style="color:${i<t.pos?'var(--good,#1f9d57)':'var(--muted)'};border-bottom:2px solid ${i===t.pos?'var(--accent)':'transparent'}">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');
     return `<div style="max-width:760px;margin:0 auto;text-align:center">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${backPill('tyExit','Typing',null)}<span style="font-family:var(--display);font-weight:800;font-size:18px">${esc(t.title)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)">${t.mode==='test'?`<span id="ty-time">60s</span>`:''}</span></div>
-      ${t.tip?`<p style="font-size:13px;color:var(--muted);margin:0 0 12px">💡 ${esc(t.tip)}</p>`:''}
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">${backPill('tyExit','Typing lessons',null)}<span style="font-family:var(--display);font-weight:800;font-size:18px">${esc(t.title)}</span><span style="margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)">${t.mode==='test'?`<span id="ty-time">60s</span>`:''}</span></div>
+      ${t.tip?`<p style="font-size:14px;color:var(--muted);margin:0 0 12px">${esc(t.tip)}</p>`:''}
       <div style="height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:16px"><div id="ty-prog" style="height:100%;background:var(--accent);width:${Math.round(t.pos/t.seq.length*100)}%"></div></div>
       <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px 22px;font-family:var(--mono);font-size:clamp(18px,3.4vw,26px);letter-spacing:.06em;line-height:2;word-break:break-word;text-align:left;margin-bottom:16px;box-shadow:var(--sh-rest)">${chars}</div>
       ${tyKeyboardHTML()}
-      <p style="font-size:12px;color:var(--muted);margin-top:12px">Type on your keyboard${'ontouchstart' in window?' or tap the keys above':''} — ${t.mode==='test'?'the 60-second clock starts on your first key!':'accuracy first, speed follows.'}</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:12px">Type on your keyboard${'ontouchstart' in window?' or tap the keys above':''} — ${t.mode==='test'?'the 60-second clock starts on your first key!':'accuracy first, speed follows.'}</p>
     </div>`; }
   if(S.ty && S.ty.done){ const t=S.ty;
     return `<div style="max-width:520px;margin:0 auto;text-align:center;animation:sb-pop .35s ease both">
       <div style="background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--glow)">
-        <div style="font-size:44px">${t.mode==='test'?(t.wpm>=(st.bestWpm||0)?'🏆':'⌨️'):'✅'}</div>
+        <div aria-hidden="true" style="color:var(--accent);display:flex;justify-content:center">${iconSVG(t.mode==='test'?'timer':'check',44,2.4)}</div>
         <h2 style="font-family:var(--display);font-weight:800;font-size:26px;margin:6px 0 14px">${t.mode==='test'?(t.wpm>=st.bestWpm?'New best!':'Test complete!'):'Exercise complete!'}</h2>
         <div style="display:flex;gap:14px;justify-content:center;margin-bottom:14px">
-          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--accent)">${t.wpm}</div><div style="font-size:11px;color:var(--muted);font-weight:800">WPM</div></div>
-          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:${t.acc>=90?'var(--good)':'var(--text)'}">${t.acc}%</div><div style="font-size:11px;color:var(--muted);font-weight:800">ACCURACY</div></div>
+          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:var(--accent)">${t.wpm}</div><div style="font-size:13px;color:var(--muted);font-weight:800">words a minute</div></div>
+          <div style="background:var(--surface2);border-radius:14px;padding:14px 22px"><div style="font-family:var(--display);font-weight:800;font-size:30px;color:${t.acc>=90?'var(--good)':'var(--text)'}">${t.acc}%</div><div style="font-size:13px;color:var(--muted);font-weight:800">right keys</div></div>
         </div>
-        <div style="font-size:13px;font-weight:800;color:var(--treasure-deep,#8A5B00)">+${t.coins} 🪙</div>
-        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
-          <button data-act="${t.mode==='test'?'tyTest':'tyStart'}" ${t.mode==='test'?'':`data-arg="${t.lesson}"`} style="padding:13px 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">${t.mode==='test'?'Test again →':'Once more →'}</button>
-          <button data-act="tyExit" style="padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">All lessons</button>
+        <div style="font-size:15px;font-weight:800;color:var(--treasure-deep,#8A5B00)">+${t.coins} coins</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
+          <button data-act="${t.mode==='test'?'tyTest':'tyStart'}" ${t.mode==='test'?'':`data-arg="${t.lesson}"`} style="white-space:nowrap;min-height:48px;padding:13px 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">${t.mode==='test'?'Test again':'Once more'}</button>
+          <button data-act="tyExit" style="white-space:nowrap;min-height:48px;padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">All lessons</button>
+          <button data-act="tyBlast" style="white-space:nowrap;min-height:48px;padding:13px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">Type Blaster</button>
         </div></div></div>`; }
   const lessons=TY_LESSONS.map((l,i)=>{ const acc=st.lessons[l.id];
     return `<button data-act="tyStart" data-arg="${l.id}" style="text-align:left;background:var(--paper,var(--bg2));border:1.5px solid ${acc>=90?'var(--treasure,#F0B429)':'var(--line)'};border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:12px">
       <span style="width:34px;height:34px;border-radius:10px;background:var(--chip);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0">${i+1}</span>
-      <span style="min-width:0;flex:1"><span style="display:block;font-weight:800;font-size:14px">${esc(l.name)}${l.dyn?' <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);background:var(--treasure-tint,#FFF3D6);padding:2px 6px;border-radius:99px;vertical-align:middle">word bank</span>':''}</span>
-      <span style="display:block;font-size:11.5px;color:var(--muted);font-weight:650">${acc!=null?('best accuracy '+acc+'%'+(acc>=90?' ✓':'')):'not tried yet'}</span></span></button>`; }).join('');
+      <span style="min-width:0;flex:1"><span style="display:block;font-weight:800;font-size:14px">${esc(l.name)}${l.dyn?' <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);background:var(--treasure-tint,#FFF3D6);padding:2px 6px;border-radius:99px;vertical-align:middle">word bank</span>':''}</span>
+      <span style="display:block;font-size:13px;color:var(--muted);font-weight:650">${acc!=null?('best accuracy '+acc+'%'+(acc>=90?' ✓':'')):'not tried yet'}</span></span></button>`; }).join('');
   return `<div style="max-width:920px;margin:0 auto">
-    ${pageHead('Typing Trainer','⌨️ '+ (st.bestWpm?('best '+st.bestWpm+' WPM · '+st.bestAcc+'% acc'):'online bees are typed!'),'Learn to touch-type finger by finger — then race the 60-second Typing Test. NSF online rounds are typed, so speed is real bee prep.',
-      `<button data-act="tyTest" style="padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('timer',14,2.4)} 60-second Typing Test →</button>`)}
+    ${pageHead('Typing lessons',st.bestWpm?('best '+st.bestWpm+' words a minute · '+st.bestAcc+'% right'):'','Learn the keys one finger at a time, then try the 60-second test. Online bees are typed, so this is bee practice too.',
+      `<button data-act="tyTest" style="display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('timer',14,2.4)} 60-second test</button>`,'tyBlast','Type Blaster')}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">${lessons}</div>
   </div>`;
 }
@@ -414,8 +415,8 @@ function vocHeatmap(){ const deck=state.vocDeck; const words=state.vocWords||[];
 function vocShell(inner){ const c=active(); const key=vocListKey(); const deck=vocDeckOfList();
   const cat=vocListCat(key);
   const topBar=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-    ${backPill('goHome','Home',null)}
-    <span style="font-family:var(--display);font-weight:800;font-size:15px">Vocabulary</span>
+    ${backPill('openLore',hubNameOf('lore')||'Word Lore',null)}
+    <span style="font-family:var(--display);font-weight:800;font-size:15px">Study Cards</span>
     <span style="font-size:12px;color:var(--muted);font-weight:650">word → meaning</span>
     <span style="margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:700">Vocabulary levels are separate from spelling</span></div>`;
   const words=(state.vocWords||[]);
@@ -456,7 +457,7 @@ function vocDock(){ const c=active(); const key=vocListKey(); const deck=vocDeck
   </div>`; }
 /* Same three-tab bar shape as the Practice. */
 function vocTabs(){ const t=state.vocTab||'cards';
-  const tab=(k,l)=>`<button data-act="vocSetTab" data-arg="${k}" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;${t===k?'background:var(--bg2);color:var(--text);box-shadow:var(--sh-rest)':'color:var(--muted)'}">${l}</button>`;
+  const tab=(k,l)=>`<button data-act="vocSetTab" data-arg="${k}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;${t===k?'background:var(--bg2);color:var(--text);box-shadow:var(--sh-rest)':'color:var(--muted)'}">${l}</button>`;
   return `<div style="display:flex;gap:6px;background:var(--surface2);border-radius:12px;padding:5px;margin-bottom:14px">${tab('cards',iconSVG('cards',15,2.2)+' Cards')}${tab('practice',iconSVG('target',15,2.2)+' Practise')}${tab('check','✓ Check')}</div>`; }
 function viewVocCheck(){ const g=state.vocCheck; if(!g) return '';
   const total=g.qs.length;
@@ -519,7 +520,7 @@ function viewVocCheck(){ const g=state.vocCheck; if(!g) return '';
     <div style="background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--glow);text-align:center;margin-bottom:14px">
       <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">What does it mean?</div>
       <div style="font-family:var(--display);font-weight:800;${hwStyle(q.w.w,32)}">${esc(q.w.w)}</div>
-      <button data-act="vocSayQ" style="margin-top:11px;padding:8px 15px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${iconSVG('volume',15)} Hear it</button>
+      <button data-act="vocSayQ" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:11px;padding:8px 15px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${iconSVG('volume',15)} Hear it</button>
     </div>
     <div>${q.choices.map(choice).join('')}</div>
     ${picked!=null?`<button data-act="vocNext" style="width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge);margin-top:4px">${g.i>=total-1?'See your score →':'Next word →'}</button>`
@@ -556,7 +557,7 @@ function viewVocab(){ const S=state; const c=active();
       </div>
 
       <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
-        <button data-act="wqStart" data-arg="vocab" style="padding:10px 16px;border-radius:10px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-weight:800;font-size:12.5px">${iconSVG('target',14,2.4)} Play the Vocabulary round →</button>
+        <button data-act="wqStart" data-arg="vocab" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-weight:800;font-size:12.5px">${iconSVG('target',14,2.4)} Play a Meanings round →</button>
       </div></div>`);
   }
   const deckBtn=(k,label,sub)=>`<button data-act="vocDeck" data-arg="${k}" style="text-align:left;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;gap:6px">
@@ -570,8 +571,8 @@ function viewVocab(){ const S=state; const c=active();
       </button>`;
   const themeDecks=myThemes().slice(0,6).map(t=>deckBtn('th:'+t.id,'🗂️ '+esc(t.label),VOC_SET+' words from this theme')).join('');
   return `<div style="max-width:980px;margin:0 auto">
-    ${pageHead('Vocabulary','word → meaning','Study a set of '+VOC_SET+' the vocabulary-bee way — hear the word, guess the meaning, flip the card. Then check yourself: score 80% and the next set of new words unlocks, or revise the ones you missed first. Vocabulary levels up on its own — your spelling levels are separate.',
-      `<button data-act="wqStart" data-arg="vocab" style="padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('target',14,2.4)} Vocabulary round →</button>`)}
+    ${pageHead('Study Cards','word → meaning','Study a set of '+VOC_SET+' the vocabulary-bee way — hear the word, guess the meaning, flip the card. Then check yourself: score 80% and the next set of new words unlocks, or revise the ones you missed first. Vocabulary levels up on its own — your spelling levels are separate.',
+      `<button data-act="wqStart" data-arg="vocab" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;box-shadow:var(--edge)">${iconSVG('target',14,2.4)} Meanings round →</button>`,'openLore',hubNameOf('lore')||'Word Lore','')}
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
       ${deckBtn('mix','✨ My level mix','20 fresh words from your list, at your level')}
       ${deckBtn('easy','🌱 Easy','genuinely easy words — a friendly warm-up')}
@@ -774,205 +775,7 @@ function viewIpaTrain(){ const S=state; const it=S.it; const pool=ipaPool();
       </div>
       <div style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:10px">Keys: 1–4 answer · R hear it · Enter next</div>
     </div></div>`; }
-function viewExplore(){ const c=active(); ensureLists(c); const S=state;
-  /* Seven destinations, each with its own painted header (app-art/lib-*.webp, made by
-     voice/pipeline/atlas-art.py). The Library had gradients and line icons before,
-     which read as a settings screen; a library should look like the thing it holds. */
-  const cAll=(S.conceptData||[]); const cDone=cAll.filter(ch=>conceptStat(ch).done).length;
-  /* every number on a tile comes from SB_COUNT or the live data — none is typed (audit v4 H2);
-     a collection still on its way shows no number rather than a guess */
-  const tTxt=countTxt('trivia'); const themeN=themeDefs().length; const mine=myThemes().length;
-  const qTxt=countTxt('quotes'), fTxt=countTxt('idioms');
-  const tile=(o)=>`<button data-act="${o.act}" ${o.arg?`data-arg="${escA(o.arg)}"`:''} class="lib-tile${o.lock?' lib-locked':''}"${o.lock?' aria-label="Locked — included with the Regional Speller plan"':''}>
-      <span class="lib-art"><img src="app-art/${o.img}.webp" alt="" loading="lazy" decoding="async">
-        <span class="lib-kick">${esc(o.kick)}</span><span class="lib-h">${esc(o.title)}</span></span>
-      <span class="lib-body"><p>${esc(o.blurb)}</p>
-        <span class="lib-foot"><span class="lib-go" style="background:${o.c}">${iconSVG(o.ic||'book',14)} ${esc(o.cta||'Open')}</span>
-        ${o.stat?`<span class="lib-stat">${esc(o.stat)}</span>`:''}</span></span></button>`;
-  const tiles=[
-    tile({act:'setNav',arg:'concepts',img:'lib-concepts',kick:'Explain',title:'Concepts',
-      blurb:'Patterns, roots, origins and bee-day craft.',
-      c:'#5A37D6',stat:cAll.length?(cDone+'/'+cAll.length+' mastered'):''}),
-    tile({act:'setNav',arg:'themes',img:'lib-themes',kick:'Families',title:'Theme Journeys',
-      blurb:'Words grouped by subject, or by the language they came from.',
-      c:'#C8451B',stat:mine?(mine+' picked'):(themeN?themeN+' families':'')}),
-    tile({act:'openVocab',img:'lib-vocab',kick:'Meaning',title:'Vocabulary',
-      blurb:'Word to meaning, vocabulary-bee style.',
-      c:'#0A6B5D',cta:'Study'}),
-    tile({act:'setNav',arg:'figurative',img:'lib-figurative',kick:'Sayings',title:'Idioms & Similes',
-      blurb:(fTxt?fTxt+' phrases':'Phrases')+' and the story behind each one.',c:'#7A2F8C'}),
-    tile({act:'openTrivTrain',img:'lib-trivia',kick:'Cards',title:'Bizzing Trivia',
-      blurb:'Etymology cards by chapter, then the Arcade round.',
-      c:'#A35C0C',ic:'bulb',cta:'Learn',stat:tTxt?tTxt+' questions':''}),   /* #C8791B was 3.38:1 under white (P0.19) */
-    tile({act:'openIpaTrain',img:'lib-ipa',kick:'Notation',title:'The Sound Alphabet',
-      blurb:'Read IPA, the notation real study lists use.',
-      c:'#1C4A96',ic:'volume',cta:'Train'}),
-    tile({act:'openTyping',img:'lib-typing',kick:'Speed',title:'Typing Trainer',
-      blurb:'Touch-type, then race the sixty-second test.',c:'#2A63D6',ic:'pencil',cta:'Practise'}),
-    tile({act:'openQuotes',img:'lib-quotes',kick:'Voices',title:'Quotes & Poems',
-      blurb:(qTxt?qTxt+' lines':'Lines')+', each with a word and where it comes from.',
-      c:'#8A5B00',ic:'quote',cta:'Read'}),
-  ].join('');
-  return `<div style="animation:sb-rise .35s ease both;max-width:1020px;margin:0 auto">
-    ${tabHead('The Library',{icon:navIcon('library',22,true),meta:'everything the Atlas teaches'})}
-    ${libShelf()}
-    ${/* the Link Finder reads the analogy items: behind the analogy gate (anlOpen) until they are released */
-      anlOpen()?`<button class="lib-anlband" data-act="openAnlTool" aria-label="Open the Link Finder">
-      <span class="lib-anlic">${navIcon('analogy',26,true)}</span>
-      <span class="lib-anltx"><b>Link Finder</b><span>Type any word and see how it links to others: twins, opposites, parts, word families. Then build an analogy from it.</span></span>
-      <span class="lib-anlgo">Open ${iconSVG('arrow',16,2.4)}</span></button>`:''}
-    <div class="lib-grid">${tiles}</div>
-  </div>`; }
-/* ---- The shelf. The books used to be one painted tile among eight, which said
-   "here is a feature" when the truth is "here are twenty-three books". A row of
-   spines says the second thing without a word of copy, and it is the only thing on
-   this page a child recognises from a real room.
 
-   TWO LEVELS OF CLICK, and they fall out of the dispatcher rather than being wired:
-   the shelf carries data-act="openBooks" and each spine carries its own
-   data-act="openBook". app3's click handler resolves e.target.closest('[data-act]'),
-   so a spine wins on its own hit area and the shelf catches everything else —
-   the wood, the gaps between books, the end of the row.
-
-   Heights vary per position, not at random: a shelf where every book is the same
-   height reads as a chart. It is deterministic so the shelf does not reshuffle on
-   every render, which is the same rule Home follows for its hourly cards. */
-function libShelf(){
-  let ok=true; try{ ok=!window.SB_ENT||SB_ENT.has('books'); }catch(e){}
-
-  /* THE LAYOUT IS AUTHORED, NOT RANDOMISED. A real shelf is uneven — books lean, and
-     somebody has left a few lying flat on top of each other — and that unevenness is
-     most of why it reads as a shelf rather than a bar chart. But it must be the SAME
-     unevenness every render: a shelf that reshuffles each time the Library repaints is
-     a bug the eye catches immediately, and Home already learned this lesson with its
-     hourly cards. So the poses are a fixed table, keyed by position.
-
-     LAY runs are indices that lie flat, stacked on each other. They are chosen to sit
-     entirely inside one mobile half (0-11, 12-22), because a stack split across two
-     shelves would be three books on one row and one on the next. */
-  /* A leaning book needs elbow room, or it lies down across the title of the book
-     next to it — which is exactly what happened to The Rulebook, The Grand Trunk Road
-     and Say It Like a Champion on the first pass. The angles are gentle and each
-     leaning spine carries its own side margin (below), so it tilts into air. */
-  const LEAN = { 2:-4, 7:3.5, 10:-3.5, 13:4, 21:-3.5 };   // degrees, by position
-  /* Five to a stack, not three. Against a 180px row a 3-high stack (~70px) left a
-     conspicuous rectangle of empty shelf above it; five fills the space the way a real
-     pile does. Both runs stay inside one mobile half (0-11, 12-22) so a stack is never
-     split across the phone's two shelves. */
-  const LAY  = [[4,5,6,7,8],[16,17,18,19,20]];            // flat stacks
-  /* Heights are a PERCENTAGE OF THE ROW and must never exceed 100: the row is
-     align-items:flex-end with no clipping, so a 110% book grows upward out of the box
-     and silently pushes the shelf into the heading above it. That is what made the
-     shelf measure 278px when its row was 170. Vary downward only. */
-  const H    = [100,92,97,88,99,94,90,100,95,87,96,91,100,93,89,98,86,100,94];
-
-  /* TYPE IS SIZED FROM THE SPINE ITSELF, in BOTH directions.
-       across the spine — a vertical line of type cannot be thicker than the book it is
-         printed on. Sizing on title length alone ignored this, so on the thinnest books
-         (17px wide against a 46px one) the letters painted out over both edges onto the
-         shelf behind. `SB_SPINE_R` holds each spine's MEASURED width/height, written by
-         voice/pipeline/spine-art.py, so this is the real width and not an assumption.
-       along the spine — a long title still has to fit end to end, which is the length
-         term that already caught "Say It Like a Champion".
-     The smaller of the two wins. */
-  const ROW = 150;                                    // the shortest row any layout uses (the phone)
-  const R = window.SB_SPINE_R || {};
-  const fs = (t,slug) => {
-    /* Two independent limits, both real, and the smaller wins:
-         ACROSS — a vertical line of letters cannot be thicker than the book it is
-           printed on. R[slug] is the spine's MEASURED width/height.
-         ALONG  — the title must also fit end to end. This used to be a hand-written
-           table of sizes by character count, calibrated when the spines were thin; it
-           had "Letters Behaving Badly" at 8px when the book could carry 12. Deriving it
-           from the actual length available means it stays right when the art changes.
-       Both are computed against the SHORTEST row any layout uses, so a size that fits
-       on a phone is simply generous on a desktop, never the reverse. */
-    const w      = (R[slug] || 0.2) * ROW;
-    const across = w * 0.44;
-    const along  = (ROW - 18) / Math.max(1, t.length * 0.62);
-    return Math.round(Math.max(7, Math.min(15, across, along)) * 10) / 10;
-  };
-  /* ...and the book grows if its title still needs the room. 0.62em per character is
-     measured for this face at these sizes; the +18 is the spine's own top/bottom
-     padding. Capped at 100 for the reason in the H comment above.
-     THE DIVISOR IS THE SHORTEST ROW ANY LAYOUT USES (128px, the phone's two shelves),
-     not the desktop row. Sizing against the taller row is what clipped four titles on
-     a phone while measuring clean on a desktop — a percentage of a row it never had. */
-  const bh = (t,i,slug) => Math.min(100, Math.max(H[i%H.length],
-                       Math.ceil((t.length*fs(t,slug)*0.62+18)/ROW*100)));
-
-  const inLay = new Map();
-  LAY.forEach((run,ri)=>run.forEach(i=>inLay.set(i,ri)));
-
-  /* INK FOLLOWS THE SPINE, AND IT IS CHOSEN BY CONTRAST RATHER THAN BY A THRESHOLD.
-     White type on Lift-Off!'s yellow and Subject Sprints' orange was barely legible. A
-     single luminance cut-off fixed those two and left a cluster of mid-tone golds
-     (Root Camp: Latin, The Long Quiz, The Champion's Method) sitting right on the line
-     with white type at about 1.8:1 — technically "dark enough", actually unreadable.
-     So compute the WCAG contrast ratio for BOTH inks and keep the better one. No
-     threshold to tune, and it stays correct if a volume is ever recoloured.
-     The book pipeline does the same job for covers in cover-ink.py. */
-  const ink = hex => {
-    const n = parseInt(hex.slice(1), 16);
-    const ch = v => { v /= 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
-    const L = 0.2126*ch((n>>16)&255) + 0.7152*ch((n>>8)&255) + 0.0722*ch(n&255);
-    const ratio = other => (Math.max(L,other)+0.05) / (Math.min(L,other)+0.05);
-    return ratio(1) >= ratio(0.006)                       // white vs a near-black ink
-      ? {c:'#fff',    sh:'0 1px 2px rgba(0,0,0,.55)'}
-      : {c:'#241703', sh:'0 1px 1px rgba(255,255,255,.5)'};
-  };
-  const title=(b,i)=>{ const k=ink(b.a);
-    return `<span class="bk-t" style="--fs:${fs(b.t,b.s)}px;color:${k.c};text-shadow:${k.sh}">${esc(b.t)}</span>`; };
-  /* NOT lazy: the browser deprioritizes lazy images and trickles them in one at a
-     time, which is exactly how the shelf read — books popping in one by one. The
-     whole row is ~400KB; load it eagerly (and warmSpines() below fetches it during
-     idle time on Home, so the Library usually opens with every book already drawn). */
-  const img=(b)=>`<img src="app-art/spines/${b.s}.png" alt="" loading="eager" fetchpriority="high" decoding="async">`;
-  const attrs=(b)=>`data-act="openBook" data-arg="${escA(b.s)}" title="${escA(b.t)}"`;
-
-  const upright=(b,i)=>`<button class="bk-sp" ${attrs(b)}
-      style="--a:${b.a};--bh:${bh(b.t,i,b.s)}%;${LEAN[i]?`--lean:${LEAN[i]}deg;margin:0 9px`:''}">${img(b)}${title(b,i)}</button>`;
-  /* A book lying down is the same drawing turned a quarter turn. Rotating the IMAGE
-     rather than shipping a second set of art keeps one file per volume, and the title
-     simply stops being vertical. */
-  /* A LAID BOOK'S TITLE WAITS FOR ITS BOOK (15 Oct 2026). An upright spine is as wide as its picture, so it shows nothing
-     until the picture paints; a laid book is a fixed 158×24 box, so its white title stood on the bare shelf (light grey,
-     1.5:1) until the PNG came in — a11y-axe caught it on a cold start, and a slow connection shows it to a child. The title
-     is transparent (still the button's name) until its picture has loaded once on this page; `_spineIn` remembers which
-     have, so a redraw never blinks them. */
-  const spineIn=window._spineIn||(window._spineIn=new Set());
-  const imgLaid=(b)=>img(b).replace('<img ',`<img onload="(window._spineIn||(window._spineIn=new Set())).add('${b.s}');this.parentNode.classList.add('in')" `);
-  const laid=(b,i)=>`<button class="bk-lay${spineIn.has(b.s)?' in':''}" ${attrs(b)}>${imgLaid(b)}<span class="bk-lt" style="--fs:${fs(b.t,b.s)}px;color:${ink(b.a).c};text-shadow:${ink(b.a).sh}">${esc(b.t)}</span></button>`;
-
-  const piece=(b,i)=>{
-    const run=inLay.get(i);
-    if(run===undefined) return upright(b,i);
-    if(LAY[run][0]!==i) return '';                        // the stack is emitted once
-    return `<span class="bk-stack">${LAY[run].map(j=>laid(SB_SHELF[j],j)).join('')}</span>`;
-  };
-
-  /* Two shelves on a phone. 23 spines across 390px is 14px each — a barcode, not a
-     bookshelf. The row is split here and the two halves are re-joined into ONE row on
-     wider screens with display:contents, so there is a single source of markup and no
-     duplicated list to drift. */
-  const half=12;
-  const row=(from,to)=>`<span class="bk-row">${SB_SHELF.slice(from,to).map((b,k)=>piece(b,from+k)).join('')}</span>`;
-  return `<div class="bk-shelf${ok?'':' bk-locked'}" data-act="openBooks">
-    <div class="bk-head">
-      <div>
-        <div class="bk-kick">Read</div>
-        <div class="bk-title">The Book Series</div>
-      </div>
-      ${/* NO PAYWALL ON A CHILD'S SCREEN (FIX-BEE v2 T3; owner, 10 Oct 2026 — the road to 4.5, P0.30: "Remove the 👑
-           Regional Speller chip from the child Library"). Locked, the shelf says one quiet line and names no plan; the
-           plan is sold behind the grown-up PIN (a tap still goes through openBooks, whose plan sheet asks for it). */
-        ok?`<button class="bk-all" data-act="openBooks">${iconSVG('book',13)} Open the shelf</button>`
-          :`<span class="bk-lockline">${iconSVG('lock',13)} Comes with the family plan</span>`}
-    </div>
-    <div class="bk-books">${row(0,half)}${row(half,SB_SHELF.length)}</div>
-    <div class="bk-wood"></div>
-    <div class="bk-foot">${SB_SHELF.length} books · 19 volumes and 4 companions</div>
-  </div>`; }
 /* ---- generated concept covers: theme-independent family palette + texture (design handoff) ---- */
 const CONCEPT_FAM = {
   Basics:{c:'#F0A81C',c2:'#D68A08',tex:'dots'},
@@ -1625,25 +1428,6 @@ function viewBuilder(){
     <div class="b2-wrap">${rail}${main}</div>
   </div>`;
 }
-/* The drill-down: every card in one state, grouped by chapter, each row jumping to that card. */
-function viewTtList(){ const st=state.ttList; if(!st) return ''; const c=active();
-  const LAB={mastered:['Mastered','#2FA35C','🏆'],tested:['Tested','#E0922E','✍️'],practised:['Practised','#7C5CFF','📖'],revise:['To revise','#C8791B','↓']}[st]||['Cards','#7C5CFF','🃏'];
-  const rows=ttCardsInState(c,st);
-  const body=rows.length?rows.slice(0,400).map(r=>`<button data-act="ttGoCard" data-arg="${escA(r.th+'|'+r.i)}" style="display:flex;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:7px">
-      <span style="flex-shrink:0">${r.e}</span>
-      <span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:650;line-height:1.35;color:var(--text)">${esc(trunc(r.q.q,110))}</span>
-      <span style="display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px">${esc(r.label)}</span></span>
-      <span style="flex-shrink:0;color:var(--accent);font-weight:800;font-size:12px;align-self:center">→</span></button>`).join('')
-    : `<div style="font-size:13px;color:var(--muted);padding:14px 0">No cards in this state yet.</div>`;
-  return `<div style="position:fixed;inset:0;z-index:132;display:grid;place-items:start center;padding:18px;background:rgba(20,12,4,.55);overflow:auto" data-act="ttListClose">
-    <div data-act="noop" style="background:var(--paper,#fff);border-radius:20px;max-width:640px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(20,10,30,.5);animation:sb-pop .3s ease both;margin:12px 0">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-        <span style="font-family:var(--display);font-weight:800;font-size:19px;color:${LAB[1]}">${LAB[2]} ${LAB[0]}</span>
-        <span style="font-size:12.5px;color:var(--muted);font-weight:700">${fmtN(rows.length)} card${rows.length===1?'':'s'}</span>
-        <button data-act="ttListClose" style="margin-left:auto;width:34px;height:34px;border-radius:10px;background:var(--surface2);color:var(--muted);font-weight:800">✕</button></div>
-      ${body}
-      ${rows.length>400?`<div style="font-size:12px;color:var(--muted);font-weight:700;padding:6px 0">Showing the first 400 of ${fmtN(rows.length)}.</div>`:''}
-    </div></div>`; }
 function viewFinder(){ const S=state; const c=active(); const q=S.finderQ||'';
   const total=countTxt('library')||sbOver(((window.SB_DATA||{}).nsf||[]).length);   /* a lookup reaches the whole library, a letter's chunk at a time (P1.12) */
   const loadBtn=(!window.SB_FULL)?`<button data-act="finderLoadFull" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:12px">${S.fullLoading?'Loading the full library…':iconSVG('book',14,2.2)+' Load the whole library — '+countTxt('library')+' words'}</button>`:'';
@@ -1656,7 +1440,7 @@ function viewFinder(){ const S=state; const c=active(); const q=S.finderQ||'';
         <div class="sb-ct" style="font-size:14px;margin-bottom:8px">Add “${esc(w.w)}” to a list</div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">${addChips}
           <span style="display:inline-flex;gap:6px;align-items:center"><input data-inp="finderName" data-fkey="finderName" value="${escA(S.finderName||'')}" maxlength="30" placeholder="New list name…" style="width:150px;padding:8px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:700;outline:none"><button data-act="finderCreateAdd" style="padding:8px 14px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px">Create + add</button></span></div>
-        <div class="sb-cn" style="margin-top:8px">Lists live in the Word Gym — practise them any time.</div>
+        <div class="sb-cn" style="margin-top:8px">Your lists are in My lists, at the top of Learn.</div>
       </div>
       ${wordFlash([w],0,'noop',{})}`;
   } else {
@@ -1757,7 +1541,7 @@ function viewJourneys(){ const S=state; if(S.lessonSel) return viewLesson();
      earned open, the rest wear a quiet plan lock (lessonCoverCard / lessonBigCard). */
   const planAll=journeyOpen(Infinity);
   const earnedN=planAll?0:Math.min(loreCount(),all.length);
-  const earnLine=planAll?'':`<p class="sb-cn" style="margin:0 0 8px;font-size:13px;color:var(--text);font-weight:700">Every Stage you clear opens the next tale — ${earnedN?earnedN+' open so far':'clear your first Stage to open one'}. The rest come with the family plan.</p>`;
+  const earnLine=planAll?'':`<p class="sb-cn" style="margin:0 0 8px;font-size:13px;color:var(--text);font-weight:700">Every ${TALE_WORDS} words you master open the next tale${earnedN?' — '+earnedN+' open so far':''}. The rest come with the family plan.</p>`;
   const guided=S.journeyView==='guided';
   let main, headDesc, wrapStyle;
   if(guided){
@@ -1809,7 +1593,6 @@ const THEME_MOTION={
 };
 function themeCard(t){ const c=active(); const cl=themeClusters().find(x=>x.id===t.cluster)||themeClusters()[0];
   const key=themeKey(t.id); const pinned=!!((c.pinnedLists||{})[key]); const st=themeStat(t.id);
-  const lvl=listStageIdx(c,key)+1;
   const done=st.total>0 && st.m/st.total>=PATTERN_DONE_PCT;
   return `<div class="sb-cover-card" style="text-align:left;background:var(--bg2);border:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px ${pinned?cl.c:'var(--line)'},var(--sh-rest);display:flex;flex-direction:column">
     <div style="position:relative;height:104px;display:flex;align-items:center;justify-content:center;padding:12px;${themeCoverBG(cl)}">
@@ -1827,7 +1610,7 @@ function themeCard(t){ const c=active(); const cl=themeClusters().find(x=>x.id==
       </div>
       <div style="margin-top:auto;padding-top:11px;display:flex;gap:7px">
         <button data-act="openTheme" data-arg="${t.id}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;background:${cl.c};color:#fff;font-weight:800;font-size:12px;box-shadow:var(--edge)">${iconSVG('bulb',13)} Open</button>
-        <button data-act="addTheme" data-arg="${t.id}" title="${pinned?'In your lists — tap to open in the Word Gym':'Add to your lists (top bar in the Word Gym)'}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:12px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?('✓ L'+lvl):'+ Add'}</button>
+        <button data-act="addTheme" data-arg="${t.id}" aria-label="${escA('Practise '+t.label)}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-weight:800;font-size:12px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?'My list':'Practise'}</button>
       </div>
     </div>
   </div>`; }
@@ -1836,8 +1619,8 @@ function viewThemes(){ const S=state; const c=active(); ensureLists(c);
   const mastered=defs.reduce((a,t)=>a+themeStat(t.id).m,0);
   const doneThemes=defs.filter(t=>{ const st=themeStat(t.id); return st.total>0 && st.m/st.total>=PATTERN_DONE_PCT; }).length;
   const myRow = mine.length
-    ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700">My themes</span>${mine.map(t=>{ const cl=themeClusters().find(x=>x.id===t.cluster)||{}; return `<button data-act="selectList" data-arg="${themeKey(t.id)}" oncontextmenu="return sbDelList(event,'${themeKey(t.id)}')" title="Train · right-click to remove" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ${cl.c};background:color-mix(in srgb,${cl.c} 12%,var(--bg2));color:var(--text);font-weight:800;font-size:12px">${esc(t.label)} <span style="opacity:.7;font-size:12px">L${listStageIdx(c,themeKey(t.id))+1}</span></button>`; }).join('')}</div>`
-    : `<div style="background:color-mix(in srgb,var(--accent) 9%,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:var(--text)"><b>Pick 3–5 themes you love.</b> Words stick better when they live somewhere — a kitchen, a courtroom, the night sky. Each theme becomes its own level ladder, and it joins your top bar in the Word Gym.</div>`;
+    ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700">My themes</span>${mine.map(t=>{ const cl=themeClusters().find(x=>x.id===t.cluster)||{}; return `<button data-act="addTheme" data-arg="${escA(t.id)}" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid ${cl.c};background:color-mix(in srgb,${cl.c} 12%,var(--bg2));color:var(--text);font-weight:800;font-size:12px">${esc(t.label)}</button>`; }).join('')}</div>`
+    : `<div style="background:color-mix(in srgb,var(--accent) 9%,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;color:var(--text)"><b>Pick 3–5 themes you love.</b> Words stick better when they live somewhere — a kitchen, a courtroom, the night sky. A theme you practise becomes one of your lists.</div>`;
   const grid='display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:13px';
   const sections=themeClusters().map(cl=>{ const ts=defs.filter(t=>t.cluster===cl.id); if(!ts.length) return '';
     return `<div style="display:flex;align-items:center;gap:12px;margin:24px 0 12px">
@@ -1863,7 +1646,7 @@ function viewThemes(){ const S=state; const c=active(); ensureLists(c);
    the coach and the vocabulary engine unchanged — this adds a door, not a copy. */
 const THEME_WORLD={science:'elements',earth:'strait',living:'meadow',arts:'stage',
   society:'forum',history:'warfield',play:'engine',mind:'library',origins:'grandtrunk',named:'junkyard'};
-const THEME_MIN=12;
+const THEME_MIN=12;   /* words a theme needs before Study Cards has a set of it */
 function viewThemeDetail(){
   const S=state; const c=active(); ensureLists(c);
   const id=S.themeSel; const t=themeOf(id);
@@ -1872,13 +1655,11 @@ function viewThemeDetail(){
   const lore=themeLore(id);
   const ws=themeWords(id); const st=themeStat(id);
   const key=themeKey(id); const pinned=!!((c.pinnedLists||{})[key]);
-  const thin=ws.length<THEME_MIN;
   /* Origin themes name their own world in `hero` (the Roman Forum for Latin, the
      Grand Trunk Road for South Asian, the Grey Sea for Nordic), so each language
      family gets its own scenery instead of the whole cluster sharing one. */
   const WORLDS={meadow:1,library:1,forum:1,elements:1,engine:1,strait:1,junkyard:1,vibe:1,stage:1,warfield:1,greysea:1,origami:1,grandtrunk:1};
   const world=(WORLDS[t.hero]?t.hero:null)||THEME_WORLD[t.cluster]||'meadow';
-  const tab=S.themeTab||'learn';
   /* six real examples, easiest first, so the page shows the family rather than describing it */
   const samples=bySpell(ws).slice(0,6);
   const sampleHTML=samples.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px">${samples.map(w=>`
@@ -1896,15 +1677,6 @@ function viewThemeDetail(){
     ? para('The idea',lore.i)+para('How to spot one',lore.s)+para('What trips people up',lore.w)
       +(sampleHTML?`<div style="font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px">Six from this family</div>${sampleHTML}`:'')
     : `<p style="font-size:15px;line-height:1.6;color:var(--muted)">${esc(t.sub)}</p>${sampleHTML}`;
-  /* Two steps, not four peers: you read the family first, then you train it. Cards,
-     Practise and Meaning are modes inside Train, and the last one is remembered. */
-  const TABS=[['learn','Learn','bulb'],['train','Train','pencil']];
-  const tabBar=`<div role="tablist" style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 16px">${TABS.map(([k,label,ic])=>{
-    const on=k===tab; const dis=thin&&k!=='learn';
-    return `<button role="tab" aria-selected="${on}" data-act="themeTab" data-arg="${k}" ${dis?'disabled aria-disabled="true"':''}
-      style="display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;font-weight:800;font-size:13px;
-      ${on?`background:${cl.c};color:#fff;box-shadow:var(--edge)`:`background:var(--surface2);border:1px solid var(--line);color:${dis?'var(--muted)':'var(--text)'}`}${dis?';opacity:.5':''}">${iconSVG(ic,14)} ${label}</button>`; }).join('')}</div>`;
-  const price=(window.ADV&&ADV.price)?ADV.price():299;
   return `<div style="animation:sb-rise .35s ease both;max-width:760px;margin:0 auto">
     <div style="position:relative;border-radius:20px;overflow:hidden;margin-bottom:16px;height:132px">
       ${themeBannerHTML(world)}
@@ -1916,28 +1688,11 @@ function viewThemeDetail(){
           <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)">${esc(t.label)}</span></span>
         <span style="flex-shrink:0;font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:800;font-size:12px;color:#fff;background:rgba(10,6,26,.44);border-radius:999px;padding:5px 12px">${fmtN(st.m)} mastered</span>
       </div></div>
-    ${tabBar}
-    ${thin?`<div style="background:color-mix(in srgb,${cl.c} 10%,var(--bg2));border:1px solid color-mix(in srgb,${cl.c} 35%,var(--line));border-radius:14px;padding:13px 16px;margin-bottom:16px;font-size:13px;line-height:1.5">
-      <b>Only ${ws.length} ${ws.length===1?'word':'words'} here so far.</b> This family is small in the core library and deepens
-      to hundreds of words with the library of ${countTxt('library')} words in the Advanced Pack. Read the explanation now;
-      the level ladder opens once there are ${THEME_MIN} words to climb.</div>`:''}
-    ${tab==='train' && !thin ? (()=>{ const pref=state.trainPref||'cards';
-      const MODES=[['cards','Cards','book','See the word, the meaning and the story, one card at a time.'],
-        ['practice','Spell it','pencil','Hear it, type it, get it marked — the drill itself.'],
-        ['vocab','Meaning','search','Four choices, one meaning. Vocabulary, not spelling.']];
-      const card=(k,label,ic,desc)=>`<button data-act="themeTab" data-arg="${k}" style="display:flex;align-items:flex-start;gap:11px;text-align:left;width:100%;padding:14px 15px;border-radius:14px;margin-bottom:9px;${pref===k?`background:color-mix(in srgb,${cl.c} 12%,var(--bg2));border:1.5px solid ${cl.c}`:'background:var(--surface2);border:1px solid var(--line)'}">
-          <span style="display:inline-flex;flex-shrink:0;color:${cl.c}">${iconSVG(ic,19)}</span>
-          <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:15.5px">${label}${pref===k?' <span style="font-size:11px;font-weight:800;color:var(--muted)">· last time</span>':''}</span>
-            <span style="display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px">${desc}</span></span>
-          <span class="sb-cl">Start →</span></button>`;
-      return `<div style="font-family:var(--display);font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 9px">How do you want to train?</div>
-        ${MODES.map(m=>card.apply(null,m)).join('')}
-        <button data-act="themeTab" data-arg="learn" style="display:block;margin-top:6px;font-weight:800;font-size:13px;color:var(--muted)">← Read the explanation again</button>`; })()
-    : learn}
-    ${tab==='train'?'':`<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">
-      ${thin?'':`<button data-act="themeTab" data-arg="train" style="flex:1;min-width:150px;padding:13px;border-radius:14px;background:${cl.c};color:#fff;font-weight:800;font-size:14.5px;box-shadow:var(--edge)">Train these words →</button>`}
-      <button data-act="addTheme" data-arg="${esc(id)}" style="flex:1;min-width:150px;padding:13px;border-radius:14px;font-weight:800;font-size:14.5px;${pinned?`background:color-mix(in srgb,${cl.c} 13%,var(--bg2));border:1px solid ${cl.c};color:${cl.c}`:'background:var(--surface2);border:1px solid var(--line);color:var(--text)'}">${pinned?'✓ In my lists':'+ Add to my lists'}</button>
-    </div>`}
+    ${learn}
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:22px">
+      ${ws.length?`<button data-act="addTheme" data-arg="${escA(id)}" style="flex:1;min-width:180px;min-height:48px;padding:13px;border-radius:14px;background:${cl.c};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">${pinned?'Go on with these words':'Practise these words'} →</button>`:''}
+      ${ws.length>=THEME_MIN?`<button data-act="themeMean" data-arg="${escA(id)}" style="flex:1;min-width:180px;min-height:48px;padding:13px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:15px">Learn what they mean</button>`:''}
+    </div>
   </div>`;
 }
 /* the painted world banner, shared with the Word Atlas */
@@ -1971,9 +1726,9 @@ function viewLesson(){ const S=state; const L=S.lessonSel; const dn=lessonComple
   const last=idx>=N-1;
   const nextBtn=last
     ? (()=>{ const nextOpen = L.n<100 && journeyOpen(L.n+1);
-        // never dead-end a journey: route to the next unlocked journey, or back to Practice
+        // never dead-end a journey: the next one that is open, and the shelf
         return (nextOpen?`<button data-act="openLesson" data-arg="${L.n+1}" style="flex:1;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next journey →</button>`:'')+
-          `<button data-act="openCoach" style="flex:1;padding:14px;border-radius:14px;background:${nextOpen?'var(--surface2)':'var(--accent)'};color:${nextOpen?'var(--text)':'#fff'};font-weight:800;font-size:15px;${nextOpen?'border:1px solid var(--line)':'box-shadow:var(--edge)'}">Back to the Word Gym →</button>`; })()
+          `<button data-act="lessonBack" style="flex:1;padding:14px;border-radius:14px;background:${nextOpen?'var(--surface2)':'var(--accent)'};color:${nextOpen?'var(--text)':'#fff'};font-weight:800;font-size:15px;${nextOpen?'border:1px solid var(--line)':'box-shadow:var(--edge)'}">All lessons</button>`; })()
     : `<button data-act="lessonStepNext" style="flex:1;padding:14px;border-radius:14px;background:${f.c};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next card →</button>`;
   return `<div style="max-width:660px;margin:0 auto;animation:sb-rise .35s ease both">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${backPill('lessonBack','All lessons',null)}<span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700"><span style="font-family:var(--display);font-variant-numeric:tabular-nums">${L.id}</span> · <span style="text-transform:capitalize">${L.diff}</span> <span style="width:9px;height:9px;border-radius:50%;background:${DIFF_DOT[L.diff]}"></span></span></div>
@@ -2015,8 +1770,8 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
         <span style="margin-left:auto;display:inline-flex;align-items:center;gap:7px">${done?`<span style="font-size:11px;font-weight:800;color:var(--good,#1f9d57)">✓ mastered</span>`:''}<span style="font-size:11px;font-weight:800;color:var(--muted);font-family:var(--display);font-variant-numeric:tabular-nums">Step ${y}</span></span>
       </div>
       ${w.d?`<div style="font-size:13.5px;color:var(--text);margin-top:6px;line-height:1.45">${esc(w.d)}</div>`:''}
-      <div style="font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:13px;flex-wrap:wrap">${w.o?`<span>${esc(w.o)}${w.ps?' · '+esc(w.ps):''}</span>`:''}${w.bp?`<span>bee-prob ${w.bp}</span>`:''}</div>
-      ${w.h?`<div style="margin-top:7px;font-size:12.5px;color:var(--muted);padding-left:11px;border-left:3px solid var(--treasure,#F0B429);line-height:1.45"><b style="color:var(--treasure-deep,#8A5B00)">Remember:</b> ${esc(w.h)}</div>`:(w.s?`<div style="margin-top:7px;font-size:12.5px;font-style:italic;color:var(--muted);line-height:1.45">“${esc(blankHTML?blankHTML(w.s,w.w):w.s)}”</div>`:'')}
+      <div style="font-size:12px;color:var(--muted);margin-top:5px;display:flex;gap:13px;flex-wrap:wrap">${w.o?`<span>${esc(w.o)}${w.ps?' · '+esc(w.ps):''}</span>`:''}</div>
+      ${w.h?`<div style="margin-top:7px;font-size:12.5px;color:var(--muted);padding-left:11px;border-left:3px solid var(--treasure,#F0B429);line-height:1.45"><b style="color:var(--treasure-deep,#8A5B00)">Remember:</b> ${esc(w.h)}</div>`:(w.s?`<div style="margin-top:7px;font-size:12.5px;font-style:italic;color:var(--muted);line-height:1.45">“${esc(w.s)}”</div>`:'')}
     </div>`; }).join('');
   return `<div data-act="closeListView" style="position:fixed;inset:0;z-index:95;background:rgba(20,12,50,.5);backdrop-filter:blur(4px);display:flex;justify-content:center;padding:0">
     <div data-act="noop" style="width:100%;max-width:740px;background:var(--bg1,var(--bg2));display:flex;flex-direction:column;max-height:100dvh;box-shadow:var(--sh-overlay)">
@@ -2028,157 +1783,12 @@ function fullListOverlay(){ const S=state; if(!S.listView) return '';
         </div>
       </div>
       <div style="flex:1;overflow-y:auto;padding:14px clamp(14px,4vw,26px) 30px">
-        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:10px">${fmtN(list.length)} shown${(q||yf)?' · filtered':''} · sorted easiest → hardest</div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:10px">${(q||yf)?fmtN(list.length)+' found · ':''}Easiest first</div>
         <div style="display:grid;gap:10px">${cards||'<p style="color:var(--muted);text-align:center;padding:30px">No words match.</p>'}</div>
         ${shown<list.length?`<button data-act="lvMore" style="display:block;margin:16px auto 0;background:var(--accent);color:#fff;border-radius:11px;padding:11px 26px;font-weight:800;font-size:14px;box-shadow:var(--edge)">Show more (${fmtN(list.length-shown)} left)</button>`:''}
       </div>
     </div></div>`;
 }
-function ttBandNote(c){ c=c||active(); return (+(c.ttLvSel||0)>=1)?'your pick':'matched to age & spelling level'; }
-/* Chapter icon: a drawn sticker from SB_TT_ICON_ART, falling back to the theme's emoji
-   only if the art file is missing. The SVG carries no colour of its own for the ink or
-   the contact shadow — those come from --ico-ink / --ico-shadow, which dusk redefines,
-   so one drawing serves both modes. */
-function ttIcon(th,size){ size=size||30;
-  const art=(window.SB_TT_ICON_ART||{})[th.id];
-  if(!art) return th.e||'🐝';
-  return `<span style="width:${size}px;height:${size}px;display:block" aria-hidden="true">${art.replace('<svg ','<svg width="100%" height="100%" ')}</span>`; }
-/* Inline glyph for headings and chips. Nothing in this screen falls back to an emoji —
-   emoji pick up the system font, which is exactly the "wrong font" the design forbids,
-   and a few (🎚) have no glyph at all on Android and render as tofu. */
-function ttGlyph(art,size){ size=size||16;
-  const svg=(window.SB_ICON_ART&&SB_ICON_ART[art])?SB_ICON_ART(art,{size:size}):'';
-  if(!svg) return '';
-  return `<span style="display:inline-flex;line-height:0;width:${size}px;height:${size}px;vertical-align:-2px;flex-shrink:0" aria-hidden="true">${svg}</span>`; }
-/* Same glyph, but on a pale plate when the chip behind it is filled with its own colour —
-   the art is full-colour and would otherwise sit violet-on-violet. */
-function ttPlate(art,size,on){ const g=ttGlyph(art,size); if(!g) return '';
-  return on?`<span style="display:inline-flex;padding:3px;border-radius:7px;background:rgba(255,255,255,.9)">${g}</span>`:g; }
-/* ---- Per-card study record ----------------------------------------------------------
-   Keyed on the question's own id, not its position, so shuffling the deck never moves a
-   speller's progress onto a different card. Shape: {s:'practised'|'tested'|'mastered', r:0|1}.
-   Older saves stored a bare 1 (meaning "seen"); those read back as 'practised'. */
-const TT_STATES=[['practised','Practised','#7C5CFF','book'],['tested','Tested','#E0922E','target'],['mastered','Mastered','#2FA35C','trophy']];
-/* Every card currently in a given state, across all chapters — the drill-down list. */
-function ttCardsInState(c,st){ const out=[];
-  ttThemes().forEach(th=>{ ttDeck(th.id).forEach((q,i)=>{ const r=ttRec(c,ttKey(q));
-    if(st==='revise'?r.r:(r.s===st)) out.push({q,th:th.id,label:th.label,e:th.e,i}); }); });
-  return out; }
-/* Some questions only make sense with the options in front of you — "Which of these words…"
-   is unanswerable on a bare flashcard. Rather than reword them (which would only cover the
-   phrasings we happened to think of), show the choices on the front of exactly those cards.
-   Recall questions like "What does X mean?" stay option-free, because recognising an answer
-   is a weaker test than retrieving one. */
-const TT_NEEDS_OPTS=/\b(of these|of the following|of them|of the options|listed above|from the list|which one)\b/i;
-function ttOptions(q,i,col){
-  if(!q||!Array.isArray(q.c)||q.c.length<2||!TT_NEEDS_OPTS.test(q.q||'')) return '';
-  // rotate by the card index so the correct answer isn't parked in the same slot every time
-  const n=q.c.length; const r=i%n; const opts=q.c.slice(r).concat(q.c.slice(0,r));
-  const LET=['A','B','C','D','E'];
-  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin-top:14px;text-align:left">
-    ${opts.map((o,k)=>`<span style="display:flex;align-items:flex-start;gap:7px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--text);font-weight:650">
-      <span style="flex-shrink:0;width:17px;height:17px;border-radius:5px;background:${col};color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;margin-top:1px">${LET[k]}</span>
-      <span style="min-width:0">${esc(o)}</span></span>`).join('')}
-  </div>`; }
-const TT_COL={animals:'#4F9E6A',bugs:'#E0922E',ocean:'#3D7DF0',space:'#7B52E0',body:'#E8458C',plants:'#3C8455',food:'#F0703C',sports:'#2A63D6',music:'#B14FC4',myth:'#9B59D0',world:'#13A892',history:'#C8901B',science:'#0E8A78',numbers:'#6A47F5',weather:'#36A3D9',machines:'#4A6B8A',art:'#DC5B7E',fest:'#D6453A',story:'#7C5CFF',words:'#C8791B',india:'#E07A18',code:'#3B6FE0',langs:'#0E8A78',explore:'#B8860B',lit:'#8A5BD6',ent:'#E0567A',brands:'#2E8FB8',quotes:'#C8791B',wroots:'#4F9E6A',wbreak:'#2A8FA8',wmeaning:'#7C5CFF',wstories:'#C8791B',eponyms:'#A8763C'};
-function viewTrivTrain(){ const S=state; const c=active(); const t=S.tt; const ths=ttThemes();
-  if(!ths.length) return `<div style="max-width:760px;margin:0 auto">${pageHead('Trivia Training','','')}${hiveLoader('loading the question bank…')}</div>`;
-  // this level's cards are still on the wire — say so rather than drawing empty chapters
-  if(S.ttLoading||S.ttLoadErr){ const lv=ttBand(c); const LVN=['','Starter','Easy','Medium','Hard','Champion'];
-    const n=((window.SB_TRIVIA||{}).byLevel||{})[lv]||0;
-    return `<div style="max-width:760px;margin:0 auto">
-      ${pageHead('Know the World of Words','trivia training','')}
-      <div class="sb-card" style="text-align:center;padding:34px 20px">
-        <div style="width:56px;height:64px;margin:0 auto 12px">${mascotSVG(S.ttLoadErr?'oops':'think')}</div>
-        <div style="font-family:var(--display);font-weight:800;font-size:17px;margin-bottom:6px">${S.ttLoadErr?'Couldn’t load those cards':'Fetching your Level '+lv+' cards…'}</div>
-        <div style="font-size:13px;color:var(--muted);font-weight:650;line-height:1.5">${S.ttLoadErr
-          ?'Check that trivia-q'+lv+'.js sits beside index.html, then try again.'
-          :(n?fmtN(n)+' questions at '+LVN[lv]+' level — ':'')+'this happens once per level.'}</div>
-        ${S.ttLoadErr?`<button data-act="openTrivTrain" class="sb-lift" style="margin-top:14px;padding:10px 18px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:13px">Try again</button>`:''}
-      </div></div>`; }
-  // ---------- chapter grid ----------
-  if(!t){
-    const seen=c.ttSeen||{};
-    const wordThemes=['wroots','wbreak','wmeaning','wstories','eponyms'];
-    const card=(th)=>{ const deck=ttDeck(th.id); if(!deck.length) return '';
-      const col=TT_COL[th.id]||'#7C5CFF'; const st=ttChapterStats(c,th.id);
-      return `<button class="sb-lift" data-act="ttChapter" data-arg="${escA(th.id)}" style="text-align:left;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:13px 14px;box-shadow:var(--sh-rest);display:flex;flex-direction:column;gap:7px">
-        <span style="display:flex;align-items:center;gap:9px"><span style="width:38px;height:38px;flex-shrink:0;border-radius:11px;background:color-mix(in srgb,${col} 16%,transparent);display:grid;place-items:center;font-size:20px">${ttIcon(th,30)}</span>
-          <span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:14px;line-height:1.15">${esc(th.label)}</span>
-          <span style="display:block;font-size:11.5px;color:var(--muted);font-weight:700">${fmtN(deck.length)} cards${st.touched?' · '+st.touched+' studied':''}</span></span></span>
-        ${ttBar(st,5)}
-        ${st.touched?`<span style="display:flex;gap:9px;font-size:10.5px;font-weight:800;align-items:center"><span style="color:#2FA35C;display:inline-flex;align-items:center;gap:3px">${ttGlyph('trophy',13)}${st.mastered}</span><span style="color:#E0922E;display:inline-flex;align-items:center;gap:3px">${ttGlyph('target',13)}${st.tested}</span><span style="color:#7C5CFF;display:inline-flex;align-items:center;gap:3px">${ttGlyph('book',13)}${st.practised}</span>${st.revise?`<span style="color:var(--treasure-deep,#8A5B00);margin-left:auto">↓ ${st.revise}</span>`:''}</span>`:''}</button>`; };
-    const grid=(ids)=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:11px">${ids.map(id=>{const th=ths.find(x=>x.id===id); return th?card(th):'';}).join('')}</div>`;
-    const wordIds=wordThemes.filter(id=>ths.some(x=>x.id===id));
-    const otherIds=ths.map(x=>x.id).filter(id=>wordIds.indexOf(id)<0);
-    const bandNow=ttBand(c); const LVN=['','Starter','Easy','Medium','Hard','Champion'];
-    const total=ths.reduce((a,th)=>a+ttDeck(th.id).length,0);
-    const studied=Object.values(seen).reduce((a,b)=>a+b,0);
-    const bchip=(n,lab,on)=>`<button data-act="ttSetBand" data-arg="${n}" title="${n?'Study level '+n+' — '+LVN[n]:'Match my age & spelling level automatically'}" style="padding:7px 11px;border-radius:9px;font-weight:800;font-size:12px;border:1.5px solid ${on?'var(--accent)':'var(--line)'};background:${on?'var(--accent)':'var(--surface2)'};color:${on?'#fff':'var(--muted)'}">${lab}</button>`;
-    const bandStrip=`<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin:2px 0 14px;box-shadow:var(--sh-rest)">
-      <span style="font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:6px">${ttGlyph('sliders',16)}Level ${bandNow} · ${LVN[bandNow]}</span>
-      <span style="font-size:11.5px;color:var(--muted);font-weight:700">${ttBandNote(c)}</span>
-      <span style="margin-left:auto;display:inline-flex;gap:5px;flex-wrap:wrap">${bchip(0,'Auto',!(+(c.ttLvSel||0)))}${[1,2,3,4,5].map(n=>bchip(n,'L'+n,+(c.ttLvSel||0)===n)).join('')}</span></div>`;
-    return `<div style="max-width:860px;margin:0 auto">
-      ${pageHead('Know the World of Words','trivia training · '+fmtN(total)+' cards at your level','Your own pace — no timer, no score.',
-        studied?`<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">${ttGlyph('book',15)}${fmtN(studied)} cards studied</span>`:'')}
-      ${bandStrip}
-      ${wordIds.length?`<div style="font-family:var(--display);font-weight:800;font-size:15px;margin:2px 2px 9px;display:flex;align-items:center;gap:7px">${ttGlyph('bee',18)}Word chapters <span style="font-size:12px;color:var(--muted);font-weight:700">— built from the spelling library</span></div>${grid(wordIds)}`:''}
-      <div style="font-family:var(--display);font-weight:800;font-size:15px;margin:18px 2px 9px;display:flex;align-items:center;gap:7px"><span style="width:18px;height:18px;flex-shrink:0">${ttIcon({id:'world'},18)}</span>World chapters</div>${grid(otherIds)}
-      <button data-act="openTrivia" class="sb-lift" style="width:100%;text-align:left;margin-top:16px;border-radius:16px;padding:15px 17px;background:linear-gradient(135deg,#F0A93C,#DC7A18);color:#fff;display:flex;align-items:center;gap:13px;box-shadow:var(--sh-rest)">
-        <span style="width:30px;height:30px;flex-shrink:0;display:inline-flex">${(window.SB_ICON_ART&&SB_ICON_ART.arcade)?SB_ICON_ART('arcade',{size:30}):''}</span><span style="min-width:0;flex:1"><span style="display:block;font-family:var(--display);font-weight:800;font-size:16px">Ready to play?</span>
-        <span style="display:block;font-size:12.5px;opacity:.92">Take what you've studied into ${esc(hubNameOf('hive')||'the quiz')}${hubNameOf('lore')?' or '+esc(hubNameOf('lore')):''} on the Play tab.</span></span><span style="font-weight:800">→</span></button>
-    </div>`; }
-  // ---------- flip-card deck ----------
-  const th=ths.find(x=>x.id===t.th)||ths[0]; const deck=ttDeck(t.th); const col=TT_COL[t.th]||'#7C5CFF';
-  if(!deck.length) return `<div style="max-width:640px;margin:0 auto">${backPill('ttBack','Chapters',null)}${beeEmpty('think','No cards in this chapter yet.')}</div>`;
-  const i=Math.min(t.i||0, deck.length-1); const q=deck[i]; const LVL=['','Starter','Easy','Medium','Hard','Champion'];
-  const face=t.flip
-    ? `<div style="animation:sb-pop .28s ease both">
-        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${col};margin-bottom:7px">Answer</div>
-        <div style="font-family:var(--display);font-weight:800;font-size:clamp(19px,4.4vw,25px);line-height:1.25;color:var(--text)">${esc(q.c[0])}</div>
-        ${q.f?`<div style="margin-top:14px;text-align:left;background:var(--surface2);border-radius:13px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--text)"><span style="display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:5px">${ttGlyph('bulb',13)}Did you know</span>${esc(q.f)}</div>`:''}</div>`
-    : `<div style="font-family:var(--display);font-weight:800;font-size:clamp(18px,4.2vw,23px);line-height:1.35;color:var(--text)">${esc(q.q)}</div>
-       ${ttOptions(q,i,col)}
-       <div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:14px">Tap the card to reveal the answer</div>`;
-  const rec=ttRec(c, ttKey(q)); const cst=ttChapterStats(c, t.th);
-  const stateChips=TT_STATES.map(([k,lab,scol,em])=>{ const on=rec.s===k;
-    return `<button data-act="ttMark" data-arg="${k}" title="Mark this card as ${lab.toLowerCase()}" style="flex:1;min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:11px;font-weight:800;font-size:12.5px;border:1.5px solid ${on?scol:'var(--line)'};background:${on?scol:'var(--surface2)'};color:${on?'#fff':'var(--muted)'}">${ttPlate(em,15,on)} ${lab}${on?' ✓':''}</button>`; }).join('')
-    +`<button data-act="ttRevise" title="Add this card to your revision pile" style="flex:1;min-width:88px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:11px;font-weight:800;font-size:12.5px;border:1.5px solid ${rec.r?'var(--treasure,#F0B429)':'var(--line)'};background:${rec.r?'var(--treasure,#F0B429)':'var(--surface2)'};color:${rec.r?'#5a3d00':'var(--muted)'}">${ttPlate('list',15,rec.r)} Revise${rec.r?' ✓':''}</button>`;
-  return `<div style="max-width:640px;margin:0 auto">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-      ${backPill('ttBack','Chapters',null)}
-      <span style="font-family:var(--display);font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:7px"><span style="width:22px;height:22px;flex-shrink:0">${ttIcon(th,22)}</span>${esc(th.label)}</span>
-      <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:${col}22;color:${col};font-weight:800;font-size:11px">L${ttBand(c)} · ${LVL[ttBand(c)]}</span>
-      <span style="margin-left:auto;font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);font-weight:700">${i+1} / ${fmtN(deck.length)}</span></div>
-    <!-- two progress bars: where you are in the deck, and how much of the set you have learned -->
-    <div style="margin-bottom:12px">
-      <div style="height:6px;border-radius:99px;background:var(--tint-deep,var(--surface2));overflow:hidden;margin-bottom:6px"><div style="height:100%;background:${col};width:${((i+1)/deck.length*100).toFixed(2)}%"></div></div>
-      ${ttBar(cst,6)}
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;font-size:11px;font-weight:800;color:var(--muted)">
-        <span>Card ${i+1} of ${fmtN(deck.length)}</span>
-        <span style="margin-left:auto;display:inline-flex;gap:9px">
-          <span style="color:#2FA35C;display:inline-flex;align-items:center;gap:4px">${ttGlyph('trophy',14)}${cst.mastered}</span><span style="color:#E0922E;display:inline-flex;align-items:center;gap:4px">${ttGlyph('target',14)}${cst.tested}</span><span style="color:#7C5CFF;display:inline-flex;align-items:center;gap:4px">${ttGlyph('book',14)}${cst.practised}</span>${cst.revise?`<span style="color:var(--treasure-deep,#8A5B00)">↓ ${cst.revise}</span>`:''}
-        </span></div>
-    </div>
-    <button data-act="ttFlip" data-swipe="triv" style="touch-action:pan-y pinch-zoom;width:100%;text-align:center;background:var(--paper,var(--bg2));border:2px solid ${t.flip?col:'var(--line)'};border-radius:20px;padding:26px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;box-shadow:var(--sh-rest);cursor:pointer">
-      <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px">
-        <span style="font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:${col};padding:3px 10px;border-radius:99px">${LVL[q.lv||3]||'Medium'}</span></div>
-      ${face}</button>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${stateChips}</div>
-    <!-- a d-pad: back out of the card into the deck, up for the card before, down to revise,
-         forward for the next one. The same four arrow keys drive it. -->
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button data-act="ttNav" data-arg="-1" title="Previous card (←)" style="padding:12px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:15px">← Back</button>
-      <button data-act="ttBack" title="Back into the deck of chapters (↑)" style="padding:12px 15px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">↑ Deck</button>
-      <button data-act="ttFlip" title="Reveal the answer (↓ or space)" style="padding:12px 15px;border-radius:12px;font-weight:800;font-size:14px;border:1.5px solid ${t.flip?col:'var(--line)'};background:${t.flip?'color-mix(in srgb,'+col+' 14%,var(--surface2))':'var(--surface2)'};color:${t.flip?col:'var(--muted)'}">↓ ${t.flip?'Hide':'Reveal'}</button>
-      <button data-act="ttSay" title="Read the question aloud" style="padding:12px 15px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800">${iconSVG('volume',17)}</button>
-      <button data-act="ttShuffle" title="Jump to a random card" style="padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center">${ttGlyph('retry',17)}</button>
-      <button data-act="ttNav" data-arg="1" title="Next card (→)" style="flex:1;min-width:96px;padding:12px 17px;border-radius:12px;background:${col};color:#fff;font-weight:800;font-size:15px;box-shadow:var(--edge)">Next →</button></div>
-    <button data-act="ttPlay" data-arg="${escA(t.th)}" class="sb-lift" style="width:100%;text-align:left;margin-top:13px;border-radius:14px;padding:13px 15px;background:linear-gradient(135deg,#F0A93C,#DC7A18);color:#fff;display:flex;align-items:center;gap:11px">
-      <span style="width:24px;height:24px;flex-shrink:0;display:inline-flex">${(window.SB_ICON_ART&&SB_ICON_ART.arcade)?SB_ICON_ART('arcade',{size:24}):''}</span><span style="min-width:0;flex:1;font-weight:800;font-size:14px">Play this chapter in the Arcade →</span></button>
-  </div>`; }
-
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrLib) */
 Object.assign(app, {
   // ----- Idioms & Sayings browser -----
@@ -2235,7 +1845,7 @@ Object.assign(app, {
     const ws=vocBuildSet(deck);
     set({vocWords:ws, vocIdx:0, vocFlip:false, vocCheck:null});
     setTimeout(()=>{ const w=(state.vocWords||[])[0]; if(w) say(w.w); },250); },
-  vocSetupOpen:()=>{ set({vocPick:true, nav:'coach', screen:'app', coachMode:'setup', coachTab:'train'}); },
+  vocSetupOpen:()=>{ state.mlVoc=1; app.mlReady('all'); },
   vocSetTab:(t)=>{ state.vocTab=t; state.vocCheck=null;
     if(t==='practice') app.vocCheck('practice');
     else if(t==='check') app.vocCheck(vocLocked(state.vocDeck)?'revise':undefined);
@@ -2247,30 +1857,6 @@ Object.assign(app, {
     const w=(state.vocWords||[])[state.vocIdx]; if(w) setTimeout(()=>say(w.w),150); },
   itMode:(m)=>{ if(m==='learn'){ set({it:{mode:'learn'}}); return; } const it=itBuild(m); if(!it){ flash('The sound data has not loaded yet'); return; } set({it}); },
   itSayWord:(w)=>say(w),
-  // level picker on the training hub: 0 = automatic, 1–5 pin a band
-  ttSetBand:(n)=>{ const c=active(); c.ttLvSel=(+n>=1&&+n<=5)?+n:0; save();
-    const lv=ttBand(c); const ready=ttLevelReady(lv);
-    set({tt:null, ttLoading:!ready, ttLoadErr:false});
-    if(!ready) ttNeed(lv,(ok)=>{ state.ttLoading=false; state.ttLoadErr=!ok; render(); }); },
-  ttShuffle:()=>{ const t=state.tt; if(!t) return; const deck=ttDeck(t.th); if(deck.length<2) return;
-    let i=t.i; while(i===t.i) i=Math.floor(Math.random()*deck.length); t.i=i; t.flip=false; render(); },
-  ttListClose:()=>set({ttList:null}),
-  ttGoCard:(arg)=>{ const p=String(arg||'').split('|'); if(p.length<2) return;
-    set({ttList:null, nav:'trivtrain', screen:'app', tt:{th:p[0], i:parseInt(p[1],10)||0, flip:false}}); },
-  ttSay:()=>{ const t=state.tt; if(!t) return; const q=ttDeck(t.th)[t.i||0]; if(q){ try{ say(q.q,0.95); }catch(e){} } },
-  // Mark where this card stands: practised → tested → mastered. Tapping the current state clears it.
-  ttMark:(st)=>{ const t=state.tt; if(!t) return; const c=active(); const q=ttDeck(t.th)[t.i||0]; const k=ttKey(q); if(!k) return;
-    const rec=ttRec(c,k); rec.s=(rec.s===st)?'':st; ttPut(c,k,rec);
-    if(rec.s==='mastered'){ try{ sfx('win'); burstConfetti(40); }catch(e){} }
-    save(); render(); },
-  // The down key is "put this one in my revision pile".
-  ttRevise:()=>{ const t=state.tt; if(!t) return; const c=active(); const q=ttDeck(t.th)[t.i||0]; const k=ttKey(q); if(!k) return;
-    const rec=ttRec(c,k); rec.r=rec.r?0:1; ttPut(c,k,rec); save();
-    flash(rec.r?'↓ Added to your revision pile':'Removed from revision'); render(); },
-  // hand the speller straight to the Arcade, pre-tuned to this chapter's theme
-  /* a studied chapter goes to play in its own hub: word chapters to Word Lore, the rest to Hive Mind's Classic on that theme */
-  ttPlay:(th)=>{ const w={wroots:1,wbreak:1,wstories:1,eponyms:1,words:1,wmeaning:1}; if(w[th]){ app.openTrivia(th); return; }
-    try{ const c=active(); (c.qzHive=c.qzHive||{}).ths=[th]; }catch(e){} app.openHive('classic'); },
   tyStart:(id)=>{ tyStop(); const l=TY_LESSONS.find(x=>x.id===id)||TY_LESSONS[0];
     state.ty={mode:'lesson', lesson:l.id, title:l.name, tip:l.tip, seq:tySeqFor(l), pos:0, typed:0, errors:0, startT:0, done:false};
     set({nav:'typing', screen:'app'}); app._tyArm(); },
@@ -2284,6 +1870,7 @@ Object.assign(app, {
     window.addEventListener('keydown', window._tyH, true); },
   tyTap:(ch)=>{ tyProcess(ch); },
   tyExit:()=>{ tyStop(); set({ty:null, nav:'typing'}); },
+  tyBlast:()=>{ tyStop(); state.ty=null; app.openGames(); lazyNeed('scrGames',()=>app.playCard('typeBlaster')); },   /* back to the game these lessons belong to: its start card, over Explore */
   finderQ:(v)=>{ state.finderQ=v||''; state.finderSel=null; render(); },
   finderBack:()=>set({finderSel:null}),
   finderLoadFull:()=>loadFullLibrary(()=>{}),
@@ -2294,7 +1881,7 @@ Object.assign(app, {
   finderCreateAdd:()=>{ const c=active(); const w=state.finderSel; if(!w) return; const name=(state.finderName||'').trim()||'My words';
     c.builtLists=c.builtLists||{}; const key='built_'+Date.now().toString(36);
     c.builtLists[key]={ label:name, ws:[w.w] }; state.finderName=''; save(); sfx('win');
-    flash('New list “'+name+'” created with “'+w.w+'” — find it in the Word Gym ✓'); render(); },
+    flash('New list “'+name+'” created with “'+w.w+'” — it is in My lists ✓'); render(); },
   openConceptChapter:(i)=>{ try{window.scrollTo(0,0);}catch(e){} set({conceptChapter:+i, conceptQuery:''}); },
   conceptChaptersBack:()=>set({conceptChapter:null}),
   onConceptSearch:(v)=>set({conceptQuery:v, conceptPage:0}),
@@ -2341,37 +1928,21 @@ Object.assign(app, {
     c.builtLists[key]={ label:label, ws:words.map(w=>w.w), at:Date.now() };
     state.bldNaming=false; state.bldNameVal='';
     save(); sfx('win'); burstConfetti(60);
-    if(state.simple) app.openMyLists(key);                // Bee Simple keeps a child's lists on My lists (app3-lists.js): the new one's page
-    else app.selectList(key);                             // lands on Practice with this list active
-    flash('“'+label+'” is ready — '+words.length+' words · '+bldLevels(words.length)
-      +' Level'+(bldLevels(words.length)>1?'s':'')+' to mastery 🛠️'); },
+    app.openMyLists(key);                                 // the new list's page (app3-lists.js)
+    flash('“'+label+'” is in My lists'); },
   closeListView:()=>set({listView:null}),
   lvSearch:(v)=>{ state.lvQuery=(v||'').trim().toLowerCase(); state.lvShown=80; render(); },
   lvY:(v)=>set({lvY:v||'', lvShown:80}),
   lvMore:()=>set({lvShown:(state.lvShown||80)+80}),
   lvSay:(w)=>{ try{ say(w); }catch(e){} },
-  addTheme:(id)=>{ const c=active(); ensureLists(c); const key=themeKey(id); const t=themeOf(id); if(!t) return;
-    if(!(c.pinnedLists||{})[key]){ if(!c.pinnedLists) c.pinnedLists={}; c.pinnedLists[key]=1; if(!c.lists[key]) c.lists[key]={xp:0}; save(); sfx('coin'); flash('“'+t.label+'” added to your lists ✓'); render(); }
-    else app.selectList(key); },
-  /* A theme now opens the way a concept chapter does: the explanation first, then
-     the words. The Cards / Practice / Vocab tabs hand straight over to the coach
-     and the vocabulary engine — same backend, same screens, one more door in. */
+  /* a theme's words, practised: one of the child's own lists, its next fifty words at her step (My lists, app3-lists.js mlTake) */
+  addTheme:(id)=>app.mlTake(themeKey(id)),
+  /* a theme opens the way a concept chapter does: the explanation first, then its words */
   openTheme:(id)=>{ const t=themeOf(id); if(!t) return; lazyNeed(['themes','card','lists']);
     try{ window.scrollTo(0,0); }catch(e){}
-    set({nav:'themes', screen:'app', themeSel:id, themeTab:'learn', conceptSel:null}); },
+    set({nav:'themes', screen:'app', themeSel:id, conceptSel:null}); },
   themeBack:()=>set({themeSel:null}),
-  themeTab:(t)=>{ const id=state.themeSel; if(!id) return;
-    if(t==='cards'||t==='practice'||t==='vocab') state.trainPref=t;
-    if(t==='cards'){ app.selectList(themeKey(id)); return; }
-    if(t==='practice'){ app.themePractice(id); return; }
-    if(t==='vocab'){ if(!gateFeature('trainTools','Vocab practice')) return;
-      set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); app.vocDeck('th:'+id); return; }
-    set({themeTab:t}); },
-  themePractice:(id)=>{ const c=active(); ensureLists(c); const key=themeKey(id); const t=themeOf(id); if(!t) return;
-    if(!c.lists[key]) c.lists[key]={xp:0};             // give it a ladder, but don't pin it to the top bar
-    const ws=workingSet(key); if(!ws.length){ flash('No words in this theme yet'); return; }
-    state.sessionWords=ws; state.sessionListKey=key; state.sessionLabel=t.label;
-    state.gi=0; state.coachSession=false; state.trainBack='themes'; app.startTrain(); },
+  themeMean:(id)=>{ if(!gateFeature('trainTools','Study Cards')) return; set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); app.vocDeck('th:'+id); },
   openAdvTips:()=>app.advJump('tips'),
   journeySetView:(v)=>set({journeyView:v, journeyPage:0}),
   journeyPagePrev:()=>set({journeyPage:Math.max(0,(state.journeyPage||0)-1)}),
@@ -2380,7 +1951,7 @@ Object.assign(app, {
   lessonStepGo:(i)=>{ set({lessonStep:+i}); try{window.scrollTo(0,0);}catch(e){} },
   lessonStepPrev:()=>{ set({lessonStep:Math.max(0,(state.lessonStep||0)-1)}); try{window.scrollTo(0,0);}catch(e){} },
   lessonStepNext:()=>{ set({lessonStep:(state.lessonStep||0)+1}); try{window.scrollTo(0,0);}catch(e){} },
-  practiseLesson:()=>{ const L=state.lessonSel; if(!L) return; const ws=lessonWordObjs(L); if(!ws.length){ flash('No words in this lesson'); return; } state.sessionWords=ws; state.sessionListKey='__lesson__'; state.sessionLabel=L.id+' · '+L.title; state.gi=0; state.coachSession=false; app.startTrain(); },
+  practiseLesson:()=>{ const L=state.lessonSel; if(!L) return; const ws=lessonWordObjs(L); if(!ws.length){ flash('No words in this lesson'); return; } state.sessionWords=ws; state.sessionLabel=L.id+' · '+L.title; state.gi=0; app.startTrain(); },
   /* The whole shelf, in the app (24 Dec 2026). It opened a public website of the printed volumes until the owner took them off
      the web before selling them; nothing in the app may link to a printed volume again until they are on sale. */
   openBooks:()=>{

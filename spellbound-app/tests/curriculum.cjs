@@ -123,7 +123,7 @@ ok(!tags.some((t) => /^words-(data|extra|patch)\.js$/.test(t)) && tags.includes(
 ok(/words1:\s*\['words-data\.js', 'words-extra\.js', 'words-patch\.js', 'curriculum-ladder\.js'\]/.test(lazy), 'boot-lazy: the words1 bundle is the three files in their boot order, then the ladder');
 ok(/var IDLE = \['words1',/.test(lazy) && /words2: \['words1'\]/.test(lazy) && /sents: \['words1'\]/.test(lazy), 'boot-lazy: words1 is first on the idle queue, and the second shard and the sentences wait for it');
 const G = { addEventListener() {}, dispatchEvent() {} }; new Function('window', 'document', 'navigator', 'requestAnimationFrame', 'CustomEvent', lazy)(G, { readyState: 'loading', addEventListener() {}, querySelector() { return null; } }, {}, () => {}, function () {});
-const groups = G.SB_LAZY.group, need1 = ['words', 'card', 'atlas', 'lists', 'themes', 'coach', 'arcade', 'gym', 'mockbee', 'daily', 'quizhubs', 'today', 'feed', 'placement', 'advanced', 'analogy', 'reader', 'curriculum', 'forge'];
+const groups = G.SB_LAZY.group, need1 = ['words', 'card', 'atlas', 'lists', 'themes', 'coach', 'arcade', 'gym', 'mockbee', 'daily', 'quizhubs', 'today', 'feed', 'placement', 'advanced', 'analogy', 'reader', 'curriculum'];
 const miss = need1.filter((g) => !(groups[g] || []).includes('words1'));
 ok(!miss.length, 'every group a word is read through asks for words1 (' + need1.length + ' groups)' + (miss.length ? ' — missing in ' + miss.join(', ') : ''));
 

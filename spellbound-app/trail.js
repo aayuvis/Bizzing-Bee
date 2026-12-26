@@ -444,7 +444,7 @@
   }
 
 
-  /* SB_TRAIL_NEXT, SB_TRAIL_HERE and SB_TRAIL_STOPS live in trail-home.js (P1.13 step 3): Home reads them before this file lands */
+  /* SB_TRAIL_NEXT and SB_TRAIL_STOPS live in trail-home.js (P1.13 step 3): Home reads them before this file lands */
   /* Has the child REACHED the stop that teaches this concept? A concept chapter opens on the
      Atlas (FIX-BEE C4: content is never bought with coins) — passed on any lap, or standing at
      or behind the frontier of its own course. Testing mode reaches everything. */
@@ -555,8 +555,8 @@
       const want = Math.max(0, Math.min((stages.length || 1) - 1, (+i || 0) * per));
       const c = active(); if (c) { c.lists = c.lists || {}; c.lists.ultra = c.lists.ultra || { xp: 0 };
         if ((c.lists.ultra.stage || 0) < want) c.lists.ultra.stage = want; }
-      app2.selectList('ultra');
-    } catch (e) { set({ nav: 'coach', screen: 'app' }); } };
+      app2.advJump('ucj');
+    } catch (e) { app2.openTrail(); } };
   /* The Atlas hands its words to Practice — the same records, the same XP, one tap. */
   app2.trailTrain = id => { const u = unit(id) || unit(state.trailUnit); if (!u) return;
     const c = active();
@@ -582,18 +582,6 @@
     try { window.scrollTo(0, 0); } catch (e) {}
     maybeAmbush(active(), id);
     set({ nav: 'trail', screen: 'app', trailView: 'act', trailAct: id, trailActCrs: crs, tq: null }); };
-  /* CONTINUE LANDS HERE (owner, 4 Oct 2026). Home's Continue, the drawer and #/continue
-     (family-shell goNext) open the child's region on the Atlas with THEIR stop selected and its
-     card open — one tap from Start — and the camera homed on their avatar: the view key, the
-     card key and the remembered scroll are dropped, or a region last seen at another stop would
-     reopen on that old camera. The lock is a tap's (trailAct): the Advanced Rounds need the pack,
-     and its door asks for the PIN. No moth: the child asked for their stop. */
-  app2.trailHere = (arg, node) => { const [crs, id] = String(arg || '').split('|');
-    if (crs === 'exp' && !advOn() && !devOn()) { app2.atlasAdvDoor(); return; }
-    state.trailCourse = crs === 'exp' ? 'exp' : 'honey';
-    _vk = ''; _popK = ''; _mwScroll = null;
-    try { window.scrollTo(0, 0); } catch (e) {}
-    set({ nav: 'trail', screen: 'app', trailView: 'act', trailAct: id, trailActCrs: crs, trailStop: node == null ? null : +node, trailUnit: null, tq: null }); };
   app2.trailToMap = () => set({ nav: 'trail', screen: 'app', trailView: 'map', trailAct: null, trailStop: null, tq: null });
   app2.trailLesson = () => { const u = unit(state.trailUnit); const ch = chOf(u);
     try { stRec(active(), u, lapOf(active())).l = 1; save(); } catch (e) {}
@@ -642,7 +630,6 @@
      option is not offered because there is nothing to open. */
   app2.atlasNext = kind => {
     const id = state.trailReturn || state.trailUnit; if (!id) return;
-    state.coachSession = false;
     if (/^ul\d+$/.test(String(id))) {
       if (kind === 'round') { state.trailReturn = null; app2.ultraTrain(id); return; }
       state.trailReturn = null;
@@ -1021,13 +1008,13 @@
     return `<div style="${RISE(".3s")}max-width:640px;margin:0 auto">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button data-act="trailUnit" data-arg="${escA(u.id)}" style="color:var(--muted);font-weight:700;font-size:13px">← ${esc(u.title.split('—')[0].trim())}</button></div>
       ${wordFlash(ws, state.trailWordIdx || 0, 'trailWordNav', { selfMark: true })}
-      <p style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px">✓ Complete marks it mastered · ⚑ sends it to your Revisions — same as the Word Gym.</p>
+      <p style="text-align:center;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px">⚑ sends a word to Review.</p>
     </div>`;
   }
   function viewQuiz() {
     const c = active(); const q2 = state.tq; if (!q2) return viewMap();
     /* the simple layout (app3-simple.js) goes back to its own road; the classes are what it dresses this quiz by */
-    const out = state.simple ? 'simpleBack' : 'trailBack';
+    const out = 'simpleBack';
     if (q2.over && q2.hero != null) {
       const h = lvCfg().heroes[q2.hero] || {};
       return `<div style="${RISE()}max-width:420px;margin:0 auto;text-align:center">
@@ -1062,7 +1049,7 @@
           <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
             ${!q2.pass && q2.missed.length ? `<button data-act="tqRevise" style="padding:12px 20px;border-radius:12px;background:var(--treasure);color:#3a2c00;font-weight:800;font-size:13.5px">⚑ Revise the missed ones</button>` : ''}
             ${!q2.pass ? `<button class="tq-go" data-act="${state.trailChk ? 'trailChk' : 'trailQuiz'}" ${state.trailChk ? `data-arg="${escA(state.trailChk)}"` : ''} style="padding:12px 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13.5px">Take it again</button>` : ''}
-            <button${q2.pass ? ' class="tq-go"' : ''} data-act="${out}" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? (state.simple ? 'Back to the road →' : 'Back to the Map →') : 'Back'}</button></div>
+            <button${q2.pass ? ' class="tq-go"' : ''} data-act="${out}" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:13.5px">${q2.pass ? 'Back to the road →' : 'Back'}</button></div>
         </div></div>`;
     }
     const it = q2.items[q2.i]; const picked = q2.picked;
@@ -1109,7 +1096,32 @@
      voice/pipeline/atlas-art.py). They are hand-placed against what the painter
      actually drew — if the art is ever regenerated, these have to be re-measured. */
   /* the overview's hand-measured pins live in trail-home.js (a boot script: Home's card draws them) */
-  const ATLAS_PINS = window.SB_ATLAS_PINS;
+  /* WHERE THE REGIONS SIT ON THE OVERVIEW PAINTINGS. PIN coordinates are percentages measured against the painted
+     art (app-art/atlas-map.webp and atlas-adv.webp, generated by voice/pipeline/atlas-art.py). They are hand-placed
+     against what the painter actually drew — if the art is ever regenerated, these have to be re-measured. */
+  const ATLAS_PINS = {
+    honey: [
+      ['meadow',   12.5, 70],   // the flower meadow, bottom-left
+      ['library',  39,   70],   // the bookshelf canyon
+      ['forum',    17,   34],   // the marble forum
+      ['storm',    35,   19],   // the crystal storm
+      ['roots',    53,   43],   // the engine room, centre
+      ['strait',   70,   66],   // the lighthouse strait
+      ['junkyard', 85,   53],   // the junkyard
+      ['sprints',  62,   14],   // the paper mountains
+      ['stage',    85,   13],   // the theatre in the cliff
+    ],
+    exp: [
+      ['proving',  18, 72],     // the lantern-lit proving ground
+      ['greysea',  27, 41],     // the fog sea and its red buoy
+      ['liars',    54, 46],     // the junkyard, centre
+      ['grandtrunk', 70, 37],   // ON the road east of the junkyard - it IS the road,
+                                //  and it is the only spot whose chip clears all three
+                                //  neighbours' chips (liars, farflung, factory)
+      ['farflung', 64, 15],     // the far shore
+      ['factory',  83, 18],     // the word factory
+    ],
+  };
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
   /* One region on the map: a medallion on the art, its name on a glass chip under
@@ -1749,9 +1761,7 @@
     const advBoard = expOk ? atlasBoard(c, 'exp') : '';
     state.trailCourse = 'honey';
     _azKey = null;   /* back on the overview: the next region opens as drawn (P3.28) */
-    /* the Word Atlas's sub-nav, Atlas | Gym (owner, 10 Oct 2026: the Word Gym is its second sub-page — app3 atlasSubNav) */
     return `<div style="${RISE()}max-width:980px;margin:0 auto">
-      ${typeof atlasSubNav === 'function' ? atlasSubNav('atlas') : ''}
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
         <span style="font-family:var(--display);font-weight:800;font-size:22px">${esc(T().names.honey)}</span>
         ${circChip(c)}${atlasPills(c)}</div>
@@ -2624,11 +2634,11 @@
   const treGot = (c, act, i) => !!(treMap(c)[act] || {})[i];
   /* ---- A CHEST IS A SURPRISE, NOT A COIN DISPENSER ----
      Play-tested ask: "treasure chests that lead to games or elements in the library
-     or a random trivia appears". The coins still pay out (they are the reliable part),
+     or a random trivia appears" (word questions only since 25 Dec 2026). The coins still pay out (they are the reliable part),
      and then the chest opens onto ONE of three doors, picked at random:
        game   — the region's own arcade game, one tap from the chest
        lore   — the chapter this region teaches, opened where it lives
-       trivia — one real question from the bank, answered right here for +10
+       trivia — one real question about words from the bank, answered right here for +10
      No XP from any of it: rank still comes from spelling. */
   const TRE_GAME = { meadow: 'honeycombRun', library: 'typeBlaster', forum: 'unscrambleStars',
     storm: 'keepFlying', roots: 'wordSnake', strait: 'keepFlying', junkyard: 'typeBlaster',
@@ -2763,7 +2773,7 @@
         const here = state.nav !== 'trail' ? null : state.trailView === 'act' ? state.trailAct
           : state.trailView === 'ultra' ? 'ultra' + state.ultraAct : null;
         if (here !== key || active() !== c || state.villain || state.treG || state.tq || state.uq || state.pinDlg
-          || state.settingsOpen || state.drawerOpen || state.walletOpen || state.showTiers || state.wordCard) return;
+          || state.settingsOpen || state.walletOpen || state.showTiers || state.wordCard) return;
         state.villain = { w: ambushWord(c, key, returns / AMB_EVERY), typed: '', wrong: 0, tried: '', shown: false }; render();
         setTimeout(() => { try { if (state.villain) say(state.villain.w); } catch (e) {} }, 650);
       } catch (e) {} }, AMB_DELAY);

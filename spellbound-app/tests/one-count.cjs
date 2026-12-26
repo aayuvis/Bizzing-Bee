@@ -1,7 +1,7 @@
 /* ONE COUNT FOR EVERY COLLECTION (audit v4 H2 / A2) — @check
 
    The same collection printed a different number on every screen: Quotes 1,200 (a figure
-   typed into the Library tile) / 135 (the boot file, counted before the library landed) /
+   typed into the old Library's tile) / 135 (the boot file, counted before the library landed) /
    5,189; Trivia 31,147 / 6,604 / 12,462 (whatever level shards were in memory at the time);
    Idioms 2,350 / 2,370; the opening page sold "211 characters … none for sale" against a
    catalogue of 96 that the Shop sells for coins; and Home said "stop 8 of 11" beside a Meadow
@@ -9,14 +9,15 @@
    data. This loads the screens and holds every printed figure to it:
      1. the few figures the opening page cannot count live (SB_FACTS) equal their own files,
         and nothing the page DOES hold is typed there any more;
-     2. the opening page: avatars, arcade games, evolution forms and trivia read SB_COUNT, the
+     2. the opening page: avatars, arcade games, evolution forms and the word questions read SB_COUNT, the
         games it shows are the games the arcade has, and avatars are never "not for sale";
      3. the static mirror in index.html (for crawlers) says the same figures;
-     4. in the app, a collection still on its way prints NO number (never a partial one), and
-        once in, quotes / idioms / trivia agree on the Library, their own page, Progress,
-        the Arcade and the trivia hub — the hub's figure does not move as shards land;
-     5. Home's stop count is the Atlas's: the badge and the strip name the same stop, and on
-        all three tiers every region's count on Home equals its pin on the Atlas.
+     4. in the app, Explore's doors print no count at all; a collection still on its way prints NO number (never a
+        partial one), and once in, quotes agree on their own page and on Progress (Bizzing Trivia and its
+        22,000 questions about other things left the app on 25 Dec 2026: the word questions are a floor,
+        counted from the bank's own index);
+     5. the road's one reading (SB_TRAIL_NEXT: "stop n of N", what the grown-ups' pages and the feed say) is the
+        Atlas's: on all three tiers its count for a region equals that region's pin on the Atlas.
      (road to 4.5, P0.21-P0.23) the opening page types NO count: the Mock Bee field, the Atlas's
      regions, the Grand Prix's power-ups, the avatar tiers and their prices, every plan figure
      (words, worlds, the world price, the book series, "save N months") and the FAQ's prices are
@@ -55,7 +56,7 @@ ok([...bands.matchAll(/rivals: (\d+),[^\n]*ids: \[([^\]]*)\]/g)].every(m => +m[1
 const pw = (fs.readFileSync(path.join(ROOT, 'saga2.js'), 'utf8').match(/const PWSVG=\{([\s\S]*?)\n\s*const /) || ['', ''])[1];
 fileN.gpPowers = [...pw.matchAll(/^\s*(\w+):'<svg/mg)].length;
 for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's own count — ${FACTS[k]} vs ${fileN[k]}`);
-['avatars', 'engines', 'evoForms', 'trivia', 'triviaThemes', 'packs'].forEach(k =>
+['avatars', 'engines', 'evoForms', 'trivia', 'questions', 'triviaThemes', 'packs'].forEach(k =>
   ok(!(k in FACTS), `SB_FACTS no longer types "${k}" (the page holds that data; SB_COUNT counts it)`));
 [/1,200 lines/, /2,350 phrases/, /2,000 phrases/, /none for sale/i, /Not one of them for/, /fmtN\(all\.length\)\+' from famous/,
  /eleven spellers/, /ten rivals/, /'Nine painted regions/, /six power-ups/, /19 volumes and 4 companions'/, /Four worlds · 5 avatar packs/,
@@ -78,8 +79,9 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   await lp.waitForFunction(() => window.SB_W4 && /\d+\s+evolution forms/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
   await lp.waitForTimeout(300);
   const C = await counts(lp);
-  const TRIV = Math.floor(C.trivia / 1000) * 1000;
-  ok(C.avatars === 96 && C.games > 0 && C.evoForms > 0 && C.trivia > 30000, `the live counts are in hand — ${C.avatars} avatars, ${C.games} games, ${C.evoForms} forms, ${C.trivia} trivia`);
+  { const bank = JSON.parse(fs.readFileSync(path.join(ROOT, 'trivia-all.json'), 'utf8')); ok(C.questions === (bank.questions || bank).length, `SB_COUNT.questions is the bank's own length (${C.questions})`); }
+  const TRIV = Math.floor(C.questions / 1000) * 1000;
+  ok(C.avatars === 96 && C.games > 0 && C.evoForms > 0 && C.questions >= 8000, `the live counts are in hand — ${C.avatars} avatars, ${C.games} games, ${C.evoForms} forms, ${C.questions} word questions`);
   const land = await lp.evaluate(() => ({ t: document.body.innerText,
     shown: [...document.querySelectorAll('figure b')].map(e => e.textContent.trim()),
     live: SB_ARCADE_GAMES.map(g => g.n) }));
@@ -88,7 +90,8 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   same('landing — arcade games', all(/\b(\d+|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve)\s+(?:arcade|word|distinct) games/gi, t)
     .concat(all(/full arcade: (\d+) games/g, t)).map(asNum), C.games);
   same('landing — evolution forms', all(/(\d[\d,]*)\s+evolution forms/g, t).map(num), C.evoForms);
-  same('landing — trivia questions (a floor)', all(/(\d[\d,]*)\s+trivia questions/g, t).map(num), TRIV);
+  same('landing — word questions (a floor)', all(/(\d[\d,]*)\s+(?:word questions|questions about words)/g, t).map(num), TRIV);
+  ok(!/trivia/i.test(t), 'the opening page sells no trivia: it is another app now');
   ok(!/none for sale|not one of them for\s*sale/i.test(t), 'the opening page never says avatars are not for sale (the Shop sells them for coins)');
   /* (follow-up) packs, odds and drops are gone (FIX-BEE v2): nothing on the page may sell them,
      and the collectibles section says what is true — four tiers, fixed coin prices, no chance */
@@ -140,7 +143,7 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   /* ---- 3. the static mirror for crawlers says the same ---- */
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   same('index.html mirror — games', all(/\b(\w+) (?:word|distinct) games/gi, html).map(asNum), C.games);
-  same('index.html mirror — trivia questions', all(/(\d[\d,]*) trivia questions/gi, html).map(num), TRIV);
+  same('index.html mirror — word questions', all(/(\d[\d,]*) (?:word questions|questions about words)/gi, html).map(num), TRIV);
   same('index.html mirror — the recorded voice', all(/Over ([\d,]+) words (?:spoken aloud|are recorded in a real|in one real recorded)/g, html).map(num), C.voiced);
   same('index.html mirror — the library', all(/library of over ([\d,]+) words/g, html).concat(all(/Over ([\d,]+) · [\d,]+ graded/g, html)).map(num), C.library);
   /* (P0.21) word for word: every FAQ answer (the visible copy AND the JSON-LD) and every row of the
@@ -161,18 +164,14 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   pg.on('pageerror', e => errs.push('app: ' + e.message));
   await pg.goto(URL + '?demo');
   await pg.waitForFunction(() => typeof state !== "undefined" && state.screen === 'app' && typeof SB_COUNT === 'object', null, { timeout: 30000 });
-  await pg.evaluate(() => app.openOriginal());   // the Library page's tiles and Home's "Stop n of N" are the original layout's: the five tabs print no count of what there is
   await pg.waitForTimeout(600);
-  const tile = (re) => pg.evaluate(src => { const re = new RegExp(src, 'i'); const el = [...document.querySelectorAll('.lib-tile')].find(e => re.test(e.textContent)); return el ? el.textContent.replace(/\s+/g, ' ') : ''; }, re);
   const body = () => pg.evaluate(() => document.body.innerText);
   const go = async (fn, ms) => { await pg.evaluate(fn); await pg.waitForTimeout(ms || 500); };
 
   // before the libraries land: no number at all — never the 135 the boot file holds
-  const early = await pg.evaluate(() => ({ q: SB_COUNT.quotes(), f: SB_COUNT.idioms() }));
-  await go(() => app.setNav('explore'));
-  const eq = await tile('Quotes'), ef = await tile('Idioms');
-  if (early.q == null) ok(!/\d/.test(eq.replace(/^.*Quotes & Poems/, '')), `Library: the Quotes tile prints no number while the library is on its way — "${eq.slice(0, 80)}"`);
-  if (early.f == null) ok(!/\d/.test(ef.replace(/^.*Idioms & Similes/, '')), `Library: the Idioms tile prints no number while the library is on its way — "${ef.slice(0, 80)}"`);
+  const doors = await pg.evaluate(async () => { app.openSimple('explore'); const t0 = Date.now(), T = () => [...document.querySelectorAll('.sbs-tile')]; while (T().length < 10 && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 100));
+    return T().map(e => e.innerText.replace(/\s+/g, ' ').trim()); });
+  ok(doors.length >= 10 && !doors.some(t => /\d/.test(t)), `Explore: none of its ${doors.length} doors prints a count` + (doors.some(t => /\d/.test(t)) ? ' — ' + doors.filter(t => /\d/.test(t)).join(' | ') : ''));
   await go(() => { location.hash = '#/quotes'; }, 150);
   const qEarly = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
   ok(qEarly.every(n => n !== 135), `#/quotes never counts the boot file (135) — saw [${qEarly.join(', ') || 'no number yet'}]`);
@@ -181,53 +180,24 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   await pg.waitForTimeout(500);
   const C2 = await counts(pg);
   ok(C2.quotes > 4000 && C2.idioms > 2000, `the libraries are in — ${C2.quotes} quotes, ${C2.idioms} idioms`);
-  await go(() => app.setNav('explore'));
-  const lq = await tile('Quotes'), lf = await tile('Idioms'), lt = await tile('Trivia');
   await go(() => { location.hash = '#/quotes'; }, 700);
   const pq = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
   await go(() => { location.hash = '#/progress'; }, 700);
   const prq = all(/(\d[\d,]*) to explore/g, await body()).map(num);
   await go(() => { location.hash = '#/figurative'; }, 700);
   const pf = all(/(\d[\d,]*) phrases/g, await body()).map(num);
-  same('Quotes — Library tile, #/quotes, Progress', all(/(\d[\d,]*) lines/g, lq).map(num).concat(pq, prq), C2.quotes);
-  same('Idioms — Library tile, #/figurative', all(/(\d[\d,]*) phrases/g, lf).map(num).concat(pf), C2.idioms);
-  await go(() => app.openGames(), 1200);
-  const arc = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  await go(() => app.openTrivia(), 400);
-  const hub1 = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  await pg.waitForFunction(() => (SB_TRIVIA.questions || []).length > 0, null, { timeout: 30000 }).catch(() => {});
-  await pg.waitForTimeout(800);
-  const hub2 = all(/(\d[\d,]*) questions/g, await body()).map(num);
-  const inMem = await pg.evaluate(() => SB_TRIVIA.questions.length);
-  same(`Trivia — Library tile, Arcade tile, the hub before and after ${inMem} questions landed`,
-    all(/(\d[\d,]*) questions/g, lt).map(num).concat(arc, hub1.filter(n => n !== 10), hub2.filter(n => n !== 10)), TRIV);
-
-  /* ---- 5. Home's stop is the Atlas's stop ---- */
-  await go(() => app.setNav('home'), 700);
-  const home = await pg.evaluate(() => { const c = document.querySelector('.sb-home-next'); return c ? c.textContent.replace(/\s+/g, ' ') : ''; });
-  /* the owner's Home (4 Oct): ONE count on the "You are here" card, "Stop n of N", taken from
-     SB_TRAIL_NEXT (stop / stops — the region's own stops and checkpoints for this tier) */
-  const strip = home.match(/stop (\d+) of (\d+)/i) || [];
-  ok(strip[1] && strip[2] && +strip[1] <= +strip[2], `Home names one stop, as "Stop n of N" — "${strip[0] || home.slice(0, 80)}"`);
-  await go(() => app.openTrail(), 1500);
-  const pinNow = await pg.evaluate(() => { const p = [...document.querySelectorAll('.atlas-pin')].find(e => /Meadow/.test(e.getAttribute('aria-label') || ''));
-    return p ? p.getAttribute('aria-label') : ''; });
-  const pm = pinNow.match(/(\d+)\/(\d+) stops/) || [];
-  ok(strip[2] && pm[2] && strip[2] === pm[2], `the Meadow on Home and on the Atlas — Home "of ${strip[2]}", Atlas "${pm[1]}/${pm[2]} stops"`);
-  /* the second region, where the whole road's index (stop 14) and the region's (stop 1) part */
-  const lib = await pg.evaluate(async () => {
-    const c = active(); const T = c.trail; const act = SB_TRAIL.honey.acts[0]; let n = 0;
-    act.units.forEach(id => { const u = SB_TRAIL.honey.units.find(x => x.id === id); if (!(u.laps || [u.lap || 1]).includes(1)) return;
-      T.done[id] = { 1: 90 }; n++; if (n % 4 === 0) T.chk['1:' + act.id + ':' + n] = 90; });
-    app.setNav('home'); await new Promise(r => setTimeout(r, 400));
-    const home = (document.querySelector('.sb-home-next') || {}).textContent || '';
-    app.openTrail(); await new Promise(r => setTimeout(r, 400));
-    const pin = [...document.querySelectorAll('.atlas-pin')].map(e => e.getAttribute('aria-label') || '').find(l => /Great Library/.test(l)) || '';
-    return { home: home.replace(/\s+/g, ' '), pin };
-  });
-  const ls = lib.home.match(/stop (\d+) of (\d+)/i) || [], lpin = lib.pin.match(/(\d+)\/(\d+) stops/) || [];
-  ok(/Great Library/.test(lib.home) && ls[2] === lpin[2] && +ls[1] === +lpin[1] + 1,
-    `in the Great Library Home's card and the Atlas pin agree — "Stop ${ls[1]} of ${ls[2]}" / pin "${lpin[1]}/${lpin[2]}"`);
+  same('Quotes — #/quotes, Progress', pq.concat(prq), C2.quotes);
+  same('Idioms — #/figurative', pf, C2.idioms);
+  /* ---- 5. the road's one reading is the Atlas's ---- */
+  const reads = (done) => pg.evaluate(async (done) => { await new Promise(r => SB_LAZY.need('atlas', r)); const c = active(), T = c.trail; state.trailCourse = 'honey';
+    if (done) { const act = SB_TRAIL.honey.acts[0]; let n = 0; act.units.forEach(id => { const u = SB_TRAIL.honey.units.find(x => x.id === id); if (!(u.laps || [u.lap || 1]).includes(1)) return;
+      T.done[id] = { 1: 90 }; n++; if (n % 4 === 0) T.chk['1:' + act.id + ':' + n] = 90; }); }
+    const nx = SB_TRAIL_NEXT(), act = SB_TRAIL.honey.acts.find(a => a.id === nx.actId), name = ((act.title || '').split('·').slice(1).join('·').trim() || act.title).replace(/^The\s+/i, '');
+    app.openTrail(); render(); await new Promise(r => setTimeout(r, 500));
+    const pin = [...document.querySelectorAll('.atlas-pin')].map(e => e.getAttribute('aria-label') || '').find(l => l.includes(name)) || '';
+    return { name, stop: nx.stop, stops: nx.stops, pin }; }, done);
+  for (const done of [false, true]) { const r = await reads(done), p = r.pin.match(/(\d+)\/(\d+) stops/) || [];
+    ok(r.stop >= 1 && r.stop <= r.stops && +p[2] === r.stops && r.stop === +p[1] + 1 && (!done || /Great Library/.test(r.name)), `${r.name}: the road's "stop ${r.stop} of ${r.stops}" is the Atlas pin's next one — "${r.pin}"`); }
   for (const lap of [1, 2, 3]) {
     const r = await pg.evaluate(async lap => {
       const c = active(); const was = c.trail.lap; c.trail.lap = lap; state.trailCourse = 'honey';
@@ -236,9 +206,9 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
       const pins = {}; [...document.querySelectorAll('.atlas-pin')].forEach(e => { const m = (e.getAttribute('aria-label') || '').match(/^\S+ (.+), (\d+)\/(\d+) stops$/); if (m) pins[m[1]] = +m[3]; });
       const act = nx && SB_TRAIL.honey.acts.find(a => a.id === nx.actId);
       const name = act ? ((act.title || '').split('·').slice(1).join('·').trim() || act.title).replace(/^The\s+/i, '') : '';
-      c.trail.lap = was; return { name, home: nx ? nx.stops : null, atlas: pins[name] == null ? null : pins[name] };
+      c.trail.lap = was; return { name, road: nx ? nx.stops : null, atlas: pins[name] == null ? null : pins[name] };
     }, lap);
-    ok(r.name && r.home != null && r.home === r.atlas, `Tier ${lap}: Home's "of N" for ${r.name || '?'} is its Atlas pin's (${r.home} / ${r.atlas})`);
+    ok(r.name && r.road != null && r.road === r.atlas, `Tier ${lap}: the road's "of N" for ${r.name || '?'} is its Atlas pin's (${r.road} / ${r.atlas})`);
   }
   await b.close();
   ok(!errs.length, 'no page errors' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));

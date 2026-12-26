@@ -255,8 +255,8 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
 
 /* ================================================================ 6. the word of the hour */
 {
-  const a = app3.indexOf('const _pinned={};'), b = app3.indexOf('// Quote of the hour');
-  ok(a > 0 && b > a, 'app3.js holds the word of the hour between `const _pinned` and the quote of the hour');
+  const a = app3.indexOf('const _pinned={};'), b = app3.indexOf('/* ---- 🐞 bug reports live');
+  ok(a > 0 && b > a, 'app3.js holds the word of the hour between `const _pinned` and the bug reports');
   const H = { console, Math, Object, Set, Array, String, RegExp, JSON }; H.window = H; vm.createContext(H);
   Object.assign(H, { CORE_STRIKE, CORE_CUT, SB_DATA: { nsf: C.DATA }, SB_GLOSS_OK: PW.SB_GLOSS_OK, SB_WORDS_HELD: PW.SB_WORDS_HELD || [],
     SB_TRAIL: PW.SB_TRAIL, SB_TRAIL_ROAD: PW.SB_TRAIL_ROAD, active: () => cur, SB_UNSAFE_RE, SB_CORE_STRIKE: CORE_STRIKE,
@@ -364,8 +364,8 @@ ok(DS.pick(cur, tail, 0, { level: 'easy' }).length === 0 && DS.pick(cur, tail, 0
     'nextWords: the pool, a theme\'s pool and Daily Bee\'s word all go through the scale');
   /* one scale: nothing that ships cuts a level or a "hard" list by the old rarity again */
   const old = ['app3.js', 'app3-games.js', 'app3-gym.js', 'app3-library.js', 'app3-shared.js', 'gym.js', 'mockbee.js', 'games-daily.js', 'lore.js', 'saga2.js'].filter((f) => /\b(diffRange|corpusSlice|nwRange|nwBandOn)\b/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
-  ok(!old.length && /SB_BAND\.of\(w\)/.test(read('app3-library.js')) && /SB_BAND\.pick\(/.test(read('app3-gym.js')) && /SB_BAND\.win\(c, lvl \|\| 'auto', 0\)/.test(read('games-daily.js')) && /SB_BAND\.of\(w\)/.test(read('mockbee.js')),
-    'the list builder, the Champ Challenge, the Mock Bee and the Daily Bee read the same scale; the old rarity windows are gone' + some(old));
+  ok(!old.length && /SB_BAND\.of\(w\)/.test(read('app3-library.js')) && /SB_BAND\.win\(c, lvl \|\| 'auto', 0\)/.test(read('games-daily.js')) && /SB_BAND\.of\(w\)/.test(read('mockbee.js')),
+    'the list builder, the Mock Bee and the Daily Bee read the same scale; the old rarity windows are gone' + some(old));
   const gym = read('gym.js'), anl = read('analogy.js'), feed = read('bee-feed.js'), bf = read('tools/build-feed.cjs');
   ok(/SB_BAND\.pick\(kid\(\), slice, 0, \{ level: lvResolve\(level\), tier: tier \}\)/.test(gym) && /if \(!slice\.length\) return draw\(1,/.test(gym), 'Champ Dictation\'s hard list keeps to the level\'s steps, and an empty one draws through the door');
   /* …and it is a list, not a handful: the ranking is cut to the level FIRST (top 2,000 first left a nine-year-old 136 words) */

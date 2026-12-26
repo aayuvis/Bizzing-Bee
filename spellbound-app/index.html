@@ -13,17 +13,17 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Spelling Bee Practice App for Kids 8–15 | Bizzing Bee</title>
-<meta name="description" content="A spelling bee practice app for kids aged 8–15. Every word spoken aloud in a real voice, eight word games, Greek and Latin roots, vocabulary and trivia. Works offline. Start free.">
+<meta name="description" content="A spelling bee practice app for kids aged 8–15. Every word spoken aloud in a real voice, six word games, Greek and Latin roots, and vocabulary. Works offline. Start free.">
 <link rel="canonical" href="https://www.bizzingbee.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bizzing Bee">
 <meta property="og:url" content="https://www.bizzingbee.com/">
 <meta property="og:title" content="Spelling Bee Practice App for Kids 8–15 | Bizzing Bee">
-<meta property="og:description" content="Every word spoken aloud in a real voice. eight word games, Greek and Latin roots, vocabulary and trivia. Works offline. Start free.">
+<meta property="og:description" content="Every word spoken aloud in a real voice. six word games, Greek and Latin roots, and vocabulary. Works offline. Start free.">
 <meta property="og:image" content="https://www.bizzingbee.com/app-art/lib-books.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Spelling Bee Practice App for Kids 8–15 | Bizzing Bee">
-<meta name="twitter:description" content="Every word spoken aloud in a real voice. eight word games, roots and origins, vocabulary and trivia. Works offline.">
+<meta name="twitter:description" content="Every word spoken aloud in a real voice. six word games, roots and origins, and vocabulary. Works offline.">
 <meta name="twitter:image" content="https://www.bizzingbee.com/app-art/lib-books.jpg">
 <meta name="robots" content="index,follow,max-image-preview:large">
 
@@ -59,7 +59,7 @@
    "url": "https://www.bizzingbee.com/",
    "applicationCategory": "EducationalApplication",
    "operatingSystem": "Web browser, iOS, Android",
-   "description": "A spelling bee practice app for children aged 8 to 15. Every word is spoken aloud in a recorded neural voice, with eight word games, word origins, vocabulary and trivia. Works offline.",
+   "description": "A spelling bee practice app for children aged 8 to 15. Every word is spoken aloud in a recorded neural voice, with six word games, word origins and vocabulary. Works offline.",
    "audience": {
     "@type": "PeopleAudience",
     "suggestedMinAge": 8,
@@ -67,11 +67,11 @@
    },
    "featureList": [
     "Over 125,000 words spoken aloud",
-    "Eight word games",
+    "Six word games",
     "Scripps and North South Foundation word lists",
     "Greek and Latin roots and word origins",
     "Vocabulary practice",
-    "Over 31,000 trivia questions",
+    "Over 8,000 questions about words",
     "Works offline with no internet",
     "No ads, no chat, no child login"
    ],
@@ -212,7 +212,7 @@
      "name": "What is Bizzing Bee?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "A spelling bee practice app for children aged 8 to 15. It speaks every word aloud in a recorded voice, the way a pronouncer does at a real bee, and wraps the practice in eight word games plus a full mock bee so children keep coming back."
+      "text": "A spelling bee practice app for children aged 8 to 15. It speaks every word aloud in a recorded voice, the way a pronouncer does at a real bee, and wraps the practice in six word games plus a full mock bee so children keep coming back."
      }
     },
     {
@@ -292,7 +292,7 @@
      "name": "Does it cover vocabulary and word meanings too?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, over 31,000 trivia questions, idioms and similes, and an IPA trainer for reading pronunciation notation."
+      "text": "Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, over 8,000 questions about words, idioms and similes, and an IPA trainer for reading pronunciation notation."
      }
     }
    ]
@@ -398,10 +398,10 @@
     p=new Image(); p.onload=function(){ if(!i.complete) i.src=p.src; }; p.src=fresh(key(i)); }); },4000);
 })();
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225d">
-<link rel="stylesheet" href="tokens.css?v=20261225d">
-<link rel="stylesheet" href="worlds4.css?v=20261225d">
-<link rel="stylesheet" href="bizzing-avatars.css?v=20261225d">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261226a">
+<link rel="stylesheet" href="tokens.css?v=20261226a">
+<link rel="stylesheet" href="worlds4.css?v=20261226a">
+<link rel="stylesheet" href="bizzing-avatars.css?v=20261226a">
 
 <style>
   *{box-sizing:border-box}
@@ -432,26 +432,11 @@
      suggestion list under it. It flexes to fill the room between the logo and the coins
      and caps out so it never crowds them; below 560px it takes its own full-width row. */
   .sb-hsearch{position:relative;flex:1 1 240px;min-width:150px;max-width:380px;display:flex;align-items:center}
-  .sb-hsearch-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;line-height:0}
   .sb-hsearch input{width:100%;padding:9px 34px 9px 38px;border-radius:999px;background:var(--surface2);
     border:1px solid var(--line);color:var(--text);font-weight:700;font-size:13.5px;outline:none;
     font-family:var(--body);transition:border-color .15s,background .15s}
   .sb-hsearch input::placeholder{color:var(--muted);font-weight:650}
   .sb-hsearch input:focus{border-color:var(--accent);background:var(--surface)}
-  .sb-hsearch-x{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:22px;height:22px;
-    border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--text);
-    font-size:11px;font-weight:800;line-height:1;cursor:pointer;border:0}
-  .sb-hsug{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:70;overflow:hidden;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;
-    box-shadow:0 14px 40px rgba(10,6,26,.22),0 2px 8px rgba(10,6,26,.1);max-height:min(62vh,420px);overflow-y:auto}
-  .sb-hsug-row{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;width:100%;
-    padding:9px 14px;background:none;border:0;cursor:pointer;border-bottom:1px solid var(--line)}
-  .sb-hsug-row:hover,.sb-hsug-row.on{background:var(--chip)}
-  .sb-hsug-w{font-family:var(--display);font-weight:800;font-size:14.5px;color:var(--text);line-height:1.2}
-  .sb-hsug-d{font-size:12px;color:var(--muted);line-height:1.35;font-weight:600}
-  .sb-hsug-all{display:block;width:100%;text-align:left;padding:10px 14px;background:var(--surface2);
-    border:0;cursor:pointer;font-weight:800;font-size:12.5px;color:var(--accent)}
-  .sb-hsug-none{padding:11px 14px;font-size:12.5px;color:var(--muted);font-weight:650}
   @media (max-width:560px){ .sb-hsearch{flex:1 1 100%;max-width:none;order:9} }
   /* The hive-fill loader, at panel scale. The boot screen fills a comb while the app
      starts; a screen that waits for its data was showing a bare line of text (or a blank
@@ -469,24 +454,6 @@
     letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   :root[data-motion="off"] .sb-hive-cell{animation:none;background:color-mix(in srgb,var(--treasure,#C69628) 34%,transparent)}
   @media (prefers-reduced-motion:reduce){ .sb-hive-cell{animation:none} }
-  /* Settings quick tiles — the phone-quick-settings idea: one control per tile, tap to
-     change, state legible without reading. A TOGGLE lights (accent ground, white ink);
-     a CHOICE never lights and shows the current option in the accent colour. Both keep a
-     square-ish footprint so the grid reads as a grid and not as a list of buttons. */
-  .sb-qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
-  .sb-qtile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
-    min-height:104px;padding:12px 13px;border-radius:18px;cursor:pointer;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);box-shadow:var(--sh-rest);
-    color:var(--text);transition:background .16s,border-color .16s,color .16s}
-  .sb-qtile:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-  .sb-qtile-i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
-    background:var(--chip);color:var(--accent);margin-bottom:5px;flex:none;line-height:0;transition:background .16s,color .16s}
-  .sb-qtile-l{font-weight:800;font-size:12.5px;line-height:1.25}
-  .sb-qtile-v{margin-top:auto;font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--accent);line-height:1.2}
-  .sb-qtile.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--edge)}
-  .sb-qtile.on .sb-qtile-i{background:rgba(255,255,255,.22);color:#fff}
-  .sb-qtile.on .sb-qtile-v{color:rgba(255,255,255,.92)}
-  @media (max-width:420px){ .sb-qgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))} }
   /* ---- Settings: the family sheet (FAMILY-STANDARD §5, FIX-BEE v2) — switch, segmented pills, slider ---- */
   .bz-settings{max-width:680px;margin:0 auto}
   .bz-set-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:0 0 14px}
@@ -513,7 +480,7 @@
   .bz-seg>button.on{background:var(--action,var(--accent));color:var(--action-ink,#fff);box-shadow:var(--edge)}
   .bz-range{width:100%;height:32px;accent-color:var(--accent);cursor:pointer}
   .bz-vol-n{font-family:'Sono',var(--display);color:var(--accent);margin-left:6px}
-  .bz-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13.5px;white-space:nowrap}
+  .bz-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:color-mix(in srgb,var(--accent) 80%,var(--text));font-weight:800;font-size:13.5px;white-space:nowrap}
   .bz-btn-lock{color:var(--text)}
   .bz-input{width:100%;max-width:340px;min-height:44px;padding:10px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:15px;font-weight:700}
   .bz-set-av{display:inline-flex;width:46px;height:46px}
@@ -536,33 +503,36 @@
   /* ---- The Shop, the wallet sheet, the family avatar card and frames (FIX-BEE v2, standard §1, §8) ---- */
   .bz-tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
   .bz-tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-family:'Fraunces',var(--display);font-weight:800;font-size:14.5px}
+  @media(max-width:480px){:root[data-size="large"] .bz-tabs{display:grid;grid-template-columns:1fr 1fr}}   /* four in a line do not fit at Large text */
   .bz-tab.on{background:var(--action,var(--accent));color:var(--action-ink,#fff);box-shadow:var(--edge)}
   .bz-coin{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:linear-gradient(135deg,#FFD24D,#F0A93C);color:#5a3d00;font-family:'Sono',var(--display);font-weight:800;font-size:14px;border:0}
+  .bz-shop-say{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 14px}.bz-shop-say p{margin:0;flex:1 1 200px}.bz-shop-say .bz-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
   .bz-for{font-size:13px;line-height:1.5;color:var(--muted);font-weight:600}
   .bz-pack{margin:0 0 14px}
   .bz-pack-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 11px}
   .bz-pack-h h3{margin:0;font-family:'Fraunces',var(--display);font-weight:800;font-size:16px}
   .bz-pack-sw{width:14px;height:14px;border-radius:5px;display:inline-block}
-  .bz-pack-n{font-family:'Sono',var(--display);font-weight:700;font-size:12.5px;color:var(--muted)}
-  .bz-pack-w{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+  .bz-pack-n{font-family:'Sono',var(--display);font-weight:700;font-size:13px;color:var(--muted)}
+  .bz-pack-w{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
   .bz-av-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}   /* 4 + 4, or 8 across: see the pack-row block below */
   .bz-av{align-content:start;background:var(--paper,var(--bg2))}   /* Bee has no --card token; its card ground is --paper */
   .bz-av .bz-av-art{background:none;border:0;padding:0;width:100%;max-width:84px;height:auto;aspect-ratio:1;cursor:pointer;min-height:44px}
   .bz-av .bz-av-art>svg,.bz-av .bz-av-art>img{width:100%;height:100%}
   .bz-av[data-state="world"] .bz-av-art,.bz-av[data-state="milestone"] .bz-av-art{filter:grayscale(.85) brightness(.95);opacity:.72}
-  .bz-av figcaption{color:var(--text)}
-  .bz-av-say{font-size:11.5px;line-height:1.35;font-weight:700;color:var(--muted);text-align:center;min-height:2.7em}
-  .bz-av-btn{min-height:40px;min-width:64px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font-weight:800;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .bz-av figcaption{color:var(--text)} .bz-av-row .bz-av figcaption b{font-size:13px;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--tier) 50%,var(--text))}   /* the tier's own colour as type is 1.8:1 (gold) to 4:1 on paper */
+  .bz-av-say{font-size:13px;line-height:1.35;font-weight:700;color:var(--muted);text-align:center;min-height:2.7em}
+  .bz-av-btn{min-height:40px;min-width:64px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:color-mix(in srgb,var(--accent) 80%,var(--text));font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
   .bz-av-btn.buy,.bz-btn.buy{background:var(--treasure-tint,#FFF3D6);border-color:var(--treasure,#F0B429);color:var(--treasure-deep,#8A5B00);font-family:'Sono',var(--display)}
   .bz-av-btn[aria-disabled="true"]{opacity:.62}
-  .bz-av-on{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:12px;color:var(--good,#1E8E5A)}
-  .bz-linkbtn{background:none;border:0;padding:0 2px;min-height:32px;color:var(--accent);font-weight:800;text-decoration:underline;font-size:inherit}
+  .bz-av-on{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--good,#1E8E5A) 78%,var(--text))}
   .bz-wcard{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--paper,var(--bg2));display:flex;flex-direction:column}
   .bz-wcard-art{position:relative;height:96px;display:flex;align-items:flex-end;padding:10px 14px}
   .bz-wcard-art b{font-size:22px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.35)}
   .bz-wcard.locked .bz-wcard-art{filter:grayscale(.8) brightness(.95)}
   .bz-wcard-lock{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#241E33}
   .bz-wcard-b{display:flex;flex-direction:column;gap:7px;padding:11px 14px 14px;align-items:flex-start}
+  @media (max-width:640px){ .bz-wcard-b{padding:11px 10px 12px} .bz-wcard-b .bz-btn{width:100%;padding:0 6px;white-space:normal} }
+  @media (max-width:640px){ :root[data-size="large"] .bz-wcard-art{padding:10px} :root[data-size="large"] .bz-wcard-art b{font-size:16px} }
   .bz-frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
   .bz-fcard{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:14px 12px;border-radius:18px;background:var(--paper,var(--bg2));border:1px solid var(--line)}
   .bz-frame{display:inline-grid;place-items:center;width:var(--fs,40px);height:var(--fs,40px);border-radius:50%;padding:3px;box-sizing:border-box;flex:none}
@@ -605,8 +575,6 @@
   .sb-etym-src{margin:6px 0 10px;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600;text-align:left;overflow-wrap:anywhere}
   .sb-etym-src b{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin-right:4px}
   .sb-etym-src span{font-family:var(--mono,monospace);font-size:11px}
-  /* P3.30 kudos: a quiet chip on Home, the card on My page, the sender in the Parent Zone */
-  .sb-kudos-chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:0;background:var(--chip);color:var(--accent);font-weight:800;font-size:13px}
   .sb-kudos h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:16px}
   .sb-kudos-list{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
   .sb-kudos-list li{display:flex;align-items:baseline;gap:8px;padding:9px 11px;border-radius:12px;background:var(--surface2);font-size:14px;line-height:1.4}
@@ -633,7 +601,7 @@
   .bz-ledger li{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;align-items:baseline;padding:8px 2px;border-top:1px solid var(--line)}
   .bz-ledger li:first-child{border-top:0}
   .bz-ledger b{font-family:'Sono',var(--display);font-weight:800;font-size:14px;grid-row:span 2}
-  .bz-ledger b.in{color:var(--good,#1E8E5A)} .bz-ledger b.out{color:var(--bad,#C4453C)}
+  .bz-ledger b.in{color:color-mix(in srgb,var(--good,#1E8E5A) 78%,var(--text))} .bz-ledger b.out{color:var(--bad,#C4453C)}
   .bz-ledger-w{font-size:13.5px;font-weight:700;color:var(--text);line-height:1.35}
   .bz-ledger-a{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--accent)}
   .bz-ledger-a.sib{color:var(--muted)}
@@ -649,55 +617,36 @@
   .bz-bal-n{font-family:'Sono',var(--display);font-weight:800;font-size:38px;color:var(--treasure-deep,#8A5B00)}
   .bz-bal-l{font-weight:700;color:var(--muted)}
   .bz-btn-wide{width:100%;min-height:48px;font-size:15px}
-  /* the ☰ drawer (standard §3) */
-  .bz-dr-scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;animation:sb-fade .2s ease-out both}
-  .bz-drawer{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:86vw;background:var(--paper,var(--bg2));border-right:1px solid var(--line);z-index:56;display:flex;flex-direction:column;padding:12px 10px;overflow-y:auto;box-shadow:var(--sh-overlay);animation:bz-slide .22s ease-out both}
-  @keyframes bz-slide{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
-  @media (prefers-reduced-motion:reduce){ .bz-drawer,.bz-dr-scrim{animation:none} }
-  .bz-dr-head{display:flex;align-items:center;gap:10px;padding:6px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
-  .bz-dr-av{width:48px;height:48px;display:grid;place-items:center;flex:none}
-  .bz-dr-av>svg,.bz-dr-av>img{width:44px;height:44px}
-  .bz-dr-who{min-width:0;flex:1;display:flex;flex-direction:column}
-  .bz-dr-who b{font-family:'Fraunces',var(--display);font-weight:800;font-size:17px;line-height:1.15}
-  .bz-dr-who>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);font-weight:700}
-  .bz-dr-av.bz-bg{width:54px;height:54px;border-radius:14px}
-  .bz-dr-mute,.bz-dr-x{width:44px;height:44px;flex:none;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);display:grid;place-items:center}
-  .bz-dr-mute[aria-pressed="true"]{background:var(--action,var(--accent));color:var(--action-ink,#fff);border-color:var(--action,var(--accent))}
-  .bz-dr-nav{display:flex;flex-direction:column;gap:1px}
-  .bz-dr-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;text-align:left;padding:8px 10px;border-radius:12px;background:transparent;border:0;color:var(--text);text-decoration:none}
-  .bz-dr-row:hover{background:var(--surface2)}
-  .bz-dr-row.on{background:var(--action,var(--accent));color:var(--action-ink,#fff)}
-  .bz-dr-ic{display:inline-flex;color:var(--accent);flex:none}
-  .bz-dr-row.on .bz-dr-ic{color:#fff}
-  .bz-dr-t{min-width:0;display:flex;flex-direction:column}
-  .bz-dr-l{font-weight:800;font-size:15px;line-height:1.2}
-  .bz-dr-s{font-size:12px;font-weight:650;color:var(--muted);line-height:1.3}
-  .bz-dr-row.on .bz-dr-s{color:rgba(255,255,255,.85)}
-  .bz-dr-sep{display:flex;align-items:center;gap:8px;margin:8px 4px 4px;border-top:1px solid var(--line);padding-top:8px}
-  .bz-dr-sep span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
   .bz-help{margin:0 0 10px} .bz-help summary{cursor:pointer;font-family:'Fraunces',var(--display);font-weight:800;font-size:16px;min-height:44px;display:flex;align-items:center}
   .bz-help p{margin:6px 0 2px;line-height:1.6;color:var(--text)}
   @media (max-width:640px){ .bz-sheet-ov{padding:0} .bz-sheet{margin:0;min-height:100dvh;border-radius:0} }
-  /* A PACK IS ONE ROW OF EIGHT. The row was auto-fill at 112px, which at a 1280px desktop fits
-     seven, so every pack wrapped 7 + 1 and its Legendary stood alone on a row of its own. The count
-     is FIXED now and chosen by the room the pack has (a container query, so the Shop and My Hive
-     agree whatever surrounds them): eight across, or four and four when eight would be too narrow
-     to read — never 7 + 1, 3 + 3 + 2 or 2 + 2 + 2 + 2. Below ~480px of pack the card condenses
-     (smaller type, the art scales with the card) so four still fit a 360px phone. */
+  /* A PACK IS ONE ROW OF EIGHT where there is room, and four and four where there is not: the count is fixed (auto-fill at 1280
+     wrapped 7 + 1 and left the Legendary alone) and chosen by the room the pack has. ON A PHONE A CARD LIES DOWN, two across
+     (25 Dec 2026): four across left 60px for the words, and at a size a child can read they broke ("Legenda-ry", "Superno-va")
+     and stood five lines deep. The picture stands beside the name, the path under them, the button at the foot. A 360px phone
+     has room for one across, its button at the side (under the words again with Large text). Guard: tests/shop-looks.cjs (no word broken, on every tab of the Shop). */
   .bz-pack{container-type:inline-size}
   @container (min-width:800px){ .bz-av-row{grid-template-columns:repeat(8,minmax(0,1fr))} }
   .bz-av{min-width:0}
-  .bz-av figcaption{max-width:100%;overflow-wrap:anywhere}
+  .bz-av figcaption{max-width:100%}
   .bz-av-btn{max-width:100%}
   @container (max-width:480px){
-    .bz-av-row{gap:6px}
-    .bz-av{padding:7px 3px 6px;border-width:2px;border-radius:14px;gap:4px}
-    .bz-av figcaption{font-size:11px;line-height:1.15}
-    .bz-av figcaption b{font-size:8.5px;letter-spacing:.02em}
-    .bz-av-say{font-size:9.5px;line-height:1.25;min-height:2.5em}
-    .bz-av-btn{min-width:0;width:100%;min-height:36px;padding:0 3px;font-size:11px;gap:3px}
-    .bz-av-on{font-size:10.5px;flex-wrap:wrap;justify-content:center;max-width:100%}
+    .bz-av-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .bz-av{grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:8px;border-width:2px;border-radius:14px;gap:4px 7px}
+    .bz-av .bz-av-art{max-width:48px}
+    .bz-av figcaption{text-align:left;justify-self:start;line-height:1.2}
+    .bz-av-say{grid-column:1/-1;align-self:start;line-height:1.25;min-height:0}
+    .bz-av-btn,.bz-av-on{grid-column:1/-1;width:100%;justify-content:center}
   }
+  @container (max-width:280px){
+    .bz-av-row{grid-template-columns:minmax(0,1fr)}
+    .bz-av{grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 10px}
+    .bz-av .bz-av-art{grid-row:1/3}
+    .bz-av-say{grid-column:2;justify-self:start;text-align:left}
+    .bz-av-btn,.bz-av-on{grid-column:3;grid-row:1/3;width:auto;min-width:72px;padding:0 10px}
+  }
+  @container (max-width:240px){ .bz-av{grid-template-columns:44px minmax(0,1fr)} .bz-av-btn,.bz-av-on{grid-column:1/-1;grid-row:3;width:100%;margin-top:5px} }
+  @media (max-width:640px){ .bz-pack.sb-card{padding:15px 12px} }
   /* The landing header is ONE line on a phone (FIX2 #4). At 390 and 360 the four controls did not
      fit beside the wordmark and "Start free" wrapped onto a line of its own. It condenses instead —
      tighter gutters and padding, a smaller wordmark — and below 340px the wordmark gives way to the
@@ -731,260 +680,23 @@
   @media (max-width:760px){ .sb-coach-hero{grid-template-columns:minmax(0,1fr)} }
   .sb-card{background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:var(--r-xl,20px);box-shadow:var(--sh-rest);padding:18px 20px;text-align:left}
   .sb-ct{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2;color:var(--ink,var(--text))}
-  /* Today's bee tip is body copy, not a headline. It used to take the world's HERO face,
-     and half of those (Bangers, Bungee, Righteous, Fredoka) ship in one heavy weight only,
-     so the tip read as bold — and unreadable — on those themes however low we set
-     font-weight. It reads in the app's reading face at a normal weight on every theme. */
-  .sb-tiptext{font-family:var(--body,var(--ui,"Hanken Grotesk",system-ui,sans-serif))!important;
-    font-weight:400!important;font-style:normal;color:var(--ink,var(--text))}
   .sb-cs{font-size:13px;color:var(--muted);font-weight:650;line-height:1.45}
   .sb-cn{font-size:12px;color:var(--muted);font-weight:650;line-height:1.4}
   .sb-cl{font-size:12px;color:var(--accent);font-weight:800;white-space:nowrap}
-  /* Header tools: one size, one gap, one shape — the row used to mix 38px squares,
-     pills and emoji at four different weights. */
-  .sb-hdr-ico{width:38px;height:38px;border-radius:11px;background:var(--surface2);display:grid;
-    place-items:center;color:var(--muted);flex-shrink:0;transition:background .15s ease,color .15s ease}
-  .sb-hdr-ico:hover{background:var(--chip);color:var(--accent)}
-  .sb-hdr-ico.round{border-radius:50%;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--accent) 34%,var(--line))}
-  .sb-hdr-ico.on{background:var(--chip);color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 42%,transparent)}
-  /* THE FAMILY TOP BAR (standard §3, FIX-BEE B7/O4). One 56px line — #root is zoomed 1.09, so
-     6.5px + 38px + 6.5px here is 56px on screen — in the order every Bizzing app uses:
-     ⬡ back to Hive · the app · ……… · theme · 🔒 grown-ups · avatar ▾. Below 560px the search
-     bar takes its own row under it, as it always has. Pieces are drawn by family-shell.js. */
-  .sb-fam-bar{padding-top:6.5px!important;padding-bottom:6.5px!important;row-gap:6px!important}
-  a.sb-hdr-ico{text-decoration:none}
-  .sb-fam-brand{padding:0!important;height:38px}
-  .sb-fam-hive{color:var(--text)}
-  .sb-fam-day{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 9px;border-radius:999px;flex-shrink:0;
-    background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}
-  .sb-fam-ds{display:none}
-  /* My homework (family-shell hwBtn, TEACHER-HOMEWORK.md): left of the search bar, only for a child with homework */
-  .sb-fam-hw{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:38px;height:38px;padding:0;flex-shrink:0;
-    border-radius:11px;background:var(--surface2);color:var(--text);font-weight:800;font-size:13px;white-space:nowrap;cursor:pointer;border:0}
-  .sb-fam-hw:hover,.sb-fam-hw.on{background:var(--chip);color:var(--accent)}
-  .sb-fam-hwl{display:none}
-  .sb-fam-hwdot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface2)}
-  @media (min-width:561px){ .sb-fam-bar:has(.sb-fam-hw) .sb-hsearch{flex-basis:190px} }   /* the button's room comes out of the search's basis, never off the line */
-  @media (min-width:1100px){ .sb-fam-hw{width:auto;padding:0 13px 0 10px} .sb-fam-hwl{display:inline} .sb-fam-hwdot{top:4px;right:4px} }
-  .sb-fam-kid{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 7px 0 3px;border-radius:999px;flex-shrink:0;
-    background:var(--surface2);border:1.5px solid color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--muted);cursor:pointer}
-  .sb-fam-kid:hover,.sb-fam-kid[aria-expanded="true"]{background:var(--chip);color:var(--accent)}
-  .sb-fam-kidav{width:31px;height:31px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--paper,var(--bg2));line-height:0}
-  .sb-fam-kidav>svg,.sb-fam-kidav>img,.sb-fam-rowav>svg,.sb-fam-rowav>img{width:100%;height:100%;display:block}
-  .sb-fam-caret{font-size:11px;line-height:1;font-weight:900}
-  .sb-fam-scrim{position:fixed;inset:0;z-index:58}
-  .sb-fam-menu{position:absolute;right:clamp(9px,3.2vw,32px);top:calc(100% - 2px);z-index:59;width:min(300px,calc(100vw - 30px));
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:16px;padding:8px;
-    box-shadow:0 14px 40px rgba(10,6,26,.22),0 2px 8px rgba(10,6,26,.1);animation:sb-fade .15s ease both}
-  .sb-fam-mh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 10px}
-  .sb-fam-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;
-    background:transparent;border:0;color:var(--text);font-weight:800;font-size:15px;cursor:pointer}
-  .sb-fam-row.on{background:var(--chip)}
-  .sb-fam-rowav{width:34px;height:34px;flex-shrink:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--surface2);line-height:0}
-  .sb-fam-rown{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-  .sb-fam-rownm,.sb-fam-rowl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sb-fam-rowl{font-size:12px;font-weight:700;color:var(--muted)}
-  .sb-fam-rown i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;
-    border-radius:999px;background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);margin-left:4px}
-  .sb-fam-tick{color:var(--accent);font-weight:900}
-  .sb-fam-sep{height:1px;background:var(--line);margin:6px 4px}
-  .sb-fam-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 10px;
-    border-radius:10px;background:transparent;border:0;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
-  .sb-fam-item span{font-size:11px;color:var(--muted);font-weight:700}
-  .sb-fam-item:hover,.sb-fam-row:hover{background:var(--surface2)}
-  .sb-fam-row:focus-visible,.sb-fam-item:focus-visible,.sb-fam-kid:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   /* ?demo: the sample is labelled on every screen, and says how to leave it */
   .sb-demo-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:6px 14px;
     background:var(--treasure-tint,#FFF3D6);color:var(--treasure-deep,#8A5B00);font-size:12.5px;font-weight:700;line-height:1.35;text-align:center}
   .sb-demo-bar b{font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--treasure,#F0B429);color:#3A2A00}
   .sb-demo-bar i{font-style:normal}
   .sb-demo-bar a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:560px){
-    .sb-fam-bar{column-gap:5px!important;padding-top:8.5px!important;padding-bottom:8.5px!important}
-    .sb-fam-bar .sb-hdr-ico,.sb-fam-bar [data-act="openDrawer"]{width:34px!important;height:34px!important}
-    .sb-fam-kid{height:34px}
-    .sb-fam-bar .bz-coinchip{height:34px!important;padding:0 10px!important}
-    .sb-fam-kidav{width:27px;height:27px}
-    .sb-fam-day{height:34px;padding:0 10px 0 7px}
-    .sb-fam-brand{height:34px}
-    .sb-fam-brand>div{height:34px!important;width:30px!important}
-    .sb-fam-bar:has(.sb-fam-day) .sb-fam-brand{display:none!important}
-    .sb-fam-hw{width:34px;height:34px;margin-left:auto;margin-right:2px}
-    .sb-fam-bar:has(.sb-fam-hw) .sb-fam-brand{display:none!important}
-    .sb-fam-dl{display:none}
-    .sb-fam-ds{display:inline}
-  }
-  /* the narrowest phones: the family's three must still fit on the one line beside Bee's own
-     tools, so the coins pill drops its crown (the number stays) and the gaps tighten */
-  @media (max-width:400px){
-    .sb-fam-bar{column-gap:4px!important}
-    .sb-fam-bar [data-act="openCollection"]{padding:6px 9px!important}
-    .sb-fam-bar [data-act="openCollection"]>span:last-child{display:none!important}
-    .sb-fam-brand>div{width:26px!important}
-    .sb-fam-day>svg{display:none}
-  }
-  /* Home, row 2: "You are here" and the second journey card — one column on a phone */
-  .sb-home-r2{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px;align-items:start}
-  /* TWO journey cards again (owner, 10 Oct 2026 — the road to 4.5, P0.2): "You are here" and the second card
-     (homeSecondCard: the mistakes deck when due, else the Analogy Atlas, or the Spelling Gym while analogies are
-     gated) side by side from 900px — Bee's row the family's shell REF measures (547px each at 1280) — one height */
-  @media (min-width:900px){ .sb-home-r2{grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);align-items:stretch} }
-  .sb-home-second{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0;text-align:left;overflow:hidden;
-    background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-rest);color:var(--ink,var(--text))}
-  .sb-home-second .s2-band{position:relative;display:grid;place-items:center;height:var(--hh,150px);flex:none;color:#fff;overflow:hidden}
-  .sb-home-second .s2-band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.2) 1.6px,transparent 1.8px);background-size:18px 18px}
-  .sb-home-second .s2-band::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.22),transparent 60%)}
-  .sb-home-second .s2-band>*{position:relative;z-index:1}
-  .sb-home-second .s2-ic{display:grid;place-items:center;width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-  .sb-home-second .s2-art{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
-  .sb-home-second .s2-body{display:flex;flex-direction:column;flex:1;min-width:0;padding:11px 15px 14px}
-  .sb-home-second .s2-title{display:block;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.14;margin:2px 0 3px}
-  .sb-home-second .s2-sub{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-bottom:12px}
-  .sb-home-second .s2-chips{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 12px}
-  .sb-home-second .s2-chip{font-family:var(--mono,monospace);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--ink,var(--text))}
-  /* an OUTLINED pill, never filled: Continue is the one filled button on Home */
-  .sb-home-second .s2-go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;
-    border-radius:var(--r-md,10px);background:var(--paper,var(--bg2));border:1px solid var(--line);font-weight:800;font-size:13.5px;color:var(--ink,var(--text))}
-  /* Today, one line (P1.17/P1.18, app3 homeToday): row 2's third child, drawn first; under Continue on a phone. Outlines only. */
-  .sb-today{grid-column:1/-1;order:-1;display:flex;align-items:stretch;gap:6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--paper,var(--bg2));box-shadow:var(--sh-rest);color:var(--ink,var(--text))}
-  .sb-td-b{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0;padding:0 10px;border:0;border-radius:10px;background:none;color:inherit;font-size:13.5px;text-align:left;white-space:nowrap}
-  .sb-td-b:hover{background:var(--surface2)}.sb-td-b b{font-weight:800}.sb-td-b i{font-style:normal;font-weight:700;color:var(--muted)}.sb-td-b b i{color:inherit;font-weight:800}
-  .sb-td-main{flex:1;justify-content:space-between;border:1px solid var(--line)}
-  .sb-td-go{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:var(--r-md,10px);border:1.5px solid var(--accent);font-weight:800}
-  .sb-first{align-items:center;gap:14px;padding:12px 14px}
-  .sb-first-ic{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--chip);color:var(--accent)}
-  .sb-first-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.45}
-  .sb-first-b b{font-family:var(--display);font-size:17px;line-height:1.2}
-  @media (max-width:639px){ .sb-home .sb-today{order:2} .sb-td-b{padding:0 8px;font-size:13px} .sb-td-b i,.sb-td-ar{display:none}
-    .sb-first{flex-wrap:wrap} .sb-first-ic{width:44px;height:44px} .sb-first-b{flex-basis:calc(100% - 60px)} }
-  /* ONE Continue, above the fold on a phone (FIX-BEE B1, family standard §2). The home keeps
-     its look and its source order; below 640px the two rows dissolve (display:contents) into
-     one column and Continue is moved up to sit straight under the greeting — at 390x844 it
-     otherwise started a full screen down, under the rings and the word of the hour. */
-  @media (max-width:639px){
-    .sb-home{display:flex;flex-direction:column;gap:12px}
-    .sb-home>*{margin-top:0!important;margin-bottom:0!important}
-    .sb-home-r1,.sb-home-r2{display:contents!important}
-    .sb-home-r1>:nth-child(1){order:1}
-    .sb-home-r2>:nth-child(1){order:2}
-    .sb-home-r1>:nth-child(2){order:3}
-    .sb-home-r1>:nth-child(3){order:4}
-    .sb-home-r2>:nth-child(2){order:5}
-    .sb-home>:not(.sb-home-r1):not(.sb-home-r2){order:6}
-    .sb-home>:last-child:not(.sb-home-r2){order:7;margin-top:14px!important}
-  }
-  /* HOME: "YOU ARE HERE" (owner, 4 Oct 2026) — a window onto the World Atlas, cropped around the
-     child's region (app3 homeHereCard, trail.js SB_TRAIL_HERE). The board is the overview painting
-     at a fixed zoom (--hz of the window's width, never less than the window's height), slid so the
-     child's pin sits mid-window and clamped so the window never runs past the painting's edge:
-     left in the window's %, up/down in the board's own % (translate). The whole card is the
-     Continue button; nothing on the map takes a tap of its own. */
-  .sb-here{--hh:150px;--hz:170%;--ha:1.7915;display:flex;flex-direction:column;align-items:stretch;padding:0;width:100%;
-    text-align:left;overflow:hidden;background:var(--paper,var(--bg2));border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-rest)}
-  .sb-here-map{position:relative;display:block;height:var(--hh);overflow:hidden;flex:none;background:#EADFC4;isolation:isolate}
-  .sb-here-board{position:absolute;top:0;display:block;aspect-ratio:1100/614;
-    --rt-guide:rgba(104,68,26,.6);--rt-walk:#B4620E;--rt-sh:rgba(255,255,255,.6);
-    width:max(var(--hz),calc(var(--hh) * var(--ha)));
-    left:clamp(calc(100% - max(var(--hz),calc(var(--hh) * var(--ha)))),calc(50% - max(var(--hz),calc(var(--hh) * var(--ha))) * var(--x) / 100),0px);
-    transform:translateY(clamp(calc(var(--hh) - 100%),calc(var(--hh) * .64 - var(--y) * 1%),0px))}
-  :root[data-mode="dusk"] .sb-here-board{--rt-guide:rgba(255,250,235,.75);--rt-walk:rgba(255,206,88,.95);--rt-sh:rgba(24,14,4,.55)}
-  .sb-here-board>img{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .sb-here-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-  .sb-here-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .sb-here-ghost{stroke:var(--rt-guide);stroke-width:2.4;stroke-dasharray:2 6;filter:drop-shadow(0 1px 2px var(--rt-sh))}
-  .sb-here-walk{stroke:var(--rt-walk);stroke-width:2.8;filter:drop-shadow(0 1px 2px var(--rt-sh))}
-  .sb-here-pin{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
-    font:800 12px/1 var(--display);border:2px solid rgba(255,255,255,.85);box-shadow:0 3px 8px rgba(10,6,26,.4)}
-  .sb-here-pin.is-done{background:linear-gradient(160deg,#FFD24D,#C8791B);color:#4A3306}
-  .sb-here-pin.is-part{background:linear-gradient(160deg,#FFF3CC,#F0B429)}
-  .sb-here-pin.is-ahead{width:16px;height:16px;background:rgba(36,30,51,.55);border-color:rgba(255,255,255,.6)}
-  .sb-here-me{position:absolute;width:0;height:0}
-  .sb-here-dot{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;
-    background:#FFFBEF;border:3px solid #F0B429;box-shadow:0 0 0 5px rgba(240,180,41,.32),0 4px 10px rgba(10,6,26,.45);
-    animation:sb-here-ping 2.4s ease-in-out infinite}
-  @keyframes sb-here-ping{0%,100%{box-shadow:0 0 0 4px rgba(240,180,41,.38),0 4px 10px rgba(10,6,26,.45)}50%{box-shadow:0 0 0 10px rgba(240,180,41,0),0 4px 10px rgba(10,6,26,.45)}}
-  .sb-here-av{position:absolute;left:0;top:-9px;transform:translate(-50%,-100%);width:48px;height:50px;display:block;
-    filter:drop-shadow(0 3px 6px rgba(8,5,22,.5))}
-  .sb-here-av>svg,.sb-here-av>img{width:100%!important;height:100%!important;display:block;object-fit:contain}
-  /* a region at the very top of the painting: the window cannot climb above the art, so the
-     child stands below their pin instead of being cut off by the frame */
-  .sb-here-me.is-low .sb-here-av{top:12px;transform:translate(-50%,0)}
-  .sb-here-tag,.sb-here-tier{position:absolute;top:10px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.3;
-    white-space:nowrap;box-shadow:0 2px 8px rgba(10,6,26,.25)}
-  .sb-here-tag{left:10px;background:#FFFFFF;color:#241E33;letter-spacing:.05em;text-transform:uppercase}
-  .sb-here-tier{right:10px;background:#241E33;color:#FFFFFF}
-  .sb-here-body{display:flex;flex-direction:column;padding:11px 15px 14px;min-width:0;flex:1}
-  .sb-here-region{display:block;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.14;margin:2px 0 3px;color:var(--ink,var(--text))}
-  .sb-here-stop{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
-  .sb-here-stop b{color:var(--ink,var(--text));font-weight:800}
-  .sb-here-go{margin-top:auto;padding-top:11px;display:flex;align-items:center;gap:12px;width:100%}
-  .sb-here .sb-home-where{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-  .sb-here .sb-home-pos{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.3}
-  .sb-here-rail{display:flex;gap:3px;height:7px}
-  .sb-here-rail>i{flex:1;min-width:2px;border-radius:999px;background:var(--tint-deep,var(--surface2))}
-  .sb-here-rail>i.d{background:var(--action,var(--accent))}
-  .sb-here-rail>i.n{background:var(--treasure,#F0B429);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--treasure,#F0B429) 45%,transparent)}
-  /* "You are here" stands in half the row from 900px (P0.2), so it keeps the phone's shape there: the window over
-     the map on top, the words and Continue under it — the two journey cards share one band height (--hh) */
-  @media (min-width:640px){ .sb-here,.sb-home-second{--hh:176px} }
-  .sb-here .sb-home-mast{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
-    font-size:11px;font-weight:800;line-height:1.5;background:color-mix(in srgb,var(--good,#1f9d57) 13%,transparent);color:var(--good-deep,#156B3B)}
-  :root[data-mode="dusk"] .sb-here .sb-home-mast{color:#9BE7BC}
-  @media (prefers-reduced-motion:reduce){ .sb-here-dot{animation:none} }
-  /* THE WORD ATLAS's SUB-NAV — Atlas | Gym (owner, 10 Oct 2026; app3 atlasSubNav): the family's sub-page head, two
-     chips at the top of the Atlas map and of the Word Gym. The chip you are on is the raised one (aria-current),
-     never an accent fill — a filled chip would read as a second Continue. 44px targets for a thumb. */
-  .sb-subnav{display:flex;width:max-content;max-width:100%;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;
-    background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
-  .sb-subchip{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:96px;padding:0 18px;
-    border-radius:999px;font-family:var(--display);font-weight:800;font-size:14.5px;color:var(--muted);background:transparent}
-  .sb-subchip[aria-current="page"]{background:var(--paper,var(--bg2));color:var(--ink,var(--text));box-shadow:0 1px 3px rgba(20,12,40,.16),inset 0 0 0 1px var(--line)}
-  .sb-subchip:hover:not([aria-current="page"]){color:var(--ink,var(--text))}
   /* mobile chrome: bottom tab bar replaces the top nav; mode switcher collapses to a cycle button */
-  .sb-tabbar{display:none}
   @media(min-width:640px) and (hover:hover){
-    @keyframes advt-spot{0%{opacity:0;transform:scale(1.14)}100%{opacity:1;transform:none}}
-    @keyframes advt-ring{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.36)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
-    @keyframes advt-in{0%{opacity:0;transform:translateY(-16px) scale(.94)}60%{opacity:1;transform:translateY(2px) scale(1.02)}100%{opacity:1;transform:none}}
   }
   @media(max-width:639px){
-    .sb-topnav{display:none!important}
-    .sb-modeswitch{display:none!important}
-    .sb-cycle{display:grid!important}
-    .sb-brand{font-size:17px}
     .sb-content{padding-bottom:100px!important}
-    .sb-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--paper,var(--bg2)) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(7px + env(safe-area-inset-bottom,0px))}
-    .sb-tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:5px 2px;border-radius:10px;font-family:var(--ui,inherit)}
-    .sb-tabbar button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sb-tabbar button[aria-current="page"]{background:var(--chip,color-mix(in srgb,var(--accent) 12%,transparent))}
-    .sb-tabbar[hidden]{display:none!important}  /* the first word is the end of setup, not a tab (review, 19 Dec 2026) */
     .sb-toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;max-width:92vw}
     .sb-mob-hide{display:none!important}
   }
-  @media(max-width:480px){ .sb-bandsub{display:none!important} }
-  /* Bee Band header pill collapses to just the band number on narrow screens.
-     These two breakpoints used to be 700 and 460, and the header row overflowed the
-     PAGE at every width from 360 to 900 — worst at 640px, where it pushed the
-     document 201px sideways. The row is `nowrap` with every child `flex-shrink:0`,
-     so it cannot absorb the excess: it just makes the whole app scroll horizontally.
-     Two things were hiding it. #root carries zoom:1.09, so the layout inside runs 9%
-     wider than the viewport these queries test against; and nothing clips the row, so
-     the overflow lands on the document instead of on the header. */
-  /* …and the wordmark yields to it; the mascot beside it stays as the home button */
-  @media(max-width:900px){ .sb-brand{display:none!important} }
-  /* The ™ on the wordmark. Fraunces draws U+2122 on the BASELINE, not pre-raised — a plain
-     size reduction left it sitting at x-height, reading as a subscript. It needs an explicit
-     lift. Measured against the 20px header at 4x: .78em of its own size puts its top at the
-     cap height of the B, and the left margin clears the italic g's exit stroke, which it
-     otherwise collides with. Both are em, not px, so they hold at the 17px breakpoint.
-     No <sup> — that would stack a second raise on top of this one.
-     aria-hidden, because a screen reader announcing "trade mark" mid-brand every time the
-     header is read is noise, not information. */
-  .sb-tm{font-size:.42em;font-weight:700;letter-spacing:0;vertical-align:.78em;margin-left:.24em}
-  /* The mark is drawn by CSS, not typed into the button's text: a control's text carries no pictograph (FIX-BEE v2, standard §9). */
-  .sb-tm::before{content:"\2122"}
-  /* drawer rows that duplicate the desktop top nav — mobile only */
-  @media(min-width:640px){ .sb-mob-only{display:none!important} }
   /* comfortable default type: the whole app runs ~9% larger; Large text steps up further */
   #root{zoom:1.09;--rz:1.09}
   :root[data-size="large"] #root{zoom:1.28;--rz:1.28}
@@ -1033,44 +745,17 @@
   @keyframes ca-sl{0%{transform:translateX(-72px);opacity:0}100%{transform:translateX(0);opacity:1}}
   @keyframes ca-sr{0%{transform:translateX(72px);opacity:0}100%{transform:translateX(0);opacity:1}}
   @keyframes ca-up{0%{transform:translateY(28px);opacity:0}100%{transform:translateY(0);opacity:1}}
-  @keyframes ca-morph{0%{transform:rotateX(0)}42%{transform:rotateX(88deg);opacity:.2}60%{transform:rotateX(88deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
   /* the explainer's stage: on a phone the words take the full width and the bee flies along the bottom
      (the side room it kept left a 196px stage at 390, and words broke across lines) */
   @media (max-width:560px){ .ca-stage{padding:14px 12px 90px!important} }
   @keyframes ca-glow{0%,100%{filter:none}50%{filter:brightness(1.12) drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 55%,transparent))}}
   @keyframes sb-bee-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
-  /* ---- arcade tile mascots (game-art.js). Each acts out its own game. ---- */
-  @keyframes sb-gm-bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-3.5px) rotate(1.5deg)}}
-  @keyframes sb-gm-squash{0%,72%,100%{transform:scaleY(1) scaleX(1)}80%{transform:scaleY(.9) scaleX(1.06)}88%{transform:scaleY(1.03) scaleX(.98)}}
-  @keyframes sb-gm-press{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(7px) scaleY(.82)}90%{transform:translateY(0)}}
-  @keyframes sb-gm-ping{0%,74%{opacity:0;transform:scale(.55)}82%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
-  @keyframes sb-gm-qpop{0%,55%,100%{transform:scale(1) rotate(-6deg)}68%{transform:scale(1.25) rotate(8deg)}}
-  @keyframes sb-gm-tick{0%,60%{opacity:0;transform:scale(.5)}72%{opacity:1;transform:scale(1.15)}86%,100%{opacity:.9;transform:scale(1)}}
-  @keyframes sb-gm-lunge{0%,100%{transform:translateX(0) scale(1)}46%{transform:translateX(-2.5px) scale(1.05)}}
-  @keyframes sb-gm-chomp{0%,60%,100%{transform:scaleY(1)}72%{transform:scaleY(.3)}84%{transform:scaleY(1.12)}}
-  @keyframes sb-gm-crown{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-2px)}}
-  @keyframes sb-gm-lungeL{0%,100%{transform:translateX(0)}40%{transform:translateX(5px)}}
-  @keyframes sb-gm-lungeR{0%,100%{transform:translateX(0)}40%{transform:translateX(-5px)}}
-  @keyframes sb-gm-clashL{0%,100%{transform:translate(0,0) rotate(-8deg)}40%{transform:translate(5px,-2px) rotate(6deg)}}
-  @keyframes sb-gm-clashR{0%,100%{transform:translate(0,0) rotate(8deg)}40%{transform:translate(-5px,-2px) rotate(-6deg)}}
-  @keyframes sb-gm-spark{0%,28%{opacity:0;transform:scale(.4) rotate(0)}44%{opacity:1;transform:scale(1.25) rotate(35deg)}62%,100%{opacity:0;transform:scale(.6) rotate(70deg)}}
-  @keyframes sb-gm-rise{0%,100%{transform:translateY(6px) scale(.9);opacity:.25}50%{transform:translateY(-2px) scale(1);opacity:.5}}
-  @keyframes sb-gm-leaf{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-  @keyframes sb-gm-cell{0%,58%{fill-opacity:.18}70%{fill-opacity:.95}92%,100%{fill-opacity:.18}}
-  @keyframes sb-gm-idea{0%,45%{opacity:.35;transform:scale(.86)}60%{opacity:1;transform:scale(1.18)}78%,100%{opacity:.55;transform:scale(1)}}
-  @keyframes sb-gm-sweep{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-  @keyframes sb-gm-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
   /* "Find your level" is the one thing a new speller must tap, so it asks for attention
      until the band is known and then goes quiet for good. It used to PULSE — a ring of
      shadow throwing outward and the whole pill hopping 1.5px, twice every four seconds,
      which is a distraction on a card you are trying to read. Only the SHEEN is left: a
      highlight travelling across the tile, no movement, no flashing.
      It also stops entirely under Reduce motion, like every other animation. */
-  @keyframes sb-band-sheen{0%{transform:translateX(-130%)}55%,100%{transform:translateX(240%)}}
-  .sb-band-call{position:relative;overflow:hidden;
-    background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 16%,var(--chip)),color-mix(in srgb,var(--treasure,#F0B429) 20%,var(--chip)))!important}
-  .sb-band-call::after{content:"";position:absolute;top:0;bottom:0;width:38%;pointer-events:none;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:sb-band-sheen 3.4s ease-in-out infinite}
   /* livelier "talking" loop: hop, lean side to side, little scale pulses */
   @keyframes sb-bee-talk{0%{transform:translate(0,0) rotate(-5deg) scale(1)}20%{transform:translate(-3px,-9px) rotate(3deg) scale(1.05)}40%{transform:translate(2px,-2px) rotate(6deg) scale(1)}60%{transform:translate(4px,-8px) rotate(-2deg) scale(1.04)}80%{transform:translate(-2px,-1px) rotate(-6deg) scale(1)}100%{transform:translate(0,0) rotate(-5deg) scale(1)}}
   @keyframes sb-bee-pop{0%{transform:scale(.55) translateY(14px) rotate(-12deg);opacity:0}65%{transform:scale(1.12) translateY(-2px) rotate(4deg)}100%{transform:scale(1) translateY(0) rotate(0);opacity:1}}
@@ -1102,34 +787,12 @@
   .sb-theme-art.m-rock{animation:sb-m-rock 4.4s ease-in-out infinite;transform-origin:50% 85%}
   .sb-theme-art.m-shake{animation:sb-m-shake 3.8s linear infinite}
   .sb-theme-art.m-drive{animation:sb-m-drive 4.6s ease-in-out infinite}
-  .sb-cover-card:hover .sb-theme-art,.sb-lift:hover .sb-theme-art,.sb-arcade-card:hover .sb-theme-art{animation:sb-art-wig .5s ease both}
+  .sb-cover-card:hover .sb-theme-art,.sb-lift:hover .sb-theme-art{animation:sb-art-wig .5s ease both}
   .sb-lift{transition:transform .16s ease,box-shadow .16s ease}
   .sb-lift:hover{transform:translateY(-2px);box-shadow:var(--sh-raised)!important}
-  /* ==== game covers: little scenes. Timelines share one duration so parts stay in sync ==== */
-  @keyframes sb-ga-press{0%,55%,100%{transform:translateY(0)}62%,72%{transform:translateY(7px)}80%{transform:translateY(0)}}
-  @keyframes sb-ga-squash{0%,60%,100%{transform:scaleY(1)}64%,72%{transform:scaleY(.55)}82%{transform:scaleY(1)}}
-  @keyframes sb-ga-ring{0%,63%{transform:scale(.4);opacity:0}68%{opacity:.95}88%,100%{transform:scale(1.5);opacity:0}}
-  @keyframes sb-ga-swing{0%,48%,100%{transform:rotate(18deg)}58%,66%{transform:rotate(-14deg)}78%{transform:rotate(18deg)}}
-  @keyframes sb-ga-brace{0%,58%,100%{transform:translateX(0) rotate(0)}62%,68%{transform:translateX(-2.5px) rotate(-4deg)}76%{transform:translateX(0)}}
-  @keyframes sb-ga-spark{0%,59%,74%,100%{opacity:0;transform:scale(.4)}63%,68%{opacity:1;transform:scale(1.15)}}
-  @keyframes sb-ga-cell{0%,100%{fill-opacity:.14}12%,22%{fill-opacity:.95}34%{fill-opacity:.14}}
-  @keyframes sb-ga-star{0%,68%,100%{opacity:0;transform:scale(.3) rotate(-20deg)}74%,88%{opacity:1;transform:scale(1.1) rotate(8deg)}94%{opacity:0}}
-  @keyframes sb-ga-flame{0%,100%{transform:scaleY(1) skewX(0)}25%{transform:scaleY(1.07) skewX(-3deg)}50%{transform:scaleY(.95) skewX(2deg)}75%{transform:scaleY(1.05) skewX(-1.5deg)}}
-  @keyframes sb-ga-ember{0%{transform:translateY(2px);opacity:0}25%{opacity:.9}100%{transform:translateY(-11px);opacity:0}}
-  @keyframes sb-ga-scan{0%,100%{transform:translateX(-8px)}42%,58%{transform:translateX(8px)}}
-  @keyframes sb-ga-snapL{0%,100%{transform:translateX(-6px)}42%,72%{transform:translateX(0)}86%{transform:translateX(-1.5px)}}
-  @keyframes sb-ga-snapR{0%,100%{transform:translateX(6px)}42%,72%{transform:translateX(0)}86%{transform:translateX(1.5px)}}
-  @keyframes sb-ga-tickpop{0%,44%,100%{opacity:0;transform:scale(.4)}52%,78%{opacity:1;transform:scale(1)}}
-  @keyframes sb-ga-orbit{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-  @keyframes sb-ga-joy{0%,100%{transform:rotate(-16deg)}45%,55%{transform:rotate(16deg)}}
-  @keyframes sb-jr-rise{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-3px)}}
-  @keyframes sb-jr-flip{0%,100%{transform:scaleX(1)}44%,54%{transform:scaleX(-.82)}}
-  @media (prefers-reduced-motion: reduce){.sb-theme-art,.sb-ga *,[class^="sb-ga"]{animation:none!important}}
+  @media (prefers-reduced-motion: reduce){.sb-theme-art{animation:none!important}}
   .sb-bee-presenter{animation:sb-bee-pop .5s ease both, sb-bee-bob 2.4s ease-in-out .5s infinite;transform-origin:50% 90%}
   .sb-bee-presenter.talking{animation:sb-bee-pop .45s ease both, sb-bee-talk 1.5s ease-in-out .45s infinite;transform-origin:50% 90%}
-  @keyframes sb-confetti{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-6px) rotate(calc(var(--r,0deg) + 12deg))}}
-  @keyframes sb-arcade{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-  .sb-arcade-card{background-size:180% 180%;animation:sb-arcade 9s ease-in-out infinite}
   /* covers are clipped BY the card, so the color meets the card edge exactly; the mask keeps
      the rounded clip alive mid-transform (Safari/Chrome compositing bug) */
   .sb-cover-card{padding:0;transition:transform .16s ease,box-shadow .16s ease;overflow:hidden;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
@@ -1144,18 +807,11 @@
      they are supposed to keep going. */
   body.sb-norise [style*="sb-rise"],
   body.sb-norise [style*="sb-pop"]{animation:none!important}
-  /* a card holding its own space while its data is still on the wire */
-  .sb-hold{display:block;height:11px;border-radius:6px;background:var(--surface2,color-mix(in srgb,var(--line) 60%,transparent));
-    animation:sb-hold 1.5s ease-in-out infinite}
-  .sb-hold:nth-of-type(2){animation-delay:.18s} .sb-hold:nth-of-type(3){animation-delay:.36s}
-  @keyframes sb-hold{0%,100%{opacity:.45}50%{opacity:.9}}
-  @media (prefers-reduced-motion:reduce){.sb-hold{animation:none;opacity:.55}}
   /* the Word Atlas: the stop you are standing on breathes on the painted road */
   @keyframes sb-pulse{0%,100%{stroke-opacity:1;stroke-width:4}50%{stroke-opacity:.72;stroke-width:6}}
   @keyframes sb-pop{0%{transform:scale(.86)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
   @keyframes sb-fade{from{opacity:0}to{opacity:1}}
   @keyframes sb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @keyframes sb-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
   @keyframes sb-spin{to{transform:rotate(360deg)}}
   /* EvoLadder emblem motions */
   @keyframes ev-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -1184,7 +840,6 @@
   /* Age dial: Focused = calmer chrome for 12-16 (buddy at milestones only, no ambient motion) */
   [data-mode="dusk"] .sb-evotxt{color:#fff!important}
   [data-age="focused"] .sb-theme-art{animation:none!important}
-  [data-age="focused"] .sb-bubble{display:none}
   [data-age="focused"] .sb-bee-presenter{animation:none!important}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important}}
   /* ===== Collectible avatar trump card ===== */
@@ -1244,24 +899,6 @@
   [data-mode="dusk"] .coach-card::before{opacity:.44}
   [data-mode="dusk"] .coach-glimmer::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent)}
   [data-motion="off"] .coach-card,[data-motion="off"] .coach-card::before,[data-motion="off"] .coach-glimmer::after{animation:none}
-  /* ===== Avatar pack opening — themed "calculating" reel + card drop ===== */
-  @keyframes pkFade{from{opacity:0}to{opacity:1}}
-  .pk-ov{position:fixed;inset:0;z-index:82;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 90% at 50% 8%,color-mix(in srgb,var(--accent) 32%,#140E28),#0C0820 78%);animation:pkFade .25s ease both}
-  .pk-card{position:relative;width:100%;max-width:340px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 24%,#241A47),#1A1334);border:1px solid color-mix(in srgb,var(--accent) 48%,rgba(255,255,255,.15));border-radius:24px;padding:24px 24px 26px;box-shadow:0 0 64px color-mix(in srgb,var(--accent) 42%,transparent)}
-  .pk-reelwin{position:relative;height:104px;margin:10px 0 12px;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.12)}
-  .pk-reel{display:flex;gap:10px;align-items:center;height:100%;padding:0 8px;width:max-content;animation:pkReel .6s linear infinite;filter:blur(.4px)}
-  .pk-reel span{width:80px;height:80px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.07);border-radius:14px}
-  @keyframes pkReel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  .pk-reelwin::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(12,8,32,.92),transparent 20%,transparent 80%,rgba(12,8,32,.92))}
-  .pk-reelwin::after{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:3px;transform:translateX(-50%);z-index:3;background:color-mix(in srgb,var(--accent) 90%,#fff);border-radius:2px;box-shadow:0 0 16px color-mix(in srgb,var(--accent) 90%,transparent)}
-  .pk-scan{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
-  .pk-scan i{display:block;height:100%;width:38%;border-radius:999px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 92%,#fff),transparent);animation:pkScan 1.1s ease-in-out infinite}
-  @keyframes pkScan{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
-  .pk-dots::after{content:'…';animation:pkDots 1.2s steps(4,end) infinite;display:inline-block;width:1.1em;text-align:left;overflow:hidden;vertical-align:bottom}
-  @keyframes pkDots{0%{width:0}100%{width:1.1em}}
-  .pk-drop{animation:pkDrop .72s cubic-bezier(.2,1.25,.4,1) both}
-  @keyframes pkDrop{0%{transform:translateY(-135%) rotate(-9deg);opacity:0}62%{transform:translateY(6%) rotate(3deg);opacity:1}100%{transform:translateY(0) rotate(0)}}
-  [data-motion="off"] .pk-reel,[data-motion="off"] .pk-scan i,[data-motion="off"] .pk-dots::after,[data-motion="off"] .pk-drop{animation:none}
   .avc-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;z-index:1}
   .avc-ovr{display:grid;justify-items:center;line-height:1;background:var(--rc);color:#fff;border-radius:12px;padding:6px 10px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
   .avc-ovr b{font:900 22px var(--display,serif)}.avc-ovr i{font:800 8px var(--mono,monospace);letter-spacing:.14em;font-style:normal;opacity:.9}
@@ -1318,65 +955,10 @@
   .avd-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px}
   .avd-count{font:800 12px var(--mono,monospace);letter-spacing:.06em;color:rgba(255,255,255,.9)}
   @media(max-width:420px){ .avd-prev{left:-2px}.avd-next{right:-2px}.avd-nav{width:40px;height:40px;font-size:23px} }
-  /* ---- Arcade bento mosaic ---- */
-  .arc-hero{position:relative;overflow:hidden;border-radius:18px;text-align:left;color:#fff;min-height:158px;box-shadow:0 10px 26px rgba(43,27,94,.28);display:block;transition:transform .16s ease,box-shadow .16s ease}
-  .arc-hero:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(43,27,94,.36)}
-  .arc-hero-art{position:absolute;right:-14px;bottom:-22px;opacity:.96;filter:drop-shadow(0 5px 14px rgba(0,0,0,.42));pointer-events:none}
-  /* a painted hero: the picture fills the card from the right; .arc-hero::after's scrim keeps the words legible */
-  .arc-hero-img{position:absolute;inset:0;background-size:cover;background-position:right center;pointer-events:none}
-  .arc-hero:has(.arc-hero-img){min-height:200px}
-  /* the game grid: fixed columns so a multiple-of-four set always fills its rows */
-  .arc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:2px 0 16px}
-  /* the Play tab's three doors (gamesHub, games spec §3.1): fixed columns, rows always full */
-  .pl-door{margin:0 0 18px}
-  .pl-door-h{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--muted);margin:0 0 9px}
-  .pl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .pl-card{position:relative;min-width:0}
-  .pl-big{display:flex}
-  .pl-big>.arc-hero{flex:1;width:100%;min-height:200px}
-  .pl-chip{position:absolute;top:10px;right:10px;z-index:3}
-  .pl-card>.sb-lvchip{position:absolute;top:10px;right:10px;z-index:3}
-  .pl-coming{opacity:.88}
-  /* a small card beside a flagship is as tall as it: the PICTURE takes the extra height, never blank paper */
-  .pl-grid .arc-tile-play{flex:1}
-  .pl-grid:has(.pl-big) .arc-tile-top{flex:1 1 auto;height:auto;min-height:96px}
-  @media (max-width:720px){ .arc-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .pl-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .pl-grid>[style*="span"]{grid-column:1 / -1!important} }
-  /* a game's word level, as one chip on the tile's picture (top right, across from its badge) */
-  .arc-lvl{position:absolute;top:10px;right:10px;z-index:2;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);color:#2A2244;font-weight:800;font-size:11.5px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-  .arc-lvl:hover{background:#fff}
   /* the §1.7 level chip (SB_LEVEL.chip) — the arcade chip's look, placed by whoever draws it */
   .sb-lvchip{position:relative;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);color:#2A2244;font-weight:800;font-size:11.5px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
   .sb-lvchip:hover{background:#fff}
   .sb-lvup{display:inline-flex;align-items:center;padding:8px 14px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800;font-size:13px}
-  /* the character sits behind the copy, so a scrim keeps antennae and props off the words */
-  .arc-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(96deg,rgba(18,11,42,.84) 0%,rgba(18,11,42,.72) 46%,rgba(18,11,42,.3) 72%,transparent 90%)}
-  .arc-hero-in{display:block;position:relative;z-index:2;padding:18px 20px;max-width:min(72%,100% - 108px)}
-  .arc-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono,monospace);font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;border-radius:99px;padding:3px 10px;margin-bottom:9px}
-  .arc-hero-title{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.08}
-  .arc-hero-blurb{font-size:12.5px;line-height:1.45;margin-top:5px;opacity:.9}
-  .arc-hero-cta{display:inline-flex;align-items:center;gap:9px;margin-top:13px}
-  .arc-hero-go{padding:9px 17px;border-radius:10px;background:#FFC23D;color:#241E33;font-weight:800;font-size:13.5px;white-space:nowrap}
-  .arc-hero-sub{font-size:11.5px;font-weight:800;opacity:.82}
-  .arc-tile{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--paper,var(--bg2));box-shadow:0 0 0 1px var(--line),var(--sh-rest);text-align:left;transition:transform .15s ease,box-shadow .15s ease}
-  .arc-tile:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line),0 12px 24px rgba(43,27,94,.17)}
-  .arc-tile-top{position:relative;height:96px;display:grid;place-items:center;overflow:hidden}
-  .arc-badge{position:absolute;top:9px;left:10px;font-family:var(--ui,var(--body));font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.92);color:#241E33;z-index:1}
-  .arc-tile-body{padding:12px 14px 13px;display:flex;flex-direction:column;flex:1}
-  .arc-tile-title{font-family:var(--display);font-weight:800;font-size:15.5px;color:var(--text);line-height:1.15}
-  .arc-tile-blurb{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
-  .arc-tile-foot{margin-top:auto;padding-top:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .arc-cta{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:9px;color:#fff;font-weight:800;font-size:12.5px}
-  .arc-stat{font-size:11.5px;font-weight:800;color:var(--muted)}
-  .arc-sech{font-family:var(--display);font-weight:800;font-size:14px;color:var(--muted);margin:4px 2px 2px;letter-spacing:.01em}
-  /* A game tile that carries its OWN difficulty. The card (art+body) is one Play button;
-     the difficulty strip sits below as separate buttons — a button cannot nest a button,
-     which is why the whole tile is no longer a single element. */
-  .arc-tile-play{display:flex;flex-direction:column;flex:1;width:100%;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
-  .arc-diff{display:flex;gap:4px;padding:0 12px 12px;flex-wrap:wrap}
-  .arc-diff button{flex:1 1 auto;padding:5px 9px;border-radius:8px;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.01em;white-space:nowrap;
-    border:1px solid var(--line);background:var(--surface2);color:var(--muted);cursor:pointer;transition:background .12s,color .12s}
-  .arc-diff button:hover{color:var(--accent)}
-  .arc-diff button.on{background:var(--accent);color:var(--action-ink,#fff);border-color:transparent;box-shadow:var(--edge)}
   /* Fullscreen play surface for the 14 engine games. Self-managed (appended to <body>),
      so it sits above everything and does not touch app3's #root render. */
   .arc-play{position:fixed;inset:0;z-index:120;background:#241E33;display:flex;flex-direction:column}
@@ -1390,15 +972,12 @@
   /* A GAME'S HEADER IS ONE LINE ON A PHONE (audit v4 §4). At 360–390px the way out and a long
      name took two lines: nothing in the bar was told not to wrap. The level chip keeps its words whole, the name
      takes what is left (ellipsis as a last resort), and the back button is a 44px target (P3). */
-  .arc-play-back,.bz-back{white-space:nowrap;flex-shrink:0}
-  .arc-play-name,.bz-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arc-play-back{white-space:nowrap;flex-shrink:0}
+  .arc-play-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:520px){
     .arc-play-top{gap:8px;padding:6px 10px}
-    .arc-play-back,.bz-back{min-height:44px;padding:0 12px;font-size:13.5px}
+    .arc-play-back{min-height:44px;padding:0 12px;font-size:13.5px}
     .arc-play-name{font-size:15px}
-    .bz-top{gap:9px;padding:8px 12px}
-    .bz-title{font-size:15.5px}
-    .bz-title-pre{display:none}
   }
   /* a phone on its side has ~360px of height: the arcade bar becomes a thin strip so the
      game (the Grand Prix races sideways) gets nearly all of it */
@@ -1598,12 +1177,9 @@
   @keyframes spl-duskin{from{opacity:0}to{opacity:.9}}
   #sb-splash .spl-nightstar{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#EAF2FF;z-index:2;opacity:0;animation:spl-starout 2.4s ease both}
   @keyframes spl-starout{to{opacity:.85}}
-  @keyframes spl-flapw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.62)}}
-  @keyframes spl-brachbob{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.8deg)}}
   /* the herd: the world's creatures cross the frame exactly as they do in the
      live world layer — negative delays mean the meadow is already inhabited at
      first light, never blank */
-  @keyframes spl-walkb{from{transform:translateX(122vw) scaleX(-1)}to{transform:translateX(-24vw) scaleX(-1)}}
   @keyframes spl-graze{0%,55%,100%{transform:rotate(0)}72%,86%{transform:rotate(5deg)}}
   /* the wide golden sunbeam of the day phase, gone as dusk takes the meadow */
   #sb-splash .spl-sunbeam{position:absolute;left:14vw;top:-12vh;width:44vw;height:86vh;z-index:1;pointer-events:none;
@@ -1877,9 +1453,6 @@
   #sb-splash .spl-goflash{position:absolute;inset:0;z-index:9;opacity:0;pointer-events:none;background:#E9FFF3}
   #sb-splash.kb .spl-goflash{animation:spl-snap .3s linear 6.4s 1}
   #sb-splash.kb.w-race{animation:spl-slam .5s linear 6.42s 1}
-  /* (the top-right corner lockup is retired — the centre wordmark IS the brand
-     lockup at title size now, and two of them read as a duplicate) */
-  #sb-splash .spl-brand-t sup{font-size:8px;vertical-align:super;opacity:.8}
   /* dust motes, not sparks: fine, slow, barely-there */
   #sb-splash .spl-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:color-mix(in srgb,var(--spl-acc,#FFD24D) 75%,#fff);opacity:0;box-shadow:0 0 5px 1px color-mix(in srgb,var(--spl-acc,#FFD24D) 35%,transparent);animation:spl-rise 7s linear infinite;bottom:-8px}
   @keyframes spl-rise{0%{transform:translateY(0);opacity:0}12%{opacity:.55}88%{opacity:.4}100%{transform:translateY(-105vh);opacity:0}}
@@ -2182,9 +1755,6 @@
      CTA broke across two lines mid-phrase. Same remedy as the Daily Buzz box:
      the decorative art gives way, the words do not. */
   @media (max-width:620px){
-    .arc-hero-in{max-width:calc(100% - 72px)}
-    .arc-hero-art{right:-24px;bottom:-16px;transform:scale(.78);transform-origin:100% 100%;opacity:.62}
-    .arc-hero-cta{flex-wrap:wrap;gap:8px}
   }
   /* The bug tab is fixed at 58% of the viewport height, which on a phone is the
      middle of whatever card is being read — it sat on top of the Daily goal
@@ -2193,29 +1763,6 @@
   @media (max-width:620px){
     .sb-bug-tab{top:auto;bottom:calc(var(--sb-navh,68px) + 14px);opacity:.6;transform:scale(.85);
       transform-origin:100% 100%}
-  }
-  /* ---- the Daily Buzz banner ----
-     It used to reserve 110px for the mascot on EVERY screen and give its call
-     to action `white-space:nowrap`. On a phone that left about 240px for a
-     183px button plus a streak pill, and since the button cannot shrink it ran
-     straight off the card — "Play today's word →" was sliced through the arrow
-     at 360 and 390px, sitting on top of the mascot on the way out. The art is
-     decorative, so on a narrow screen it gets out of the way instead. */
-  .sb-daily-art{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(-7deg);
-    opacity:.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));pointer-events:none}
-  .sb-daily-in{position:relative;z-index:2;display:flex;align-items:center;gap:16px;
-    flex-wrap:wrap;padding:18px 20px;max-width:calc(100% - 110px)}
-  .sb-daily-cta{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
-  .sb-daily-go{padding:11px 20px;border-radius:11px;background:#FFC23D;color:#241E33;
-    font-weight:800;font-size:14px;white-space:nowrap}
-  @media (max-width:620px){
-    /* the mascot slides to the corner and sits UNDER the words */
-    .sb-daily-art{right:-6px;top:auto;bottom:-8px;transform:rotate(-7deg) scale(.72);
-      transform-origin:100% 100%;opacity:.5;z-index:1}
-    .sb-daily-in{max-width:100%;padding:16px 16px 15px;gap:12px}
-    /* the row goes full width and the button fills it, so nothing can be cut */
-    .sb-daily-cta{width:100%;flex-wrap:wrap;gap:8px}
-    .sb-daily-go{flex:1 1 auto;text-align:center;white-space:normal}
   }
   /* ============ EACH COUNTRY'S OWN WEATHER AND WILDLIFE ============
      The meadow's cast (butterflies, petals, bees) belongs to the meadow. Every
@@ -2403,114 +1950,6 @@
     .atlas-rider{width:26px;height:28px;top:-4px}
     .atlas-tre{width:24px;height:24px;font-size:12px}
   }
-  /* ---- Library tiles: painted headers ---- */
-  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
-  /* the Link Finder: one thin full-width banner under the book shelf (owner, 10 Oct 2026) */
-  .lib-anlband{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 14px;padding:10px 16px;min-height:64px;border:0;border-radius:18px;text-align:left;color:#FFFFFF;cursor:pointer;
-    background:linear-gradient(100deg,#1E7A47,#17635F 55%,#1A4F6E);box-shadow:0 4px 14px rgba(23,99,95,.25)}
-  .lib-anlband:hover{filter:brightness(1.05)}
-  .lib-anlband:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-  .lib-anlic{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:0 0 auto}
-  .lib-anltx{flex:1;min-width:0;display:grid;gap:2px}
-  .lib-anltx b{font-family:var(--display);font-size:18px;font-weight:900}
-  .lib-anltx span{font-size:13.5px;line-height:1.35;opacity:.95}
-  .lib-anlgo{flex:0 0 auto;display:inline-flex;gap:6px;align-items:center;font-family:var(--display);font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.2)}
-  @media (max-width:560px){.lib-anlgo{display:none}.lib-anltx span{font-size:12.5px}.lib-anlband{padding:10px 12px;gap:10px}}
-  .lib-tile{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--paper,var(--bg2));
-    box-shadow:0 0 0 1px var(--line),var(--sh-rest);text-align:left;transition:transform .16s ease,box-shadow .16s ease}
-  .lib-tile:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--line),0 16px 30px rgba(43,27,94,.2)}
-  /* ---- The book shelf, above the tiles ----
-     Spine art is drawn (app-art/spines/*.png, voice/pipeline/spine-art.py) and carries
-     no lettering; .bk-t is real text laid over it. The shelf itself is CSS, not art,
-     so it costs nothing and takes the theme with it. */
-  .bk-shelf{position:relative;margin:0 0 14px;padding:10px 14px 0;border-radius:18px;
-    background:var(--paper,var(--bg2));box-shadow:0 0 0 1px var(--line);cursor:pointer}
-  .bk-shelf:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,var(--line))}
-  .bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-  .bk-kick{font-family:var(--mono,monospace);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
-  .bk-title{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.15}
-  .bk-all{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;
-    background:#6B3F14;color:#fff;font-weight:800;font-size:12px}
-  .bk-locked .bk-all{background:var(--surface2);color:var(--muted)}
-  /* locked: one quiet line, no plan name, no crown (T3; owner, 10 Oct 2026) */
-  .bk-lockline{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
-  .bk-books{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:172px}
-  /* One continuous row on anything wider than a phone: the two authored halves
-     collapse away and their spines become direct children of .bk-books. */
-  .bk-row{display:contents}
-  /* A book leans by rotating about the point where it meets the wood, which is how a
-     real one falls. Rotating about its centre lifts one corner off the shelf. */
-  .bk-sp{position:relative;display:block;height:var(--bh,100%);flex:0 1 auto;min-width:0;padding:0;
-    background:none;border:0;cursor:pointer;transition:transform .14s ease;
-    transform-origin:50% 100%;transform:rotate(var(--lean,0deg))}
-  .bk-sp:hover,.bk-sp:focus-visible{transform:rotate(var(--lean,0deg)) translateY(-7px)}
-  .bk-sp:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
-  .bk-sp>img{display:block;height:100%;width:auto;max-width:none}
-  .bk-locked .bk-sp>img,.bk-locked .bk-lay>img{filter:saturate(.34) brightness(.94)}
-  /* The title reads bottom-to-top, the way most of the spines on a real shelf do.
-     It is clipped rather than wrapped — a two-line title on a 30px spine is a smear —
-     and the full title is always available as the button's tooltip and accessible name. */
-  .bk-t{position:absolute;left:0;right:0;top:7px;bottom:9px;display:flex;align-items:center;justify-content:center;
-    writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;
-    font-family:var(--display);font-weight:800;font-size:var(--fs,9.5px);letter-spacing:.01em;
-    color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none}
-  /* ---- the flat stack: somebody left a few lying on top of each other ----
-     A laid book is the same drawing turned a quarter turn, so there is one image per
-     volume and no second set of art. The button is sized to the book LYING DOWN
-     (long side across); the image inside is rotated into it. */
-  .bk-stack{display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:2px;align-self:flex-end;margin:0 4px}
-  .bk-lay{position:relative;display:block;width:var(--lw,158px);height:24px;padding:0;background:none;border:0;
-    cursor:pointer;transition:transform .14s ease}
-  .bk-lay:hover,.bk-lay:focus-visible{transform:translateX(5px)}
-  .bk-lay:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-  .bk-lay>img{position:absolute;top:50%;left:50%;height:var(--lw,158px);width:auto;max-width:none;
-    transform:translate(-50%,-50%) rotate(-90deg)}
-  .bk-lay:not(.in) .bk-lt{opacity:0}
-  .bk-lt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 9px;
-    white-space:nowrap;overflow:hidden;font-family:var(--display);font-weight:800;font-size:var(--fs,9.5px);
-    color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none}
-  .bk-wood{height:9px;margin:0 -14px;border-radius:0 0 18px 18px;
-    background:linear-gradient(180deg,#A9793F,#7A5024 45%,#5C3A18);box-shadow:inset 0 2px 3px rgba(255,255,255,.18)}
-  .bk-foot{padding:5px 0 7px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:center}
-  @media(max-width:719px){
-    /* Two shelves. 23 spines across a phone is 14px each — a barcode, not a bookshelf. */
-    .bk-books{display:block;height:auto}
-    .bk-row{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:150px}
-    .bk-row+.bk-row{margin-top:9px;padding-top:9px;border-top:2px solid #7A5024}
-    /* No font-size here. It used to pin .bk-t to 9px, which overrode the size derived
-       from the title's length and clipped the three longest titles on a phone while
-       the desktop measured clean. The derived size is already safe for this row. */
-  }
-  .lib-art{position:relative;display:block;aspect-ratio:4.2/1;overflow:hidden;background:#241E33}
-  .lib-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .lib-art:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,9,32,.34) 0%,rgba(14,9,32,0) 42%,rgba(14,9,32,.52) 100%)}
-  /* A locked shelf still shows what it holds — a child who cannot see the books has no
-     reason to ask for them. Desaturate, do not hide: the art is the argument. */
-  .lib-locked .lib-art>img{filter:saturate(.42) brightness(.86)}
-  .lib-locked .lib-go{background:var(--surface2)!important;color:var(--muted)!important}
-  .lib-kick{position:absolute;top:9px;left:10px;z-index:2;font-family:var(--mono,monospace);font-size:9px;font-weight:700;letter-spacing:.13em;
-    text-transform:uppercase;color:#fff;background:rgba(14,9,32,.5);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:3px 9px}
-  .lib-h{position:absolute;left:11px;right:11px;bottom:7px;z-index:2;font-family:var(--display);font-weight:800;font-size:15px;line-height:1.12;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-  .lib-body{padding:7px 10px 9px;display:flex;flex-direction:column;flex:1}
-  /* Two lines, always. A three-line blurb on one tile and a one-line blurb on the
-     next made the grid ragged, and the eighth tile fell below the fold for it. */
-  .lib-body p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.36;
-    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  .lib-foot{margin-top:auto;padding-top:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .lib-go{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:9px;color:#fff;font-weight:800;font-size:11.5px}
-  .lib-stat{font-size:11.5px;font-weight:800;color:var(--muted);margin-left:auto}
-  @media(max-width:620px){
-    /* Eight full-width tiles is 1,600px of scroll on a phone; two columns halves it.
-       This block sits AFTER the base rules on purpose — as a media query of equal
-       specificity it only wins by source order, and while it was declared above
-       .lib-body p the base display:-webkit-box quietly beat it. */
-    .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    /* At half width the 3:1 strip is only ~58px tall, which a two-word title wraps
-       into and lands on top of the kicker. Give the picture room instead. */
-    .lib-art{aspect-ratio:16/10}
-    .lib-h{font-size:13px;line-height:1.1}
-    .lib-body{padding:7px 9px 9px}
-  }
   /* the Worlds store: EIGHT worlds on a strict 4x2 grid (2 across on a phone) */
   .wh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   @media(max-width:900px){.wh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2525,11 +1964,7 @@
   @keyframes fx-flutter{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-30deg)}}
   @keyframes fx-flutterR{0%,100%{transform:rotate(3deg)}50%{transform:rotate(30deg)}}
   @keyframes fx-rise{0%{opacity:0;transform:translateY(7px) scale(.82)}22%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-12px) scale(1.05)}}
-  @keyframes fx-pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-  @keyframes fx-flash{0%,64%,100%{opacity:0}70%,80%{opacity:1}}
-  @keyframes fx-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
   @keyframes fx-fall{0%{opacity:0;transform:translateY(-7px)}20%{opacity:.95}100%{opacity:0;transform:translateY(17px)}}
-  @keyframes fx-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
   @keyframes fx-tw{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.25)}}
   @keyframes fx-shoot{0%{opacity:0;transform:translateX(-12px)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translateX(16px)}}
   /* --- one dedicated keyframe per legendary signature (no shared fallbacks) --- */
@@ -2640,8 +2075,8 @@
 @media (prefers-reduced-motion:reduce){.sb-wave-arm{animation:none}}
 :root[data-motion="off"] .sb-wave-arm{animation:none}
 </style>
-  <link rel="stylesheet" href="saga2.css?v=20261225d">
-  <link rel="stylesheet" href="a11y.css?v=20261225d">
+  <link rel="stylesheet" href="saga2.css?v=20261226a">
+  <link rel="stylesheet" href="a11y.css?v=20261226a">
 </head>
 <body>
 <script>
@@ -2667,23 +2102,21 @@
   Object.defineProperty(window,'localStorage',{configurable:true,get:function(){ return box; }});
   window.SB_DEMO=true;
 }catch(e){} })();
-/* HOME'S PICTURES, ASKED FOR WITH THE SCRIPTS (audit v4 B6). For a speller who has been here, Home's
-   avatar and journey plates (the ones app3's homeArtHint noted last visit, device key sb_home_art) are
+/* TODAY'S PICTURES, ASKED FOR WITH THE SCRIPTS (audit v4 B6). For a speller who has been here, the
+   pictures on Today (the ones app3's homeArtHint noted last visit, device key sb_home_art) are
    preloaded at parse time instead of after ~1MB of script has run. Read-only; only those two folders;
    only when the address is Home's. A first visit has no note and loads exactly as before. */
 (function(){ try{
-  /* THE LAYOUT THIS DEVICE OPENS (app3.js `simple`): the five-tab one unless a grown-up went back to the original ('0'). Its code is a
-     lazy file, so for a speller who has been here (and the sample) it is preloaded with the scripts, below (SB_PRE_SIMPLE). */
-  var lay=localStorage.getItem('sb_simple'), nu=lay==='1' || (lay!=='0' && window.SB_LAYOUT!=='original');
-  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=nu; return; }
+  /* the five tabs' code (app3-simple.js) is a lazy file: for a speller who has been here (and the sample) it is preloaded with the
+     scripts, below (SB_PRE_SIMPLE) */
+  if(window.SB_DEMO){ window.SB_PRE_SIMPLE=true; return; }
   var st={}; try{ st=JSON.parse(localStorage.getItem('sb_saas_v2')||'{}')||{}; }catch(e){}
   if(!st.children || !st.children.length) return;
-  window.SB_PRE_SIMPLE=nu;
-  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && !(nu && h==='#/simple')) return;
+  window.SB_PRE_SIMPLE=true;
+  var h=location.hash||''; if(h && h!=='#' && h!=='#/' && h!=='#/home' && h!=='#/simple') return;
   var art=[]; try{ art=JSON.parse(localStorage.getItem('sb_home_art')||'[]')||[]; }catch(e){}
-  /* no note yet (a speller whose Home was never drawn on this device — the audit's desk-dusk first paint, P3.22): the
-     journey plate Home's first screen always shows, the Atlas painting under "You are here", asked for now all the same */
-  if(!art.length) art=[nu?'app-art/feed/word.webp':'app-art/atlas-map.webp'];
+  /* no note yet (a speller whose Today was never drawn on this device): the picture Today's first screen always shows */
+  if(!art.length) art=['app-art/feed/word.webp'];
   for(var i=0;i<art.length && i<5;i++){ var u=String(art[i]||'');
     if(!/^(avatars|app-art)\/[a-z0-9\/._-]+\.(png|webp)$/i.test(u)) continue;   /* app-art is WebP since P1.14: a note naming an old .jpg is skipped, not preloaded */
     var l=document.createElement('link'); l.rel='preload'; l.as='image'; l.href=u; l.setAttribute('fetchpriority','high'); l.setAttribute('data-home-art','');
@@ -3078,7 +2511,7 @@
      ============================================================================ -->
 <main style="max-width:1080px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#241E33">
 <h1 style="font-size:34px;line-height:1.1;margin:0 0 14px">Spelling bee practice that speaks every word aloud</h1>
-<p style="font-size:17px;line-height:1.6;max-width:44em">Bizzing Bee is a spelling bee practice app for children aged 8–15. Over 125,000 words are recorded in a real voice — the way a pronouncer says them at a bee — wrapped in eight word games, word origins, vocabulary and trivia. It works offline, progress is backed up to your account, and your child never signs in to anything — we store no name, age or photo for them. <a href="#plans">Start free</a>.</p>
+<p style="font-size:17px;line-height:1.6;max-width:44em">Bizzing Bee is a spelling bee practice app for children aged 8–15. Over 125,000 words are recorded in a real voice — the way a pronouncer says them at a bee — wrapped in six word games, word origins and vocabulary. It works offline, progress is backed up to your account, and your child never signs in to anything — we store no name, age or photo for them. <a href="#plans">Start free</a>.</p>
 
 <h2 style="font-size:24px;margin:32px 0 10px">How Bizzing Bee compares</h2>
 <table style="border-collapse:collapse;width:100%;font-size:15px">
@@ -3091,7 +2524,7 @@
 <tbody>
 <tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Hearing the word</th><td style="padding:8px;border-bottom:1px solid #ddd">Robotic device text-to-speech</td><td style="padding:8px;border-bottom:1px solid #ddd">Over 125,000 words in one real recorded voice</td></tr>
 <tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Words available</th><td style="padding:8px;border-bottom:1px solid #ddd">A few hundred to ~4,000</td><td style="padding:8px;border-bottom:1px solid #ddd">Over 125,000 · 40,000 graded by difficulty</td></tr>
-<tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Different games</th><td style="padding:8px;border-bottom:1px solid #ddd">One or two, re-skinned</td><td style="padding:8px;border-bottom:1px solid #ddd">Eight distinct games, trivia and a mock bee</td></tr>
+<tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Different games</th><td style="padding:8px;border-bottom:1px solid #ddd">One or two, re-skinned</td><td style="padding:8px;border-bottom:1px solid #ddd">Six distinct games and a mock bee</td></tr>
 <tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Bee practice</th><td style="padding:8px;border-bottom:1px solid #ddd">Word lists to memorise</td><td style="padding:8px;border-bottom:1px solid #ddd">Full Scripps-format mock bee</td></tr>
 <tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Roots and origins</th><td style="padding:8px;border-bottom:1px solid #ddd">Rarely covered</td><td style="padding:8px;border-bottom:1px solid #ddd">100 journeys · 122 chapters</td></tr>
 <tr><th scope="row" style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Vocabulary</th><td style="padding:8px;border-bottom:1px solid #ddd">Bolted onto spelling</td><td style="padding:8px;border-bottom:1px solid #ddd">Its own ladder · NSF 2026 list</td></tr>
@@ -3103,7 +2536,7 @@
 
 <h2 id="faq" style="font-size:24px;margin:32px 0 10px">Frequently asked questions</h2>
 <dl>
-<dt style="font-weight:700;margin-top:14px">What is Bizzing Bee?</dt><dd style="margin:4px 0 0;line-height:1.6">A spelling bee practice app for children aged 8 to 15. It speaks every word aloud in a recorded voice, the way a pronouncer does at a real bee, and wraps the practice in eight word games plus a full mock bee so children keep coming back.</dd>
+<dt style="font-weight:700;margin-top:14px">What is Bizzing Bee?</dt><dd style="margin:4px 0 0;line-height:1.6">A spelling bee practice app for children aged 8 to 15. It speaks every word aloud in a recorded voice, the way a pronouncer does at a real bee, and wraps the practice in six word games plus a full mock bee so children keep coming back.</dd>
 <dt style="font-weight:700;margin-top:14px">Is Bizzing Bee free?</dt><dd style="margin:4px 0 0;line-height:1.6">Yes. The free plan gives you 500 words and the basic games, with no card required and no expiry. Beginner Bee is $9.99 a month or $99 a year for 10,000 words, and Regional Speller at $19.99 a month or $199 a year unlocks the full graded library and the book series. Worlds 1–2 are free on every plan; the others come with a paid plan, or one at a time for 240 coins your child earns by learning. Monthly plans can be cancelled at any time.</dd>
 <dt style="font-weight:700;margin-top:14px">Does my child hear the words spoken aloud?</dt><dd style="margin:4px 0 0;line-height:1.6">Yes. Over 125,000 words are recorded in a real neural voice rather than read by the device's built-in text-to-speech, which mispronounces exactly the French and Latin borrowings that decide bees. A child can only spell a word they actually heard correctly.</dd>
 <dt style="font-weight:700;margin-top:14px">How does it help prepare for the Scripps National Spelling Bee?</dt><dd style="margin:4px 0 0;line-height:1.6">It practises the way the bee is actually run: the word spoken aloud, the definition, the language of origin and a sentence, then you spell it. It carries the Scripps and North South Foundation study tiers, all 108 national winning words from 1925 to 2026, and a Mock Spelling Bee that follows the real format of preliminaries, quarterfinals, semifinals and finals.</dd>
@@ -3113,17 +2546,17 @@
 <dt style="font-weight:700;margin-top:14px">Is it safe for children?</dt><dd style="margin:4px 0 0;line-height:1.6">There is no chat, no leaderboard, no microphone, no ads and no strangers. Only the parent holds an account; children never sign in to anything. Practice is stored on your own device.</dd>
 <dt style="font-weight:700;margin-top:14px">Can more than one child use one account?</dt><dd style="margin:4px 0 0;line-height:1.6">Yes. One parent account carries a profile for each child, each with their own words, progress and avatar.</dd>
 <dt style="font-weight:700;margin-top:14px">What information do you actually store?</dt><dd style="margin:4px 0 0;line-height:1.6">Your email address, because somebody has to hold the account and be billed. For each child: a display name they invent, a spelling level, and their practice progress. We do not store a child’s real name, age, photo, voice or location — the database has no column for any of it, so it cannot be collected by accident later.</dd>
-<dt style="font-weight:700;margin-top:14px">Does it cover vocabulary and word meanings too?</dt><dd style="margin:4px 0 0;line-height:1.6">Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, over 31,000 trivia questions, idioms and similes, and an IPA trainer for reading pronunciation notation.</dd>
+<dt style="font-weight:700;margin-top:14px">Does it cover vocabulary and word meanings too?</dt><dd style="margin:4px 0 0;line-height:1.6">Yes. There is a separate vocabulary ladder for meanings, the official NSF Vocabulary 2026 list, over 8,000 questions about words, idioms and similes, and an IPA trainer for reading pronunciation notation.</dd>
 </dl>
 <p style="margin:28px 0 0;font-size:12.5px;color:#5A5470;line-height:1.55">Bizzing&trade; and Bizzing Bee&trade; are trademarks of the Bizzing Bee developer. Bizzing Bee is an independent study tool and is not affiliated with, sponsored by or endorsed by the Scripps National Spelling Bee, the North South Foundation or Merriam-Webster.</p>
 </main>
 </div>
 <!-- store.js is the storage seam and must be the FIRST deferred script: files that read storage
      while they load (auth.js, worlds4.js, telemetry.js) find it in place. -->
-<script defer src="store.js?v=20261225d"></script>
-<script defer src="icons.js?v=20261225d"></script>
-<script defer src="icons-art.js?v=20261225d"></script>
-<script defer src="cover-art.js?v=20261225d"></script>
+<script defer src="store.js?v=20261226a"></script>
+<script defer src="icons.js?v=20261226a"></script>
+<script defer src="icons-art.js?v=20261226a"></script>
+<script defer src="cover-art.js?v=20261226a"></script>
 <script>/* Deferred scripts run after parsing, so this call has to wait for them —
    inline script runs at parse time and would find SB_ICON_MOTION undefined. The old
    try/catch would have swallowed that silently and simply left icon motion off. */
@@ -3176,50 +2609,48 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 </script>
 <!-- Backend config + the real-accounts adapter. Both are inert until sb-config.js
      carries a project URL and anon key, so shipping them changes nothing yet. -->
-<script defer src="sb-config.js?v=20261225d"></script>
-<script defer src="voice-cdn.js?v=20261225d"></script>
-<script>window.SB_ASSET_V="?v=20261225d";</script>
+<script defer src="sb-config.js?v=20261226a"></script>
+<script defer src="voice-cdn.js?v=20261226a"></script>
+<script>window.SB_ASSET_V="?v=20261226a";</script>
 <script>if(window.SB_PRE_SIMPLE){ var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='app3-simple.js'+SB_ASSET_V; document.head.appendChild(l); }</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
-<script defer src="boot-lazy.js?v=20261225d"></script>
-<script defer src="curriculum-data.js?v=20261225d"></script>
-<script defer src="kid-safe.js?v=20261225d"></script>
-<script defer src="wordband.js?v=20261225d"></script>
-<script defer src="themes-data.js?v=20261225d"></script>
-<script defer src="trivia-data.js?v=20261225d"></script>
-<script defer src="voice-manifest.js?v=20261225d"></script>
-<script defer src="voice-adv-manifest.js?v=20261225d"></script>
-<script defer src="voice-review.js?v=20261225d"></script>
-<script defer src="app.js?v=20261225d"></script>
-<script defer src="avatar-png.js?v=20261225d"></script>
-<script defer src="game-art.js?v=20261225d"></script>
-<script defer src="avatars.js?v=20261225d"></script>
-<script defer src="avatar-greetings.js?v=20261225d"></script>
-<script defer src="avatar-cards.js?v=20261225d"></script>
-<script defer src="app2.js?v=20261225d"></script>
-<script defer src="pricing.js?v=20261225d"></script>
-<script defer src="auth.js?v=20261225d"></script>
-<script defer src="supabase-auth.js?v=20261225d"></script>
-<script defer src="telemetry.js?v=20261225d"></script>
-<script defer src="bizzing-wallet.js?v=20261225d"></script>
-<script defer src="bizzing-avatars.js?v=20261225d"></script>
-<script defer src="bizzing-activity.js?v=20261225d"></script>
-<script defer src="family-shell.js?v=20261225d"></script>
-<script defer src="trail-road.js?v=20261225d"></script>
+<script defer src="boot-lazy.js?v=20261226a"></script>
+<script defer src="curriculum-data.js?v=20261226a"></script>
+<script defer src="kid-safe.js?v=20261226a"></script>
+<script defer src="wordband.js?v=20261226a"></script>
+<script defer src="themes-data.js?v=20261226a"></script>
+<script defer src="trivia-data.js?v=20261226a"></script>
+<script defer src="voice-manifest.js?v=20261226a"></script>
+<script defer src="voice-adv-manifest.js?v=20261226a"></script>
+<script defer src="voice-review.js?v=20261226a"></script>
+<script defer src="app.js?v=20261226a"></script>
+<script defer src="avatar-png.js?v=20261226a"></script>
+<script defer src="avatars.js?v=20261226a"></script>
+<script defer src="avatar-greetings.js?v=20261226a"></script>
+<script defer src="avatar-cards.js?v=20261226a"></script>
+<script defer src="app2.js?v=20261226a"></script>
+<script defer src="pricing.js?v=20261226a"></script>
+<script defer src="auth.js?v=20261226a"></script>
+<script defer src="supabase-auth.js?v=20261226a"></script>
+<script defer src="telemetry.js?v=20261226a"></script>
+<script defer src="bizzing-wallet.js?v=20261226a"></script>
+<script defer src="bizzing-avatars.js?v=20261226a"></script>
+<script defer src="bizzing-activity.js?v=20261226a"></script>
+<script defer src="family-shell.js?v=20261226a"></script>
+<script defer src="trail-road.js?v=20261226a"></script>
 <!-- the Word Atlas itself (trail.js, ~49 KB gz) and its curriculum (trail-data.js, ~75 KB gz) are lazy since the road to
      4.5, P1.13 step 3 (boot-lazy `atlas`): Home's "You are here" and Continue read the ROAD only — trail-home-data.js
      (generated by tools/build-trail-home.cjs) and trail-home.js (the frontier, one copy, which trail.js builds on).
      BEFORE app3.js, so its very first render already knows the child's next stop (the hello picks from it: trust-v2). -->
-<script defer src="trail-home-data.js?v=20261225d"></script>
-<script defer src="trail-home.js?v=20261225d"></script>
-<script defer src="app3.js?v=20261225d"></script>
-<script defer src="worlds4.js?v=20261225d"></script>
+<script defer src="trail-home-data.js?v=20261226a"></script>
+<script defer src="trail-home.js?v=20261226a"></script>
+<script defer src="app3.js?v=20261226a"></script>
+<script defer src="worlds4.js?v=20261226a"></script>
   <!-- saga-art/*.js, saga-art-dom.js and saga2.js (the arcade engines, ~110KB gzipped) are
        NOT boot scripts any more: boot-lazy.js loads them, in order, at the door of a game. -->
-  <!-- trivia.js (Bee Trivia, unreachable since the games rebuild), trivia-icons.js (the chapter stickers of Trivia
-       Training and Hive Mind) and advanced.js (the Advanced Pack) left the boot list in the road to 4.5, P1.13:
-       none of them is read by Home's or the landing's first paint. boot-lazy.js loads them at their doors. -->
+  <!-- advanced.js (the Advanced Pack) left the boot list in the road to 4.5, P1.13: Home's and the landing's
+       first paint do not read it. boot-lazy.js loads it at its doors. -->
 </body>
 </html>

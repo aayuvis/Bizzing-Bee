@@ -7,7 +7,7 @@
    on the same control (the nth [data-act] with the same data-act and data-arg). A redraw the child CAUSED is left as it
    was: a button keeping the focus after its own click would act twice on the drills' global Enter.
 
-   1. Focus a Home control, land a real lazy file: the soft redraw happens, and the focus is on the same control after it.
+   1. Focus Today's Continue, land a real lazy file: the soft redraw happens, and the focus is on the same control after it.
    2. Enter on it then does what the control does (the keyboard user is not lost).
    3. A redraw the child caused (render() with no soft mark) does not put the focus back.
    4. Restoring never scrolls the page (focus({preventScroll:true})).
@@ -29,13 +29,12 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => fs.existsSync(p)) });
   const errs = [];
-  for (const L of ['five tabs', 'original']) {   // the one mechanism, on both layouts' first screen
+  {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
-  if (L === 'original') await ctx.addInitScript(() => { window.SB_LAYOUT = 'original'; });
   await ctx.addInitScript(s => { try { if (!localStorage.getItem('t_fk')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_fk', '1'); } } catch (e) {} }, SEED);
-  const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(L + ': ' + e.message));
+  const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + ROOT + '/index.html'); await booted(pg);
-  const NAV = L === 'original' ? 'home' : 'simple', ACT = L === 'original' ? 'goNext' : 'simpleGo', SEL = `.sb-content [data-act="${ACT}"]`;
+  const NAV = 'simple', ACT = 'simpleGo', SEL = `.sb-content [data-act="${ACT}"]`;
   await until(pg, ([n, q]) => state.screen === 'app' && state.nav === n && !!document.querySelector(q), [NAV, SEL], 20000);
   /* count redraws, and which were soft */
   await pg.evaluate(() => { const r0 = window.render; window.__soft = 0; window.__hard = 0;
@@ -53,7 +52,7 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   await pg.waitForTimeout(100);
   const after = await on();
   const drawn = await pg.evaluate(() => window.__main !== document.querySelector('.sb-content'));
-  ok(redrew && drawn && after.act === ACT && after.same, `a file landing (${group}) redraws ${L === 'original' ? 'Home' : 'Today'} softly, and the focus is still on Continue (${JSON.stringify(after)})`);
+  ok(redrew && drawn && after.act === ACT && after.same, `a file landing (${group}) redraws Today softly, and the focus is still on Continue (${JSON.stringify(after)})`);
   /* 4. and the page did not move */
   ok(await pg.evaluate((y) => window.scrollY === y, y0), 'putting the focus back does not scroll the page');
   /* 2. Enter then does what Continue does */

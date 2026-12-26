@@ -134,19 +134,15 @@
     eponbk: 'books/eponym-chapters.js',
     ultrabk: 'books/ultra-chapters.js',
     poems: 'books/poem-chapters.js',
-    /* My Feed (FAMILY-STANDARD §6a): the family's engine (classic port), the cards cut from the
-       corpus by tools/build-feed.cjs, and Bee's screen. Fetched at the door of #/feed only —
-       never on the idle queue, never on the first screen. */
+    /* the swipe pile's cards: the family's ranking (classic port), the cards cut from the corpus by tools/build-feed.cjs, and which are
+       for this child (bee-feed.js; My Feed's page until 25 Dec 2026). None of it on the first screen. */
     feedEngine: 'bizzing-feed.js',
     feedMeta: 'feed/feed-meta.js',     // names the per-level index and body groups; bee-feed.js registers and loads those
     feedView: 'bee-feed.js',
-    /* Word Forge (games spec §5.1): the shared rules, the CITED morpheme table and the game. The table
-       also rides the idle queue (last) so the Play lineup can read SB_FORGE.signedOff without the game. */
-    forgeCore: 'forge-core.js',
-    forgeData: 'forge-data.js',
-    forgeUI: 'forge.js',
-    /* Word Lore + Hive Mind, the two trivia hubs (games spec §4.3/§4.4): fetched at the door of a
-       hub only (app.openLore / app.openHive below), never on the first screen or the idle queue. */
+    /* the 149 citations word cards show under a word's origin (app3.js etymSource): small, on the idle queue */
+    etymSrc: 'etym-src.js',
+    /* Word Lore (games spec §4.3): fetched at the hub's
+       door only (app.openLore below), never on the first screen or the idle queue. */
     loreHub: 'lore.js',
     /* The Spelling Gym (games spec §4.2): the hub and its seven modes. It stands on the arcade's
        kit (SGUI in saga2.js), so saga2 comes first; fetched at the door (app.openGym) only. */
@@ -155,8 +151,6 @@
        and the whole served corpus — the day's word is picked from it, so the same date and band give the
        same word whatever else has loaded (the end card's sentence and origin come from sents and lore) */
     dailyBee: 'games-daily.js',
-    /* Daily Buzz, back as it was (5 Oct 2026): the game is self-contained (its own 328 words), so it needs nothing else */
-    dailyBuzz: 'daily-buzz.js',
     /* The Mock Spelling Bee (games spec §4.1): fetched at its door (app.mbOpen) with the engine kit it stands
        on — it left the first screen on 4 Oct 2026 (23 KB) to keep a returning speller under the first-load ceiling */
     mockbee: 'mockbee.js',
@@ -188,14 +182,9 @@
          voiceLists  the Word Voice Tester's two queues (SB_VOICE_REVIEW / SB_VOICE_PRIORITY, ~16 KB gz). The clip
                      version they used to ride with stays a boot script (voice-review.js): voice-cdn stamps every
                      clip with it.
-         ttIcons     the chapter stickers (SB_TT_ICON_ART, ~7 KB gz) — Trivia Training and Hive Mind only.
-         stv         Bee Trivia (STV, ~7 KB gz). Unreachable since the games rebuild (#/trivia and openTrivia go to
-                     Word Lore / Hive Mind); kept for the trivia bank's leak check, which asks for it.
          adv         the Advanced Pack (ADV, ~10 KB gz). app3 already treats it as lazy — every read is guarded
                      and the doors (openAdvanced, ultraUpsell, setNav('adv')) ask for the `advanced` group. */
     voiceLists: 'voice-review-lists.js',
-    ttIcons: 'trivia-icons.js',
-    stv: 'trivia.js',
     adv: 'advanced.js',
     /* THE APP3 SPLIT (road to 4.5, P1.13 step 2). app3.js keeps the first screens and the shell; each screen's own code is
        one of these, fetched at the screen's door (app3's SCR_NAV guard, scrDraw, the SCR_ACTS stubs) and on the idle
@@ -203,14 +192,14 @@
        two or more of them share and runs first (DEPS). CLAUDE.md "Road to 4.5, P1 — the app3 split" has the map. */
     scrShared: 'app3-shared.js',
     scrLib: 'app3-library.js',     // the Library's screens and pop-ups
-    scrGym: 'app3-gym.js',         // the Word Gym, the drill, revisions, traps, the coach desk, the first word
+    scrGym: 'app3-gym.js',         // the drill, revisions, traps, the coach desk, the first word
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
     scrSimple: 'app3-simple.js',   // the five-tab layout every child opens (index.html preloads it for a returning speller)
-    scrWalk: 'app3-walk.js',       // Bee Simple's walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
-    scrLists: 'app3-lists.js',     // Bee Simple's My lists: a child's own word lists (#/mylists)
-    scrSwipe: 'app3-swipe.js',     // Bee Simple's swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
-    scrSimCoach: 'app3-simcoach.js',   // Bee Simple's Coach: the pill beside Revise
+    scrWalk: 'app3-walk.js',       // the walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
+    scrLists: 'app3-lists.js',     // My lists: a child's own word lists (#/mylists)
+    scrSwipe: 'app3-swipe.js',     // the swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
+    scrSimCoach: 'app3-simcoach.js',   // the Review tab's Coach: the pill beside Revise
     scrMe: 'app3-me.js',           // the Collection, the Shop, Evolution, the wallet sheet, Help
     scrTools: 'app3-tools.js',     // the grown-up's testing tools
     /* THE BEE CIRCUIT (circuit/BEE-CIRCUIT.md §3.2): the season's lines, GENERATED from circuit/script.json by
@@ -228,7 +217,7 @@
   /* Groups, so a caller can ask for a feature rather than a filename. */
   /* `words1` (the boot word tier) is in every group a word is read through: before P1.13 it was a boot script, so every
      door could count on it — now each door asks for it. Not in: cloud, audio, buzz (its own 328 words), voicetest,
-     advCode, trivtrain (icons). */
+     advCode. */
   var GROUP = {
     words1: ['words1'],
     words: ['words1', 'sents', 'words2', 'lore'],
@@ -251,24 +240,20 @@
     /* everything any volume of the in-app reader can render */
     reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
-    forge: ['words1', 'saga2', 'forgeCore', 'forgeData', 'forgeUI', 'wordband'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
-    quizhubs: ['words1', 'loreHub', 'saga2', 'wordband', 'ttIcons'],
+    quizhubs: ['words1', 'loreHub', 'saga2', 'wordband'],
     /* scrShared + scrGames: the screen that hosts it (viewGym's #gym-host, app3-games.js since the app3 split). gym.js's
        open() starts a round the moment the group is in and keys go to its DOM only while that DOM is on the page, so the
        engine must never land before its host — or a mode is "ready" on no screen and the first Enter is lost. */
     gym: ['words1', 'scrShared', 'scrGames', 'saga2', 'gym', 'sents', 'wordband', 'adv'],   // adv: Champ Dictation's hard list is ADV.pool()
     mockbee: ['words1', 'saga2', 'mockbee', 'wordband'],
     daily: ['words1', 'dailyBee', 'saga2', 'sents', 'words2', 'lore', 'wordband'],
-    buzz: ['dailyBuzz', 'saga2'],
     analogy: ['words1', 'anlData', 'anlUI', 'wordband'],   // saga2: the engine kit (SGUI.stage, SGUI.keys)
     placement: ['words1', 'placeData', 'placeUI'],
     curriculum: ['words1', 'trail', 'trailCode', 'concepts', 'objectives', 'gradeMap'],
     today: ['words1', 'todayUI', 'sents', 'coachRules', 'wordband'],   // the sentences it reads aloud, and the rulebook the miss panel's tip comes from
     voicetest: ['voiceLists'],
     advCode: ['adv'],   // the Advanced Pack's code alone: its doors behave as they did when it was a boot script
-    trivtrain: ['ttIcons'],
-    beeTrivia: ['words1', 'stv', 'ttIcons'],
     /* the app3 split's screens: each with the code it shares and the word tier its screens read (Me reads no word) */
     scrShared: ['words1', 'scrShared'],
     /* the Library (a concept's lock is its Atlas stop: SB_TRAIL_OPEN / TAUGHT), the Word Gym (a drill reports to its stop:
@@ -307,11 +292,11 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
   var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'quoteSeed', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
-    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'forgeData', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
+    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
   var state = {};          // name -> 'loading' | 'done'
   var waiters = {};        // name -> [cb]
@@ -367,10 +352,23 @@
      Timer + rAF together: the timer batches, the frame keeps the work off a
      layout the browser is already mid-way through. */
   var RENDER_WINDOW = 140;
+  /* A REDRAW NOBODY ASKED FOR WAITS FOR THE FINGER (25 Dec 2026). render() makes every button new, and a tap whose button was
+     replaced between finger down and finger up is thrown away (measured with a mouse in Chrome: lost every time; Safari is expected to
+     do the same) — so in the first seconds, while files land, a tap could do nothing. SB_PRESSED() says a press is on: from the press
+     until its click has been handled, or 300 ms after the finger is up when no click follows (a scroll), and never past
+     1.2 s, so a held finger does not stop the page. Guard: tests/press-kept.cjs. */
+  var pressAt = 0, upAt = 0;
+  function on(t, f) { try { window.addEventListener(t, f, { capture: t !== 'click', passive: true }); } catch (e) {} }
+  on('pointerdown', function () { pressAt = Date.now(); upAt = 0; });
+  on('pointerup', function () { upAt = Date.now(); });
+  on('pointercancel', function () { pressAt = 0; });
+  on('click', function () { pressAt = 0; });   // bubbling: after the app's own handler
+  window.SB_PRESSED = function () { var n = Date.now(); return !!pressAt && n - pressAt < 1200 && !(upAt && n - upAt > 300); };
   function softRender() {
     if (pendingRender) clearTimeout(pendingRender);
     pendingRender = setTimeout(function () {
       pendingRender = 0;
+      if (window.SB_PRESSED()) return softRender();
       requestAnimationFrame(function () {
         /* SB_RENDER_SOFT: this redraw is a file landing, not the child's doing — render() keeps the keyboard focus on
            the control it was on (app3, "a background redraw keeps the focus") */
@@ -565,7 +563,7 @@
          Atlas data that used to come first, FIRST, is not needed by a first screen since P1.13 step 3:
          see below). A screen
          that needs a file before then asks for it at its door with need(), as they all
-         already do (setNav, startTrain, openCoach, the reader, the Atlas…).
+         already do (setNav, startTrain, the reader, the Atlas…).
        · on a data-saver connection (Save-Data / navigator.connection.saveData) the queue
          never runs on its own at all: files arrive only when a screen asks for them.
      need() is unaffected — it loads what it is asked for, immediately, either way. */
@@ -594,9 +592,9 @@
      about it. Deferred scripts have all run by DOMContentLoaded, so `app` (a top-level
      const in app3.js — a bare name, not window.app) exists by then. A tap that arrives
      before the code does simply runs when it lands. */
-  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', dbgSaga: 'arcade', openLore: 'quizhubs', openHive: 'quizhubs',
+  var DOORS = { arcadePlay: 'arcade', arcadeMenu: 'arcade', openLore: 'quizhubs',
     /* P1.13: the screens whose code or data left the boot list wait for it at their door */
-    openVoiceTest: 'voicetest', openTrivTrain: 'trivtrain',
+    openVoiceTest: 'voicetest',
     openAdvanced: 'advCode', advJump: 'advCode', advGo: 'advCode', advConcept: 'advCode', arcAdvDict: 'advCode' };
   /* KICKS start a screen's data the moment its door is opened but do NOT hold the screen:
      it draws at once from what is in hand and redraws as each file lands (every load

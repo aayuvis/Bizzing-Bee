@@ -110,23 +110,6 @@ function iconSVG(name, size, sw){
   return (M[name] || M.grid)();
 }
 
-/* ---- Arcade logo: design-system tile — brand gradient, chunky joystick glyph
-   (same grammar as icons.js: 2.6 round strokes, honey-gold accent ball) ---- */
-function arcadeLogoSVG(size){ size=size||40;
-  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false" style="display:block">
-    <defs><linearGradient id="sbArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#5B3DD6"/></linearGradient></defs>
-    <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="url(#sbArc)"/>
-    <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
-    <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 33.5 a10 5.5 0 0 1 20 0" fill="rgba(255,255,255,.14)"/>
-      <path d="M14 33.5 h20"/>
-      <path d="M24 28.5 V17.5"/>
-    </g>
-    <circle cx="24" cy="14.2" r="4.6" fill="#FFC23D" stroke="#fff" stroke-width="1.6"/>
-    <circle cx="34.5" cy="22.5" r="2.4" fill="#fff" opacity=".9"/>
-    <circle cx="13.5" cy="20" r="1.5" fill="#fff" opacity=".55"/>
-  </svg>`; }
-
 /* ---- delight: sound effects (Web Audio, no files) + confetti ---- */
 let _actx=null;
 function audioCtx(){ try{ if(!_actx) _actx=new (window.AudioContext||window.webkitAudioContext)(); if(_actx.state==='suspended') _actx.resume(); return _actx; }catch(e){ return null; } }

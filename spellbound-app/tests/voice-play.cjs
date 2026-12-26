@@ -13,7 +13,7 @@
      6. a page opened straight on a word, no tap yet: the Hear button lights up, and a tap on it says the word;
      7. MOCK BEE with the list of recordings still on its way (a phone just after a release: 1.3 MB): the rival's word and the child's are their
         recordings, no tap near ("can't hear the words in mock bee": every word went to the device voice, which an iPhone keeps silent);
-     8. NO LAG ("word pronunciations are laggy"): with 0.7 s on every clip's way, the Gym's second and third word and Hive Mind's next sounds are
+     8. NO LAG ("word pronunciations are laggy"): with 0.7 s on every clip's way, the Gym's second and third word and Word Lore's next sounds are
         in memory before they are asked, and sound within 0.7 s of the word being on screen (fetched only then, the way alone is 0.7 s and the ask comes 0.2 s after the word);
      9. sw.js answers a player that asks for a piece of a clip with that piece (206), as an iPhone's player insists;
      10. nobody plays a word by a bare new Audio: only voicePlay and the four narrations named here.
@@ -81,10 +81,9 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
     await until(() => SB_GYM.peek().phase === 'answer', 5000);
     for (let k = 0; k < 3; k++) { const w = SB_GYM.peek().word, t0 = performance.now(), had = _vpMem.has(wordSrc(w)[0]); await until(() => __heard.some((h) => nameOf(h.n) === w), 6000); const h = __heard.find((h) => nameOf(h.n) === w); o.gym.push({ w, had, ms: h ? Math.round(h.at - t0) : -1 });
       await W(1800); if (k < 2) { const i = document.querySelector('.gym-in'); if (i) { i.value = w; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } await until(() => SB_GYM.peek().word !== w && SB_GYM.peek().phase === 'answer', 6000); } }
-    /* Hive Mind speaks its riddles, Word Lore its words */
-    app.openHive(); await until(() => window.SB_TRIVIA && state.nav === 'hive', 20000); await Promise.all([1, 2, 3, 4, 5].map((l) => new Promise((r) => SB_TRIVIA.need(l, r)))); SB_TRIVIA.questions = SB_TRIVIA.questions.filter((x) => x.clip);
-    for (const [name, open] of [['hive', () => app.openHive('classic')], ['lore', () => app.openLore('meanings')]]) {
-      open(); await until(() => state.qz && state.qz.hub === name && /^(intro|play)$/.test(state.qz.phase), 30000); if (state.qz.phase === 'intro') app.qzGo(); await until(() => state.qz.phase === 'play' && state.qz.qs && state.qz.qs.length, 15000);
+    /* Word Lore says its words (Hive Mind, which spoke its riddles, left the app on 25 Dec 2026) */
+    for (const [name, open] of [['lore', () => app.openLore('meanings')]]) {
+      open(); await until(() => state.qz && state.qz.hub === name && /^(intro|play)$/.test(state.qz.phase), 30000); await until(() => state.qz.phase === 'play' && state.qz.qs && state.qz.qs.length, 15000);
       const L = state.qz.qs.slice(0, 8).map((x) => (x.clip ? 'voice/' + x.clip : x.say ? (wordSrc(x.say) || [])[0] : null)), all = L.filter(Boolean), r = { n: all.length };      /* a question whose answer is the word says nothing */
       const said = (s) => __heard.find((h) => nameOf(h.n) === s.split('/').pop().replace('.mp3', '')), pick = async () => { const i0 = state.qz.i; app.qzPick(SB_QHUB._cur().ans); await until(() => state.qz.i !== i0, 6000); };
       while (state.qz.i < 6 && !L[state.qz.i]) await pick(); const s0 = L[state.qz.i]; await until(() => said(s0), 6000); r.first = !!said(s0); await until(() => all.every((s) => _vpMem.has(s)), 6000); r.kept = all.filter((s) => _vpMem.has(s)).length;
@@ -106,7 +105,7 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
   ok(d.last === 'saddle' && !d.tts.length, `three taps in a row: only the last word is left sounding (${d.last})`);
   ok(!mb.list && mb.mine && mb.mine.heard && mb.mine.ms < 1800 && !mb.mine.tts && (!mb.rival || mb.rival.heard), `Mock Bee before the list of recordings is in: its words are their recordings, and hers comes as her turn opens, not after the announcer's line about the speller before (${JSON.stringify(mb)})`);
   ok(q.gym.length === 3 && q.gym[1].had && q.gym[2].had && q.gym[1].ms >= 0 && q.gym[1].ms < 700 && q.gym[2].ms >= 0 && q.gym[2].ms < 700, `the Gym's next words are in memory before they are asked, and sound at once (${q.gym.map((x) => x.w + ' ' + x.ms + ' ms').join(' · ')})`);
-  for (const k of ['hive', 'lore']) ok(q[k].first && q[k].n >= 2 && q[k].kept === q[k].n && q[k].ms >= 0 && q[k].ms < 800, `${k === 'hive' ? "Hive Mind's riddles" : "Word Lore's words"}: the next ones are in memory before they are asked, and sound at once (${JSON.stringify(q[k])})`);
+  for (const k of ['lore']) ok(q[k].first && q[k].n >= 2 && q[k].kept === q[k].n && q[k].ms >= 0 && q[k].ms < 800, `Word Lore's words: the next ones are in memory before they are asked, and sound at once (${JSON.stringify(q[k])})`);
   ok(pc.whole[0] === 200 && pc.two[0] === 206 && pc.two[1] === 2 && pc.two[2] === `bytes 0-1/${pc.whole[1]}` && pc.rest[1] === pc.whole[1] - 100, `the offline worker answers a piece with that piece (${JSON.stringify(pc)})`);
   ok(!errs.length, 'no page error' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
   console.log(fails ? `\n${fails} FAILED` : '\nevery word asked is a word heard'); process.exit(fails ? 1 : 0);

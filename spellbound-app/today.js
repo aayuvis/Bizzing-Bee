@@ -45,8 +45,7 @@
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('.sb-content') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     let t = '', n; while ((n = tw.nextNode())) t += ' ' + n.nodeValue; return t; } catch (e) { return ''; } }
   function shownWords(c) { const t = Object.values(S).map((v) => (typeof v === 'function' ? v(1, N) : v));
-    try { if (typeof NAV_TABS === 'function') [true, false].forEach((p) => NAV_TABS(p).forEach((x) => t.push(x[1]))); } catch (e) {}
-    try { if (typeof SIMPLE_TABS !== 'undefined') SIMPLE_TABS.forEach((x) => t.push(x[1])); } catch (e) {}   /* Bee Simple's tabs (app3-simple.js) */
+    try { if (typeof SIMPLE_TABS !== 'undefined') SIMPLE_TABS.forEach((x) => t.push(x[1])); } catch (e) {}   /* the five tabs (app3-simple.js) */
     t.push('Bizzing Bee', (c && c.name) || '', shellText());
     return new Set(t.join(' ').toLowerCase().match(/[a-z]+/g) || []); }
   const plain = (w) => /^[a-z]{3,}$/.test(String(w && w.w || ''));
@@ -140,7 +139,7 @@
       <h4 class="td-fl">${ic('retry', 15)} To practise</h4>
       <div class="td-chips">${no.length ? no.map(chip).join('') : '<span class="td-none">Nothing — every word right first try.</span>'}</div>
       ${no.length ? '<p class="td-fs">They are on your revision list, and they come back first on a later day.</p>' : ''}
-      <div class="td-fbtns"><button class="bz-btn" data-act="goHome">${state.simple ? 'Today' : 'Home'}</button>${no.length ? '<button class="bz-btn out" data-act="openRevisions">Revise these</button>' : ''}</div></div>`; }
+      <div class="td-fbtns"><button class="bz-btn" data-act="goHome">Today</button>${no.length ? '<button class="bz-btn out" data-act="openRevisions">Revise these</button>' : ''}</div></div>`; }
   function view() { const c = kid(); if (!c) return ''; css();
     const T = rec(c) || build(c); fill(T);
     if (!T.ws.length) return `<div class="td-page">${pageHead("Today's ten", '', '', null, 'goHome', 'Home', null, ic('sun', 20))}<div class="sb-card td-card"><p>Today's words are still arriving — try again in a moment.</p><button class="bz-btn out" data-act="goHome">Home</button></div></div>`;
@@ -150,7 +149,7 @@
 
   /* keys: Enter checks or moves on, 1–3 the voice (no spelling holds a digit) */
   function onKey(e) { try {
-    if (state.nav !== 'today' || state.screen !== 'app' || state.settingsOpen || state.drawerOpen || state.pinDlg) return;
+    if (state.nav !== 'today' || state.screen !== 'app' || state.settingsOpen || state.pinDlg) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return; const T = rec(); if (!T || T.done) return;
     if (e.key === 'Enter') { const t = e.target; if (t && t.tagName === 'BUTTON' && !t.classList.contains('td-next')) return;   // a focused button's own Enter
       e.preventDefault(); if (T.st === 'ask') check(); else next(); return; }

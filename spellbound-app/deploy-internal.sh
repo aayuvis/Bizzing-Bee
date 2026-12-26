@@ -45,7 +45,7 @@ die(){ printf '\n\033[31mABORT: %s\033[0m\n' "$*" >&2; exit 1; }
 say "0. Syntax check"
 for f in app3.js saga2.js voice-review.js voice-words.js voice-cdn.js \
          supabase-sync.js supabase-auth.js boot-lazy.js family-shell.js store.js \
-         mockbee.js gym.js lore.js games-daily.js daily-buzz.js forge.js forge-core.js forge-data.js kid-safe.js trail.js; do
+         mockbee.js gym.js lore.js games-daily.js etym-src.js kid-safe.js trail.js; do
   [ -f "$SRC/$f" ] || continue
   node -c "$SRC/$f" >/dev/null || die "$f does not parse"
   echo "   ok  $f"
@@ -152,7 +152,7 @@ say "3. Copy build"
 tar -C "$SRC" \
     --exclude=./.git --exclude=./CNAME \
     --exclude=./voice/w --exclude=./voice/pipeline \
-    --exclude=./books --exclude=./backend.html --exclude=./forge-review --exclude=./analogy-review \
+    --exclude=./books --exclude=./backend.html --exclude=./analogy-review \
     --exclude='./*.sh' --exclude='./*.py' --exclude='./*.log' \
     --exclude=./tests --exclude=./tools --exclude=./qa --exclude=./pipeline \
     --exclude=./node_modules --exclude=./design-pack \
@@ -190,7 +190,7 @@ rm -f "$STG"/words-full.js "$STG"/words-hard.js
 rm -f "$STG"/voice/tq*.mp3
 
 # TREES THE SOURCE OWNS WHOLE ARE MIRRORED, NOT MERGED (road to 4.5, P1.12/P1.14). The copy above extracts over the
-# live branch and never deletes, so a file the source REPLACED stays on the site for good: the 111 JPEG plates that
+# live branch and never deletes, so a file the source REPLACED would stay on the site for good: the 111 JPEG plates that
 # became WebP (24.5 MB), a library chunk renamed by a re-cut. app-art/, words-full/ and reader-art/ are written only
 # by the source (tools/art/webp.py, tools/library-chunks.cjs, tools/art/reader-art.py), so whatever the source no longer has is removed from the deploy tree.
 # Step 6 still counts both trees against the source, so the mirror cannot quietly drop what the source does have.
@@ -230,6 +230,14 @@ node "$SRC/tools/minify.cjs" "$STG" || die "minifying the deploy copy failed"
 rm -rf "$STG/tests" "$STG/tools"
 [ ! -e "$STG/tests" ] && [ ! -e "$STG/tools" ] || die "tests/ or tools/ is still in the deploy tree"
 
+# ---------- 3d. nothing but the app, and what is in each file ----------
+# tools/site-tree.cjs holds the one rule for what is on the site: a page that left the app leaves the site with it, and review
+# notes and ledgers never get there. files.json (every file's fingerprint) lets a phone keep what a release did not change.
+# After minifying, because the fingerprint is of what is served; before the checks below, which read the finished tree.
+say "3d. Only the app's files"
+node "$SRC/tools/site-tree.cjs" tidy "$SRC" "$STG" || die "the deploy tree is not the app's files"
+node "$SRC/tools/site-tree.cjs" list "$STG" "$STAMP" || die "could not write files.json"
+
 # ---------- 4. the CNAME guard (inverted for this target) ----------
 say "4. CNAME"
 if [ -e "$STG/CNAME" ]; then
@@ -263,10 +271,9 @@ done < <(cat "$STG/index.html" "$STG/boot-lazy.js" 2>/dev/null \
 [ "$MISS" -eq 0 ] || die "$MISS referenced asset(s) missing from the deploy tree"
 echo "   all referenced assets present"
 # ART TREES SHIP WHOLE. The check above greps index.html and boot-lazy.js for literal
-# paths, and `app-art/spines/<slug>.png` is BUILT in app3.js from a table, so it saw
-# nothing when a stray `--exclude=./app-art/spines` dropped all 23 book spines out of
-# the copy. They went on being referenced with loading="eager" and no onerror, so the
-# Library's shelf shipped 23 broken images and nothing anywhere reported it. Count the
+# paths, and many are BUILT at run time from a table (the book spines of the old Library
+# were: a stray `--exclude` dropped all 23 out of the copy in Sep 2026, and the shelf
+# shipped 23 broken images with nothing anywhere reporting it). Count the
 # trees instead of grepping for the names. words-full/ is counted for the same reason: library.js builds
 # `words-full/<chunk>.js` from the index at run time, so no literal path names any chunk (P1.12).
 for d in app-art avatars words-full reader-art; do

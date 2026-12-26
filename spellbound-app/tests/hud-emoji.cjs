@@ -46,12 +46,7 @@ const GAMES = [
   ['Lore · Squares', () => app.openLore('squares'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('.qz-cell')],
   ['Lore · Clock', () => app.openLore('clock'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('#qz-time')],
   ['Lore · Origins', () => app.openLore('origins'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('.qz-card')],
-  ['Lore · Build a Word (tester: Word Forge\'s table is unsigned)', () => { state.tester = true; app.openLore('build'); }, () => state.qz && state.qz.mode === 'build' && state.qz.phase === 'play' && !!document.querySelector('.qzb-tile')],
-  ['Hive Mind hub', () => app.openHive(), () => !!document.querySelector('.sb-stage .sg-hub-tile')],
-  ['Hive · Classic', () => app.openHive('classic'), () => state.qz && state.qz.mode === 'classic' && !!document.querySelector('.qz-card')],
   ['Daily Bee', () => app.openDailyBee(), () => !!document.querySelector('#db-host .sb-stage')],
-  ['Daily Buzz', () => app.openDailyBuzz(), () => !!document.querySelector('[class^="dz-"],[class*=" dz-"]')],
-  ['Word Forge', () => app.openForge(), () => !!document.querySelector('#fg-host .sb-stage, #fg-host .fg-stage')],
   ['Mock Spelling Bee lobby', () => app.mbOpen(), () => !!document.querySelector('.sb-stage.mb-stage')],
   ['Mock Spelling Bee turn', () => app.mbStart(), () => state.mb && state.mb.view === 'stage' && !!document.querySelector('.sb-stage.mb-stage')],
   ['Bee Grand Prix', () => { app.setNav('games'); app.arcadePlay('beeGrandPrix', { fromMenu: true }); }, () => !!document.querySelector('.arc-play canvas')],
@@ -107,7 +102,7 @@ async function scan(pg) {
     await pg.evaluate(() => new Promise(r => SB_LAZY.need(['arcade', 'scrGames', 'quizhubs'], r)));
     /* ONLY=<regex> walks just the screens it names (a debugging aid for proving a break; the suite runs them all) */
     const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
-    for (const [name, open, ready] of GAMES.concat(BOARDS, [["the original layout's Play tab", () => { app.openOriginal(); app.setNav('games'); }, () => !!document.querySelector('[data-card]')]]).filter(([n]) => !only || only.test(n))) {
+    for (const [name, open, ready] of GAMES.concat(BOARDS).filter(([n]) => !only || only.test(n))) {
       await pg.evaluate(`(${open.toString()})()`).catch(e => errs.push(vp.n + ' ' + name + ': ' + e.message));
       const drawn = await W.until(pg, ready, null, 40000);
       ok(drawn, `${vp.n} · ${name}: the screen opened`);
