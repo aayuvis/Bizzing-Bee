@@ -152,12 +152,12 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
   await ctx.close();
 
   /* ---- 8. (audit v4) an address to a gated tool meets the same lock as a tap on its tile ----
-     #/quotes, #/vocab, #/typing, #/ipatrain (and #/trivtrain, a page that left the app on 25 Dec 2026) went through setNav and drew the page
+     #/vocab, #/typing, #/ipatrain (and #/trivtrain, a page that left the app on 25 Dec 2026) went through setNav and drew the page
      for a free child, skipping the plan lock and the PIN in front of the plan sheet; #/adv drew
      the Advanced Pack's sales page with no PIN. Each now goes through the opener its tile taps. */
   {
     ({ ctx, pg } = await open(b, URL, errs));
-    const GATED = { quotes: 'quotes', vocab: 'vocab', typing: 'typing', ipatrain: 'ipatrain', adv: 'adv' };
+    const GATED = { vocab: 'vocab', typing: 'typing', ipatrain: 'ipatrain', adv: 'adv' };
     const look = () => pg.evaluate(() => ({ nav: state.nav, pin: !!state.pinDlg, tiers: !!state.showTiers, closer: !!document.querySelector('[data-act="closeTiers"],[data-act="closePaywall"]') }));
     const calm = () => pg.evaluate(() => { state.pinDlg = null; state.showTiers = false; state.showPaywall = false; state._planOk = false; app.setNav('home'); });
     for (const tier of ['free', 'regional']) {
@@ -169,6 +169,9 @@ const where = pg => pg.evaluate(() => typeof state === 'undefined' ? { url: loca
         if (tier === 'free' || route === 'adv') ok(r.nav !== nav && r.pin && !r.closer, `${tier}: #/${route} meets the lock its tile meets — the PIN, and no ${nav} screen and no plan sheet under it (${JSON.stringify(r)})`);
         else ok(r.nav === nav && !r.pin, `${tier}: #/${route} opens its screen (${r.nav})`);
       }
+      /* the Quotes & Poems page left on 26 Dec 2026: its address opens Explore, for every plan, with no lock over it */
+      await calm(); await pg.waitForTimeout(150); await pg.evaluate(() => { location.hash = '#/quotes'; }); await pg.waitForTimeout(700); const q = await look();
+      ok(q.nav !== 'quotes' && !q.pin && !q.tiers && await pg.evaluate(() => state.sTab === 'explore' && !!document.querySelector('.sbs-tile')), `${tier}: #/quotes, a page that left, opens Explore (${JSON.stringify(q)})`);
     }
     await ctx.close();
   }

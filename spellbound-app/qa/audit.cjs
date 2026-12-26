@@ -39,7 +39,7 @@ const BASE = process.env.BASE || 'http://localhost:8991/index.html';
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const NAVS = ['simple','concepts','mylists','swipe','themes','figurative',
-  'vocab','quotes','ipatrain','trail','typing','builder','leveltest','traps','revisions',
+  'vocab','ipatrain','trail','typing','builder','leveltest','traps','revisions',
   'evolution','collection','finder','gym','daily','mockbee','shop','progress',
   'parent','journeys','teacher','homework','help','beeband','coachdesk','voicetest','evofeedback','debug'];
 const ENGINES = ['honeycombRun','beeGrandPrix','typeBlaster'];

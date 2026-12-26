@@ -6,7 +6,7 @@
    the volume's mascot keeps you company. Content is NOT duplicated — 19 of the
    24 volumes render straight from the app's own data (SB_CONCEPTS,
    SB_ADV_CONCEPTS, SB_SOUTHASIA), and the rest load their authored chapter
-   files (SB_EPONYMS / SB_ULTRA / SB_POEMS / SB_FIG / SB_QUOTES) lazily.
+   files (SB_EPONYMS / SB_ULTRA / SB_POEMS / SB_FIG / SB_CHAMPION) lazily.
    Its pictures (covers, chapter openers, poem plates) ship in reader-art/ (tools/art/reader-art.py); a missing cover just hides.
    `app` and the app3 helpers (esc, escA, say, flash, set, save, active,
    iconSVG, addCoins, advOn, devOn, nkey) are bare lexical globals — same
@@ -46,12 +46,13 @@
     'book-18': { n: 18, art: 'b20', t: "The Champion's Mind", tag: 'Getting words in, and getting them back fast', a: '#7C5CFF', av: 'encore', world: 'library', kind: 'ultra', half: 'mind', adv: true },
     'book-19': { n: 19, art: 'b21', t: "The Champion's Method", tag: 'Origin first, then the microphone', a: '#C8901B', av: 'goldlegend', world: 'warfield', kind: 'ultra', half: 'method', adv: true },
     'book-similes': { art: 'b17', t: 'As Busy as a Bee', tag: 'Every simile we know, and the idiom hall of fame', a: '#3DA85C', av: 'popcorn', world: 'meadow', kind: 'similes' },
-    'book-champion': { art: 'b18', t: 'Say It Like a Champion', tag: 'Lines worth keeping — and what they mean for spellers', a: '#7C3F9E', av: 'melody', world: 'stage', kind: 'quotes' },
+    'book-champion': { art: 'b18', t: 'Say It Like a Champion', tag: 'A hundred true lines, who said them, and a word from each', a: '#7C3F9E', av: 'melody', world: 'stage', kind: 'quotes' },
     'book-lines': { art: 'bl', t: 'Lines Worth Keeping', tag: 'Poems, speeches and sonnets, printed whole', a: '#2E6FA8', av: 'melody', world: 'night', kind: 'poems' },
     'book-quiz': { art: 'bq', t: 'The Long Quiz', tag: 'Fifty rounds of general and speciality questions', a: '#C24E2E', av: 'jester', world: 'stage', kind: 'quizbook' }
   };
-  const QUOTE_CH = [['perseverance', 'Keep Going', 'For the round after the round you almost lost.'], ['courage', 'Be Brave', 'For the walk to the microphone.'], ['hardwork', 'Do the Work', 'For the days the list looks too long.'], ['believe', 'Back Yourself', 'For the voice that says you can’t.'], ['dreams', 'Dream Big', 'For the trophy you can already see.'], ['curiosity', 'Stay Curious', 'For the words you haven’t met yet.'], ['learning', 'Love Learning', 'For every list that made you better.'], ['imagination', 'Imagine It', 'For seeing the word before you spell it.'], ['creativity', 'Make Things', 'For building your own way to remember.'], ['kindness', 'Be Kind', 'For the speller who just went out.'], ['friendship', 'Bring Friends', 'For the people cheering in row three.'], ['humor', 'Laugh a Little', 'For when the nerves need popping.']];
 
+  /* a volume's accent as TEXT: mixed with the page's own ink, so honey reads on white and plum on dusk (13px labels were 1.6:1) */
+  const ink = (v) => `color-mix(in srgb,${v.a} 42%,var(--text))`;
   const artOf = (slug) => VOLS[slug].art || ('b' + String(VOLS[slug].n).padStart(2, '0'));
   /* the same gate the Concepts library uses: the Advanced Pack (or testing unlock) */
   const locked = v => { if (!v.adv) return false;
@@ -86,8 +87,7 @@
       if (F.similes) parts(F.similes.filter(x => x.kid !== false), 'The similes', 'as ___ as a ___ — pictures that stuck');
       if (F.idioms) { const id = F.idioms.filter(x => x.kid !== false).sort((a, b2) => (b2.freq || 0) - (a.freq || 0)).slice(0, 288);
         parts(id, 'The idiom hall of fame', 'phrases that stopped meaning their words'); } }
-    else if (v.kind === 'quotes') { const Q = window.SB_QUOTES || [];
-      QUOTE_CH.forEach(([c, t, sub]) => { const qs = Q.filter(q => q && q.c === c); if (qs.length) out.push({ title: t, sub, quotes: qs.slice(0, 24) }); }); }
+    else if (v.kind === 'quotes') (window.SB_CHAMPION || []).forEach(c => out.push({ title: c.t, sub: c.sub, quotes: c.quotes, words: c.quotes.map(q => ({ w: q.w, d: q.d, s: '', p: q.p, h: '', o: '' })) }));
     return out;
   }
 
@@ -98,12 +98,19 @@
 
   /* ---- actions ---- */
   /* the shelf: every volume that reads in the app, by its cover. The Long Quiz is a pencil-and-paper book, so it is not here. */
-  app2.readerShelf = () => { set({ nav: 'reader', screen: 'app', readerBook: null, readerShelf: 1, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null });
+  app2.readerShelf = () => { set({ nav: 'reader', screen: 'app', readerFrom: null, readerBook: null, readerShelf: 1, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null });
     try { const sc = document.scrollingElement; if (sc) sc.scrollTop = 0; } catch (e) {} };
   app2.readerPick = slug => app2.readerOpen(slug, 1);
+  /* ONE PAGE, FROM A WORD'S CARD (famous.js "Read more"): the piece is found by its chapter's key and its place in it, and the way back
+     is the screen and the card the child came from, until they walk out of the page themselves. */
+  app2.readerAt = (slug, key, i, word) => { const v = VOLS[slug]; if (!v || v.kind !== 'poems') return; const ks = Object.keys(window.SB_POEMS || {}).filter(k => SB_POEMS[k] && SB_POEMS[k].pieces), c = ks.indexOf(key);
+    if (c < 0 || !SB_POEMS[key].pieces[i]) return; const from = { nav: state.nav, sTab: state.sTab, wordCard: state.wordCard || null, deckOpen: state.deckOpen || false, word: word || '' };
+    app2.readerOpen(slug); set({ readerCh: c, readerPg: i + 1, readerFrom: from, deckOpen: false }); try { window.scrollTo(0, 0); } catch (e) {} };
+  app2.readerReturn = () => { const f = state.readerFrom; if (!f) { app2.readerBack(); return; }
+    set({ nav: f.nav, sTab: f.sTab, wordCard: f.wordCard, deckOpen: f.deckOpen, readerFrom: null, readerBook: null, readerCh: null, readerPg: 0 }); };
   app2.readerOpen = (slug, shelf) => { if (!VOLS[slug]) return;
-    set({ nav: 'reader', screen: 'app', readerShelf: shelf === 1 ? 1 : 0, readerBook: slug, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null }); };
-  app2.readerCh = i => set({ readerCh: i === '' || i == null ? null : +i, readerPg: 0, readerQuiz: null });
+    set({ nav: 'reader', screen: 'app', readerFrom: null, readerShelf: shelf === 1 ? 1 : 0, readerBook: slug, readerCh: null, readerPg: 0, readerQuiz: null, wordCard: null }); };
+  app2.readerCh = i => set({ readerCh: i === '' || i == null ? null : +i, readerPg: 0, readerQuiz: null, readerFrom: null });
   /* page turns: one spread on screen at a time — Next past the last spread is Done */
   app2.readerPg = d => { const S = spreadsOf(chapters(state.readerBook)[state.readerCh]); const n = S.length;
     let p = state.readerPg || 0;
@@ -113,6 +120,7 @@
     set({ readerPg: p, readerQuiz: null });
     try { const sc = document.scrollingElement; if (sc) sc.scrollTop = 0; } catch (e) {} };
   app2.readerBack = () => { if (state.readerQuiz) { set({ readerQuiz: null }); return; }
+    if (state.readerFrom) { app2.readerReturn(); return; }
     if (state.readerCh != null) { set({ readerCh: null }); return; }
     if (state.readerBook && state.readerShelf) { app2.readerShelf(); return; }   // back to the shelf it was picked from
     set({ nav: 'explore', readerBook: null, readerShelf: 0 }); };
@@ -126,9 +134,12 @@
     const t2 = e.target; if (t2 && (t2.tagName === 'INPUT' || t2.tagName === 'TEXTAREA')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); app2.readerPg('next'); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); app2.readerPg('prev'); }
+    else if (e.key === 'Escape' && state.readerFrom && !e.defaultPrevented) { e.preventDefault(); app2.readerReturn(); }   /* a page opened from a word's card: back to the card */
   } catch (_) {} });
+  /* a hard word under a piece: its card, from the library's record or, for a word the library does not hold, the book's own meaning */
   app2.readerSayHard = w => { try { say(String(w)); } catch (e) {}
-    try { const idx = (typeof wordIndex === 'function' && wordIndex()) || {}; const rec = idx[nkey(String(w))];
+    try { const idx = (typeof wordIndex === 'function' && wordIndex()) || {}; let rec = idx[nkey(String(w))] || (typeof wordDB === 'function' && wordDB().get(nkey(String(w))));
+      if (!rec) { const ch = chapters(state.readerBook)[state.readerCh], p = ch && ch.pieces && ch.pieces[(state.readerPg || 0) - 1]; rec = p && (p.hard || []).find(x => x.w === w); }
       if (rec) { set({ wordCard: wNorm(rec) }); } } catch (e) {} };
   app2.readerNote = v => { notes()[nKey()] = String(v == null ? '' : v).slice(0, 2000); save(); };
   app2.readerDone = () => { const k = state.readerBook; const r = readSet(); r[k] = r[k] || {};
@@ -247,7 +258,7 @@
     const S = [{ k: 'open' }];
     if (ch.pieces) ch.pieces.forEach(p => S.push({ k: 'piece', p }));
     else if (ch.figs) { const F = ch.figs.slice(0, 72); for (let i = 0; i < F.length; i += 6) S.push({ k: 'figs', list: F.slice(i, i + 6) }); }
-    else if (ch.quotes) { for (let i = 0; i < ch.quotes.length; i += 6) S.push({ k: 'quotes', list: ch.quotes.slice(i, i + 6) }); }
+    else if (ch.quotes) { for (let i = 0; i < ch.quotes.length; i += 2) S.push({ k: 'quotes', from: i, list: ch.quotes.slice(i, i + 2) }); S.push({ k: 'words', from: 0, list: ch.words }); }
     else {
       (ch.cards || []).forEach(c2 => S.push({ k: 'card', c: c2 }));
       if (ch.method) S.push({ k: 'method' });
@@ -258,11 +269,11 @@
     return S;
   }
   function spreadBody(v, ch, sp, slug, i) {
-    const H = (t) => `<div style="font-family:var(--display);font-weight:800;font-size:19px;line-height:1.2;margin-bottom:10px;color:${v.a}">${esc(t)}</div>`;
+    const H = (t) => `<div style="font-family:var(--display);font-weight:800;font-size:19px;line-height:1.2;margin-bottom:10px;color:${ink(v)}">${esc(t)}</div>`;
     if (sp.k === 'open') return `
       <div style="display:flex;align-items:flex-start;gap:14px">
         <div style="min-width:0;flex:1">
-          ${ch.sub ? `<div style="font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:${v.a};margin-bottom:6px">${esc(ch.sub)}</div>` : ''}
+          ${ch.sub ? `<div style="font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:${ink(v)};margin-bottom:6px">${esc(ch.sub)}</div>` : ''}
           <div style="font-family:var(--display);font-weight:800;font-size:clamp(21px,4vw,26px);line-height:1.15;text-wrap:balance">${esc(ch.title)}</div>
         </div>${mascot(v, 62)}</div>
       ${ch.prose ? `<p style="font-size:15.5px;line-height:1.7;margin:14px 0 0">${esc(ch.prose)}</p>` : ''}
@@ -284,15 +295,19 @@
       <div style="font-size:12px;color:var(--muted);font-weight:700;margin:3px 0 12px">${esc(p.a || '')}${p.src ? ' · ' + esc(p.src) : ''}${p.y ? ' · ' + esc(p.y) : ''}</div>
       <div style="font-family:var(--display);font-size:15px;line-height:1.85;white-space:pre-wrap;border-left:3px solid ${v.a};padding-left:14px">${(p.lines || []).map(esc).join('\n')}</div>
       ${p.note ? `<div style="margin-top:12px;padding:11px 13px;border-radius:11px;background:var(--surface2);font-size:12.5px;line-height:1.6;color:var(--muted)">${esc(p.note)}</div>` : ''}
-      ${(p.hard && p.hard.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${p.hard.map(w => `<button data-act="readerSayHard" data-arg="${escA(w)}" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:var(--chip);color:var(--accent);font-family:var(--mono);font-weight:800;font-size:12.5px">🔊 ${esc(w)}</button>`).join('')}</div>` : ''}`; }
+      ${(p.hard && p.hard.length) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${p.hard.map(x => `<button data-act="readerSayHard" data-arg="${escA(x.w)}" title="${escA(x.def || '')}" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 14px;border-radius:999px;background:var(--chip);color:var(--accent);font-family:var(--mono);font-weight:800;font-size:14px">${iconSVG('volume', 15)} ${esc(x.w)}</button>`).join('')}</div>` : ''}`; }
     if (sp.k === 'figs') return sp.list.map(x => `<div style="padding:11px 0;border-bottom:1px solid var(--line)">
-        <button data-act="say" data-arg="${escA(x.p)}" style="font-family:var(--display);font-weight:800;font-size:16px;color:${v.a};text-align:left">🔊 ${esc(x.p)}</button>
+        <button data-act="say" data-arg="${escA(x.p)}" style="font-family:var(--display);font-weight:800;font-size:16px;color:${ink(v)};text-align:left">🔊 ${esc(x.p)}</button>
         <div style="font-size:13.5px;line-height:1.55;margin-top:3px">${esc(x.m)}</div>
         ${x.os ? `<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px">${esc(x.os)}</div>` : ''}
       </div>`).join('');
-    if (sp.k === 'quotes') return sp.list.map(q => `<div style="padding:12px 0;border-bottom:1px solid var(--line)">
-        <div style="font-family:var(--display);font-size:15.5px;line-height:1.6">“${esc(q.q)}”</div>
-        <div style="font-size:12.5px;font-weight:800;color:${v.a};margin-top:5px">— ${esc(q.a)}${q.who ? `<span style="color:var(--muted);font-weight:600"> · ${esc(q.who)}</span>` : ''}</div>
+    /* a line, who said it, where it stands in print, what it means, and the one word of it to learn */
+    if (sp.k === 'quotes') return sp.list.map((q, k) => `<div data-line="${escA(q.w)}" style="padding:${k ? 18 : 2}px 0 ${k ? 2 : 18}px;${k ? 'border-top:1px solid var(--line)' : ''}">
+        <div style="font-family:var(--display);font-size:18px;line-height:1.5;white-space:pre-line">“${esc(q.q).replace(/ \/ /g, '\n')}”</div>
+        <div style="font-size:14px;font-weight:800;color:var(--text);margin-top:9px">${esc(q.a)}<span style="display:block;color:var(--muted);font-weight:600;font-size:13px;line-height:1.45">${esc(q.who)}</span></div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:3px">${esc(q.at)}, ${q.y}</div>
+        <p style="font-size:14.5px;line-height:1.6;margin:10px 0 0">${esc(q.m)}</p>
+        <button data-act="readerWord" data-arg="${sp.from + k}" style="display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-top:10px;padding:7px 15px;border-radius:999px;background:var(--chip);color:var(--accent);font-weight:800;font-size:15px">${iconSVG('volume', 16)} ${esc(q.w)}</button>
       </div>`).join('');
     // notes
     const note = notes()[slug + ':' + i] || '';
@@ -311,7 +326,7 @@
     const plate = sp.k === 'open' ? chArt(slug, i) : sp.k === 'piece' ? ppArt(sp.p.t) : sp.k === 'notes' ? dvArt(slug) : null;
     return `<div style="max-width:680px;margin:0 auto;animation:sb-rise .3s ease both">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-        <button data-act="readerCh" data-arg="" style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--muted)">← ${esc(v.t)}</button>
+        ${state.readerFrom ? `<button data-act="readerReturn" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:800;font-size:14px;color:var(--accent)">← Back to ${state.readerFrom.word ? '“' + esc(state.readerFrom.word) + '”' : 'your word'}</button>` : `<button data-act="readerCh" data-arg="" style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--muted)">← ${esc(v.t)}</button>`}
         <span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--muted)">Chapter ${i + 1} of ${chs.length}</span></div>
       ${/* the SAME card the practice deck wears — holo border, glow, glimmer, and the
             d-pad edge rails: ‹ page · page ›, ↑ back to the contents. The reader must
@@ -324,7 +339,7 @@
         <button data-act="readerPg" data-arg="prev" ${p <= 0 ? 'disabled' : ''} title="Previous page (← key)" aria-label="Previous page" style="position:absolute;left:0;top:30px;bottom:0;width:32px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) ${p > 0 ? '20' : '7'}%,transparent),transparent);color:${p > 0 ? 'var(--accent)' : 'var(--muted)'};${p > 0 ? '' : 'opacity:.45'}"><span style="font-size:15px;font-weight:900">‹</span><span style="font-size:9px;font-weight:800;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em">PAGE</span></button>
         <button data-act="readerPg" data-arg="next" title="Next page (→ key)" aria-label="Next page" style="position:absolute;right:0;top:30px;bottom:0;width:32px;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;background:linear-gradient(270deg,color-mix(in srgb,var(--good) 22%,transparent),transparent);color:var(--good)"><span style="font-size:15px;font-weight:900">›</span><span style="font-size:9px;font-weight:800;writing-mode:vertical-rl;letter-spacing:.08em">${last ? 'DONE' : 'PAGE'}</span></button>
         <div style="position:relative;z-index:2;padding:clamp(16px,3.5vw,24px) clamp(38px,6vw,46px) 54px">
-          ${sp.k !== 'open' ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)"><span style="color:${v.a}">${esc(wordsClampT(ch.title, 38))}</span>${pgLabel ? `<span>· ${pgLabel}</span>` : ''}</div>` : ''}
+          ${sp.k !== 'open' ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)"><span style="color:${ink(v)}">${esc(wordsClampT(ch.title, 38))}</span>${pgLabel ? `<span>· ${pgLabel}</span>` : ''}</div>` : ''}
           ${spreadBody(v, ch, sp, slug, i)}
         </div></div>
       <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px">
@@ -341,6 +356,7 @@
 
   window.SB_READER = {
     open: slug => app2.readerOpen(slug),
+    at: (slug, key, i, word) => app2.readerAt(slug, key, i, word),
     shelf: () => app2.readerShelf(),
     vols: VOLS,
     view: () => { const slug = state.readerBook;

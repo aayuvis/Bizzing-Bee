@@ -77,7 +77,7 @@ for (const m of vApp.matchAll(/S\.nav==='([a-z0-9]+)'(?:&&[^)]*)?\)\s*content\s*
 }
 const reach = (roots) => { const seen = new Set(); const st = [...roots]; while (st.length) { const k = st.pop(); if (seen.has(k) || !nodes.has(k)) continue; seen.add(k); for (const r of nodes.get(k).refs) st.push(r); } return seen; };
 /* names other shipped files read by bare name: they must stay reachable without a load */
-const others = fs.readdirSync(APP).filter((f) => /\.js$/.test(f) && f !== 'app3.js' && !/^(words-|voice-|trivia-q|trivia-words|concepts-data|concept-scripts|adv-concepts|figurative|lessons-data|nsf-|scripps-data|sounds-data|southasia|trail-data|trail-map|story-data|word-|quotes-lib|analogy-data|forge-data|wordband-data|grade-map-data|placement-data)/.test(f));
+const others = fs.readdirSync(APP).filter((f) => /\.js$/.test(f) && f !== 'app3.js' && !/^(words-|voice-|trivia-q|trivia-words|concepts-data|concept-scripts|adv-concepts|figurative|lessons-data|nsf-|scripps-data|sounds-data|southasia|trail-data|trail-map|story-data|word-|famous-lines|champion-lines|analogy-data|forge-data|wordband-data|grade-map-data|placement-data)/.test(f));
 const ext = new Map();
 for (const f of others) { const t = fs.readFileSync(path.join(APP, f), 'utf8');
   for (const k of top) { if (k.length < 4) continue; const re = new RegExp('(^|[^.\\w$])' + k.replace(/\$/g, '\\$') + '\\b'); if (re.test(t)) { if (!ext.has(k)) ext.set(k, []); ext.get(k).push(f); } } }

@@ -77,7 +77,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
   ok(!bad1.length, `every lazy screen opens from a cold Today by its nav — the hive loader, then the screen (${good1.length}: ${good1.join(' ')})` + (bad1.length ? ' — ' + bad1.slice(0, 5).join(' | ') : ''));
 
   /* 2 — by its address */
-  const ROUTES = { '#/practice': ['mylists'], '#/vocab': ['vocab'], '#/quotes': ['quotes'], '#/typing': ['typing'], '#/ipatrain': ['ipatrain'], '#/trivtrain': ['lore'],
+  const ROUTES = { '#/practice': ['mylists'], '#/vocab': ['vocab'], '#/quotes': ['explore', 'simple'], '#/typing': ['typing'], '#/ipatrain': ['ipatrain'], '#/trivtrain': ['lore'],
     '#/progress': ['progress'], '#/shop': ['shop'], '#/hive/avatars': ['shop'], '#/hive/badges': ['collection'], '#/play': ['simple'], '#/library': ['simple'], '#/homework/words': ['homework'] };
   const bad2 = [];
   for (const [hash, navs] of Object.entries(ROUTES)) {
@@ -127,7 +127,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
        run in four). */
     const { ctx, pg } = await cold(srv.url + 'index.html');
     /* the big data, by file: the word shards, etymology, senses, synonyms, the voice index (boot-lazy HEAVY) */
-    const BIG = /\/(words-data(-2|-s)?|words-lore|word-alternates|word-synonyms|voice-words|quotes-lib|figurative-data|lessons-data|adv-concepts-data|concepts-data)\.js/;
+    const BIG = /\/(words-data(-2|-s)?|words-lore|word-alternates|word-synonyms|voice-words|famous-lines|champion-lines|figurative-data|lessons-data|adv-concepts-data|concepts-data)\.js/;
     const live = new Set(); let max = 0, total = 0, big = 0;
     pg.on('request', (r) => { if (r.resourceType() === 'script') { total++; if (BIG.test(r.url())) { live.add(r); big++; max = Math.max(max, live.size); } } });
     const end = (r) => live.delete(r); pg.on('requestfinished', end); pg.on('requestfailed', end);

@@ -1,5 +1,5 @@
 "use strict";
-/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, Quotes, the Word Finder; the word-card, quote-word, deck, full-list and trivia-list pop-ups.
+/* app3-library.js — the Library: Explore, the List Builder, Vocabulary, Word Journeys, Theme Journeys, Concepts, Figurative, the IPA trainer, Typing, the Word Finder; the word-card, deck, full-list and trivia-list pop-ups.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrLib`, its group carries app3-shared.js and the boot word tier) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -37,6 +37,7 @@ function fullLooking(q){ if(Array.isArray(window.SB_FULL)) return false; q=nkey(
   if(!window.SB_LIB) return !!(window.SB_LAZY&&SB_LAZY.state('library')==='loading');
   return SB_LIB.looking(q); }
 function viewWordCardPop(){ const w=state.wordCard; if(!w) return '';
+  const woh=(()=>{ try{ const h=wordOfHour(); return !!h&&nkey(h.w)===nkey(w.w); }catch(e){ return false; } })();   /* the card opens from a book and a famous line too */
   const pr=pronFor(w.w)||{p:w.p||'',sy:w.sy||'',ps:w.ps||'',o:w.o||''};
   const OLAB={Latin:'Latin',Greek:'Greek',French:'French',Spanish:'Spanish',Italian:'Italian',German:'German',Arabic:'Arabic',Japanese:'Japanese','Old English':'Old English',Norse:'Old Norse',Hindi:'Hindi/Sanskrit'};
   const tag=(t)=>`<span style="font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--chip);padding:3px 9px;border-radius:999px">${esc(t)}</span>`;
@@ -46,13 +47,13 @@ function viewWordCardPop(){ const w=state.wordCard; if(!w) return '';
   const sent=w.s?`<div style="margin-top:12px;text-align:left;background:var(--surface2);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:var(--text)"><span style="font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px">In a sentence</span>${esc(w.s)}</div>`:'';
   return `<div style="position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:22px;background:rgba(20,12,4,.5)" data-act="wordCardClose">
     <div data-act="noop" style="background:var(--paper,#fff);border-radius:20px;max-width:380px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 20px 60px rgba(20,10,30,.5);animation:sb-pop .35s cubic-bezier(.2,1.5,.4,1) both;max-height:88vh;overflow:auto">
-      <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--treasure-deep,#8A5B00);margin-bottom:8px">${iconSVG('history',14,2.4)} Word of the hour</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:var(--treasure-deep,#8A5B00);margin-bottom:8px">${woh?iconSVG('history',14,2.4)+' Word of the hour':iconSVG('book',14,2.4)+' Word card'}</div>
       <div style="font-family:var(--display);font-weight:800;${hwStyle(w.w,30)};margin-bottom:${respell?'3px':'6px'}">${esc(w.w)}</div>
       ${respell}${syl}
       <button data-act="wordCardSay" data-arg="${escA(w.w)}" style="margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:12px;color:var(--muted)">${iconSVG('volume',14)} Say it</button>
       ${chips}${etymSrcHTML(w.w)}
       <div style="font-size:15px;color:var(--text);line-height:1.5;font-weight:500;text-align:left">${esc(w.d||'')}</div>
-      ${sent}
+      ${sent}${famHTML(w.w)}
       <div style="display:flex;gap:8px;margin-top:18px">
         <button data-act="wohPractise" data-arg="${escA(w.w)}" style="flex:1;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">Practise this word →</button>
         <button data-act="wordCardClose" style="padding:12px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:14px">Close</button>
@@ -99,7 +100,7 @@ function setDeckCard(w,i,open){
       ${w.d?`<div style="font-size:14px;color:var(--text);line-height:1.5;margin-top:11px">${esc(w.d)}</div>`:''}
       ${w.s?`<div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:9px"><b style="color:var(--text)">Sentence.</b> ${esc(w.s)}</div>`:''}
       ${(w.r||w.h)?`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12.5px;color:var(--text);line-height:1.5;margin-top:10px;background:var(--chip);border-radius:10px;padding:8px 11px"><span style="color:var(--accent);margin-top:1px;flex-shrink:0">${iconSVG('bulb',14)}</span><span>${esc(w.r||w.h)}</span></div>`:''}
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">${p?chip('/ '+esc(p)+' /',1):''}${ipa?chip(esc(ipa),1):''}${ps?chip(esc(ps)):''}${o?chip(esc(o)+' origin'):''}</div>${etymSrcHTML(w.w)}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">${p?chip('/ '+esc(p)+' /',1):''}${ipa?chip(esc(ipa),1):''}${ps?chip(esc(ps)):''}${o?chip(esc(o)+' origin'):''}</div>${etymSrcHTML(w.w)}${famHTML(w.w)}
       <button data-act="deckGo" data-arg="${i}" style="margin-top:13px;width:100%;padding:10px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px">${iconSVG('arrow',15)} Go to this card</button>
     </div>`:''}
   </div>`; }
@@ -108,7 +109,7 @@ function viewSetDeck(){
   const op=state.deckCards||{}; const allOpen=ws.length&&ws.every((x,i)=>op[i]);
   const label=state.sessionLabel||'This set';
   return `<div style="position:fixed;inset:0;z-index:132;display:flex;flex-direction:column;background:rgba(20,12,4,.55)" data-act="deckClose">
-    <div data-act="noop" style="background:var(--bg);margin:auto;width:min(560px,100%);max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 60px rgba(20,10,30,.4);animation:sb-pop .3s cubic-bezier(.2,1.4,.4,1) both">
+    <div data-act="noop" style="background:var(--bg1,var(--bg2));margin:auto;width:min(560px,100%);max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 60px rgba(20,10,30,.4);animation:sb-pop .3s cubic-bezier(.2,1.4,.4,1) both">
       <div style="display:flex;align-items:center;gap:10px;padding:15px 16px 12px;border-bottom:1px solid var(--line);flex-shrink:0">
         <div style="flex:1;min-width:0">
           <div style="font-family:var(--display);font-weight:800;font-size:17px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(label)}</div>
@@ -549,6 +550,7 @@ function viewVocab(){ const S=state; const c=active();
         ${syShow(w.sy,w.w)?`<div style="font-size:12px;color:var(--muted);margin-bottom:10px">${esc(w.sy)}</div>`:''}
         ${flip?back:`<div style="color:var(--muted);font-weight:700;font-size:13px;margin-top:22px">Tap to reveal the meaning ▾</div>`}
       </button>
+      ${flip?famHTML(w.w):''}
       <div class="voc-nav" style="display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px">
         <button data-act="vocNav" data-arg="-1" style="padding:12px 20px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px;${i===0?'opacity:.4':''}">← Back</button>
         <button data-act="vocSayWord" style="height:44px;padding:0 14px;border-radius:12px;background:var(--chip);color:var(--accent);display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px">${iconSVG('volume',17)} Hear it</button>
@@ -594,123 +596,6 @@ function viewVocab(){ const S=state; const c=active();
           ${cats.map(cat=>deckBtn('list:'+cat.key,'📋 '+esc(cat.label), fmtN(cat.n)+' words with meanings')).join('')}
         </div></div>`; })()}</div>`;
 }
-/* ---- Quotes: kid-friendly quotations from famous people (SB_QUOTES) ---- */
-/* Labels are words; each carries an icon from the family SVG set (never an emoji — standard §9). */
-const QUOTE_CAT_LABEL={ courage:'Courage', kindness:'Kindness', perseverance:'Never give up',
-  learning:'Learning', dreams:'Dreams', friendship:'Friendship', honesty:'Honesty',
-  curiosity:'Curiosity', teamwork:'Teamwork', imagination:'Imagination', gratitude:'Gratitude',
-  leadership:'Leadership', happiness:'Happiness', hardwork:'Hard work', believe:'Believe in yourself',
-  creativity:'Creativity', nature:'Nature', change:'Making a difference', wisdom:'Wisdom',
-  humor:'Fun & humor', science:'Science', sports:'Sports', reading:'Reading & words',
-  poetry:'Poems & plays' };
-const QUOTE_CAT_IC={ courage:'shield', kindness:'heart', perseverance:'steps', learning:'book', dreams:'star', friendship:'users',
-  honesty:'check', curiosity:'search', teamwork:'hive', imagination:'palette', gratitude:'heart', leadership:'crown', happiness:'sun',
-  hardwork:'pencil', believe:'star', creativity:'bulb', nature:'sprout', change:'retry', wisdom:'bulb', humor:'spark', science:'bolt',
-  sports:'trophy', reading:'book', poetry:'quote' };
-function quoteCatLabel(k){ return QUOTE_CAT_LABEL[k]||(String(k||'').charAt(0).toUpperCase()+String(k||'').slice(1)); }
-function quoteCatChip(k){ return (QUOTE_CAT_IC[k]?iconSVG(QUOTE_CAT_IC[k],14,2.3)+' ':'')+esc(quoteCatLabel(k)); }
-function quoteCats(){ const all=(window.SB_QUOTES||[]); const seen={}; const ord=Object.keys(QUOTE_CAT_LABEL);
-  all.forEach(x=>{ if(x.c) seen[x.c]=1; }); const inData=ord.filter(k=>seen[k]); Object.keys(seen).forEach(k=>{ if(inData.indexOf(k)<0) inData.push(k); }); return inData; }
-/* WORDS IN QUOTES (road to 4.5, P3.21 — rubric H6: the Quotes tool earns its place in a spelling app). Each quote leads
-   with ONE notable word in it and that word's origin, both from the library: the quote's own highlighted word (its
-   `hard` list, written for children) when the library holds it with an origin, else the longest word of five letters or
-   more in the quote that the library holds with an origin. The origin is the library record's own `o` (its language)
-   and, once words-lore.js has landed, its etymology line (`r`) — nothing typed here. The quotes' attributions carry no
-   printed source (tests/data-lint.cjs UNSOURCED_MAX holds that count, and it only falls); nothing here adds or invents
-   one. A quote whose words the library has no origin for shows without the panel. The index is cut from the BOOT word
-   tier (SB_TIER1_N records), so a quote's word never changes under a child when the second shard lands, and it is the
-   same on every device. Guard: tests/quote-words.cjs. */
-let _qWordIx=null, _qWordOf=new WeakMap();
-function quoteWordIx(){ if(_qWordIx) return _qWordIx; if(!wordsIn()||!window.SB_DATA||!SB_DATA.nsf) return null;
-  const n=window.SB_TIER1_N||SB_DATA.nsf.length, m=new Map();
-  for(let i=0;i<n&&i<SB_DATA.nsf.length;i++){ const r=SB_DATA.nsf[i]; if(r&&r.w&&r.o&&!m.has(nkey(r.w))) m.set(nkey(r.w),r); }
-  return (_qWordIx=m); }
-function quoteWord(x){ if(!x) return null; if(_qWordOf.has(x)) return _qWordOf.get(x); const m=quoteWordIx(); if(!m) return null;
-  let r=null;
-  for(const h of (x.hard||[])){ const w=typeof h==='string'?h:(h&&h.w); r=w?m.get(nkey(w))||null:null; if(r) break; }
-  if(!r){ const seen=new Set();
-    for(const w of String(x.q||'').match(/[A-Za-z]{5,}/g)||[]){ const k=nkey(w); if(seen.has(k)) continue; seen.add(k); const c=m.get(k);
-      if(c&&(!r||c.w.length>r.w.length||(c.w.length===r.w.length&&c.w<r.w))) r=c; } }
-  _qWordOf.set(x,r); return r; }
-// render a quote's text, highlighting its "hard" words as tappable chips that open a word card.
-function renderQuoteHTML(x){ let html=esc(x.q).replace(/\n/g,'<br>');
-  const qw=quoteWord(x); const hard=(x.hard||[]).concat(qw&&!(x.hard||[]).some(h=>nkey(typeof h==='string'?h:h&&h.w)===nkey(qw.w))?[{w:qw.w,d:qw.d||''}]:[]);
-  const map={}; state._qHard=map;
-  hard.forEach(h=>{ const w=(typeof h==='string')?h:h.w; const d=(typeof h==='string')?'':(h.d||''); if(!w) return; const key=w.toLowerCase(); map[key]={w:w,d:d};
-    // wrap the first whole-word match (case-insensitive) that isn't already inside a chip
-    const re=new RegExp('(^|[^A-Za-z<])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','i');
-    html=html.replace(re,(m,pre,word)=>pre+'<button data-act="qWord" data-arg="'+escA(key)+'" class="q-hard">'+esc(word)+'</button>'); });
-  return html; }
-function viewQuotesWordPop(){ const wp=state.qWord; if(!wp) return '';
-  const pr=pronFor(wp.w); const OLAB={Latin:'Latin',Greek:'Greek',French:'French',Spanish:'Spanish',Italian:'Italian',German:'German',Arabic:'Arabic',Japanese:'Japanese','Old English':'Old English',Norse:'Old Norse',Hindi:'Hindi/Sanskrit'};
-  const respell=pr&&pr.p?`<div style="font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:800;letter-spacing:.02em;margin-bottom:2px">/ ${esc(pr.p)} /</div>`:'';
-  const syl=pr&&syShow(pr.sy,wp.w)?`<div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px">${esc(pr.sy)}</div>`:(respell?'<div style="margin-bottom:8px"></div>':'');
-  const tag=(t)=>`<span style="font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--chip);padding:3px 9px;border-radius:999px">${esc(t)}</span>`;
-  const chips=pr?`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px">${pr.ps?tag(pr.ps):''}${pr.o?tag((OLAB[pr.o]||pr.o)+' origin'):''}</div>`:'';
-  return `<div style="position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:22px;background:rgba(20,12,4,.5)" data-act="qWordClose">
-    <div data-act="noop" style="background:var(--paper,#fff);border-radius:20px;max-width:360px;width:100%;padding:24px 22px;text-align:center;box-shadow:0 20px 60px rgba(20,10,30,.5);animation:sb-pop .35s cubic-bezier(.2,1.5,.4,1) both">
-      <div style="display:inline-flex;width:52px;height:52px;border-radius:14px;background:var(--chip);color:var(--accent);align-items:center;justify-content:center;margin-bottom:8px">${iconSVG('book',26)}</div>
-      <div style="font-family:var(--display);font-weight:800;font-size:26px;margin-bottom:${respell?'2px':'6px'}">${esc(wp.w)}</div>
-      ${respell}${syl}
-      <button data-act="qWordSay" data-arg="${escA(wp.w)}" style="margin-bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:12px;color:var(--muted)">${iconSVG('volume',14)} Say it</button>
-      ${chips}
-      <div style="font-size:15px;color:var(--text);line-height:1.5;font-weight:500">${esc(wp.d||'A tricky word — say it aloud and try to spell it!')}</div>
-      <button data-act="qWordClose" style="margin-top:18px;width:100%;padding:12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">Got it ✓</button>
-    </div></div>`; }
-function viewQuotes(){ const c=active(); const S=state; const all=(window.SB_QUOTES||[]);
-  /* the boot file holds 135 of them: draw nothing until the library is in, or the page counts
-     135 and then 5,189 a second later (audit v4 H2) */
-  if(SB_COUNT.quotes()==null){ lazyNeed('quotes'); return `<div style="max-width:640px;margin:0 auto">${pageHead('Quotes','famous people')}${beeEmpty('sleepy','The quote library is still loading — check back in a moment!')}</div>`; }
-  if(!all.length) return `<div style="max-width:640px;margin:0 auto">${pageHead('Quotes','famous people')}${beeEmpty('sleepy','The quote library is still loading — check back in a moment!')}</div>`;
-  const L=quoteList(); const total=L.length; let i=Math.min(Math.max(S.qi||0,0),Math.max(0,total-1));
-  const x=L[i]||all[0]; const favs=(c.quoteFavs)||{}; const isFav=!!favs[(x.q||'').slice(0,60)];
-  const catList=quoteCats(); const favN=all.filter(q=>favs[(q.q||'').slice(0,60)]).length;
-  const chip=(key,label,on)=>`<button data-act="qSetCat" data-arg="${escA(key)}" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap;padding:7px 13px;border-radius:999px;font-weight:800;font-size:12.5px;border:1px solid ${on?'transparent':'var(--line)'};${on?'background:var(--accent);color:#fff':'background:var(--surface2);color:var(--muted)'}">${label}</button>`;
-  const chips=`<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch">
-    ${chip('all','All',!S.qCat)}${favN?chip('__fav',iconSVG('heart',14,2.3)+' Favorites · '+favN,S.qCat==='__fav'):''}${catList.map(k=>chip(k,quoteCatChip(k),S.qCat===k)).join('')}</div>`;
-  const qlen=(x.q||'').length; const isLong=/\n/.test(x.q||'')||qlen>240;
-  const qsize=isLong?(qlen>600?'15px':'17px'):(qlen>170?'22px':qlen>110?'26px':qlen>60?'31px':'36px');
-  const qHTML=renderQuoteHTML(x); const meaning=x.m||x.meaning||'';
-  /* the word this quote is shown through, and where it comes from (P3.21) — the etymology line arrives with words-lore */
-  const qw=quoteWord(x); if(qw&&!qw.r&&!state._qLoreAsked){ state._qLoreAsked=1; lazyNeed('lore',()=>{ try{ if(state.nav==='quotes') render(); }catch(e){} }); }
-  const qwLore=qw?(qw.r||((window.SB_LORE&&SB_LORE[nkey(qw.w)])||[])[0]||''):'';
-  const qwPanel=qw?`<div class="q-word" data-qword="${escA(qw.w)}"><span class="q-word-k">A word from this quote</span>
-      <button data-act="qWord" data-arg="${escA(nkey(qw.w))}" class="q-word-w">${esc(qw.w)}</button>
-      <span class="q-word-o"><b>${esc(qw.o)}</b>${qwLore?' · '+esc(qwLore):''}</span></div>`:'';
-  const body = total? `
-    <div data-swipe="quotes" class="q-parchment" style="touch-action:pan-y pinch-zoom;position:relative;max-width:640px;margin:0 auto;overflow:hidden;padding:clamp(26px,5vw,40px) clamp(22px,5vw,38px);${isLong?'':'text-align:center;min-height:min(52vh,400px);display:flex;flex-direction:column;justify-content:center'}">
-      <div style="position:absolute;top:12px;left:16px;font-family:var(--display);font-size:64px;line-height:1;color:rgba(200,150,30,.26);pointer-events:none">“</div>
-      <div style="position:absolute;top:13px;right:16px;display:flex;gap:8px;z-index:2">
-        <button data-act="qSpeak" title="Read aloud" aria-label="Read aloud" style="width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:var(--edge)">${iconSVG('volume',18)}</button>
-        ${meaning?`<button data-act="qMeaning" title="What does it mean?" aria-label="Meaning" style="width:38px;height:38px;border-radius:50%;background:${S.qMeaningOpen?'#F0B429':'#fff'};color:${S.qMeaningOpen?'#5a3d00':'#B67B00'};border:1px solid ${S.qMeaningOpen?'transparent':'#EBD79A'};display:grid;place-items:center;font-size:18px;box-shadow:var(--edge)">💡</button>`:''}
-        <button data-act="qFav" title="Save to favorites" aria-label="Favorite" style="width:38px;height:38px;border-radius:50%;background:${isFav?'#FF4D8D':'#fff'};color:${isFav?'#fff':'#C4453C'};border:1px solid ${isFav?'transparent':'#EBD79A'};display:grid;place-items:center;font-size:18px;box-shadow:var(--edge)">${iconSVG('heart',18,2.4)}</button>
-      </div>
-      ${qwPanel}
-      <div style="position:relative;z-index:1;margin-top:10px;${isLong?'max-height:min(52vh,440px);overflow:auto;text-align:left':''}">
-        <div style="font-family:${isLong?'var(--ui)':'var(--display)'};font-weight:${isLong?'500':'800'};font-size:${qsize};line-height:${isLong?'1.7':'1.28'};color:#2A2410;overflow-wrap:anywhere;white-space:pre-line">${qHTML}</div>
-        <div style="margin-top:18px;font-family:var(--ui);font-weight:800;font-size:16px;color:#8A5B00">— ${esc(x.a)}</div>
-        ${x.who?`<div style="margin-top:3px;font-size:12.5px;color:#8a7a4a;font-weight:600">${esc(x.who)}</div>`:''}
-        ${x.c?`<div style="margin-top:12px"><span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(200,150,30,.16);color:#8A5B00;font-weight:800;font-size:11.5px">${quoteCatLabel(x.c)}</span></div>`:''}
-        ${(meaning&&S.qMeaningOpen)?`<div style="margin-top:16px;text-align:left;background:rgba(255,255,255,.6);border:1px solid #EBD79A;border-radius:14px;padding:13px 15px;animation:sb-rise .25s ease both">
-          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8A5B00;margin-bottom:5px">💡 What it means</div>
-          <div style="font-size:14px;line-height:1.55;color:#3A3320;font-weight:500">${esc(meaning)}</div></div>`
-          :meaning?`<div style="margin-top:14px;font-size:12px;color:#8a7a4a;font-weight:700">💡 Tap the lightbulb for what it means</div>`:''}
-        ${(x.hard&&x.hard.length)?`<div style="margin-top:10px;font-size:11.5px;color:#8a7a4a;font-weight:700">👆 Tap a <span class="q-hard" style="pointer-events:none">highlighted</span> word to see its card</div>`:''}
-      </div>
-    </div>
-    <div style="max-width:600px;margin:14px auto 0;display:flex;align-items:center;gap:10px">
-      <button data-act="qNav" data-arg="-1" style="padding:12px 18px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px">←</button>
-      <button data-act="qShuffle" style="flex:1;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px">${iconSVG('retry',16,2.3)} Surprise me</button>
-      <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:74px;text-align:center">${fmtN(i+1)} / ${fmtN(total)}</span>
-      <button data-act="qNav" data-arg="1" style="padding:12px 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;box-shadow:var(--edge)">→</button>
-    </div>
-    <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px">Swipe or use ← → keys · tap ❤ to keep your favorites</div>`
-   : beeEmpty('sleepy','No quotes here yet — try another category or your favorites.');
-  return `<div style="animation:sb-rise .35s ease both;max-width:760px;margin:0 auto">
-    ${pageHead('Quotes',countTxt('quotes')+' from famous people','A word from each quote, and where that word comes from.')}
-    ${chips}
-    ${body}
-  </div>`; }
 function viewIpaTrain(){ const S=state; const it=S.it; const pool=ipaPool();
   const tab=(m,label)=>`<button data-act="itMode" data-arg="${m}" style="padding:9px 15px;border-radius:999px;font-weight:800;font-size:13px;${(it?it.mode:'learn')===m?'background:var(--accent);color:#fff;box-shadow:var(--edge)':'background:var(--surface2);color:var(--text);border:1px solid var(--line)'}">${label}</button>`;
   const head=pageHead('The Sound Alphabet','read IPA like a champion','Study lists write pronunciations in phonetic symbols. Learn what each one says, then drill with real bee words — every one spoken by the real voice.');
@@ -1799,12 +1684,6 @@ Object.assign(app, {
   figPage:(n)=>{ set({figPage:+n}); try{window.scrollTo(0,0);}catch(e){} },
   figSay:(t)=>say(t),
   figTab:(k)=>set({figTab:k}),
-  qShuffle:()=>{ const L=quoteList(); if(!L.length) return; let i=state.qi||0; if(L.length>1){ while(i===(state.qi||0)) i=Math.floor(Math.random()*L.length); } set({qi:i}); markQuoteSeen(); if(state.readAloud) app.qSpeak(); },
-  qSetCat:(cat)=>{ set({qCat:cat==='all'?null:cat, qi:0}); if(state.readAloud) setTimeout(app.qSpeak,150); },
-  qFav:()=>{ const L=quoteList(); const x=L[state.qi||0]; if(!x) return; const c=active(); c.quoteFavs=c.quoteFavs||{}; const k=(x.q||'').slice(0,60); if(c.quoteFavs[k]) delete c.quoteFavs[k]; else { c.quoteFavs[k]=1; try{sfx('coin');}catch(e){} } save(); render(); },
-  qWord:(key)=>{ const m=(state._qHard||{})[String(key).toLowerCase()]; if(m){ set({qWord:m}); try{ say(m.w); }catch(e){} } },
-  qWordSay:(w)=>{ try{ say(w); }catch(e){} },
-  qWordClose:()=>set({qWord:null}),
   wordCardSay:(w)=>{ try{ say(w); }catch(e){} },
   wordCardClose:()=>set({wordCard:null}),
   deckClose:()=>set({deckOpen:false}),
@@ -1819,7 +1698,6 @@ Object.assign(app, {
      shows the same list the flashcard walks, so the index is the same index. */
   deckGo:(i)=>set({deckOpen:false,cardIdx:Math.max(0,+i||0),cardDone:false,coachCardView:true}),
   wohPractise:(word)=>{ set({wordCard:null}); try{ app.reviseOne(word); }catch(e){ flash('Could not open practice'); } },
-  qMeaning:()=>set({qMeaningOpen:!state.qMeaningOpen}),
   vocSayWord:()=>{ const w=(state.vocWords||[])[state.vocIdx||0]; if(w) say(w.w); },
   vocSayCard:()=>{ const w=(state.vocWords||[])[state.vocIdx||0]; if(w){ if(!state.vocFlip) state.vocFlip=true; say(w.w+'. '+(w.d||'')); render(); } },
   /* ---- the vocabulary check and its gate ---- */

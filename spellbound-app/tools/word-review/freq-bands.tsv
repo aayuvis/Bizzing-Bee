@@ -6,6 +6,11 @@
 #   verdict: FREQ take the frequency band · SET a band the reader chose (the frequency over- or understates the card sense)
 #            KEEP the band was right (a name, a brand, another sense) · NAME the word is a name (left for the names pass)
 #   band: what the served record carries. Applied by tools/word-review/apply-bands.cjs; held by tests/band-rules.cjs.
+#   f "-": the word was not flagged (its band is within two of its frequency band) and is here only because its card was rewritten.
+Chihuahua	FREQ	7	4	4	served capitalised; breed named for Mexican state
+Clydesdale	FREQ	8	5	5	served capitalised; breed named for Clyde valley
+Machiavellian	KEEP	8	5	8	adult political register; capitalised eponym
+Seychelles	NAME	7	4	7	island nation Seychelles
 aah	KEEP	3	5	3	interjection common in children's books
 aal	SET	4	6	8	obscure dye shrub; abbreviations inflate f
 aba	SET	5	3	8	ABA acronyms inflate f; fabric obscure
@@ -379,7 +384,6 @@ chestnut	FREQ	5	3	3
 chi	KEEP	4	2	4	Greek letter, Chicago nickname inflate f
 chia	FREQ	7	4	4	
 chickpea	SET	8	5	4	food children eat
-Chihuahua	FREQ	7	4	4	served capitalised; breed named for Mexican state
 childhood	KEEP	3	1	3	adults write it more than kids
 childlike	FREQ	7	4	4	
 chile	NAME	4	2	4	country Chile; pepper usually spelt chilli
@@ -429,7 +433,6 @@ clergyman	KEEP	6	4	6	older adult literature word
 clique	SET	6	4	5	middle-school word kids meet around twelve
 clot	FREQ	2	4	4	
 clubhouse	FREQ	6	3	3	
-Clydesdale	FREQ	8	5	5	served capitalised; breed named for Clyde valley
 clypeus	KEEP	9	7	9	specialist entomology term
 coastline	FREQ	5	3	3	
 cobblestone	SET	7	5	3	Minecraft block kids know well
@@ -498,6 +501,7 @@ connoisseur	SET	8	4	6	adult word; children rarely meet
 conscientious	SET	8	4	5	formal word; school reports use it
 conscious	SET	7	2	3	adult prose inflates slightly
 consciously	FREQ	6	3	3	
+consecrate	KEEP	7	-	7	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 consequence	FREQ	6	2	2	
 consequently	SET	5	2	3	formal connector; adult prose inflates
 conservative	KEEP	3	1	3	adult politics vocabulary
@@ -555,6 +559,7 @@ countryside	FREQ	7	2	2
 coupe	KEEP	5	3	5	car sales prose inflates f
 courageous	FREQ	7	3	3	
 courageously	SET	8	5	4	children's-book adverb
+courser	KEEP	6	-	6	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 courteous	FREQ	8	4	4	
 courthouse	FREQ	6	3	3	
 couture	KEEP	6	3	6	fashion-industry term; children rarely meet
@@ -641,6 +646,7 @@ disproportionately	SET	6	3	5	news/academic prose inflates
 disqualification	FREQ	7	4	4	
 dissatisfaction	SET	6	3	4	formal; survey/business text inflates
 disseminate	SET	7	4	6	academic/policy verb
+dissolve	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 distillate	KEEP	8	6	8	technical chemistry term
 distinguish	SET	5	2	3	formal; adult prose inflates
 distinguishable	FREQ	8	4	4	
@@ -689,6 +695,7 @@ electrolytes	FREQ	7	4	4
 electromechanical	KEEP	8	5	8	engineering term; children never meet
 elegy	SET	3	5	7	high-school poetry term
 elver	FREQ	6	8	8	
+emaciated	KEEP	5	5	5	card rewritten as the adjective children read (cards.tsv)
 embarrassment	FREQ	4	2	2	
 embolus	FREQ	5	7	7	
 embouchure	FREQ	9	6	6	
@@ -819,6 +826,7 @@ foursquare	KEEP	8	5	8	the app inflates the count
 franchise	SET	5	2	4	business/film-franchise text inflates
 freestyle	SET	6	2	3	sports/music text inflates
 fret	FREQ	2	4	4	
+fritter	KEEP	6	-	6	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 frivolous	FREQ	7	4	4	
 frond	FREQ	4	6	6	
 frown	KEEP	2	4	2	kids know frown from early reading
@@ -940,6 +948,7 @@ hotdog	KEEP	3	5	3	card rewritten (cards.tsv): the food; often two words
 housekeeper	FREQ	5	3	3	
 housemate	FREQ	7	4	4	
 housewife	SET	6	3	4	TV titles inflate; children know it
+huddle	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 hullabaloo	SET	3	6	4	common in children's books
 humorous	FREQ	6	3	3	
 hurricane	FREQ	4	2	2	
@@ -979,6 +988,7 @@ immaculate	SET	6	3	4	Immaculate Conception/church text inflates
 imp	SET	2	4	3	fantasy-book creature kids meet around ten
 imperative	FREQ	5	3	3	
 imperious	SET	8	5	6	literary word; rare for children
+impertinent	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 impervious	SET	8	4	5	formal/technical register
 impetuous	SET	8	5	6	literary word; rare for children
 impressive	SET	4	1	2	common, but adult prose inflates
@@ -1005,6 +1015,8 @@ indigenous	SET	5	2	3	school/news word
 indispensable	SET	6	3	5	formal word; adult prose inflates
 individually	SET	5	2	3	instructions/business text inflates
 industrious	FREQ	8	5	5	
+infatuate	KEEP	8	-	8	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
+infatuated	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 infectious	SET	7	2	3	medical news inflates
 infrastructure	SET	4	1	5	policy/tech prose inflates
 ingenious	SET	8	3	4	adult prose inflates slightly
@@ -1129,6 +1141,7 @@ leukemia	SET	7	3	5	medical news prose inflates it
 leukocyte	SET	9	6	8	biology and medical texts only
 libellous	SET	9	6	8	legal register, rare for children
 libretto	SET	8	5	7	opera term, adult arts prose
+licit	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 lien	SET	2	4	7	legal term; French lien, finance inflate
 lieutenant	SET	6	1	4	military and news prose inflates it
 lieutenants	FREQ	8	4	4	
@@ -1154,6 +1167,7 @@ lugubrious	SET	9	6	8	adult literary register
 lunchtime	SET	6	3	2	children say it daily
 lupin	SET	3	5	7	f inflated by Remus Lupin, Arsene Lupin
 luscious	FREQ	8	4	4	
+lute	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 lyceum	KEEP	8	5	8	theatre and school names inflate it
 lychee	FREQ	8	6	6	
 lymphocyte	KEEP	8	5	8	medical literature only
@@ -1161,7 +1175,6 @@ lyre	FREQ	7	5	5
 macaque	FREQ	7	5	5	
 macaw	KEEP	4	6	4	zoo and animal-book bird children know
 machete	FREQ	6	4	4	
-Machiavellian	KEEP	8	5	8	adult political register; capitalised eponym
 machine	FREQ	3	1	1	
 macho	KEEP	6	4	6	adult register; children meet it later
 mademoiselle	SET	8	4	6	French title; fiction inflates it
@@ -1333,6 +1346,7 @@ objective	KEEP	3	1	3	academic and business text inflate f
 oblique	FREQ	6	4	4	card rewritten (cards.tsv): slanting, as in oblique angle
 oblivious	FREQ	8	3	3	
 obsequious	SET	9	6	8	adult literary register
+obstinate	KEEP	6	5	6	card rewritten as the adjective children read (cards.tsv)
 obtainable	SET	7	4	5	formal adult prose inflates it
 obvious	FREQ	5	1	1	
 obviously	FREQ	4	1	1	
@@ -1686,6 +1700,7 @@ rubella	SET	8	5	7	medical prose; children rarely meet
 rumen	SET	4	6	8	cow-stomach term; f includes the name Rumen
 rung	SET	2	4	5	f mostly past participle of ring
 rusk	SET	3	5	4	Indian chai rusk, British baby rusk
+rutted	KEEP	6	-	6	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 saccharine	SET	8	5	7	adult literary register
 sacrilegious	SET	9	5	7	adult register, children rarely meet
 sacrum	SET	4	6	8	anatomy term; children rarely meet
@@ -1698,6 +1713,7 @@ sapphire	FREQ	5	3	3
 sarcastically	FREQ	7	4	4	
 sarsaparilla	FREQ	9	6	6	
 sash	FREQ	2	4	4	card rewritten (cards.tsv): band worn across the body
+satchel	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 satellite	FREQ	5	2	2	
 satellites	FREQ	5	2	2	
 saudade	FREQ	4	7	7	
@@ -1758,7 +1774,6 @@ serf	KEEP	4	6	4	medieval history lessons; children meet it
 serious	FREQ	5	1	1	
 seriousness	FREQ	7	3	3	
 settle	SET	4	1	2	everyday word; card showed the bench sense (card rewritten: cards.tsv)
-Seychelles	NAME	7	4	7	island nation Seychelles
 shim	SET	3	5	7	carpentry term; f has surname, software sense
 shrew	SET	3	5	4	nature books and Redwall; children meet it
 shrub	FREQ	2	4	4	
@@ -2042,6 +2057,7 @@ vacuous	SET	8	5	7	adult literary register
 valentine	FREQ	4	2	2	
 validate	KEEP	5	3	5	adult and software text inflate f
 valuable	SET	3	1	2	adjective known early; noun sense rarer
+vamped	KEEP	5	-	5	card rewritten (cards.tsv); within two bands of its frequency, so the band stands
 vanilla	FREQ	6	2	2	
 various	SET	5	1	2	formal prose inflates it
 vega	SET	5	3	9	f is Las Vegas, star Vega, surname
@@ -2125,5 +2141,3 @@ zephyr	SET	3	5	7	literary word; f has brand and name uses
 zigzag	KEEP	3	5	3	zigzag lines; children meet it early
 zit	KEEP	4	6	4	slang children and teens use a lot
 zucchini	SET	7	4	3	children meet it at meals
-emaciated	KEEP	5	5	5	card rewritten as the adjective children read (cards.tsv)
-obstinate	KEEP	6	5	6	card rewritten as the adjective children read (cards.tsv)

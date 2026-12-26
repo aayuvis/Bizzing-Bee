@@ -71,7 +71,8 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
       ['meadow', 'The Meadow', 'Word Atlas region', s => s.nav === 'trail' && s.view === 'act' && s.act === 'meadow'],
       ['roman forum', 'The Roman Forum', 'Word Atlas region', s => s.nav === 'trail' && s.view === 'act' && s.act === 'forum'],
       ['grand prix', 'Bee Grand Prix', 'Game', s => s.arcade],
-      ['quotes', 'Quotes & Poems', 'Library', s => s.nav !== 'quotes' && (s.pin || s.tiers)],   // a free child: the plan lock + PIN, as the tile does
+      ['alphabet', 'The Sound Alphabet', 'Library', s => s.nav !== 'ipatrain' && (s.pin || s.tiers)],   // a free child: the plan lock + PIN, as the tile does
+      ['quotes', 'Famous quotes: Say It Like a Champion', 'Book', s => s.nav !== 'reader' && (s.pin || s.tiers)],   // the Quotes & Poems page left (26 Dec 2026): the word finds the two books
     ];
     for (const [q, title, kind, landed] of CASES) {
       await reset('free');
@@ -88,19 +89,22 @@ const SNAP = () => ({ nav: state.nav, view: state.trailView || null, act: state.
 
     // a plan that includes the tool: the same pick opens it
     await reset('regional');
-    { const rows = await type('quotes'); await pick(rows, 'Quotes & Poems'); const s = await pg.evaluate(SNAP);
-      ok(s.nav === 'quotes' && !s.pin, `${vp.n}: with the plan, Quotes & Poems opens — nav=${s.nav}`); }
+    { const rows = await type('alphabet'); await pick(rows, 'The Sound Alphabet'); const s = await pg.evaluate(SNAP);
+      ok(s.nav === 'ipatrain' && !s.pin, `${vp.n}: with the plan, The Sound Alphabet opens — nav=${s.nav}`); }
+    await reset('regional');
+    { const rows = await type('poems'); await pick(rows, 'Famous poems and speeches: Lines Worth Keeping'); const s = await pg.evaluate(SNAP);
+      ok(s.nav === 'reader' && !s.pin, `${vp.n}: with the plan, "poems" opens Lines Worth Keeping — nav=${s.nav}`); }
 
     // the same as the Library tile's tap, for the free child
     await reset('free');
     await pg.evaluate(() => app.simpleTab('explore')); await pg.waitForTimeout(300);
-    await pg.evaluate(() => { const t = [...document.querySelectorAll('.sbs-tile')].find(e => /Quotes/.test(e.textContent)); t.click(); });
+    await pg.evaluate(() => { const t = [...document.querySelectorAll('.sbs-tile')].find(e => /Sound Alphabet/.test(e.textContent)); t.click(); });
     await pg.waitForTimeout(500);
     const tapS = await pg.evaluate(SNAP);
     await reset('free');
-    { const rows = await type('quotes'); await pick(rows, 'Quotes & Poems'); }
+    { const rows = await type('alphabet'); await pick(rows, 'The Sound Alphabet'); }
     const srchS = await pg.evaluate(SNAP);
-    ok((tapS.nav === 'quotes') === (srchS.nav === 'quotes') && srchS.pin === tapS.pin && srchS.tiers === tapS.tiers,
+    ok((tapS.nav === 'ipatrain') === (srchS.nav === 'ipatrain') && srchS.pin === tapS.pin && srchS.tiers === tapS.tiers,
       `${vp.n}: the free child's search pick and tile tap meet the same lock — tile ${JSON.stringify({ pin: tapS.pin, tiers: tapS.tiers })}, search ${JSON.stringify({ pin: srchS.pin, tiers: srchS.tiers })}`);
 
     // a stop past the frontier stays shut

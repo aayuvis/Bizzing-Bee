@@ -40,6 +40,29 @@ handlers. App lives in this folder; open `index.html` to run.
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
 
+## Famous lines stand on their words' cards (26 Dec 2026, stamp 20261226b) — READ FIRST
+Owner: "I would remove the quote and poems segment but use them in reference to the words … tryst — there can be a link to the poem tryst with destiny — explore how famous people used
+this word". The Quotes & Poems page and its 5,188 lines with no source are GONE (`quotes.js`, `quotes-lib.js`, `tools/quotes/`, nav `quotes`; `#/quotes` opens Explore). A section below that
+speaks of the Quotes tool, `quote-words`, `quote-credits`, `UNSOURCED_MAX` or the quote of the hour is HISTORY. The code as it was: commit `2b8cebfbf` (stamp 20261226a).
+- **561 lines on 725 words**, each a line somebody famous wrote or said, checked word for word against its source. The ledger is **`tools/famous/lines.tsv`** (words · line · source · who · work ·
+  year · kind · piece · note; `ledger.cjs` reads it) → `node tools/famous/build.cjs` → `famous-lines.js`. **Never write a line, a name or a year from memory, and never edit the built file.** A new line
+  owes a source text: `node tools/famous/check.cjs <folder of source texts>` finds every line in its own (they are not in the repo). One line a word; at most 200 letters; right for ages 8 to 15.
+- **`famous.js` draws them** (`window.SB_FAM`; boot-lazy group `famous`); the doors are app3's `famHTML(word)` and `famOne(results)`: the word popup, the list's cards, a study card once it is
+  turned, the Word Finder and drill card, the coach's card, the end of Today's ten and of a walk. **NEVER ON A SCREEN THAT ASKS THE WORD**: the line prints it. `tests/famous-cards.cjs` counts the
+  doors, so a new one fails until somebody has asked that question.
+- **"Read more"** opens the page of Lines Worth Keeping that prints the piece (`SB_READER.at(book, chapter, place, word)`; the way back, by button or Esc, is the card). Only for a child whose plan has
+  the books; anyone else sees the line alone: no lock, no price. A piece is named `chapter.place` in the ledger.
+- **Every other swipe round holds one** (`swLine`): of a word she has spelled before any, near her own step, none again until sixty others were shown (`c.swipe.fam`).
+- **Say It Like a Champion** (the in-app book) reads `champion-lines.js`, from **`tools/famous/champion.tsv`** (`champion.cjs`): a hundred lines, ten chapters, each with who, where it stands, the year, what
+  it means and a word from it; none first printed after 1930. It used to draw on the old unsourced list.
+- **Nehru's speech is ONE sentence, with its credit**, in the book as on the card: it may still be in copyright in the United States.
+- **`wordIndex()` holds 7,453 records and `wordDB()` all 55,000.** The first cut read the small one and found 141 of the 725 words. Look a served word up with `wordDB().get(nkey(w))`.
+- **`reader.js` `ink(v)`**: a volume's accent mixed with the text colour, for small labels: the bare accent was purple on purple in dusk.
+- Thirteen cards showed a rare or unfit sense and were rewritten (cards.tsv, 79 rows: dissolve, lute, consecrate, fritter, huddle, courser, impertinent, rutted, licit, vamped, infatuated, infatuate, satchel);
+  `abortionist` and `genitalia` are struck. Guards: **`tests/famous-lines.cjs`** (@check, node), **`tests/famous-cards.cjs`** (browser; `ONLY=<part>`), `reader`, `data-lint` §quotes, swipe-cards `every`.
+- **Two lessons.** A check that reads a list out of source TEXT can read the wrong place and pass (the strike check did, until its fault was planted): run the source and read the value. A test that moves
+  only `Date.now` has not moved the day: `new Date()` stays.
+
 ## The app was made simpler (25 Dec 2026) — READ FIRST; it overrides every section below
 Owner: "my feed and swipe must be merged … merge vocab and word lore … merge typing trainer as a part of type blaster … ensure all content from the old word gym page is captured … merge shop
 an avatar page original layout then can go", "Remove word forge then", "agree on bee and buzz", and Bizzing Trivia and Hive Mind "are being moved to another app". A section below that speaks of

@@ -116,12 +116,10 @@ function viewProgressShell(){ const t=state.progTab==='parent'?'parent':'me';
     <div style="display:flex;gap:8px;margin-bottom:16px">${seg2('me','chart','My progress')}${seg2('parent','users','Parent zone')}</div>
     ${t==='parent'?viewParent():viewProgress()}</div>`; }
 // A snapshot of everything a speller explores beyond core spelling — used by both the
-// kid Progress screen and the Parent dashboard so the surfaces (Quotes, Journeys,
+// kid Progress screen and the Parent dashboard so the surfaces (Journeys,
 // Typing, Idioms) are actually reflected in progress.
 function explorerTiles(c){
-  const tiles=[]; const qTotal=(window.SB_QUOTES||[]).length; const qTxt=countTxt('quotes');
-  if(qTotal){ const favN=Object.keys(c.quoteFavs||{}).length; const seenN=Object.keys(c.qSeen||{}).length;
-    tiles.push({act:'openQuotes',ic:'quote',col:'#C8791B',label:'Quotes & poems',v:(seenN||favN||0)+'',sub:(favN?favN+' ❤ favourites · ':'')+(qTxt?qTxt+' to explore':'more to explore')}); }
+  const tiles=[];
   try{ const lDone=lessonsDoneCount(); const lU=lessonUnits(); const lChap=lU.filter(u=>{ const ls=lessonsAll().filter(L=>L.unit===u.n); return ls.length&&ls.every(L=>lessonComplete(L)); }).length;
     if(lU.length) tiles.push({act:'openJourneys',ic:'book',col:'#E0922E',label:'Word Journeys',v:lChap+'/'+(lU.length),sub:lDone+' lessons studied'}); }catch(e){}
   try{ const cAll=(state.conceptData||(window.SB_CONCEPTS&&SB_CONCEPTS.chapters)||[]); const cDone=cAll.filter(ch=>conceptStat(ch).done).length;
@@ -136,7 +134,7 @@ function explorerCard(c,opts){ opts=opts||{}; const tiles=explorerTiles(c); if(!
     <span style="font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3">${esc(t.sub)}</span></button>`; };
   return `<div class="sb-card" style="${opts.mt?'margin-top:18px':''}">
     <div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:3px">${opts.title||'Beyond spelling'}</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:13px">${opts.sub||'Everywhere '+esc(c.name||'your speller')+' is building language — the arcade, quotes, journeys and more.'}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:13px">${opts.sub||'Everywhere '+esc(c.name||'your speller')+' is building language — the arcade, journeys and more.'}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${tiles.map(cell).join('')}</div>
   </div>`; }
 /* ---- Daily-target history: one metric at a time, 30 days of bars against the target line ---- */
@@ -307,7 +305,7 @@ function viewProgress(){
       </div>`; })()}
     <div style="margin-bottom:18px">${goodDaysCard()}</div>
     ${metricsCard(c)}
-    ${(()=>{ const ec=explorerCard(c,{title:'Your Bizzing Bee world',sub:'Everywhere you’re exploring — the games, quotes, journeys and more.'}); return ec?`<div style="margin-bottom:18px">${ec}</div>`:''; })()}
+    ${(()=>{ const ec=explorerCard(c,{title:'Your Bizzing Bee world',sub:'Everywhere you’re exploring — the games, journeys and more.'}); return ec?`<div style="margin-bottom:18px">${ec}</div>`:''; })()}
     <div class="sb-card">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div style="font-family:var(--display);font-weight:800;font-size:15px">Word heatmap <span style="color:var(--muted);font-weight:700;font-size:12px">· by list</span></div>${hDrop}</div>
       ${hBody}
@@ -457,7 +455,7 @@ function tierEntRows(t){ const e=t.ent; const yes='✓', no='—';
   const W=sbWorldsFor(t.id), R=sbRule();
   const worlds=W.all?('Every world'+(W.n?' — all '+W.n:'')):('Worlds 1–'+W.open+(R?' (more for '+R.world+' earned coins each)':''));
   const packs=W.all?'Every avatar pack':'The avatar packs of open worlds';
-  const rows=[wc, (e.lists?yes:no)+' Word lists', (e.concepts?yes:no)+' Concepts', (e.trainTools?yes:no)+' Train tools (idioms, typing, vocab, quotes)', (e.games==='all'?'All games':'Basic games'), worlds, packs, (e.startCoins?('🪙 '+fmtN(e.startCoins)+' start coins'):'')];
+  const rows=[wc, (e.lists?yes:no)+' Word lists', (e.concepts?yes:no)+' Concepts', (e.trainTools?yes:no)+' Train tools (idioms, typing, vocab)', (e.games==='all'?'All games':'Basic games'), worlds, packs, (e.startCoins?('🪙 '+fmtN(e.startCoins)+' start coins'):'')];
   return rows.filter(Boolean).map(r=>`<div style="font-size:12.5px;color:var(--text);padding:3px 0;line-height:1.4">${r.charAt(0)==='—'?'<span style="color:var(--muted)">'+esc(r)+'</span>':esc(r)}</div>`).join(''); }
 function viewTiersSheet(){ const S=state; const cur=(window.SB_ENT?SB_ENT.tierId():'free'); const up=S.tierUpsell;
   /* Testing unlock overrides every entitlement, so a plan change here looks like it did

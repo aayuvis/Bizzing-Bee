@@ -95,7 +95,7 @@ const root = require('path').resolve(__dirname, '..');
     lists:{default:{xp:30}},activeList:'default',missed:[],unlockedThemes:['spellbound'],
     unlockedConcepts:{},unlockedLists:{},questPath:'journey'}]; state.activeIdx=0; state.screen='app';
     state.devUnlock=true; });   // these hubs sit behind plan gates; the back pill is what is under test
-  for (const [act, name] of [['openTyping','typing'],['openQuotes','quotes'],['openTraps','traps'],['openBuilder','builder']]) {
+  for (const [act, name] of [['openTyping','typing'],['openTraps','traps'],['openBuilder','builder']]) {
     await pg2.evaluate(a => app[a] && app[a](), act); await pg2.waitForTimeout(600);
     await pg2.waitForFunction(() => !document.querySelector('#root .sb-hive'), null, { timeout: 30000 }).catch(() => {});   /* the screen, not its loader */
     const r = await pg2.evaluate(() => { const p = document.querySelector('.sb-phead-l button');

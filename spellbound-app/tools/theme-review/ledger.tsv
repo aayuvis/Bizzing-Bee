@@ -407,7 +407,6 @@ aborad	3c25a5e4d2	-
 aboriginal	9731448123	nations
 abort	57e48ceec6	-
 aborted	29e5dae3d9	-
-abortionist	b6c6884244	-
 abortive	f175e54310	-
 aboulomania	10797dcd76	-
 abound	6c98450a6a	-
@@ -9998,6 +9997,7 @@ conscientiously	8298c1fe69	character
 conscript	9eb20db9df	war
 conscription	dad40b8728	war
 conscripts	9eb20db9df	war
+consecrate	0aabbb841f	-
 consecrated	d68aac512b	religion
 consecration	f1e46545d7	-
 consequent	8e7ac3bf02	-
@@ -10659,7 +10659,7 @@ courgette	c2a56d5f35	botany,spices
 courier	1422407d6d	-
 courlan	535cb6587b	birds
 course	6ff47ed5ae	-
-courser	68dd9884c7	-
+courser	202763d880	animals
 coursers	68dd9884c7	-
 coursing	546252c2d9	-
 court	4e70dbdf21	law
@@ -13185,7 +13185,7 @@ dissimilar	d798deaa59	-
 dissipate	6978438de1	-
 dissipation	59689d3f63	-
 dissolute	776ace5a1a	-
-dissolve	7971b884bf	-
+dissolve	10f7dc02d0	-
 dissonant	aa4a724090	music
 dissuade	016486f1be	-
 distaff	8417c8bcfc	fabrics
@@ -17604,7 +17604,7 @@ frisking	48e09a21da	-
 frisky	cbf13a59be	-
 fritillary	04c388d183	flowers
 frittata	2ce56099c5	dishes
-fritter	642be89ec9	-
+fritter	4934bdf493	dishes
 fritters	642be89ec9	-
 frivol	52763ac525	-
 frivolity	dacf95a5d0	-
@@ -18254,7 +18254,6 @@ genip	1653b06aa5	flowers,spices
 genipa	2683066be5	botany,flowers
 genipap	94396a368a	spices
 genista	f47477b892	botany,flowers
-genitalia	0099b9ee56	body
 genitive	9752f04408	-
 genitor	9746bc9032	-
 genius	ecd6511c49	-
@@ -21073,6 +21072,7 @@ huck	43def238ab	fabrics
 huckaback	d7a0cd714b	fabrics
 huckleberry	864244e41f	spices
 huckster	04c205d4f4	economy
+huddle	05879b5aeb	-
 hudsonia	793bf68244	botany
 hue	023d2644c2	colors
 hued	0e4adebc75	colors
@@ -21682,7 +21682,7 @@ imperious	408b9cb2bc	-
 imperium	612d1857de	royalty
 impermeable	d894028233	-
 impersonation	a163e02da0	stage
-impertinent	64b586677b	character
+impertinent	6386841f35	character
 impetigo	3c4c360523	disease
 impetuous	f7f50b5a26	-
 impetus	41cfa7b1d7	physics
@@ -22020,8 +22020,8 @@ infantryman	59705beda3	war
 infants	9ffddf6e12	kinship
 infarct	b08f3b85d8	-
 infarction	b08f3b85d8	-
-infatuate	51c9d2b745	-
-infatuated	51c9d2b745	-
+infatuate	712f795b3e	emotions
+infatuated	429ebf6cb7	emotions
 infect	d7020e9fb2	disease
 infected	a2929b4f2a	disease
 infecting	e6e9f373d2	disease
@@ -24612,7 +24612,7 @@ lichee	12db76b2f8	flowers
 lichen	775c6a25a9	botany
 lichens	3d95fc5571	botany
 lichi	76587d5e32	spices
-licit	d74731c04f	-
+licit	f27b6e8742	law
 lick	78129ce531	-
 licked	daa8065de4	-
 licks	c5e057114a	-
@@ -25394,7 +25394,7 @@ lustrous	ba2aeb7cf0	colors
 lustrum	34966be315	time
 lusty	f4155c3ef3	-
 lutanist	6ae28fc0ad	music
-lute	c06f177fcd	-
+lute	b9172a1a5c	music
 luteal	0f776815dd	-
 lutecium	10a869a210	chemistry
 lutefisk	cd8c1500ac	dishes
@@ -36690,7 +36690,7 @@ ruthless	5e42123ff4	-
 ruthlessly	82a6613e05	-
 ruthlessness	c3e7b4f334	character
 rutile	3db750aafc	minerals
-rutted	f2a9d3b841	animals
+rutted	5a92db3aba	-
 rutty	32c1d1c8f2	-
 rya	4d1eb1902b	household
 ryas	4d1eb1902b	household
@@ -37001,7 +37001,7 @@ sastrugus	84fa3c32e0	weather
 sat	162fa975a6	-
 satang	c3067b86e3	economy
 satay	8cc0fa9f68	dishes
-satchel	fb3e8c0d75	-
+satchel	4ed2f794a1	-
 sate	5eec7222cc	-
 sated	22b9b39b0e	-
 sateen	a17c54eee0	fabrics
@@ -43571,7 +43571,7 @@ valves	8396812c25	-
 vambrace	608d553b42	war
 vambraced	389b8eb4b9	war
 vamp	f613321726	fabrics
-vamped	7578e89efe	-
+vamped	f3772ce1ce	music
 vampire	84410531f5	myth
 vampires	9d7b22b1da	-
 van	02d90a27f4	vehicles

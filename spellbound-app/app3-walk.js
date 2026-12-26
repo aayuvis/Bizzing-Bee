@@ -468,6 +468,7 @@ function wkFinList(W){ if(W.part) return wkFinPart(W); const ok = W.res.filter((
     <div class="wk-foot wk-quiet">${left ? wkBtn('Done for now', 'wkRoad') : ''}</div>
     ${ok.length ? `<h2 class="wk-h3">Spelled first time</h2><div class="sbs-chips">${ok.map(wkChip).join('')}</div>` : ''}
     ${no.length ? `<h2 class="wk-h3">Back tomorrow</h2><div class="sbs-chips">${no.map(wkChip).join('')}</div>` : ''}
+    ${famOne(W.res)}
   </div>`; }
 const wkPaid = (W) => (W.coins ? ` <span class="wk-coin">${wkIc('coin', 18)}<b>+${W.coins}</b></span>` : '');
 /* THE RESULT OF A LIST'S TEST: how many were right, the missed ones spelled as they should be, and on to what comes next. No gate */
@@ -490,6 +491,7 @@ function wkFinView(W){ if(W.list) return wkFinList(W); const kit = (wkStop(W) ||
     <div class="wk-foot wk-quiet">${wkBtn('The lesson again', 'wkLes', null, 'wk-soft', wkIc('retry', 20))}${on || !O.open ? wkBtn('Done for now', 'wkRoad') : ''}${wkBtn('More at this stop', 'wkMore', null, 'wk-soft', wkIc('book', 20))}</div>
     ${ok.length ? `<h2 class="wk-h3">Spelled first time</h2><div class="sbs-chips">${ok.map(wkChip).join('')}</div>` : ''}
     ${no.length ? `<h2 class="wk-h3">Back tomorrow</h2><div class="sbs-chips">${no.map(wkChip).join('')}</div>` : ''}
+    ${famOne(W.res)}
   </div>`; }
 
 /* the stop the child tapped: its words, chapter and pictures are lazy, so the screen says so until they are in */

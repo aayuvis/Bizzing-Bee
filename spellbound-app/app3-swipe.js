@@ -37,7 +37,7 @@ const SW_N = 12, SW_MAX = 4, SW_BACK = 3;
 const SW_T = { two: 'Which spelling is right?', gap: 'Which letters are missing?', hear: 'Hear it', next: 'Next', skip: 'Skip', yes: 'Yes!', no: 'It is this one', close: 'Close back to Today card of cards done' };
 const SW_KIND = { woh: 'Word of the hour', two: 'Two spellings', gap: 'Missing letters', quiz: 'Word question', play: 'Word question', hook: 'Remember it', origin: 'Where it comes from',
   sounds: 'Sound the same', fun: 'Idiom', story: 'From the stories', character: 'From the stories', word: 'A good word', spotlight: 'A good word',
-  usage: 'In a sentence', saying: 'Two ways to say it', lesson: 'From a lesson', place: 'On your road', game: 'A game', analogy: 'Analogy' };
+  usage: 'In a sentence', saying: 'Two ways to say it', lesson: 'From a lesson', place: 'On your road', game: 'A game', analogy: 'Analogy', line: 'A famous line' };
 const SW_ASK = ['quiz', 'play', 'analogy'], SW_WORD = ['hook', 'origin', 'word', 'spotlight', 'usage', 'saying'], SW_FUN = ['fun', 'story', 'character', 'sounds'], SW_GO = ['lesson', 'place', 'game'];
 /* the order of a round: a thing to read, a thing to do; the first is the word of the hour, the last is one to do */
 const SW_PLAN = 'RSQRSQRSQRSQ';
@@ -94,6 +94,14 @@ function swSpell(x, i, seed){ const g = x.g, wrong = g.o.filter((o) => o !== g.g
   const bad = x.w.slice(0, g.i) + wrong[0] + x.w.slice(g.i + g.g.length), first = SB_WALK.hash(seed + '|' + x.w) % 2;
   return Object.assign({ k: 'two', art: 'app-art/feed/usage.webp', o: first ? [x.w, bad] : [bad, x.w], ok: first ? 0 : 1 }, base); }
 function swWoh(){ let w = null; try{ w = wordOfHour(); }catch(e){} if(!w || !w.w || !w.d) return null; return { k: 'woh', art: 'app-art/feed/word.webp', w: w.w, t: w.w, b: w.d, p: w.p || '' }; }
+/* A FAMOUS LINE (famous.js, 26 Dec 2026): a word in the mouth of somebody famous, and what it means. Every other round holds one, in the word's place: of a
+   word this child has spelled before any, then one near their own step; none again until sixty others have been shown */
+function swLine(c, S){ const F = window.SB_FAM; if(!F || !window.SB_BAND) return null; const db = wordDB(), b = wohBandNow() || 2, had = new Set(S.fam || []);
+  const all = F.words().filter((w) => { const r = db.get(w); return r && r.d && String(r.d).length <= 110 && kidSafe(r, c) && !had.has(F.of(w).i) && SB_BAND.of(r) <= b + 1; }); if(!all.length) return null;
+  const mine = all.filter((w) => (state.luMastered || {})[w]), P = mine.length ? mine : all.filter((w) => SB_BAND.of(db.get(w)) >= b - 1), L = P.length ? P : all;
+  const w = L[SB_WALK.hash(c.name + '|' + S.d + '|' + S.r + '|line') % L.length]; return swLineOf(w, mine.length ? 'A word you have spelled' : ''); }
+/* its Open is the word's own page in the Word Finder, where the line stands again and "Read more" opens the whole piece */
+const swLineOf = (w, why) => { const F = window.SB_FAM, x = F.of(w); return { k: 'line', art: F.art(x), w, t: F.says(x), b: wordDB().get(w).d, why: why || '', go: '#/word/' + encodeURIComponent(w) }; };
 let _swWait = 0;
 /* 'wait' while the cards are on their way (five seconds at most, then the round is dealt from what is here); null when there is nothing to deal */
 function swDeal(c){ const S = swRec(c); if(S.r >= SW_MAX) return null; const late = _swWait && Date.now() - _swWait > 5000;
@@ -108,6 +116,7 @@ function swDeal(c){ const S = swRec(c); if(S.r >= SW_MAX) return null; const lat
   const nice = (a) => (a || []).filter(swFitsR).map(swFeed).filter(uniq), treat = nice(funs), wordy = nice(reads), go = nice(doors);
   /* the reading cards take turns: one for fun, one that leads somewhere (a lesson, a place, a game), one for the word, each of another kind than the ones before it while there are some */
   const R = woh ? [woh] : [], kinds = new Set(R.map((x) => SW_KIND[x.k])), from = (a) => { const s = a.findIndex(slip), K = kindsOf(a.filter((x) => !kinds.has(SW_KIND[x.k]))), i = s >= 0 ? s : Math.max(0, a.findIndex((x) => x.k === K[spin % (K.length || 1)])), x = a.splice(i, 1)[0]; if(x){ kinds.add(SW_KIND[x.k]); R.push(x); } };
+  const line = (swDay() + S.r) % 2 ? swLine(c, S) : null; if(line && uniq(line)){ R.push(line); kinds.add(SW_KIND.line); S.fam = (S.fam || []).concat(SB_FAM.of(line.w).i).slice(-60); }
   for(let i = 0; i < 4 && R.length < 4; i++){ from(treat); if(!i && go.length && R.length < 4) from(go); if(R.length < 4) from(wordy); }
   const busy = Q.concat(R).map(swText), sp = swWords(c, S, SW_N - Q.length - R.length, busy).map((x, i) => swSpell(x, i, seed));
   const bag = { R, S: sp, Q }, cards = []; for(const k of SW_PLAN){ const t = [k, 'S', 'Q', 'R'].find((j) => bag[j].length); if(t) cards.push(bag[t].shift()); }
@@ -156,10 +165,11 @@ function swInner(x){ const done = x.a != null;
     ${done && x.after ? `<p class="sw-b">${esc(x.after)}</p>` : ''}`;
   if(x.k === 'sounds'){ const P = String(x.b).split(/\s+·\s+/).map((t) => { const m = /^([^:]{1,24}):\s*([\s\S]+)$/.exec(t); return m ? { w: m[1], d: m[2] } : null; });
     if(P.length > 1 && P.every(Boolean)) return `<div class="sw-pairs">${P.slice(0, 3).map((p) => `<button class="sw-say" data-act="say" data-arg="${escA(p.w)}" aria-label="${escA('Hear ' + p.w)}">${swIc('volume', 20, 2.2)}<span><b>${esc(p.w)}</b><span>${esc(swCap(p.d))}</span></span></button>`).join('')}</div>`; }
+  if(x.k === 'line'){ const F = window.SB_FAM, l = F && F.of(x.w); return `<p class="sw-l">${l ? F.line(l) : esc(x.t)}</p>${l ? `<p class="sw-c">${F.credit(l)}</p>` : ''}<p class="sw-b sw-m"><b>${esc(x.w)}</b> ${esc(x.b)}</p>`; }
   const word = !!x.w && !/^(story|character)$/.test(x.k), src = x.k === 'origin' && x.w ? etymSrcHTML(x.w) : '';
   return `<p class="${word ? 'sw-w' : 'sw-h'}">${esc(x.t)}</p>${x.p ? `<p class="sw-p">${esc(x.p)}</p>` : ''}<p class="sw-b">${esc(swCap(x.b))}</p>${x.s ? `<p class="sw-s">${esc(x.s)}</p>` : ''}${src}`; }
 function swFace(x, cls, foot){ return `<div class="sw-card ${cls}${x.a != null ? (x.r ? ' yes' : ' oops') : ''}" data-k="${x.k}"><img class="sw-art" src="${escA(x.art || 'app-art/feed/word.webp')}" alt="">
-    <div class="sw-in-c"><p class="sw-tag">${esc(SW_KIND[x.k] || 'A card')}</p>${swInner(x)}${x.why && x.a == null ? `<p class="sw-y">${esc(x.why)}</p>` : ''}</div>${foot || ''}</div>`; }
+    <div class="sw-in-c"><p class="sw-tag">${esc((x.k === 'line' && window.SB_FAM && SB_FAM.of(x.w) && SB_FAM.KIND[SB_FAM.of(x.w).kind]) || SW_KIND[x.k] || 'A card')}</p>${swInner(x)}${x.why && x.a == null ? `<p class="sw-y">${esc(x.why)}</p>` : ''}</div>${foot || ''}</div>`; }
 function viewSwipe(){ const c = swKid(); if(!c) return ''; swCss(); if(state.feedOff){ state.nav = 'simple'; state.sTab = 'today'; return SB_SIMPLE.home(); }
   let S = swRec(c); if(!S.cards.length){ const D = swDeal(c); if(D === 'wait') return hiveLoader('shuffling the cards…');
     if(!D) return `<div class="sw"><div class="sw-card sw-top sw-fin"><div class="sw-in-c"><h1 class="sw-h">No cards just now</h1><p class="sw-b">They come back tomorrow.</p></div><div class="sw-foot"><button class="sbs-go sw-next" data-act="simpleBack">Back to Today</button></div></div></div>`; S = D; }
@@ -252,6 +262,7 @@ html:has(.sbs-deck,.sw-own){overflow:hidden}html:has(.sbs-deck,.sw-own) body,htm
 .sw-w,.sw-h{font-family:var(--s-word);font-weight:800;font-size:clamp(34px,11vw,50px);line-height:1.12;letter-spacing:.02em}.sw-w{text-transform:lowercase;white-space:nowrap}
 .sw-h{font-family:var(--s-display);font-weight:900;font-size:30px;letter-spacing:-.02em;text-wrap:balance}
 .sw-w i,.sw-side i{font-style:normal;color:var(--w-hi)}.sw-hole{display:inline-block;height:1em;vertical-align:-.16em;margin:0 .08em;border-radius:10px;background:var(--s-surf2);box-shadow:inset 0 -4px 0 var(--w-hi)}
+.sw-l{font-family:Georgia,'Times New Roman',serif;font-size:1.3em;line-height:1.36;text-wrap:balance}.sw-l b{color:var(--w-hi)}.sw-c{font-size:max(13px,.86em);line-height:1.35;color:var(--s-muted)}.sw-c b{color:var(--s-ink)}.sw-m b{margin-right:.35em;font-family:var(--s-word)}.sw-snug .sw-l{font-size:1.16em;line-height:1.28}
 .sw-p{font-size:17px;color:var(--s-muted);font-weight:600}.sw-b{font-size:1em;text-wrap:pretty}.sw-s{font-size:.94em;color:var(--s-muted);font-style:italic}
 .sw-q{font-size:1.16em;line-height:1.28;font-weight:800;text-wrap:balance}
 .sw-two,.sw-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.sw-list{display:flex;flex-direction:column;gap:8px}

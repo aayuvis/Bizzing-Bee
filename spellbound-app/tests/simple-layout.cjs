@@ -22,7 +22,7 @@
        short drag and the browser's own edge swipe turn nothing, nothing turns inside Today's ten (a slide to the right there
        is not the browser's Back either: it threw the child out of the word on a touch-screen laptop), a redraw under the
        finger loses no swipe; a lesson's cards,
-       the sayings and the quotes turn the same way; ← → do the tabs from a keyboard;
+       the sayings turn the same way; ← → do the tabs from a keyboard;
      TEXT FITS — at 360 · 390 · 768 · 1024 · 1280, light and dusk, and at 360/390 with the Large text size (the app
        zooms 1.28×, so a 360 phone lays out at 281px): every tab and state, the nine regions of Learn, a long name, a
        long revision list, two spellers, Today's ten asking / missed / finished, a stop opened from Learn. For every
@@ -199,7 +199,7 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
         ok(!out.length && await pg.evaluate(() => !app.openOriginal && !app.toggleOriginal && !document.querySelector('.sb-fam-bar,.sb-tabbar,.sb-header-sticky,.sb-drawer')), 'desk: every address of the layout that left opens its place here ' + out.join('; ')); }
       /* a page that fits does not scroll, and the rail ends where the window does: #root is drawn at 1.09, and a frame sized to a bare 100dvh
          scrolled every short page 72px into nothing and hung the rail's foot below the glass */
-      { const out = []; for (const [n, go] of [['Review', () => app.simpleTab('review')], ['a tool', () => app.setNav('quotes')], ['a game on its stage', () => app.mbOpen()]]) { await pg.evaluate(go); await until(pg, () => state.nav !== 'mockbee' || !!document.querySelector('.sb-stage'), null, 20000); await pg.waitForTimeout(500);
+      { const out = []; for (const [n, go] of [['Review', () => app.simpleTab('review')], ['a tool', () => app.setNav('figurative')], ['a game on its stage', () => app.mbOpen()]]) { await pg.evaluate(go); await until(pg, () => state.nav !== 'mockbee' || !!document.querySelector('.sb-stage'), null, 20000); await pg.waitForTimeout(500);
           const z = await pg.evaluate(() => { const m = document.querySelector('.sbs-main'), l = m && m.lastElementChild, r = document.querySelector('.sbs-rail'); return { over: document.scrollingElement.scrollHeight - innerHeight, fits: !!document.querySelector('.sb-stage') || !l || l.getBoundingClientRect().bottom + scrollY < innerHeight - 60, rail: r ? Math.round(r.getBoundingClientRect().bottom - innerHeight) : 0 }; });
           if ((z.fits && z.over > 1) || z.rail > 1 || (n === 'Review' && !z.fits)) out.push(n + ' ' + JSON.stringify(z)); await pg.evaluate(() => app.simpleBack()); await until(pg, () => state.nav === 'simple', null, 8000); }
         ok(!out.length, 'desk: a page that fits does not scroll, and the rail ends at the window’s foot ' + out.join('; ')); }
@@ -323,8 +323,6 @@ const LONG_MISSED = ['incomprehensibilities', 'antidisestablishment', 'counterre
     await deck('a lesson', () => { loadConcepts(); app.openConcept(0); }, '[data-swipe="lesson"]', () => state.conceptStep || 0);
     await pg.evaluate(() => { const b = document.querySelector('[data-act="conceptStepGo"]:last-of-type'); app.conceptStepGo(b.dataset.arg); }); const end = await pg.evaluate(() => state.conceptStep); await swipe(300, 420, 110, 424);
     ok(await pg.evaluate((e) => state.conceptStep === e, end), `a lesson's last card is the last (card ${end})`);
-    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('quotes', r)));
-    await deck('the quotes', () => set({ nav: 'quotes', conceptSel: null, qi: 0 }), '[data-swipe="quotes"]', () => state.qi || 0);
     await ctx.close(); }
 
   /* ================= 3. text fits, everywhere ================= */

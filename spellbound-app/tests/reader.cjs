@@ -84,6 +84,13 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     app.readerCh(0); await W(300);
     app.readerPg('next'); await W(250);
     out.poems = /Shakespeare|Wordsworth|Dickinson|Frost|Henley|Kipling/i.test(document.body.textContent) && !!document.querySelector('[data-act="readerSayHard"]');
+    // ---- Say It Like a Champion (26 Dec 2026): a hundred sourced lines, two to a page, each with who, where, the year and its word ----
+    app.openBook('book-champion'); await W(500); const CH = window.SB_CHAMPION || [], flat = (s) => String(s).replace(/ \/ |\s+/g, ' ').trim(), miss = []; let lines = 0, words = 0, pages = 0;
+    for (let i = 0; i < CH.length; i++) { app.readerCh(i); await W(30); for (let g = 0; g < 12; g++) { const card = document.querySelector('.coach-card'), t = flat(card ? card.textContent : ''); pages++; if (/\[object|undefined|NaN/.test(t)) miss.push('chapter ' + (i + 1) + ' prints a bug');
+        for (const q of CH[i].quotes) if (!q._ && t.includes(flat(q.q))) { q._ = 1; lines++; if (![q.a, q.at, String(q.y), q.m].every((x) => t.includes(flat(x)))) miss.push(q.w + ' without its credit'); const b = [...card.querySelectorAll('[data-act="readerWord"]')].find((x) => flat(x.textContent).toLowerCase().includes(q.w.toLowerCase())); if (b) { words++; if (b.getBoundingClientRect().height < 43.5) miss.push(q.w + ' chip ' + b.getBoundingClientRect().height); } else miss.push(q.w + ' has no chip'); }
+        const at = state.readerPg || 0, end = +((/page \d+ of (\d+)/.exec(document.body.textContent) || [])[1] || 1); if (at + 1 >= end) break; app.readerPg('next'); await W(20); } }
+    out.champ = { ch: CH.length, lines, words, pages, miss }; const last = CH.length - 1; app.readerCh(last); await W(60); let gd = 0; while (!document.querySelector('.coach-card [data-act="readerWord"]') && gd++ < 6) { app.readerPg('next'); await W(60); }
+    { const b = document.querySelector('.coach-card [data-act="readerWord"]'); if (b) b.click(); await W(250); out.champCard = !!b && !!state.wordCard && CH[last].quotes.some((q) => q.w === state.wordCard.w) && !!state.wordCard.d; if (state.wordCard) app.wordCardClose(); await W(100); }
     // ---- the quiz companion says honestly: paper book, print it / play the word questions ----
     app.openBook('book-quiz'); await W(300);
     /* its other door was the games page's trivia; Bizzing Trivia left on 25 Dec 2026, so the door is Word Lore: named, and it opens */
@@ -145,6 +152,8 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
   ok(r.advanced2, 'Done marks the chapter read and moves to the next');
   ok(r.tocNote, 'the TOC shows the note and the read tick');
   ok(r.poems, 'Lines Worth Keeping renders whole pieces with hard-word chips');
+  ok(r.champ.ch === 10 && r.champ.lines === 100 && r.champ.words === 100 && !r.champ.miss.length, `Say It Like a Champion: all hundred lines, each with who, where, its year, what it means and its word (${r.champ.lines} lines, ${r.champ.words} words, ${r.champ.pages} pages)` + (r.champ.miss.length ? ' — ' + r.champ.miss.slice(0, 5).join(' | ') : ''));
+  ok(r.champCard, 'and a tap on the word opens its card, with its meaning');
   ok(r.quizBook, 'The Long Quiz is honest: it is a paper book, and it names Word Lore for a quiz on the screen');
   ok(r.quizDoor, 'its door opens Word Lore');
   ok(r.advLocked, 'an advanced volume is locked without the pack');

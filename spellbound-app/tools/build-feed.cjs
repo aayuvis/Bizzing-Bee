@@ -42,7 +42,7 @@
      saying     a word's two written pronunciations and the library's note     sounds-data.js SB_ALT_PRON
    Doubled 10 Oct 2026 (owner: "look for additional content and double the feed cards… e.g. analogies"):
    14,169 → 28,874, by the three sources above and 650 library words per region (was 80).
-   Held back: quotes-lib.js / quotes.js (unsourced — data-lint's ratchet), the concept `method`
+   Held back: the concept `method`
    blocks (generated drill scaffolding, not prose), the `card` concept questions (their options
    are cut mid-word), the Advanced Pack, the parent coaching tips, capitalised headwords (the
    proper-noun cleanup) and the archived packs' stories.

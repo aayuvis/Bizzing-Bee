@@ -7,9 +7,9 @@
       a tribe's "proverb" — or to Chief Seattle, unless it carries a `src`. Those are the classic
       misattribution genres: "the rain falls on the just and the unjust" is Matthew 5:45, and the
       Seattle lines are generally traced to a 1971 screenplay, not to Seattle. 124 were removed.
-   3. Quotes need a source. None of the library's ~5,000 had one, and sourcing them honestly is
-      research, not a find-and-replace — so this is a RATCHET: the count of unsourced quotes may
-      only fall. Add a `src` or remove a quote and lower UNSOURCED_MAX in the same commit.
+   3. Quotes need a source. None of the library's ~5,000 had one, so the count of unsourced quotes could
+      only fall; on 26 Dec 2026 the list left the app and the count is 0. The lines that stand on word
+      cards (famous-lines.js) and in Say It Like a Champion (champion-lines.js) each name their work.
    4. No question of Word Lore's bank credits a saying to a whole people, and the bank's index counts right.
    Run: node tests/data-lint.cjs                                                              */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -85,18 +85,17 @@ ok(shows >= 2 && shows === guarded, `every "Often misspelled" line on screen goe
 }
 
 /* ---- 2 & 3. quotations ---- */
-run('quotes.js'); run('quotes-lib.js');
-const Q = ctx.SB_QUOTES;
+/* the 5,188 lines with no source left on 26 Dec 2026, and the ratchet with them stands at nothing: what the app prints of
+   other people's words is champion-lines.js and famous-lines.js, and every line of both says where it stands in print */
+const OLD = fs.readdirSync(ROOT).filter(f => /^quotes(-lib)?\.js$/.test(f)); ok(!OLD.length, 'the two files of unsourced quotations are gone' + (OLD.length ? ' — ' + OLD.join(' ') : ''));
+run('champion-lines.js'); run('famous-lines.js');
+const FM = ctx.SB_FAMOUS, Q = ctx.SB_CHAMPION.flatMap(c => c.quotes.map(q => ({ q: q.q, a: q.a, who: q.who, src: q.at + ', ' + q.y }))).concat(FM.L.map(l => { const c = FM.C[l[1]]; return { q: l[0], a: c[0], who: '', src: c[1] || c[3] === 'document' || c[3] === 'letter' ? (c[1] || c[0]) + ', ' + c[2] : '' }; }));
 const GROUP = /\b(native american|indigenous|first nations|cherokee|hopi|arapaho|sioux|lakota|dakota|cheyenne|apache|tuscarora|shenandoah|kiowa|pueblo|inuit|navajo|ojibwe|cree|blackfoot|mohawk|iroquois|aboriginal)\b|^(african|latin american|middle eastern|bantu) (proverb|saying)/i;
-const groupBad = q => !q.src && (GROUP.test(q.a || '') || (GROUP.test(q.who || '') && /proverb|saying|wisdom/i.test((q.a || '') + ' ' + (q.who || ''))) || /^chief seattle$/i.test(q.a || ''));
-const gb = Q.filter(groupBad);
-ok(Q.length > 4000 && gb.length === 0, `no quotation is credited to a whole people or to "Chief Seattle" without a source — ${gb.length}` + (gb.length ? ': ' + gb.slice(0, 4).map(q => `${q.a} — "${q.q.slice(0, 40)}…"`).join('; ') : ''));
-const srcBad = Q.filter(q => q.src != null && !(typeof q.src === 'string' && q.src.trim().length > 8));
-ok(srcBad.length === 0, `every src that is given is a real citation, not a placeholder (${srcBad.length} bad)`);
-const UNSOURCED_MAX = 5188;   // the ratchet: lower it, never raise it
-const unsourced = Q.filter(q => !q.src).length;
-ok(unsourced <= UNSOURCED_MAX, `unsourced quotations may only fall — ${unsourced} (ceiling ${UNSOURCED_MAX})`);
-if (unsourced < UNSOURCED_MAX - 25) console.log(`  NOTE unsourced is ${unsourced}: lower UNSOURCED_MAX to lock in the gain`);
+const gb = Q.filter(q => GROUP.test(q.a) && !/ proverb$/.test(q.a) || /^chief seattle$/i.test(q.a));   // a proverb a printed collection gives to one named people stands, with the collection's name
+ok(Q.length > 600 && gb.length === 0, `no line is credited to a whole people or to "Chief Seattle" — ${gb.length} of ${Q.length}` + (gb.length ? ': ' + gb.slice(0, 4).map(q => `${q.a} — "${q.q.slice(0, 40)}…"`).join('; ') : ''));
+const UNSOURCED_MAX = 0;   // the ratchet: it only ever fell, and it is at the floor
+const unsourced = Q.filter(q => !/\S.*\d{3,4}|traditional$/.test(q.src)).map(q => q.a + ' — ' + q.q.slice(0, 30));
+ok(unsourced.length <= UNSOURCED_MAX, `every line names the work it stands in, and its year — ${unsourced.length} without` + (unsourced.length ? ': ' + unsourced.slice(0, 4).join('; ') : ''));
 
 /* ---- 4. Word Lore's question bank ---- */
 const items = []; ctx.SB_TRIVIA = { _add: (lv, a) => a.forEach(x => items.push(x)) };

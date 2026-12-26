@@ -83,8 +83,8 @@ const TARGET = { total: 1.5 * MB, js: 400 * KB };
    MET ON BOTH FIRST SCREENS and is now a hard limit too (below): the ratchet may only come down, and whatever it says,
    neither first screen may cross 400 KB of JavaScript again. */
 /* THE FIVE-TAB LAYOUT IS THE RETURNING SPELLER'S FIRST SCREEN (23 Dec 2026, owner: "Wire the new app into bizzing bee.com"): its code
-   (app3-simple.js, 15.5 KB gz) is the one lazy screen file allowed there — preloaded, and standing on app3.js alone. quotes.js and
-   tips-data.js left both first screens to pay for it. Measured: new visitor 642 KB / JS 359, returning ~600 / JS 375. */
+   (app3-simple.js, 15.5 KB gz) is the one lazy screen file allowed there — preloaded, and standing on app3.js alone. The quotes' file (gone since 26 Dec 2026)
+   and tips-data.js left both first screens to pay for it. Measured: new visitor 642 KB / JS 359, returning ~600 / JS 375. */
 /* THE GAMES' ONE LOOK (24 Dec 2026): the Mock Bee's old painted CSS left index.html (33 KB). Measured: new visitor 641 KB / JS 358, returning 600 / 374;
    the two totals came down with it (665 → 655, 680 → 640). */
 /* THE APP MADE SIMPLER (25 Dec 2026): the original layout, the Word Gym page, My Feed's page, Word Forge, Bizzing Trivia and Hive Mind left. Measured: new visitor
@@ -171,7 +171,7 @@ const fmt = n => (n / KB).toFixed(1).padStart(8) + ' KB';
     const splash = audio.filter(r => /^app-art\/[a-z0-9-]+\.mp3$/.test(r.short)), stray = audio.filter(r => !splash.includes(r));
     ok(!stray.length, `${name}: no word clip or narration fetched before the child asks for it` + (stray.length ? ' — ' + stray.map(r => r.short).join(', ') : ''));
     if (splash.length) console.log(`  GAP  the opening splash fetches its sound at boot: ${splash.map(r => r.short).join(', ')} (${(splash.reduce((t, r) => t + r.bytes, 0) / KB).toFixed(0)} KB)`);
-    const shards = m.rows.filter(r => /words-data-2|words-lore|word-alternates|word-synonyms|words-full|words-hard|quotes-lib|figurative-data|concepts-data|trivia-q\d|trivia-words|voice-words|lessons-data|nsf-vocab26/.test(r.short));
+    const shards = m.rows.filter(r => /words-data-2|words-lore|word-alternates|word-synonyms|words-full|words-hard|famous-lines|champion-lines|figurative-data|concepts-data|trivia-q\d|trivia-words|voice-words|lessons-data|nsf-vocab26/.test(r.short));
     ok(!shards.length, `${name}: no data shard the first screen does not read` + (shards.length ? ' — ' + shards.map(r => r.short).join(', ') : ''));
     ok(!m.off.length, `${name}: nothing fetched from another host` + (m.off.length ? ' — ' + m.off.slice(0, 3).join(', ') : ''));
     ok(!m.errs.length, `${name}: no page errors` + (m.errs.length ? ' — ' + m.errs.slice(0, 3).join(' | ') : ''));
