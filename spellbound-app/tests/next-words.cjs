@@ -13,7 +13,7 @@
        cannot move); daily is the same word twice and for every child in a band, and leaves the window
        alone; review serves the child's own due words
      · War & Weaponry (minBand 11-15) gives a nine-year-old nothing and a twelve-year-old words, and is
-       not in a nine-year-old's theme catalogue; forge/paths without their tables serve nothing
+       not in a nine-year-old's theme catalogue; paths without its table serves nothing
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/next-words.cjs                          */
 'use strict';
 const { chromium } = require('playwright');
@@ -70,7 +70,7 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
     /* 4. themes, tables, lemmas, origin */
     out.theme = { kid: nextWords(c9, 10, { theme: 'war' }).length, kidCat: themeDefs().some(t => t.id === 'war'), teen: nextWords(kids[1], 10, { theme: 'war' }).length, teenCat: (state.activeIdx = 1, themeDefs().some(t => t.id === 'war')) };
     state.activeIdx = 0;
-    out.forge = nextWords(c9, 5, { purpose: 'forge' }).length; out.paths = nextWords(c9, 5, { purpose: 'paths' }).length;
+    out.paths = nextWords(c9, 5, { purpose: 'paths' }).length;
     const lem = nextWords(c9, 300, { lemmaOnly: true, level: 'hard' }); out.lemma = lem.filter(w => /^(an? )?(plural|past tense)\b/i.test(w.d || '')).map(w => w.w);
     const lore = nextWords(c9, 40, { purpose: 'lore', origin: 'French' }); out.lore = { n: lore.length, all: lore.every(w => /french/i.test(w.o || '') && w.d) };
     const len = nextWords(c9, 60, { minLen: 4, maxLen: 6 }); out.len = len.every(w => w.w.replace(/[^a-z]/gi, '').length >= 4 && w.w.replace(/[^a-z]/gi, '').length <= 6);
@@ -89,7 +89,7 @@ const SEED = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, ch
   ok(r.daily.next && r.daily.next !== r.daily.a && r.daily.teen && r.daily.logged === 0, `daily: a new word the next day ("${r.daily.next}"), its own word for an older band ("${r.daily.teen}"), and the window untouched`);
   ok(r.review.includes('harbour'), 'review serves a word whose Leitner gap is up — ' + r.review.slice(0, 5).join(', '));
   ok(r.theme.kid === 0 && !r.theme.kidCat && r.theme.teen > 0 && r.theme.teenCat, `War & Weaponry: nothing and not listed for a nine-year-old; ${r.theme.teen} words and listed for a twelve-year-old`);
-  ok(r.forge === 0 && r.paths === 0, 'forge and paths serve nothing until their tables exist');
+  ok(r.paths === 0, 'paths serves nothing until its table exists');
   ok(!r.lemma.length, 'lemmaOnly serves no "plural of / past tense of" glosses' + (r.lemma.length ? ' — ' + r.lemma.slice(0, 5).join(', ') : ''));
   ok(r.lore.n > 0 && r.lore.all, `lore + origin: ${r.lore.n} French words, each with a meaning`);
   ok(r.len, 'minLen / maxLen hold');

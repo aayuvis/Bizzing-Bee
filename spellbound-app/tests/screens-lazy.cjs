@@ -69,7 +69,7 @@ const HH = { theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, chil
     if (SKIP[nav]) continue;
     const { ctx, pg, files } = await cold(srv.url + 'index.html', null, OLD[nav] && 'original');
     /* the games with an engine of their own open through their opener, which fetches it (setNav alone draws their shell) */
-    const OPENER = { daily: 'openDailyBee', dailybuzz: 'openDailyBuzz', gym: 'openGym', forge: 'openForge' };
+    const OPENER = { daily: 'openDailyBee', gym: 'openGym' };
     /* a door that throws (a lazy view named before its file is in) is a named failure, not a crashed test */
     const loader = await pg.evaluate(([nav, op]) => { try { if (op) app[op](); else app.setNav(nav); } catch (e) { return 'threw: ' + e.message; } return !!document.querySelector('#root .sb-hive'); }, [nav, OPENER[nav]]);
     if (typeof loader === 'string') { bad1.push(nav + ' ' + loader); await ctx.close(); continue; }

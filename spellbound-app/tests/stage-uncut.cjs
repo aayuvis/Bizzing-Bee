@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  OK   ' : '  FAIL ') + 
 const seed = { theme: 'aurora', mode: 'dusk', activeIdx: 0, children: [{ name: 'Ada', age: 9, ageBand: '8-10', avatar: 'bizzy', theme: 'aurora', coins: 50, xp: 400, lists: { default: { xp: 300 } }, activeList: 'default', missed: [], unlockedThemes: ['spellbound', 'aurora'] }] };
 const SETS = [
   [['Mock Bee, lobby', "set({nav:'mockbee',screen:'app'})"], ['Mock Bee, stage', 'app.mbStart()'], ['Mock Analogy Bee', "app.mbQuit();app.playCard('mockAnalogy')"], ['Spelling Gym', "app.playCard('gym')"], ['Gym round', "document.querySelector('[data-act=hubMode]').click()"]],
-  [['Word Lore', "app.playCard('lore')"], ['Lore round', "document.querySelector('[data-act=hubMode]').click()"], ['Hive Mind', "app.playCard('hive')"], ['Daily Bee', "app.playCard('dailyBee')"], ['Daily Buzz', "app.playCard('dailyBuzz')"]],
+  [['Word Lore', "app.playCard('lore')"], ['Lore round', "document.querySelector('[data-act=hubMode]').click()"], ['Hive Mind', "app.playCard('hive')"], ['Daily Bee', "app.playCard('dailyBee')"]],
   [['Swipe cards', "set({nav:'swipe',screen:'app'})"], ["a list's cards", "app.lsUncut()"], ['Type Blaster', "app.playCard('typeBlaster')"], ['Blaster round', "[...document.querySelectorAll('.arc-menu button,.arc-play button')].find(b=>/^start$/i.test(b.innerText.trim())).click()"]]];
 (async () => {
   const srv = await serve(ROOT), b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find((p) => fs.existsSync(p)) }), errs = [], got = [];

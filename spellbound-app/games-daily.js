@@ -5,8 +5,11 @@
    never shown and never said while it is being guessed: no Hear button, no Slowly. The child types guesses of the same length and every
    letter comes back with a SHAPE as well as a colour — ● right place · ◐ in the word ·
    ○ not in it — six tries, and it ALWAYS ends with the word: said once, its meaning, its
-   origin, a sentence, and "Add to revision" when it got away. Daily Buzz drew five blank
-   squares over a list of 300 fixed words and never said the word at all; this one says and teaches it at the end.
+   origin, a sentence, and "Add to revision" when it got away.
+
+   DAILY BUZZ IS PART OF IT (owner, 25 Dec 2026: the two were the same six-guess game). What it had and this did not came
+   over: SHARE YOUR GRID (squares only, never a letter of the word) and how many words a child has solved in all — its own
+   count is added in once (solvedOf). Its card, its list of 328 words and #/buzz are gone; the address opens this.
 
    THE WORD is deterministic per date AND band: the foundations' nextWords(child, n, {purpose:'daily'})
    (the same list for every child of an age band on a date, never touching the 150-word window), read
@@ -190,7 +193,7 @@
   }
 
   /* ------------------------------------------------------------------ screen state (between renders) */
-  var doneAt = 0, host = null, cur = '', curDay = '', curKid = null, msgT = '', flipRow = -1, shakeRow = false, keysApi = null, keyOn = false, lastIn = { k: '', t: 0, s: '' }, sizeOn = false, spoke = '';
+  var doneAt = 0, host = null, cur = '', curDay = '', curKid = null, msgT = '', flipRow = -1, shakeRow = false, keysApi = null, keyOn = false, lastIn = { k: '', t: 0, s: '' }, sizeOn = false, spoke = '', shared = false;
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ico(n, sz) { try { if (typeof iconSVG === 'function') return iconSVG(n, sz || 18); } catch (e) {} return ''; }
@@ -248,7 +251,8 @@
       + ((w.o || w.r) ? '<div class="db-fact"><b>Origin</b>' + esc(w.o || '') + (w.o && w.r ? '. ' : '') + esc(w.r || '') + '</div>' : '')
       + (w.s ? '<div class="db-fact"><b>In a sentence</b>' + esc(w.s) + '</div>' : '')
       + nextTime(D, w)
-      + '</div>' + boardHtml(D, n, true);
+      + '</div>' + boardHtml(D, n, true)
+      + (solvedOf(D) ? '<p class="db-kind db-solved">' + solvedOf(D) + (solvedOf(D) === 1 ? ' word solved' : ' words solved') + ' so far</p>' : '');
     var L = D.lvr;
     if (L && L.dropped) h += '<div class="db-kind">' + esc(L.line || ('Let’s warm up on ' + (LV_NAME[L.level] || 'an easier level') + '. You can move back up any time.')) + '</div>';
     else if (L && L.up) h += '<div class="db-kind">Ready for ' + esc(LV_NAME[L.up] || L.up) + '? <button type="button" class="db-b" data-db="up" style="margin-left:6px">Try it tomorrow</button></div>';
@@ -269,15 +273,29 @@
     if (D.over) return '';
     return '<div class="db-acts"><span>' + levelChip() + '</span></div>';
   }
+  /* the grid to share: the tries as squares, in the board's own colours, and never a letter (it would be the word) */
+  function gridText(D) {
+    return ['Bizzing Bee — Daily Bee', D.word.length + ' letters, ' + (D.won ? D.g.length : 'X') + '/' + TRIES].concat(D.g.map(function (g) {
+      return grade(g, D.word).map(function (x) { return x === 'hit' ? '\u{1F7E9}' : x === 'near' ? '\u{1F7EA}' : '\u2B1C'; }).join(''); })).join('\n');
+  }
+  /* words solved in all: counted here from 25 Dec 2026, begun from the days this record still holds and, where the device has one
+     child, from Daily Buzz's own count (its record is the device's, so with two children nobody can say whose it was) */
+  function solvedOf(D) {
+    if (D.solved == null) { var n = 0; Object.keys(D.days).forEach(function (k) { if (D.days[k] && D.days[k].s) n++; });
+      try { if (state.children.length === 1) n += (SB_STORE.getJSON('daily', {}) || {}).wins | 0; } catch (e) {}
+      D.solved = n; }
+    return D.solved;
+  }
   function endCtl(D) {
     var rev = D.won ? '' : D.rev ? '<button type="button" class="sg-btn alt" data-db="rev" disabled>Added to revision</button>' : '<button type="button" class="sg-btn alt" data-db="rev">Add to revision</button>';
-    return '<button type="button" class="sg-btn" data-db="hear">' + ico('volume', 24) + 'Hear it</button>' + rev;
+    return '<button type="button" class="sg-btn" data-db="hear">' + ico('volume', 24) + 'Hear it</button>' + rev
+      + '<button type="button" class="sg-btn alt" data-db="share">' + (shared ? 'Copied' : 'Share your grid') + '</button>';
   }
 
   function draw() {
     if (!host || !host.isConnected) return;
     var c = kid(); if (!c) return;
-    if (curKid !== c) { curKid = c; cur = ''; msgT = ''; spoke = ''; }
+    if (curKid !== c) { curKid = c; cur = ''; msgT = ''; spoke = ''; shared = false; }
     if (!corpusReady() || !kit()) {
       /* the kit and the corpus are on their way (the 'daily' group); a group that could not load
          (offline, never fetched) is marked done by boot-lazy, and then the screen says so */
@@ -351,7 +369,7 @@
   /* THE END: pay once when solved (never for a miss, never for finishing), the level's round
      score once a day, the day recorded for "good days this week" */
   function finish(c, D) {
-    D.over = 1; msgT = '';
+    solvedOf(D); D.over = 1; msgT = ''; if (D.won) D.solved++;
     if (D.won && !D.paid) { D.paid = 1; try { D.coins = typeof payG === 'function' ? payG(null) : (typeof addCoins === 'function' ? addCoins('answer') : 0); } catch (e) {} }
     D.days[D.day] = { s: D.won ? 1 : 0, t: D.g.length };
     var ks = Object.keys(D.days).sort(); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach(function (k) { delete D.days[k]; });
@@ -368,6 +386,10 @@
     var c = kid(); var D = c ? rec(c) : null;
     if (a === 'back') { try { app.openGames(); } catch (e) {} return; }
     if (!D || !D.word) return;
+    if (a === 'share') { if (!D.over) return; var txt = gridText(D);
+      var done = function () { shared = true; live('Your grid is copied. Paste it to share it.'); draw(); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, function () { try { if (navigator.share) navigator.share({ text: txt }); } catch (e) {} }); return; } } catch (e) {}
+      try { if (navigator.share) navigator.share({ text: txt }); } catch (e) {} return; }
     if (a === 'hear') { if (D.over) sayWord(D.word); return; }
     if (a === 'rev' && D.over && !D.won && !D.rev) { try { addMiss(recOf(c, D), 'mark'); } catch (e) {} D.rev = 1; try { save(); } catch (e) {} live('Added to your revision pile.'); return draw(); }
     if (a === 'up' && D.lvr && D.lvr.up) { try { SB_LEVEL.set(KEY, D.lvr.up); } catch (e) {} D.lvr.up = ''; try { save(); } catch (e) {} return draw(); }
@@ -456,7 +478,7 @@
   function doneToday(c) { var D = c && c.dbee; return !!(D && D.day === today() && D.over); }
   window.SB_DAILY = { open: open, close: close, mount: mount, doneToday: doneToday };
   /* for the tests and the foundations: the pure pick, the grade, and how long today's word is */
-  window.SB_DBEE = { pick: function (c, date) { c = c || kid(); var r = pick(c, date || today(), bandFor(c, levelNow())); return r ? r.w : ''; }, grade: grade,
+  window.SB_DBEE = { grid: function () { var c = kid(), D = c && c.dbee; return D && D.over ? gridText(D) : ''; }, pick: function (c, date) { c = c || kid(); var r = pick(c, date || today(), bandFor(c, levelNow())); return r ? r.w : ''; }, grade: grade,
     /* the word a child gets on a date: the foundations' daily pick (per date and age band), else ours */
     wordFor: function (c, date) { c = c || kid(); var r = choose(c, date || today(), bandFor(c, levelNow())); return r ? r.w : ''; }, band: function (c, l) { return bandFor(c || kid(), l || levelNow()); }, fits: fits, shapes: SHAPE,
     len: function () { var c = kid(), D = c && c.dbee; return D && D.day === today() && D.word ? D.word.length : 0; } };

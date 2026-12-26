@@ -1,5 +1,5 @@
 /* DAILY BEE (games spec §5.2, 4 Oct 2026) — one word a day, never shown and never said, guessed in six tries
-   with a SHAPE on every letter, and it always ends with the word. In for Daily Buzz, on #/daily.
+   with a SHAPE on every letter, and it always ends with the word, on #/daily. Daily Buzz is part of it (owner, 25 Dec 2026).
 
    What this holds:
      DB1  the same date and band give the same word — the pure pick, twice, and the GAME's word in two
@@ -18,9 +18,12 @@
           there after it, so the check can see it).
      never said (owner, 25 Dec 2026: "in the daily bee dont say the word... its a guessing game"): from the tap that opens
           it to the last try no voice is asked for and there is no button to ask; the end says the word, once.
+     share (what Daily Buzz had): the end offers the grid as squares, right place / in the word / not in it, one row a try,
+          and not one letter of the word or of a try in it; solved words are counted, Daily Buzz's own count added in once
+          and only where the device has one child; #/buzz and openDailyBuzz open this game.
    Every check here was watched failing with its fault put back (see the commit message).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/daily-bee.cjs
-        ONLY=db1,stage,db3,route runs some of the four parts (stage = shapes, never-shown, DB2).    */
+        ONLY=db1,stage,db3,share,route runs some of the five parts (stage = shapes, never-shown, DB2).    */
 const { chromium } = require('playwright');
 const path = require('path');
 const W = require('./lib/wait.cjs');
@@ -206,6 +209,31 @@ function crafted(w) {
     const c2 = await pg.evaluate(() => { walletSync(active()); return active().coins || 0; });
     ok(c1 - R.coins === 1 && c2 === c1, `a solved day pays exactly one coin (${c1 - R.coins}) and coming back to it pays nothing more (${c2 - c1})`);
     await ctx.close();
+  }
+
+  /* ---- the shared grid, the solved count, and Daily Buzz's old doors ---- */
+  if (part('share')) {
+    for (const two of [false, true]) {
+      const { ctx, pg, errs: e1 } = await open(b, { vp: { width: 390, height: 844 }, hash: '#/buzz', time: DAY0 }); errs.push(...e1);
+      await W.until(pg, () => state.nav === 'daily' && !!document.querySelector('#root .db-wrap .db-grid') && !!active().dbee.word, null, 60000);
+      if (!two) ok(await pg.evaluate(() => state.nav === 'daily' && !document.querySelector('[class^="dz-"]') && (app.openDailyBuzz(), state.nav === 'daily')), 'the old address #/buzz and the old opener are Daily Bee');
+      await pg.evaluate((two) => { SB_STORE.setJSON('daily', { wins: 7, played: 9 }); if (two) state.children.push(Object.assign(JSON.parse(JSON.stringify(active())), { id: 'k2', name: 'Ravi' }));
+        window._clip = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._clip = t; return Promise.resolve(); } } }); }, two);
+      const w = await word(pg), miss = crafted(w);
+      ok(await pg.evaluate(() => !document.querySelector('[data-db="share"]') && SB_DBEE.grid() === ''), 'no grid is offered while the word is still being guessed');
+      await typeWord(pg, miss); await typeWord(pg, w);
+      await W.until(pg, () => !!document.querySelector('#db-end .db-word') && !!document.querySelector('[data-db="share"]'), null, 8000);
+      const solved = await pg.evaluate(() => (document.querySelector('.db-solved') || {}).textContent || '');
+      ok(solved === (two ? '1 word solved so far' : '8 words solved so far') , (two ? 'two children on the device: only this game’s own words are counted' : 'Daily Buzz’s own count is added in once') + ` ("${solved}")`);
+      if (two) { await ctx.close(); continue; }
+      await pg.click('[data-db="share"]'); await W.until(pg, () => !!window._clip, null, 4000);
+      const s = await pg.evaluate(() => ({ t: window._clip, b: document.querySelector('[data-db="share"]').textContent, h: Math.round(document.querySelector('[data-db="share"]').getBoundingClientRect().height), rows: SB_DBEE.grade ? null : 0 }));
+      const L = s.t.split('\n'), rows = L.slice(2), sq = rows.map(x => [...x]);
+      ok(L[0] === 'Bizzing Bee — Daily Bee' && L[1] === w.length + ' letters, 2/6', `the shared text says the game, the length and the tries (${L[0]} / ${L[1]})`);
+      ok(rows.length === 2 && sq.every(x => x.length === w.length && x.every(c => ['🟩', '🟪', '⬜'].includes(c))) && sq[1].every(c => c === '🟩') && sq[0].some(c => c !== '🟩'), 'one row a try, squares only, the last row all right');
+      ok(!new RegExp(w, 'i').test(s.t) && !new RegExp(miss, 'i').test(s.t) && s.b === 'Copied' && s.h >= 44, `no word is in it, the button says it is copied and is ${s.h}px tall`);
+      await ctx.close();
+    }
   }
 
   /* ---- the route, and Back ---- */

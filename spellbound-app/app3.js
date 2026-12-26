@@ -220,7 +220,7 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', dailybuzz:'scrGames', forge:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', levelup:'scrGym', train:'scrGym', coach:'scrGym', quest:'scrGym', explore:'scrLib', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', trivtrain:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', sq:'scrGames', trivia:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
 const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists', scrSwipe:'scrSwipe', scrSimCoach:'scrSimCoach' };
 /* Bee Simple (app3-simple.js): its five tabs, read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
@@ -468,18 +468,17 @@ function oneLevel(c){ c=c||active(); const r=rankOf(c); const lp=levelFromXp(r.x
 window.SB_ONE_LEVEL = oneLevel;
 function rankArt(i,size){ try{ return evEmb('spellbound',Math.max(0,Math.min(9,i|0))).replace('width="54" height="58"','width="100%" height="100%"'); }catch(e){ return ''; } }
 /* WHERE A WORD'S ORIGIN WAS CHECKED (road to 4.5, P3.31 — rubric Z1, sources on factual content). Of the app's
-   etymology, only Word Forge's table names a source dictionary: each row cites the entry it was checked against
-   (forge-data.js `src.entry`) and the table names the dictionary (`sources.etymology`). So an etymology card names a
-   source ONLY for those words, with the facts that row took from it (its origin language and donor form) — read from
+   etymology, only etym-src.js names a source dictionary: each word there cites the entry it was checked against, and the
+   file names the dictionary. So an etymology card names a
+   source ONLY for those words, with the facts that entry gave (its origin language and donor form) — read from
    that data, never typed here. Every other word's card names none, because its data names none (the library's own
-   lines are written for this app — LICENSES-THIRD-PARTY.md). The table is lazy (`forgeData`, on the idle queue): until
+   lines are written for this app — LICENSES-THIRD-PARTY.md). The table is lazy (`etymSrc`, on the idle queue): until
    it lands a card names nothing and asks for it. Shown on the word card, the set deck and My Feed's origin cards.
    Guard: tests/etym-source.cjs. */
-function etymSource(w){ const F=window.SB_FORGE;
-  if(!F||!F.rows){ try{ if(window.SB_LAZY&&!etymSource.asked){ etymSource.asked=1; SB_LAZY.need('forgeData',()=>{ try{ render(); }catch(e){} }); } }catch(e){} return null; }
-  if(!F._srcIx){ const ix={}; F.rows.forEach(r=>{ if(r&&r.w&&r.src&&r.src.entry) ix[nkey(r.w)]=r; }); F._srcIx=ix; }
-  const r=F._srcIx[nkey(w||'')], name=String((F.sources||{}).etymology||'').split(' — ')[0].trim();
-  return r&&name?{ name, entry:String(r.src.entry), from:[r.origin,r.etym].filter(Boolean).join(' ') }:null; }
+function etymSource(w){ const F=window.SB_ETYM_SRC;
+  if(!F||!F.w){ try{ if(window.SB_LAZY&&!etymSource.asked){ etymSource.asked=1; SB_LAZY.need('etymSrc',()=>{ try{ render(); }catch(e){} }); } }catch(e){} return null; }
+  const k=nkey(w||''), r=Object.prototype.hasOwnProperty.call(F.w,k)?F.w[k]:null;
+  return r&&F.name?{ name:F.name, entry:F.base+r[0], from:r[1]||'' }:null; }
 function etymSrcHTML(w){ const s=etymSource(w); if(!s) return '';
   return `<div class="sb-etym-src" data-etym-src><b>Source</b> ${esc(s.name)}${s.from?' · '+esc(s.from):''} <span>${esc(s.entry.replace(/^https?:\/\/(www\.)?/,''))}</span></div>`; }
 /* KUDOS (road to 4.5, P3.30 — family and social). A sibling, or a grown-up behind the PIN, sends a child ONE of these
@@ -3165,9 +3164,7 @@ const app = {
      after each render. A tap here is a gesture, so the word is said as the board appears. */
   openDailyBee:(arg)=>{ clearGTimer(); try{ if(window.SB_DAILY&&SB_DAILY.close) SB_DAILY.close(); }catch(e){} state.game=null;
     lazyNeed('daily'); app.setNav('daily'); },
-  openDaily:()=>app.openDailyBee(),   /* the old name: every door that opened Daily Buzz opens Daily Bee */
-  /* DAILY BUZZ, back as it was (owner, 5 Oct 2026: "come back as it was", its own card): nav 'dailybuzz', #/buzz,
-     the page head and the board under it. daily-buzz.js is lazy (boot-lazy group 'buzz'); render() mounts it. */
+  openDaily:()=>app.openDailyBee(), openDailyBuzz:()=>app.openDailyBee(),   /* the old names: Daily Buzz is part of Daily Bee (owner, 25 Dec 2026) */
   /* THE ANALOGIES TAB (owner, 9 Oct 2026): analogy.js + analogy-data.js, lazy group 'analogy'; #/analogies,
      #/analogies/<region|stop>[/learn|/words], #/analogies/clock; Mock Analogy Bee is #/anlbee */
   /* while the files load the tab shows its loader; when they land, the screen opens ONLY if the child is still
@@ -3196,15 +3193,6 @@ const app = {
     _placeIdx=null;   // search's places list the Play cards a child can reach
     try{ if(window.SB_FEED&&SB_FEED.reset) SB_FEED.reset(); }catch(e){}
     flash(on?'Tester mode on — content still under review is open on this device':'Tester mode off'); render(); },
-  openDailyBuzz:()=>{ clearGTimer(); try{ if(window.SB_DAILY_BUZZ&&SB_DAILY_BUZZ.close) SB_DAILY_BUZZ.close(); }catch(e){} state.game=null;
-    lazyNeed('buzz', ()=>{ if(state.nav==='dailybuzz') render(); }); app.setNav('dailybuzz'); },
-  /* WORD FORGE (games spec §5.1), a screen in the shell like Daily Buzz: nav 'forge', #/forge. Its table is
-     cited data the OWNER signs off — until SB_FORGE.signedOff the door stays shut (a typed address lands on
-     Play), except in testing mode, which opens it for review. forge.js draws into #fg-host after render. */
-  openForge:()=>{ clearGTimer(); lazyNeed('forge', ()=>{
-      const ok=!!((window.SB_FORGE&&SB_FORGE.signedOff)||testerOn());
-      if(!ok){ app.openGames(); return; }
-      state.game=null; app.setNav('forge'); }); },
   /* THE SPELLING GYM (games spec §4.2): one hub for the drills, its own lazy file (gym.js, boot-lazy
      group 'gym'). The door shows the screen at once and hands over when the file is in; mode is one
      of gym.js's MODES ('warmup', 'sprint', …) or nothing for the hub. #/gym and #/gym/<mode> land here. */
@@ -5145,8 +5133,7 @@ const NAV_TINT={ home:'#F0A93C', atlas:'#6C4FE0', practice:'#E8458C', library:'#
    any item lacks its three passes, and tests/analogy-gate.cjs holds every surface to it in the browser.
    TESTER MODE is the grown-up's, never a child's: Settings → Grown-ups → Testing tools → Tester mode, or
    ?tester=1, which asks for the grown-up PIN first (family-shell.js) — a child who types it meets the PIN, not
-   the content. The testing unlock ("Unlock everything", devUnlock) counts as tester mode. Word Forge keeps its
-   own sign-off gate (SB_FORGE.signedOff) and opens to tester mode the same way.
+   the content. The testing unlock ("Unlock everything", devUnlock) counts as tester mode.
    RELEASED by the owner on 10 Oct 2026 ("release analogies") on analogy-review/REPORT.md: 1,153 items, every one
    with three passes in the ledger (tests/analogy-release.cjs checks it on every deploy). */
 window.SB_ANL_RELEASED=true;
@@ -5298,7 +5285,7 @@ function viewApp(){
   const navTabs=NAV_TABS().map(([key,label,ic])=>{
     const on=key==='explore'?!!EXPLORE_NAVS[S.nav]
       :key==='trail'?atlasTabOn(S)   /* the Atlas and its Word Gym (owner, 10 Oct 2026) */
-      :key==='games'?(S.nav==='daily'||S.nav==='dailybuzz'||S.nav==='forge'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')
+      :key==='games'?(S.nav==='daily'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')
       :(S.nav===key||(key==='home'&&S.nav==='today')||(key==='analogy'&&anlHallOn(S)));   /* Today's ten is Home's (P1.16); a hall is the Analogies' */
     // one icon dialect in BOTH states — the illustrated icon never swaps when a tab activates
     const glyph=`<span style="display:inline-flex;line-height:0">${navIcon(ic,21,on)}</span>`;
@@ -5347,12 +5334,10 @@ function viewApp(){
   else if(S.nav==='finder') content=viewFinder();
   else if(S.nav==='games') content=viewGames();
   else if(S.nav==='daily') content=viewDaily();
-  else if(S.nav==='dailybuzz') content=viewDailyBuzz();
   else if(S.nav==='analogy') content=(window.SB_ANL&&window.SB_ANALOGY?SB_ANL.view():(lazyNeed('analogy',()=>{ if(state.nav==='analogy') render(); }), hiveLoader('opening the Analogy Atlas…')));
   else if(S.nav==='anltool') content=(window.SB_ANL&&window.SB_ANALOGY?SB_ANL.toolView():(lazyNeed('analogy',()=>{ if(state.nav==='anltool') render(); }), hiveLoader('opening the Link Finder…')));
   else if(S.nav==='anlbee') content=(window.SB_ANL&&window.SB_ANALOGY?SB_ANL.beeView():(lazyNeed('analogy',()=>{ if(state.nav==='anlbee') render(); }), hiveLoader('opening the bee…')));
   else if(S.nav==='today') content=(window.SB_TODAY?SB_TODAY.view():(lazyNeed('today',()=>{ if(state.nav==='today') render(); }), hiveLoader('getting today’s ten ready…')));
-  else if(S.nav==='forge') content=viewForge();
   else if(S.nav==='teacher') content=viewTeacher();     /* the Teacher's Corner (app3-teach.js): its view draws only after the PIN pass (state.teachOk) */
   else if(S.nav==='homework') content=viewHomework();   /* My Homework (app3-homework.js) */
   else if(S.nav==='gym') content=viewGym();
@@ -5488,7 +5473,7 @@ function viewApp(){
     ${viewDrawer()}
     <div class="sb-content" style="max-width:1080px;margin:0 auto;width:100%;padding:18px clamp(14px,3.5vw,32px) 60px">${content}</div>
     <nav class="sb-tabbar" aria-label="Primary"${S.nav==='firstword'?' hidden':''}>
-      ${NAV_TABS(true).map(([k,l,ic])=>{ const on=(k==='explore')?!!EXPLORE_NAVS[S.nav]:(k==='trail')?atlasTabOn(S):(S.nav===k||(k==='home'&&S.nav==='today')||(k==='analogy'&&anlHallOn(S))||(k==='games'&&(S.nav==='daily'||S.nav==='dailybuzz'||S.nav==='forge'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')));
+      ${NAV_TABS(true).map(([k,l,ic])=>{ const on=(k==='explore')?!!EXPLORE_NAVS[S.nav]:(k==='trail')?atlasTabOn(S):(S.nav===k||(k==='home'&&S.nav==='today')||(k==='analogy'&&anlHallOn(S))||(k==='games'&&(S.nav==='daily'||S.nav==='gym'||S.nav==='lore'||S.nav==='hive')));
         const gl=`<span style="display:inline-flex;line-height:0">${navIcon(ic,23)}</span>`;
         return `<button data-act="setNav" data-arg="${k}" aria-current="${on?'page':'false'}" style="${on?'color:var(--accent)':'color:var(--muted)'}">${gl}<span>${l}</span></button>`; }).join('')}
     </nav>
@@ -7029,7 +7014,7 @@ function viewSettings(){
       ${_parent?'':`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Parent account</span><span class="bz-row-s">Optional, for cloud backup.</span></div><button data-act="openAuth" data-arg="signin" class="bz-btn">Sign in</button></div>`}
       <details class="bz-row bz-row-col bz-tools"><summary class="bz-row-l">Testing tools</summary>
         ${sw('toggleDevUnlock','Unlock everything',!!S.devUnlock,'Opens every gate for testing. It never changes a child’s coins or collection.')}
-        ${sw('toggleTester','Tester mode',!!S.tester,'Shows content still under review on this device: the Analogies tab, Mock Analogy Bee, the Link Finder and Word Forge. Children never see it. ?tester=1 asks for this PIN first.')}
+        ${sw('toggleTester','Tester mode',!!S.tester,'Shows content still under review on this device: the Analogies tab, Mock Analogy Bee and the Link Finder. Children never see it. ?tester=1 asks for this PIN first.')}
         ${(c&&c.devCoins)?sw('toggleDevCoins','Test coins',true,'Left on by an older build. Switch off to restore the real balance.'):''}
         ${S.devUnlock?`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Report a bug</span><span class="bz-row-s">Notes stay on this device.</span></div><button data-act="bugToggle" class="bz-btn">Open</button></div>`:''}
         <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Support console</span><span class="bz-row-s">Profiles and plans on this device. Local only.</span></div><button data-act="openAdmin" class="bz-btn">Open</button></div>
@@ -7228,7 +7213,7 @@ function pickFresh(pool, n){ const c=active(); const recent=recentGameKeys(c); c
    PURPOSE, so a race's item box, a bee and a review round each draw the right kind of word.
      nextWords(child, n, {purpose, tier, origin, minLen, maxLen, lemmaOnly,
                           level, key, theme, needDef, needSent, filter, date})
-       purpose  gate · drill · contest · review · daily · lore · forge · paths   (default drill)
+       purpose  gate · drill · contest · review · daily · lore · paths   (default drill)
        tier     -1 / 0 / +1 — the gentler half, all, or the trickier half of the level being played (§1.7)
        level    the level being played ('auto'|'easy'|'medium'|'hard'|'champ'); else SB_LEVEL.get(key);
                 else the child's c.gameDiff
@@ -7257,7 +7242,7 @@ window.kidSafe=kidSafe;
 function bandAllows(minBand, c){ if(!minBand) return true; const lo=parseInt(String(minBand),10)||0; return childAge(c)>=lo; }
 function themeOpen(t, c){ return !!t && bandAllows(t.minBand, c); }
 window.SB_THEME_OPEN=themeOpen;
-const NW_PURPOSES={gate:1,drill:1,contest:1,review:1,daily:1,lore:1,forge:1,paths:1};
+const NW_PURPOSES={gate:1,drill:1,contest:1,review:1,daily:1,lore:1,paths:1};
 function nwLevel(c,o){ let lv=o.level; if(!lv&&o.key&&window.SB_LEVEL) lv=SB_LEVEL.get(o.key); if(!lv) lv=(c&&c.gameDiff)||'auto'; return LEVEL_LABEL[lv]?lv:'auto'; }
 let _nwIdx=null;
 function nwIndex(){ const src=(window.SB_DATA&&SB_DATA.nsf)||[]; if(_nwIdx&&_nwIdx._n===src.length) return _nwIdx;
@@ -7283,7 +7268,7 @@ function nwFilters(c,o){ const minL=+o.minLen||0, maxL=+o.maxLen||0;
     if(typeof o.filter==='function'&&!o.filter(w)) return false;
     return kidSafe(w,c); }; }
 function nwDedupe(list){ const seen=new Set(), out=[]; for(const w of list){ if(!w||!w.w) continue; const k=nkey(w.w); if(!seen.has(k)){ seen.add(k); out.push(w); } } return out; }
-/* a word table a game owns (Word Forge's morphemes, Sound Paths' alignments): an array of words or
+/* a word table a game owns (Sound Paths' alignments): an array of words or
    rows {w}, a Set, or an object keyed by word — resolved against the library */
 function nwTable(T){ if(!T) return []; const idx=nwIndex(); let rows=[];
   if(Array.isArray(T)) rows=T; else if(T instanceof Set) rows=[...T]; else if(typeof T==='object') rows=Object.keys(T);
@@ -7311,7 +7296,6 @@ function nwBandSlice(lo,hi){ const by=corpusBands(), v=(window.SB_WORDBAND&&SB_W
 function nwPool(c,o){ const purpose=NW_PURPOSES[o.purpose]?o.purpose:'drill'; const keep=nwFilters(c,o);
   if(purpose==='review') return nwReview(c).filter(keep);
   if(o.word) return nwBandSlice(1,6).filter(w=>nkey(w.w)===nkey(o.word)&&keep(w));   /* one word asked for BY NAME (a rival's scripted word in the Mock Bee): any step, as no child is asked it */
-  if(purpose==='forge') return nwTable(window.SB_FORGE_TABLE).filter(keep);
   if(purpose==='paths') return nwTable(window.SB_PATHS_TABLE).filter(keep);
   if(o.theme) return themeOpen(themeOf(o.theme),c)?nwBand(c,o,themeWords(o.theme).filter(keep),10):[];
   let personal=[]; if(c===active()&&purpose!=='lore'){ try{ personal=gameWords({}); }catch(e){} }
@@ -7357,7 +7341,7 @@ window.nextWords=nextWords;
    after(key, pct) → {level, dropped, offerUp, line, pct}; chip(key, label?) → the chip's HTML.
    Kept per CHILD as c.levels[key] = {level, history:[pct…], hand}, through the store (step
    v9→v10 seeds it from the old per-game choice, c.gameDiffBy). Keys: mockbee, beeGrandPrix,
-   typeBlaster, honeycombRun, wordForge, dailyBee, and 'gym/<mode>', 'lore/<mode>', 'hive/<mode>'
+   typeBlaster, honeycombRun, dailyBee, and 'gym/<mode>', 'lore/<mode>', 'hive/<mode>'
    — a mode with no level of its own takes its hub's ('gym'), the hub card's chip.
    The rule: 50% or more keeps the level; under 50% drops one (floor Easy) with a kind line; a
    hand-set level sticks until the next round's check; two rounds in a row at 80%+ offer the next
@@ -7631,7 +7615,7 @@ function arcSaveBest(k,v){ try{ const m=arcBestMap(); m[k]=v; SB_STORE.setJSON('
    Dictation, mock rounds). Their engines may live on inside a hub; their cards do not.
    A card opens through ONE opener on `app` (`open`) or the arcade start menu (`arcade`). A card
    whose opener is not on the page yet still stands, saying "Coming", so the doors never re-flow
-   as the hubs land. Word Forge stays hidden while its table is unsigned (SB_FORGE.signedOff; devUnlock shows it).
+   as the hubs land.
    Hub names come from SB_HUB_NAMES — never typed here. Every card carries the §1.7 level chip.
    Rows are always full: 4 columns (2 below 720px), flagships span two, and a door whose cards
    would leave a hole widens its last small cards instead (tests/arcade-hub.cjs).
@@ -7646,8 +7630,6 @@ const SB_PLAY_CARDS = [
   {k:'beeGrandPrix', door:'play',    size:'big', arcade:1,             tag:'Race'},
   {k:'typeBlaster',  door:'play',    arcade:1,                         tag:'Speed'},
   {k:'honeycombRun', door:'play',    arcade:1,                         tag:'Maze'},
-  {k:'dailyBuzz',    door:'play',    open:'openDailyBuzz', nolevel:1,  tag:'Puzzle'},   // back 5 Oct 2026 (owner); no level: one word for everyone, as it was
-  {k:'wordForge',    door:'play',    size:'big', open:'openForge',     tag:'Forge'},
 ];
 window.SB_PLAY_CARDS = SB_PLAY_CARDS;
 const PLAY_TEXT = {
@@ -7656,9 +7638,7 @@ const PLAY_TEXT = {
   gym:      {p:'Warm-up, Sprint, Squares and more: every way to drill a spelling, in one hall.'},
   lore:     {p:'Roots, origins, meanings and idioms: the story inside every word.'},
   hive:     {p:'General-knowledge trivia, with a fact to keep from every question.'},
-  dailyBee: {n:'Daily Bee', p:'One new word a day: guess it in six tries.'},
-  dailyBuzz:{n:'Daily Buzz', p:'Six tries to spell today\u2019s mystery word, then share your grid.'},
-  wordForge:{n:'Word Forge', p:'Build words from their parts at the honey forge.'},
+  dailyBee: {n:'Daily Bee', p:'One new word a day: guess it in six tries, then share your grid.'},
 };
 const PLAY_ART = {
   mockbee:{grad:'linear-gradient(150deg,#3A1E4E,#2A1638 60%,#1E1028)'},
@@ -7667,20 +7647,15 @@ const PLAY_ART = {
   lore:{grad:'linear-gradient(135deg,#13A892,#0E7A6A)', plate:'lore', game:'wordquiz'},
   hive:{grad:'linear-gradient(135deg,#F0A93C,#C8791B)', plate:'hive', game:'trivia'},
   dailyBee:{grad:'linear-gradient(135deg,#2FA35C,#1E7D45)', plate:'daily', game:'daily'},
-  dailyBuzz:{grad:'linear-gradient(110deg,#1E7D45,#2FA35C 46%,#3FBF6E)', game:'daily'},   // the green its banner wore
   beeGrandPrix:{grad:'linear-gradient(150deg,#2A1A4A,#1B1235)', img:'app-art/arc-grandprix.webp', cta:'Start your engine'},
   typeBlaster:{grad:'linear-gradient(150deg,#1B2A4A,#121B35)', shot:'typeBlaster'},
   honeycombRun:{grad:'linear-gradient(150deg,#4A2A10,#2E1A0A)', img:'app-art/arc-honeycomb.webp', cta:'Enter the maze'},
-  wordForge:{grad:'linear-gradient(150deg,#5A2A10,#2E140A)', plate:'forge', cta:'Light the forge'},
 };
 function playCardName(k){ if(k==='gym'||k==='lore'||k==='hive') return hubName(k);
   const g=(window.SB_ARCADE_GAMES||[]).find(x=>x.k===k); return (PLAY_TEXT[k]&&PLAY_TEXT[k].n)||(g&&g.n)||k; }
 function playCardLive(card){ if(card.arcade) return !!(window.SB_ARCADE_GAMES||[]).find(x=>x.k===card.k); return typeof app[card.open]==='function'; }
-/* Word Forge stands on the tab only once its morpheme table is signed off (g-forge's SB_FORGE.signedOff), or in tester
-   mode; Mock Analogy Bee only through the analogy gate (anlOpen — released, or tester mode; owner, 10 Oct 2026) */
-function playCardShown(card){ if(card.k==='wordForge') return !!((window.SB_FORGE&&SB_FORGE.signedOff)||testerOn());
-  if(card.k==='mockAnalogy') return anlOpen();
-  return true; }
+/* Mock Analogy Bee stands on the tab only through the analogy gate (anlOpen — released, or tester mode; owner, 10 Oct 2026) */
+function playCardShown(card){ return card.k!=='mockAnalogy'||anlOpen(); }
 function playCardsShown(){ return SB_PLAY_CARDS.filter(playCardShown); }
 /* A game's picture (24 Dec 2026): its own colour, its character and what is played, drawn once by tools/art/play-cards.cjs in day and
    dusk. Explore and the Play page's small cards wear it; the Play page's wide cards print their words over the picture, so they keep the painting made for that (`big`). */
@@ -8025,13 +8000,9 @@ function render(){
   _screenTop();
   if(state.nav==='daily'&&state.screen==='app'){ try{ const h=document.getElementById('db-host'); if(h&&window.SB_DAILY&&SB_DAILY.mount) SB_DAILY.mount(h); }catch(e){} }   /* Daily Bee draws its own stage into the shell */
   else if(window.SB_DAILY&&SB_DAILY.close){ try{ SB_DAILY.close(); }catch(e){} }   /* …and lets its keyboard go the moment it is not the screen */
-  if(state.nav==='dailybuzz'&&state.screen==='app'){ try{ const h=document.getElementById('dz-host'); if(h&&window.SB_DAILY_BUZZ) SB_DAILY_BUZZ.mount(h); }catch(e){} }   /* Daily Buzz draws its board into the shell */
-  else if(window.SB_DAILY_BUZZ&&SB_DAILY_BUZZ.close){ try{ SB_DAILY_BUZZ.close(); }catch(e){} }
-  try{ document.body.classList.toggle('sb-forge-on', state.nav==='forge'&&state.screen==='app'); }catch(e){}
-  if(state.nav==='forge'&&state.screen==='app'){ try{ const h=document.getElementById('fg-host'); if(h){ if(window.SB_FORGE_UI) SB_FORGE_UI.mount(h); else lazyNeed('forge', ()=>{ const h2=document.getElementById('fg-host'); if(h2&&window.SB_FORGE_UI) SB_FORGE_UI.mount(h2); }); } }catch(e){} }   /* Word Forge draws its own stage into the shell */
   if(state.nav==='gym'&&state.screen==='app'){ try{ const h=document.getElementById('gym-host'); if(h&&window.SB_GYM) SB_GYM.mount(h); }catch(e){} }   /* the Spelling Gym keeps its own DOM and is re-attached, so a render never wipes a half-typed word */
   if((state.nav==='home'||state.nav==='simple')&&state.screen==='app') homeArtHint();
-  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='swipe'||state.nav==='dailybuzz'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||state.nav==='forge'||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
+  if(state.screen==='app'&&(state.game||state.nav==='daily'||state.nav==='today'||state.nav==='homework'||state.nav==='walk'||state.nav==='swipe'||((state.nav==='lore'||state.nav==='hive')&&state.qz&&state.qz.mode)||(state.nav==='analogy'&&state.anl&&state.anl.run)||(state.nav==='anlbee'&&state.anlBee&&state.anlBee.phase!=='lobby')||(state.nav==='mockbee'&&state.mb&&(state.mb.view==='stage'||state.mb.view==='result')))) liveScan(root); else if(!document.querySelector('.arc-play,.bz-play')) _liveSaid='';
   _toastVsMiss();   // a toast never sits on the letter-by-letter miss panel
   if(state.screen==='landing') landShots(); else if(state.screen==='app'&&state.nav==='home') landShots('60px 0px');   /* Home's tip and quote pictures wait until they are nearly on screen (P3.22: the first-load image ratchet) */
   /* First real paint — take the loading screen down. Called on every render; the

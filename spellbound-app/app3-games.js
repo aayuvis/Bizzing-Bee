@@ -1,5 +1,5 @@
 "use strict";
-/* app3-games.js — the classic in-app games under the Play tab (viewGames, the typed games, the duel, magic squares…) and the thin Gym / Daily / Forge / Daily Buzz screens.
+/* app3-games.js — the classic in-app games under the Play tab (viewGames, the typed games, the duel, magic squares…) and the thin Gym / Daily Bee screens.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrGames`, its group carries app3-shared.js and the boot word tier) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -59,13 +59,6 @@ function diffSlice(pool){ return SB_BAND.pick(null,pool,0,{level:active().gameDi
 function viewDaily(){
   return `<div id="db-host" class="db-host" role="region" aria-label="Today's Daily Bee">${window.SB_DAILY?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
 }
-/* DAILY BUZZ: the 4 Oct game (restored 5 Oct 2026), its own card and its own game, on the kit's stage in the games' look since
-   24 Dec 2026. The stage is daily-buzz.js's, mounted into #dz-host by render(); the loader stands until the lazy file lands. */
-function viewDailyBuzz(){
-  return `<div id="dz-host" class="dz-host" role="region" aria-label="Today's Daily Buzz">${window.SB_DAILY_BUZZ?'':hiveLoader('getting today\u2019s word ready\u2026')}</div>`;
-}
-/* WORD FORGE, IN THE SHELL: the stage is forge.js's, mounted into #fg-host by render(). */
-function viewForge(){ return `<div id="fg-host" class="fg-host" role="region" aria-label="Word Forge"></div>`; }
 function viewGym(){ return `<div class="sb-gympage"><div id="gym-host" class="gym-host" role="region" aria-label="${escA(hubName('gym'))}">${window.SB_GYM?'':hiveLoader('opening the gym…')}</div></div>`; }
 function viewGames(){ const g=state.game; if(!g) return gamesHub();
   if(g.type==='duel') return duelView();
@@ -186,7 +179,7 @@ function gamesHub(){ const c=active();
   const card=(o,span)=>{ const A=PLAY_ART[o.k]||{}; const name=playCardName(o.k); const live=playCardLive(o);
     const promise=(PLAY_TEXT[o.k]&&PLAY_TEXT[o.k].p)||(((window.SB_ARCADE_GAMES||[]).find(x=>x.k===o.k)||{}).blurb)||'';
     const best=live?playCardBest(o,c):''; const pic=playCardPicture(o,span>1);
-    const chip=o.nolevel?'':SB_LEVEL.chip(o.k,name);   // Daily Buzz has no level: a chip there would step nothing
+    const chip=SB_LEVEL.chip(o.k,name);
     const go=live?(A.cta||'Play'):'Coming';
     if(span>1){   /* a flagship: the large painted tile */
       const art=pic?'':playCardFace(o,116,96);

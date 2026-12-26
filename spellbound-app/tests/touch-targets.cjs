@@ -58,7 +58,6 @@ const SCREENS = [
   ['a spelling gym round (Spot the Error)', () => app.openGym('spot'), () => !!document.querySelector('.sb-stage .gym-tok')],
   ['the word lore hub (level chips)', () => app.openLore(), () => !!document.querySelector('.sb-stage .sg-hub-tile')],
   ['a word lore round', () => app.openLore('meanings'), () => state.qz && state.qz.phase === 'play' && !!document.querySelector('.qz-opt')],
-  ['daily buzz', () => app.openDailyBuzz(), () => !!document.querySelector('.dz-keys .dz-k')],
   ['the analogy atlas', () => app.openAnalogies(), () => !!document.querySelector('.anl-board .anl-stop')],
   ['an analogy round', () => app.anl('practice'), () => !!document.querySelector('.sb-stage .anl-opt')],
   ['the mock analogy bee', () => { app.anl('leave'); app.openAnlBee(); }, () => !!document.querySelector('.sb-stage .anl-field .anl-rival')],

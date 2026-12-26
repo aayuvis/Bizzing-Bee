@@ -2,14 +2,14 @@
 
    (P3.8 rides here too: a page transition is the same kind of motion.) The quiz games got their feel: a sting on a right answer, a calm shake on a miss, a card that flips in, a round's end
    that lands. The owner's rule bounds all of it: no streaks or run counts anywhere (FIX-BEE removed them; lore-hubs fails on
-   "in a row"). So this holds, live, in Word Lore, Hive Mind, the Spelling Gym, Daily Bee, Word Forge and the Analogies:
+   "in a row"). So this holds, live, in Word Lore, Hive Mind, the Spelling Gym, Daily Bee and the Analogies:
      1. a right answer plays the game's OWN sting (SGUI.sting, oscillators on the one AudioContext — counted here by
         wrapping createOscillator), and the notes of the first right answer and the fourth are the SAME: nothing climbs,
         counts or reads the round's history; two hubs do not share a sting;
      2. a right pick pops, a missed pick shakes (calmly), the miss card arrives with one shake, a new question card flips
         in and the round's end card lands — each seen as the class arrives (a MutationObserver from the first paint, so a
         loaded machine cannot miss a 400 ms window);
-     3. a finished round plays the game's 'done' sting (Lore, the Gym, Daily Bee, Forge) — never one for a run of rights;
+     3. a finished round plays the game's 'done' sting (Lore, the Gym, Daily Bee) — never one for a run of rights;
      4. the stings are OFF in Calm mode and when sound effects are off (the plain tone, or nothing at all), and at volume 0;
      5. all of that motion is OFF under Reduce motion: the OS setting (prefers-reduced-motion) and the app's own
         (data-motion="off") each leave every juice class with no animation;
@@ -144,20 +144,6 @@ function rig() {
   const lastD = (await stung()).slice(-1)[0] || {};
   ok(lastD.game === 'daily' && lastD.kind === 'done', `a solved Daily Bee plays its own sting (${lastD.game}/${lastD.kind})`);
   ok((await fx('sg-fx-done', 'db-end')).length >= 1, 'the Daily Bee\'s end card lands');
-
-  /* ---------------------------------------------------------------- Word Forge (tester: the table is unsigned) */
-  console.log('\n1. Word Forge: a forged word');
-  await pg.evaluate(() => { state.tester = true; app.openForge(); });
-  await W.until(pg, () => window.SB_FORGE_UI && state.nav === 'forge' && !!document.querySelector('#fg-host'), null, 60000);
-  await pg.evaluate(() => { SB_FORGE_UI.start('medium'); SB_FORGE_UI.begin(); });
-  await W.until(pg, () => SB_FORGE_UI.state().phase === 'forge', null, 6000);
-  const s0 = await now();
-  const keys = await pg.evaluate(() => { const G = SB_FORGE_UI.state(), r = SB_FORGE_UI.cur(), used = {};
-    return r.parts.map(p => { const i = G.rack.findIndex((t, k) => t.s === p && !used[k] && !t.used); used[i] = 1; return String(i + 1); }); });
-  for (const k of keys) await pg.keyboard.press(k); await pg.keyboard.press('Enter');
-  await W.until(pg, () => ['fused', 'done'].includes(SB_FORGE_UI.state().phase), null, 4000);
-  const f1 = await stung(s0);
-  ok(f1.length === 1 && f1[0].game === 'forge' && f1[0].kind === 'right', `a forged word plays the forge's own sting (${JSON.stringify(f1.map(s => s.game + '/' + s.kind))})`);
 
   /* ---------------------------------------------------------------- the Analogies (tester: gated) */
   console.log('\n1. The Analogies: a right pick');

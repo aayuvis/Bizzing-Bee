@@ -140,11 +140,8 @@
     feedEngine: 'bizzing-feed.js',
     feedMeta: 'feed/feed-meta.js',     // names the per-level index and body groups; bee-feed.js registers and loads those
     feedView: 'bee-feed.js',
-    /* Word Forge (games spec §5.1): the shared rules, the CITED morpheme table and the game. The table
-       also rides the idle queue (last) so the Play lineup can read SB_FORGE.signedOff without the game. */
-    forgeCore: 'forge-core.js',
-    forgeData: 'forge-data.js',
-    forgeUI: 'forge.js',
+    /* the 149 citations word cards show under a word's origin (app3.js etymSource): small, on the idle queue */
+    etymSrc: 'etym-src.js',
     /* Word Lore + Hive Mind, the two trivia hubs (games spec §4.3/§4.4): fetched at the door of a
        hub only (app.openLore / app.openHive below), never on the first screen or the idle queue. */
     loreHub: 'lore.js',
@@ -155,8 +152,6 @@
        and the whole served corpus — the day's word is picked from it, so the same date and band give the
        same word whatever else has loaded (the end card's sentence and origin come from sents and lore) */
     dailyBee: 'games-daily.js',
-    /* Daily Buzz, back as it was (5 Oct 2026): the game is self-contained (its own 328 words), so it needs nothing else */
-    dailyBuzz: 'daily-buzz.js',
     /* The Mock Spelling Bee (games spec §4.1): fetched at its door (app.mbOpen) with the engine kit it stands
        on — it left the first screen on 4 Oct 2026 (23 KB) to keep a returning speller under the first-load ceiling */
     mockbee: 'mockbee.js',
@@ -251,7 +246,6 @@
     /* everything any volume of the in-app reader can render */
     reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
-    forge: ['words1', 'saga2', 'forgeCore', 'forgeData', 'forgeUI', 'wordband'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
     quizhubs: ['words1', 'loreHub', 'saga2', 'wordband', 'ttIcons'],
     /* scrShared + scrGames: the screen that hosts it (viewGym's #gym-host, app3-games.js since the app3 split). gym.js's
@@ -260,7 +254,6 @@
     gym: ['words1', 'scrShared', 'scrGames', 'saga2', 'gym', 'sents', 'wordband', 'adv'],   // adv: Champ Dictation's hard list is ADV.pool()
     mockbee: ['words1', 'saga2', 'mockbee', 'wordband'],
     daily: ['words1', 'dailyBee', 'saga2', 'sents', 'words2', 'lore', 'wordband'],
-    buzz: ['dailyBuzz', 'saga2'],
     analogy: ['words1', 'anlData', 'anlUI', 'wordband'],   // saga2: the engine kit (SGUI.stage, SGUI.keys)
     placement: ['words1', 'placeData', 'placeUI'],
     curriculum: ['words1', 'trail', 'trailCode', 'concepts', 'objectives', 'gradeMap'],
@@ -307,11 +300,11 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], forgeUI: ['forgeCore', 'forgeData', 'saga2'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
   var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'quoteSeed', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
-    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'forgeData', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
+    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'adv', 'ttIcons', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
   var state = {};          // name -> 'loading' | 'done'
   var waiters = {};        // name -> [cb]

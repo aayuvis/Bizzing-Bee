@@ -740,7 +740,7 @@
      Every game is ONE solid colour and ONE character: big type on the colour, solid blocks, one button, a big score. The colours are
      in saga2.css (`[data-look]`, light and dusk); the character is a painting the app already has (avatars/<id>.webp). A stage's
      name picks its look; a new game gets a row here and a colour there, and nothing else. */
-  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', buzz:'waggle', forge:'ember', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
+  const LOOKS={ lore:'wordowl', hive:'brainiac', gym:'panda', daily:'bizzy', mockbee:'mic', anl:'kitsune', case:'scopey', blaster:'ufo', honeycomb:'honeypot', race:'rally', trophy:'trophybee' };
   function lookOf(name){ const n=String(name||''); if(LOOKS[n]&&n!=='trophy') return n; if(/^anl/.test(n)) return 'anl'; if(/^case/.test(n)) return 'case'; if(/^gym|clinic/.test(n)) return 'gym'; return ''; }
   SGUI.look=lookOf;
   SGUI.hero=function(look, cls){ const id=LOOKS[look]; return id?'<img class="sg-hero'+(cls?' '+cls:'')+'" src="avatars/'+id+'.webp'+AV()+'" alt="" width="384" height="384" decoding="async">':''; };
@@ -800,7 +800,6 @@
     anlbee: {root:440,    wave:'square',   right:[[0,0,.08],[12,.08,.2]],                     done:[[0,0,.14],[5,.12,.14],[9,.24,.14],[12,.36,.5],[5,.36,.5]]},
     gym:    {root:698.46, wave:'triangle', right:[[0,0,.07],[4,.06,.07],[7,.12,.07],[12,.18,.18]], done:[[0,0,.12],[7,.1,.12],[12,.2,.12],[16,.3,.44],[12,.3,.44]]},
     daily:  {root:392,    wave:'sine',     right:[[0,0,.12],[2,.09,.12],[4,.18,.24]],         done:[[0,0,.16],[4,.14,.16],[7,.28,.16],[11,.42,.16],[12,.56,.5]]},
-    forge:  {root:349.23, wave:'sawtooth', right:[[0,0,.06],[0,.09,.06],[7,.18,.24]],         done:[[0,0,.14],[7,.14,.14],[12,.28,.5],[7,.28,.5]]},
     build:  {root:493.88, wave:'triangle', right:[[0,0,.09],[5,.08,.09],[9,.16,.22]],         done:[[0,0,.12],[5,.1,.12],[9,.2,.12],[12,.32,.46],[9,.32,.46]]} };
   function stingOn(){ try{ const S=(typeof state!=='undefined')?state:null; if(S&&(S.sound===false||S.calmMode)) return false;
       if(W().SB_CALM) return false; if(W().SB_VOL&&SB_VOL.fx()<=0) return false; return true; }catch(e){ return false; } }
