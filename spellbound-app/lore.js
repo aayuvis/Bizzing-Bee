@@ -96,8 +96,8 @@
   function pool(h, m, extra) { const o = Object.assign({ purpose: 'lore', key: lkey(h, m) }, extra || {});
     try { if (W.nextWords && nextWords.pool) return nextWords.pool(active(), o).filter((w) => w && w.w); } catch (e) {}
     return legacy(h, m, () => gameWordsD().filter((w) => w && w.w && w.o && w.d && kidOK(w) && (!o.filter || o.filter(w)))); }
-  function draw(h, m, n, extra) { const o = Object.assign({ purpose: 'lore', key: lkey(h, m) }, extra || {});
-    try { if (W.nextWords) return nextWords(active(), n, { ahead: 0, ...o }).filter((w) => w && w.w); } catch (e) {}
+  function draw(h, m, n, extra) { const o = Object.assign({ purpose: 'lore', key: lkey(h, m), ahead: 0 }, extra || {});
+    try { if (W.nextWords) return nextWords(active(), n, o).filter((w) => w && w.w); } catch (e) {}
     return legacy(h, m, () => { const p = pool(h, m, extra); return W.pickFresh ? pickFresh(p, n) : sample(p, n); }); }
   const words = (h, m) => pool(h, m);   // the whole window, unserved (distractors, the tests)
   let _cl = null;

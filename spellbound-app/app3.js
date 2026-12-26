@@ -7347,7 +7347,7 @@ function nextWords(child, n, opts){ opts=opts||{}; const c=child||active(); n=Ma
     if(fresh.length>=n) out=sample(fresh,n);
     else { const log=c.gameLog||[]; const used=pool.filter(w=>recent.has(nkey(w.w))).sort((a,b)=>log.lastIndexOf(nkey(a.w))-log.lastIndexOf(nkey(b.w)));
       out=sample(fresh).concat(used).slice(0,n); } }
-  out.forEach(w=>nwLog(c,w)); if(opts.ahead!==0) voiceReady(out.slice(0,12),1); return out; }
+  out.forEach(w=>nwLog(c,w)); if(opts.ahead!==0) try{ voiceReady(out.slice(0,12),1); }catch(e){} return out; }
 nextWords.pool=(child,opts)=>{ const c=child||active(); return c?nwPool(c,opts||{}):[]; };
 window.nextWords=nextWords;
 
