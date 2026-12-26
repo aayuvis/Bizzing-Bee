@@ -123,11 +123,9 @@ function todayRead() { const b = document.querySelector('.sbs-page [data-act="op
   }
 
   /* ================= 2. the word list, the Atlas stop, the chapters — a phone, a persistent profile (it reloads) ================= */
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-hw-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { executablePath: CHROME, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-  await ctx.addInitScript(seedInit, HOUSE('light'));
-  const pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
-  await pg.goto(URL); await booted(pg);
+  const { ctx, pg, dir } = await require('./lib/wait.cjs').linkedProfile(chromium, ROOT, 'sb-hw-profile-', { executablePath: CHROME, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+    async (ctx, pg) => { await ctx.addInitScript(seedInit, HOUSE('light')); pg.on('pageerror', (e) => errs.push(e.message)); });
+  await booted(pg);
   const H = await setHomework(pg); await calm(pg);
   await pg.evaluate(() => { window.__said = []; const s = window.say; window.say = function (w) { window.__said.push(String(w)); }; });
   await pg.tap('.sbs-page [data-act="openHomework"]');

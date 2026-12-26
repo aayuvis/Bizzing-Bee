@@ -150,4 +150,27 @@ async function reloadSettled(page, opts) {
   return ok;
 }
 
-module.exports = { until, booted, lazy, frames, still, quietRender, storageSettled, reloadSettled, storageLinked, STILL, raceTime, RACE_DT_MAX };
+/* linkedProfile(chromium, root, name, opts, prep, at): THE way to open the app in a test that RELOADS and reads storage back.
+   A profile on disk, the app SERVED over http (a fresh profile's first page broke its storage link 7 of 24 boots under file://, 0 of 12
+   over http, 14 Dec 2026), and the link checked right after the first boot, before the test counts anything: a broken one is left and the
+   walk starts again in a fresh profile, three at most. `prep(ctx, pg)` runs before the page opens (the seed, the clock, the error
+   listener); `at` is what follows index.html ('#/daily'). Returns { ctx, pg, dir, url }; the server closes with the context. No service worker:
+   its cache would answer the reload. (25 Dec 2026: daily-bee's solver came back a coin short, the third full run lost to this link
+   in a week, and the seven tests that still had it all open here now.) */
+async function linkedProfile(chromium, root, name, opts, prep, at) {
+  for (let attempt = 1; ; attempt++) {
+    const srv = await require('./serve.cjs').serve(root), url = srv.url + 'index.html';
+    const dir = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), name));
+    const ctx = await chromium.launchPersistentContext(dir, Object.assign({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium', serviceWorkers: 'block' }, opts));
+    ctx.on('close', () => srv.close());
+    const pg = ctx.pages()[0] || await ctx.newPage();
+    if (prep) await prep(ctx, pg);
+    await pg.goto(url + (at || ''));
+    if (await storageLinked(pg)) return { ctx, pg, dir, url };
+    if (attempt === 3) { console.log('  note the storage link broke at boot in three fresh profiles — judging this one anyway'); return { ctx, pg, dir, url }; }
+    console.log(`  note attempt ${attempt}: the storage link broke at boot — a fresh profile`);
+    await ctx.close();
+  }
+}
+
+module.exports = { linkedProfile, until, booted, lazy, frames, still, quietRender, storageSettled, reloadSettled, storageLinked, STILL, raceTime, RACE_DT_MAX };

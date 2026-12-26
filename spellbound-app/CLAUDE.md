@@ -588,6 +588,9 @@ seven breaks in its header).
   `storageLinked` retry for what is left; 15 of 15 green, and a store that drops `levels` still fails it. Twelve other
   tests reload over file:// (aurora-refund, backup-restore, daily-bee, drill-resume, family-topbar, first-run,
   homework, medals, pin-mandatory, store-seam, trust-v2, wallet-coins) — the same cure, when one flakes.
+  **All seven that still had it were cured together on 25 Dec 2026** (daily-bee's solver came back a coin short in a full run): aurora-refund,
+  daily-bee, drill-resume, first-run, homework, medals and wallet-coins open through `linkedProfile` (tests/lib/wait.cjs): on disk, over http,
+  the link checked before anything is counted. 21 of 21 green. A NEW test that reloads and reads storage back opens that way.
   **hive-activity took it on 22 Dec 2026** (the MW sample's second full run read "4 → 0", reloadSettled's note naming the
   broken link; 8 of 8 green alone on file:// before, so 1 boot in many under the suite's load): served over http, the link
   checked after the first boot with up to three fresh profiles, the seed skipping the probe's page, and it reads

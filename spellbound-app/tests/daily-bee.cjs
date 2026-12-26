@@ -44,15 +44,14 @@ async function open(b, o) {
      pin-mandatory, hive-minutes and trust-v2 have it): an off-the-record context keeps localStorage in memory, and a
      reload there sometimes starts on EMPTY storage — the solver's coin came back as -1 in a full-suite run */
   const opts = { viewport: vp, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' };
-  const ctx = o.persist
-    ? await chromium.launchPersistentContext(require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'sb-dbee-profile-')),
-        Object.assign({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' }, opts))
-    : await b.newContext(opts);
-  const kid = Object.assign({}, KID, o.kid || {});
+  const kid = Object.assign({}, KID, o.kid || {}), errs = [];
+  const prep = async (ctx, pg) => { pg.on('pageerror', e => errs.push(e.message)); if (o.time) await pg.clock.setFixedTime(o.time);
   await ctx.addInitScript(([k, mode]) => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode, pin: '1234', activeIdx: 0, children: [k] })); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, [kid, o.mode || 'light']);
-  const pg = (o.persist && ctx.pages()[0]) || await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
-  if (o.time) await pg.clock.setFixedTime(o.time);
-  await pg.goto(URL + (o.hash || '')); await W.booted(pg);
+  };
+  let ctx, pg;
+  if (o.persist) ({ ctx, pg } = await W.linkedProfile(chromium, process.env.SB_ROOT || path.resolve(__dirname, '..'), 'sb-dbee-profile-', opts, prep, o.hash));
+  else { ctx = await b.newContext(opts); pg = await ctx.newPage(); await prep(ctx, pg); await pg.goto(URL + (o.hash || '')); }
+  await W.booted(pg);
   return { ctx, pg, errs };
 }
 /* open the Daily Bee and wait for today's board (or its end card) */

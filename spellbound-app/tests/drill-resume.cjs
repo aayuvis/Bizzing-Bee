@@ -14,7 +14,6 @@
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/drill-resume.cjs                                   */
 const { chromium } = require('playwright');
 const path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '..') + '/index.html';
 let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const KID = (name, extra) => Object.assign({ name, age: 9, ageBand: '8-10', avatar: 'koi', theme: 'spellbound', coins: 0, lists: { journey: { xp: 12 } }, activeList: 'journey',
@@ -26,12 +25,10 @@ const KID = (name, extra) => Object.assign({ name, age: 9, ageBand: '8-10', avat
   /* a PERSISTENT profile (10 Oct 2026): resuming is about what survives a reload, and an off-the-record context can
      start a reloaded page on EMPTY storage under load — a full run read the resumed word as "null" (pin-mandatory measured
      the artefact: off-the-record 3 of 48 reloads empty, on-disk 0 of 72) */
-  const dir = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'sb-resume-profile-'));
-  const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 390, height: 844 }, hasTouch: true,
-    executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+  const { ctx, pg, dir, url: URL } = await require('./lib/wait.cjs').linkedProfile(chromium, path.resolve(__dirname, '..'), 'sb-resume-profile-', { viewport: { width: 390, height: 844 }, hasTouch: true }, async (ctx, pg) => {
   await ctx.addInitScript(k => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: k })); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, [KID('Mira'), KID('Ravi')]);
-  const pg = ctx.pages()[0] || await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto(URL); await pg.waitForTimeout(2500);
+  pg.on('pageerror', e => errs.push(e.message)); });
+  await pg.waitForTimeout(2500);
   await pg.evaluate(() => new Promise(r => SB_LAZY.need(['atlas', 'words'], r)));
   /* open the stop's drill the way its card's "Train these words" does */
   await pg.evaluate(() => { app.trailUnit('u2'); app.trailTrain('u2'); });
