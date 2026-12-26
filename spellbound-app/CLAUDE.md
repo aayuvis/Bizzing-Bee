@@ -198,7 +198,7 @@ bizzing bee.com". Guard: **`tests/new-default.cjs`** (browser; `ONLY=<part>`; it
   has been here, and until it is in, viewApp draws `.sb-late` (a wait that fades in after half a second).
 - **`app3-simple.js` stands on app3.js alone** (its group is itself; app3-split §FIRST holds it): it is on the first screen, so a name it needs from
   app3-shared.js moves to app3.js (`stopName`, `playCardPicture`, `playCardFace` did). `quotes.js` and `tips-data.js` left the boot scripts to pay for
-  it (boot-lazy `quoteSeed`, `tips`). First load: new visitor 359 KB of JS (ceiling 366), returning speller 375 (377; the hard line is 400).
+  it (boot-lazy `quoteSeed`, `tips`). First load since the app was made simpler: new visitor 328 KB of JS (ceiling 333), returning speller 346 (351; the hard line is 400).
 - **Continue is the stop itself here**: family-shell `goNext` (`#/continue`, the Hive's link) calls `simpleGo`.
 - **A window's height inside `#root` is `--s-vh`** (`100dvh / var(--rz)`, #root's zoom, index.html): a bare 100dvh made every short page scroll 72px into
   nothing and hung the desktop rail's foot below the glass; circuit-halls-board saw it first, under a game's stage.

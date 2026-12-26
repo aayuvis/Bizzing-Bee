@@ -143,7 +143,7 @@ const seedOf = (mode, kid) => ({ theme: 'spellbound', mode: mode || 'light', pin
     await openPile(pg);
     const h = await hand(pg, { kinds: ['hook', 'origin', 'word', 'spotlight', 'usage', 'saying'], n: 12, each: 5 });
     ok(/circus/.test(h[0].id) && /slipped on \w+day — its gap is over/.test(h[0].why || ''), `a word that slipped leads the hand: ${h[0].id} — "${h[0].why}"`);
-    const y = await pg.evaluate(() => { const x = window.__h[0], S = active().swipe; S.cards.unshift(Object.assign({ k: x.kind, id: x.id, art: x.art, t: 'circus', b: x.body || 'x', w: 'circus' }, { y: swWhy(x.why) })); S.at = 0; render(); return (document.querySelector('.sw-top .sw-y') || {}).textContent || ''; });
+    const y = await pg.evaluate(() => { const x = window.__h[0], S = active().swipe; S.cards.unshift(swFeed(x)); S.at = 0; render(); return (document.querySelector('.sw-top .sw-y') || {}).textContent || ''; });
     ok(/A word that slipped on \w+day/.test(y), `and its card says why (“${y}”)`);
     await ctx.close();
   }
