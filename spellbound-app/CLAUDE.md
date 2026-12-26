@@ -62,6 +62,11 @@ speaks of the Quotes tool, `quote-words`, `quote-credits`, `UNSOURCED_MAX` or th
   `abortionist` and `genitalia` are struck. Guards: **`tests/famous-lines.cjs`** (@check, node), **`tests/famous-cards.cjs`** (browser; `ONLY=<part>`), `reader`, `data-lint` §quotes, swipe-cards `every`.
 - **gp-world's "a rival on screen moves every frame" was red once in this release's full run, and the race was right**: it read a rival's height alone, and one race in a hundred
   has a frame on the very top of a hill. It knows a turn from a stop now, and it asks "is it moving" of the whole way, not the middle step: a rival frozen on most frames used to be skipped.
+- **The bots play every round as the same child on the same morning now** (`fresh`, tests/games-bots.mjs; the release's second full run was red on luck: a random tapper had 16 of 36
+  in Magic Squares, whose answers stand in each place exactly a quarter of the time over 16,200 questions). One child used to play all the games in turn: the boards depended on what the timed
+  games had asked before (every game has a page of its own now, and prints the questions it was dealt: the same line alone and in the full run), and **the day's 100 coins ran out by Word Lore's clock, so eight games' "a random bot earns 0 coins" could not fail**. A fixed round is guessed every way (T2: right EXACTLY
+  one time in four; one wrong answer marked right fails it), and T1b fails when a perfect bot is paid nothing. **A check that something stays at zero owes a look that it can move at all.**
+- **Run `node tests/games-bots.mjs` alone (~10 min) before a full run whenever words, questions or a game changed**: only the two clocks are still judged on a sample, and a new deal is a new draw.
 - **Two lessons.** A check that reads a list out of source TEXT can read the wrong place and pass (the strike check did, until its fault was planted): run the source and read the value. A test that moves
   only `Date.now` has not moved the day: `new Date()` stays.
 
