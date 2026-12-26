@@ -129,9 +129,6 @@
 [data-theme="dino"] .w4-beam{left:-10vw;top:-16vh;width:70vw;height:150vh;transform:rotate(18deg);
   background:linear-gradient(90deg,transparent,rgba(246,220,138,.16) 42%,rgba(246,220,138,.28) 50%,rgba(246,220,138,.16) 58%,transparent);
   animation:w4-gleam 11s ease-in-out infinite}
-/* night in the valley: the creatures' eyes catch the light and shine */
-[data-theme="dino"][data-mode="dusk"] .w4-eye{fill:#FFE07A;animation:w4-eyeblink 5s linear infinite;
-  filter:drop-shadow(0 0 5px rgba(255,224,122,.95)) drop-shadow(0 0 12px rgba(255,224,122,.6))}
 [data-theme="dino"][data-mode="dusk"] .w4-cotton{box-shadow:0 0 10px 3px rgba(255,248,220,.65)}
 [data-theme="dino"][data-mode="dusk"] .w4-beam{background:linear-gradient(90deg,transparent,rgba(200,214,255,.10) 42%,rgba(200,214,255,.18) 50%,rgba(200,214,255,.10) 58%,transparent)}
 [data-theme="dino"][data-mode="dusk"] .w4-haze{background:linear-gradient(180deg,rgba(60,74,130,.3),transparent 40%,rgba(10,18,4,.5))}
@@ -185,18 +182,13 @@
 @keyframes w4-twk{0%,100%{opacity:.12}50%{opacity:.95}}
 @keyframes w4-shoot{0%{transform:translate(0,0) rotate(158deg);opacity:0}5%{opacity:.9}26%{transform:translate(-38vw,22vh) rotate(158deg);opacity:0}100%{transform:translate(-38vw,22vh) rotate(158deg);opacity:0}}
 @keyframes w4-swing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
-.w4o-twk{border-radius:50%;background:#fff;animation:w4-twk ease-in-out infinite}
 .w4o-shoot{width:130px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);animation:w4-shoot 8s ease-out infinite}
 .w4o-across{animation:w4-fly linear infinite}
 /* a bee crossing the meadow, rather than drifting across it */
 .w4o-across.w4o-bee{animation-name:w4-beeline;animation-timing-function:ease-in-out}
-.w4o-zoom{animation:w4-zoom linear infinite}
 .w4o-rise{bottom:-12px;border-radius:50%;animation:w4-motes linear infinite}
 .w4o-fall{top:0;animation-name:w4-cotton,w4-cotdrift;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}
-.w4o-sway{bottom:0;transform-origin:50% 100%;animation:w4-sway4 8s ease-in-out infinite}
 .w4o-swing{transform-origin:50% 0%;animation:w4-swing 9s ease-in-out infinite}
-.w4o-gleam{animation:w4-gleam 9s ease-in-out infinite}
-.w4o-spin{animation:w4-spin4 linear infinite}
 
 
 /* ================= card shapes for the ORIGINAL EIGHT ======================================
@@ -253,26 +245,16 @@
 .w4-calm [data-theme] .sb-card{border-image:none!important;border:1px solid var(--line)!important;border-radius:var(--r-xl,20px)!important;box-shadow:var(--sh-rest)!important;background-image:none!important}
 .w4-calm [data-theme] .sb-card::before,
 .w4-calm [data-theme] .sb-card::after{display:none!important}
-.w4-calm .sb-band-call{animation:none!important;background:var(--chip)!important}
-.w4-calm .sb-band-call::after{display:none!important}
-.w4-calm .sb-band-call .sb-band-spark{animation:none!important}
 
 
 /* ===== BIG ambient signatures for the original eight — the layer you cannot miss ========= */
 @keyframes w4-bgdrift{0%{background-position:0 0}100%{background-position:224px 128px}}
-@keyframes w4-ribbon{0%,100%{transform:skewX(-12deg) translateX(-4vw);opacity:.5}50%{transform:skewX(-12deg) translateX(4vw);opacity:.85}}
-@keyframes w4-huerot{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(40deg)}}
 /* Bizzing Bee: a whole honeycomb wall, slowly drifting, plus a warm hive glow */
 [data-theme="spellbound"] .w4o-comb{inset:0;opacity:.16;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048.00%2027.71%22%3E%3Cpolygon%20points%3D%22-16.00%2C0.00%20-8.00%2C-13.86%208.00%2C-13.86%2016.00%2C0.00%208.00%2C13.86%20-8.00%2C13.86%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%2232.00%2C0.00%2040.00%2C-13.86%2056.00%2C-13.86%2064.00%2C0.00%2056.00%2C13.86%2040.00%2C13.86%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%228.00%2C13.86%2016.00%2C0.00%2032.00%2C0.00%2040.00%2C13.86%2032.00%2C27.71%2016.00%2C27.71%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%22-16.00%2C27.71%20-8.00%2C13.86%208.00%2C13.86%2016.00%2C27.71%208.00%2C41.57%20-8.00%2C41.57%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%2232.00%2C27.71%2040.00%2C13.86%2056.00%2C13.86%2064.00%2C27.71%2056.00%2C41.57%2040.00%2C41.57%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%228.00%2C41.57%2016.00%2C27.71%2032.00%2C27.71%2040.00%2C41.57%2032.00%2C55.43%2016.00%2C55.43%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3Cpolygon%20points%3D%228.00%2C-13.86%2016.00%2C-27.71%2032.00%2C-27.71%2040.00%2C-13.86%2032.00%2C0.00%2016.00%2C0.00%22%20fill%3D%22none%22%20stroke%3D%22%23F0B429%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") 0 0/96.00px 55.43px repeat;animation:w4-bgdrift 60s linear infinite}
 [data-theme="spellbound"] .w4o-hiveglow{left:50%;bottom:-30vh;width:90vmax;height:70vmax;margin-left:-45vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,194,61,.30),transparent 65%);animation:w4-gleam 8s ease-in-out infinite}
 /* Spotlight: a lit stage floor and a bulb string across the top */
 [data-theme="marquee"] .w4o-stagefloor{left:0;right:0;bottom:0;height:34vh;background:linear-gradient(180deg,transparent,rgba(240,180,41,.30))}
 [data-theme="marquee"] .w4o-bulbs{left:0;right:0;top:0;height:16px;background:radial-gradient(circle at 50% 55%,#F6DC8A 0 4px,rgba(246,220,138,.25) 5px,transparent 7px) 0 0/44px 16px repeat-x;animation:w4-gleam 3.6s ease-in-out infinite}
-/* Galaxy: a full aurora ribbon sweeping the sky, hue slowly turning */
-[data-theme="aurora"] .w4o-ribbon{left:-10vw;top:6vh;width:120vw;height:34vh;border-radius:50%;
-  background:linear-gradient(100deg,transparent,rgba(125,140,240,.4) 30%,rgba(54,209,255,.35) 55%,rgba(185,140,255,.4) 75%,transparent);
-  filter:blur(18px);animation:w4-ribbon 14s ease-in-out infinite, w4-huerot 26s linear infinite alternate}
-[data-theme="aurora"] .w4o-nebula{right:-14vw;bottom:-16vh;width:70vmax;height:52vmax;border-radius:50%;background:radial-gradient(circle,rgba(125,140,240,.28),transparent 62%)}
 /* Blade: the rising sun and the ridge under it */
 [data-theme="anime"] .w4o-sun{right:8vw;top:6vh;width:34vmin;height:34vmin;border-radius:50%;background:radial-gradient(circle,#F3B2C0 0 58%,rgba(243,178,192,.4) 70%,transparent 74%);animation:w4-gleam 9s ease-in-out infinite}
 [data-theme="anime"] .w4o-ridge{left:0;right:0;bottom:0;height:26vh;background:linear-gradient(180deg,transparent,rgba(142,44,68,.30));
@@ -321,7 +303,6 @@
    crescent blazes top-right, the cypress flames on the left, hills hold the horizon.
    Light mode is the painting by day; DARK MODE IS THE PAINTING — everything turns up. */
 @keyframes w4-vgroll{0%,100%{transform:translateX(0) rotate(-1.2deg)}50%{transform:translateX(3vw) rotate(1.2deg)}}
-@keyframes w4-vgflame{0%,100%{transform:skewX(0) scaleY(1)}50%{transform:skewX(2.2deg) scaleY(1.015)}}
 @keyframes w4-vgburn{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
 [data-theme="aurora"] .w4o-vgswirl{opacity:.5;animation:w4-vgroll 22s ease-in-out infinite}
 [data-theme="aurora"] .w4o-vgswirl2{opacity:.38}
