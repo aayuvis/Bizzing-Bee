@@ -398,10 +398,10 @@
     p=new Image(); p.onload=function(){ if(!i.complete) i.src=p.src; }; p.src=fresh(key(i)); }); },4000);
 })();
 </script>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261226a">
-<link rel="stylesheet" href="tokens.css?v=20261226a">
-<link rel="stylesheet" href="worlds4.css?v=20261226a">
-<link rel="stylesheet" href="bizzing-avatars.css?v=20261226a">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261226b">
+<link rel="stylesheet" href="tokens.css?v=20261226b">
+<link rel="stylesheet" href="worlds4.css?v=20261226b">
+<link rel="stylesheet" href="bizzing-avatars.css?v=20261226b">
 
 <style>
   *{box-sizing:border-box}
@@ -565,12 +565,6 @@
   .bz-mecard-t{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
   .bz-mecard-n{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.2;color:var(--text)}
   .bz-mecard-l{font-size:13px;font-weight:700;color:var(--muted)}
-  /* P3.21 a quote shown through one of its words, and that word's origin */
-  .q-word{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;margin:34px auto 4px;padding:10px 14px 12px;max-width:440px;border-radius:14px;background:rgba(255,255,255,.62);border:1px solid #EBD79A;text-align:center}
-  .q-word-k{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A5B00}
-  .q-word-w{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.15;color:#2A2410;background:none;border:0;padding:2px 6px;min-height:44px;text-decoration:underline;text-decoration-color:rgba(200,150,30,.55);text-underline-offset:5px}
-  .q-word-o{font-size:13px;line-height:1.45;color:#5A4A20;font-weight:600}
-  .q-word-o b{color:#2A2410}
   /* P3.31 an origin's source dictionary, where the data names one */
   .sb-etym-src{margin:6px 0 10px;font-size:12px;line-height:1.45;color:var(--muted);font-weight:600;text-align:left;overflow-wrap:anywhere}
   .sb-etym-src b{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text);margin-right:4px}
@@ -867,24 +861,6 @@
   .avc-legendary:not(.avc-villain)::before{animation-duration:2.7s;background:linear-gradient(125deg,transparent 40%,rgba(255,231,150,.7) 49%,color-mix(in srgb,var(--c2) 55%,#fff) 52%,transparent 60%)}
   /* ===== Word Coach card-view: a cool glimmering study card, tuned for light & dark ===== */
   .coach-card{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 7%,var(--bg2)) 0%,var(--bg2) 46%,color-mix(in srgb,var(--accent) 5%,var(--bg2)) 100%);border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));isolation:isolate;animation:coachGlow 4.5s ease-in-out infinite}
-  /* aged-parchment card: layered gradients (paper grain + fibres + soft-burnt corners) */
-  .q-parchment{
-    background-color:#F3E4C4;
-    background-image:
-      radial-gradient(90% 60% at 12% 8%, rgba(255,251,238,.75), rgba(255,251,238,0) 60%),
-      radial-gradient(70% 60% at 92% 96%, rgba(150,108,52,.20), rgba(150,108,52,0) 60%),
-      radial-gradient(40% 40% at 3% 97%, rgba(120,82,34,.30), rgba(120,82,34,0) 70%),
-      radial-gradient(40% 40% at 97% 4%, rgba(120,82,34,.24), rgba(120,82,34,0) 70%),
-      repeating-linear-gradient(92deg, rgba(140,100,45,.045) 0 1px, rgba(140,100,45,0) 1px 4px),
-      repeating-linear-gradient(2deg, rgba(140,100,45,.05) 0 1px, rgba(140,100,45,0) 1px 5px),
-      linear-gradient(160deg,#F8EDD3 0%,#EFDCB2 55%,#E4CD96 100%);
-    border:1px solid #C9A45C;border-radius:20px;color:#3A2E14;
-    box-shadow:inset 0 0 0 1px rgba(255,252,240,.4),inset 0 0 46px rgba(150,108,40,.22),inset 0 -14px 30px rgba(150,108,40,.14),0 14px 34px rgba(120,88,30,.26);
-  }
-  :root[data-mode="dusk"] .q-parchment{filter:brightness(.92) saturate(.95)}
-  .q-hard{display:inline;font:inherit;color:#7A3F00;font-weight:800;background:rgba(200,140,20,.24);border:0;border-bottom:2px dotted #B0781A;border-radius:5px;padding:0 3px;margin:0 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .q-hard::after{content:"🔎";font-size:.72em;margin-left:2px;opacity:.75}
-  .q-hard:hover,.q-hard:focus{background:rgba(240,180,41,.5);outline:none}
   @keyframes coachGlow{0%,100%{box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 10%,transparent),0 2px 8px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.42)}50%{box-shadow:0 11px 30px color-mix(in srgb,var(--accent) 18%,transparent),0 2px 9px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.5)}}
   /* animated holographic sheen on the border (masked gradient ring) — subtle */
   .coach-card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;z-index:5;background:linear-gradient(125deg,rgba(255,90,140,.5),rgba(140,90,255,.45),rgba(60,200,255,.5),rgba(120,255,170,.45),rgba(255,205,80,.5));background-size:280% 280%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.32;animation:coachHolo 7s ease-in-out infinite}
@@ -2075,8 +2051,8 @@
 @media (prefers-reduced-motion:reduce){.sb-wave-arm{animation:none}}
 :root[data-motion="off"] .sb-wave-arm{animation:none}
 </style>
-  <link rel="stylesheet" href="saga2.css?v=20261226a">
-  <link rel="stylesheet" href="a11y.css?v=20261226a">
+  <link rel="stylesheet" href="saga2.css?v=20261226b">
+  <link rel="stylesheet" href="a11y.css?v=20261226b">
 </head>
 <body>
 <script>
@@ -2553,10 +2529,10 @@
 </div>
 <!-- store.js is the storage seam and must be the FIRST deferred script: files that read storage
      while they load (auth.js, worlds4.js, telemetry.js) find it in place. -->
-<script defer src="store.js?v=20261226a"></script>
-<script defer src="icons.js?v=20261226a"></script>
-<script defer src="icons-art.js?v=20261226a"></script>
-<script defer src="cover-art.js?v=20261226a"></script>
+<script defer src="store.js?v=20261226b"></script>
+<script defer src="icons.js?v=20261226b"></script>
+<script defer src="icons-art.js?v=20261226b"></script>
+<script defer src="cover-art.js?v=20261226b"></script>
 <script>/* Deferred scripts run after parsing, so this call has to wait for them —
    inline script runs at parse time and would find SB_ICON_MOTION undefined. The old
    try/catch would have swallowed that silently and simply left icon motion off. */
@@ -2609,45 +2585,45 @@ document.addEventListener('DOMContentLoaded',function(){try{SB_ICON_MOTION()}cat
 </script>
 <!-- Backend config + the real-accounts adapter. Both are inert until sb-config.js
      carries a project URL and anon key, so shipping them changes nothing yet. -->
-<script defer src="sb-config.js?v=20261226a"></script>
-<script defer src="voice-cdn.js?v=20261226a"></script>
-<script>window.SB_ASSET_V="?v=20261226a";</script>
+<script defer src="sb-config.js?v=20261226b"></script>
+<script defer src="voice-cdn.js?v=20261226b"></script>
+<script>window.SB_ASSET_V="?v=20261226b";</script>
 <script>if(window.SB_PRE_SIMPLE){ var l=document.createElement('link'); l.rel='preload'; l.as='script'; l.href='app3-simple.js'+SB_ASSET_V; document.head.appendChild(l); }</script>
 <!-- boot-lazy: everything the first screen does not need arrives after paint.
      Registry + idle order live in boot-lazy.js; call SB_LAZY.need(...) before
      opening a feature whose data is deferred. -->
-<script defer src="boot-lazy.js?v=20261226a"></script>
-<script defer src="curriculum-data.js?v=20261226a"></script>
-<script defer src="kid-safe.js?v=20261226a"></script>
-<script defer src="wordband.js?v=20261226a"></script>
-<script defer src="themes-data.js?v=20261226a"></script>
-<script defer src="trivia-data.js?v=20261226a"></script>
-<script defer src="voice-manifest.js?v=20261226a"></script>
-<script defer src="voice-adv-manifest.js?v=20261226a"></script>
-<script defer src="voice-review.js?v=20261226a"></script>
-<script defer src="app.js?v=20261226a"></script>
-<script defer src="avatar-png.js?v=20261226a"></script>
-<script defer src="avatars.js?v=20261226a"></script>
-<script defer src="avatar-greetings.js?v=20261226a"></script>
-<script defer src="avatar-cards.js?v=20261226a"></script>
-<script defer src="app2.js?v=20261226a"></script>
-<script defer src="pricing.js?v=20261226a"></script>
-<script defer src="auth.js?v=20261226a"></script>
-<script defer src="supabase-auth.js?v=20261226a"></script>
-<script defer src="telemetry.js?v=20261226a"></script>
-<script defer src="bizzing-wallet.js?v=20261226a"></script>
-<script defer src="bizzing-avatars.js?v=20261226a"></script>
-<script defer src="bizzing-activity.js?v=20261226a"></script>
-<script defer src="family-shell.js?v=20261226a"></script>
-<script defer src="trail-road.js?v=20261226a"></script>
+<script defer src="boot-lazy.js?v=20261226b"></script>
+<script defer src="curriculum-data.js?v=20261226b"></script>
+<script defer src="kid-safe.js?v=20261226b"></script>
+<script defer src="wordband.js?v=20261226b"></script>
+<script defer src="themes-data.js?v=20261226b"></script>
+<script defer src="trivia-data.js?v=20261226b"></script>
+<script defer src="voice-manifest.js?v=20261226b"></script>
+<script defer src="voice-adv-manifest.js?v=20261226b"></script>
+<script defer src="voice-review.js?v=20261226b"></script>
+<script defer src="app.js?v=20261226b"></script>
+<script defer src="avatar-png.js?v=20261226b"></script>
+<script defer src="avatars.js?v=20261226b"></script>
+<script defer src="avatar-greetings.js?v=20261226b"></script>
+<script defer src="avatar-cards.js?v=20261226b"></script>
+<script defer src="app2.js?v=20261226b"></script>
+<script defer src="pricing.js?v=20261226b"></script>
+<script defer src="auth.js?v=20261226b"></script>
+<script defer src="supabase-auth.js?v=20261226b"></script>
+<script defer src="telemetry.js?v=20261226b"></script>
+<script defer src="bizzing-wallet.js?v=20261226b"></script>
+<script defer src="bizzing-avatars.js?v=20261226b"></script>
+<script defer src="bizzing-activity.js?v=20261226b"></script>
+<script defer src="family-shell.js?v=20261226b"></script>
+<script defer src="trail-road.js?v=20261226b"></script>
 <!-- the Word Atlas itself (trail.js, ~49 KB gz) and its curriculum (trail-data.js, ~75 KB gz) are lazy since the road to
      4.5, P1.13 step 3 (boot-lazy `atlas`): Home's "You are here" and Continue read the ROAD only — trail-home-data.js
      (generated by tools/build-trail-home.cjs) and trail-home.js (the frontier, one copy, which trail.js builds on).
      BEFORE app3.js, so its very first render already knows the child's next stop (the hello picks from it: trust-v2). -->
-<script defer src="trail-home-data.js?v=20261226a"></script>
-<script defer src="trail-home.js?v=20261226a"></script>
-<script defer src="app3.js?v=20261226a"></script>
-<script defer src="worlds4.js?v=20261226a"></script>
+<script defer src="trail-home-data.js?v=20261226b"></script>
+<script defer src="trail-home.js?v=20261226b"></script>
+<script defer src="app3.js?v=20261226b"></script>
+<script defer src="worlds4.js?v=20261226b"></script>
   <!-- saga-art/*.js, saga-art-dom.js and saga2.js (the arcade engines, ~110KB gzipped) are
        NOT boot scripts any more: boot-lazy.js loads them, in order, at the door of a game. -->
   <!-- advanced.js (the Advanced Pack) left the boot list in the road to 4.5, P1.13: Home's and the landing's

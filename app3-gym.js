@@ -306,6 +306,7 @@
         ${i.s?`<div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:9px"><b style="color:var(--text)">Sentence.</b> ${esc(i.s)}</div>`:""}
         ${i.h?`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12.5px;color:var(--text);line-height:1.5;margin-top:10px;background:var(--chip);border-radius:10px;padding:8px 11px"><span style="color:var(--accent);margin-top:1px;flex-shrink:0">${iconSVG("bulb",14)}</span><span>${esc(i.h)}</span></div>`:""}
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px">${i.p?l("/ "+esc(i.p)+" /"):""}${i.o?l(esc(i.o)):""}${i.ps?l(esc(i.ps)):""}</div>
+        ${famHTML(i.w)}
         </div>
       </div>
     </div>`}function viewTrain(){const e=state,t=active().goal||e.draft.goal||10,a=goalToday(),i=Math.min(100,Math.round(a/t*100)),n=(()=>{try{if(!e.trailReturn||typeof window.SB_TRAIL_WHERE!="function")return"";const d=SB_TRAIL_WHERE(e.trailReturn);return d?`<button data-act="trailUnit" data-arg="${escA(d.unit)}" style="display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;padding:7px 13px;border-radius:var(--r-pill,999px);background:var(--chip);color:var(--accent);font-weight:800;font-size:12.5px">
