@@ -266,7 +266,6 @@ function sbsMe(c){
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">
       ${sbsBtn('My page', 'setNav', 'progress', 'chart')}
-      ${sbsBtn('My bee', 'openEvo', null, 'sparkle')}
       ${sbsBtn('Avatars and Shop', 'openShop', 'avatars', 'shop')}
       ${sbsBtn('Medals', 'openMedals', null, 'medal')}
     </section>

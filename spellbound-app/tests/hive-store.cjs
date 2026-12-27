@@ -54,16 +54,16 @@ const path=require('path').resolve(__dirname,'..');
     if(/odds|drop chance|Open pack/i.test(av.txt)) errs.push(vp.n+' odds / pack copy is back on the avatars tab');
     if(!av.rules) errs.push(vp.n+' no avatar card names how it is won');
     // worlds + library
-    for(const [act,name] of [['openWorlds','worlds'],['openEvo','evolution']]){
+    for(const [act,name] of [['openWorlds','worlds']]){
       await pg.evaluate(a=>app[a](), act); await pg.waitForTimeout(350);
       const r=await pg.evaluate(()=>({ow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2,txt:document.body.innerText}));
       if(r.ow) errs.push(vp.n+' H-OVERFLOW on '+name);
       if(/\bStore\b/.test(r.txt)) errs.push(vp.n+' "Store" copy on '+name);
     }
-    // My Hive is one page: no section bar at all (Worlds is a tab, the bee moved to the
-    // Bee Band page), and certainly no Store segment.
+    // My Hive is one page: no section bar at all (Worlds is the Shop's, the bee
+    // is on My page), and certainly no Store segment.
     await pg.evaluate(()=>{ state.collTab='badges'; app.openCollection(); }); await pg.waitForTimeout(300);
-    const segs=await pg.evaluate(()=>[...document.querySelectorAll('[data-act="openEvo"],[data-act="openWorlds"]')].length);
+    const segs=await pg.evaluate(()=>[...document.querySelectorAll('[data-bee],[data-act="openWorlds"]')].length);
     if(segs) errs.push(vp.n+' a section bar is still above My Hive ('+segs+' segments)');
     // artifact grant path
     const grant=await pg.evaluate(()=>{ const c=state.children[0]; const before=(c.pow.shield||0)+(c.pow.reveal||0)+(c.pow.time||0);

@@ -82,7 +82,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
       /* vocab: its card's four buttons made #/vocab 391px wide on a 390px phone (audit v4 §4), and the
          v5 audit measured 391 again (P0.25) — so the card is read turned over and on its Practise and
          Check tabs too, not only as it opens */
-      for (const nav of ['trail', 'mylists', 'beeband', 'progress', 'collection', 'vocab']) {
+      for (const nav of ['trail', 'mylists', 'progress', 'collection', 'vocab']) {
         app.setNav(nav); await new Promise(r => setTimeout(r, 900));
         out[nav] = document.documentElement.scrollWidth;
       }

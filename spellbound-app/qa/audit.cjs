@@ -40,8 +40,8 @@ const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linu
 
 const NAVS = ['simple','concepts','mylists','swipe','themes','figurative',
   'vocab','ipatrain','trail','typing','builder','leveltest','traps','revisions',
-  'evolution','collection','finder','gym','daily','mockbee','shop','progress',
-  'parent','journeys','teacher','homework','help','beeband','coachdesk','voicetest','evofeedback','debug'];
+  'collection','finder','gym','daily','mockbee','shop','progress',
+  'parent','journeys','teacher','homework','help','coachdesk','voicetest','evofeedback','debug'];
 const ENGINES = ['honeycombRun','beeGrandPrix','typeBlaster'];
 const FAMS = ['Baloo 2','Bangers','Bungee','Comfortaa','Fraunces','Fredoka','Hanken Grotesk',
   'Quicksand','Righteous','Sono','Verdana','Geneva'];

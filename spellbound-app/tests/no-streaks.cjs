@@ -70,7 +70,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   ok(!/freeze/i.test(r.art), 'the Streak Freeze is not an artifact any more (' + r.art + ')');
 
   /* ---- every screen, child and grown-up ---- */
-  const screens = [['home'], ['progress'], ['coachdesk'], ['coach'], ['trail'], ['games'], ['beeband'], ['evolution'], ['settings'],
+  const screens = [['home'], ['progress'], ['coachdesk'], ['coach'], ['trail'], ['games'], ['settings'],
     ['collection', 'badges'], ['shop', 'avatars'], ['shop', 'worlds'], ['lore'], ['parent']];
   const found = [];
   for (const [nav, tab] of screens) {

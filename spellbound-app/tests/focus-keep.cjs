@@ -42,7 +42,7 @@ const SEED = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   const on = () => pg.evaluate((q) => { const a = document.activeElement; return { act: a && a.getAttribute && a.getAttribute('data-act'), body: a === document.body, same: a === document.querySelector(q) }; }, SEL);
 
   /* 1. a real file landing while the focus is on Continue */
-  const group = await pg.evaluate(() => ['buzz', 'daily', 'kudos', 'today', 'scrMe', 'scrTools'].find(g => SB_LAZY.ready && !SB_LAZY.ready(g)) || 'buzz');
+  const group = await pg.evaluate(() => ['etymSrc', 'avatarArt', 'scrTools', 'adv', 'scrTeach'].find(g => SB_LAZY.reg[g] && !SB_LAZY.ready(g)) || 'none left');
   await pg.focus(SEL);
   const y0 = await pg.evaluate(() => window.scrollY);
   const soft0 = await pg.evaluate(() => window.__soft);

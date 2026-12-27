@@ -41,10 +41,12 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
       const n = [...s.matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]); out.all.push(...n); if (t === 'me') out.me = n; out.ladders.push(...(s.match(/\b(Bee Band|Band \d|word difficulty \d|form \d+ of 10|spelling level|your rank|Rank \d)\b/gi) || [])); } return out; });
   ok(five.me.length >= 1 && five.all.every(n => n === five.L) && !five.ladders.length, `the five tabs: Me says the one level, and no tab says another (${five.all.join(',')} — oneLevel says ${five.L}${five.ladders.length ? '; ' + five.ladders.join(', ') : ''})`);
 
-  /* ---- the level page says the band is NOT a level ---- */
-  await pg.evaluate(() => app.setNav('beeband')); await pg.waitForTimeout(600);
-  const lp = await pg.evaluate(() => document.body.innerText);
-  ok(/Your level/.test(lp) && /Step 2 of 6/.test(lp) && !/of 9\b/.test(lp) && /not a level/i.test(lp), 'the level page shows the one level, with word difficulty underneath and named as not a level');
+  /* ---- My page says the band is NOT a level (the "Your level" page's words, there since 26 Dec 2026) ---- */
+  await pg.evaluate(() => app.setNav('progress')); await pg.waitForFunction(() => document.querySelector('[data-bee]'), null, { timeout: 20000 }).catch(() => {});
+  const lp = await pg.evaluate(() => document.querySelector('.sb-content').innerText);
+  const lvls = [...lp.replace(await pg.evaluate(() => document.querySelector('[data-medals]').innerText), '').matchAll(/\bLevel (\d+)\b/g)].map(m => +m[1]);
+  ok(lvls.length === 2 && lvls[0] === five.L && lvls[1] === five.L + 1, `My page says the one level once, and the one after it; a medal may name the level that wins it (${lvls.join(', ')})`);
+  ok(/Your bee is your level/.test(lp) && /Step 2 of 6/.test(lp) && !/of 9\b/.test(lp) && /not a level/i.test(lp), 'My page shows the one level, with word difficulty under it and named as not a level');
 
   /* ---- what moves it, and what never does ---- */
   const r = await pg.evaluate(async () => { const c = active(); const xp = () => oneLevel(c).xp; const out = {};

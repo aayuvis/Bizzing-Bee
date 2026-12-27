@@ -1,5 +1,5 @@
 "use strict";
-/* app3-me.js — Me: the Collection (My Hive), the Shop, Evolution, the wallet sheet and Help.
+/* app3-me.js — Me: the Collection (My Hive), the Shop, the bee and medal cards of My page, the wallet sheet and Help.
    Split out of app3.js (road to 4.5, P1.13 step 2 — first-load JS ≤ 400 KB gzip): none of this is on a first screen.
    boot-lazy fetches it (REG `scrMe`, its group carries app3-shared.js — Me reads no word) at the door of a screen it
    draws — viewApp's SCR_NAV guard, an overlay's scrDraw, an action's stub (app3.js SCR_ACTS) — and on the idle queue,
@@ -311,8 +311,7 @@ function viewShop(){ const c=active(); const tab=state.shopTab||'avatars';
     <section class="sb-card bz-hist"><h3>${iconSVG('history',17,2.2)} Where your coins came from</h3><p class="bz-for" style="margin:0 0 10px">${WALLET_FOR}</p>${walletRowsHTML(c,30)}</section>
   </div>`; }
 /* MEDALS: what she has won (medals, artifacts) and the Hive Post. Nothing here is bought: avatars and worlds are the page above.
-   "Your bee" moved to the Bee Band page (tap the pill in the header), because the bee
-   and the band are the two ladders and they belong side by side, not one tab apart. */
+   My page shows the last of them won (medalCard, below), beside the bee. */
 /* The medal art lives with the shelf that shows it (P3.9): the Collection, and the "Badge earned!" celebration, which
    draws it through scrDraw('scrMe', …) — not on the first screen (tests/first-load.cjs). */
 /* three medals named an `ic` with no emblem and all fell back to the star (P3.9) */
@@ -420,38 +419,36 @@ function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${tabBtn('badges','crown','Medals · '+bAll.filter(b=>b.done).length+'/'+bAll.length)}${tabBtn('post',HIVE_POST_ICON,'Hive Post')}</div>
     ${body}
   </div>`; }
-/* ---- Evolution ladder as its own screen (Home shows only the compact card) ---- */
-function viewEvolution(){ const S=state; const c=active(); ensureLists(c); const theme=S.theme; const evo=EVO[theme]||EVO.spellbound;
-  const aKey=activeListKey(); const _r=rankOf(c); const fIdx=_r.form; const totalXp=_r.xp;
-  // Right words needed to REACH each rung (stage i needs level 2i+1 → sum of the first 2i level costs)
-  const stageXp=(i)=>{ let t=0; for(let l=1;l<=i*2;l++) t+=xpToNext(l); return t; };
-  const rungMarks=Array.from({length:10},(_,i)=>i===0?'start':fmtN(stageXp(i))+' words');
-  const xpToForm=Math.max(0, stageXp(Math.min(9,fIdx+1))-totalXp);
-  return `<div style="max-width:900px;margin:0 auto">
-    ${pageHead('Your bee','ten forms, earned by practising','','','setNav','Your level','beeband')}
-    <p style="margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5">Your bee is <b style="color:var(--text)">your level</b>, drawn. Every word you spell right moves your level one step, and as the levels climb your bee grows through ten forms that keep their names in every world. It only ever climbs.</p>
-    <div class="sb-card" style="margin-bottom:14px">
-      <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:10px">
-        <span style="width:56px;height:60px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;background:var(--surface2)">${rankArt(fIdx)}</span>
-        <span style="min-width:0;flex:1">
-          <span class="sb-cs">Your bee</span>
-          <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12">Level ${_r.level} · ${esc(rankName(fIdx))}</span>
-          <span style="display:block;font-size:13px;color:var(--muted);font-weight:650;margin-top:3px">
-            <b style="color:var(--text)">${fmtN(totalXp)} words spelled right</b>${fIdx>=9?' — top form reached 🎉':(' · '+fmtN(xpToForm)+' more to '+esc(rankName(fIdx+1)))}</span>
-          <span style="display:block;height:7px;border-radius:var(--r-pill,999px);background:var(--tint-deep,var(--surface2));overflow:hidden;margin-top:8px"><span style="display:block;height:100%;width:${Math.max(0,Math.min(100,Math.round((1-(xpToForm/Math.max(1,(stageXp(Math.min(9,fIdx+1))-stageXp(fIdx))||1)))*100)))}%;background:var(--action,var(--accent))"></span></span>
-        </span>
-      </div>
-      <div style="overflow-x:auto;padding:4px 0 2px"><div style="min-width:760px">${evoLadderHTML('spellbound',fIdx,rungMarks)}</div></div>
-      <div class="sb-cn" style="margin-top:6px">Each form shows how many words spelled right reach it — anywhere in the app, and the count never goes down.</div>
-    </div>
-    <div class="sb-card" style="margin-bottom:14px">
-      <div class="sb-ct" style="font-size:15px;margin-bottom:6px">How your bee evolves</div>
-      <div class="sb-cs" style="line-height:1.6">Every word you spell right — on your road, in your lists, in a game, anywhere — moves your bee one step along. The count only grows; nothing takes it away.<br>Bizzing coins 🪙 are different: they come from learning too, and you <i>spend</i> them on looks like a Rare avatar. They never buy a level, and spending them never costs you a step.</div>
-    </div>
-    ${(theme==='spellbound')?`<div class="sb-card" style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span style="font-size:26px;flex-shrink:0">👑</span><span class="sb-cs"><b style="color:var(--text)">Why a Queen at the top?</b> Every hive is ruled by its Queen — the strongest, most protected bee alive. Reaching her means you outgrew every other bee in the hive.</span></div>`:''}
-    ${beeEmpty('happy','Ten forms, one bee. Practise anywhere — your road, your lists, a game — and every right word feeds the same evolution.')}
-  </div>`;
-}
+/* ---- THE BEE AND THE MEDALS, FOR MY PAGE (app3-grownups.js viewProgress, through SB_ME) ----
+   "My bee" and "Your level" were two pages about one thing, and My page said the level a third time. Since 26 Dec 2026 (owner: "Go ahead") the
+   bee, how it grows and the last medals won are cards on My page, and #/evolution and #/level open it. Guard: tests/my-page.cjs. */
+function beeCard(c){ ensureLists(c); const L=oneLevel(c), top=L.form>=9;
+  // right words needed to REACH each form (form i needs level 2i+1, so the sum of the first 2i level costs)
+  const need=(i)=>{ let t=0; for(let l=1;l<=i*2;l++) t+=xpToNext(l); return t; };
+  const marks=Array.from({length:10},(_,i)=>i===0?'start':fmtN(need(i))+' words');
+  const left=top?0:Math.max(1,need(L.form+1)-L.xp), nw=(n)=>`${fmtN(n)} more ${n===1?'word':'words'}`;
+  const pct=Math.max(0,Math.min(100,Math.round(L.into/Math.max(1,L.need)*100)));
+  const why=(ic,t,b)=>`<li>${iconSVG(ic,18,2.3)}<span><b>${t}</b> ${b}</span></li>`;
+  return `<section class="sb-card mp-bee" data-bee>
+    <div class="mp-top"><span class="mp-art" aria-hidden="true">${rankArt(L.form)}</span>
+      <span class="mp-t"><span class="sb-cs">Your bee is your level</span><b class="mp-lv sb-one-level">${esc(L.label)}</b>
+        <span class="sb-cs"><b>${fmtN(L.xp)} ${L.xp===1?'word':'words'} spelled right.</b> ${nw(Math.max(1,L.toNext))} to Level ${L.level+1}${top?'':left<=Math.max(1,L.toNext)?', and your bee turns into a '+esc(rankName(L.form+1)):', and '+fmtN(left)+' until it is a '+esc(rankName(L.form+1))}.</span></span></div>
+    <div class="mp-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="mp-rail" tabindex="0" role="group" aria-label="The ten forms of your bee">${evoLadderHTML('spellbound',L.form,marks)}</div>
+    <details class="mp-how"${state.mpHow?' open':''}><summary data-act="mpHow">How your bee grows${iconSVG('chevronDown',16,2.6)}</summary><ul>
+      ${why('check','Spell a word right, anywhere.','In your lists, at a stop, in a game or in the mock bee. Every right word is one step.')}
+      ${why('retry','Beat a word that tripped you.','It counts the same, and it is the best practice there is.')}
+      ${why('shield','It never goes down.','A day off, a wrong answer or a lost race takes nothing away. Time and coins never move it.')}
+      ${why('crown','Why a Queen at the top?','A hive has one Queen, and all the other bees look after her. Reach her and you have grown through all ten forms.')}</ul></details>
+  </section>`; }
+/* the last medals won, and the next one she can win: what it is for is under its name. The whole shelf is one tap away. */
+function medalCard(){ const B=badgeDefs(), won=B.filter(b=>b.done), show=won.filter(b=>!b.retired).slice(-3), next=B.find(b=>!b.done&&!b.retired);
+  const cell=(b,on)=>`<div class="mp-medal${on?'':' next'}"><span aria-hidden="true">${medalSVG(b,60,on)}</span><b>${on?'':'Next: '}${esc(b.name)}</b><span class="sb-cs">${esc(b.desc)}</span></div>`;
+  return `<section class="sb-card mp-medals" data-medals>
+    <div class="mp-h"><h3>Medals</h3><span class="sb-cs">${won.length?won.length+' won':'your first is waiting'}</span></div>
+    <div class="mp-shelf">${show.map(b=>cell(b,1)).join('')}${next?cell(next,0):''}</div>
+    <button class="mp-btn" data-act="openMedals">See all the medals</button></section>`; }
+window.SB_ME={ bee:beeCard, medals:medalCard };
 // Printable avatar collectible cards (Collection) — the trump-card front only, 4 per page,
 // then cut out. Backs were dropped: they doubled the paper for decoration, and the duplex
 // mirroring came out misaligned on any printer that feeds differently.
@@ -521,6 +518,7 @@ Object.assign(app, {
     save(); sfx('correct'); render(); },
   collTab:(t)=>set({collTab:t}),
   /* every Hive Post control (circuit.js draws them as data-act="hivePost" data-arg="<verb>|<arg>") */
+  mpHow:()=>{ state.mpHow=!state.mpHow; },   /* the browser opens it: a redraw here would drop the keyboard's place */
   hivePost:(a)=>lazyNeed('circuit',()=>{ if(window.SB_CIRCUIT) SB_CIRCUIT.act(a); }),
   /* A world for 240 Bizzing coins (BZ_AVATARS.buyWorld). It opens the world AND its packs. */
   buyWorld:(id)=>{ const c=active(); const n=worldNum(id); if(!n){ return; } if(isThemeUnlocked(id)){ app.pickTheme(id); return; }

@@ -40,7 +40,20 @@ handlers. App lives in this folder; open `index.html` to run.
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
 
-## Famous lines stand on their words' cards (26 Dec 2026, stamp 20261226b) — READ FIRST
+## My page holds the bee, the level and the medals; kudos are gone (26 Dec 2026, stamp 20261226c) — READ FIRST
+Owner, "Go ahead" to: "remove the kudos card and move My bee into My page". A section below that speaks of the Bee Band page, `nav 'beeband'` / `'evolution'`, "Your level", "Your bee", `openEvo`,
+`viewEvolution`, `viewBeeBand`, `KUDOS` or `tests/kudos.cjs` is HISTORY. The code as it was: commit `9a1f3e7a9` (stamp 20261226b).
+- **My page (`viewProgress`, app3-grownups.js) is the one place for her level, her bee and her medals.** In order: her card (no level on it: `meCardHTML(c, 1)`), the bee, three counts with "What to fix next",
+  the medals, the Atlas, her lists, word difficulty, good days, the thirty days, the heat map. The level is said ONCE; nothing on the page is said twice (it said level, difficulty and good days twice each).
+- **The bee and medal cards are `SB_ME.bee(c)` and `SB_ME.medals()`** in app3-me.js, so `scrMe` is in `scrGrown`'s group. The medals card says how many are won, never how many there are.
+- **`#/evolution`, `#/level` and `#/beeband` open My page** (family-shell.js). Me has My page and Medals; there is no My bee row.
+- **"How your bee grows" opens without a redraw** (`mpHow` only remembers it): a redraw there dropped the keyboard's place.
+- **Kudos left whole**: the card, the Parent Zone's "Send a kind word", the actions, the styles, the test. A child's old `kudos` stay on the record and nothing reads them. **The Hive Post stays** (owner).
+- **A rect is in screen pixels, `scrollLeft` is inside the page's zoom**: `evoLadderSync` divides by it. In Large text "YOU" stood half out of view until then.
+- **A test that loads a lazy file by name must check boot-lazy has it.** `need('buzz')` for a file that left calls back at once and redraws nothing, so press-kept's first check passed with nothing landing.
+- Guard: `tests/my-page.cjs` (its header lists the breaks).
+
+## Famous lines stand on their words' cards (26 Dec 2026, stamp 20261226b)
 Owner: "I would remove the quote and poems segment but use them in reference to the words … tryst — there can be a link to the poem tryst with destiny — explore how famous people used
 this word". The Quotes & Poems page and its 5,188 lines with no source are GONE (`quotes.js`, `quotes-lib.js`, `tools/quotes/`, nav `quotes`; `#/quotes` opens Explore). A section below that
 speaks of the Quotes tool, `quote-words`, `quote-credits`, `UNSOURCED_MAX` or the quote of the hour is HISTORY. The code as it was: commit `2b8cebfbf` (stamp 20261226a).
@@ -535,7 +548,7 @@ The review site (`./deploy-internal.sh`, https://aayuvis.github.io/bizzing-bee-s
     up from the easiest word of the road, and offered "rev, art, cap" as Latin practice.
 - **SEARCH IS ON EVERY TAB** (`sbsFind`; the header search's own finders, `headerSuggest` / `openPlace`). It asks once for `words1`, `trail` and `concepts`.
   **Never call `lazyNeed(x, render)` bare in a view**: it calls back at once when `x` is in, and the page redraws for ever (it hung so when
-  first written). "Words by theme" is a door on Learn; My page, My bee and Help are rows on Me; the bought frame, name plate and background are on
+  first written). "Words by theme" is a door on Learn; My page and Help are rows on Me; the bought frame, name plate and background are on
   Me's card.
 - **A lazy screen may use another's only through its export**: `SB_SIMPLE`, `SB_COACH_KIT`, `SB_SIMCOACH`, `SB_WALK`, `SB_SWIPE` (app3-split holds it; add to an
   export, never to the guard).
@@ -1437,7 +1450,7 @@ split `app3.js` by screen; step 3 took the Word Atlas off the first screens.
   | file (boot-lazy name) | screens (navs) and pop-ups |
   |---|---|
   | `app3-library.js` (`scrLib`) | explore, builder, vocab, journeys, themes, concepts (the list), figurative, ipatrain, typing, quotes, trivtrain, finder; the word card, quote-word, set-deck, full-list and trivia-list pop-ups |
-  | `app3-gym.js` (`scrGym`) | coach, quest, train (the drill), levelup, revisions, traps, coachdesk, leveltest, beeband, firstword |
+  | `app3-gym.js` (`scrGym`) | coach, quest, train (the drill), levelup, revisions, traps, coachdesk, leveltest, firstword |
   | `app3-grownups.js` (`scrGrown`) | progress / parent (the report card), the plan, the cloud and account sheets |
   | `app3-games.js` (`scrGames`) | games (and sq / trivia), daily, dailybuzz, forge, gym (the hall's shell) |
   | `app3-me.js` (`scrMe`) | collection, shop, evolution, help, the wallet sheet — reads no word, so its group carries no `words1` |

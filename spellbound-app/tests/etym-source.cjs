@@ -18,7 +18,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const app3 = read('app3.js');
-const A = app3.indexOf('function etymSource('), Z = app3.indexOf('/* KUDOS (road to 4.5', A);
+const A = app3.indexOf('function etymSource('), Z = app3.indexOf('const milestone = ', A);
 ok(A > 0 && Z > A, 'app3.js carries etymSource / etymSrcHTML');
 const line = (re) => (app3.match(re) || [''])[0];
 const asked = [];
