@@ -194,9 +194,10 @@ const AT = () => { const S = active().swipe, x = SB_SWIPE.card(); return { at: S
      right and wrong, and a spread of the spelling cards, are drawn at the tightest screens and measured. */
   if (part('every')) for (const [w, h, size, font] of [[360, 640, 'large', 'easy'], [360, 640, 'normal', 'std'], [740, 360, 'normal', 'std']]) { const { ctx, pg } = await open([KID({ name: 'Maximiliana' })], { w, h, m: 1 }, { hash: '#/swipe', size, font }); await deck(pg);
     for (const f of require('fs').readdirSync(path.join(ROOT, 'feed')).filter((f) => /^f[bi]\d/.test(f))) await pg.addScriptTag({ url: srv.url + 'feed/' + f });
-    await pg.evaluate(() => new Promise((r) => SB_LAZY.need('words2', r)));
+    await pg.evaluate(async () => { for (const g of ['words2', 'famous']) await new Promise((r) => SB_LAZY.need(g, r)); });
     const e = await pg.evaluate(async () => { const K = SB_FEED_META.keys, cards = [], S = active().swipe, bad = []; let faces = 0, low = 99, small = 99, spell = 0;
       for (const g in SB_FEED_IDX) for (const r of SB_FEED_IDX[g]) { const o = {}; K.forEach((k, i) => { if (r[i] != null) o[k] = r[i]; }); const it = Object.assign(o, SB_FEED_BODY[o.id] || {}); if (SW_ASK.includes(it.kind) ? swFitsQ(it) : SW_WORD.concat(SW_FUN, SW_GO).includes(it.kind) && swFitsR(it)) cards.push(swFeed(Object.assign(it, { art: SB_FEED.artFor(it) }))); }
+      let lines = 0; for (const w of SB_FAM.words()) { const r = wordDB().get(w); if (r && r.d && String(r.d).length <= 110) { lines++; cards.push(swLineOf(w, lines % 2 ? 'A word you have spelled' : '')); } }   /* every famous line there is (26 Dec 2026) */
       const feed = cards.length, W = wordIndex(), ks = Object.keys(W).filter((k) => /^[a-z]{4,12}$/.test(k) && W[k].d && kidSafe(W[k], active()));
       for (let i = 0; i < ks.length && spell < 3000; i += 2) { const x = W[ks[i]], g = SB_WALK.gap(ks[i], ''); if (g && g.o.length > 1) cards.push(swSpell({ w: ks[i], d: x.d, h: x.h || '', p: x.p || '', g }, spell++, 'every')); }
       const draw = (x) => { S.cards = [x, x]; S.at = 0; const d = document.createElement('div'); d.innerHTML = viewSwipe(); const t = d.querySelector('.sw-top'); t.querySelector('.sw-art').removeAttribute('src'); document.querySelector('.sw-top').replaceWith(t); swFit(); faces++;
@@ -204,9 +205,9 @@ const AT = () => { const S = active().swipe, x = SB_SWIPE.card(); return { at: S
         for (const e of t.querySelectorAll('button,.sw-open')) if (e.getClientRects().length) low = Math.min(low, e.getBoundingClientRect().height); for (const e of t.querySelectorAll('p,button,button span,.sw-open')) if (e.getClientRects().length) small = Math.min(small, parseFloat(getComputedStyle(e).fontSize));
         if (cut > 1 || wide) bad.push(`${x.k} "${String(x.q || x.w || x.t).slice(0, 40)}" ${wide ? 'wide' : cut + 'px'}`); };
       for (const x of cards) { draw(x); if (x.o) for (const a of [x.ok, (x.ok + 1) % x.o.length]) draw(Object.assign({}, x, { a, r: a === x.ok ? 1 : 0 })); if (faces % 600 < 3) await new Promise((r) => setTimeout(r, 0)); }
-      return { feed, spell, faces, low, small, lost: cards.filter((x) => x.q && /\bthis (chapter|stop|lesson|set|region|page)\b/i.test(x.q)).length, n: bad.length, bad: bad.slice(0, 5) }; });
+      return { feed, lines, spell, faces, low, small, lost: cards.filter((x) => x.q && /\bthis (chapter|stop|lesson|set|region|page)\b/i.test(x.q)).length, n: bad.length, bad: bad.slice(0, 5) }; });
     if (h === 640 && size === 'large') ok(!e.lost, `every question stands alone: none asks about a chapter or a stop the card does not show (${e.lost})`);
-    ok(e.feed > 12000 && e.spell > 2000 && !e.n && e.low >= 44 && e.small >= 13, `${w}×${h}${size === 'large' ? ' large' : ''}${font === 'easy' ? ' easy' : ''}: every card there is fits (${e.feed} of the feed's, ${e.spell} to spell, ${e.faces} faces; lowest control ${e.low.toFixed(1)}px, smallest text ${e.small.toFixed(1)}px)${e.n ? ': ' + e.n + ' do not · ' + e.bad.join(' · ') : ''}`); await ctx.close(); }
+    ok(e.feed > 12000 && e.lines > 600 && e.spell > 2000 && !e.n && e.low >= 44 && e.small >= 13, `${w}×${h}${size === 'large' ? ' large' : ''}${font === 'easy' ? ' easy' : ''}: every card there is fits (${e.feed} of the feed's, ${e.lines} famous lines among them, ${e.spell} to spell, ${e.faces} faces; lowest control ${e.low.toFixed(1)}px, smallest text ${e.small.toFixed(1)}px)${e.n ? ': ' + e.n + ' do not · ' + e.bad.join(' · ') : ''}`); await ctx.close(); }
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + [...new Set(errs)].slice(0, 3).join(' | ') : ''));
   await b.close(); srv.close && srv.close();

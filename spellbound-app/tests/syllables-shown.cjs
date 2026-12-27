@@ -44,5 +44,6 @@ for (const f of shipped) {
   const bare = lines.filter((l) => !/syShow\(/.test(l));
   ok(!bare.length, `${f}: every syllable line asks syShow (${lines.length} line(s), ${bare.length} without it)`);
 }
-ok(printers >= 6, `the sweep reaches the syllable lines it guards (${printers} found; the word card, the study card, the vocabulary card, the quote word, the list row, the drill)`);
+/* six until 26 Dec 2026, when the page of quotations left and its word with it */
+ok(printers >= 5, `the sweep reaches the syllable lines it guards (${printers} found; the word card, the study card, the vocabulary card, the list row, the drill)`);
 console.log(fails ? `\n${fails} FAILED` : '\nall good'); process.exit(fails ? 1 : 0);

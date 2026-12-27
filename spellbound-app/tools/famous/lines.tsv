@@ -1,0 +1,570 @@
+# THE FAMOUS LINES — one line a row: a real line somebody famous wrote or said, and the word or words of the library it is shown with.
+# words   the headwords, comma-separated; "usurpation:usurpations" when the line holds another form of the word
+# line    as printed in the source, " / " where a new line of verse starts, "…" where the quotation starts late, stops early or skips
+# source  a Project Gutenberg book number (www.gutenberg.org/ebooks/<number>), or @chapter.index for a piece of books/poem-chapters.js
+# who, work, year, kind   the credit a child reads; kind is speech, play, poem, book, letter or document
+# piece   the page of Lines Worth Keeping that prints it (chapter.index), when there is one
+# note    one plain sentence, when the line needs it
+# Every row is checked against its source, word for word, by tools/famous/check.cjs. After a change: node tools/famous/build.cjs
+words	line	source	who	work	year	kind	piece	note
+outrageous	The slings and arrows of outrageous fortune…	@speeches.0	William Shakespeare	Hamlet	around 1600	play	speeches.0	Hamlet’s name for all the bad luck life throws at us.
+quality,mercy	The quality of mercy is not strain’d, / It droppeth as the gentle rain from heaven…	@speeches.2	William Shakespeare	The Merchant of Venice	around 1597	play	speeches.2	Portia means that kindness cannot be forced.
+sceptre,temporal	His sceptre shows the force of temporal power…	@speeches.2	William Shakespeare	The Merchant of Venice	around 1597	play	speeches.2	“Temporal” here means belonging to this world. Mercy, Portia says, is stronger.
+enthroned	It is enthroned in the hearts of kings…	@speeches.2	William Shakespeare	The Merchant of Venice	around 1597	play	speeches.2	“It” is mercy.
+satchel,whining,unwillingly	Then the whining schoolboy, with his satchel / And shining morning face, creeping like snail / Unwillingly to school.	@speeches.4	William Shakespeare	As You Like It	around 1599	play	speeches.4	The second of the seven ages of life.
+gorgeous,solemn,dissolve	The cloud-capp’d towers, the gorgeous palaces, / The solemn temples, the great globe itself, / Yea, all which it inherit, shall dissolve…	@speeches.5	William Shakespeare	The Tempest	around 1611	play	speeches.5	Here “dissolve” means to melt away. Prospero is ending his magic show.
+insubstantial,pageant	And, like this insubstantial pageant faded, / Leave not a rack behind.	@speeches.5	William Shakespeare	The Tempest	around 1611	play	speeches.5	A “rack” here is a wisp of cloud.
+discontent,glorious	Now is the winter of our discontent / Made glorious summer by this sun of York…	@speeches.6	William Shakespeare	Richard III	around 1593	play	speeches.6	The bad times are over, says Richard. He does not sound pleased.
+victorious,wreaths	Now are our brows bound with victorious wreaths…	@speeches.6	William Shakespeare	Richard III	around 1593	play	speeches.6	
+breach	Once more unto the breach, dear friends, once more…	@speeches.7	William Shakespeare	Henry V	around 1599	play	speeches.7	A breach here is a gap smashed in a city wall. King Henry sends his men back to it.
+sinews,imitate	Then imitate the action of the tiger; / Stiffen the sinews, summon up the blood…	@speeches.7	William Shakespeare	Henry V	around 1599	play	speeches.7	
+humility,modest	In peace there’s nothing so becomes a man / As modest stillness and humility…	@speeches.7	William Shakespeare	Henry V	around 1599	play	speeches.7	
+accursed	And gentlemen in England now a-bed / Shall think themselves accursed they were not here…	@speeches.8	William Shakespeare	Henry V	around 1599	play	speeches.8	The ones who stayed home will be sorry they missed it.
+countrymen	Friends, Romans, countrymen, lend me your ears…	@speeches.9	William Shakespeare	Julius Caesar	around 1599	play	speeches.9	Mark Antony asks the crowd to listen.
+ambitious,grievous	The noble Brutus / Hath told you Caesar was ambitious: / If it were so, it was a grievous fault…	@speeches.9	William Shakespeare	Julius Caesar	around 1599	play	speeches.9	
+paragon	…the paragon of animals!	@speeches.11	William Shakespeare	Hamlet	around 1600	play	speeches.11	Hamlet is talking about us: human beings.
+quintessence	And yet, to me, what is this quintessence of dust?	@speeches.11	William Shakespeare	Hamlet	around 1600	play	speeches.11	
+barge	The barge she sat in, like a burnish’d throne, / Burn’d on the water…	@speeches.12	William Shakespeare	Antony and Cleopatra	around 1607	play	speeches.12	How Cleopatra came down the river.
+mend:mended	If we shadows have offended, / Think but this, and all is mended…	@speeches.13	William Shakespeare	A Midsummer Night’s Dream	around 1595	play	speeches.13	Puck says sorry for the whole play.
+indulgence	As you from crimes would pardon’d be, / Let your indulgence set me free.	@speeches.14	William Shakespeare	The Tempest	around 1611	play	speeches.14	Prospero asks the audience to forgive his mistakes, and clap.
+cataracts	You cataracts and hurricanoes, spout / Till you have drench’d our steeples…	@speeches.16	William Shakespeare	King Lear	around 1606	play	speeches.16	King Lear shouts at a storm. His cataracts are giant waterfalls.
+ascend,invention	O for a Muse of fire, that would ascend / The brightest heaven of invention…	@speeches.17	William Shakespeare	Henry V	around 1599	play	speeches.17	
+affright,casque:casques	Or may we cram / Within this wooden O the very casques / That did affright the air at Agincourt?	@speeches.17	William Shakespeare	Henry V	around 1599	play	speeches.17	Here “affright” means to scare. The “wooden O” is the round theater.
+valiant,cowards	Cowards die many times before their deaths; / The valiant never taste of death but once.	@speeches.18	William Shakespeare	Julius Caesar	around 1599	play	speeches.18	
+envious	Arise, fair sun, and kill the envious moon…	@speeches.19	William Shakespeare	Romeo and Juliet	around 1595	play	speeches.19	Romeo thinks Juliet outshines the moon.
+yonder	But, soft! what light through yonder window breaks?	@speeches.19	William Shakespeare	Romeo and Juliet	around 1595	play	speeches.19	
+wherefore	O Romeo, Romeo, wherefore art thou Romeo?	@speeches.20	William Shakespeare	Romeo and Juliet	around 1595	play	speeches.20	She is not asking where he is. “Wherefore” means why.
+noblest	This was the noblest Roman of them all…	@speeches.21	William Shakespeare	Julius Caesar	around 1599	play	speeches.21	Antony says it about Brutus, his enemy.
+malice,charity	With malice toward none, with charity for all…	@speeches.22	Abraham Lincoln	Second Inaugural Address	1865	speech	speeches.22	Here “charity” means kindness.
+arena,marred	…the man who is actually in the arena, whose face is marred by dust and sweat and blood…	@speeches.24	Theodore Roosevelt	a speech in Paris	1910	speech	speeches.24	The credit belongs to the person who tries, not to the one who points.
+achievement	…who at the best knows in the end the triumph of high achievement…	@speeches.24	Theodore Roosevelt	a speech in Paris	1910	speech	speeches.24	
+unreasoning,unjustified,nameless,terror	…the only thing we have to fear is fear itself — nameless, unreasoning, unjustified terror…	@speeches.25	Franklin D. Roosevelt	First Inaugural Address	1933	speech	speeches.25	
+tryst,redeem,pledge	Long years ago we made a tryst with destiny, and now the time comes when we shall redeem our pledge…	@speeches.27	Jawaharlal Nehru	a speech on the night India became free	1947	speech	speeches.27	A promise to meet, kept at midnight as India became free. To redeem a pledge is to keep it.
+liberty,course	I know not what course others may take; but as for me, give me liberty, or give me death!	@speeches.28	Patrick Henry	a speech in Richmond, Virginia	1775	speech	speeches.28	“Course” here means the path a person chooses.
+prowess	Lo, praise of the prowess of people-kings / of spear-armed Danes, in days long sped…	@epics.0	Anonymous	Beowulf, translated by Francis Barton Gummere	1910	poem	epics.0	The very first words of the poem.
+writ,piety	The Moving Finger writes; and, having writ, / Moves on: nor all thy Piety nor Wit / Shall lure it back to cancel half a Line…	@epics.1	Omar Khayyám	The Rubáiyát, translated by Edward FitzGerald	1859	poem	epics.1	“Writ” is an old way to say written. What is done is done.
+turret	And Lo! the Hunter of the East has caught / The Sultán’s Turret in a Noose of Light.	@epics.1	Omar Khayyám	The Rubáiyát, translated by Edward FitzGerald	1859	poem	epics.1	The hunter is the rising sun.
+straightforward	I found myself within a forest dark, / For the straightforward pathway had been lost.	@epics.2	Dante	Inferno, translated by Henry Wadsworth Longfellow	1867	poem	epics.2	
+haughty	Arms, and the man I sing, who, forc’d by fate, / And haughty Juno’s unrelenting hate…	@epics.3	Virgil	The Aeneid, translated by John Dryden	1697	poem	epics.3	
+majestic	And the long glories of majestic Rome.	@epics.3	Virgil	The Aeneid, translated by John Dryden	1697	poem	epics.3	
+ineffable,invisible,immortal	Immortal, all-arriving, stable, sure, / Invisible, ineffable…	@epics.4	Vyasa	The Bhagavad Gita, translated by Sir Edwin Arnold	1885	poem	epics.4	Krishna describes the spirit inside every living thing.
+allotted	Do thine allotted task!	@epics.5	Vyasa	The Bhagavad Gita, translated by Sir Edwin Arnold	1885	poem	epics.5	
+impetus	And what is that which swells with its own impetus?	@epics.7	Vyasa	The Mahabharata, translated by Kisari Mohan Ganguli	1886	book	epics.7	It is a riddle. The answer is a river.
+direful	Achilles’ wrath, to Greece the direful spring / Of woes unnumber’d, heavenly goddess, sing!	@epics.8	Homer	The Iliad, translated by Alexander Pope	1715	poem	epics.8	
+clime,observant	Wandering from clime to clime, observant stray’d, / Their manners noted, and their states survey’d…	@epics.9	Homer	The Odyssey, translated by Alexander Pope	1725	poem	epics.9	Odysseus on his long way home.
+temperate	Thou art more lovely and more temperate…	@sonnets.0	William Shakespeare	Sonnet 18	1609	poem	sonnets.0	Nicer than a summer’s day, and never too hot.
+eternal	But thy eternal summer shall not fade…	@sonnets.0	William Shakespeare	Sonnet 18	1609	poem	sonnets.0	
+impediment:impediments,marriage	Let me not to the marriage of true minds / Admit impediments.	@sonnets.1	William Shakespeare	Sonnet 116	1609	poem	sonnets.1	True love, he says, lets nothing get in its way.
+alteration	Love is not love / Which alters when it alteration finds…	@sonnets.1	William Shakespeare	Sonnet 116	1609	poem	sonnets.1	
+sullen	Like to the lark at break of day arising / From sullen earth, sings hymns at heaven’s gate…	@sonnets.3	William Shakespeare	Sonnet 29	1609	poem	sonnets.3	
+bootless,outcast	I all alone beweep my outcast state, / And trouble deaf heaven with my bootless cries…	@sonnets.3	William Shakespeare	Sonnet 29	1609	poem	sonnets.3	“Bootless” has nothing to do with boots. It means useless.
+realm:realms	Much have I travell’d in the realms of gold, / And many goodly states and kingdoms seen…	@sonnets.4	John Keats	On First Looking into Chapman’s Homer	1816	poem	sonnets.4	The realms of gold are books.
+surmise	Look’d at each other with a wild surmise— / Silent, upon a peak in Darien.	@sonnets.4	John Keats	On First Looking into Chapman’s Homer	1816	poem	sonnets.4	A surmise is a guess. They have just seen an ocean nobody told them about.
+demesne	That deep-brow’d Homer ruled as his demesne…	@sonnets.4	John Keats	On First Looking into Chapman’s Homer	1816	poem	sonnets.4	
+antique	I met a traveller from an antique land…	@sonnets.6	Percy Bysshe Shelley	Ozymandias	1818	poem	sonnets.6	Here “antique” means very old.
+visage	Half sunk a shattered visage lies…	@sonnets.6	Percy Bysshe Shelley	Ozymandias	1818	poem	sonnets.6	The stone face of a king who thought he would last for ever.
+pedestal	And on the pedestal, these words appear: / My name is Ozymandias, King of Kings…	@sonnets.6	Percy Bysshe Shelley	Ozymandias	1818	poem	sonnets.6	
+colossal,boundless	Round the decay / Of that colossal Wreck, boundless and bare / The lone and level sands stretch far away.	@sonnets.6	Percy Bysshe Shelley	Ozymandias	1818	poem	sonnets.6	
+sordid	We have given our hearts away, a sordid boon!	@sonnets.8	William Wordsworth	The world is too much with us	1807	poem	sonnets.8	
+boughs	Upon those boughs which shake against the cold, / Bare ruin’d choirs, where late the sweet birds sang.	@sonnets.9	William Shakespeare	Sonnet 73	1609	poem	sonnets.9	
+remembrance,summon,sessions	When to the sessions of sweet silent thought / I summon up remembrance of things past…	@sonnets.10	William Shakespeare	Sonnet 30	1609	poem	sonnets.10	
+hasten	Like as the waves make towards the pebbled shore, / So do our minutes hasten to their end…	@sonnets.11	William Shakespeare	Sonnet 60	1609	poem	sonnets.11	
+impregnable	When rocks impregnable are not so stout, / Nor gates of steel so strong, but Time decays?	@sonnets.12	William Shakespeare	Sonnet 65	1609	poem	sonnets.12	
+patience	But Patience, to prevent / That murmur, soon replies…	@sonnets.13	John Milton	When I consider how my light is spent	around 1655	poem	sonnets.13	
+brazen,conquering,astride	Not like the brazen giant of Greek fame, / With conquering limbs astride from land to land…	@sonnets.14	Emma Lazarus	The New Colossus	1883	poem	sonnets.14	“Brazen” here means made of brass. This is the poem on the Statue of Liberty.
+huddle:huddled,yearning	Give me your tired, your poor, / Your huddled masses yearning to breathe free…	@sonnets.14	Emma Lazarus	The New Colossus	1883	poem	sonnets.14	“Huddled” here means crowded close together. The words are on the Statue of Liberty.
+exiles	…and her name / Mother of Exiles.	@sonnets.14	Emma Lazarus	The New Colossus	1883	poem	sonnets.14	
+teeming	When I have fears that I may cease to be / Before my pen has glean’d my teeming brain…	@sonnets.15	John Keats	When I have Fears that I May Cease to Be	1818	poem	sonnets.15	
+grandeur	The world is charged with the grandeur of God.	@sonnets.17	Gerard Manley Hopkins	God’s Grandeur	1877	poem	sonnets.17	
+beauteous	It is a beauteous evening, calm and free…	@sonnets.18	William Wordsworth	It is a beauteous evening, calm and free	1807	poem	sonnets.18	
+tranquillity	…the broad sun / Is sinking down in its tranquillity…	@sonnets.18	William Wordsworth	It is a beauteous evening, calm and free	1807	poem	sonnets.18	
+persimmon	I bite into a persimmon — / and a bell begins to sound…	@haiku.21	Masaoka Shiki	a haiku	1895	poem	haiku.21	
+waddle,gait	His gait and his waddle / Were held as a model…	@limericks.5	Edward Lear	A Book of Nonsense	1846	poem	limericks.5	It is about a very fat dog.
+perceive	I perceive a young bird in this bush!	@limericks.9	Edward Lear	More Nonsense	1872	poem	limericks.9	
+uncommonly	There was a young lady of Lynn / Who was so uncommonly thin…	@limericks.14	Anonymous	a limerick	traditional	poem	limericks.14	
+exceedingly,canny	A canner, exceedingly canny, / One morning remarked to his granny…	@limericks.15	Anonymous	a limerick	traditional	poem	limericks.15	
+pelican	A wonderful bird is the pelican…	@limericks.10	Dixon Lanier Merritt	a limerick	1910	poem	limericks.10	
+diverge:diverged	Two roads diverged in a wood, and I— / I took the one less traveled by…	@byheart.0	Robert Frost	The Road Not Taken	1916	poem	byheart.0	
+trodden	And both that morning equally lay / In leaves no step had trodden black.	@byheart.0	Robert Frost	The Road Not Taken	1916	poem	byheart.0	
+circumstance,winced	In the fell clutch of circumstance / I have not winced nor cried aloud.	@byheart.2	William Ernest Henley	Invictus	1888	poem	byheart.2	
+unbowed	My head is bloody, but unbowed.	@byheart.2	William Ernest Henley	Invictus	1888	poem	byheart.2	
+menace	And yet the menace of the years / Finds and shall find me unafraid.	@byheart.2	William Ernest Henley	Invictus	1888	poem	byheart.2	
+impostors,disaster	If you can meet with Triumph and Disaster / And treat those two impostors just the same…	@byheart.3	Rudyard Kipling	If—	1910	poem	byheart.3	
+unforgiving	If you can fill the unforgiving minute / With sixty seconds’ worth of distance run…	@byheart.3	Rudyard Kipling	If—	1910	poem	byheart.3	
+symmetry	What immortal hand or eye, / Could frame thy fearful symmetry?	@byheart.4	William Blake	The Tyger	1794	poem	byheart.4	
+abash	And sore must be the storm - / That could abash the little Bird / That kept so many warm -	@byheart.5	Emily Dickinson	“Hope” is the thing with feathers	around 1861	poem	byheart.5	The little bird is hope.
+extremity	Yet - never - in Extremity, / It asked a crumb - of me.	@byheart.5	Emily Dickinson	“Hope” is the thing with feathers	around 1861	poem	byheart.5	
+sprightly	Tossing their heads in sprightly dance.	@byheart.6	William Wordsworth	I Wandered Lonely as a Cloud	1807	poem	byheart.6	“They” are ten thousand daffodils.
+jocund	A poet could not but be gay, / In such a jocund company…	@byheart.6	William Wordsworth	I Wandered Lonely as a Cloud	1807	poem	byheart.6	
+pensive,vacant	For oft, when on my couch I lie / In vacant or in pensive mood…	@byheart.6	William Wordsworth	I Wandered Lonely as a Cloud	1807	poem	byheart.6	
+solitude	They flash upon that inward eye / Which is the bliss of solitude…	@byheart.6	William Wordsworth	I Wandered Lonely as a Cloud	1807	poem	byheart.6	
+barren	For when dreams go / Life is a barren field / Frozen with snow.	@byheart.7	Langston Hughes	Dreams	1922	poem	byheart.7	
+linnet	And evening full of the linnet’s wings.	@byheart.8	W. B. Yeats	The Lake Isle of Innisfree	1893	poem	byheart.8	
+vestige	A vestige of the thoughts that once I had…	@byheart.9	Christina Rossetti	Remember	1862	poem	byheart.9	
+fearful	O Captain! my Captain! our fearful trip is done…	@byheart.10	Walt Whitman	O Captain! My Captain!	1865	poem	byheart.10	Here “fearful” means full of danger.
+spume	And the flung spray and the blown spume, and the sea-gulls crying.	@byheart.11	John Masefield	Sea Fever	1902	poem	byheart.11	
+gyre,falcon	Turning and turning in the widening gyre / The falcon cannot hear the falconer…	@byheart.12	W. B. Yeats	The Second Coming	1919	poem	byheart.12	
+anarchy	Things fall apart; the centre cannot hold; / Mere anarchy is loosed upon the world…	@byheart.12	W. B. Yeats	The Second Coming	1919	poem	byheart.12	
+conviction,intensity	The best lack all conviction, while the worst / Are full of passionate intensity.	@byheart.12	W. B. Yeats	The Second Coming	1919	poem	byheart.12	
+revelation	Surely some revelation is at hand…	@byheart.12	W. B. Yeats	The Second Coming	1919	poem	byheart.12	
+poppies	In Flanders fields the poppies blow / Between the crosses, row on row…	@byheart.13	John McCrae	In Flanders Fields	1915	poem	byheart.13	
+climes	She walks in beauty, like the night / Of cloudless climes and starry skies…	@byheart.14	Lord Byron	She Walks in Beauty	1815	poem	byheart.14	
+eloquent	So soft, so calm, yet eloquent…	@byheart.14	Lord Byron	She Walks in Beauty	1815	poem	byheart.14	
+bough	Is hung with bloom along the bough…	@byheart.15	A. E. Housman	Loveliest of trees, the cherry now	1896	poem	byheart.15	
+quince	They dined on mince, and slices of quince, / Which they ate with a runcible spoon…	@byheart.17	Edward Lear	The Owl and the Pussy-cat	1871	poem	byheart.17	Nobody knows what a runcible spoon is. Lear made the word up.
+frabjous	O frabjous day! Callooh! Callay!	@byheart.18	Lewis Carroll	Jabberwocky	1871	poem	byheart.18	Carroll made this word up, and it stayed.
+gossamer,tippet,tulle	For only Gossamer, my Gown — / My Tippet — only Tulle —	@byheart.19	Emily Dickinson	Because I could not stop for Death	1890	poem	byheart.19	
+civility,leisure	And I had put away / My labor and my leisure too, / For His Civility —	@byheart.19	Emily Dickinson	Because I could not stop for Death	1890	poem	byheart.19	
+dreary	How dreary — to be — Somebody! / How public — like a Frog —	@byheart.20	Emily Dickinson	I’m Nobody! Who are you?	1891	poem	byheart.20	
+nectar	To comprehend a nectar / Requires sorest need.	@byheart.21	Emily Dickinson	Success is counted sweetest	1878	poem	byheart.21	
+convenient	And then, he drank a Dew / From a convenient Grass —	@byheart.22	Emily Dickinson	A Bird, came down the Walk	1891	poem	byheart.22	“He” is a bird on a garden path.
+proposition	…dedicated to the proposition that all men are created equal.	@prose.0	Abraham Lincoln	The Gettysburg Address	1863	speech	prose.0	Here a proposition is an idea put forward as true.
+consecrate,hallow	…we can not dedicate—we can not consecrate—we can not hallow—this ground.	@prose.0	Abraham Lincoln	The Gettysburg Address	1863	speech	prose.0	Both words here mean to make holy.
+epoch,incredulity	…it was the epoch of belief, it was the epoch of incredulity…	@prose.1	Charles Dickens	A Tale of Two Cities	1859	book	prose.1	
+universally,acknowledged	It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.	@prose.2	Jane Austen	Pride and Prejudice	1813	book	prose.2	
+circulation	…driving off the spleen, and regulating the circulation.	@prose.3	Herman Melville	Moby-Dick	1851	book	prose.3	Ishmael goes to sea whenever he feels gloomy.
+deliberately	I went to the woods because I wished to live deliberately…	@prose.4	Henry David Thoreau	Walden	1854	book	prose.4	
+marrow	I wanted to live deep and suck out all the marrow of life…	@prose.4	Henry David Thoreau	Walden	1854	book	prose.4	
+brevity	…brevity is the soul of wit…	100	William Shakespeare	Hamlet	around 1600	play		Polonius says it in the middle of a very long speech.
+protest:protests	The lady protests too much, methinks.	100	William Shakespeare	Hamlet	around 1600	play		She says it so often that nobody believes her.
+borrower,lender	Neither a borrower nor a lender be…	100	William Shakespeare	Hamlet	around 1600	play		
+philosophy,dreamt	There are more things in heaven and earth, Horatio, / Than are dreamt of in your philosophy.	100	William Shakespeare	Hamlet	around 1600	play		
+apparel,proclaim:proclaims	For the apparel oft proclaims the man…	100	William Shakespeare	Hamlet	around 1600	play		People judge you by your clothes.
+censure	Take each man’s censure, but reserve thy judgement.	100	William Shakespeare	Hamlet	around 1600	play		Listen to what people say against you, but make up your own mind.
+torch:torches	O, she doth teach the torches to burn bright!	100	William Shakespeare	Romeo and Juliet	around 1595	play		Romeo sees Juliet for the first time.
+cauldron,toil	Double, double, toil and trouble; / Fire, burn; and cauldron, bubble.	100	William Shakespeare	Macbeth	around 1606	play		The three witches at their pot.
+newt	Eye of newt, and toe of frog, / Wool of bat, and tongue of dog…	100	William Shakespeare	Macbeth	around 1606	play		From the witches’ recipe.
+syllable,petty	Creeps in this petty pace from day to day, / To the last syllable of recorded time…	@speeches.3	William Shakespeare	Macbeth	around 1606	play	speeches.3	
+struts,frets	…a poor player, / That struts and frets his hour upon the stage…	@speeches.3	William Shakespeare	Macbeth	around 1606	play	speeches.3	
+hover,filthy	Fair is foul, and foul is fair: / Hover through the fog and filthy air.	100	William Shakespeare	Macbeth	around 1606	play		
+incarnadine	…this my hand will rather / The multitudinous seas incarnadine, / Making the green one red.	100	William Shakespeare	Macbeth	around 1606	play		“Incarnadine” means to turn red. That is how guilty Macbeth feels.
+ides	Beware the Ides of March.	100	William Shakespeare	Julius Caesar	around 1599	play		The Ides of March is the 15th. Caesar did not listen.
+underlings	The fault, dear Brutus, is not in our stars, / But in ourselves, that we are underlings.	100	William Shakespeare	Julius Caesar	around 1599	play		
+affairs,fortune	There is a tide in the affairs of men, / Which, taken at the flood, leads on to fortune…	100	William Shakespeare	Julius Caesar	around 1599	play		
+colossus,bestride	Why, man, he doth bestride the narrow world / Like a Colossus…	100	William Shakespeare	Julius Caesar	around 1599	play		Caesar stands over the world with a foot on each side of it, says Cassius.
+havoc	Cry havoc and let slip the dogs of war…	100	William Shakespeare	Julius Caesar	around 1599	play		
+infirmity:infirmities	A friend should bear his friend’s infirmities…	100	William Shakespeare	Julius Caesar	around 1599	play		
+constant,northern	But I am constant as the northern star…	100	William Shakespeare	Julius Caesar	around 1599	play		
+thrust,achieve	…some are born great, some achieve greatness, and some have greatness thrust upon ’em.	100	William Shakespeare	Twelfth Night	around 1601	play		Malvolio reads it in a letter. The letter is a trick.
+excess,appetite	Give me excess of it; that, surfeiting, / The appetite may sicken and so die.	100	William Shakespeare	Twelfth Night	around 1601	play		“It” is music.
+virtuous	Dost thou think, because thou art virtuous, there shall be no more cakes and ale?	100	William Shakespeare	Twelfth Night	around 1601	play		
+revenge:revenges	And thus the whirligig of time brings in his revenges.	100	William Shakespeare	Twelfth Night	around 1601	play		What goes around comes around.
+mortal:mortals	Lord, what fools these mortals be!	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		Puck laughs at people.
+frenzy	The poet’s eye, in a fine frenzy rolling, / Doth glance from heaven to earth, from earth to heaven…	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		
+habitation	…and gives to airy nothing / A local habitation and a name.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		What a poet does.
+thyme,oxlip:oxlips	I know a bank where the wild thyme blows, / Where oxlips and the nodding violet grows…	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		
+luscious,eglantine	Quite over-canopied with luscious woodbine, / With sweet musk-roses, and with eglantine.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		
+girdle	I’ll put a girdle round about the earth / In forty minutes.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		Puck will fly round the whole world, like a belt.
+treasons,stratagem:stratagems	Is fit for treasons, stratagems, and spoils…	100	William Shakespeare	The Merchant of Venice	around 1597	play		Lorenzo means anyone who does not care for music.
+naughty	How far that little candle throws his beams! / So shines a good deed in a naughty world.	100	William Shakespeare	The Merchant of Venice	around 1597	play		“Naughty” was a stronger word then. It meant wicked.
+mirth,wrinkle:wrinkles	With mirth and laughter let old wrinkles come…	100	William Shakespeare	The Merchant of Venice	around 1597	play		
+inlaid	Look how the floor of heaven / Is thick inlaid with patens of bright gold.	100	William Shakespeare	The Merchant of Venice	around 1597	play		Lorenzo looks up at the stars.
+adversity,venomous	Sweet are the uses of adversity, / Which, like the toad, ugly and venomous, / Wears yet a precious jewel in his head…	100	William Shakespeare	As You Like It	around 1599	play		Hard times can hide something good.
+sermons	…tongues in trees, books in the running brooks, / Sermons in stones, and good in everything.	100	William Shakespeare	As You Like It	around 1599	play		
+unkind	Blow, blow, thou winter wind, / Thou art not so unkind / As man’s ingratitude.	100	William Shakespeare	As You Like It	around 1599	play		
+fathom,coral	Full fathom five thy father lies. / Of his bones are coral made.	100	William Shakespeare	The Tempest	around 1611	play		A fathom here is a measure of deep water, about six feet.
+misery,acquaint:acquaints	…misery acquaints a man with strange bed-fellows.	100	William Shakespeare	The Tempest	around 1611	play		Trinculo hides from the rain under a monster’s cloak.
+prologue	…what’s past is prologue…	100	William Shakespeare	The Tempest	around 1611	play		
+cowslip	Where the bee sucks, there suck I: / In a cowslip’s bell I lie…	100	William Shakespeare	The Tempest	around 1611	play		Ariel sings as he is set free.
+pursued	Exit, pursued by a bear.	100	William Shakespeare	The Winter’s Tale	around 1610	play		The most famous stage direction ever written.
+daffodils	…daffodils, / That come before the swallow dares, and take / The winds of March with beauty…	100	William Shakespeare	The Winter’s Tale	around 1610	play		
+trifles	…a snapper-up of unconsidered trifles.	100	William Shakespeare	The Winter’s Tale	around 1610	play		Trifles here are little things nobody misses. A thief is describing his job.
+thankless,serpent	How sharper than a serpent’s tooth it is / To have a thankless child!	100	William Shakespeare	King Lear	around 1606	play		
+uneasy	Uneasy lies the head that wears a crown.	100	William Shakespeare	Henry IV, Part 2	around 1598	play		
+discretion,valour	The better part of valour is discretion…	100	William Shakespeare	Henry IV, Part 1	around 1597	play		Here “discretion” means being careful. Falstaff has just played dead to stay alive.
+tedious	If all the year were playing holidays, / To sport would be as tedious as to work…	100	William Shakespeare	Henry IV, Part 1	around 1597	play		
+apace	Small herbs have grace; great weeds do grow apace.	100	William Shakespeare	Richard III	around 1593	play		
+gild,refined	To gild refined gold, to paint the lily…	100	William Shakespeare	King John	around 1596	play		
+ridiculous	Is wasteful and ridiculous excess.	100	William Shakespeare	King John	around 1596	play		About painting a lily, which is pretty enough.
+variety,wither	Age cannot wither her, nor custom stale / Her infinite variety.	100	William Shakespeare	Antony and Cleopatra	around 1607	play		About Cleopatra.
+salad	My salad days, / When I was green in judgment…	100	William Shakespeare	Antony and Cleopatra	around 1607	play		Cleopatra means when she was young and silly.
+herald	Silence is the perfectest herald of joy.	100	William Shakespeare	Much Ado About Nothing	around 1598	play		
+philosopher,patiently	For there was never yet philosopher / That could endure the toothache patiently…	100	William Shakespeare	Much Ado About Nothing	around 1598	play		
+deceiver:deceivers	Sigh no more, ladies, sigh no more, / Men were deceivers ever…	100	William Shakespeare	Much Ado About Nothing	around 1598	play		
+authority	…man, proud man, / Dressed in a little brief authority…	100	William Shakespeare	Measure for Measure	around 1604	play		
+scraps,feast	They have been at a great feast of languages and stolen the scraps.	100	William Shakespeare	Love’s Labour’s Lost	around 1595	play		
+icicles	When icicles hang by the wall…	100	William Shakespeare	Love’s Labour’s Lost	around 1595	play		
+verbosity	He draweth out the thread of his verbosity finer than the staple of his argument.	100	William Shakespeare	Love’s Labour’s Lost	around 1595	play		He never stops talking, and says little.
+oyster	Why then, the world’s mine oyster, / Which I with sword will open.	100	William Shakespeare	The Merry Wives of Windsor	around 1597	play		
+jealousy	O, beware, my lord, of jealousy; / It is the green-ey’d monster…	100	William Shakespeare	Othello	around 1604	play		
+purse	Who steals my purse steals trash…	100	William Shakespeare	Othello	around 1604	play		
+reputation	Reputation, reputation, reputation! O, I have lost my reputation!	100	William Shakespeare	Othello	around 1604	play		
+sleeve	But I will wear my heart upon my sleeve…	100	William Shakespeare	Othello	around 1604	play		
+afoot	The game’s afoot.	100	William Shakespeare	Henry V	around 1599	play		King Henry said it first. Sherlock Holmes borrowed it.
+greyhound:greyhounds,straining	I see you stand like greyhounds in the slips, / Straining upon the start.	100	William Shakespeare	Henry V	around 1599	play		
+legacy	No legacy is so rich as honesty.	100	William Shakespeare	All’s Well That Ends Well	around 1605	play		
+mingled,yarn	The web of our life is of a mingled yarn, good and ill together…	100	William Shakespeare	All’s Well That Ends Well	around 1605	play		
+sovereign	Full many a glorious morning have I seen / Flatter the mountain tops with sovereign eye…	100	William Shakespeare	Sonnet 33	1609	poem		
+marble,gilded,monuments,outlive	Not marble, nor the gilded monuments / Of princes, shall outlive this powerful rhyme…	100	William Shakespeare	Sonnet 55	1609	poem		He was right. We are still reading it.
+fester	Lilies that fester smell far worse than weeds.	100	William Shakespeare	Sonnet 94	1609	poem		
+suspicion,haunt:haunts	Suspicion always haunts the guilty mind…	100	William Shakespeare	Henry VI, Part 3	around 1591	play		
+calumny	…as pure as snow, thou shalt not escape calumny.	100	William Shakespeare	Hamlet	around 1600	play		However good you are, Hamlet says, somebody will tell lies about you.
+conscience	The play’s the thing / Wherein I’ll catch the conscience of the King.	100	William Shakespeare	Hamlet	around 1600	play		
+pronounced	Speak the speech, I pray you, as I pronounced it to you, trippingly on the tongue.	100	William Shakespeare	Hamlet	around 1600	play		Hamlet tells the actors how to talk.
+battalions	When sorrows come, they come not single spies, / But in battalions.	100	William Shakespeare	Hamlet	around 1600	play		
+divinity	There’s a divinity that shapes our ends…	100	William Shakespeare	Hamlet	around 1600	play		
+rosemary	There’s rosemary, that’s for remembrance…	100	William Shakespeare	Hamlet	around 1600	play		
+pansies	…and there is pansies, that’s for thoughts.	100	William Shakespeare	Hamlet	around 1600	play		
+stirring	Not a mouse stirring.	100	William Shakespeare	Hamlet	around 1600	play		Nothing is moving, the guard means. So far.
+russet,mantle	But look, the morn in russet mantle clad, / Walks o’er the dew of yon high eastward hill.	100	William Shakespeare	Hamlet	around 1600	play		A mantle here is a cloak. The sunrise is wearing it.
+unprofitable,weary	How weary, stale, flat, and unprofitable / Seem to me all the uses of this world!	100	William Shakespeare	Hamlet	around 1600	play		
+tiptoe	Night’s candles are burnt out, and jocund day / Stands tiptoe on the misty mountain tops.	100	William Shakespeare	Romeo and Juliet	around 1595	play		
+agate,alderman	In shape no bigger than an agate-stone / On the fore-finger of an alderman…	100	William Shakespeare	Romeo and Juliet	around 1595	play		How small Mab, the queen of the fairies, is.
+stumble	Wisely and slow; they stumble that run fast.	100	William Shakespeare	Romeo and Juliet	around 1595	play		
+bounty	My bounty is as boundless as the sea…	100	William Shakespeare	Romeo and Juliet	around 1595	play		Here “bounty” means giving freely.
+inconstant	O swear not by the moon, th’inconstant moon…	100	William Shakespeare	Romeo and Juliet	around 1595	play		Juliet does not trust anything that keeps changing shape.
+hark	Hark, hark! the lark at heaven’s gate sings…	100	William Shakespeare	Cymbeline	around 1610	play		
+miserable	The miserable have no other medicine / But only hope.	100	William Shakespeare	Measure for Measure	around 1604	play		
+oblivion,alms,wallet	Time hath, my lord, a wallet at his back, / Wherein he puts alms for oblivion…	100	William Shakespeare	Troilus and Cressida	around 1602	play		Time carries off what we have done, and it is forgotten.
+kin	One touch of nature makes the whole world kin…	100	William Shakespeare	Troilus and Cressida	around 1602	play		
+perseverance	Perseverance, dear my lord, / Keeps honour bright.	100	William Shakespeare	Troilus and Cressida	around 1602	play		
+discord	…untune that string, / And hark what discord follows!	100	William Shakespeare	Troilus and Cressida	around 1602	play		
+absence	How like a winter hath my absence been…	100	William Shakespeare	Sonnet 97	1609	poem		
+abysm	What seest thou else / In the dark backward and abysm of time?	100	William Shakespeare	The Tempest	around 1611	play		Prospero asks what Miranda remembers.
+addle	Why, he esteems her no more than I esteem an addle egg.	100	William Shakespeare	Troilus and Cressida	around 1602	play		An addle egg is a rotten one.
+cannikin	And let me the cannikin clink, clink…	100	William Shakespeare	Othello	around 1604	play		
+gravely	“Begin at the beginning,” the King said gravely, “and go on till you come to the end: then stop.”	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+arithmetic,ambition,derision	…the different branches of Arithmetic—Ambition, Distraction, Uglification, and Derision.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		He means adding, subtracting, multiplying and dividing.
+writhe:writhing	“Reeling and Writhing, of course, to begin with,” the Mock Turtle replied…	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		He means reading and writing. This is school at the bottom of the sea.
+hoarse,duchess	“If everybody minded their own business,” the Duchess said in a hoarse growl, “the world would go round a deal faster than it does.”	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+moral	Everything’s got a moral, if only you can find it.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+crocodile	How doth the little crocodile / Improve his shining tail…	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+porpoise	There’s a porpoise close behind us, and he’s treading on my tail.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		A whiting tells a snail to hurry up.
+conversations	…“and what is the use of a book,” thought Alice “without pictures or conversations?”	@prose.6	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book	prose.6	
+tureen	Beautiful Soup, so rich and green, / Waiting in a hot tureen!	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+incessantly	And yet you incessantly stand on your head— / Do you think, at your age, it is right?	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+walrus	“The time has come,” the Walrus said, / “To talk of many things…”	12	Lewis Carroll	Through the Looking-Glass	1871	book		
+cabbages	Of cabbages—and kings— / And why the sea is boiling hot— / And whether pigs have wings.	12	Lewis Carroll	Through the Looking-Glass	1871	book		
+scornful	“When I use a word,” Humpty Dumpty said in rather a scornful tone, “it means just what I choose it to mean—neither more nor less.”	12	Lewis Carroll	Through the Looking-Glass	1871	book		
+billow:billows	He did his very best to make / The billows smooth and bright—	12	Lewis Carroll	Through the Looking-Glass	1871	book		“He” is the sun, shining in the middle of the night.
+heartless	…so long as children are gay and innocent and heartless.	16	J. M. Barrie	Peter Pan	1911	book		
+humbug	“Bah!” said Scrooge, “Humbug!”	46	Charles Dickens	A Christmas Carol	1843	book		
+covetous,grasping	…a squeezing, wrenching, grasping, scraping, clutching, covetous, old sinner!	46	Charles Dickens	A Christmas Carol	1843	book		“Grasping” here means greedy. Meet Scrooge.
+solitary	Hard and sharp as flint… secret, and self-contained, and solitary as an oyster.	46	Charles Dickens	A Christmas Carol	1843	book		Scrooge again.
+gravy	There’s more of gravy than of grave about you, whatever you are!	46	Charles Dickens	A Christmas Carol	1843	book		Scrooge tells a ghost he must be a bad dream after dinner.
+irresistibly,contagious	…there is nothing in the world so irresistibly contagious as laughter and good-humour.	46	Charles Dickens	A Christmas Carol	1843	book		
+expenditure,annual	Annual income twenty pounds, annual expenditure nineteen nineteen and six, result happiness.	766	Charles Dickens	David Copperfield	1850	book		Spend a little less than you earn, says Mr. Micawber.
+procrastination	Procrastination is the thief of time. Collar him!	766	Charles Dickens	David Copperfield	1850	book		
+evidence	Take nothing on its looks; take everything on evidence. There’s no better rule.	1400	Charles Dickens	Great Expectations	1861	book		
+enjoyment	I declare after all there is no enjoyment like reading!	1342	Jane Austen	Pride and Prejudice	1813	book		
+vanity,synonymously	Vanity and pride are different things, though the words are often used synonymously.	1342	Jane Austen	Pride and Prejudice	1813	book		
+ardently	You must allow me to tell you how ardently I admire and love you.	1342	Jane Austen	Pride and Prejudice	1813	book		Mr. Darcy finally says it.
+intimidate	My courage always rises with every attempt to intimidate me.	1342	Jane Austen	Pride and Prejudice	1813	book		
+mortified	I could easily forgive his pride, if he had not mortified mine.	1342	Jane Austen	Pride and Prejudice	1813	book		
+tolerable	She is tolerable: but not handsome enough to tempt me…	1342	Jane Austen	Pride and Prejudice	1813	book		Darcy’s first words about Elizabeth. She heard him.
+disposition	…with a comfortable home and happy disposition…	158	Jane Austen	Emma	1815	book		
+impudent	Silly things do cease to be silly if they are done by sensible people in an impudent way.	158	Jane Austen	Emma	1815	book		
+intimacy	It is not time or opportunity that is to determine intimacy;—it is disposition alone.	161	Jane Austen	Sense and Sensibility	1811	book		
+fascinating	You want nothing but patience; or give it a more fascinating name: call it hope.	161	Jane Austen	Sense and Sensibility	1811	book		
+agony	You pierce my soul. I am half agony, half hope.	105	Jane Austen	Persuasion	1817	book		Captain Wentworth writes to Anne.
+agreeable	An agreeable manner may set off handsome features, but can never alter plain ones.	105	Jane Austen	Persuasion	1817	book		
+ensnare:ensnares	I am no bird; and no net ensnares me…	1260	Charlotte Brontë	Jane Eyre	1847	book		
+animosity	Life appears to me too short to be spent in nursing animosity, or registering wrongs.	1260	Charlotte Brontë	Jane Eyre	1847	book		
+conventionality,morality	Conventionality is not morality. Self-righteousness is not religion.	1260	Charlotte Brontë	Jane Eyre	1847	book		
+eradicate	Prejudices, it is well known, are most difficult to eradicate from the heart…	1260	Charlotte Brontë	Jane Eyre	1847	book		
+possibility	There was no possibility of taking a walk that day.	1260	Charlotte Brontë	Jane Eyre	1847	book		The first line of the book.
+eliminate:eliminated,improbable	…when you have eliminated the impossible, whatever remains, however improbable, must be the truth?	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		
+data	It is a capital mistake to theorise before one has data.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		Sherlock Holmes will not guess.
+theories	Insensibly one begins to twist facts to suit theories, instead of theories to suit facts.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+deceptive,obvious	There is nothing more deceptive than an obvious fact…	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+infinitely	…the little things are infinitely the most important.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+stagnation	“My mind,” he said, “rebels at stagnation.”	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		Holmes needs a puzzle.
+abstruse,intricate	…give me the most abstruse cryptogram, or the most intricate analysis…	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		Holmes begs for something hard.
+exaltation,abhor	I abhor the dull routine of existence. I crave for mental exaltation.	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		
+elementary	“Elementary,” said he.	834	Arthur Conan Doyle	The Memoirs of Sherlock Holmes	1893	book		Here “elementary” means easy, if you are Sherlock Holmes.
+incident	…the curious incident of the dog in the night-time.	834	Arthur Conan Doyle	The Memoirs of Sherlock Holmes	1893	book		The dog did nothing. That was the clue.
+gigantic	Mr. Holmes, they were the footprints of a gigantic hound!	2852	Arthur Conan Doyle	The Hound of the Baskervilles	1902	book		
+mediocrity,genius	Mediocrity knows nothing higher than itself; but talent instantly recognizes genius…	3289	Arthur Conan Doyle	The Valley of Fear	1915	book		
+singularity,invariably	Singularity is almost invariably a clue.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		When something is odd, Holmes says, look closer.
+outre,grotesque	The more outré and grotesque an incident is the more carefully it deserves to be examined…	2852	Arthur Conan Doyle	The Hound of the Baskervilles	1902	book		
+attic	…a man’s brain originally is like a little empty attic…	244	Arthur Conan Doyle	A Study in Scarlet	1887	book		
+capacity	They say that genius is an infinite capacity for taking pains…	244	Arthur Conan Doyle	A Study in Scarlet	1887	book		Being clever, he means, is mostly taking great care.
+series	Education never ends, Watson. It is a series of lessons with the greatest for the last.	2350	Arthur Conan Doyle	His Last Bow	1917	book		
+meek	I am Dorothy, the Small and Meek.	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		
+knowledge,experience	Experience is the only thing that brings knowledge…	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		
+courage	True courage is in facing danger when you are afraid, and that kind of courage you have in plenty.	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		The Wizard tells the Cowardly Lion.
+splendid	Isn’t it splendid to think of all the things there are to find out about?	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+scope	…there’s so much scope for imagination…	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+kindred,scarce	Kindred spirits are not so scarce as I used to think.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+graveyard	My life is a perfect graveyard of buried hopes.	45	L. M. Montgomery	Anne of Green Gables	1908	book		Anne read it in a book and says it whenever she is sad.
+murmur:murmured	“Dear old world,” she murmured, “you are very lovely, and I am glad to be alive in you.”	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+greasy	…the great grey-green, greasy Limpopo River, all set about with fever-trees…	2781	Rudyard Kipling	Just So Stories	1902	book		
+sagacity	…a man of infinite-resource-and-sagacity…	2781	Rudyard Kipling	Just So Stories	1902	book		A shipwrecked sailor, who got inside a whale.
+motto,mongoose	The motto of all the mongoose family is “Run and find out,”…	236	Rudyard Kipling	The Jungle Book	1894	book		
+irrevocable	Take the Adventure, heed the call, now ere the irrevocable moment passes!	27805	Kenneth Grahame	The Wind in the Willows	1908	book		
+intelligent	But they none of them know one half as much / As intelligent Mr. Toad!	27805	Kenneth Grahame	The Wind in the Willows	1908	book		Toad wrote this song himself.
+whitewash	Does a boy get a chance to whitewash a fence every day?	74	Mark Twain	The Adventures of Tom Sawyer	1876	book		Tom gets his friends to do his chore.
+obliged	…Work consists of whatever a body is obliged to do, and that Play consists of whatever a body is not obliged to do.	74	Mark Twain	The Adventures of Tom Sawyer	1876	book		
+desperation	The mass of men lead lives of quiet desperation.	205	Henry David Thoreau	Walden	1854	book		
+fritter:frittered	Our life is frittered away by detail.	205	Henry David Thoreau	Walden	1854	book		To fritter something away is to waste it, bit by bit.
+drummer	…perhaps it is because he hears a different drummer.	205	Henry David Thoreau	Walden	1854	book		
+enterprise:enterprises	…beware of all enterprises that require new clothes…	205	Henry David Thoreau	Walden	1854	book		
+inheritance,treasured	Books are the treasured wealth of the world and the fit inheritance of generations and nations.	205	Henry David Thoreau	Walden	1854	book		
+pumpkin,cushion	I would rather sit on a pumpkin and have it all to myself, than be crowded on a velvet cushion.	205	Henry David Thoreau	Walden	1854	book		
+consistency,hobgoblin	A foolish consistency is the hobgoblin of little minds…	2944	Ralph Waldo Emerson	Self-Reliance	1841	book		Here “consistency” means always thinking what you thought yesterday.
+enthusiasm	Nothing great was ever achieved without enthusiasm.	2944	Ralph Waldo Emerson	Circles	1841	book		
+misunderstood	To be great is to be misunderstood.	2944	Ralph Waldo Emerson	Self-Reliance	1841	book		
+nonconformist	Whoso would be a man must be a nonconformist.	2944	Ralph Waldo Emerson	Self-Reliance	1841	book		
+institution	An institution is the lengthened shadow of one man…	2944	Ralph Waldo Emerson	Self-Reliance	1841	book		
+multitudes	(I am large, I contain multitudes.)	1322	Walt Whitman	Song of Myself	1855	poem		
+barbaric,yawp	I sound my barbaric yawp over the roofs of the world.	1322	Walt Whitman	Song of Myself	1855	poem		
+varied,carols	I hear America singing, the varied carols I hear…	1322	Walt Whitman	I Hear America Singing	1860	poem		
+noiseless	A noiseless patient spider…	1322	Walt Whitman	A Noiseless Patient Spider	1868	poem		
+astronomer	When I heard the learn’d astronomer…	1322	Walt Whitman	When I Heard the Learn’d Astronomer	1865	poem		He got tired of the talk, went outside and looked at the stars.
+placid	I think I could turn and live with animals, they are so placid and self-contain’d…	1322	Walt Whitman	Song of Myself	1855	poem		
+metaphysics	A morning-glory at my window satisfies me more than the metaphysics of books.	1322	Walt Whitman	Song of Myself	1855	poem		
+frigate	There is no frigate like a book / To take us lands away…	12242	Emily Dickinson	a poem	published in the 1890s	poem		A frigate is a fast ship.
+coursers,prancing	Nor any coursers like a page / Of prancing poetry.	12242	Emily Dickinson	a poem	published in the 1890s	poem		Coursers here are fast horses.
+pedigree,aristocracy	The pedigree of honey / Does not concern the bee; / A clover, any time, to him / Is aristocracy.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+prairie,clover	To make a prairie it takes a clover and one bee,— / One clover, and a bee, / And revery.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+discerning	Much madness is divinest sense / To a discerning eye…	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+narrow,occasionally	A narrow fellow in the grass / Occasionally rides…	12242	Emily Dickinson	a poem	published in the 1890s	poem		He is a snake.
+debate:debates	Across a barn or through a rut / Debates if it will go.	12242	Emily Dickinson	a poem	published in the 1890s	poem		A flake of snow cannot decide.
+flagons,reckon	Bring me the sunset in a cup, / Reckon the morning’s flagons up…	12242	Emily Dickinson	a poem	published in the 1890s	poem		“Reckon up” here means to count.
+microscope:microscopes,prudent,emergency	But microscopes are prudent / In an emergency!	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+stature:statures	And then, if we are true to plan, / Our statures touch the skies.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+cordially	The bee is not afraid of me, / I know the butterfly; / The pretty people in the woods / Receive me cordially.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+amethyst,steeples	The steeples swam in amethyst, / The news like squirrels ran.	12242	Emily Dickinson	a poem	published in the 1890s	poem		She is telling you how the sun rose.
+luminous	The Dong with a luminous Nose!	13650	Edward Lear	The Dong with a Luminous Nose	1877	poem		
+sieve	They went to sea in a sieve, they did; / In a sieve they went to sea…	13650	Edward Lear	The Jumblies	1871	poem		A sieve is full of holes.
+fragments,domestic	Where the world has not been broken up into fragments by narrow domestic walls…	7164	Rabindranath Tagore	Gitanjali	1912	book		
+striving,perfection,tireless	Where tireless striving stretches its arms towards perfection…	7164	Rabindranath Tagore	Gitanjali	1912	book		
+infinite,boisterous	The infinite sky is motionless overhead and the restless water is boisterous.	7164	Rabindranath Tagore	Gitanjali	1912	book		
+insolent,disown	Give me the strength never to disown the poor or bend my knees before insolent might.	7164	Rabindranath Tagore	Gitanjali	1912	book		
+instrument	I have spent my days in stringing and in unstringing my instrument.	7164	Rabindranath Tagore	Gitanjali	1912	book		He got ready so long that he never sang the song.
+kindle	Light, oh where is the light? Kindle it with the burning fire of desire!	7164	Rabindranath Tagore	Gitanjali	1912	book		
+hospitable	The great earth makes herself hospitable with the help of the grass.	6524	Rabindranath Tagore	Stray Birds	1916	book		
+logic	A mind all logic is like a knife all blade.	6524	Rabindranath Tagore	Stray Birds	1916	book		
+sheltered	Let me not pray to be sheltered from dangers but to be fearless in facing them.	6522	Rabindranath Tagore	Fruit-Gathering	1916	book		
+scabbard	The scabbard is content to be dull when it protects the keenness of the sword.	6524	Rabindranath Tagore	Stray Birds	1916	book		
+troupe	O troupe of little vagrants of the world, leave your footprints in my words.	6524	Rabindranath Tagore	Stray Birds	1916	book		
+discourage:discouraged	Every child comes with the message that God is not yet discouraged of man.	6524	Rabindranath Tagore	Stray Birds	1916	book		
+waterfall	The waterfall sings, “I find my song, when I find my freedom.”	6524	Rabindranath Tagore	Stray Birds	1916	book		
+halcyon	Blue as the wing of a halcyon wild, / We weave the robes of a new-born child.	680	Sarojini Naidu	The Golden Threshold	1905	poem		A halcyon is a kingfisher.
+sway:sways	She sways like a flower in the wind of our song…	680	Sarojini Naidu	The Golden Threshold	1905	poem		The bearers sing as they carry a bride.
+stalactite,carnival	…to you it seems / Life is a lovely stalactite of dreams, / Or carnival of careless joys…	680	Sarojini Naidu	The Golden Threshold	1905	poem		
+lute:lutes	With lutes in our hands ever-singing we roam…	680	Sarojini Naidu	The Golden Threshold	1905	poem		
+cymbals,cavalcade:cavalcades,serenade:serenades	…sounds of gay cavalcades / Blend with the music of cymbals and serenades.	680	Sarojini Naidu	The Golden Threshold	1905	poem		Evening in Hyderabad.
+athwart,lotus	From groves of spice, / O’er fields of rice, / Athwart the lotus-stream…	680	Sarojini Naidu	The Golden Threshold	1905	poem		
+thirsty	I laugh when I hear that the fish in the water is thirsty…	6519	Kabir	Songs of Kabir, translated by Rabindranath Tagore	1915	book		
+mariner,ancient	It is an ancient Mariner, / And he stoppeth one of three.	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		
+furrow,breeze	The fair breeze blew, the white foam flew, / The furrow followed free…	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		The furrow is the line a ship leaves in the water.
+albatross	Instead of the cross, the Albatross / About my neck was hung.	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		
+averred	For all averred, I had killed the bird / That made the breeze to blow.	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		
+glee	Piping down the valleys wild, / Piping songs of pleasant glee…	1934	William Blake	Songs of Innocence	1789	poem		
+mellow,maturing	Season of mists and mellow fruitfulness, / Close bosom-friend of the maturing sun…	23684	John Keats	To Autumn	1820	poem		The season is autumn.
+melody:melodies	Heard melodies are sweet, but those unheard / Are sweeter…	23684	John Keats	Ode on a Grecian Urn	1820	poem		
+casement:casements,perilous,forlorn	Charm’d magic casements, opening on the foam / Of perilous seas, in faery lands forlorn.	23684	John Keats	Ode to a Nightingale	1820	poem		
+drowsy,numbness	My heart aches, and a drowsy numbness pains / My sense…	23684	John Keats	Ode to a Nightingale	1820	poem		
+quaint,lore,ponder:pondered	…while I pondered, weak and weary, / Over many a quaint and curious volume of forgotten lore…	1065	Edgar Allan Poe	The Raven	1845	poem		
+rustling,uncertain	And the silken, sad, uncertain rustling of each purple curtain…	1065	Edgar Allan Poe	The Raven	1845	poem		
+distinctly,bleak	Ah, distinctly I remember it was in the bleak December…	1065	Edgar Allan Poe	The Raven	1845	poem		
+raven	Quoth the Raven “Nevermore.”	1065	Edgar Allan Poe	The Raven	1845	poem		
+pandemonium	At Pandemonium, the high capital…	26	John Milton	Paradise Lost	1667	poem		Milton made this word up, for the noisy city of the demons.
+strive	To strive, to seek, to find, and not to yield.	8601	Alfred, Lord Tennyson	Ulysses	1842	poem		
+utmost	To follow knowledge like a sinking star, / Beyond the utmost bound of human thought.	8601	Alfred, Lord Tennyson	Ulysses	1842	poem		
+barley	On either side the river lie / Long fields of barley and of rye…	8601	Alfred, Lord Tennyson	The Lady of Shalott	1842	poem		
+aweary	When will the stream be aweary of flowing / Under my eye?	8601	Alfred, Lord Tennyson	Nothing Will Die	1830	poem		
+arduous	It was about this time I conceiv’d the bold and arduous project of arriving at moral perfection.	148	Benjamin Franklin	Autobiography	1791	book		Benjamin Franklin made a chart. He did not manage it.
+hazard,ridicule	I prefer to be true to myself, even at the hazard of incurring the ridicule of others…	23	Frederick Douglass	Narrative of the Life of Frederick Douglass	1845	book		
+dogmas,inadequate	The dogmas of the quiet past are inadequate to the stormy present.	3253	Abraham Lincoln	a message to Congress	1862	speech		
+mystic,chords	The mystic chords of memory…	3253	Abraham Lincoln	First Inaugural Address	1861	speech		
+mystery	…the mystery of language was revealed to me.	2397	Helen Keller	The Story of My Life	1903	book		Helen Keller, on the day her teacher spelled w-a-t-e-r into her hand.
+impulse,consent	One can never consent to creep when one feels an impulse to soar.	2397	Helen Keller	The Story of My Life	1903	book		
+utopia,literature	…literature is my Utopia.	2397	Helen Keller	The Story of My Life	1903	book		
+antediluvian	These were the keys which unlocked the treasures of the antediluvian world for me.	2397	Helen Keller	The Story of My Life	1903	book		It means the world before the Flood, so long ago that nobody can say when.
+awaken:awakened	That living word awakened my soul, gave it light, hope, joy, set it free!	2397	Helen Keller	The Story of My Life	1903	book		
+sensational	I never travel without my diary. One should always have something sensational to read in the train.	844	Oscar Wilde	The Importance of Being Earnest	1895	play		
+misfortune,carelessness	To lose one parent, Mr. Worthing, may be regarded as a misfortune; to lose both looks like carelessness.	844	Oscar Wilde	The Importance of Being Earnest	1895	play		
+ignorance,exotic	Ignorance is like a delicate exotic fruit; touch it and the bloom is gone.	844	Oscar Wilde	The Importance of Being Earnest	1895	play		Lady Bracknell says it, and she is wrong about most things.
+rarely	The truth is rarely pure and never simple.	844	Oscar Wilde	The Importance of Being Earnest	1895	play		
+keenly	…this world was being watched keenly and closely by intelligences greater than man’s…	36	H. G. Wells	The War of the Worlds	1898	book		The Martians are coming.
+intellect:intellects,unsympathetic	…intellects vast and cool and unsympathetic, regarded this earth with envious eyes…	36	H. G. Wells	The War of the Worlds	1898	book		
+terrestrial	The sea is everything. It covers seven tenths of the terrestrial globe.	164	Jules Verne	Twenty Thousand Leagues Under the Sea	1870	book		“Terrestrial” here means belonging to the Earth.
+extracting,cucumbers	He had been eight years upon a project for extracting sunbeams out of cucumbers…	829	Jonathan Swift	Gulliver’s Travels	1726	book		Gulliver meets a scientist.
+evolved	…endless forms most beautiful and most wonderful have been, and are being, evolved.	1228	Charles Darwin	On the Origin of Species	1859	book		The last words of the book.
+doctrine	My doctrine is this, that if we see cruelty or wrong that we have the power to stop, and do nothing, we make ourselves sharers in the guilt.	271	Anna Sewell	Black Beauty	1877	book		
+thistle	Where you tend a rose, my lad, / A thistle cannot grow.	113	Frances Hodgson Burnett	The Secret Garden	1911	book		
+contrary	Mistress Mary, quite contrary…	113	Frances Hodgson Burnett	The Secret Garden	1911	book		Someone who is contrary always wants the opposite.
+tatters	If I am a princess in rags and tatters, I can be a princess inside.	146	Frances Hodgson Burnett	A Little Princess	1905	book		
+conceit	Conceit spoils the finest genius.	514	Louisa May Alcott	Little Women	1868	book		
+disagreeable	November is the most disagreeable month in the whole year…	514	Louisa May Alcott	Little Women	1868	book		
+fascinate:fascinates	I like work: it fascinates me. I can sit and look at it for hours.	308	Jerome K. Jerome	Three Men in a Boat	1889	book		
+necessity	Necessity is the mother of invention.	21	Aesop	Aesop’s Fables	translated 1867	book		
+prejudices	Acquaintance softens prejudices.	21	Aesop	Aesop’s Fables	translated 1867	book		
+persuasion	Persuasion is better than Force.	21	Aesop	Aesop’s Fables	translated 1867	book		The Sun and the Wind try to get a man’s coat off.
+roost	Evil wishes, like chickens, come home to roost.	21	Aesop	Aesop’s Fables	translated 1867	book		
+transformation	The universe is transformation: life is opinion.	15877	Marcus Aurelius	Meditations, translated by George Long	1862	book		
+destruction	Pride goeth before destruction, and an haughty spirit before a fall.	30	The King James Bible	Proverbs	1611	book		
+plowshare:plowshares	…they shall beat their swords into plowshares, and their spears into pruninghooks…	30	The King James Bible	Isaiah	1611	book		
+wrath	A soft answer turneth away wrath…	30	The King James Bible	Proverbs	1611	book		
+purpose,season	To every thing there is a season, and a time to every purpose under the heaven…	30	The King James Bible	Ecclesiastes	1611	book		
+divine	To err is human, to forgive, divine.	7409	Alexander Pope	An Essay on Criticism	1711	poem		
+smithy,chestnut	Under a spreading chestnut-tree / The village smithy stands…	1365	Henry Wadsworth Longfellow	The Village Blacksmith	1840	poem		
+sinewy	The smith, a mighty man is he, / With large and sinewy hands…	1365	Henry Wadsworth Longfellow	The Village Blacksmith	1840	poem		
+infest	And the cares, that infest the day, / Shall fold their tents, like the Arabs, / And as silently steal away.	1365	Henry Wadsworth Longfellow	The Day Is Done	1844	poem		
+sublime	Lives of great men all remind us / We can make our lives sublime…	1365	Henry Wadsworth Longfellow	A Psalm of Life	1838	poem		
+acquaintance	Should auld acquaintance be forgot, / And never brought to mind?	1279	Robert Burns	Auld Lang Syne	1788	poem		The New Year’s Eve song. “Auld” is Scots for old.
+goblins,orchard	Maids heard the goblins cry: / “Come buy our orchard fruits, / Come buy, come buy…”	16950	Christina Rossetti	Goblin Market	1862	poem		
+mask	We wear the mask that grins and lies…	18338	Paul Laurence Dunbar	We Wear the Mask	1895	poem		
+neighbor:neighbours	Good fences make good neighbours.	3026	Robert Frost	Mending Wall	1914	poem		
+longing	They are the sons and daughters of Life’s longing for itself.	58585	Kahlil Gibran	The Prophet	1923	book		
+wobbly	My spelling is Wobbly. It’s good spelling but it Wobbles, and the letters get in the wrong places.	67098	A. A. Milne	Winnie-the-Pooh	1926	book		
+commence:commenced	…the journey of a thousand lî commenced with a single step.	216	Lao Tzu	Tao Te Ching, translated by James Legge	1891	book		A li is a Chinese mile, a bit shorter than ours.
+digested	Some books are to be tasted, others to be swallowed, and some few to be chewed and digested…	575	Francis Bacon	Essays	1625	book		Some books you read slowly, until they are part of you.
+conference,exact	Reading maketh a full man; conference a ready man; and writing an exact man.	575	Francis Bacon	Essays	1625	book		Here “conference” means talking with other people.
+patriot,crisis	The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country…	3741	Thomas Paine	The American Crisis	1776	book		
+consolation,conflict,triumph	…we have this consolation with us, that the harder the conflict, the more glorious the triumph.	3741	Thomas Paine	The American Crisis	1776	book		
+unalienable,endowed	…they are endowed by their Creator with certain unalienable Rights…	1	Thomas Jefferson	The Declaration of Independence	1776	document		
+posterity	…and secure the Blessings of Liberty to ourselves and our Posterity…	5	The Constitution of the United States		1787	document		
+camomile	His mother put him to bed, and made some camomile tea; and she gave a dose of it to Peter!	14838	Beatrix Potter	The Tale of Peter Rabbit	1902	book		
+soporific	It is said that the effect of eating too much lettuce is ‘soporific.’	14220	Beatrix Potter	The Tale of the Flopsy Bunnies	1909	book		It means it makes you sleepy. It worked on the bunnies.
+implored,exert	…some friendly sparrows, who flew to him in great excitement, and implored him to exert himself.	14838	Beatrix Potter	The Tale of Peter Rabbit	1902	book		Peter Rabbit is caught in a gooseberry net.
+esteem	What we obtain too cheap, we esteem too lightly…	3741	Thomas Paine	The American Crisis	1776	book		Here “esteem” means to value.
+tranquility	…insure domestic Tranquility…	5	The Constitution of the United States		1787	document		
+throne	This royal throne of kings, this sceptered isle…	100	William Shakespeare	Richard II	around 1595	play		
+vindicate	But vindicate the ways of God to man.	@byheart.24	Alexander Pope	An Essay on Man	1733	poem	byheart.24	
+serenely	Where thoughts serenely sweet express, / How pure, how dear their dwelling-place.	@byheart.14	Lord Byron	She Walks in Beauty	1815	poem	byheart.14	
+acquiesce	Elizabeth said no more; but her mind could not acquiesce.	1342	Jane Austen	Pride and Prejudice	1813	book		
+adulation	Think’st thou the fiery fever will go out / With titles blown from adulation?	100	William Shakespeare	Henry V	around 1599	play		King Henry knows that flattery cures nothing.
+allusion	Ah, and what did you gather from this allusion to a band—a speckled band?	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+alphabetical	…I placed all my words, with their interpretations, in alphabetical order.	829	Jonathan Swift	Gulliver’s Travels	1726	book		Gulliver teaches himself a new language.
+anachronism	My battery captain called me a Pachydermatous Anachronism the other day.	236	Rudyard Kipling	The Jungle Book	1894	book		An army elephant says it. An anachronism is a thing left over from an older time.
+anodyne	I shall always be pointed at as the girl who flavored a cake with anodyne liniment.	45	L. M. Montgomery	Anne of Green Gables	1908	book		Anne picked up the wrong bottle.
+brigadier	No brigadier throughout the year / So civic as the jay.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+cavil	Cavil you may, but never criticise.	7409	Alexander Pope	An Essay on Criticism	1711	poem		
+chieftain	Fair fa’ your honest, sonsie face, / Great chieftain o’ the pudding-race!	1279	Robert Burns	Address to a Haggis	1786	poem		Burns is saying hello to a haggis.
+clamorous	And the wild and clamorous sea-gulls / Toiled with beak and claws together…	19	Henry Wadsworth Longfellow	The Song of Hiawatha	1855	poem		
+cochineal	Can blaze be done in cochineal, / Or noon in mazarin?	12242	Emily Dickinson	a poem	published in the 1890s	poem		Can you paint fire with red, or midday with blue?
+conquered	I came, I saw, I conquered, as the first baby in the family always does.	2397	Helen Keller	The Story of My Life	1903	book		
+conjurer	Holmes stood before us with the air of a conjurer who is performing a trick.	108	Arthur Conan Doyle	The Return of Sherlock Holmes	1905	book		
+commendable	Good phrases are surely, and ever were, very commendable.	100	William Shakespeare	Henry IV, Part 2	around 1598	play		
+contentious	Thou think’st ’tis much that this contentious storm / Invades us to the skin…	100	William Shakespeare	King Lear	around 1606	play		
+desultory	Desultory readers are seldom remarkable for the exactness of their learning.	244	Arthur Conan Doyle	A Study in Scarlet	1887	book		
+dilettante	What is to me a means of livelihood is to him the merest hobby of a dilettante.	834	Arthur Conan Doyle	The Memoirs of Sherlock Holmes	1893	book		Holmes on his clever, lazy brother Mycroft.
+diplomatically	“Come along in, and have some lunch,” he said, diplomatically, “and we’ll talk it over.”	289	Kenneth Grahame	The Wind in the Willows	1908	book		Toad wants something.
+djinn	“Whew!” said the Djinn, whistling, “that’s my Camel, for all the gold in Arabia!”	2781	Rudyard Kipling	Just So Stories	1902	book		
+dulcet	Procure me music ready when he wakes, / To make a dulcet and a heavenly sound…	100	William Shakespeare	The Taming of the Shrew, the opening scene	around 1592	play		
+dunce	Mr. Phillips says I’m the worst dunce he ever saw at it.	45	L. M. Montgomery	Anne of Green Gables	1908	book		Anne does not get on with geometry.
+elegy	Some things that fly there be,— / Birds, hours, the bumble-bee: / Of these no elegy.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+ennui	She has a great many dolls, and every one of them has been broken in a fit of temper or ennui.	2397	Annie Sullivan	a letter about her pupil, Helen Keller	1887	letter		Annie Sullivan writes about her new pupil, Helen Keller.
+equinox	When descends on the Atlantic / The gigantic / Storm-wind of the equinox…	1365	Henry Wadsworth Longfellow	Seaweed	1850	poem		
+erratum	Thus I corrected that great erratum as well as I could.	148	Benjamin Franklin	Autobiography	1791	book		Franklin was a printer, so he gave his own mistakes a printer’s name.
+erroneous	I am afraid, my dear Watson, that most of your conclusions were erroneous.	2852	Arthur Conan Doyle	The Hound of the Baskervilles	1902	book		
+evanescence	A route of evanescence / With a revolving wheel…	12242	Emily Dickinson	a poem	published in the 1890s	poem		She is describing a hummingbird.
+exquisitely	Was there ever anything so exquisitely beautiful in the world before!	2397	Helen Keller	The Story of My Life	1903	book		
+extempore	You may do it extempore, for it is nothing but roaring.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		Snug is worried about learning his part. He is the lion.
+felicity	And all these seven families lived together in the utmost fun and felicity.	13650	Edward Lear	The Seven Families of the Lake Pipple-Popple	1871	book		
+ferociously	The maker of Bonnets ferociously planned / A novel arrangement of bows…	29888	Lewis Carroll	The Hunting of the Snark	1876	poem		
+ferryboat	Mother, if you don’t mind, I should like to become the boatman of the ferryboat when I am grown up.	6520	Rabindranath Tagore	The Crescent Moon	1913	book		
+frieze	The trees stood motionless and white like figures in a marble frieze.	2397	Helen Keller	The Story of My Life	1903	book		
+gentian	The gentian weaves her fringes, / The maple’s loom is red.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+gregarious	The horse is a very gregarious creature.	834	Arthur Conan Doyle	The Memoirs of Sherlock Holmes	1893	book		This is how Holmes knew where to look for a lost racehorse.
+gryphon	“The reason is,” said the Gryphon, “that they would go with the lobsters to the dance.”	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+gullet	The bird gave a gulp, and I felt the stone pass along its gullet and down into its crop.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		The bird is a goose, and the stone is a stolen jewel.
+halloo	…keep the boy close beside you, and when you need help, halloo.	120	Robert Louis Stevenson	Treasure Island	1883	book		
+hieroglyphics	I looked with amazement at the absurd hieroglyphics upon the paper.	108	Arthur Conan Doyle	The Return of Sherlock Holmes	1905	book		It was a row of little dancing men.
+hollo	Nor any day for food or play / Came to the mariners’ hollo!	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		
+hyaena	Do let’s pretend that I’m a hungry hyaena, and you’re a bone.	12	Lewis Carroll	Through the Looking-Glass	1871	book		
+immaculate	He returns immaculate in the evening with the gloss still on his hat and his boots.	2852	Arthur Conan Doyle	The Hound of the Baskervilles	1902	book		
+immensity	Let me but soar in that sky, in its lonely immensity.	6686	Rabindranath Tagore	The Gardener	1913	book		
+implacable	Implacable resentment is a shade in a character.	1342	Jane Austen	Pride and Prejudice	1813	book		
+impertinent	Would you think me impertinent if I were to put your theories to a more severe test?	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		
+impolite	You are a rude, impolite, unfeeling woman!	45	L. M. Montgomery	Anne of Green Gables	1908	book		Mrs. Lynde has just said Anne is skinny.
+ineffectual	They fly hither and thither in my thought like blind birds beating the air with ineffectual wings.	2397	Helen Keller	The Story of My Life	1903	book		“They” are ideas she cannot find words for.
+infallible	His conclusions were as infallible as so many propositions of Euclid.	244	Arthur Conan Doyle	A Study in Scarlet	1887	book		
+innumerable	I answered they were innumerable; but I should only mention a few of the chief.	829	Jonathan Swift	Gulliver’s Travels	1726	book		Gulliver is asked why countries go to war.
+inscrutable	This inscrutable man never felt more alone than when surrounded by his dogs.	16	J. M. Barrie	Peter Pan	1911	book		The man is Captain Hook. His “dogs” are his pirates.
+insipidity	The insipidity, and yet the noise—the nothingness, and yet the self-importance, of all these people!	1342	Jane Austen	Pride and Prejudice	1813	book		
+insolence	Fancy his having the insolence to confound me with the official detective force!	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+joggle	You can look over my shoulder, but you mustn’t joggle.	2781	Rudyard Kipling	Just So Stories	1902	book		
+jostle	South winds jostle them, / Bumblebees come, / Hover, hesitate, / Drink, and are gone.	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+laborious	The trouble is that very few of their laborious explanations stick in the memory.	2397	Helen Keller	The Story of My Life	1903	book		Helen Keller, on some of her college lessons.
+liniment	The liniment cake mistake cured me of carelessness in cooking.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+lyceum	But I soon discovered that college was not quite the romantic lyceum I had imagined.	2397	Helen Keller	The Story of My Life	1903	book		
+magnanimous	Thou wilt be as valiant as the wrathful dove or most magnanimous mouse.	100	William Shakespeare	Henry IV, Part 2	around 1598	play		
+mellifluous	A mellifluous voice, as I am true knight.	100	William Shakespeare	Twelfth Night	around 1601	play		
+marigold,lavender,marjoram	Hot lavender, mints, savory, marjoram, / The marigold, that goes to bed with th’ sun…	100	William Shakespeare	The Winter’s Tale	around 1610	play		
+marmoset	…and instruct thee how / To snare the nimble marmoset…	100	William Shakespeare	The Tempest	around 1611	play		Caliban offers to show off his island.
+monographs	Yes, I have been guilty of several monographs.	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		Holmes has written about some very odd subjects.
+murmurous	The murmurous haunt of flies on summer eves.	23684	John Keats	Ode to a Nightingale	1820	poem		
+necromancy	I then absolutely concluded, that all these appearances could be nothing else but necromancy and magic.	829	Jonathan Swift	Gulliver’s Travels	1726	book		
+ninny	And of course he’s listening to her like a perfect ninny.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+nomenclature	Such is the poverty of our nomenclature.	205	Henry David Thoreau	Walden	1854	book		Thoreau is cross that a lovely pond has such a dull name.
+obdurate	Breakfast, dinner, and supper were very silent meals—for Anne still remained obdurate.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+obeisance	Not the least obeisance made he; not a minute stopped or stayed he…	1065	Edgar Allan Poe	The Raven	1845	poem		The raven walks in without a hello.
+omniscience	All other men are specialists, but his specialism is omniscience.	2350	Arthur Conan Doyle	His Last Bow	1917	book		Holmes on his brother Mycroft.
+oscillation	Oscillation upon the pavement always means an affaire de cœur.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		A lady cannot decide whether to ring Sherlock Holmes’s doorbell.
+organdy	But the organdy seems as if it grew on you.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+palanquin	You are riding in a palanquin and I am trotting by you on a red horse.	6520	Rabindranath Tagore	The Crescent Moon	1913	book		A small boy imagines he is his mother’s hero.
+paroxysm	Then suddenly he slapped his thigh in a paroxysm of amusement.	244	Arthur Conan Doyle	A Study in Scarlet	1887	book		
+perplex	They keep coming up new all the time—things to perplex you, you know.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+perplexity	The only thing for me to do in a perplexity is to go ahead, and learn by making mistakes.	2397	Annie Sullivan	a letter about teaching Helen Keller	1887	letter		Annie Sullivan, Helen Keller’s teacher.
+phiz	He has a long pedigree, a crooked tail and the drollest “phiz” in dogdom.	2397	Helen Keller	a letter to a friend	1903	letter		
+portmanteau	You see it’s like a portmanteau—there are two meanings packed up into one word.	12	Lewis Carroll	Through the Looking-Glass	1871	book		Humpty Dumpty said it first, and the word has meant this ever since.
+proficient	If I had ever learnt, I should have been a great proficient.	1342	Jane Austen	Pride and Prejudice	1813	book		Lady Catherine cannot play the piano.
+quaff	Quaff, oh quaff this kind nepenthe and forget this lost Lenore!	1065	Edgar Allan Poe	The Raven	1845	poem		
+querulous	One gets unsettled, depressed, and inclined to be querulous.	289	Kenneth Grahame	The Wind in the Willows	1908	book		
+rapacity	The seven young Cats set off on their travels with great delight and rapacity.	13650	Edward Lear	The Seven Families of the Lake Pipple-Popple	1871	book		
+rhinoceros	The Beast had a head like that of a rhinoceros, only there were five eyes in its face.	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		
+rhododendron	…and I was left squatting in the rhododendron-bush.	834	Arthur Conan Doyle	The Memoirs of Sherlock Holmes	1893	book		
+sere	…see those sails, / How thin they are and sere!	151	Samuel Taylor Coleridge	The Rime of the Ancient Mariner	1798	poem		
+sepal	A sepal, petal, and a thorn / Upon a common summer’s morn…	12242	Emily Dickinson	a poem	published in the 1890s	poem		
+scuttle	You show up in this dark place like a bar of soap in a coal-scuttle.	2781	Rudyard Kipling	Just So Stories	1902	book		
+syllogism	If that this simple syllogism will serve, so; if it will not, what remedy?	100	William Shakespeare	Twelfth Night	around 1601	play		
+syllabub	Calico jam, / The little Fish swam / Over the Syllabub Sea.	13650	Edward Lear	Calico Pie	1871	poem		
+symmetrical	Still keeping one principal object in view— / To preserve its symmetrical shape.	29888	Lewis Carroll	The Hunting of the Snark	1876	poem		How to cook a Jubjub bird.
+synecdoche,metaphor	I know a great deal of it by heart, for I loved it long before I knew a metaphor from a synecdoche.	2397	Helen Keller	The Story of My Life	1903	book		
+tantalize	…when the tarts were divided among ten girls you just got enough to tantalize you.	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+tenacious	He is as brave as a bulldog and as tenacious as a lobster if he gets his claws upon anyone.	1661	Arthur Conan Doyle	The Adventures of Sherlock Holmes	1892	book		
+timorous	But, like a timorous thief, most fain would steal…	100	William Shakespeare	All’s Well That Ends Well	around 1605	play		
+titian	Titian was a very famous artist who liked to paint red-haired women.	45	L. M. Montgomery	Anne of Green Gables	1908	book		Somebody has said nice things about Anne’s hair.
+unregenerate	Do you think it’s because I’m really bad and unregenerate?	45	L. M. Montgomery	Anne of Green Gables	1908	book		
+vacillation	There is vacillation in his k’s and self-esteem in his capitals.	2097	Arthur Conan Doyle	The Sign of the Four	1890	book		Holmes reads a man’s handwriting.
+veldt	I remember them perfectly on the High Veldt, especially their marrow-bones.	2781	Rudyard Kipling	Just So Stories	1902	book		The Leopard is thinking about his dinner.
+verdure	And the maize-ears full and shining / Gleamed from bursting sheaths of verdure.	19	Henry Wadsworth Longfellow	The Song of Hiawatha	1855	poem		
+wretchedly	Had I been in love, I could not have been more wretchedly blind.	1342	Jane Austen	Pride and Prejudice	1813	book		
+abjure	But this rough magic / I here abjure…	100	William Shakespeare	The Tempest	around 1611	play		Prospero gives up his spells.
+auspicious	And promise you calm seas, auspicious gales…	100	William Shakespeare	The Tempest	around 1611	play		
+sanctimonious	Thou conclud’st like the sanctimonious pirate that went to sea with the Ten Commandments but scraped one out of the table.	100	William Shakespeare	Measure for Measure	around 1604	play		The one he scraped out was “Do not steal”.
+hippopotamus	…at first she thought it must be a walrus or hippopotamus…	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		It was a mouse. Alice had shrunk.
+caucus	…the best thing to get us dry would be a Caucus-race.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		Everybody runs in circles, nobody wins, and everybody gets a prize.
+languid	…and addressed her in a languid, sleepy voice.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		The Caterpillar, sitting on his mushroom.
+treacle	“They lived on treacle,” said the Dormouse, after thinking a minute or two.	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+flamingo:flamingoes,hedgehogs,mallets	…the balls were live hedgehogs, the mallets live flamingoes…	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		The Queen’s game of croquet.
+telescope	“What a curious feeling!” said Alice; “I must be shutting up like a telescope.”	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+latitude,longitude	…but then I wonder what Latitude or Longitude I’ve got to?	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		Alice, still falling down the rabbit-hole.
+antipathies	The Antipathies, I think—	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		Alice means the Antipodes, the far side of the world.
+doubloons	…doubloons and double guineas and moidores and sequins…	120	Robert Louis Stevenson	Treasure Island	1883	book		Jim sorts the pirates’ gold.
+benevolence,forbearance	…charity, mercy, forbearance, and benevolence, were, all, my business.	46	Charles Dickens	A Christmas Carol	1843	book		Marley’s ghost is sorry too late.
+mustard	You may be an undigested bit of beef, a blot of mustard, a crumb of cheese…	46	Charles Dickens	A Christmas Carol	1843	book		Scrooge does not believe in the ghost.
+precedent	…because the Precession had preceded according to precedent…	2781	Rudyard Kipling	Just So Stories	1902	book		Kipling is being grand on purpose. It only means the day had come.
+usurpation:usurpations	…a long train of abuses and usurpations…	1	Thomas Jefferson	The Declaration of Independence	1776	document		
+intelligence	There is no intelligence where there is no change and no need of change.	35	H. G. Wells	The Time Machine	1895	book		
+shadow	I have a little shadow that goes in and out with me…	19722	Robert Louis Stevenson	My Shadow	1885	poem		
+promises	The woods are lovely, dark and deep, / But I have promises to keep…	@byheart.1	Robert Frost	Stopping by Woods on a Snowy Evening	1923	poem	byheart.1	
+garment	This City now doth, like a garment, wear / The beauty of the morning…	@sonnets.5	William Wordsworth	Composed upon Westminster Bridge	1807	poem	sonnets.5	
+blithe	Hail to thee, blithe Spirit! / Bird thou never wert…	4800	Percy Bysshe Shelley	To a Skylark	1820	poem		Shelley is talking to a skylark.
+profuse	In profuse strains of unpremeditated art.	4800	Percy Bysshe Shelley	To a Skylark	1820	poem		
+nursling	I am the daughter of Earth and Water, / And the nursling of the Sky…	4800	Percy Bysshe Shelley	The Cloud	1820	poem		The poem is spoken by a cloud.
+enchanter	Are driven, like ghosts from an enchanter fleeing…	4800	Percy Bysshe Shelley	Ode to the West Wind	1820	poem		The ghosts are dead leaves in the wind.
+chameleon	I can add colours to the chameleon…	100	William Shakespeare	Henry VI, Part 3	around 1591	play		
+weasel	Methinks it is like a weasel.	100	William Shakespeare	Hamlet	around 1600	play		Hamlet is teasing Polonius about the shape of a cloud.
+nutshell	I could be bounded in a nutshell and count myself a king of infinite space…	100	William Shakespeare	Hamlet	around 1600	play		
+superfluous	Our basest beggars / Are in the poorest thing superfluous.	100	William Shakespeare	King Lear	around 1606	play		Even the poorest have something they do not strictly need.
+nightingale	It was the nightingale, and not the lark…	100	William Shakespeare	Romeo and Juliet	around 1595	play		The nightingale sings at night and the lark at dawn. Juliet does not want it to be morning.
+grudge,mutiny	From ancient grudge break to new mutiny…	100	William Shakespeare	Romeo and Juliet, the opening lines	around 1595	play		Two families start fighting all over again.
+lamentable	The most lamentable comedy and most cruel death of Pyramus and Thisbe.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		The title of the worst play in the world.
+physic	Throw physic to the dogs, I’ll none of it.	100	William Shakespeare	Macbeth	around 1606	play		
+pilgrim,devotion	Good pilgrim, you do wrong your hand too much, / Which mannerly devotion shows in this…	100	William Shakespeare	Romeo and Juliet	around 1595	play		
+camel	Do you see yonder cloud that’s almost in shape of a camel?	100	William Shakespeare	Hamlet	around 1600	play		
+quills	Like quills upon the fretful porpentine.	100	William Shakespeare	Hamlet	around 1600	play		Quills here are sharp spines. A “porpentine” is a porcupine.
+pluck	…methinks it were an easy leap / To pluck bright honour from the pale-faced moon…	100	William Shakespeare	Henry IV, Part 1	around 1597	play		Hotspur wants to be a hero.
+cyclone	There’s a cyclone coming, Em…	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		Uncle Henry shouts it just before the house takes off.
+scarecrow	…I am only a Scarecrow, stuffed with straw.	55	L. Frank Baum	The Wonderful Wizard of Oz	1900	book		
+marmalade	…it was labelled “ORANGE MARMALADE”, but to her great disappointment it was empty…	11	Lewis Carroll	Alice’s Adventures in Wonderland	1865	book		
+melancholy	I have neither the scholar’s melancholy, which is emulation…	100	William Shakespeare	As You Like It	around 1599	play		
+dreadful	…a lion among ladies is a most dreadful thing.	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		Bottom is afraid the play will frighten people.
+absolute	…there is nothing—absolute nothing—half so much worth doing as simply messing about in boats.	289	Kenneth Grahame	The Wind in the Willows	1908	book		The Water Rat, to the Mole.
+hempen,swagger:swaggering	What hempen homespuns have we swaggering here…	100	William Shakespeare	A Midsummer Night’s Dream	around 1595	play		Puck finds some workmen rehearsing a play in the forest.
+whirlwind,torrent,tempest	…in the very torrent, tempest, and, as I may say, whirlwind of passion…	100	William Shakespeare	Hamlet	around 1600	play		Even in a storm of feeling, Hamlet says, an actor must stay in control.

@@ -56,9 +56,8 @@ const SCREENS = {
   shop: () => { app.openSimple('me'); app.openShop('avatars'); },
 };
 /* what each screen must show before axe reads it — waited on, never slept for (tests/lib/wait.cjs).
-   Home waits for the Quote of the hour card itself: its quotes arrive on the idle queue, and until
-   they do the card is a shimmer (cardHold) that has no text for axe to measure — so the dusk kicker
-   that was brown on purple at 1.5:1 (P0.20) was never read at all. */
+   A card still on its way is a shimmer with no text for axe to measure, so a wait names the thing itself: Home's old kicker, brown on
+   purple at 1.5:1 (P0.20), was never read at all while the wait was a sleep. */
 const TAB = (t, sel) => new Function(`return state.nav==='simple'&&(state.sTab||'today')==='${t}'&&!!document.querySelector('#root .sbs-main ${sel}')`);
 const READY = {
   today: TAB('today', '.sbs-now'), learn: TAB('learn', '[data-act="simpleStop"]'), review: TAB('review', '.sbs-block'),
@@ -113,7 +112,7 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
     await ctx.addInitScript(s => { try { if (!localStorage.getItem('sb_t_seeded')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_seeded', '1'); } } catch (e) {} }, seed);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + SRC + '/index.html'); await booted(pg);
-    await lazy(pg, ['quotes', 'trail', 'atlas']);   // the data Home's reading row and the Atlas draw from
+    await lazy(pg, ['trail', 'atlas']);   // the data Home's reading row and the Atlas draw from
     await pg.addScriptTag({ path: AXE });
     for (const mode of MODES) {
       for (const [scr, go] of Object.entries(SCREENS)) {

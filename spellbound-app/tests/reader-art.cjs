@@ -31,7 +31,7 @@ const some = (a) => (a.length ? ' — ' + a.slice(0, 6).join(' · ') + (a.length
     state.children = [{ name: 'R', avatar: 'bee', coins: 0, pow: {}, age: 11, lists: { default: { xp: 10 } }, activeList: 'default', missed: [], unlockedThemes: ['spellbound'], unlockedConcepts: {}, unlockedLists: {},
       questPath: 'journey', trail: { lap: 1, done: {}, chk: {}, seen: {}, elap: 1, edone: {}, echk: {} } }];
     state.activeIdx = 0; state.screen = 'app'; state.devUnlock = true; app.openBook('book-01');
-    await until(() => window.SB_READER && state.nav === 'reader' && window.SB_POEMS && window.SB_ULTRA && window.SB_EPONYMS && window.SB_FIG && window.SB_QUOTES);
+    await until(() => window.SB_READER && state.nav === 'reader' && window.SB_POEMS && window.SB_ULTRA && window.SB_EPONYMS && window.SB_FIG && window.SB_CHAMPION);
     /* every page of every volume, drawn off the screen: which pictures does it name? */
     const asked = {}, vols = Object.keys(SB_READER.vols); let pages = 0, thin = [];
     const box = new DOMParser(); const imgs = (h, at) => { const d = box.parseFromString(h, 'text/html'); d.querySelectorAll('img').forEach((i) => { const s = i.getAttribute('src'); if (!/^app-art\//.test(s) && !/^avatars\//.test(s) && !/^data:/.test(s)) (asked[s] = asked[s] || at); }); return d; };

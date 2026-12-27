@@ -122,12 +122,12 @@
   var ROUTE_NAV = { library: 'explore', play: 'games', hive: 'collection', level: 'beeband' };
   /* Screens that draw correctly from nothing but their nav. Anything else needs live
      sub-state (a running drill, an open book) and is restored to its parent screen. */
-  var RESTORABLE = { shop: 1, help: 1, home: 1, concepts: 1, explore: 1, themes: 1, figurative: 1, vocab: 1, quotes: 1,
+  var RESTORABLE = { shop: 1, help: 1, home: 1, concepts: 1, explore: 1, themes: 1, figurative: 1, vocab: 1,
     ipatrain: 1, typing: 1, builder: 1, beeband: 1, coachdesk: 1, traps: 1, revisions: 1, evolution: 1,
     collection: 1, finder: 1, games: 1, journeys: 1, adv: 1, progress: 1, daily: 1 };
   /* screens with a gated opener — an address goes through it: the trainTools plan lock
      (gateFeature) and the Advanced Pack's sales page, which asks for the PIN first (T3) */
-  var DOOR = { quotes: 'openQuotes', vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', adv: 'openAdvanced',
+  var DOOR = { vocab: 'openVocab', typing: 'openTyping', ipatrain: 'openIpaTrain', adv: 'openAdvanced',
     teacher: 'openTeacher' };   // the Teacher's Corner: its opener asks for the grown-up PIN, so #/teacher cannot skip it
   var PARENT = { train: 'home', leveltest: 'home', mockbee: 'games', anlbee: 'games', anltool: 'explore', reader: 'explore',
     debug: 'home', voicetest: 'home', evofeedback: 'home', parent: 'progress' };
@@ -201,7 +201,7 @@
   /* A route is a new screen, and nothing drawn over the old one survives it. #/journeys once
      left its PIN dialog standing, and every route after it changed the screen unseen
      underneath — a modal over a screen nobody could reach. Every layer goes: the PIN, the plan
-     sheet and paywall, the wallet, the word / quote / list / deck
+     sheet and paywall, the wallet, the word / list / deck
      pop-ups, the account sheets, a celebration card, and the avatar cards app3 draws straight
      onto <body>. A route that wants a layer (settings, a gated screen) opens its own after. */
   function dropLayers() {
@@ -209,7 +209,7 @@
       var S = state;
       S.pinDlg = null; S.showTiers = false; S.showPaywall = false; S._planOk = false;
       S.walletOpen = false;
-      S.wordCard = null; S.qWord = null; S.listView = null; S.deckOpen = false;
+      S.wordCard = null; S.listView = null; S.deckOpen = false;
       S.authSheet = null; S.cloudSheet = null; S.celebrate = null;
     } catch (e) {}
     try { if (window.SB_QHUB && SB_QHUB.drop) SB_QHUB.drop(); } catch (e) {}   // Word Lore: a held miss card and its clock
@@ -302,10 +302,11 @@
     if (head === 'today' && typeof app.openToday === 'function') { app.openToday(); return; }   // Today's ten (road to 4.5, P1.16): it resumes where the day's session stands
     if (head === 'homework' && typeof app.openHomework === 'function') { app.openHomework(p[1] || null); return; }   // My Homework, #/homework[/<tab>]
     if (head === 'forge') { app.openGames(); return; }   // Word Forge, retired 25 Dec 2026
+    if (head === 'quotes') { app.setNav('explore'); return; }   // Quotes & Poems, retired 26 Dec 2026: the lines stand on their words' cards (famous.js), the whole pieces in the books
     if (head === 'support') { app.setNav('home'); return; }
     var nav = ROUTE_NAV[head] || head;
     /* A tool behind the plan opens through ITS opener, the one its Library tile taps: setNav would
-       draw the page and skip the plan lock (and the PIN in front of the plan sheet) — #/quotes,
+       draw the page and skip the plan lock (and the PIN in front of the plan sheet) —
        #/vocab, #/typing and #/ipatrain all reached a free child's screen that way, and
        #/adv drew the Advanced Pack's sales page with no PIN (audit v4). The opener also loads what
        the page reads. */

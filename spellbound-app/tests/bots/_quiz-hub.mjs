@@ -21,16 +21,18 @@ export function hubDriver(hub, mode) {
      The CLOCKS play SIXTEEN (13 Oct 2026): a minute's sample depends on the machine's pace, so a loaded full run drew
      Lore's clock to 25/62 (40%) while the same build alone gave 14/49 every time — every question has four options and
      the answer slots are spread (probed: 17/11/9/11 of 48), so it was a tail, not a leak. Sixteen rounds (~100 asked)
-     hold the ceiling near 34%: Hive 27/104, Lore 16/92, 0 coins in ~200 answers each. */
+     hold the ceiling near 34%: Hive 27/104, Lore 16/92, 0 coins in ~200 answers each.
+     A FIXED round of four options is EIGHT (26 Dec 2026): two deals, each played four times with the pick one place on each time,
+     so its score is exactly a quarter and nothing is left to a sample (games-bots.mjs, "GUESSED EVERY WAY"). */
   const clock = mode === 'clock', PACE = 3;
-  return { key: hub + '/' + mode, kind: typed ? 'type' : 'choice', chance: typed || mode === 'ladder' ? undefined : 0.25, level: 'easy',
-    clock, pace: clock ? PACE : undefined, randomRounds: clock ? 16 : 4,
+  return { key: hub + '/' + mode, kind: typed ? 'type' : 'choice', chance: typed || mode === 'ladder' ? undefined : 0.25, pass: typed || clock || mode === 'ladder' ? undefined : 6, level: 'easy',
+    clock, pace: clock ? PACE : undefined, randomRounds: clock ? 16 : typed || mode === 'ladder' ? 4 : 8,
     secs: clock ? 120 : mode === 'ladder' ? 30 : 45, maxSteps: clock ? 160 : 60,
     async start(pg, { level }) {
       /* everything a round's draw waits on, in BEFORE it is opened — so the opener and Start draw synchronously, right
          after the harness's __botReseed, with no frame between (games-bots.mjs, "THE PAGE IS RESEEDED") */
       await pg.evaluate(() => new Promise((r) => SB_LAZY.need(['quizhubs', 'arcade', 'sents', 'fig', 'lore'], r)));
-      await pg.evaluate(() => Promise.all([1, 2, 3, 4, 5].map((lv) => new Promise((r) => ttNeed(lv, r)))));
+      await pg.evaluate(async () => { for (const lv of [1, 2, 3, 4, 5]) await new Promise((r) => ttNeed(lv, r)); });   /* one after another: the bank keeps them in the order they land */
       await pg.evaluate(([h, m, l]) => { state.screen = 'app'; try { SB_LEVEL.set(h + '/' + m, l || 'easy'); } catch (e) {}
         try { window.__botReseed && __botReseed(); } catch (e) {} app.openLore(m); }, [hub, mode, level]);
       await until(pg, (m) => !!(window.SB_QHUB && state.qz && state.qz.mode === m && state.qz.phase !== 'loading'), mode, 45000);

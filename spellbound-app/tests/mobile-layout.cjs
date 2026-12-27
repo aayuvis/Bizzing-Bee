@@ -218,7 +218,7 @@ const CHILD = { name: 'Ravi', avatar: 'bee', coins: 240, pow: {}, age: 11,
     for (const [door, go, sel, arrived, top] of [
       ['a ready-made list', () => { active().tier = 'regional'; SB_ENT.setTier(active(), 'regional'); app.mlReady('all'); }, '[data-act="mlTake"]', () => state.nav === 'mylists' && !!document.querySelector('[data-ml="list"], [data-ml="page"], [data-act="mlCards"]') && !document.querySelector('[data-ml="ready"]'), '[data-ml] h1'],
       ['the Spelling Gym', () => app.openSimple('explore'), '.sbs-tile[data-arg="gym"]', () => state.nav === 'gym' && document.querySelectorAll('.sg-hub-tile').length > 3, '.sbs-x'],
-      ['the quotes', () => app.openSimple('explore'), '.sbs-tile[data-door="lib-quotes"]', () => /quote/.test(state.nav) && !!document.querySelector('.sb-content h1, .sb-content h2'), '.sbs-x']]) {
+      ['the sayings', () => app.openSimple('explore'), '.sbs-tile[data-door="lib-figurative"]', () => state.nav === 'figurative' && !!document.querySelector('.sb-content h1, .sb-content h2'), '.sbs-x']]) {
       await pg.evaluate(`(${go.toString()})()`);
       const there = await until(pg, s => !!document.querySelector(s), sel, 20000); await frames(pg, 2);
       const sy = await pg.evaluate(s => { const L = document.querySelectorAll(s), e = L[L.length - 1]; e.scrollIntoView({ block: 'center' }); return Math.round(scrollY); }, sel);

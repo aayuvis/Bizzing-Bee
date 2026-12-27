@@ -3,13 +3,13 @@
    The app used to hand the browser 31MB of synchronous JavaScript across 57
    script tags before it could draw anything. Most of that is feature data the
    home screen never touches: 5.7MB of etymology, 4.3MB of alternate senses,
-   1.2MB of voice manifest, the quote library, the figurative library, the
+   1.2MB of voice manifest, the figurative library, the
    concept courses, the Word Atlas curriculum. Every one of those reads through
    a `window.SB_X || fallback` guard, so they can arrive after first paint
    without a single call site changing.
 
    Two ways in:
-     SB_LAZY.need('quotes', cb)  — a feature is opening now; load it, then cb
+     SB_LAZY.need('figurative', cb)  — a feature is opening now; load it, then cb
      the idle queue                — everything else, in priority order, once
                                       the app has painted and the main thread
                                       is free
@@ -17,7 +17,7 @@
    Both are idempotent, so `need()` on something the idle queue already fetched
    is free, and a `need()` that races the queue resolves once for both callers.
    Every load re-renders, because a screen drawn before its data landed (a
-   quote count of zero, a card with no etymology row) has to correct itself. */
+   word count of zero, a card with no etymology row) has to correct itself. */
 (function () {
   var V = function () { return window.SB_ASSET_V || ''; };
 
@@ -32,7 +32,7 @@
     SB_CSCRIPT: {}, SB_ADV_CSCRIPT: {}, SB_ADV_TIPS: null,
     SB_TRAIL: null, SB_LORE: null, SB_ALT: null, SB_ALT_PRON: null,
     SB_DIACRITICS: null, SB_HOM: null, SB_IPA: null, SB_PRON: null,
-    SB_QUOTES: [], SB_FIG: null, SB_LESSONS: null, SB_VOCAB26: null,
+    SB_FIG: null, SB_LESSONS: null, SB_VOCAB26: null,
     SB_NSF500: null, SB_SCRIPPS: null, SB_WVOICE: null, SB_STORY_ARCS: null,
     SB_ADV_SHOTS: null, SB_VOICE_FRENCH: null, SB_THEME_LORE: null,
     SB_SOUTHASIA: [], SB_EPONYMS: [], SB_ULTRA: null, SB_POEMS: null
@@ -88,8 +88,6 @@
     pron: 'word-pron.js',
     alts: 'word-alternates.js',         // other senses on a word card
     syn: 'word-synonyms.js',            // 1-2 short meanings per word
-    quoteSeed: 'quotes.js',             // the first quotes; the library adds to them, so it runs after (DEPS)
-    quotes: 'quotes-lib.js',
     tips: 'tips-data.js',               // the grown-ups' coaching tips (Parent Zone; the original layout's Home)
     fig: 'figurative-data.js',          // similes + idioms
     lessons: 'lessons-data.js',
@@ -114,6 +112,7 @@
        book volumes use. The books/ path is real on gh-pages (the deploy copies
        them beside the redirect stubs) and in the repo alike. */
     reader: 'reader.js',
+    champion: 'champion-lines.js',      // the hundred lines of Say It Like a Champion, each with its printed source
     /* The arcade's engines and the art they draw with (FIX-BEE N2). ~110KB gzipped that
        only the Play tab's games use — none of it is on Home. Loaded in this order (DEPS),
        at the door of a game (app.arcadePlay / arcadeMenu, wrapped below) or on the idle
@@ -141,6 +140,7 @@
     feedView: 'bee-feed.js',
     /* the 149 citations word cards show under a word's origin (app3.js etymSource): small, on the idle queue */
     etymSrc: 'etym-src.js',
+    famous: ['famous-lines.js', 'famous.js'],   // the famous line a word stands in, for its card (26 Dec 2026): the lines, then what draws them
     /* Word Lore (games spec §4.3): fetched at the hub's
        door only (app.openLore below), never on the first screen or the idle queue. */
     loreHub: 'lore.js',
@@ -228,7 +228,7 @@
        whose chapter is an `ai` ref resolves through SB_ADV_CONCEPTS — without it chOf()
        is undefined and setsOf() throws. The idle queue used to hide that. */
     atlas: ['words1', 'trail', 'trailCode', 'concepts', 'cscript', 'southasia', 'advConcepts', 'objectives', 'adv', 'wordband'],   // adv: the Ultra road reads ADV.pool()
-    quotes: ['words1', 'quoteSeed', 'quotes'],
+    famous: ['famous'],
     figurative: ['words1', 'fig'],
     audio: ['voiceWords', 'voiceFrench'],
     lists: ['words1', 'sents', 'words2', 'lessons', 'vocab26', 'finals500', 'scripps', 'adv', 'wordband'],   // adv: the Ultra list is ADV's
@@ -238,7 +238,7 @@
     cloud: ['sync'],
     arcade: ['words1', 'saga2', 'wordband'],
     /* everything any volume of the in-app reader can render */
-    reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'quoteSeed', 'quotes'],
+    reader: ['words1', 'reader', 'eponbk', 'ultrabk', 'poems', 'concepts', 'advConcepts', 'southasia', 'fig', 'champion'],
     feed: ['words1', 'feedEngine', 'feedMeta', 'feedView', 'wordband'],
     /* the hubs draw on the shared stage kit (SGUI.stage / SB_HUB, saga2.js), so it comes too */
     quizhubs: ['words1', 'loreHub', 'saga2', 'wordband'],
@@ -274,7 +274,7 @@
     scrWalk: ['words1', 'wordband', 'sents', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'cscript', 'coachRules', 'scrWalk'],
     scrLists: ['words1', 'scrShared', 'scrSimple', 'scrLists'],
     /* the swipe cards deal from My Feed (its engine and its list of card files), the walk's tricky letters and the next stop's words */
-    scrSwipe: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'scrWalk', 'feedEngine', 'feedMeta', 'feedView', 'wordband', 'scrSwipe'],
+    scrSwipe: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'concepts', 'scrWalk', 'feedEngine', 'feedMeta', 'feedView', 'wordband', 'famous', 'scrSwipe'],
     /* the Coach reads the child's misses (words1), the rulebook, the chapters that teach a pattern and the Word Gym's own coach helpers */
     scrSimCoach: ['words1', 'scrShared', 'scrSimple', 'trail', 'trailCode', 'scrGym', 'coachRules', 'concepts', 'scrSimCoach'],
     scrTools: ['words1', 'scrShared', 'scrTools'],
@@ -292,11 +292,11 @@
      injects the dependant only once it has run — async scripts otherwise execute in
      whatever order they arrive. */
   /* words2 and the boot sentences land on the boot tier's records (in order, by word), so the tier comes first */
-  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], quotes: ['quoteSeed'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
+  var DEPS = { words2: ['words1'], sents: ['words1'], trailCode: ['trail'], scrLib: ['scrShared'], scrGym: ['scrShared'], scrGrown: ['scrShared'], scrGames: ['scrShared'], scrMe: ['scrShared'], scrWalk: ['scrShared'], scrLists: ['scrShared'], scrSwipe: ['scrShared', 'scrWalk', 'feedView'], scrSimCoach: ['scrShared', 'scrGym'], scrTools: ['scrShared'], sagaMap: ['sagaArt'], worldsArt: ['sagaMap'], sagaDom: ['worldsArt'], saga2: ['sagaDom'], feedView: ['feedEngine', 'feedMeta'], gym: ['saga2'], mockbee: ['saga2'], anlUI: ['anlData'], placeUI: ['placeData'], library: ['libIndex'], circuit: ['circuitData'], circuitCases: ['circuit'], scrHw: ['scrShared'], scrTeach: ['scrShared', 'scrHw'] };
 
-  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'quoteSeed', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords', 'quotes',
+  var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
-    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
+    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'famous', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
   var state = {};          // name -> 'loading' | 'done'
   var waiters = {};        // name -> [cb]
@@ -413,7 +413,7 @@
      idle queue; a kick's and the idle queue's files never take the last slot, and a door asking for one of theirs moves
      it up (promote). Each queue keeps its order (a bundle is one entry, so one queue, and async=false keeps insertion
      order). No timer frees a slot: a stalled request ends in load or error, and a third stream is exactly what froze. */
-  var HEAVY = { words1: 1, sents: 1, words2: 1, lore: 1, concepts: 1, alts: 1, syn: 1, quotes: 1, fig: 1, lessons: 1, advConcepts: 1, voiceWords: 1 };
+  var HEAVY = { words1: 1, sents: 1, words2: 1, lore: 1, concepts: 1, alts: 1, syn: 1, fig: 1, lessons: 1, advConcepts: 1, voiceWords: 1 };
   /* AND ONE LIBRARY CHUNK AT A TIME (15 Oct 2026). A lookup asks for one chunk (`wf:<chunk>`), so the chunks were left
      light — but the WHOLE library (loadFullLibrary: Champ Dictation, the Whole Hive list, the Ultra road, "Load the whole
      library") asks for all 86 at once, and 86 ~1 MB scripts streaming together is the freeze above, for good: spelling-gym

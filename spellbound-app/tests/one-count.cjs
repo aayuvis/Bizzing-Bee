@@ -13,8 +13,8 @@
         games it shows are the games the arcade has, and avatars are never "not for sale";
      3. the static mirror in index.html (for crawlers) says the same figures;
      4. in the app, Explore's doors print no count at all; a collection still on its way prints NO number (never a
-        partial one), and once in, quotes agree on their own page and on Progress (Bizzing Trivia and its
-        22,000 questions about other things left the app on 25 Dec 2026: the word questions are a floor,
+        partial one), and once in, the idioms' page says the library's own number (the quotes page left on
+        26 Dec 2026; Bizzing Trivia and its 22,000 questions about other things left the app on 25 Dec 2026: the word questions are a floor,
         counted from the bank's own index);
      5. the road's one reading (SB_TRAIL_NEXT: "stop n of N", what the grown-ups' pages and the feed say) is the
         Atlas's: on all three tiers its count for a region equals that region's pin on the Atlas.
@@ -168,25 +168,16 @@ for (const k in fileN) ok(FACTS[k] === fileN[k], `SB_FACTS.${k} is its file's ow
   const body = () => pg.evaluate(() => document.body.innerText);
   const go = async (fn, ms) => { await pg.evaluate(fn); await pg.waitForTimeout(ms || 500); };
 
-  // before the libraries land: no number at all — never the 135 the boot file holds
+  // before the libraries land: no number at all
   const doors = await pg.evaluate(async () => { app.openSimple('explore'); const t0 = Date.now(), T = () => [...document.querySelectorAll('.sbs-tile')]; while (T().length < 10 && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 100));
     return T().map(e => e.innerText.replace(/\s+/g, ' ').trim()); });
   ok(doors.length >= 10 && !doors.some(t => /\d/.test(t)), `Explore: none of its ${doors.length} doors prints a count` + (doors.some(t => /\d/.test(t)) ? ' — ' + doors.filter(t => /\d/.test(t)).join(' | ') : ''));
-  await go(() => { location.hash = '#/quotes'; }, 150);
-  const qEarly = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
-  ok(qEarly.every(n => n !== 135), `#/quotes never counts the boot file (135) — saw [${qEarly.join(', ') || 'no number yet'}]`);
-
-  await pg.evaluate(() => new Promise(r => SB_LAZY.need(['quotes', 'figurative'], r)));
+  await pg.evaluate(() => new Promise(r => SB_LAZY.need(['figurative'], r)));
   await pg.waitForTimeout(500);
   const C2 = await counts(pg);
-  ok(C2.quotes > 4000 && C2.idioms > 2000, `the libraries are in — ${C2.quotes} quotes, ${C2.idioms} idioms`);
-  await go(() => { location.hash = '#/quotes'; }, 700);
-  const pq = all(/(\d[\d,]*) from famous people/g, await body()).map(num);
-  await go(() => { location.hash = '#/progress'; }, 700);
-  const prq = all(/(\d[\d,]*) to explore/g, await body()).map(num);
+  ok(C2.idioms > 2000, `the library is in — ${C2.idioms} idioms`);
   await go(() => { location.hash = '#/figurative'; }, 700);
   const pf = all(/(\d[\d,]*) phrases/g, await body()).map(num);
-  same('Quotes — #/quotes, Progress', pq.concat(prq), C2.quotes);
   same('Idioms — #/figurative', pf, C2.idioms);
   /* ---- 5. the road's one reading is the Atlas's ---- */
   const reads = (done) => pg.evaluate(async (done) => { await new Promise(r => SB_LAZY.need('atlas', r)); const c = active(), T = c.trail; state.trailCourse = 'honey';

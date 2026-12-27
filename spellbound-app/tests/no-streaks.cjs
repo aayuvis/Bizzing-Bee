@@ -32,7 +32,7 @@ const SRC_RX = [/-day streak/i, /day streak/i, /streak freeze/i, /streak rewards
   /(keep|lose) (the|your) streak/i, /\byour streak\b/i, /streaks? (pay|die|bonus)/i, /STREAK_REWARDS/, /\bstreakCard\b/,
   /grantArt\(\s*'freeze'/, /you['’]ll lose/i, /\bc\.streak\s*=/, /\bstreakRewards\[[^\]]*\]\s*=/];
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;{}(,])\/\/[^\n]*/g, '$1');
-const files = fs.readdirSync(APP).filter(f => /\.(js|html)$/.test(f) && !/^(words|voice|trivia-q|trivia-words|trivia-all|concepts-data|adv-|figurative|nsf-|scripps|story-data|word-|southasia|lessons|trail-data|trail-map|sounds-data|quotes|eponym|avatar-greetings|avatar-cards|backend)/.test(f));
+const files = fs.readdirSync(APP).filter(f => /\.(js|html)$/.test(f) && !/^(words|voice|trivia-q|trivia-words|trivia-all|concepts-data|adv-|figurative|nsf-|scripps|story-data|word-|southasia|lessons|trail-data|trail-map|sounds-data|famous-lines|champion-lines|eponym|avatar-greetings|avatar-cards|backend)/.test(f));
 const hits = [];
 for (const f of files) { const src = stripComments(fs.readFileSync(path.join(APP, f), 'utf8'));
   for (const rx of SRC_RX) { const m = src.match(rx); if (m) hits.push(f + ': "' + src.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ') + '"'); } }

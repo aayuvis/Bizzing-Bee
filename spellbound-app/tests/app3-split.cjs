@@ -151,7 +151,7 @@ ok(!bad4.length, 'a screen file reaches only app3.js, app3-shared.js and itself;
 
 /* 5 — nobody else reaches in */
 const listJs = (d) => (fs.existsSync(path.join(APP, d)) ? fs.readdirSync(path.join(APP, d)) : []).filter((f) => /\.js$/.test(f)).map((f) => path.join(d, f));
-const DATA = /^(words-|voice-|trivia-q|trivia-words|concepts-data|concept-scripts|adv-concepts|figurative|lessons-data|nsf-|scripps-data|sounds-data|southasia|trail-data|trail-map|story-data|word-|quotes-lib|analogy-data|forge-data|wordband-data|grade-map-data|placement-data|curriculum-|trail-home-data)/;
+const DATA = /^(words-|voice-|trivia-q|trivia-words|concepts-data|concept-scripts|adv-concepts|figurative|lessons-data|nsf-|scripps-data|sounds-data|southasia|trail-data|trail-map|story-data|word-|famous-lines|champion-lines|analogy-data|forge-data|wordband-data|grade-map-data|placement-data|curriculum-|trail-home-data)/;
 const otherFiles = listJs('.').filter((f) => !/^app3/.test(path.basename(f)) && !DATA.test(path.basename(f))).concat(listJs('saga-art'));
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 const bad5 = [];

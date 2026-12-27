@@ -28,7 +28,7 @@ let fails = 0;
 const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 
 /* ---- 1. the grep: who reads the corpus, from which function ---- */
-const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|quotes|icons|avatars-art|avatar-|cover-art|kid-safe|word-|saga-art)/;
+const DATA = /^(words-|voice-|trivia-q|trivia-words|trivia-data|adv-|concepts-data|concept-scripts|lessons-data|story-data|figurative-data|nsf-|scripps-data|sounds-data|southasia-data|trail-data|trail-map-data|themes-data|theme-lore|tips-data|famous-lines|champion-lines|icons|avatars-art|avatar-|cover-art|kid-safe|word-|saga-art)/;
 const DOOR = 'the door itself (games spec §1.1)';
 const ALLOW = {
   'app3.js': { corpusBands: DOOR, nwIndex: DOOR, nwPool: DOOR, nwDaily: DOOR, nwBandSlice: DOOR + ' — the corpus by step (wordband.js)',
@@ -43,8 +43,7 @@ const ALLOW = {
     trickSeal: 'scores the boot word tier the moment it lands (P1.13 step 1) — a score on each record, never a word served' },
   /* the P1.13 split moved these readers, verbatim and with the same reasons, into app3's lazy files */
   'app3-library.js': { themeStat: 'Theme Journeys', viewThemeDetail: 'Theme Journeys (themeDefs gates minBand)', ipaPool: 'the Sound Alphabet trainer',
-    b2Idx: 'the List Builder’s index', viewFinder: 'the Word Finder', fullLooking: 'search says a lookup is still on its way (P1.12)',
-    quoteWordIx: 'the Quotes tool looks up a quote’s own word in the boot tier, for its origin (P3.21) — a lookup, never a word served to spell' },
+    b2Idx: 'the List Builder’s index', viewFinder: 'the Word Finder', fullLooking: 'search says a lookup is still on its way (P1.12)' },
   'app3-shared.js': { vocDeckWords: 'the Vocabulary section’s decks', selectList: 'choosing a study list' },
   /* a child's own list (My lists, 23 Dec 2026): a word THEY typed is looked up for its meaning, never one of ours served */
   'app3-lists.js': { mlKnown: 'My lists says when a word a child typed is not in the library — a lookup' },

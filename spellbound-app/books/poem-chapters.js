@@ -3,7 +3,8 @@
 
    Every text here is in the public domain, and every one is printed WHOLE where
    it is short enough to print whole; where it is not, the passage is the one
-   people actually quote, cut at a line that closes. Nothing is paraphrased.
+   people actually quote, cut at a line that closes. Nothing is paraphrased. (One is not in the public
+   domain: of Nehru's speech at midnight, 1947, one sentence is quoted, with its credit.)
 
    The book is not a general anthology. It belongs in a spelling library because
    of the last field on every piece: `hard`, the words in that text a speller
@@ -668,23 +669,17 @@ window.SB_POEMS = {
       src: 'To the Constituent Assembly of India, New Delhi',
       y: '14 August 1947',
       kind: 'speech',
+      /* the one sentence people remember, quoted with its credit: the speech itself is not old enough to print whole (26 Dec 2026) */
       lines: [
-        'Long years ago we made a tryst with destiny, and now the time comes when we shall redeem our pledge, not wholly or in full measure, but very substantially. At the stroke of the midnight hour, when the world sleeps, India will awake to life and freedom. A moment comes, which comes but rarely in history, when we step out from the old to the new, when an age ends, and when the soul of a nation, long suppressed, finds utterance.',
-        '',
-        'It is fitting that at this solemn moment we take the pledge of dedication to the service of India and her people and to the still larger cause of humanity.',
-        '',
-        'At the dawn of history India started on her unending quest, and trackless centuries are filled with her striving and the grandeur of her success and her failures. Through good and ill fortune alike she has never lost sight of that quest or forgotten the ideals which gave her strength. We end today a period of ill fortune and India discovers herself again.',
-        '',
-        'Freedom and power bring responsibility.'
+        'Long years ago we made a tryst with destiny, and now the time comes when we shall redeem our pledge, not wholly or in full measure, but very substantially.'
       ],
-      note: 'Nehru began speaking a few minutes before midnight, so that the sentence about the stroke of the midnight hour would land on the stroke of the midnight hour. Listen to how carefully the first sentence refuses to overclaim: “not wholly or in full measure, but very substantially” — nine words that could have been left out, put in on purpose, because a promise kept in part is the only kind anyone ever keeps. Then watch the pronoun. India is “she” and “her” all the way through, an unending quest and trackless centuries, so that a country three hours old is spoken of as somebody very old who has simply been away. And the last line here is four words long after three enormous ones. That is the oldest trick in oratory and it never stops working.',
+      note: 'Nehru said this a few minutes before midnight, as India was about to become a free country. The speech goes on, and it is worth hearing in his own voice; this is the sentence everybody remembers. A tryst is a promise to meet, and the meeting here is between a people and their freedom. Listen to how carefully the sentence refuses to overclaim: “not wholly or in full measure, but very substantially” — nine words that could have been left out, put in on purpose, because he was making a promise and meant to be believed.',
       hard: [
         { w: 'tryst', say: 'TRIST', def: 'an appointment to meet at a fixed time and place, especially a private one' },
+        { w: 'destiny', say: 'DES-tuh-nee', def: 'what is sure to happen to someone in the end' },
         { w: 'redeem', say: 'rih-DEEM', def: 'to make good on something owed — a promise, a debt, a pledge' },
-        { w: 'substantially', say: 'sub-STAN-shuh-lee', def: 'to a large and real extent' },
-        { w: 'suppressed', say: 'suh-PREST', def: 'held down and prevented from being heard' },
-        { w: 'utterance', say: 'UTT-ur-uns', def: 'the act of saying something aloud; a thing said' },
-        { w: 'grandeur', say: 'GRAN-jur', def: 'greatness of scale, and the awe it produces' }
+        { w: 'pledge', say: 'PLEJ', def: 'a serious promise' },
+        { w: 'substantially', say: 'sub-STAN-shuh-lee', def: 'to a large and real extent' }
       ]
     },
 {

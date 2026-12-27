@@ -213,7 +213,7 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', train:'scrGym', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', quotes:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', train:'scrGym', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
 const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists', scrSwipe:'scrSwipe', scrSimCoach:'scrSimCoach' };
 /* the app's five tabs (app3-simple.js), read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
@@ -239,7 +239,7 @@ function trickAnal(w){ if(w._tk) return w._tk;
    the rest of the visit — the score every list, ladder and cluster order a returning speller saw was built on. Home no
    longer touches the records, so when `words1` lands they are scored here, the same way, before anything reads them. */
 function trickSeal(recs){ recs=recs||(window.SB_DATA&&SB_DATA.nsf)||[];
-  if(!window.SB_TIER1_N) window.SB_TIER1_N=recs.length;   /* the boot tier's size, kept: a reader that must not change when words2 appends (the Quotes tool's words, P3.21) cuts here */
+  if(!window.SB_TIER1_N) window.SB_TIER1_N=recs.length;   /* the boot tier's size, kept for a reader that must not change when words2 appends */
   const h=_homIdx; _homIdx=Object.create(null);
   try{ for(const w of recs) if(w&&w.w&&!w._tk) trickRaw(w,true); }finally{ _homIdx=h; } }
 function trickRaw(w,keep){
@@ -462,6 +462,11 @@ function oneLevel(c){ c=c||active(); const r=rankOf(c); const lp=levelFromXp(r.x
     label:'Level '+r.level+' · '+rankName(r.form) }; }
 window.SB_ONE_LEVEL = oneLevel;
 function rankArt(i,size){ try{ return evEmb('spellbound',Math.max(0,Math.min(9,i|0))).replace('width="54" height="58"','width="100%" height="100%"'); }catch(e){ return ''; } }
+/* THE FAMOUS LINE A WORD STANDS IN (26 Dec 2026): famous.js draws it, over famous-lines.js. Lazy (`famous`, on the idle queue): until it
+   lands a card shows none and asks for it. famOne: the end of a round, one line for one of its words, a word spelled right before any. */
+function famReady(){ if(window.SB_FAM) return true; try{ if(window.SB_LAZY&&!famReady.asked){ famReady.asked=1; SB_LAZY.need('famous',()=>{ try{ render(); }catch(e){} }); } }catch(e){} return false; }
+function famHTML(w){ return famReady()?SB_FAM.html(w):''; }
+function famOne(res){ if(!famReady()) return ''; const r=res||[]; return SB_FAM.one(r.filter(x=>x&&x.ok))||SB_FAM.one(r); }
 /* WHERE A WORD'S ORIGIN WAS CHECKED (road to 4.5, P3.31 — rubric Z1, sources on factual content). Of the app's
    etymology, only etym-src.js names a source dictionary: each word there cites the entry it was checked against, and the
    file names the dictionary. So an etymology card names a
@@ -971,7 +976,7 @@ let _fullState='idle'; // idle | loading | loaded | error
    of MI, myocardial infarction — a corrupted pairing — and goes too.
    Struck at load rather than by rewriting a 44MB generated file, which keeps
    the correction reviewable in one place. */
-const CORE_STRIKE = new Set(['alloted','commmitteth','induhvidual','abe',
+const CORE_STRIKE = new Set(['abortionist','abortionists','genitalia','alloted','commmitteth','induhvidual','abe',
   'abbr','abbrev','abd','abdom','mis',
 /* ---- racist and antisemitic terms, struck 5 Sep 2026 ----
    165 headwords whose only real sense is a slur. Most were found by the
@@ -1843,8 +1848,8 @@ function suggestWords(q, n){ q=nkey((q||'').trim()); n=n||7; if(q.length<2) retu
   }
   return exact.concat(starts, contains).slice(0,n); }
 /* ---- The header search finds PLACES too (audit v4 C4) ----
-   It returned dictionary words only: "meadow" found a gloss for hay, and "grand prix", "roman
-   forum" and "quotes" found nothing. A place is an Atlas region or stop, an arcade game, a
+   It returned dictionary words only: "meadow" found a gloss for hay, and "grand prix" and "roman
+   forum" found nothing. A place is an Atlas region or stop, an arcade game, a
    concept chapter or a Library tool, and its row opens it through the SAME opener a tap uses —
    the tile's own act and arg, or the route's (#/atlas/…, #/stop/…, #/concepts/…) — so a locked
    stop, a plan lock or the grown-up PIN stands exactly as it does for the tap. Keys, not
@@ -1853,8 +1858,7 @@ function suggestWords(q, n){ q=nkey((q||'').trim()); n=n||7; if(q.length<2) retu
    It runs per keystroke beside suggestWords, so the index (~400 short titles) is built once
    from live data and matching is one word-prefix test per title. */
 const LIB_DOORS=[['Concepts','setNav','concepts','concepts'],['Theme Journeys','setNav','themes','themes'],
-  ['Idioms & Similes','setNav','figurative','figurative'],['The Sound Alphabet','openIpaTrain','','ipa',1],
-  ['Quotes & Poems','openQuotes','','quotes',1]];   // the Library's tiles, act for act (viewExplore): name, act, arg, app-art/lib-<x>.webp, 1 = its opener asks for the plan's trainTools
+  ['Idioms & Similes','setNav','figurative','figurative'],['The Sound Alphabet','openIpaTrain','','ipa',1]];   // the Library's tiles, act for act (viewExplore): name, act, arg, app-art/lib-<x>.webp, 1 = its opener asks for the plan's trainTools
 const placeKey=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
 let _placeIdx=null, _medalNames=null;
 function placeIndex(){ if(_placeIdx) return _placeIdx;
@@ -1864,6 +1868,7 @@ function placeIndex(){ if(_placeIdx) return _placeIdx;
   LIB_DOORS.forEach(([t,a,g])=>add('Library',t,'a|'+a+'|'+g));
   add('Word Lore','Vocabulary: Study Cards','a|openVocab|');   // the vocabulary cards stand in Word Lore's hub (25 Dec 2026)
   add('Type Blaster','Typing Trainer: lessons and a speed test','a|openTyping|');   // …and the typing lessons on Type Blaster's start card
+  add('Book','Famous quotes: Say It Like a Champion','a|openBook|book-champion'); add('Book','Famous poems and speeches: Lines Worth Keeping','a|openBook|book-lines');   // the Quotes & Poems page left (26 Dec 2026)
   /* the Play tab's own cards (SB_PLAY_CARDS), each through its card's door — a card still "coming" is not a place yet */
   try{ playCardsShown().forEach(o=>{ if(playCardLive(o)) add('Game',playCardName(o.k),'a|playCard|'+o.k); }); }catch(e){}
   try{ const T=window.SB_TRAIL;
@@ -1904,7 +1909,7 @@ function wordDB(){ if(_wdb) return _wdb; const m=new Map();
   const add=(arr)=>(arr||[]).forEach(r=>{ const k=nkey(r.w); if(k&&!m.has(k)) m.set(k,r); });
   add(SB_DATA.nsf); if(window.SB_FULL) add(window.SB_FULL); add(REVIEW); add(HINDI_WORDS);
   _wdb=m; return m; }
-// Pronunciation guide for a single word — used by the Quotes difficult-word popups.
+// Pronunciation guide for a single word.
 // Prefers the curated SB_PRON dictionary (respelling + syllables + part of speech),
 // then falls back to the core word engine. Returns null when nothing is known.
 function pronFor(w){ if(!w) return null; const k=nkey(w); if(/\s/.test(k)) return null;
@@ -1914,10 +1919,10 @@ function pronFor(w){ if(!w) return null; const k=nkey(w); if(/\s/.test(k)) retur
   const out={p:e.p||'',sy:e.sy||'',ps:e.ps||'',o:e.o||''};
   return (out.p||out.sy||out.ps||out.o)?out:null; }
 /* ---- settled picks: the home screen must not rewrite itself ----
-   The word library, the quote book and the tip book all arrive in shards after
+   The word library and the tip book both arrive in shards after
    boot, and each of the home cards picks deterministically from "everything
    loaded right now". So the first paint picks from a quarter of the data and a
-   second later the card silently becomes a different word, a different quote, a
+   second later the card silently becomes a different word, a
    different tip — the home screen rewriting itself under the child's eyes about
    a second in. That is what reads as the app glitching on load.
 
@@ -2412,7 +2417,6 @@ const app = {
     if(key==='progress'&&state.progTab!=='me') state.progTab='me';   // the Parent tab must ask for the PIN again (FIX-BEE M3)
     if(key==='concepts'){ lazyNeed('concepts'); loadConcepts(); state.conceptView='all'; state.conceptTier=currentTier(); state.conceptPage=0; }
     if(key==='figurative') lazyNeed('figurative');
-    if(key==='quotes') lazyNeed('quotes');   /* #/quotes reaches the page through here, not openQuotes */
     if(key==='themes'||key==='journeys') lazyNeed(['themes','lists']);
     if(key==='adv') lazyNeed('advanced');
     set({nav:key, screen:'app', mood:'happy', conceptSel:null}); },
@@ -2450,11 +2454,8 @@ const app = {
   figBackToDecks:()=>set({figDeck:null, figFlip:false}),
   // ----- Vocabulary study (NSF vocabulary-bee style) -----
   openVocab:()=>{ if(!gateFeature('trainTools','Study Cards')) return; set({nav:'vocab', screen:'app', vocDeck:null, conceptSel:null}); },
-  openQuotes:()=>{ if(!gateFeature('trainTools','Quotes & poems')) return; lazyNeed('quotes'); set({nav:'quotes', screen:'app', conceptSel:null, qi:(state.qi||0)}); markQuoteSeen(); setTimeout(()=>{ if(state.readAloud) app.qSpeak(); },220); },
-  qNav:(dir)=>{ const L=quoteList(); if(!L.length) return; let i=(state.qi||0)+(+dir); if(i<0)i=L.length-1; if(i>=L.length)i=0; set({qi:i}); markQuoteSeen(); if(state.readAloud) app.qSpeak(); },
 
 
-  qSpeak:()=>{ const L=quoteList(); const x=L[state.qi||0]; if(x){ try{ say(x.q+' — '+x.a); }catch(e){} } },
 
 
   // Word of the hour: open its learn card, hear it, or jump straight into practice.
@@ -3242,11 +3243,11 @@ const SCR_ACTS = {
   scrLib: 'openAdvTips openConceptChapter conceptChaptersBack onConceptSearch openBooks openBook addTheme openTheme ' +
     'themeBack themeMean figPage figTheme figWorld figQ figSay figType figTab vocSayCard ' +
     'vocSayWord vocSayQ vocNewSet vocCheck vocToggleHeat vocJump vocToggleWords vocSetupOpen vocSetTab ' +
-    'qShuffle qFav qMeaning qWord qSetCat itSayWord itMode ' +
+    'itSayWord itMode ' +
     'tyStart _tyArm tyTest tyTap tyExit tyBlast bldNameCancel bldCreate bldName bldNameOpen b2Shuffle b2Tab b2Clear ' +
     'b2Pool b2OGrp b2TGrp b2WlMax b2WlMin b2Size b2Sec b2Tog finderQ finderCreateAdd finderName finderBack ' +
     'finderAddTo finderLoadFull journeySetView journeyPageNext journeyPagePrev lessonStepPrev lessonBack ' +
-    'lessonStepNext lessonStepGo practiseLesson lvMore lvSearch closeListView lvSay lvY qWordSay qWordClose ' +
+    'lessonStepNext lessonStepGo practiseLesson lvMore lvSearch closeListView lvSay lvY ' +
     'wohPractise wordCardSay wordCardClose deckGo deckSaySlow deckSay deckTog deckAll deckClose',
   scrGym: 'toggleHeat wordCard primary trainKey toggleOrigin toggleSent toggleDef speakSlow speak exitTrain ' +
     'drillMisspelt restartSession tmReact cardSpeakSlow cardSpeak cardRestart cardToRevise cardToPractice ' +
@@ -3404,14 +3405,13 @@ const sbFmt = n => n.toLocaleString('en-US');
 const sbOver = (n, step) => { const s = Math.max(+step || 1, n >= 10000 ? 1000 : 10); return 'over ' + sbFmt(Math.floor(n / s) * s); };
 
 /* ONE COUNT FOR EVERY COLLECTION (audit v4 H2/A2). The same collection used to print a
-   different number on every screen: quotes 1,200 (typed on the Library tile) / 135 (the boot
-   file, read before the library landed) / 5,189; trivia 31,147 / 6,604 / 12,462 (whatever
+   different number on every screen: trivia 31,147 / 6,604 / 12,462 (whatever
    shards happened to be in memory); idioms 2,350 / 2,370; and the opening page sold "211
    characters" against a catalogue of 96. Every screen asks SB_COUNT now, and SB_COUNT asks
    the live data:
      · held on the page → exact (avatars, arcade games, evolution forms);
      · arrives lazily → counted once it HAS arrived and not before: null means "print no
-       number", never a partial one (quotes, idioms);
+       number", never a partial one (idioms);
      · the word questions are kept by level and never wholly in memory, so theirs is a round FLOOR
        of the index the level files are held to (data-lint) — the same figure on every screen;
      · data the opening page never loads (the concept course, the champion words) prefers
@@ -3426,7 +3426,6 @@ const SB_COUNT = {
   worlds: () => { try { return window.SB_W4 ? THEMES.length : null; } catch (e) { return null; } },
   evoForms: () => { try { return window.SB_W4 ? THEMES.reduce((n, t) => n + ((EVO[t.id] || []).length), 0) : null; } catch (e) { return null; } },
   questions: () => { try { const B = (window.SB_TRIVIA || {}).byLevel || {}; let n = 0; for (const k in B) n += (B[k] || 0); return n; } catch (e) { return 0; } },
-  quotes: () => { try { return (window.SB_LAZY && SB_LAZY.ready('quotes')) ? (window.SB_QUOTES || []).length : null; } catch (e) { return null; } },
   idioms: () => (window.SB_FIG ? figPool().length : null),
   conceptsFree: () => (((window.SB_CONCEPTS || {}).chapters || []).length || SB_FACTS.conceptsFree),
   conceptsAdv: () => (((window.SB_ADV_CONCEPTS || {}).chapters || []).length || SB_FACTS.conceptsAdv),
@@ -4311,7 +4310,7 @@ function journeyName(){ return advModeOn()?'The Advanced Spelling Journey':'The 
    never collapsed. We only ever undo what we switched on ourselves, so a manual toggle
    elsewhere is respected. */
 const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','figurative',
-  'typing','quotes','revisions','traps','adv',
+  'typing','revisions','traps','adv',
   /* added after play-testing: "clicking on word atlas is not freezing the background as
      it did with practice and library". The Atlas is the course itself, the drill is where
      words are spelled, and the Coach is a reading screen — all belong in the quiet half of
@@ -4487,13 +4486,6 @@ const TY_LESSONS=[
   {id:'mean', name:'Type the meaning', dyn:'mean', tip:'Hear the word, then type its meaning — spelling, typing and vocabulary in one drill.'},
 ];
 function tyStop(){ if(window._tyH){ try{window.removeEventListener('keydown',window._tyH,true);}catch(e){} window._tyH=null; } const t=state.ty; if(t&&t.timer){ clearInterval(t.timer); t.timer=null; } }
-function quoteList(){ const all=(window.SB_QUOTES||[]); const cat=state.qCat;
-  if(cat==='__fav'){ const f=(active().quoteFavs)||{}; return all.filter(x=>f[(x.q||'').slice(0,60)]); }
-  if(!cat) return all; return all.filter(x=>x.c===cat); }
-// Track distinct quotes a speller has read, so Progress can show real engagement.
-function markQuoteSeen(){ try{ const L=quoteList(); const x=L[state.qi||0]; if(!x) return; const c=active(); if(!c) return;
-  c.qSeen=c.qSeen||{}; const k=(x.q||'').slice(0,44); if(!c.qSeen[k]){ c.qSeen[k]=1; save(); } }catch(e){} }
-
 /* Six destinations, one drawn set. Duotone on the 24-grid: a soft currentColor wash
    under bold strokes, so every world tints both layers and the six read as siblings
    at 22px. Replaces the mixed illustrated/line glyphs the bar used to carry. */
@@ -4650,7 +4642,6 @@ function viewApp(){
   else if(S.nav==='themes'&&S.themeSel) content=viewThemeDetail();
   else if(S.nav==='figurative') content=viewFigurative();
   else if(S.nav==='vocab') content=viewVocab();
-  else if(S.nav==='quotes') content=viewQuotes();
   else if(S.nav==='ipatrain') content=viewIpaTrain();
   else if(S.nav==='firstword') content=viewFirstWord();
   else if(S.nav==='trail') content=(window.TRAIL?TRAIL.view():(lazyNeed('atlas',()=>{ if(state.nav==='trail') render(); }), hiveLoader('opening the Word Atlas…')));   /* trail.js is lazy (P1.13 step 3) */
@@ -5271,7 +5262,7 @@ function conceptHero(ch){
    Exposed on window so trail.js and the other extension files share it. */
 /* The Library family. Hoisted out of viewApp so pageHead can read it: a screen you reached
    FROM the Library should go back to the Library. */
-const SB_EXPLORE_NAVS={explore:1,concepts:1,journeys:1,themes:1,figurative:1,vocab:1,quotes:1,typing:1,builder:1,adv:1,traps:1,revisions:1,ipatrain:1};
+const SB_EXPLORE_NAVS={explore:1,concepts:1,journeys:1,themes:1,figurative:1,vocab:1,typing:1,builder:1,adv:1,traps:1,revisions:1,ipatrain:1};
 function backPill(act, label, arg, dark){
   const A=arg==null?'':` data-arg="${escA(String(arg))}"`;
   const sty = dark
@@ -5295,7 +5286,7 @@ try{ window.SB_BACK=backPill; }catch(e){}
 function tabHead(title, o){ o=o||{};
   return `<div class="sb-thead"><h2 class="sb-thead-t">${o.icon?`<span class="sb-thead-ic">${o.icon}</span>`:''}<span>${title}</span></h2>${o.meta?`<span class="sb-thead-m">${o.meta}</span>`:''}${o.chips?`<span class="sb-thead-chips">${o.chips}</span>`:''}${o.right?`<span class="sb-thead-r">${o.right}</span>`:''}</div>${o.sub?`<p class="sb-thead-s">${o.sub}</p>`:''}`; }
 function pageHead(title, meta, sub, right, backAct, backLabel, backArg, icon){
-  /* The default back is not always Home. Everything in the Library family — Typing, Quotes,
+  /* The default back is not always Home. Everything in the Library family — Typing,
      Vocabulary, Idioms, the Sound Alphabet, Themes, Concepts, the Builder,
      Traps — was reached FROM the Library, and play-testing flagged that getting back there
      was not obvious. A screen only defaults to Home when it is not one of those. */
@@ -5644,6 +5635,7 @@ function wordFlash(words, idx, navAct, opts){
       ${(()=>{try{const d=diacritic(w.w); return (d&&d.m!==w.w)?`<div style="display:flex;align-items:flex-start;gap:7px;font-size:13px;color:var(--text);line-height:1.5;margin-top:9px;background:var(--surface2);border-radius:10px;padding:9px 13px;max-width:42em"><span style="flex-shrink:0">´</span><span>In full dress it wears its marks: <b style="font-size:15px">${esc(d.m)}</b> (${esc(d.n)}) — at the bee, spelling the plain letters is accepted.</span></div>`:'';}catch(e){return '';}})()}
       ${synsHTML(w.w)}
       ${altsHTML(w.w,false)}
+      ${famHTML(w.w)}
       <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:15px">
         ${w.bp!=null?`<span title="Bee-probability score: ${w.bp}/100" style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:var(--surface2);font-size:12px;color:var(--accent);font-weight:800">${iconSVG('target',13)} ${beeOdds(w.bp)}</span>`:''}
         ${w.p?chip('/ '+esc(w.p)+' /'):''}${(()=>{try{const t=ipaOf(w.w,w.p); return t?chip('IPA /'+esc(t)+'/'):'';}catch(e){return '';}})()}${w.o?chip(esc(w.o)):''}${w.ps?chip(esc(w.ps)):''}${(()=>{try{const tl=trickLabel(w);return tl?`<span title="Why this word is tricky" style="padding:4px 11px;border-radius:999px;background:var(--chip);font-size:12px;color:var(--accent);font-weight:800">🧩 ${esc(tl)}</span>`:'';}catch(e){return '';}})()}
@@ -6522,7 +6514,6 @@ function overlays(){
       if(!S.pinDlg) S.pinDlg={ label:((S.tierUpsell&&S.tierUpsell.label)?S.tierUpsell.label.replace(/^./,ch=>ch.toUpperCase())+' — grown-ups only':'Plans — grown-ups only'), typed:'', make:!pinSet(), first:null,
         next:()=>{ state._planOk=true; state.showTiers=t; state.showPaywall=pw; render(); } }; } }
   if(!S.showTiers && !S.showPaywall) S._planOk=false;
-  if(S.qWord) h+=scrDraw('scrLib',()=>viewQuotesWordPop());
   if(S.wordCard) h+=scrDraw('scrLib',()=>viewWordCardPop());
   if(S.deckOpen) h+=scrDraw('scrLib',()=>viewSetDeck());
   if(S.showTiers) h+=scrDraw('scrGrown',()=>viewTiersSheet());
@@ -6669,11 +6660,11 @@ function viewAdmin(){ const S=state; const tab=S.adminTab||'users'; const me=SB_
   } else if(tab==='content'){
     const reports=(S.wordReports||[]).length;
     body=`<div class="sb-card"><div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:6px">Content moderation</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.6">Word/quote fixes ship as data (the <code>words-patch.js</code> pattern). Parent-flagged words on this device: <b>${reports}</b>. In Phase 2 these flow to a shared moderation queue.</div></div>`;
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Word fixes ship as data (the <code>words-patch.js</code> pattern). Parent-flagged words on this device: <b>${reports}</b>. In Phase 2 these flow to a shared moderation queue.</div></div>`;
   } else {
     body=`<div class="sb-card"><div style="font-family:var(--display);font-weight:800;font-size:15px;margin-bottom:8px">Analytics (local snapshot)</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
-        ${[['Profiles',(S.children||[]).length],['Accounts',SB_AUTH.listUsers().length],['Quotes',SB_COUNT.quotes()==null?'…':SB_COUNT.quotes()]].map(([l,v])=>`<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center"><div style="font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent)">${fmtN(v)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${l}</div></div>`).join('')}
+        ${[['Profiles',(S.children||[]).length],['Accounts',SB_AUTH.listUsers().length]].map(([l,v])=>`<div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center"><div style="font-family:var(--display);font-weight:800;font-size:22px;color:var(--accent)">${fmtN(v)}</div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${l}</div></div>`).join('')}
       </div>
       <div style="font-size:12px;color:var(--muted);margin-top:12px">Real product analytics (PostHog) + revenue BI (warehouse + Metabase) connect in Phase 2 — see LAUNCH-READINESS.md.</div></div>`;
   }
@@ -6934,7 +6925,7 @@ root.addEventListener('keydown', e=>{ const el=e.target.closest('[data-key]'); i
    same way. A touch that starts at the very edge of the screen is the browser's own Back and is left alone.
    The end of a touch is heard on the NODE it began on: a render under the finger replaces that node, and a touch on a node
    that has left the page never bubbles, so the swipe was lost (every one in the seconds after opening, as files land). */
-const SWIPE_DECK={lesson:['conceptPrev','conceptNext'],quotes:['qNav','qNav'],voc:['vocNav','vocNav'],fig:['figNav','figNav']};
+const SWIPE_DECK={lesson:['conceptPrev','conceptNext'],voc:['vocNav','vocNav'],fig:['figNav','figNav']};
 (function(){ let sx=0,sy=0,st=0,mode=null;
   root.addEventListener('touchstart',e=>{ const t=e.target.closest('[data-swipe]'); mode=t?t.getAttribute('data-swipe'):null; if(!mode) return; const p=e.changedTouches[0]; sx=p.clientX; sy=p.clientY; st=Date.now(); e.target.addEventListener('touchend',end,{passive:false,once:true}); },{passive:true});
   function end(e){ const m=mode; mode=null; if(!m||!root.querySelector('[data-swipe="'+m+'"]')) return; const p=e.changedTouches[0]; const dx=p.clientX-sx, dy=p.clientY-sy;
@@ -7021,7 +7012,6 @@ window.addEventListener('keydown',e=>{ try{
   else if(k==='ArrowUp'){ e.preventDefault(); back(); }
   else if(k===' '||k==='Enter'){ e.preventDefault(); flip(); }
 }catch(err){} });
-/* Quotes deck: ← → to move between quotes */
 /* Sound Alphabet hotkeys: 1–4 answer, R hears the word, Enter/Space advances */
 window.addEventListener('keydown',e=>{ try{
   if(state.nav!=='ipatrain'||!state.it||state.it.mode==='learn'||state.pinDlg||state.settingsOpen) return;
@@ -7032,9 +7022,6 @@ window.addEventListener('keydown',e=>{ try{
   else if((e.key==='Enter'||e.key===' ')&&!it.done&&it.picked!=null){ e.preventDefault(); app.itNext(); }
   else if(e.key==='r'||e.key==='R'){ e.preventDefault(); app.itSay(); }
 }catch(_){} });
-window.addEventListener('keydown',e=>{ try{ if(state.nav!=='quotes'||state.pinDlg||state.settingsOpen) return;
-  const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
-  if(e.key==='ArrowRight'){ e.preventDefault(); app.qNav(1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); app.qNav(-1); } }catch(err){} });
 /* game hotkeys: 1–4 pick an answer, R repeats the word, D shows the hint (never while typing) */
 window.addEventListener('keydown', e=>{ try{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
@@ -7051,7 +7038,7 @@ window.addEventListener('keydown', e=>{ try{
 
 /* ===================== init ===================== */
 /* boot-lazy hand-off. The heavy feature data (etymology, the concept course, the
-   Word Atlas curriculum, the sound tables, the quote and figurative libraries)
+   Word Atlas curriculum, the sound tables, the figurative library)
    now arrives after first paint, so anything this file memoised in the meantime
    is built from an empty pool. Drop the stale caches when a file lands and let
    boot-lazy's render rebuild them. */

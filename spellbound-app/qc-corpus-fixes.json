@@ -116274,6 +116274,58 @@
   {
    "w": "obstinate",
    "d": "refusing to change your mind, whatever anyone says"
+  },
+  {
+   "w": "dissolve",
+   "d": "to mix into a liquid until you can no longer see it, as sugar does in tea"
+  },
+  {
+   "w": "lute",
+   "d": "an old stringed instrument with a round back, played by plucking"
+  },
+  {
+   "w": "consecrate",
+   "d": "to make a place or thing holy with a special ceremony"
+  },
+  {
+   "w": "fritter",
+   "d": "a piece of fruit, vegetable or meat covered in batter and fried"
+  },
+  {
+   "w": "huddle",
+   "d": "to crowd close together, often to keep warm"
+  },
+  {
+   "w": "courser",
+   "d": "a fast, strong horse, a word found mostly in old stories and poems"
+  },
+  {
+   "w": "impertinent",
+   "d": "rude, and not showing proper respect"
+  },
+  {
+   "w": "rutted",
+   "d": "having deep tracks worn into it by wheels"
+  },
+  {
+   "w": "licit",
+   "d": "allowed by law"
+  },
+  {
+   "w": "vamped",
+   "d": "to play a short, simple tune again and again until the main part is ready to start"
+  },
+  {
+   "w": "infatuated",
+   "d": "so full of love or excitement for someone or something that you cannot think clearly"
+  },
+  {
+   "w": "infatuate",
+   "d": "to fill someone with a foolish love or excitement for something"
+  },
+  {
+   "w": "satchel",
+   "d": "a bag with a long strap that hangs from the shoulder, often used for carrying books"
   }
  ],
  "sentences": [
@@ -120779,7 +120831,7 @@
   },
   {
    "w": "courser",
-   "s": "In the old painting, a courser on horseback rode beside his tall, slender greyhounds across the misty field."
+   "s": "The knight leapt onto his courser and galloped over the bridge."
   },
   {
    "w": "coursers",
@@ -215364,6 +215416,54 @@
   {
    "w": "obstinate",
    "s": "The obstinate goat would not move, no matter how hard they pulled."
+  },
+  {
+   "w": "dissolve",
+   "s": "Stir the salt until it starts to dissolve in the warm water."
+  },
+  {
+   "w": "lute",
+   "s": "The musician plucked a soft tune on her lute while the guests ate."
+  },
+  {
+   "w": "consecrate",
+   "s": "People came from three villages to see the bishop consecrate the new church."
+  },
+  {
+   "w": "fritter",
+   "s": "Grandma dropped each apple fritter into the hot oil until it was golden."
+  },
+  {
+   "w": "huddle",
+   "s": "On icy nights the penguins huddle together to share their heat."
+  },
+  {
+   "w": "impertinent",
+   "s": "The teacher ignored the impertinent question and went on with the lesson."
+  },
+  {
+   "w": "rutted",
+   "s": "The dirt road to the farm was so rutted after the rain that the car bounced all the way."
+  },
+  {
+   "w": "licit",
+   "s": "The judge had to decide whether the sale was licit before the case could go on."
+  },
+  {
+   "w": "vamped",
+   "s": "The pianist vamped for a minute while the singer found her microphone."
+  },
+  {
+   "w": "infatuated",
+   "s": "Ravi was so infatuated with his new drum kit that he forgot to eat lunch."
+  },
+  {
+   "w": "infatuate",
+   "s": "Bright new toys infatuate him for a day, and then he forgets them."
+  },
+  {
+   "w": "satchel",
+   "s": "Maya slung her satchel over her shoulder and ran to catch the school bus."
   }
  ],
  "sentencesDeleted": [
