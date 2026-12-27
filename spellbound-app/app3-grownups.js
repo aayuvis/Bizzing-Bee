@@ -113,7 +113,7 @@ function activatedListKeys(){ const c=active(); ensureLists(c); const P=c.pinned
 function viewProgressShell(){ const t=state.progTab==='parent'?'parent':'me';
   const seg2=(k,ic,l)=>`<button data-act="progTab" data-arg="${k}" style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:13.5px;${t===k?'background:var(--accent);color:#fff;box-shadow:var(--edge)':'background:var(--surface2);color:var(--muted)'}">${iconSVG(ic,15)} ${l}</button>`;
   return `<div style="max-width:920px;margin:0 auto">
-    <div style="display:flex;gap:8px;margin-bottom:16px">${seg2('me','chart','My progress')}${seg2('parent','users','Parent zone')}</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">${seg2('me','chart','My page')}${seg2('parent','users','Parent zone')}</div>
     ${t==='parent'?viewParent():viewProgress()}</div>`; }
 // A snapshot of everything a speller explores beyond core spelling — used by both the
 // kid Progress screen and the Parent dashboard so the surfaces (Journeys,
@@ -185,60 +185,15 @@ function metricsCard(c){
     <div style="display:flex;gap:2px;margin-top:4px">${ticks}</div>
     <div style="font-size:11.5px;color:var(--muted);font-weight:650;margin-top:8px">${sel==='prac'?'Practice time counts word practice only — Today’s ten, the swipe cards, lessons, lists and revisions. The clock stops in the games and everywhere else.':(sel==='app'?'Every minute spent anywhere in Bizzing Bee, counted only while the app is on screen.':'Every word you spell right, wherever you spell it.')}</div>
   </div>`; }
-/* KUDOS (road to 4.5, P3.30): what this child has been sent, and the fixed lines they may send each sibling (one a
-   day each). The words are KUDOS's (app3.js); nothing here takes typing. */
-function kudosToday(k,from){ const d=todayKey(); return ((k&&k.kudos)||[]).some(x=>x&&x.f===from&&dayKeyOf(x.t)===d); }
-function dayKeyOf(t){ const x=new Date(t); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
-function kudosGive(k,from,m){ (k.kudos=k.kudos||[]).push({f:from,m,t:Date.now()}); if(k.kudos.length>12) k.kudos.splice(0,k.kudos.length-12); }
-function kudosOpts(act,i){ return `<div class="sb-kudos-opts">${KUDOS.map((m,j)=>`<button class="sb-kudos-b" data-act="${act}" data-arg="${i}|${j}">${esc(m)}</button>`).join('')}</div>`; }
-function kudosCard(c){ const me=state.children.indexOf(c);
-  const sibs=state.children.map((k,i)=>({k,i})).filter(x=>x.i!==me&&!x.k.sample);
-  const got=((c.kudos)||[]).filter(k=>k&&KUDOS[k.m]).sort((a,b)=>b.t-a.t).slice(0,5);   /* newest first */
-  /* nothing sent and nobody to cheer on (a one-child family): no card, rather than an empty one at the top of My page */
-  if(!got.length && !sibs.length) return '';
-  const recv=got.length?`<ul class="sb-kudos-list">${got.map(k=>`<li>${iconSVG('heart',15,2.4)}<span><b>${esc(k.f||'A grown-up')}</b>: “${esc(KUDOS[k.m])}”</span><i>${esc(fmtAgo(k.t))}</i></li>`).join('')}</ul>`
-    :`<p class="bz-row-s" style="margin:0">Nothing yet. When someone at home sends you kudos, it lands here.</p>`;
-  const send=sibs.map(({k,i})=>`<div class="sb-kudos-send"><span class="sb-cs">Cheer on ${esc(k.name||'Speller')}</span>${kudosToday(k,c.name||'')
-    ?`<p class="bz-row-s" style="margin:6px 0 0">${iconSVG('check',12,2.6)} You sent ${esc(k.name||'them')} kudos today.</p>`:kudosOpts('kudosSend',i)}</div>`).join('');
-  return `<section class="sb-card sb-kudos" data-kudos style="margin-bottom:14px"><h3>${iconSVG('heart',17,2.4)} Kudos</h3>${recv}${send}</section>`; }
-/* the Parent Zone's sender: one fixed line to any child in the household */
-function kudosParent(){ const K=state.children.filter(k=>!k.sample); if(!K.length) return '';
-  return `<div class="sb-card sb-kudos" data-kudos-parent style="margin-bottom:16px"><h3>${iconSVG('heart',17,2.4)} Send a kind word</h3>
-    <p class="bz-row-s" style="margin:0 0 4px">It lands on their My page. The words are set, so nothing typed reaches a child.</p>
-    ${K.map(k=>{ const i=state.children.indexOf(k); return `<details class="sb-kudos-send"><summary class="sb-cs" style="cursor:pointer;min-height:44px;display:flex;align-items:center">To ${esc(k.name||'Speller')}<span aria-hidden="true" style="margin-left:auto;font-size:13px">▾</span></summary>${kudosOpts('kudosGrown',i)}</details>`; }).join('')}</div>`; }
 /* a child's page never says how long the road is ("0 of 102 stops" — tests/no-big-totals.cjs): what is walked, or that the
    walk has just begun (review, 19 Dec 2026). The report card behind the PIN keeps the totals. */
 function stopsWalked(n){ return n ? (n===1 ? '1 stop walked' : fmtN(n)+' stops walked') : 'just setting off'; }
 function viewProgress(){
   const c=active();
-  /* the kudos on My page are seen once it has drawn: Home's chip goes quiet (P3.30) */
-  if(kudosNew(c).length) setTimeout(()=>{ try{ if(state.nav==='progress'&&state.progTab!=='parent'){ c.kudosSeen=Date.now(); save(); } }catch(e){} },0);
   const bb=beeBand(c);
-  const stats=[{v:goodDaysThisWeek(c),k:'Good days this week'}]   /* words mastered is in the rank block above */
-    .map(s=>`<div style="background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px"><div style="font-family:var(--display);font-weight:800;font-size:24px;color:var(--accent)">${s.v}</div><div style="font-size:12px;color:var(--muted);font-weight:700">${s.k}</div></div>`).join('');
-  /* Progress opens on the one ladder rather than computing a number of its own.
-     Rank (effort, never falls) · Word difficulty (the dial) · the Atlas tier. */
-  const rankBlock=(()=>{ const r=rankOf(c); const bnd=beeBand(c);
-    const nx=(typeof window.SB_TRAIL_NEXT==='function')?SB_TRAIL_NEXT():null;
-    const cell=(v,l,sub)=>`<span style="flex:1;min-width:104px"><span style="display:block;font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:800;font-size:21px;line-height:1.1">${v}</span>
-      <span style="display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:3px">${l}</span>
-      ${sub?`<span style="display:block;font-size:12px;color:var(--muted);font-weight:650;margin-top:2px">${sub}</span>`:''}</span>`;
-    return `<div class="sb-card" style="margin-bottom:14px">
-      <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap">
-        <span style="width:60px;height:64px;flex-shrink:0;display:grid;place-items:center;border-radius:14px;background:var(--surface2)">${rankArt(r.form)}</span>
-        <span style="min-width:0;flex:1 1 180px">
-          <span class="sb-cs">Your level</span>
-          <span style="display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1.12">Level ${r.level} · ${esc(r.name)}</span>
-          <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">Words spelled right move it, and nothing else — it only ever climbs.</span>
-        </span>
-        <button data-act="setNav" data-arg="evolution" class="sb-cl" style="align-self:flex-start">the ladder →</button>
-      </div>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)">
-        ${cell(bnd.calibrating?'—':bnd.band+' of 6', 'Word difficulty', bnd.calibrating?'<button data-act="startLevelTest" class="sb-cl" style="margin-top:2px">find it in 3 minutes →</button>':esc(bnd.tier))}
-        ${cell(nx?('Tier '+nx.lap):'—', 'Word Atlas', nx?stopsWalked(nx.done):'not started')}
-        ${cell(fmtN(journeyMastered(c)), 'Words mastered', 'across every list')}
-      </div>
-    </div>`; })();
+  /* what she has done with words: mastered, waiting to be revised, and how the last ones went (they stood on the "Your level" page) */
+  const stats=[[fmtN(masteredCount()),'words mastered'],[fmtN((c.missed||[]).length),(c.missed||[]).length===1?'word to revise':'words to revise'],[bb.acc?bb.acc+'%':'','right lately']].filter(([v])=>v)
+    .map(([v,l])=>`<div class="mp-stat"><b>${v}</b><span class="sb-cs">${l}</span></div>`).join('');
   // ---- real per-list heatmap: dropdown over activated lists, plus All ----
   const S=state; const hKeys=activatedListKeys(); const hSel=(S.progHeatKey&&(S.progHeatKey==='all'||hKeys.includes(S.progHeatKey)))?S.progHeatKey:'all';
   const hLabel=(k)=> k==='journey'?'Bizzing Bee Journey':listLabel(k).split(' · ')[0];
@@ -266,10 +221,11 @@ function viewProgress(){
   }
   const legend=[['var(--good)','Mastered'],['var(--bad)','Needs work'],['var(--surface2)','Not yet mastered']].map(([cc,l])=>`<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600"><span style="width:12px;height:12px;border-radius:6px;background:${cc}"></span>${l}</span>`).join('');
   return `<div style="animation:sb-rise .35s ease both">
-    ${pageHead('Progress','where you stand')}
-    ${meCardHTML(c)}
-    ${kudosCard(c)}
-    ${rankBlock}
+    ${pageHead('My page','your bee, your medals and your words')}
+    ${meCardHTML(c,1)}
+    ${SB_ME.bee(c)}
+    <section class="sb-card mp-words"><div class="mp-stats">${stats}</div><button class="mp-btn" data-act="openCoachDesk">What to fix next</button></section>
+    ${SB_ME.medals()}
     ${(()=>{ /* The Word Atlas, in its own words */
       const nx=(typeof window.SB_TRAIL_NEXT==='function')?SB_TRAIL_NEXT():null;
       if(!nx) return '';
@@ -293,15 +249,15 @@ function viewProgress(){
           <span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.15;margin-top:2px;overflow-wrap:anywhere">${esc(L[1].L.label)}</span>
           <span style="display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-top:2px">${L[1].n===1?'1 word':fmtN(L[1].n)+' words'} tested</span></span>
         <button data-act="openMyLists" data-arg="${escA(L[0])}" style="min-height:44px;padding:10px 16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap">Open the list →</button></div>`; })()}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px">${stats}</div>
     ${(()=>{ const row=SB_BAND.NAME.slice(1).map((label,i)=>{ const on=bb.band===i+1&&!bb.calibrating;
         return `<div style="flex:1;min-width:96px;text-align:center;padding:10px 6px;border-radius:12px;${on?'background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--accent)':'background:var(--surface);opacity:.75'}">
           <div style="font-family:var(--display);font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:var(--muted)">Step ${i+1}</div>
           <div style="font-size:12px;font-weight:800;line-height:1.15;margin-top:3px;${on?'color:var(--accent)':''}">${label}</div></div>`; }).join('');
       return `<div class="sb-card" style="margin-bottom:18px">
-        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px"><span style="font-family:var(--display);font-weight:800;font-size:15px">Your word difficulty</span><span style="font-size:12px;color:var(--muted);font-weight:650">${bb.calibrating?'calibrating — appears after ~30 graded words':('Step '+bb.band+' of 6 · '+bb.tier+(bb.n>=2?(' · '+bb.acc+'% right on these words'):''))}</span></div>
-        <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">One skill measure across everything — practice, games and tests all feed it. It climbs the moment you prove a harder step (80%+ right) and never falls from one bad game — only a sustained slide moves it down. Your games and daily tip follow it automatically.</p>
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px"><span style="font-family:var(--display);font-weight:800;font-size:15px">Your word difficulty</span><span style="font-size:12px;color:var(--muted);font-weight:650">${bb.calibrating?'still finding yours':('Step '+bb.band+' of 6 · '+bb.tier+(bb.n>=2?(' · '+bb.acc+'% right on these words'):''))}</span></div>
+        <p class="sb-cs" style="margin:0 0 12px">This is not a level. It is the dial that picks your words. It climbs when you spell most of a harder step right, and it eases off when the words get too hard. That is a good thing.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${row}</div>
+        ${bb.calibrating?'<button class="mp-btn" data-act="startLevelTest">Find yours in 3 minutes</button>':''}
       </div>`; })()}
     <div style="margin-bottom:18px">${goodDaysCard()}</div>
     ${metricsCard(c)}
@@ -415,7 +371,6 @@ function viewParent(){
   return `<div style="animation:sb-rise .35s ease both">
     ${pageHead('Parent dashboard','',`Track ${esc(active().name||'your speller')}, manage spellers and print a weekly report.`,parentBtns)}
     ${oneThing}
-    ${kudosParent()}
     <div class="sb-card" data-pz-teach style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <span style="width:42px;height:42px;border-radius:12px;background:var(--chip);color:var(--accent);display:grid;place-items:center;flex-shrink:0">${iconSVG('users',22)}</span>
       <span style="flex:1 1 220px;min-width:0"><span style="display:block;font-family:var(--display);font-weight:800;font-size:15px">Teacher's Corner</span><span style="display:block;font-size:12.5px;color:var(--muted);line-height:1.45">Set homework for the spellers on this device — practice word lists, Atlas stops and chapters — and print the answer keys.</span></span>
@@ -618,14 +573,6 @@ function cloudCard(){
 
 /* the actions of these screens: they replace app3's stubs (SCR_ACTS.scrGrown) */
 Object.assign(app, {
-  /* KUDOS (P3.30): a child to a sibling — one fixed line, one a day each; never to themselves */
-  kudosSend:(arg)=>{ const [i,m]=String(arg||'').split('|').map(Number), from=active(), to=state.children[i];
-    if(!to||to===from||to.sample||!KUDOS[m]||kudosToday(to,from.name||'')) return;
-    kudosGive(to,from.name||'',m); save(); sfx('correct'); flash('Kudos sent to '+(to.name||'them')+'.'); render(); },
-  /* …and a grown-up's, from the Parent Zone only (it is drawn behind the PIN) */
-  kudosGrown:(arg)=>{ if(!(state.nav==='progress'&&state.progTab==='parent')) return;
-    const [i,m]=String(arg||'').split('|').map(Number), to=state.children[i]; if(!to||!KUDOS[m]) return;
-    kudosGive(to,'',m); save(); sfx('correct'); flash('Sent to '+(to.name||'them')+'.'); render(); },
   progTab:(k)=>{ if(k==='parent'){ pinGate(()=>set({progTab:'parent'}),'Parent zone'); return; } set({progTab:'me'}); },
   closeTiers:()=>set({showTiers:false, showPaywall:false, tierUpsell:null}),
   chooseTier:(id)=>{ const c=active(); if(!window.SB_TIERS||!SB_TIERS[id]) return; SB_ENT.setTier(c,id); try{ state.premium=SB_ENT.isPaid(); }catch(e){} save(); try{ sfx(id==='free'?'tick':'win'); }catch(e){} if(id!=='free') burstConfetti(80); flash(id==='free'?'Switched to Free':('You’re on '+SB_TIERS[id].name+' 🎉')); render(); },

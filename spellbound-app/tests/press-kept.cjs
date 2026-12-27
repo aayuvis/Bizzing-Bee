@@ -20,13 +20,15 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   await ctx.addInitScript((k) => { try { if (localStorage.getItem('t_seed')) return; localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] })); localStorage.setItem('t_seed', '1'); } catch (e) {} }, KID);
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); await pg.goto('file://' + ROOT + '/index.html'); await booted(pg);
   await until(pg, () => !!document.querySelector('.sbs-tab'), null, 20000);
-  const SOFT = ['buzz', 'daily', 'kudos', 'scrTools', 'races', 'swipe', 'atlas', 'teacher'];
+  /* small files with nothing to wait for: they land while the finger is down. The list once began with 'buzz' and 'kudos', names boot-lazy no
+     longer knew: need() calls back at once for those and redraws nothing, so check 1 passed with no file landing (26 Dec 2026). A name it does not know throws. */
+  const SOFT = ['etymSrc', 'avatarArt', 'scrTools', 'adv', 'scrTeach', 'scrHw', 'circuitCases'];
   const tab = (t) => pg.locator('.sbs-tab[data-arg="' + t + '"]:visible').first();
   /* the mouse goes down on a tab; `S.e` is the very button, S.gone() says it was replaced */
   const down = async (t) => { const r = await tab(t).boundingBox(); await pg.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await pg.mouse.down();
     await pg.evaluate(() => { window.__e = [...document.querySelectorAll('.sbs-tab')].filter((e) => e.offsetParent); window.__gone = () => !window.__e[0].isConnected; }); };
   /* a file nobody waits for lands, and what it draws is new (a redraw with nothing new is skipped: scroll-steady) */
-  const land = () => pg.evaluate((L) => { const g = L.find((x) => !SB_LAZY.ready(x)); if (!g) return ''; active().name = 'A' + (window.__n = (window.__n || 0) + 1); window.__in = 0; SB_LAZY.need(g, () => { window.__in = 1; }); return g; }, SOFT);
+  const land = () => pg.evaluate((L) => { const odd = L.find((x) => !SB_LAZY.reg[x]); if (odd) throw new Error('boot-lazy has no file ' + odd); const g = L.find((x) => !SB_LAZY.ready(x)); if (!g) return ''; active().name = 'A' + (window.__n = (window.__n || 0) + 1); window.__in = 0; SB_LAZY.need(g, () => { window.__in = 1; }); return g; }, SOFT);
   const gone = () => pg.evaluate(() => window.__gone());
 
   await pg.waitForTimeout(600); await down('me'); const g1 = await land(); const in1 = await until(pg, () => window.__in === 1, null, 15000); await pg.waitForTimeout(350); const kept = !(await gone());

@@ -1,5 +1,5 @@
 /* One page for looks (25 Dec 2026, owner: "merge shop and avatar page"): the old Hive's Avatars and Worlds doors open the
-   Shop's tabs, the Medals page has no section bar, and the bee moved to the Bee Band page. And the Ultra pill is behind the paywall — advModeOn used to
+   Shop's tabs, the Medals page has no section bar, and the bee is on My page (26 Dec 2026). And the Ultra pill is behind the paywall — advModeOn used to
    grant the Advanced Pack to any free child at journey level 12 or Bee Band 7, which
    advanced.js's own comment says readiness must never do.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/hive-nav.cjs */
@@ -20,22 +20,20 @@ const child = (over) => Object.assign({ name:'T', avatar:'bee', coins:5000, pow:
     await pg.evaluate(c => { state.children=[c]; state.activeIdx=0; state.screen='app'; state.premium=false; state.devUnlock=false; }, child());
 
     // --- no section bar above the Hive, on any of its screens ---
-    for (const [act, want] of [['openCollection','collection'], ['openEvo','evolution'], ['openShop','shop']]) {
+    for (const [act, want] of [['openCollection','collection'], ['openShop','shop']]) {
       await pg.evaluate(a => app[a](), act); await pg.waitForTimeout(500);
       const r = await pg.evaluate(() => ({ nav: state.nav, tab: state.shopTab,
-        segs: ['openCollection','openEvo','openShop'].filter(a => document.querySelector('[data-act="'+a+'"]')).length,
+        segs: ['openCollection','openShop'].filter(a => document.querySelector('[data-act="'+a+'"]')).length,
         ow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2 }));
       if (r.nav !== want) errs.push(vp.n + ' ' + act + ' -> nav=' + r.nav);
       if (r.ow) errs.push(vp.n + ' H-OVERFLOW on ' + want);
 
     }
-    // --- "Your bee" is gone from the Hive and lives on the Bee Band page ---
+    // --- the bee is on My page, and nowhere in the Hive (it had a page of its own until 26 Dec 2026: tests/my-page.cjs) ---
     await pg.evaluate(() => { state.collTab='badges'; app.openCollection(); }); await pg.waitForTimeout(400);
-    if (await pg.evaluate(() => !!document.querySelector('[data-act="openEvo"]')))
-      errs.push(vp.n + ' the Hive still links to Your bee');
-    await pg.evaluate(() => app.setNav('beeband')); await pg.waitForTimeout(600);
-    if (!await pg.evaluate(() => !!document.querySelector('[data-act="openEvo"]')))
-      errs.push(vp.n + ' the Bee Band page does not reach Your bee');
+    if (await pg.evaluate(() => state.nav !== 'collection' || !!document.querySelector('[data-bee],#sb-evorail')))
+      errs.push(vp.n + ' the Hive draws the bee');
+    await pg.evaluate(() => app.setNav('progress')); await pg.waitForFunction(() => document.querySelector('[data-bee] #sb-evorail'), null, { timeout: 15000 }).catch(() => errs.push(vp.n + ' My page does not draw the bee'));
 
     // --- Worlds tab is tiled, locked worlds greyed, price under the tile ---
     await pg.evaluate(() => { state.collTab='avatars'; app.openCollection(); }); await pg.waitForTimeout(400);
@@ -78,6 +76,6 @@ const child = (over) => Object.assign({ name:'T', avatar:'bee', coins:5000, pow:
     await pg.close();
   }
   await b.close();
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — one Hive page, tiled Worlds with greyed locks and prices below, bee on the band page, the Advanced Pack never given for a level');
+  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — one Hive page, tiled Worlds with greyed locks and prices below, the bee on My page, the Advanced Pack never given for a level');
   process.exit(errs.length ? 1 : 0);
 })();

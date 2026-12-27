@@ -142,9 +142,9 @@ function beeEmpty(mood,text){ return `<div style="display:flex;align-items:cente
 /* YOUR CARD (road to 4.5, P3.17): the child's avatar in the frame they wear, their name on their plate, the background
    they chose behind it, and their one level — the Shop's Extras tab (so a look is seen before and after it is bought)
    and the top of My page. Every look comes through shopWorn (app3.js), so only what the child OWNS ever shows. */
-function meCardHTML(c){ c=c||active();
+function meCardHTML(c,bare){ c=c||active();   /* bare: without the level (My page says it once, on the bee) */
   return `<div class="bz-mecard"><span class="bz-mecard-av${cardBg(c)}" aria-hidden="true">${framed(avatarSVG(c.avatar||'bizzy',72),c,80)}</span>
-    <span class="bz-mecard-t"><span class="sb-cs">Your card</span><b class="bz-mecard-n">${plated(esc(c.name||'Speller'),c)}</b><span class="bz-mecard-l">${esc(oneLevel(c).label)}</span></span></div>`; }
+    <span class="bz-mecard-t"><span class="sb-cs">Your card</span><b class="bz-mecard-n">${plated(esc(c.name||'Speller'),c)}</b>${bare?'':`<span class="bz-mecard-l">${esc(oneLevel(c).label)}</span>`}</span></div>`; }
 const VOC_SET  = 50;
 function vocLevel(deck,c){ const v=vocProg(c); return (v&&v.lv[deck])||0; }
 function vocWordsByKeys(keys){ const db=wordDB();

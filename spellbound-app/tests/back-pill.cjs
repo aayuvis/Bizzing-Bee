@@ -27,7 +27,7 @@ const root = require('path').resolve(__dirname, '..');
     /* Play left this list on 13 Oct 2026: it is a TAB ROOT, which wears the tab-root head and no pill (below) */
     const screens = [['openCollection','hive'],['openTrail','atlas'],
       ['openCoachDesk','coach'],['setNav','progress','progress'],['openFinder','finder'],
-      ['openTraps','traps'],['openEvo','yourbee'],['openBuilder','builder']];
+      ['openTraps','traps'],['openBuilder','builder']];
     for (const sc of screens) {
       const [act, name, arg] = sc.length===3 ? [sc[0],sc[2],sc[1]] : [sc[0],sc[1],undefined];
       try { await pg.evaluate(([a,g]) => app[a] && app[a](g), [act, arg]); } catch(e){}

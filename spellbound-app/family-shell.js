@@ -118,12 +118,12 @@
   }
 
   /* ------------------------------------------------------------------ 2. THE HASH */
-  var NAV_ROUTE = { explore: 'library', games: 'play', collection: 'hive', beeband: 'level' };
-  var ROUTE_NAV = { library: 'explore', play: 'games', hive: 'collection', level: 'beeband' };
+  var NAV_ROUTE = { explore: 'library', games: 'play', collection: 'hive' };
+  var ROUTE_NAV = { library: 'explore', play: 'games', hive: 'collection' };
   /* Screens that draw correctly from nothing but their nav. Anything else needs live
      sub-state (a running drill, an open book) and is restored to its parent screen. */
   var RESTORABLE = { shop: 1, help: 1, home: 1, concepts: 1, explore: 1, themes: 1, figurative: 1, vocab: 1,
-    ipatrain: 1, typing: 1, builder: 1, beeband: 1, coachdesk: 1, traps: 1, revisions: 1, evolution: 1,
+    ipatrain: 1, typing: 1, builder: 1, coachdesk: 1, traps: 1, revisions: 1,
     collection: 1, finder: 1, games: 1, journeys: 1, adv: 1, progress: 1, daily: 1 };
   /* screens with a gated opener — an address goes through it: the trainTools plan lock
      (gateFeature) and the Advanced Pack's sales page, which asks for the PIN first (T3) */
@@ -271,7 +271,8 @@
     if (head === 'grownups') { app.setNav('parent'); return; }
     /* the Mock Bee's lobby (games spec §4.1): #/mockbee, or #/mockbee/champ · /family for a mode */
     if (head === 'mockbee') { app.mbOpen(p[1]); return; }
-    if (head === 'progress') { state.progTab = 'me'; app.setNav('progress'); return; }
+    /* My page. #/level and #/evolution were pages of their own until 26 Dec 2026: the bee and the level are its first card */
+    if (head === 'progress' || head === 'level' || head === 'beeband' || head === 'evolution') { state.progTab = 'me'; app.setNav('progress'); return; }
     /* the Word Gym page's addresses: its lists are My lists since 25 Dec 2026 (#/practice/drill is a drill left behind, and goes there too) */
     if (head === 'practice' || head === 'quest') { app.openMyLists(); return; }
     /* #/gym is the Spelling Gym hub on the Play tab (games spec §4.2), and #/gym/<mode> one of its

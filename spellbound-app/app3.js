@@ -213,7 +213,7 @@ function wordsIn(){ try{ return !window.SB_LAZY||SB_LAZY.ready('words1'); }catch
      scrStub(g, k)      app[k] until its file lands: loads the group, then runs the real action with the same arguments */
 /* the screens whose view lives in a lazy file, by nav: viewApp's guard holds each until its group is in. A new lazy
    screen adds its nav here, with its file's group. */
-const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', train:'scrGym', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', beeband:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', evolution:'scrMe', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
+const SCR_NAV = { simple:'scrSimple', walk:'scrWalk', swipe:'scrSwipe', mylists:'scrLists', concepts:'scrLib', train:'scrGym', themes:'scrLib', figurative:'scrLib', vocab:'scrLib', ipatrain:'scrLib', firstword:'scrGym', typing:'scrLib', builder:'scrLib', leveltest:'scrGym', coachdesk:'scrGym', traps:'scrGym', revisions:'scrGym', collection:'scrMe', shop:'scrMe', help:'scrMe', finder:'scrFinder', games:'scrGames', daily:'scrGames', gym:'scrGames', progress:'scrGrown', parent:'scrGrown', journeys:'scrLib', debug:'scrTools', voicetest:'scrTools', evofeedback:'scrTools', teacher:'scrTeach', homework:'scrHw' };
 const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGames:'scrGames', scrMe:'scrMe', scrTools:'scrTools', scrTeach:'scrTeach', scrHw:'scrHw', scrSimple:'scrSimple', scrWalk:'scrWalk', scrLists:'scrLists', scrSwipe:'scrSwipe', scrSimCoach:'scrSimCoach' };
 /* the app's five tabs (app3-simple.js), read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
@@ -481,14 +481,6 @@ function etymSource(w){ const F=window.SB_ETYM_SRC;
   return r&&F.name?{ name:F.name, entry:F.base+r[0], from:r[1]||'' }:null; }
 function etymSrcHTML(w){ const s=etymSource(w); if(!s) return '';
   return `<div class="sb-etym-src" data-etym-src><b>Source</b> ${esc(s.name)}${s.from?' · '+esc(s.from):''} <span>${esc(s.entry.replace(/^https?:\/\/(www\.)?/,''))}</span></div>`; }
-/* KUDOS (road to 4.5, P3.30 — family and social). A sibling, or a grown-up behind the PIN, sends a child ONE of these
-   fixed kind lines. Nothing is typed, so no child writes free text and a kudos can never say anything but these (the
-   family's child-data rule). Kept on the child who receives it as {f: the sender's first name, or '' for a grown-up,
-   m: the line's index, t} — the newest twelve; never uploaded (supabase-sync's PROGRESS_KEYS allow-list does not
-   carry it). A child sends each sibling at most one a day. Home shows a quiet chip while one is unseen; My page holds
-   them (app3-grownups.js kudosCard), the Parent Zone sends them. Guard: tests/kudos.cjs. */
-const KUDOS=['Great spelling today!','You worked really hard.','Proud of you for not giving up.','That was a tricky word. Well done!','Keep going, you are doing great.','Thanks for practising with me.'];
-function kudosNew(c){ const s=(c&&c.kudosSeen)||0; return ((c&&c.kudos)||[]).filter(k=>k&&k.t>s&&KUDOS[k.m]); }
 const milestone = () => { const c=active(); let m=c.milestone; if((!m||!m.date) && state.coachDate) m={label:(m&&m.label)||'the bee', date:state.coachDate};
   if(!m||!m.date) return null; const d=Math.ceil((new Date(m.date+'T00:00:00') - new Date())/86400000);
   return d>=0?{ days:d, label:m.label||'the bee', date:m.date }:null; };
@@ -2781,8 +2773,6 @@ const app = {
     const words=(ch.words||[]).filter(x=>x&&x.w).map(x=>({w:x.w,d:x.def||'',s:x.ex||'',p:x.say||'',o:'',r:x.hook||''}));
     if(!words.length){ flash('No words in this chapter yet'); return; }
     state.sessionWords=words; state.sessionLabel=conceptShort(ch.title); state.gi=0; state.conceptSel=null; app.startTrain(); },
-   
-  /* Home's kudos chip: My page, where the kudos are (P3.30) */
 
   noop:()=>{},   // click-eater for dialog panels (delegation-safe alternative to stopPropagation)
 
@@ -2868,7 +2858,6 @@ const app = {
 
   openTraps:()=>{ try{ loadConcepts(); }catch(e){} set({nav:'traps', screen:'app', trapSel:null, conceptSel:null}); },
   openWorlds:()=>app.openShop('worlds'),
-  openEvo:()=>set({nav:'evolution', screen:'app'}),
   openMedals:()=>{ state.collTab='badges'; set({nav:'collection', screen:'app'}); },
   openHelp:()=>set({nav:'help', screen:'app', conceptSel:null}),
   openCollection:()=>{ const t=state.collTab; if(t==='avatars'||t==='worlds'){ state.collTab='badges'; return app.openShop(t); } set({nav:'collection', screen:'app'}); },
@@ -3255,10 +3244,10 @@ const SCR_ACTS = {
     'startLevelTest coachTipNext coachTrap openMetrics trapPick trapBack mastRecheck practiceRevisions revTab ' +
     'reviseHistoryAgain reviseComplete',
   scrShared: 'exitGame gSubmit gKey gReveal gSaySlow gMissGo vocSelectList vocDeck wqStart reviseOne',
-  scrMe: 'printAvCards collTab buyFrame wearFrame buyWorld shopTab buyItem wearItem hivePost',
+  scrMe: 'printAvCards collTab buyFrame wearFrame buyWorld shopTab buyItem wearItem mpHow hivePost',
   scrGames: 'gReplay beatStart magicBoard magicPick magicSubmit magicNext magicKey magicHear magicNew magicCell ' +
     'duelEnter duelKey duelType duelSay duelP2 duelBegin duelName playCard arcadeMenu',
-  scrGrown: 'kudosSend kudosGrown metricPick progHeatPick progHeat bkAskErase bkDownload bkEraseGo certPng cloudPush ' +
+  scrGrown: 'metricPick progHeatPick progHeat bkAskErase bkDownload bkEraseGo certPng cloudPush ' +
     'cloudNeed cloudRestore openCloud clearReports copyReports parentLogToggle reviseMisses moreTips ' +
     'printReport askDelSpeller delSpeller progTab buyAddon closeTiers chooseTier doSignIn doSignUp authPw ' +
     'authEmail authName closeAuth cloudAgree cloudAdd cloudOff closeCloud',
@@ -4648,12 +4637,10 @@ function viewApp(){
   else if(S.nav==='typing') content=viewTyping();
   else if(S.nav==='builder') content=viewBuilder();
   else if(S.nav==='leveltest') content=viewLevelTest();
-  else if(S.nav==='beeband') content=viewBeeBand();
   else if(S.nav==='coachdesk') content=viewCoachDesk();
   else if(S.nav==='traps') content=viewTraps();
   else if(S.nav==='reader') content=(window.SB_READER?SB_READER.view():'<div class="sb-cn">The reader is loading…</div>');
   else if(S.nav==='revisions') content=viewRevisions();
-  else if(S.nav==='evolution') content=viewEvolution();
   else if(S.nav==='collection') content=viewCollection();
   else if(S.nav==='shop') content=viewShop();
   else if(S.nav==='help') content=viewHelp();
@@ -6885,7 +6872,7 @@ const WORDLESS=new Set(['noop','muteAll','openWallet','closeWallet','pinKey','pi
   'openSettings','closeSettings','setGrownOpen','setSwitchChild','setOpenCollection','pinSetup','devTap','devBannerHide','goHome','celebrateClose',
   'famSwitch','hqClear','openTeacher','openMedals','openHelp','openAvDeck',
   'simpleTab','simpleSwipe','simpleBack','simpleRegion','simpleFind',   /* the five tabs read no word record (tests/simple-layout.cjs draws them without the tier) */
-  'simpleRev','simpleWorld','openShop','openEvo','shopTab','wearAv','buyAvatar','buyWorld','buyItem','wearItem','buyFrame','wearFrame','showAvCard',   /* Me, Review's two pills and the Shop */
+  'simpleRev','simpleWorld','openShop','shopTab','wearAv','buyAvatar','buyWorld','buyItem','wearItem','buyFrame','wearFrame','showAvCard',   /* Me, Review's two pills and the Shop */
   'toggleSound','toggleMusic','toggleReadAloud','setVoiceRate','pickTheme','setOpenShopWorld','setModePref','setTextSize','setAgeMode','toggleSplash','toggleReduceMotion','toggleCalm','toggleContrast','setA11yFont',   /* Settings: a switch tapped on a cold phone stood behind the loader (tests/cold-shell.cjs taps every one with the word file held back) */
   'hivePost']);   /* the Hive Post reads no word record: a tap there never waits on the word tier (Bee Circuit core) */
 let _wordsHeld=null;
@@ -6895,7 +6882,7 @@ function wordsHold(fn){ if(wordsIn()){ fn(); return true; }
   lazyNeed('words1', ()=>{ const f=_wordsHeld; _wordsHeld=null; state.wordsWait=false; try{ f(); }finally{ try{ render(); }catch(e){} } });
   return false; }
 /* navs that read no word record (or ask for their own group, which carries the tier): drawn before it lands */
-const NAV_WORDLESS = { home:1, simple:1, settings:1, collection:1, shop:1, evolution:1, help:1, trail:1, reader:1, analogy:1, anltool:1, anlbee:1, today:1,
+const NAV_WORDLESS = { home:1, simple:1, settings:1, collection:1, shop:1, help:1, trail:1, reader:1, analogy:1, anltool:1, anlbee:1, today:1,
   mockbee:1, lore:1, adv:1, debug:1, voicetest:1, evofeedback:1 };
 function tapAct(act, arg){
   /* the lock asks for the PIN first (setNav('parent') → pinGate): the PIN reads no word, and the report card it opens

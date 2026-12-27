@@ -200,7 +200,7 @@
     scrLists: 'app3-lists.js',     // My lists: a child's own word lists (#/mylists)
     scrSwipe: 'app3-swipe.js',     // the swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
     scrSimCoach: 'app3-simcoach.js',   // the Review tab's Coach: the pill beside Revise
-    scrMe: 'app3-me.js',           // the Collection, the Shop, Evolution, the wallet sheet, Help
+    scrMe: 'app3-me.js',           // the Collection, the Shop, My page's bee and medals, the wallet sheet, Help
     scrTools: 'app3-tools.js',     // the grown-up's testing tools
     /* THE BEE CIRCUIT (circuit/BEE-CIRCUIT.md §3.2): the season's lines, GENERATED from circuit/script.json by
        tools/circuit/build-data.cjs, and its core (state, mail, the Hive Post, the moment card). Fetched at a door
@@ -263,7 +263,7 @@
        comes from the lettered chunks): a child can type the moment its code is in (tests/dictionary.cjs times it) */
     scrFinder: ['scrShared', 'scrLib'],
     scrGym: ['words1', 'wordband', 'scrShared', 'scrGym', 'trail', 'trailCode'],
-    scrGrown: ['words1', 'wordband', 'scrShared', 'tips', 'scrGrown', 'trail', 'trailCode'],
+    scrGrown: ['words1', 'wordband', 'scrShared', 'tips', 'scrMe', 'scrGrown', 'trail', 'trailCode'],   // scrMe: My page's bee and medals (SB_ME)
     scrGames: ['words1', 'wordband', 'scrShared', 'scrGames'],
     scrMe: ['scrShared', 'scrMe'],
     /* the first screen a child sees, so it stands on app3.js alone: nothing it draws is in app3-shared.js (app3-split §4) */

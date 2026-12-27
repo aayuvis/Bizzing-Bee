@@ -20,7 +20,7 @@
    A LEVEL IS ONE STEP (win): Easy → band − 1 · Medium → band · Hard → band + 1 · Champ → band + 2 · Auto → Easy's and Medium's together (Easy's
    alone for a child at 2 who is getting fewer than 60% right).
      8–10   Easy 1 · Medium 2 · Hard 3 · Champ 4      11–13   2 · 3 · 4 · 5      14–18   3 · 4 · 5 · 6
-   WORD DIFFICULTY is the step the child has PROVEN (c.dial, 1–6: 80% right on words of that step — app3.js beeBand; the one the level page, My page
+   WORD DIFFICULTY is the step the child has PROVEN (c.dial, 1–6: 80% right on words of that step — app3.js beeBand; the one My page
    and the grown-ups' reports print, by the names in NAME, which the Library's "How hard" chips carry too). It is what Auto plays: a game that needs a
    level's name asks levelAt, and nextWords' Auto reaches up to it (the step below comes along).
    AND THE TOP TWO ASK FOR A SPELLING (need). Owner, 24 Dec 2026: "Omen is not hard", "there are too many words in champ level". Every word has a KIND:
