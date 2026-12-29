@@ -40,6 +40,23 @@ handlers. App lives in this folder; open `index.html` to run.
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
 
+## The worlds move again, in their own art; the music is heard (29 Dec 2026, stamp 20261229a) — READ FIRST
+Owner: "the backgrounds were awesome earlier and now they dont do anything … no cars racing no dinosaurs … we need to update what the themes do", "we had done beautiful art in the previous worlds …
+please use that … from the archive", and "music is not working too and switching music on and off button as well". The five-tab page is opaque: `.w4-bg` ran behind it, unseen.
+- **`worlds-live.js` (`SB_WLIVE`, lazy, kicked by `sbsGap()`) is the world inside the app**: one layer `#wl` BESIDE #root (a redraw never restarts it), as tall as the title and the open ground under it
+  (`.wl-gap`), on the five tabs only. `.w4-bg` and the countdown now show on the front page and in setup only; `SB_LIVE` is the screen-reader's announcer, not this.
+- **The art is one drawer, `SB_W4_ART` (worlds4.js)**: the opening, the front page and the stage draw the same brachiosaurus, cars, swirl, Fuji, flask, seals, columns. A new piece goes in the drawer, never inline.
+  The painted honeybee is `app-art/hive-bee.webp` here (the .svg only wraps the same picture, and Safari can show such a wrapper blank).
+- **A drawing faces right.** `P.cross({left:1})` sends it left and turns it round (`turned()`); the bee faces left, so it says `back`/`bee`. The first cut ran every raptor and comet backwards.
+- **What a world does**: it moves; a tap, a finger or Enter sets it off (lights out, the pack, the star shower) with its own stinger; 10, 25 and 50 right answers in a day each bring something new, said once by name.
+  A count of what is done, never what is left. A world put on performs.
+- **Sizes come from the ground (`P.u`), never vw/vh; chances from its own generator, never Math.random** (the questions own that one). Flyers and steam keep under the title on its side; `.wl-scrim` stands above the scene
+  there, which is what holds the greeting at 13:1 where the bare scene gives 5.8:1.
+- **A world's tile is a photograph of its stage**: rerun `tools/world-tiles.cjs` when a stage or the drawer changes.
+- **Music had three faults.** (1) Focus was saved on the device when the app closed on the map, and nothing in this layout could clear it: `SB_W4_FOCUS` lives in memory now, and the music does not ask it. (2) It played 22 dB under
+  the voice: `BASE` 1.05, a `vol` per loop, no bass under 65 Hz. (3) Safari opens sound only inside a tap: `wake()` opens the app's ONE engine (`audioCtx()`, app2) on touchend, click and keydown. The switch also lifts a mute or an empty volume.
+- Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`.
+
 ## My page holds the bee, the level and the medals; kudos are gone (26 Dec 2026, stamp 20261226c) — READ FIRST
 Owner, "Go ahead" to: "remove the kudos card and move My bee into My page". A section below that speaks of the Bee Band page, `nav 'beeband'` / `'evolution'`, "Your level", "Your bee", `openEvo`,
 `viewEvolution`, `viewBeeBand`, `KUDOS` or `tests/kudos.cjs` is HISTORY. The code as it was: commit `9a1f3e7a9` (stamp 20261226b).

@@ -3,23 +3,27 @@
    Owner, 29 Dec 2026: "the backgrounds were awesome earlier and now they dont do anything … no cars racing no dinosaurs … we need
    to update what the themes do", and "we had done beautiful art in the previous worlds … please use that". The new layout's page
    was opaque and stood over the moving backdrop. worlds-live.js gives a world its own open ground at the top of the five tabs. Held here, for all eight worlds, light and dusk, phone and desktop:
-     1  the scene is SEEN and it MOVES (two pictures of the open ground, half a second apart, differ), on every tab;
+     1  the scene is SEEN and it MOVES (two pictures of the open ground, half a second apart, differ, and ten pieces or more have a
+        movement of their own: with those off the cars still slid along on wheels that stood still, and it passed), on every tab;
      2  it is behind the page and ends above the first card: nothing of it is over a card or a control;
-     3  the title and the greeting can be read on it, whatever is passing behind them (3:1 and 4.5:1);
+     3  the title and the greeting can be read on it, whatever is passing behind them (4.5:1 and 7:1: at the bare 3 and 4.5 the
+        veil could be taken away unseen, 13:1 to 5.8:1);
      4  it is the earlier worlds' own art (SB_W4_ART): the cars, the dinosaurs, the starry night … and nothing runs backwards;
      5  it fills up as she spells: 10, 25, 50 right answers in a day each bring something new, named once;
      6  a tap, a finger and the Enter key set it off; a world put on shows what it does;
      7  reduced motion: the scene stands still, and is still a scene; scrolled away it is parked;
      8  it is on the five tabs only, the old backdrop does not run under the page, and it never calls Math.random.
-   Proved by breaking: an opaque .sbs; no animation; .wl above #root; no scrim; a drawing gone from the drawer; a raptor turned
+   Proved by breaking: an opaque .sbs; no animation (`.wl *`, race and dino too); .wl above #root; no scrim (spellbound); a drawing gone from the drawer; a raptor turned
    round; steps 10→11; the rest() call out.
-   Run: SB_CHROME=… NODE_PATH=… node tests/worlds-live.cjs */
+   Run: SB_CHROME=… NODE_PATH=… node tests/worlds-live.cjs   (WL_ONLY=race,dino walks those worlds alone: for proving a break, never
+   for the record: it says so and ends red) */
 'use strict';
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const ROOT = process.env.SB_ROOT || process.env.SRC || path.resolve(__dirname, '..');
 let fails = 0; const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const some = (a) => (a.length ? ' — ' + a.slice(0, 5).join(' · ') + (a.length > 5 ? ` … (${a.length})` : '') : '');
 const WORLDS = ['spellbound', 'aurora', 'anime', 'science', 'avatar', 'godly', 'race', 'dino'], TABS = ['today', 'learn', 'review', 'explore', 'me'];
+const ONLY = process.env.WL_ONLY && process.env.WL_ONLY.split(',');
 const kid = (o) => Object.assign({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 'race', coins: 40, tier: 'regional', unlockedThemes: WORLDS.slice(1), lists: { journey: { xp: 130 } }, activeList: 'journey', trail: { lap: 1, done: {}, chk: {}, seen: {}, st: {}, elap: 1, edone: {}, echk: {} }, missed: [], mast: {} }, o || {});
 const seedOf = (w, m, o, top) => JSON.stringify(Object.assign({ theme: w, mode: m, mp: m, tz: 'normal', af: 'std', pin: '1234', activeIdx: 0, children: [kid(Object.assign({ theme: w }, o))] }, top || {}));
 
@@ -39,9 +43,9 @@ const ART = { race: ['CAR#3', 'STAND', 'GANTRY', 'RFLAG#2'], dino: ['BRACHIO', '
   const lum = (r, g, bl) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(bl); };
   const con = (a, c) => (Math.max(a, c) + .05) / (Math.min(a, c) + .05);
 
-  const dead = [], flat = [], over = [], noKid = [], wrong = [], low = [], old = [];
+  const dead = [], flat = [], over = [], noKid = [], wrong = [], low = [], old = [], least = [99, ''];
   const walk = async (vp, looks, half) => { const p = await open(vp, seedOf('race', 'light')); let k = half * 3;
-    for (const w of WORLDS.slice(half * 4, half * 4 + 4)) for (const m of looks) { const tab = TABS[k++ % 5], tag = `${w} ${m} ${tab} ${vp.width}`;
+    for (const w of WORLDS.slice(half * 4, half * 4 + 4)) if (!ONLY || ONLY.includes(w)) for (const m of looks) { const tab = TABS[k++ % 5], tag = `${w} ${m} ${tab} ${vp.width}`;
       await p.evaluate(([w, m, tab]) => { state.theme = w; state.mode = m; active().theme = w; app.simpleTab(tab); }, [w, m, tab]);
       await p.waitForFunction((w) => { const s = document.querySelector('.wl.in'); return s && s.classList.contains('wl-' + w) && !s.classList.contains('go'); }, w, { timeout: 9000 }).catch(() => dead.push(tag + ': no scene'));
       const r = await p.evaluate((art) => { const q = (s) => document.querySelector(s), R = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height, b: r.bottom }; }, g = q('.wl-gap'), L = q('.wl'), root = q('#root');
@@ -51,25 +55,25 @@ const ART = { race: ['CAR#3', 'STAND', 'GANTRY', 'RFLAG#2'], dino: ['BRACHIO', '
         const count = (k) => { if (k === 'BEEFLY') return L.querySelectorAll('img[src*="hive-bee"]').length; if (k === 'PLANET') return [...L.querySelectorAll('.wl-set svg[viewBox="0 0 60 44"]')].length; if (k === 'MED') return L.querySelectorAll('.wl-set .med-ring').length; const s = sig(smp[k] ? smp[k]() : K[k]); return all.filter((x) => x === s).length; };
         const back = [...L.querySelectorAll('.m-x')].filter((e) => { const a = parseFloat(e.style.getPropertyValue('--a')), z = parseFloat(e.style.getPropertyValue('--z')), f = !!e.querySelector('.wl-flip'), bee = !!e.querySelector('img'); return !e.querySelector('.wl-line') && ((z < a) !== bee) !== f; }).length;
         const miss = art.filter((x) => { const [k, n] = x.split('#'); return count(k) < +(n || 1); }); if (/undefined|NaN/.test(L.innerHTML)) miss.push('undefined');
-        return { gap: R(g), stage: R(L), next: next ? R(next) : null, z: +getComputedStyle(L).zIndex, rz: +getComputedStyle(root).zIndex, miss, back, h: R(q('.sbs-h')), tag: q('.sbs-page>.sbs-tag:first-child') ? R(q('.sbs-page>.sbs-tag:first-child')) : null, bg: !!q('.w4-bg,.w4-countdown') }; }, ART[w]);
+        return { gap: R(g), stage: R(L), next: next ? R(next) : null, z: +getComputedStyle(L).zIndex, rz: +getComputedStyle(root).zIndex, miss, back, h: R(q('.sbs-h')), tag: q('.sbs-page>.sbs-tag:first-child') ? R(q('.sbs-page>.sbs-tag:first-child')) : null, bg: !!q('.w4-bg,.w4-countdown'), run: L.getAnimations({ subtree: true }).filter((a) => a.animationName && a.playState === 'running').length }; }, ART[w]);
       const c = (x) => ({ x: Math.max(0, x.x), y: Math.max(0, x.y), width: Math.max(1, x.width), height: Math.max(1, x.height) });
       const a = await px(p, c(r.gap)); await p.waitForTimeout(450); const z = await px(p, c(r.gap)); let diff = 0; const seen = new Set(); for (let i = 0; i < a.length; i += 3) { if (Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]) > 40) diff++; if (i % 30 === 0) seen.add((z[i] >> 3) + ',' + (z[i + 1] >> 3) + ',' + (z[i + 2] >> 3)); }
-      if (diff / (a.length / 3) < .01) dead.push(`${tag} ${(300 * diff / a.length).toFixed(2)}%`); if (seen.size < 40) flat.push(`${tag} ${seen.size} colours`);
+      if (r.run < 10) dead.push(`${tag}: ${r.run} pieces with a movement of their own`); if (diff / (a.length / 3) < .01) dead.push(`${tag} ${(300 * diff / a.length).toFixed(2)}%`); if (seen.size < 40) flat.push(`${tag} ${seen.size} colours`);
       if (!(r.z < r.rz) || (r.next && r.next.y < r.stage.b - 1)) over.push(`${tag} z ${r.z}/${r.rz}, card at ${r.next && Math.round(r.next.y)}, scene to ${Math.round(r.stage.b)}`);
       if (r.miss.length) noKid.push(`${tag} lacks ${r.miss}`); if (r.back) wrong.push(`${tag} ${r.back}`); if (r.bg) old.push(tag);
       /* the title's ground: the words taken off, whatever is passing left in, at two moments */
       r.ink = await p.evaluate(() => getComputedStyle(document.querySelector('.sbs-h')).color); const ink = lum(...r.ink.match(/\d+/g).slice(0, 3).map(Number));
       for (const x of [0, 1]) { if (x) await p.waitForTimeout(700); await p.evaluate(() => { const s = document.createElement('style'); s.id = 'tst'; s.textContent = '.sbs-h,.sbs-tag{visibility:hidden}'; document.head.appendChild(s); });
         const W0 = 200, top = r.tag ? r.tag.y : r.h.y, H0 = Math.ceil(r.h.b - top), X0 = Math.round(r.h.x), d = await px(p, { x: X0, y: Math.round(top), width: W0, height: H0 });   // one picture holds both lines
-        for (const [box, min, nm, w0] of [[r.h, 3, 'title', Math.min(r.h.width, 190)], [r.tag, 4.5, 'greeting', 90]]) { if (!box) continue; const cs = [], y0 = Math.round(box.y - top), y1 = Math.min(H0, y0 + Math.floor(box.height)); for (let y = y0; y < y1; y++) for (let q = 0; q < w0; q++) { const i = 3 * (y * W0 + q); cs.push(con(ink, lum(d[i], d[i + 1], d[i + 2]))); }
-          cs.sort((a, b) => a - b); const at = cs[Math.floor(cs.length * .04)]; if (at < min) low.push(`${tag} ${nm} ${at.toFixed(1)}:1`); }
+        for (const [box, min, nm, w0] of [[r.h, 4.5, 'title', Math.min(r.h.width, 190)], [r.tag, 7, 'greeting', 90]]) { if (!box) continue; const cs = [], y0 = Math.round(box.y - top), y1 = Math.min(H0, y0 + Math.floor(box.height)); for (let y = y0; y < y1; y++) for (let q = 0; q < w0; q++) { const i = 3 * (y * W0 + q); cs.push(con(ink, lum(d[i], d[i + 1], d[i + 2]))); }
+          cs.sort((a, b) => a - b); const at = cs[Math.floor(cs.length * .04)]; if (at / min < least[0]) { least[0] = at / min; least[1] = `${tag} ${nm} ${at.toFixed(1)}:1`; } if (at < min) low.push(`${tag} ${nm} ${at.toFixed(1)}:1`); }
         await p.evaluate(() => document.getElementById('tst').remove()); } }
     await p.context().close(); };
   await Promise.all([0, 1].flatMap((h) => [walk({ width: 390, height: 844 }, ['light', 'dusk'], h), walk({ width: 1180, height: 820 }, ['dusk', 'light'], h)]));
   ok(!dead.length, 'the scene is on the page and it moves, in all eight worlds, light and dusk, phone and desktop, across the five tabs' + some(dead));
   ok(!flat.length, 'and it is a scene, not a plain ground' + some(flat));
   ok(!over.length, 'it is behind the page and ends above the first card' + some(over));
-  ok(!low.length, 'the title and the greeting read on it, whatever is passing behind them' + some(low));
+  ok(!low.length, 'the title and the greeting read on it, whatever is passing behind them (closest: ' + least[1] + ')' + some(low));
   ok(!noKid.length, 'it is the earlier worlds\' own art, every piece of it standing' + some(noKid)); ok(!wrong.length, 'and nothing runs, flies or drifts backwards' + some(wrong));
   ok(!old.length, 'the old backdrop does not run under the opaque page' + some(old));
 
@@ -95,5 +99,6 @@ const ART = { race: ['CAR#3', 'STAND', 'GANTRY', 'RFLAG#2'], dino: ['BRACHIO', '
   for (const [n, top, opt] of [['the Reduce motion switch', { rm: true }, {}], ['the device\'s own setting', {}, { reducedMotion: 'reduce' }]]) { const p = await open({ width: 390, height: 844 }, seedOf('aurora', 'light', null, top), opt); if (top.rm) await p.evaluate(() => { if (!state.a11yMotion) app.toggleReduceMotion(); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => { const s = document.querySelector('.wl'); return { on: !!s, run: s ? s.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length : -1, n: s ? s.querySelectorAll('.wl-i').length : 0 }; }); ok(r.on && !r.run && r.n >= 8, `${n}: the scene stands, nothing moves (${r.run} running, ${r.n} pieces in it)`); await p.context().close(); }
   ok(!errs.length, 'no page errors' + some(errs));
+  if (ONLY) ok(false, 'only ' + ONLY + ' were walked: this is no record');
   await b.close(); console.log(fails ? `\n${fails} FAILED` : '\nevery world is alive'); process.exit(fails ? 1 : 0);
 })();
