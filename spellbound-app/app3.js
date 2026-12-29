@@ -2922,7 +2922,7 @@ const app = {
       save(); render();
     },'Testing tools — grown-ups only'); },
   // Collectible trump card as a full-screen popup over the app.
-  showAvCard:(id,opts)=>{ opts=opts||{}; if(typeof window.SB_AV_CARD_HTML!=='function') return;
+  showAvCard:(id,opts)=>{ opts=opts||{}; if(typeof window.SB_AV_CARD_HTML!=='function'){ if(!opts.late) lazyNeed('avCards',()=>{ if(!document.querySelector('.avc-ov')) app.showAvCard(id,{late:1,unlocked:opts.unlocked}); }); return; }
     const c=active(); const owned=(typeof avOwned==='function')?avOwned(c,id):true; const wearing=c.avatar===id;
     const ov=avOverlay('avc-ov',SB_AVATARS.byId[id]);
     const unlockBanner=opts.unlocked?'<b class="avc-unlock">New card unlocked!</b>':'';
@@ -2939,7 +2939,7 @@ const app = {
     try{ if(opts.unlocked&&typeof burstConfetti==='function') burstConfetti(120); }catch(e){} },
   // Avatar deck: tapping the avatar on Me fans out every card you own as a stack you
   // can flip through (arrows / swipe / keyboard) and wear straight from the card.
-  openAvDeck:(startId)=>{ if(typeof window.SB_AV_CARD_HTML!=='function'||!window.SB_AVATARS){ try{ app.showAvCard(startId); }catch(e){} return; }
+  openAvDeck:(startId,late)=>{ if(typeof window.SB_AV_CARD_HTML!=='function'||!window.SB_AVATARS){ if(!late) lazyNeed('avCards',()=>{ if(!document.querySelector('.avc-ov')) app.openAvDeck(startId,1); }); return; }
     const c=active();
     const ids=SB_AVATARS.list.filter(a=>avOwned(c,a.id)&&typeof SB_AV_CARD==='function'&&SB_AV_CARD(a.id)).map(a=>a.id);
     if(!ids.length){ try{ app.showAvCard(startId||c.avatar); }catch(e){} return; }

@@ -55,7 +55,22 @@ please use that … from the archive", and "music is not working too and switchi
 - **A world's tile is a photograph of its stage**: rerun `tools/world-tiles.cjs` when a stage or the drawer changes.
 - **Music had three faults.** (1) Focus was saved on the device when the app closed on the map, and nothing in this layout could clear it: `SB_W4_FOCUS` lives in memory now, and the music does not ask it. (2) It played 22 dB under
   the voice: `BASE` 1.05, a `vol` per loop, no bass under 65 Hz. (3) Safari opens sound only inside a tap: `wake()` opens the app's ONE engine (`audioCtx()`, app2) on touchend, click and keydown. The switch also lifts a mute or an empty volume.
-- Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`.
+- **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
+  left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
+- Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).
+
+## The pages under Me wear the tabs' look (29 Dec 2026, stamp 20261229a) — READ FIRST
+Owner: "all the pages within me have the old design and have not been updated with the new style and design". My page, Parent zone, Shop, Medals, Hive Post, Settings, Help, Teacher's Corner, setup
+(add child, placement) and their sheets share one skin.
+- **`.mep` is the scope**: `viewSimpleShell` adds it for nav progress, shop, collection, help and teacher; a sheet over the page carries it itself. The CSS is in index.html, on the `--s-*` tokens, so every
+  world and dusk carry through.
+- Classes: `pg-*` shared (title, pills, sheet), `mp-*` My page, `pz-*` Parent zone and PIN, `bz-*` Settings, Shop, medals and wallet, `rc-*` report card, `tc-*` Teacher's Corner, `hp-*` Hive Post (circuit.js),
+  `avc-*` / `avd-*` avatar card and deck, `sb-onb-*` / `sb-pl-*` add child and placement.
+- **The rules**: no border, shadow or hexagon on a card; no serif or mono; nothing under 14px; one `.sbs-go` a screen; a tab is a `.sbs-pill`, dark when chosen; rarity is a dot and a word; Settings has one X.
+  Frames and name plates are exempt: their edge is what a child buys.
+- **A sheet drawn by app3.js gets its world and look from `SB_SIMPLE.skin`** through `skinAttrs()`; never call `sbsCss` or `sbsWorld` from app3.js (app3-split). The Shop's coin pill is `SB_ME.coins`.
+- **A Settings action that reads no word record belongs in `WORDLESS`**, or its tap waits for the word files (the age range did).
+- Guard: `tests/me-look.cjs` (seven breaks in its header). `world-decor` walks the Coach's Desk now, the one page left with decorated cards.
 
 ## My page holds the bee, the level and the medals; kudos are gone (26 Dec 2026, stamp 20261226c) — READ FIRST
 Owner, "Go ahead" to: "remove the kudos card and move My bee into My page". A section below that speaks of the Bee Band page, `nav 'beeband'` / `'evolution'`, "Your level", "Your bee", `openEvo`,

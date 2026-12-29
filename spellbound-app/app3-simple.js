@@ -266,7 +266,7 @@ function sbsMe(c){
     <section class="sbs-stats">${sbsStat(masteredCount(), 'words mastered')}${sbsStat(stops, stops === 1 ? 'stop walked' : 'stops walked')}${sbsStat(c.coins || 0, 'coins')}</section>
     ${others ? `<h2 class="sbs-h2">Switch speller</h2><section class="sbs-list">${others}</section>` : ''}
     <h2 class="sbs-h2">My world</h2>
-    <p class="sbs-tag">${state.a11yMotion ? '' : 'Tap your world at the top of the page to set it off. '}It fills up as you spell: 10, 25 and 50 right answers in a day each bring someone new.</p>
+    <p class="sbs-tag">${state.a11yMotion ? '' : 'Tap your world at the top of the page to set it off. '}It fills up as you spell: 10, 25 and 50 right answers in a day each bring something new.</p>
     <section class="sbs-tiles" data-shelf="worlds">${worlds}</section>
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">

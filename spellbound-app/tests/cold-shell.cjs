@@ -7,7 +7,8 @@
      settings   every control of Me · Sound & music · Look · Comfort, and what each switch and choice changed
      me         every world and thing on Me, Review's two pills
      shop       all four tabs, a frame bought with coins and worn
-   Proved by breaking (each one file in a scratch root): toggleCalm, shopTab, simpleWorld off WORDLESS → each fails by name; WORDLESS
+     avatar     the card behind her own avatar, tapped before its file has come
+   Proved by breaking (each one file in a scratch root): avCards never asked for (no card at all), a card a tap (two); toggleCalm, shopTab, simpleWorld off WORDLESS → each fails by name; WORDLESS
    letting everything through is caught by the last line (Spelling Gym, which reads words, must wait).
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/cold-shell.cjs */
 const { chromium } = require('playwright'), path = require('path'), { until } = require('./lib/wait.cjs'), { serve } = require('./lib/serve.cjs');
@@ -31,6 +32,13 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
       if (r) { bad.push(k); break; } }
     return { n: list.length, bad }; };
   ok(await pg.evaluate(() => !wordsIn()), 'the word file is not in');
+
+  /* ---- the avatar on Me: what its card says left the first load on 29 Dec 2026, so the first tap brings it ---- */
+  await pg.evaluate(() => app.simpleTab('me')); await until(pg, () => !!document.querySelector('.sbs-av[data-act="openAvDeck"]'), null, 15000);
+  const early = await pg.evaluate(() => { const r = SB_LAZY.ready('avCards'), e = () => document.querySelector('.sbs-av[data-act="openAvDeck"]'); e().click(); if (e()) e().click(); return r; });
+  await until(pg, () => !!document.querySelector('.avc-ov .avc-name'), null, 12000); await pg.waitForTimeout(150);
+  const deck = await pg.evaluate(() => { const r = { n: document.querySelectorAll('.avc-ov').length, name: (document.querySelector('.avc-ov .avc-name') || {}).textContent || '' }; document.querySelectorAll('.avc-ov').forEach((e) => e.remove()); return r; });
+  ok(!early && deck.n === 1 && /Panda/.test(deck.name), `her own avatar opens its card at the first tap, before its file is here (in already: ${early}), and one card for two taps (${deck.n}, ${deck.name})`);
 
   /* ---- settings ---- */
   await pg.evaluate(() => app.openSettings()); await until(pg, () => document.querySelectorAll('.bz-set-sec').length === 5, null, 15000);
