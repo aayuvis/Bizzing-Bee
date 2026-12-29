@@ -58,6 +58,9 @@ please use that … from the archive", and "music is not working too and switchi
 - **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
   left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
 - Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).
+- **What a moving page does to a test**: Chromium draws every frame there, so a flick COASTS 0.46 s after the finger lifts, as on a phone; on the still page of before it never did here. A test that waits for a pause
+  asks when the last scroll was (scroll-steady: 22 files land in its pauses now, 2 with the old fixed sleep). A tab's own colour is the last colour of `.sbs`'s background: its top is clear.
+- **The runner takes the node tests three at a time** (`tests/lib/run.cjs`; none reads a clock or writes outside a temp folder); browser tests stay one at a time. The full run had come within 3 minutes of the 2 hours a background job may last.
 
 ## The pages under Me wear the tabs' look (29 Dec 2026, stamp 20261229a) — READ FIRST
 Owner: "all the pages within me have the old design and have not been updated with the new style and design". My page, Parent zone, Shop, Medals, Hive Post, Settings, Help, Teacher's Corner, setup

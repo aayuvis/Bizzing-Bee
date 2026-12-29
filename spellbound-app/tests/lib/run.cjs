@@ -15,6 +15,9 @@
 
    ONE BROWSER AT A TIME. Browser tests share the machine with whatever else is running and
    several of them measure timing; running them in parallel made them flaky, not faster.
+   THE NODE TESTS RUN THREE AT A TIME (29 Dec 2026), all of them before the first browser opens: none of
+   them reads a clock, and none writes outside its own temp folder. A node test that does either must say
+   so here (ALONE). Under --cpu and --repeat, which are for timing, everything stays one at a time.
 
    THE CHECK SUBSET (`--check`) is what a deploy waits on. It must stay under ~5 minutes,
    so it is the guards that protect the trust rules and the first screen: the node data
@@ -171,22 +174,24 @@ function treeState() {
   } catch (e) { return { commit: null, tree: null, dirty: null, why: String((e.stderr && e.stderr.toString()) || e.message).trim().slice(0, 200) }; }
 }
 
-let current = null;
-process.on('SIGINT', () => { try { if (current) process.kill(-current.pid, 'SIGKILL'); } catch (e) {} process.exit(130); });
+/* node tests that may not share the machine, each with its reason */
+const ALONE = {};
+const running = new Set();
+process.on('SIGINT', () => { for (const c of running) try { process.kill(-c.pid, 'SIGKILL'); } catch (e) {} process.exit(130); });
 function runOne(dir, file, env, limit) {
   return new Promise(resolve => {
     const t0 = Date.now();
     // detached = its own process group, so a timeout takes the browser down with the test
     const pre = CPU > 1 ? ['--require', path.join(__dirname, 'throttle.cjs')] : [];
     const child = spawn(process.execPath, [...pre, path.join(dir, file)], { cwd: path.dirname(dir), env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
-    current = child;
+    running.add(child);
     let out = '';
     child.stdout.on('data', d => { out += d; });
     child.stderr.on('data', d => { out += d; });
     let timedOut = false;
     const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid); } catch (e) {} child.kill('SIGKILL'); }, limit * 1000);
     child.on('close', code => {
-      clearTimeout(timer); current = null;
+      clearTimeout(timer); running.delete(child);
       resolve({ code, timedOut, out, secs: (Date.now() - t0) / 1000 });
     });
   });
@@ -232,24 +237,28 @@ function runOne(dir, file, env, limit) {
   const logDir = path.join(HERE, 'build', 'logs');
   fs.mkdirSync(logDir, { recursive: true });
   if (REPEAT > 1) picked = [].concat(...Array.from({ length: REPEAT }, () => picked));
-  console.log(`${CHECK_ONLY ? 'CHECK' : 'FULL'} run: ${picked.length} tests (${picked.filter(f => kinds[f] === 'node').length} node, ${picked.filter(f => kinds[f] === 'browser').length} browser), one at a time` +
+  console.log(`${CHECK_ONLY ? 'CHECK' : 'FULL'} run: ${picked.length} tests (${picked.filter(f => kinds[f] === 'node').length} node, ${picked.filter(f => kinds[f] === 'browser').length} browser), browser tests one at a time` +
     `${ROOT ? ' against ' + ROOT : ''}${CPU > 1 ? ', CPU throttled ' + CPU + 'x' : ''}\nbrowser: ${chrome || '(Playwright default)'}\nlogs: ${logDir}\n`);
   const rows = [];
   const T0 = Date.now();
   const nth = {};
-  for (const f of picked) {
+  const test = async (f, together) => {
     nth[f] = (nth[f] || 0) + 1;
     const log = f.replace(/\.(c?js)$/, REPEAT > 1 ? '.' + nth[f] + '.log' : '.log');
     const limit = +process.env.SB_TEST_TIMEOUT || (TIMEOUT[f] || DEFAULT_TIMEOUT) * Math.max(1, CPU);
-    process.stdout.write(`  ${f.padEnd(30)} ${kinds[f].padEnd(8)}`);
+    const head = `  ${f.padEnd(30)} ${kinds[f].padEnd(8)}`; if (!together) process.stdout.write(head);
     const r = await runOne(dir, f, env, limit);
     fs.writeFileSync(path.join(logDir, log), r.out);
     const res = r.timedOut ? 'TIMEOUT' : r.code === 0 ? 'PASS' : 'FAIL';
     const why = res === 'PASS' ? '' : (r.timedOut ? `over ${limit}s` :
       (r.out.split('\n').filter(l => /FAIL|Error|error|✗|ISSUE|not ok/.test(l))[0] || r.out.trim().split('\n').slice(-1)[0] || '').trim().slice(0, 110));
     rows.push({ f, kind: kinds[f], res, secs: r.secs, why, log });
-    console.log(`${res.padEnd(8)} ${r.secs.toFixed(1).padStart(6)}s ${why}`);
-  }
+    console.log(`${together ? head : ''}${res.padEnd(8)} ${r.secs.toFixed(1).padStart(6)}s ${why}`);
+  };
+  const apart = CPU > 1 || REPEAT > 1, side = picked.filter(f => !apart && kinds[f] === 'node' && !ALONE[f]);
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(3, os.cpus().length - 1)) }, async () => { while (side.length) await test(side.shift(), true); }));
+  for (const f of picked) if (apart || kinds[f] !== 'node' || ALONE[f]) await test(f);
+  rows.sort((a, b) => picked.indexOf(a.f) - picked.indexOf(b.f));
   if (cleanup) cleanup();
 
   const bad = rows.filter(r => r.res !== 'PASS');

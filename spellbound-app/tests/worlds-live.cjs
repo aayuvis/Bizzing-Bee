@@ -18,7 +18,7 @@
    Run: SB_CHROME=… NODE_PATH=… node tests/worlds-live.cjs   (WL_ONLY=race,dino walks those worlds alone: for proving a break, never
    for the record: it says so and ends red) */
 'use strict';
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { linkedProfile } = require('./lib/wait.cjs');
 const ROOT = process.env.SB_ROOT || process.env.SRC || path.resolve(__dirname, '..');
 let fails = 0; const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fails++; };
 const some = (a) => (a.length ? ' — ' + a.slice(0, 5).join(' · ') + (a.length > 5 ? ` … (${a.length})` : '') : '');
@@ -34,8 +34,9 @@ const ART = { race: ['CAR#3', 'STAND', 'GANTRY', 'RFLAG#2'], dino: ['BRACHIO', '
 (async () => {
   const srv = await require('./lib/serve.cjs').serve(ROOT), b = await chromium.launch({ executablePath: process.env.SB_CHROME || undefined });
   const errs = [];
+  const plant = (s) => { if (!localStorage.t) { localStorage.sb_saas_v2 = s; localStorage.t = 1; localStorage.sb_w4_music = '0'; } };
   const open = async (vp, seed, opt) => { const ctx = await b.newContext(Object.assign({ viewport: vp, hasTouch: vp.width < 900 }, opt || {}));
-    await ctx.addInitScript((s) => { if (!localStorage.t) { localStorage.sb_saas_v2 = s; localStorage.t = 1; localStorage.sb_w4_music = '0'; } }, seed);
+    await ctx.addInitScript(plant, seed);
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (c) => { if (/worlds-live/.test(c.text())) errs.push(c.text()); });
     await p.goto(srv.url + 'index.html'); await p.waitForFunction(() => window.SB_WLIVE && document.querySelector('.wl.in'), null, { timeout: 20000 }).catch(() => {}); return p; };
   /* pixels of a clip, as [r,g,b…] read back in the page */
@@ -79,8 +80,11 @@ const ART = { race: ['CAR#3', 'STAND', 'GANTRY', 'RFLAG#2'], dino: ['BRACHIO', '
 
   /* 5. it fills up */
   const act = (n) => ({ activity: n ? [{ kind: 'games', label: 'x', ts: Date.now(), done: n, right: n, coins: 0 }, { kind: 'games', label: 'old', ts: Date.now() - 3 * 864e5, done: 90, right: 90 }] : [] });
-  const got = await Promise.all([0, 9, 10, 24, 25, 50, 400].map(async (n) => { const p = await open({ width: 820, height: 1000 }, seedOf('dino', 'light', act(n))); await p.waitForTimeout(1500); const r = await p.evaluate(() => ({ n: SB_WLIVE.cast.length, say: (document.querySelector('.wl-say') || {}).textContent || '' }));
-    await p.reload(); await p.waitForFunction(() => window.SB_WLIVE && SB_WLIVE.stage); await p.waitForTimeout(1300); r.again = await p.evaluate(() => (document.querySelector('.wl-say') || {}).textContent || ''); await p.context().close(); return r; }));
+  /* each on disk, because each reloads and "not said again" is read back from storage (reload-profiles); two at a time */
+  const day = async (n) => { const { ctx, pg: p } = await linkedProfile(chromium, ROOT, 'sb-wlive-profile-', { viewport: { width: 820, height: 1000 }, hasTouch: true }, async (ctx, pg) => {
+      await ctx.addInitScript(plant, seedOf('dino', 'light', act(n))); pg.on('pageerror', (e) => errs.push(e.message)); }); await p.waitForFunction(() => window.SB_WLIVE && document.querySelector('.wl.in'), null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); const r = await p.evaluate(() => ({ n: SB_WLIVE.cast.length, say: (document.querySelector('.wl-say') || {}).textContent || '' }));
+    await p.reload(); await p.waitForFunction(() => window.SB_WLIVE && SB_WLIVE.stage); await p.waitForTimeout(1300); r.again = await p.evaluate(() => (document.querySelector('.wl-say') || {}).textContent || ''); await ctx.close(); return r; };
+  const got = []; for (const two of [[0, 9], [10, 24], [25, 50], [400]]) got.push(...await Promise.all(two.map(day)));
   ok(got.map((x) => x.n).join() === '0,0,1,1,2,3,3', 'it fills up with what she spelled today: 0, 9, 10, 24, 25, 50, 400 right → ' + got.map((x) => x.n).join(', ') + ' newcomers (yesterday\'s answers do not count)');
   ok(!got[0].say && !got[1].say && /^A second raptor joined in\. 10 right today!$/.test(got[2].say) && /^A second brachiosaur .* 25 /.test(got[4].say) && /^A pterosaur flock .* 50 /.test(got[5].say) && got.every((x) => !x.again), 'the newcomer is named once, and not again on the next visit: ' + JSON.stringify(got.slice(2).map((x) => x.say)));
 
