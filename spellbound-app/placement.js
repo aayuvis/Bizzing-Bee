@@ -134,30 +134,26 @@
   /* the step's card, in app3's onboarding shell: {title, sub, body, next:{label, act, blocked}} */
   function view() {
     var p = pl(), regs = regionsOf(D());
-    if (!p) return { title: 'Where shall we start?', sub: 'Getting your words ready…', body: '<div class="sb-pl-wait" role="status" style="padding:30px 0;text-align:center;color:var(--muted)">One moment…</div>', next: { label: 'Next word →', act: 'placeNext', blocked: true } };
+    if (!p) return { title: 'Where shall we start?', sub: 'Getting your words ready…', body: '<p class="sb-pl-wait sb-onb-note" role="status">One moment…</p>', next: { label: 'Next word →', act: 'placeNext', blocked: true } };
     if (p.skipped) {
       return { title: 'Starting at the beginning', art: (function () { try { return avatarSVG('bizzy', 320); } catch (e) { return ''; } })(),
         sub: 'You will start at ' + esc(regs[0].name) + ', stop 1. Every region of the Word Atlas is still there to walk to.',
-        body: '<div class="sb-pl-start" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--chip);margin-bottom:12px">' +
-          '<span style="min-width:0"><span style="display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Your start</span>' +
-          '<span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2">' + esc(regs[0].name) + '</span>' +
-          '<span style="display:block;font-size:12.5px;font-weight:650;color:var(--muted);margin-top:2px">Stop 1 · ' + esc(regs[0].entry.t) + '</span></span></div>' +
-          '<p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5">Most stops open the next as soon as you get 70% in their Practice — a quick speller moves fast.</p>' +
-          '<button class="sb-pl-redo" data-act="placeRedo" style="width:100%;min-height:48px;padding:12px 16px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:14px">Spell twelve words to find my start instead</button>',
+        body: '<div class="sb-onb-list"><div class="sb-pl-start sb-onb-opt" aria-pressed="true"><span><i>Your start</i><b>' + esc(regs[0].name) + '</b><i>Stop 1 · ' + esc(regs[0].entry.t) + '</i></span></div>' +
+          '<p class="sb-onb-note" style="margin:0">Most stops open the next as soon as you get 70% in their Practice — a quick speller moves fast.</p>' +
+          '<button class="sb-pl-redo" data-act="placeRedo">Spell twelve words to find my start instead</button></div>',
         next: { label: 'Continue', act: 'onbNext' } };
     }
     if (!done(p.s)) {
       var it = pick(p.s, D()), k = p.s.asked.length + 1;
-      var dots = ''; for (var i = 0; i < N; i++) dots += '<span style="width:7px;height:7px;border-radius:999px;background:' + (i < k - 1 ? 'var(--accent)' : i === k - 1 ? 'var(--accent)' : 'var(--surface2)') + ';' + (i === k - 1 ? 'width:18px;' : '') + '"></span>';
       return { title: 'Where shall we start?',
         sub: 'Spell twelve words and we will suggest a starting place on the Word Atlas. Miss as many as you like — you choose where to start.',
         body: '<div class="sb-pl">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><span class="sb-pl-count" data-live-prompt="' + escA('Word ' + k + ' of ' + N + '. Listen, then type the word you hear.') + '" style="font-size:12.5px;font-weight:800;color:var(--muted)">Word ' + k + ' of ' + N + '</span><span aria-hidden="true" style="display:flex;gap:4px;align-items:center">' + dots + '</span></div>' +
-          '<button class="sb-pl-say" data-act="placeSay" aria-label="Hear the word again" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:16px;background:var(--chip);color:var(--accent);font-weight:800;font-size:15px;margin-bottom:12px">' + icon('volume', 22) + ' Hear it again</button>' +
-          (it && it.d ? '<p class="sb-pl-mean" style="margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--text)"><span style="font-weight:800;color:var(--muted)">Meaning:</span> ' + esc(it.d) + '</p>' : '') +
-          '<input data-inp="placeType" data-key="placeKey" data-fkey="placeType" value="' + escA(p.typed || '') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word you hear" placeholder="Type the word you hear" style="width:100%;padding:15px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:19px;font-weight:700;outline:none">' +
-          '<p style="margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.45">Not sure? Leave it empty and go on — it counts as “not yet”. Press R or the button to hear it again.</p>' +
-          '<div style="text-align:center;margin-top:10px"><button class="sb-pl-skip" data-act="placeSkip" style="min-height:44px;padding:8px 12px;background:none;border:0;color:var(--muted);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px">Skip — start at the beginning</button></div>' +
+          '<p class="sb-pl-count" data-live-prompt="' + escA('Word ' + k + ' of ' + N + '. Listen, then type the word you hear.') + '">Word ' + k + ' of ' + N + '</p>' +
+          '<button class="sb-pl-say" data-act="placeSay" aria-label="Hear the word again">' + icon('volume', 26) + ' Hear it again</button>' +
+          (it && it.d ? '<p class="sb-pl-mean"><b>Meaning:</b> ' + esc(it.d) + '</p>' : '') +
+          '<input data-inp="placeType" data-key="placeKey" data-fkey="placeType" value="' + escA(p.typed || '') + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word you hear" placeholder="Type the word you hear">' +
+          '<p class="sb-onb-note">Not sure? Leave it empty and go on — it counts as “not yet”. Press R or the button to hear it again.</p>' +
+          '<button class="sb-pl-skip" data-act="placeSkip">Skip — start at the beginning</button>' +
           '</div>',
         next: { label: 'Next word →', act: 'placeNext' } };
     }
@@ -165,16 +161,12 @@
     var r = p.res, opts = options(p.rec, regs.length);
     var tag = function (o) { return o === p.rec ? 'Suggested' : o < p.rec ? 'One easier' : 'One harder'; };
     var cards = opts.map(function (o) { var R = regs[o], on = p.pick === o;
-      return '<button class="sb-pl-opt" data-act="placePick" data-arg="' + o + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;background:' + (on ? 'var(--accent)' : 'var(--surface2)') + ';border:2px solid ' + (on ? 'var(--accent)' : 'transparent') + ';color:' + (on ? '#fff' : 'var(--text)') + '">' +
-        '<span style="min-width:0"><span style="display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85">' + tag(o) + '</span>' +
-        '<span style="display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2">' + esc(R.name) + '</span>' +
-        '<span style="display:block;font-size:12.5px;font-weight:650;opacity:.85;margin-top:2px">Stop 1 · ' + esc(R.entry.t) + '</span></span>' +
-        (on ? '<span aria-hidden="true" style="width:26px;height:26px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:900">✓</span>' : '') + '</button>'; }).join('');
+      return '<button class="sb-pl-opt sb-onb-opt" data-act="placePick" data-arg="' + o + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span><i>' + tag(o) + '</i><b>' + esc(R.name) + '</b><i>Stop 1 · ' + esc(R.entry.t) + '</i></span>' + (on ? icon('check', 24) : '') + '</button>'; }).join('');
     var missed = r.missed.slice(0, 6);
     return { title: 'Where would you like to start?',
       sub: 'You spelled ' + r.right + ' of ' + r.n + '. We suggest ' + esc(regs[p.rec].name) + ' — or take one easier or one harder. Every region before your start stays open to walk back to.',
-      body: '<div class="sb-pl-choose" style="display:grid;gap:10px">' + cards + '</div>' +
-        (missed.length ? '<p class="sb-pl-missed" style="margin:14px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5">Words you will meet again: ' + missed.map(function (w) { return '<b style="color:var(--text)">' + esc(w) + '</b>'; }).join(', ') + '</p>' : ''),
+      body: '<div class="sb-pl-choose sb-onb-list">' + cards + '</div>' +
+        (missed.length ? '<p class="sb-pl-missed sb-onb-note">Words you will meet again: ' + missed.map(function (w) { return '<b>' + esc(w) + '</b>'; }).join(', ') + '</p>' : ''),
       next: { label: 'Continue', act: 'onbNext' } };
   }
   /* what onboarding hands to the new child — null when nothing was placed */

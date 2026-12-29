@@ -106,11 +106,13 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
   const old = await pg.evaluate(() => ({ live: SB_AVATARS.list.some(a => a.id === 'turbo'), art: !!SB_AVATAR('turbo', 64), own: avOwned(active(), 'turbo') }));
   ok(!old.live && old.art && old.own, 'Turbo left the store, and the child who owns it still has it, drawn');
 
-  /* ---- night: the tier glows (bizzing-avatars.css + data-bz-dark) ---- */
-  const glow = await pg.evaluate(async () => { app.setModePref('dusk'); app.openShop('avatars'); await new Promise(r => setTimeout(r, 300));
-    const el = document.querySelector('.bz-av[data-tier="legendary"]'); const g = el ? getComputedStyle(el).boxShadow : ''; app.setModePref('light');
-    return { dark: true, g }; });
-  ok(!!glow.g && glow.g !== 'none', 'in the dark the tier glows (Legendary box-shadow: ' + glow.g.slice(0, 40) + '…)');
+  /* ---- day and night: the tier is a word and a dot of its own colour. It was a glow in the dark and a coloured outline by day until
+     29 Dec 2026, when the pages under Me took the five tabs' look (no outlines, no glow: tests/me-look.cjs) ---- */
+  for (const mode of ['light', 'dusk']) {
+    const tier = await pg.evaluate(async (mode) => { app.setModePref(mode); app.openShop('avatars'); await new Promise(r => setTimeout(r, 300)); const o = {};
+      for (const t of ['common', 'rare', 'epic', 'legendary']) { const all = [...document.querySelectorAll(`.bz-av[data-tier="${t}"]`)]; const s = new Set(all.map((e) => { const b = e.querySelector('figcaption b'), d = getComputedStyle(b, '::before');
+        return b.textContent.trim() + '|' + (parseFloat(d.width) >= 7 && d.content !== 'none' ? d.backgroundColor : 'no dot'); })); o[t] = [...s]; } app.setModePref('light'); return o; }, mode);
+    const all = Object.entries(tier); ok(all.every(([t, v]) => v.length === 1 && v[0].toLowerCase().startsWith(t + '|rgb')) && new Set(all.map(([, v]) => v[0].split('|')[1])).size === 4, `${mode}: every avatar says its tier in a word beside a dot of the tier's own colour (${all.map(([, v]) => v.join(' / ')).join(' · ')})`); }
 
   /* ---- chance changes nothing ---- */
   const r = await pg.evaluate(() => { const real = Math.random; const out = [];

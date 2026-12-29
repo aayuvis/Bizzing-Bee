@@ -313,8 +313,8 @@ function viewSimpleShell(content, extra){
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     const deck = S.nav === 'swipe' && !!window.SB_SWIPE;
     return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
-      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
-      <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : S.nav === 'shop' && window.SB_ME ? SB_ME.coins() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
+      <div class="sb-content sbs-main sbs-mainf${/^(progress|shop|collection|help|teacher)$/.test(S.nav) ? ' mep' : ''}">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
   return `<div class="sbs" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
@@ -611,4 +611,4 @@ Object.assign(app, {
   simpleWorld: (id) => { if(isThemeUnlocked(id)){ app.pickTheme(id); try{ window.scrollTo({ top: 0, behavior: state.a11yMotion ? 'auto' : 'smooth' }); }catch(e){} } else app.openShop('worlds'); },
 });
 /* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
-window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple };
+window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple, skin: (id, look) => { sbsCss(); return sbsWorld(id, look); } };   /* skin: what app3's sheets wear (skinAttrs) */

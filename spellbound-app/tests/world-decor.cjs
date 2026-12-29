@@ -11,8 +11,8 @@
    The fix is at the cause: the countdown and lights live at the backdrop's level (behind
    #root), and every world's card marks paint at z-index -1 inside a card that is its own
    stacking context (worlds4.css) — on the card's ground, under every word and button.
-   This walks all eight worlds on the medal shelf (the page of cards that draws them since the five tabs replaced the old
-   Home, 25 Dec 2026; the tabs' own blocks: tests/simple-worlds.cjs) at desktop and phone widths and fails on any card
+   This walks all eight worlds on the Coach's Desk (the page of cards that still draws them: the medal shelf did until the
+   pages under Me took the five tabs' look, 29 Dec 2026; the tabs' own blocks: tests/simple-worlds.cjs) at desktop and phone widths and fails on any card
    mark that would paint over the card's content, and on any world layer outside #root
    that is not behind it.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/world-decor.cjs */
@@ -66,12 +66,12 @@ const SCAN = () => {
     await pg.evaluate(W => {
       state.children = [{ name: 'Ravi', avatar: 'bizzy', coins: 0, pow: {}, age: 10, lists: { default: { xp: 60 } }, activeList: 'default',
         missed: [], unlockedThemes: ['spellbound', 'aurora', 'anime', 'science', 'avatar', 'godly', 'race', 'dino'], unlockedConcepts: {}, unlockedLists: {}, questPath: 'journey' }];
-      state.activeIdx = 0; state.screen = 'app'; state.collTab = 'badges'; app.openCollection();
+      state.activeIdx = 0; state.screen = 'app'; app.openCoachDesk();
     }, W);
     await pg.waitForFunction(() => document.querySelectorAll('#root .sb-card').length > 5, null, { timeout: 30000 });
     const over = [], hits = [], layersBad = []; let cards = 0, marks = 0;
     for (const t of WORLDS) for (const mode of ['light', 'dusk']) {
-      await pg.evaluate(([t, mode]) => { state.theme = t; app.setMode(mode); app.openCollection(); try { SB_W4_SYNC(); } catch (e) {} }, [t, mode]);
+      await pg.evaluate(([t, mode]) => { state.theme = t; app.setMode(mode); app.openCoachDesk(); try { SB_W4_SYNC(); } catch (e) {} }, [t, mode]);
       await pg.waitForTimeout(t === 'race' ? 0 : 250);
       if (t === 'race' && mode === 'light') await pg.waitForTimeout(1500);   // long enough for a countdown to have begun
       const r = await pg.evaluate(SCAN);
@@ -82,7 +82,7 @@ const SCAN = () => {
         ok(!cd.length, W + 'px: Race Zone\'s old countdown does not play inside the app, where the opaque page hid it (its lights are on the stage now: tests/worlds-live.cjs) (' + JSON.stringify(cd) + ')');
       }
     }
-    ok(cards > 30 && marks > 30, W + 'px: walked the medal shelf in all eight worlds, light and dusk — ' + cards + ' cards, ' + marks + ' card marks');
+    ok(cards > 30 && marks > 30, W + 'px: walked the Coach’s Desk in all eight worlds, light and dusk — ' + cards + ' cards, ' + marks + ' card marks');
     ok(!over.length, W + 'px: every world\'s card marks paint under the card\'s words and buttons' + (over.length ? ' — ' + over.length + ': ' + [...new Set(over)].slice(0, 4).join(' | ') : ''));
     ok(!layersBad.length, W + 'px: every world layer outside the app (backdrop, countdown, lights) is behind it' + (layersBad.length ? ' — ' + layersBad.slice(0, 3).join(' | ') : ''));
     if (W === 1280) console.log('       (marks that share space with content, now under it: ' + ([...new Set(hits)].slice(0, 3).join(' | ') || 'none') + ')');
