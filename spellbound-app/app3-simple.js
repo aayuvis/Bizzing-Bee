@@ -55,7 +55,11 @@ function sbsBtn(label, act, arg, ic){
   return `<button class="sbs-btn" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic ? sbsIc(ic, 18) : ''}<span>${esc(label)}</span></button>`; }
 /* every tab's title carries the search: words, games, stops and lessons (the top bar's own search, app3 headerSuggest) */
 const sbsSeek = () => `<button class="sbs-seek" data-act="simpleFind" aria-label="Search">${sbsIc('search', 24, 2.4)}</button>`;
-const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>`;
+/* THE WORLD'S OPEN GROUND (worlds-live.js): the space under a tab's title where the child's world races, walks and flies, with nothing
+   over it. A tap sets it off. Its height is set here, from the first paint, so the page never jumps when the world arrives. */
+const sbsGap = () => { if(!window.SB_WLIVE) try{ SB_LAZY.need('worldsLive', null, 1); }catch(e){}   // the scene is on the page she opens, not after her first tap
+  return state.a11yMotion ? '<div class="wl-gap"></div>' : '<button class="wl-gap" data-act="worldShow" aria-label="Set your world off"></button>'; };
+const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>${sbsGap()}`;
 const sbsStat = (n, label) => `<div class="sbs-stat"><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`;
 const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
 /* the next stop's card on Today, a first screen: its region's banner (880 × 244, ~30 KB), not the whole map (~140 KB) */
@@ -154,7 +158,7 @@ const sbsHex = (cls, inner, tag, chk) => { const f = (k) => chk ? `<circle class
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
 const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); if(s.length > 34) s = s.split(' & ')[0]; const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
-const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
+const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>${sbsGap()}`;
 function sbsLearn(c){
   const R = sbsRoad(c);
   if(!R) return `<div class="sbs-page">${sbsLearnHead()}<section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
@@ -262,6 +266,7 @@ function sbsMe(c){
     <section class="sbs-stats">${sbsStat(masteredCount(), 'words mastered')}${sbsStat(stops, stops === 1 ? 'stop walked' : 'stops walked')}${sbsStat(c.coins || 0, 'coins')}</section>
     ${others ? `<h2 class="sbs-h2">Switch speller</h2><section class="sbs-list">${others}</section>` : ''}
     <h2 class="sbs-h2">My world</h2>
+    <p class="sbs-tag">${state.a11yMotion ? '' : 'Tap your world at the top of the page to set it off. '}It fills up as you spell: 10, 25 and 50 right answers in a day each bring someone new.</p>
     <section class="sbs-tiles" data-shelf="worlds">${worlds}</section>
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">
@@ -509,6 +514,14 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 .sbs .sb-mwhy>span+span{font-size:16px!important}.sbs .sb-miss>div:first-child{font-size:17px!important}.sbs .sb-mwhy+div{font-size:14px!important}
 .sbs .td-fh{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:32px;line-height:1.05;color:var(--s-ink)}
 .sbs-chip,.sbs .td-chip{max-width:100%;white-space:nowrap}.sbs .td-chip{border:0;background:var(--s-surf2);color:var(--s-ink);font-family:var(--s-text);font-size:16px}.sbs .td-chip.ok{box-shadow:inset 0 0 0 2px var(--s-good)}.sbs .td-chip.no{box-shadow:inset 0 0 0 2px var(--s-muted)}
+/* the world's ground: open under the title, and the page's own colour from its foot down */
+.wl-gap{display:block;width:100%;height:124px;margin:-8px 0 0;padding:0;border:0;border-radius:18px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}div.wl-gap{cursor:default}
+@media (max-height:700px){.wl-gap{height:96px}}@media (max-height:480px){.wl-gap{height:60px}}@media (min-width:700px) and (min-height:700px){.wl-gap{height:176px}}
+.wl-on .sbs:not(.sbs-focus){background:linear-gradient(transparent calc(var(--wl-h) - 22px),var(--s-bg) var(--wl-h))}
+.wl-on .sbs-rail,.wl-on .sbs-top{background-color:var(--s-rail)}
+.wl-on:not(.wl-past) .sbs-hrow{background:none}.wl-on .sbs-h,.wl-on .sbs-page>.sbs-tag:first-child{transition:color .15s}
+.wl-on[data-wl-ink="w"] .sbs-head .sbs-h,.wl-on[data-wl-ink="w"]:not(.wl-past) .sbs-hrow .sbs-h,.wl-on[data-wl-ink="w"] .sbs-page>.sbs-tag:first-child{color:#fff;text-shadow:0 2px 12px rgba(6,8,30,.55)}
+.wl-on[data-wl-ink="k"] .sbs-head .sbs-h,.wl-on[data-wl-ink="k"]:not(.wl-past) .sbs-hrow .sbs-h,.wl-on[data-wl-ink="k"] .sbs-page>.sbs-tag:first-child{color:#15171B}
 @media (min-width:900px){
   .sbs{display:grid;grid-template-columns:240px 1fr}
   .sbs.sbs-focus{display:block}
@@ -593,7 +606,9 @@ Object.assign(app, {
   simpleFind: (x) => { state.hq = ''; state.hqSel = -1; set({ sFind: x !== 'close' }); try{ window.scrollTo(0, 0); const i = document.querySelector('.sbs-fbox input'); if(i) i.focus(); }catch(e){} },
   /* a tap outside the box empties the search first (app3's own rule), so this one carries what was typed */
   simpleAll: (q) => { state.hq = String(q || ''); app.hqGo(); },
-  simpleWorld: (id) => { if(isThemeUnlocked(id)) app.pickTheme(id); else app.openShop('worlds'); },
+  worldShow: () => { try{ if(window.SB_WLIVE) SB_WLIVE.show(); }catch(e){} },
+  /* a world put on is seen at once: the page goes back to its top, where it is */
+  simpleWorld: (id) => { if(isThemeUnlocked(id)){ app.pickTheme(id); try{ window.scrollTo({ top: 0, behavior: state.a11yMotion ? 'auto' : 'smooth' }); }catch(e){} } else app.openShop('worlds'); },
 });
 /* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
 window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple };

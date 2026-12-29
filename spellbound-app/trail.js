@@ -2840,17 +2840,15 @@
   }
 
   /* ---- world music, one pill on every board ---- */
-  /* the pill must never lie ("Music on off didnt work" — Amrita 8.25): turning music ON
-     also lifts an app-level mute (asking for music IS asking for sound), and if something
-     else still holds the tune back — Focus mode — the flash says so instead of 🎵. */
+  /* the pill must never lie ("Music on off didnt work" — Amrita 8.25): turning music ON also lifts a mute (SB_W4_MUSIC.toggle),
+     and when Calm mode still holds the tune back the flash says so. */
   app2.atlasMusic = () => { try {
     const on = SB_W4_MUSIC.toggle();
-    if (on && state.sound === false) { state.sound = true; try { save(); } catch (e) {} }
     SB_W4_MUSIC.sync();
     const playing = (() => { try { return SB_W4_MUSIC.playing(); } catch (e) { return false; } })();
     flash(!on ? '🔇 Music off'
       : playing ? '🎵 Music on — every world hums its own tune'
-      : (window.SB_W4_FOCUS && SB_W4_FOCUS.on()) ? '🎵 Music is set to play — turn Focus off to hear it'
+      : state.calmMode ? 'Music is on. It rests while Calm mode is on.'
       : '🎵 Music on');
   } catch (e) { flash('Music is still tuning up — one moment'); } render(); };
   function musicPill() {

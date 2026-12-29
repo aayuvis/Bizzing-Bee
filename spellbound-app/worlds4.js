@@ -242,28 +242,30 @@
 (function(){
   var armed=false;
   function wanted(){ try{ return !!(window.SB_VOL&&SB_VOL.musicOn()&&SB_VOL.level()>0); }catch(e){ return false; } }
+  /* SAFARI STARTS SOUND ONLY INSIDE A TAP, and music.js arrives after one. So the app's one sound engine (audioCtx, app2) is
+     opened in the tap itself, and again in any later tap that finds it stopped (a call, the lock screen). The session is
+     named `playback`, as the spoken words already are, so the side switch of an iPhone does not silence one and not the other. */
+  function wake(){ try{ if(!wanted()) return; var n=navigator.audioSession; if(n&&n.type!=='playback') n.type='playback'; audioCtx(); }catch(e){} }
+  ['touchend','click','keydown'].forEach(function(t){ document.addEventListener(t,wake,{capture:true,passive:true}); });
   function go(){ try{ if(window.SB_MUSIC){ SB_MUSIC.sync(); return; }
       if(!armed||!wanted()||!window.SB_LAZY) return;
       SB_LAZY.need('music',function(){ try{ if(window.SB_MUSIC) SB_MUSIC.sync(); }catch(e){} }); }catch(e){} }
   window.SB_W4_MUSIC={
     on:function(){ return !!(window.SB_VOL&&SB_VOL.musicOn()); },
     playing:function(){ try{ return !!(window.SB_MUSIC&&SB_MUSIC.playing()); }catch(e){ return false; } },
-    toggle:function(){ var on=!(window.SB_VOL&&SB_VOL.musicOn()); try{ SB_VOL.setMusic(on); }catch(e){} go(); return on; },
+    /* asking for music is asking for sound: a mute or a volume of nothing is lifted with it */
+    toggle:function(){ var on=!(window.SB_VOL&&SB_VOL.musicOn()); try{ if(on){ SB_VOL.setMuted(false); if(!SB_VOL.pct()) SB_VOL.set(40); } SB_VOL.setMusic(on); }catch(e){} armed=true; wake(); go(); return on; },
     sync:go, reload:go };
   document.addEventListener('pointerdown',function(){ if(armed) return; armed=true; setTimeout(go,150); },{capture:true});
   document.addEventListener('keydown',function(){ if(armed) return; armed=true; setTimeout(go,150); },{capture:true});
 })();
 
-/* Focus: one header switch that quiets the whole app — music silenced and the world
-   backdrop held as a faint still — on every screen, not just Practice/Supercharge.
-   It rides the same w4-calm rail those screens use, so one contract rules both. */
-window.SB_W4_FOCUS={
-  on:function(){ try{ return SB_STORE.get('focus')==='1'; }catch(e){ return false; } },
-  toggle:function(){ var v=!window.SB_W4_FOCUS.on();
-    try{ SB_STORE.set('focus', v?'1':'0'); }catch(e){}
-    try{ if(window.SB_W4_SYNC) SB_W4_SYNC(); }catch(e){}
-    return v; }
-};
+/* Focus: the working screens hold the world's backdrop still (focusAutoSync, app3, sets it from the screen she is on).
+   IT IS NEVER SAVED. It was: closing the app on the map kept Focus on for that device, no switch in the five-tab layout could turn it
+   off, and from then on the music never played and its own switch did nothing (owner, 29 Dec 2026). A value the screen
+   decides belongs to the screen. Guard: tests/music.cjs. */
+window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; },
+  set:function(x){ x=!!x; if(x===v) return; v=x; try{ if(window.SB_W4_SYNC) SB_W4_SYNC(); }catch(e){} } }; })();
 
 
 /* ============================ the living backdrop + race chrome ============================
@@ -277,7 +279,11 @@ window.SB_W4_FOCUS={
 
   var SNAKE='<svg viewBox="0 0 200 60" width="100%" height="100%"><path d="M0 40 q25 -22 50 0 q25 22 50 0 q25 -22 50 0 q25 22 50 0" fill="none" stroke="#2E7D52" stroke-width="13" stroke-linecap="round"/><path d="M0 40 q25 -22 50 0 q25 22 50 0 q25 -22 50 0 q25 22 50 0" fill="none" stroke="#8FD9A8" stroke-width="3" stroke-linecap="round" opacity=".45"/><ellipse cx="196" cy="40" rx="13" ry="10" fill="#3FA86A"/><circle cx="193" cy="37" r="2.2" fill="#FFE07A"/><circle cx="199" cy="37" r="2.2" fill="#FFE07A"/><path d="M196 49 l0 6 l-4 3 M196 55 l4 3" stroke="#E0453A" stroke-width="1.6" fill="none"/></svg>';
   var BUG='<svg viewBox="0 0 30 30" width="100%" height="100%"><ellipse cx="15" cy="17" rx="8" ry="9" fill="#2E7D52"/><circle cx="15" cy="8" r="4.5" fill="#3FA86A"/><path d="M7 12 l-6 -4 M23 12 l6 -4 M6 18 h-6 M24 18 h6 M8 24 l-5 5 M22 24 l5 5" stroke="#1E5B39" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="7" r="1.2" fill="#FFE07A"/><circle cx="17" cy="7" r="1.2" fill="#FFE07A"/></svg>';
-  function carSVG(c){ return '<svg viewBox="0 0 120 46" width="100%" height="100%"><path d="M4 32 h110 l-8 -12 l-26 -3 l-14 -9 h-34 z" fill="'+c+'"/><path d="M60 12 h14 l9 8 h-23 z" fill="#BFE3F5" opacity=".85"/><circle cx="30" cy="34" r="9" fill="#2C3A55"/><circle cx="30" cy="34" r="3.6" fill="#D8DEE9"/><circle cx="92" cy="34" r="9" fill="#2C3A55"/><circle cx="92" cy="34" r="3.6" fill="#D8DEE9"/><path d="M0 22 h-10 M0 27 h-14" stroke="#FFC83D" stroke-width="2.4" stroke-linecap="round"/></svg>'; }
+  /* the racing car: its first silhouette, lit — a sheen along the bonnet, a dark sill, a wing, a number, and rims whose spokes can turn (.whl) */
+  function carSVG(c,no){ var wh=function(x){ return '<circle cx="'+x+'" cy="34" r="9.6" fill="#1E2740"/><g class="whl"><circle cx="'+x+'" cy="34" r="5.6" fill="#D8DEE9"/><path d="M'+(x-5)+' 34h10M'+x+' 29v10" stroke="#6A748C" stroke-width="1.8"/></g><circle cx="'+x+'" cy="34" r="1.8" fill="#2C3A55"/>'; };
+    return '<svg viewBox="0 0 120 46" width="100%" height="100%" style="overflow:visible"><path d="M3 12h15v4H3z" fill="#1E2740"/><path d="M8 15v9M14 15v7" stroke="#1E2740" stroke-width="2.4"/><path d="M4 32 h110 l-8 -12 l-26 -3 l-14 -9 h-34 z" fill="'+c+'" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/>'
+      +'<path d="M7 31h104l-3-5H12z" fill="#0B1024" opacity=".28"/><path d="M34 10h31l13 8 24 3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M60 12 h7 l10 7 h-17 z" fill="#D7EFFB"/><path d="M42 12h14v7H34z" fill="#BFE3F5"/><path d="M107 23l4 5h-7z" fill="#FFF3B0"/>'
+      +(no?'<circle cx="57" cy="26" r="6.4" fill="#fff"/><text x="57" y="29.6" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="10" fill="#1E2740">'+no+'</text>':'')+wh(30)+wh(92)+'</svg>'; }
   /* The brachiosaurus is the world's monument: a two-tone body with a lit back, a neck that
      sweeps as it grazes, and a slow tail. Painted big and left standing (no walk) — a
      mountain does not commute. */
@@ -487,7 +493,69 @@ window.SB_W4_FOCUS={
     return o+'<rect x="0" y="62" width="400" height="8" fill="#1A2438"/></svg>'; })();
   /* the opening splash borrows the dino cast VERBATIM — same SVGs, same classes,
      same gaits — so the load-up shows the world itself, never a recreation */
-  window.SB_W4_ART = { BRACHIO: BRACHIO, RAPTOR: RAPTOR, PTERO: PTERO, TREE: TREE, FERN: FERN, BEE: BEE_S };
+  var GANTRY='<svg viewBox="0 0 300 90" width="100%" height="100%" preserveAspectRatio="none"><rect x="6" y="0" width="10" height="90" fill="#25304A"/><rect x="284" y="0" width="10" height="90" fill="#25304A"/><rect x="0" y="6" width="300" height="22" rx="5" fill="#31405E"/><g class="w4-golight"><circle cx="110" cy="17" r="6" fill="#E0453A"/><circle cx="130" cy="17" r="6" fill="#F0A93C"/><circle cx="150" cy="17" r="6" fill="#2FD08C"/><circle cx="170" cy="17" r="6" fill="#2FD08C"/><circle cx="190" cy="17" r="6" fill="#2FD08C"/></g></svg>';
+  var LANTERN='<svg viewBox="0 0 40 60" width="100%" height="100%"><path d="M18 0 h4 v6 h-4z" fill="#8E2C44"/><ellipse cx="20" cy="28" rx="15" ry="22" fill="#F6C25A"/><ellipse cx="20" cy="28" rx="15" ry="22" fill="none" stroke="#C8791B" stroke-width="2"/><path d="M8 20 h24 M6 28 h28 M8 36 h24" stroke="#C8791B" stroke-width="1.2" opacity=".7"/><rect x="14" y="49" width="12" height="5" rx="2" fill="#8E2C44"/></svg>';
+  var PAGODA='<svg viewBox="0 0 140 160" width="100%" height="100%"><g fill="#6E4A62"><path d="M70 6 l6 14 h-12 z"/><path d="M34 34 q36 -18 72 0 l-10 8 h-52 z"/><rect x="52" y="42" width="36" height="16"/><path d="M22 72 q48 -22 96 0 l-12 9 h-72 z"/><rect x="46" y="81" width="48" height="18"/><path d="M10 116 q60 -26 120 0 l-14 10 h-92 z"/><rect x="40" y="126" width="60" height="34"/></g></svg>';
+  var BIRD='<svg viewBox="0 0 40 16" width="100%" height="100%"><path d="M2 12 q9 -10 18 0 q9 -10 18 0" fill="none" stroke="#5A3A50" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  var TESLA='<svg viewBox="0 0 80 140" width="100%" height="100%"><rect x="34" y="60" width="12" height="70" rx="4" fill="#4A5A68"/><rect x="30" y="54" width="20" height="10" rx="4" fill="#5E7080"/><circle cx="40" cy="34" r="20" fill="#8FA6B8"/><circle cx="34" cy="28" r="6" fill="#C4D4E0" opacity=".8"/><g class="w4-arcflash" stroke="#7FE0FF" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M40 16 l-6 -10 l8 4 l-4 -10"/><path d="M56 24 l10 -6 l-6 8 l12 -2"/><path d="M24 26 l-11 -4 l7 7 l-12 1"/></g></svg>';
+  var BENZ='<svg viewBox="0 0 80 80" width="100%" height="100%"><polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="#B14FC4" stroke-width="3"/><circle cx="40" cy="40" r="17" fill="none" stroke="#B14FC4" stroke-width="2.2" opacity=".7"/><g fill="#0E8A78"><circle cx="40" cy="8" r="4.4"/><circle cx="68" cy="24" r="4.4"/><circle cx="68" cy="56" r="4.4"/><circle cx="40" cy="72" r="4.4"/><circle cx="12" cy="56" r="4.4"/><circle cx="12" cy="24" r="4.4"/></g></svg>';
+  var STEAM='<svg viewBox="0 0 40 90" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 90 q-12 -18 2 -34 q12 -14 -2 -30 q-10 -12 4 -26" fill="none" stroke="rgba(230,244,240,.55)" stroke-width="7" stroke-linecap="round"/></svg>';
+  var MICRO='<svg viewBox="0 0 70 80" width="100%" height="100%"><path d="M14 74 h44 l-6 -8 h-32 z" fill="#4A5A68"/><path d="M30 66 q-8 -14 4 -24 l10 -12 q6 -6 12 0 l-8 10 q10 6 6 18 l-4 8z" fill="#5E7080"/><rect x="40" y="18" width="10" height="18" rx="3" transform="rotate(40 45 27)" fill="#8FA6B8"/><circle cx="34" cy="58" r="5" fill="#7FE0FF" opacity=".8"/></svg>';
+  var ISLE='<svg viewBox="0 0 90 72" width="100%" height="100%" style="overflow:visible">'
+        +'<path d="M12 26 h66 l-11 30 q-6 12 -22 12 q-16 0 -22 -12 z" fill="#8A7A62"/>'
+        +'<path d="M12 26 h66 l-4 9 h-58 z" fill="#6B5D49"/>'
+        +'<path d="M9 26 q36 -13 72 0 q-36 9 -72 0z" fill="#5FB87A"/>'
+        +'<path d="M30 19 q4 -9 8 0z" fill="#4C9A64"/><path d="M52 18 q4 -10 9 0z" fill="#4C9A64"/>'
+        +'<circle class="isle-peb" cx="24" cy="64" r="3.4" fill="#8A7A62"/><circle class="isle-peb2" cx="66" cy="68" r="2.6" fill="#6B5D49"/></svg>';
+  var GUST='<svg viewBox="0 0 60 34" width="100%" height="100%"><path d="M2 24 q20 -14 34 -6 q10 6 -2 9 q-9 2 -7 -5 M40 12 q10 -6 16 -1" fill="none" stroke="#AEDDE4" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></svg>';
+  var CRANE2='<svg viewBox="0 0 120 90" width="100%" height="100%" style="overflow:visible">'
+        +'<path class="cwL" d="M52 46 L14 12 L46 40 z" fill="#E88A5C"/>'
+        +'<path class="cwR" d="M64 46 L106 14 L72 42 z" fill="#DE7A48"/>'
+        +'<path d="M38 62 L58 34 L70 48 L96 54 L70 60 L54 76 z" fill="#C25A2E"/>'
+        +'<path d="M58 34 L66 16 L72 30 L70 48 z" fill="#F0C9A2"/>'
+        +'<path d="M66 16 L78 12 L72 24 z" fill="#E88A5C"/>'
+        +'<circle cx="68" cy="21" r="1.4" fill="#3A2417"/></svg>';
+  var G_AIR='<path d="M45 24 a19 19 0 1 1 -19 19 a14 14 0 1 0 14 -14 a8.5 8.5 0 1 1 -8.5 8.5 a4 4 0 1 0 4 -4" fill="none" stroke="#AEDDE4" stroke-width="4" stroke-linecap="round"/>';
+  var G_WATER='<path d="M27 55 q3 -19 18 -24 q13 -4 19 5 q-8 -2 -13 3 q10 1 12 11 q-8 -7 -17 -3 q-11 5 -19 8z" fill="#3FA9D8"/><circle cx="59" cy="53" r="3.4" fill="#8FD0EC"/><circle cx="66" cy="47" r="2.2" fill="#8FD0EC"/>';
+  var G_EARTH='<path d="M25 58 h40 l-8 -13 h-8 l-6 -10 -9 10 h-3 z" fill="#5FB87A"/><path d="M52 58 l6 -9 6 9z" fill="#4C9A64"/><rect x="30" y="30" width="7" height="7" rx="1.4" fill="#8A7A62" transform="rotate(12 33 33)"/>';
+  var G_FIRE='<path d="M45 24 q10 12 7.5 24 a8.6 8.6 0 0 1 -15 0 q-2.5 -12 7.5 -24z" fill="#F3A13C"/><path d="M45 38 q4.6 7 2.4 12 a4.2 4.2 0 0 1 -4.8 0 q-2.2 -5 2.4 -12z" fill="#FFE07A"/>';
+  var MED=function(ring,glyph){ return '<svg viewBox="0 0 90 90" width="100%" height="100%" style="overflow:visible">'
+        +'<circle cx="45" cy="45" r="41" fill="none" stroke="'+ring+'" stroke-width="3.4" opacity=".85"/>'
+        +'<circle class="med-ring" cx="45" cy="45" r="33" fill="none" stroke="'+ring+'" stroke-width="1.6" stroke-dasharray="6 7" opacity=".7"/>'
+        +glyph+'</svg>'; };
+  var FUJI='<svg viewBox="0 0 300 160" width="100%" height="100%" preserveAspectRatio="none"><path d="M0 160 L104 26 q10 -12 20 -12 q10 0 20 12 L300 160z" fill="#8B7FA8" opacity=".55"/><path d="M96 52 q14 10 26 0 q12 -10 24 0 q10 8 22 0 L124 14 q-10 -12 -20 0z" fill="#F5F2EC" opacity=".9"/></svg>';
+  var BOUGH='<svg viewBox="0 0 240 120" width="100%" height="100%"><path d="M240 8 q-70 4 -120 34 q-36 22 -56 58" fill="none" stroke="#5A3A2E" stroke-width="9" stroke-linecap="round"/><path d="M150 34 q-16 -2 -26 10 M196 20 q-14 4 -18 16" fill="none" stroke="#5A3A2E" stroke-width="5" stroke-linecap="round"/><g fill="#F3B2C0"><circle cx="122" cy="46" r="9"/><circle cx="146" cy="30" r="8"/><circle cx="172" cy="40" r="7"/><circle cx="196" cy="18" r="8"/><circle cx="98" cy="66" r="8"/><circle cx="76" cy="88" r="7"/></g><g fill="#E88AA0"><circle cx="134" cy="38" r="4"/><circle cx="184" cy="30" r="4"/><circle cx="88" cy="76" r="4"/></g></svg>';
+  var MOLECULE='<svg viewBox="0 0 100 100" width="100%" height="100%"><g stroke="#3BC0AA" stroke-width="2.4" fill="none"><line x1="50" y1="50" x2="18" y2="30"/><line x1="50" y1="50" x2="82" y2="30"/><line x1="50" y1="50" x2="50" y2="86"/></g><circle cx="50" cy="50" r="9" fill="#0E8A78"/><circle cx="18" cy="30" r="7" fill="#3BC0AA"/><circle cx="82" cy="30" r="7" fill="#3BC0AA"/><circle cx="50" cy="86" r="7" fill="#7FD9C4"/></svg>';
+  var ATOM='<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible"><g fill="none" stroke="#3BC0AA" stroke-width="1.8" opacity=".75"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="7" fill="#F0A93C"/><g class="w4-orbit"><circle cx="90" cy="50" r="3.4" fill="#2E8FB8"/></g><g class="w4-orbit w4-orbit2"><circle cx="10" cy="50" r="3.4" fill="#B14FC4"/></g></svg>';
+  var TEMPLE='<svg viewBox="0 0 90 130" width="100%" height="100%"><g fill="#7C8898">'
+        +'<path d="M10 130 L34 62 h22 L80 130z" opacity=".55"/>'
+        +'<path d="M45 8 l3 10 h-6z"/><path d="M28 30 q17 -8 34 0 l-5 6 h-24z"/><rect x="38" y="36" width="14" height="8"/>'
+        +'<path d="M22 52 q23 -10 46 0 l-6 7 h-34z"/><rect x="34" y="59" width="22" height="10"/>'
+        +'<path d="M16 76 q29 -12 58 0 l-7 8 h-44z"/><rect x="30" y="84" width="30" height="14"/></g>'
+        +'<circle cx="45" cy="90" r="3.4" fill="#F6DC8A" class="temple-win"/></svg>';
+  var BENDW='<svg viewBox="0 0 100 60" width="100%" height="100%" preserveAspectRatio="none">'
+        +'<path d="M-4 54 C 18 34, 42 50, 62 30 S 92 16, 104 6" fill="none" stroke="#8FC9E2" stroke-width=".55" opacity=".3" pathLength="100" class="bend-flow"/>'
+        +'<path d="M-4 57 C 19 38, 43 53, 63 34 S 93 20, 104 10" fill="none" stroke="#BFE3F2" stroke-width=".3" opacity=".2" pathLength="100" class="bend-flow bend-lag"/></svg>';
+  var BENDF='<svg viewBox="0 0 100 60" width="100%" height="100%" preserveAspectRatio="none">'
+        +'<path d="M104 52 C 82 30, 56 46, 38 26 S 10 14, -4 5" fill="none" stroke="#F2C989" stroke-width=".55" opacity=".3" pathLength="100" class="bend-flow"/>'
+        +'<path d="M104 55 C 83 34, 57 49, 39 30 S 11 18, -4 9" fill="none" stroke="#F6DFAE" stroke-width=".3" opacity=".2" pathLength="100" class="bend-flow bend-lag"/></svg>';
+  var HELIX=(function(){ var o='<svg viewBox="0 0 60 240" width="100%" height="100%">';
+        for(var hy=0;hy<8;hy++){ var ph=hy*0.9, x1=30+22*Math.sin(ph), x2=30-22*Math.sin(ph), y=14+hy*28;
+          o+='<line x1="'+x1.toFixed(0)+'" y1="'+y+'" x2="'+x2.toFixed(0)+'" y2="'+y+'" stroke="#7FD9C4" stroke-width="2.4" opacity=".6"/>'
+            +'<circle cx="'+x1.toFixed(0)+'" cy="'+y+'" r="4.4" fill="#0E8A78"/><circle cx="'+x2.toFixed(0)+'" cy="'+y+'" r="4.4" fill="#B14FC4"/>'; }
+        return o+'</svg>'; })();
+  var KOI='<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">'
+        +'<g transform="translate(50 12)"><path d="M0 -8 q9 4 9 12 q0 9 -9 13 q-9 -4 -9 -13 q0 -8 9 -12z" fill="#F5F2E8" transform="rotate(90)"/>'
+        +'<path d="M-14 0 l-9 -6 q3 6 0 12z" fill="#F5F2E8"/><circle cx="4" cy="0" r="4.2" fill="#E88A5C"/><circle cx="12" cy="-3" r="1.3" fill="#26404E"/></g>'
+        +'<g transform="translate(50 88)"><path d="M0 -8 q9 4 9 12 q0 9 -9 13 q-9 -4 -9 -13 q0 -8 9 -12z" fill="#26404E" transform="rotate(-90)"/>'
+        +'<path d="M14 0 l9 -6 q-3 6 0 12z" fill="#26404E"/><circle cx="-4" cy="0" r="4.2" fill="#F5F2E8"/><circle cx="-12" cy="3" r="1.3" fill="#F5F2E8"/></g></svg>';
+  /* the earlier worlds' own drawings, shared: the opening screen, the front page's backdrop (build, below) and the live stage at the
+     top of the five tabs (worlds-live.js) all draw from this one drawer */
+  window.SB_W4_ART = { BRACHIO: BRACHIO, RAPTOR: RAPTOR, PTERO: PTERO, TREE: TREE, FERN: FERN, BEE: BEE_S, CAR: carSVG, STAND: STAND, RFLAG: RFLAG,
+    GANTRY: GANTRY, SWIRL: VG_SWIRL, MOON: VG_MOON, HILLS: VG_HILLS, CYPRESS: VG_CYPRESS, PLANET: PLANET2, PETAL: PETAL, TORII: TORII, FUJI: FUJI, BOUGH: BOUGH,
+    LANTERN: LANTERN, PAGODA: PAGODA, BIRD: BIRD, CRANE: CRANE2, BEAKER: BEAKER, POUR: POUR, REACT: REACT, FLASK: FLASK, TESLA: TESLA, BENZ: BENZ, STEAM: STEAM,
+    MICRO: MICRO, HELIX: HELIX, ATOM: ATOM, MED: MED, AIR: G_AIR, WATER: G_WATER, EARTH: G_EARTH, FIRE: G_FIRE, ISLE: ISLE, GUST: GUST, LEAF: LEAF_E, FLAME: FLAME_E,
+    DROP: DROP_E, KOI: KOI, TEMPLE: TEMPLE, BENDW: BENDW, BENDF: BENDF, COLUMN: COLUMN, LAUREL: LAUREL, CLOUD: CLOUD };
   function build(world){
     layer=el('w4-bg');
     if(world==='godly'){
@@ -529,7 +597,6 @@ window.SB_W4_FOCUS={
       for(var li=0;li<10;li++) layer.appendChild(el('w4-line','top:'+rnd(6,92).toFixed(1)+'vh;width:'+rnd(60,190).toFixed(0)+'px;animation-duration:'+rnd(1.1,2.6).toFixed(2)+'s;animation-delay:-'+rnd(0,2).toFixed(2)+'s'));
       /* Aug-31 strengthening: the start gantry and its light tree, kerb stripes
          at both walls, two more cars in the far lane, heat shimmer off the track */
-      var GANTRY='<svg viewBox="0 0 300 90" width="100%" height="100%" preserveAspectRatio="none"><rect x="6" y="0" width="10" height="90" fill="#25304A"/><rect x="284" y="0" width="10" height="90" fill="#25304A"/><rect x="0" y="6" width="300" height="22" rx="5" fill="#31405E"/><g class="w4-golight"><circle cx="110" cy="17" r="6" fill="#E0453A"/><circle cx="130" cy="17" r="6" fill="#F0A93C"/><circle cx="150" cy="17" r="6" fill="#2FD08C"/><circle cx="170" cy="17" r="6" fill="#2FD08C"/><circle cx="190" cy="17" r="6" fill="#2FD08C"/></g></svg>';
       layer.appendChild(el('w4-gantry','', GANTRY));
       layer.appendChild(el('w4-kerb','left:0'));
       layer.appendChild(el('w4-kerb','right:0;transform:scaleX(-1)'));
@@ -628,21 +695,18 @@ window.SB_W4_FOCUS={
       layer.appendChild(el('w4o-sun')); layer.appendChild(el('w4o-ridge'));
       /* sun + ridge + petals read as empty next to Dino Era. The full postcard:
          the mountain, drifting cloud bands, glowing lanterns, a bough of blossom. */
-      layer.appendChild(el('w4-fuji','', '<svg viewBox="0 0 300 160" width="100%" height="100%" preserveAspectRatio="none"><path d="M0 160 L104 26 q10 -12 20 -12 q10 0 20 12 L300 160z" fill="#8B7FA8" opacity=".55"/><path d="M96 52 q14 10 26 0 q12 -10 24 0 q10 8 22 0 L124 14 q-10 -12 -20 0z" fill="#F5F2EC" opacity=".9"/></svg>'));
+      layer.appendChild(el('w4-fuji','', FUJI));
       layer.appendChild(el('w4-cloudband','top:16vh;width:46vw;animation-duration:90s', CLOUD));
       layer.appendChild(el('w4-cloudband','top:32vh;width:30vw;animation-duration:130s;animation-delay:-60s;opacity:.5', CLOUD));
-      var LANTERN='<svg viewBox="0 0 40 60" width="100%" height="100%"><path d="M18 0 h4 v6 h-4z" fill="#8E2C44"/><ellipse cx="20" cy="28" rx="15" ry="22" fill="#F6C25A"/><ellipse cx="20" cy="28" rx="15" ry="22" fill="none" stroke="#C8791B" stroke-width="2"/><path d="M8 20 h24 M6 28 h28 M8 36 h24" stroke="#C8791B" stroke-width="1.2" opacity=".7"/><rect x="14" y="49" width="12" height="5" rx="2" fill="#8E2C44"/></svg>';
       for(var ln=0;ln<3;ln++) layer.appendChild(el('w4-lantern','left:'+(14+ln*32)+'vw;width:'+rnd(24,36).toFixed(0)+'px;animation-duration:'+rnd(22,34).toFixed(1)+'s;animation-delay:-'+rnd(0,26).toFixed(1)+'s', LANTERN));
-      layer.appendChild(el('w4-bough','', '<svg viewBox="0 0 240 120" width="100%" height="100%"><path d="M240 8 q-70 4 -120 34 q-36 22 -56 58" fill="none" stroke="#5A3A2E" stroke-width="9" stroke-linecap="round"/><path d="M150 34 q-16 -2 -26 10 M196 20 q-14 4 -18 16" fill="none" stroke="#5A3A2E" stroke-width="5" stroke-linecap="round"/><g fill="#F3B2C0"><circle cx="122" cy="46" r="9"/><circle cx="146" cy="30" r="8"/><circle cx="172" cy="40" r="7"/><circle cx="196" cy="18" r="8"/><circle cx="98" cy="66" r="8"/><circle cx="76" cy="88" r="7"/></g><g fill="#E88AA0"><circle cx="134" cy="38" r="4"/><circle cx="184" cy="30" r="4"/><circle cx="88" cy="76" r="4"/></g></svg>'));
+      layer.appendChild(el('w4-bough','', BOUGH));
       layer.appendChild(el('','right:3vw;bottom:0;width:min(20vw,180px);height:auto;aspect-ratio:160/110;opacity:.45', TORII));
       for(var pt=0;pt<15;pt++) layer.appendChild(el('w4o-fall','left:'+rnd(2,98).toFixed(1)+'vw;width:'+rnd(10,17).toFixed(0)+'px;height:'+rnd(10,17).toFixed(0)+'px;opacity:.7;animation-duration:'+rnd(9,17).toFixed(1)+'s,'+rnd(2.4,4).toFixed(1)+'s;animation-delay:-'+rnd(0,14).toFixed(1)+'s,-'+rnd(0,3).toFixed(1)+'s', PETAL));
       /* Aug-31 strengthening: a pagoda on the ridge, low mist drifting through
          the valley, and a wing of birds crossing under the sun */
-      var PAGODA='<svg viewBox="0 0 140 160" width="100%" height="100%"><g fill="#6E4A62"><path d="M70 6 l6 14 h-12 z"/><path d="M34 34 q36 -18 72 0 l-10 8 h-52 z"/><rect x="52" y="42" width="36" height="16"/><path d="M22 72 q48 -22 96 0 l-12 9 h-72 z"/><rect x="46" y="81" width="48" height="18"/><path d="M10 116 q60 -26 120 0 l-14 10 h-92 z"/><rect x="40" y="126" width="60" height="34"/></g></svg>';
       layer.appendChild(el('w4-pagoda','', PAGODA));
       layer.appendChild(el('w4-mist','top:58vh;animation-duration:75s'));
       layer.appendChild(el('w4-mist','top:71vh;animation-duration:105s;animation-delay:-48s;opacity:.45'));
-      var BIRD='<svg viewBox="0 0 40 16" width="100%" height="100%"><path d="M2 12 q9 -10 18 0 q9 -10 18 0" fill="none" stroke="#5A3A50" stroke-width="2.6" stroke-linecap="round"/></svg>';
       [['7vh',26,'64s','-8s',.6],['10vh',18,'80s','-30s',.45],['12vh',22,'72s','-52s',.5]].forEach(function(bd){
         layer.appendChild(el('w4o-across','top:'+bd[0]+';width:'+bd[1]+'px;aspect-ratio:40/16;animation-duration:'+bd[2]+';animation-delay:'+bd[3]+';opacity:'+bd[4], BIRD)); });
     } else if(world==='science'){
@@ -651,39 +715,24 @@ window.SB_W4_FOCUS={
         .forEach(function(bk,i){ layer.appendChild(el('w4o-beaker','left:'+bk[0]+';width:'+bk[3]+'px;aspect-ratio:60/74;opacity:.'+(6+i%3), BEAKER(bk[1],bk[2]))); });
       layer.appendChild(el('w4o-react','left:22vw;bottom:16vh;width:34px;aspect-ratio:1', REACT));
       layer.appendChild(el('w4o-react','right:24vw;bottom:20vh;width:26px;aspect-ratio:1;animation-delay:-2.6s', REACT));
-      layer.appendChild(el('w4o-graph')); layer.appendChild(el('w4o-mol','', '<svg viewBox="0 0 100 100" width="100%" height="100%"><g stroke="#3BC0AA" stroke-width="2.4" fill="none"><line x1="50" y1="50" x2="18" y2="30"/><line x1="50" y1="50" x2="82" y2="30"/><line x1="50" y1="50" x2="50" y2="86"/></g><circle cx="50" cy="50" r="9" fill="#0E8A78"/><circle cx="18" cy="30" r="7" fill="#3BC0AA"/><circle cx="82" cy="30" r="7" fill="#3BC0AA"/><circle cx="50" cy="86" r="7" fill="#7FD9C4"/></svg>'));
+      layer.appendChild(el('w4o-graph')); layer.appendChild(el('w4o-mol','', MOLECULE));
       layer.appendChild(el('','left:2vw;bottom:-6px;width:84px;height:auto;aspect-ratio:60/70;opacity:.5', FLASK));
       layer.appendChild(el('','right:3vw;bottom:-6px;width:52px;height:auto;aspect-ratio:60/70;opacity:.3;transform:scaleX(-1)', FLASK));
       /* the lab grows a physics wing: a slow DNA helix and an atom with live electrons */
-      layer.appendChild(el('w4-helix','', (function(){ var o='<svg viewBox="0 0 60 240" width="100%" height="100%">';
-        for(var hy=0;hy<8;hy++){ var ph=hy*0.9, x1=30+22*Math.sin(ph), x2=30-22*Math.sin(ph), y=14+hy*28;
-          o+='<line x1="'+x1.toFixed(0)+'" y1="'+y+'" x2="'+x2.toFixed(0)+'" y2="'+y+'" stroke="#7FD9C4" stroke-width="2.4" opacity=".6"/>'
-            +'<circle cx="'+x1.toFixed(0)+'" cy="'+y+'" r="4.4" fill="#0E8A78"/><circle cx="'+x2.toFixed(0)+'" cy="'+y+'" r="4.4" fill="#B14FC4"/>'; }
-        return o+'</svg>'; })()));
-      layer.appendChild(el('w4-atom','', '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible"><g fill="none" stroke="#3BC0AA" stroke-width="1.8" opacity=".75"><ellipse cx="50" cy="50" rx="40" ry="15"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="7" fill="#F0A93C"/><g class="w4-orbit"><circle cx="90" cy="50" r="3.4" fill="#2E8FB8"/></g><g class="w4-orbit w4-orbit2"><circle cx="10" cy="50" r="3.4" fill="#B14FC4"/></g></svg>'));
+      layer.appendChild(el('w4-helix','', HELIX));
+      layer.appendChild(el('w4-atom','', ATOM));
       for(var bu=0;bu<11;bu++) layer.appendChild(el('w4o-rise','left:'+rnd(2,98).toFixed(1)+'vw;width:'+rnd(5,11).toFixed(0)+'px;height:'+rnd(5,11).toFixed(0)+'px;background:transparent;border:2px solid rgba(59,192,170,.55);animation-duration:'+rnd(9,18).toFixed(1)+'s;animation-delay:-'+rnd(0,16).toFixed(1)+'s'));
       /* Aug-31 strengthening: a tesla coil throwing live arcs, a benzene ring
          drifting through, steam curling off the benches, a microscope on watch */
-      var TESLA='<svg viewBox="0 0 80 140" width="100%" height="100%"><rect x="34" y="60" width="12" height="70" rx="4" fill="#4A5A68"/><rect x="30" y="54" width="20" height="10" rx="4" fill="#5E7080"/><circle cx="40" cy="34" r="20" fill="#8FA6B8"/><circle cx="34" cy="28" r="6" fill="#C4D4E0" opacity=".8"/><g class="w4-arcflash" stroke="#7FE0FF" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M40 16 l-6 -10 l8 4 l-4 -10"/><path d="M56 24 l10 -6 l-6 8 l12 -2"/><path d="M24 26 l-11 -4 l7 7 l-12 1"/></g></svg>';
       layer.appendChild(el('w4-tesla','', TESLA));
-      var BENZ='<svg viewBox="0 0 80 80" width="100%" height="100%"><polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="#B14FC4" stroke-width="3"/><circle cx="40" cy="40" r="17" fill="none" stroke="#B14FC4" stroke-width="2.2" opacity=".7"/><g fill="#0E8A78"><circle cx="40" cy="8" r="4.4"/><circle cx="68" cy="24" r="4.4"/><circle cx="68" cy="56" r="4.4"/><circle cx="40" cy="72" r="4.4"/><circle cx="12" cy="56" r="4.4"/><circle cx="12" cy="24" r="4.4"/></g></svg>';
       layer.appendChild(el('w4-benzene','', BENZ));
-      var STEAM='<svg viewBox="0 0 40 90" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 90 q-12 -18 2 -34 q12 -14 -2 -30 q-10 -12 4 -26" fill="none" stroke="rgba(230,244,240,.55)" stroke-width="7" stroke-linecap="round"/></svg>';
       [['9vw','-1s'],['22vw','-4s'],['47vw','-2.5s'],['69vw','-5.5s']].forEach(function(sm){
         layer.appendChild(el('w4-steam','left:'+sm[0]+';animation-delay:'+sm[1], STEAM)); });
-      var MICRO='<svg viewBox="0 0 70 80" width="100%" height="100%"><path d="M14 74 h44 l-6 -8 h-32 z" fill="#4A5A68"/><path d="M30 66 q-8 -14 4 -24 l10 -12 q6 -6 12 0 l-8 10 q10 6 6 18 l-4 8z" fill="#5E7080"/><rect x="40" y="18" width="10" height="18" rx="3" transform="rotate(40 45 27)" fill="#8FA6B8"/><circle cx="34" cy="58" r="5" fill="#7FE0FF" opacity=".8"/></svg>';
       layer.appendChild(el('','left:38vw;bottom:-4px;width:74px;height:auto;aspect-ratio:70/80;opacity:.45', MICRO));
     } else if(world==='origami'){
       layer.appendChild(el('w4o-facets'));
       /* the centrepiece: a sheet of paper folds itself — four corners in sequence, the
          packet condenses, a crane springs out and flaps, then it all unfolds and repeats */
-      var CRANE2='<svg viewBox="0 0 120 90" width="100%" height="100%" style="overflow:visible">'
-        +'<path class="cwL" d="M52 46 L14 12 L46 40 z" fill="#E88A5C"/>'
-        +'<path class="cwR" d="M64 46 L106 14 L72 42 z" fill="#DE7A48"/>'
-        +'<path d="M38 62 L58 34 L70 48 L96 54 L70 60 L54 76 z" fill="#C25A2E"/>'
-        +'<path d="M58 34 L66 16 L72 30 L70 48 z" fill="#F0C9A2"/>'
-        +'<path d="M66 16 L78 12 L72 24 z" fill="#E88A5C"/>'
-        +'<circle cx="68" cy="21" r="1.4" fill="#3A2417"/></svg>';
       var stage=el('w4o-foldstage','',
         '<div class="fs-fold">'
         +'<div class="fs-sheet"></div>'
@@ -710,14 +759,6 @@ window.SB_W4_FOCUS={
          carved element medallion, two bending streams arc the whole viewport, earth
          islands hover, a koi pair circles its pond, and a temple watches from a spire. */
       ['w4o-el1','w4o-el2','w4o-el3','w4o-el4'].forEach(function(c){ layer.appendChild(el(c)); });
-      var MED=function(ring,glyph){ return '<svg viewBox="0 0 90 90" width="100%" height="100%" style="overflow:visible">'
-        +'<circle cx="45" cy="45" r="41" fill="none" stroke="'+ring+'" stroke-width="3.4" opacity=".85"/>'
-        +'<circle class="med-ring" cx="45" cy="45" r="33" fill="none" stroke="'+ring+'" stroke-width="1.6" stroke-dasharray="6 7" opacity=".7"/>'
-        +glyph+'</svg>'; };
-      var G_AIR='<path d="M45 24 a19 19 0 1 1 -19 19 a14 14 0 1 0 14 -14 a8.5 8.5 0 1 1 -8.5 8.5 a4 4 0 1 0 4 -4" fill="none" stroke="#AEDDE4" stroke-width="4" stroke-linecap="round"/>';
-      var G_WATER='<path d="M27 55 q3 -19 18 -24 q13 -4 19 5 q-8 -2 -13 3 q10 1 12 11 q-8 -7 -17 -3 q-11 5 -19 8z" fill="#3FA9D8"/><circle cx="59" cy="53" r="3.4" fill="#8FD0EC"/><circle cx="66" cy="47" r="2.2" fill="#8FD0EC"/>';
-      var G_EARTH='<path d="M25 58 h40 l-8 -13 h-8 l-6 -10 -9 10 h-3 z" fill="#5FB87A"/><path d="M52 58 l6 -9 6 9z" fill="#4C9A64"/><rect x="30" y="30" width="7" height="7" rx="1.4" fill="#8A7A62" transform="rotate(12 33 33)"/>';
-      var G_FIRE='<path d="M45 24 q10 12 7.5 24 a8.6 8.6 0 0 1 -15 0 q-2.5 -12 7.5 -24z" fill="#F3A13C"/><path d="M45 38 q4.6 7 2.4 12 a4.2 4.2 0 0 1 -4.8 0 q-2.2 -5 2.4 -12z" fill="#FFE07A"/>';
       [['w4o-elmed med-air','left:3vw;top:9vh',MED('#AEDDE4',G_AIR)],
        ['w4o-elmed med-water','right:3vw;top:9vh',MED('#3FA9D8',G_WATER)],
        ['w4o-elmed med-earth','left:3vw;bottom:6vh',MED('#5FB87A',G_EARTH)],
@@ -725,24 +766,13 @@ window.SB_W4_FOCUS={
         .forEach(function(m){ layer.appendChild(el(m[0],m[1],m[2])); });
       // bending streams: energy flowing along two opposing arcs, drawn edge to edge
       layer.appendChild(el('w4o-bend w4o-bendwater','',
-        '<svg viewBox="0 0 100 60" width="100%" height="100%" preserveAspectRatio="none">'
-        +'<path d="M-4 54 C 18 34, 42 50, 62 30 S 92 16, 104 6" fill="none" stroke="#8FC9E2" stroke-width=".55" opacity=".3" pathLength="100" class="bend-flow"/>'
-        +'<path d="M-4 57 C 19 38, 43 53, 63 34 S 93 20, 104 10" fill="none" stroke="#BFE3F2" stroke-width=".3" opacity=".2" pathLength="100" class="bend-flow bend-lag"/></svg>'));
+        BENDW));
       layer.appendChild(el('w4o-bend w4o-bendfire','',
-        '<svg viewBox="0 0 100 60" width="100%" height="100%" preserveAspectRatio="none">'
-        +'<path d="M104 52 C 82 30, 56 46, 38 26 S 10 14, -4 5" fill="none" stroke="#F2C989" stroke-width=".55" opacity=".3" pathLength="100" class="bend-flow"/>'
-        +'<path d="M104 55 C 83 34, 57 49, 39 30 S 11 18, -4 9" fill="none" stroke="#F6DFAE" stroke-width=".3" opacity=".2" pathLength="100" class="bend-flow bend-lag"/></svg>'));
+        BENDF));
       // floating earthbent islands, each with a stray pebble trailing under it
-      var ISLE='<svg viewBox="0 0 90 72" width="100%" height="100%" style="overflow:visible">'
-        +'<path d="M12 26 h66 l-11 30 q-6 12 -22 12 q-16 0 -22 -12 z" fill="#8A7A62"/>'
-        +'<path d="M12 26 h66 l-4 9 h-58 z" fill="#6B5D49"/>'
-        +'<path d="M9 26 q36 -13 72 0 q-36 9 -72 0z" fill="#5FB87A"/>'
-        +'<path d="M30 19 q4 -9 8 0z" fill="#4C9A64"/><path d="M52 18 q4 -10 9 0z" fill="#4C9A64"/>'
-        +'<circle class="isle-peb" cx="24" cy="64" r="3.4" fill="#8A7A62"/><circle class="isle-peb2" cx="66" cy="68" r="2.6" fill="#6B5D49"/></svg>';
       layer.appendChild(el('w4o-isle','left:1.5vw;top:30vh;width:min(13vw,120px);aspect-ratio:90/72', ISLE));
       layer.appendChild(el('w4o-isle','right:2vw;top:44vh;width:min(9vw,86px);aspect-ratio:90/72;animation-delay:-3.4s', ISLE));
       // air: spiral gusts riding across, leaves caught in them
-      var GUST='<svg viewBox="0 0 60 34" width="100%" height="100%"><path d="M2 24 q20 -14 34 -6 q10 6 -2 9 q-9 2 -7 -5 M40 12 q10 -6 16 -1" fill="none" stroke="#AEDDE4" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></svg>';
       for(var gu=0;gu<3;gu++) layer.appendChild(el('w4o-across','top:'+rnd(10,58).toFixed(1)+'vh;width:'+rnd(44,66).toFixed(0)+'px;aspect-ratio:60/34;animation-duration:'+rnd(20,32).toFixed(1)+'s;animation-delay:-'+rnd(0,26).toFixed(1)+'s;opacity:.55', GUST));
       for(var lf=0;lf<4;lf++) layer.appendChild(el('w4o-across','top:'+rnd(12,70).toFixed(1)+'vh;width:'+rnd(16,24).toFixed(0)+'px;animation-duration:'+rnd(16,28).toFixed(1)+'s;animation-delay:-'+rnd(0,24).toFixed(1)+'s;opacity:.6', LEAF_E));
       // fire: embers climbing the night air
@@ -751,19 +781,10 @@ window.SB_W4_FOCUS={
       for(var wi=0;wi<7;wi++) layer.appendChild(el('w4o-rise w4o-wisp','left:'+rnd(4,96).toFixed(1)+'vw;width:'+rnd(6,11).toFixed(0)+'px;height:'+rnd(6,11).toFixed(0)+'px;animation-duration:'+rnd(11,19).toFixed(1)+'s;animation-delay:-'+rnd(0,17).toFixed(1)+'s'));
       // the koi pair, forever circling their pond
       layer.appendChild(el('w4o-pond','',
-        '<div class="w4o-koiring"><svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">'
-        +'<g transform="translate(50 12)"><path d="M0 -8 q9 4 9 12 q0 9 -9 13 q-9 -4 -9 -13 q0 -8 9 -12z" fill="#F5F2E8" transform="rotate(90)"/>'
-        +'<path d="M-14 0 l-9 -6 q3 6 0 12z" fill="#F5F2E8"/><circle cx="4" cy="0" r="4.2" fill="#E88A5C"/><circle cx="12" cy="-3" r="1.3" fill="#26404E"/></g>'
-        +'<g transform="translate(50 88)"><path d="M0 -8 q9 4 9 12 q0 9 -9 13 q-9 -4 -9 -13 q0 -8 9 -12z" fill="#26404E" transform="rotate(-90)"/>'
-        +'<path d="M14 0 l9 -6 q-3 6 0 12z" fill="#26404E"/><circle cx="-4" cy="0" r="4.2" fill="#F5F2E8"/><circle cx="-12" cy="3" r="1.3" fill="#F5F2E8"/></g></svg></div>'));
+        '<div class="w4o-koiring">'+KOI+'</div>'));
       // an air temple keeping watch from its mountain spire
       layer.appendChild(el('w4o-temple','',
-        '<svg viewBox="0 0 90 130" width="100%" height="100%"><g fill="#7C8898">'
-        +'<path d="M10 130 L34 62 h22 L80 130z" opacity=".55"/>'
-        +'<path d="M45 8 l3 10 h-6z"/><path d="M28 30 q17 -8 34 0 l-5 6 h-24z"/><rect x="38" y="36" width="14" height="8"/>'
-        +'<path d="M22 52 q23 -10 46 0 l-6 7 h-34z"/><rect x="34" y="59" width="22" height="10"/>'
-        +'<path d="M16 76 q29 -12 58 0 l-7 8 h-44z"/><rect x="30" y="84" width="30" height="14"/></g>'
-        +'<circle cx="45" cy="90" r="3.4" fill="#F6DC8A" class="temple-win"/></svg>'));
+        TEMPLE));
     }
     document.body.insertBefore(layer, document.body.firstChild);
   }
@@ -817,6 +838,9 @@ window.SB_W4_FOCUS={
       var SCENED=window.SB_W4.ids.concat(['spellbound','marquee','aurora','anime','science','origami','pixel','avatar']);
       var mine=SCENED.indexOf(w)>=0;
       if(!mine){ if(layer){ layer.remove(); layer=null; } document.documentElement.classList.remove('w4-on'); raceStop(); CUR=null; return; }
+      /* INSIDE THE APP THE WORLD IS worlds-live.js (29 Dec 2026). The five-tab page is opaque, so this layer went on running where nobody
+         could see it. It is drawn for the front page and setup, whose grounds are clear; its countdown and its sound go with it. */
+      if(state.screen==='app'){ if(layer){ layer.remove(); layer=null; } raceStop(); CUR=null; document.documentElement.classList.add('w4-on'); return; }
       if(w===CUR) return;
       raceStop();
       var first=(CUR!==w);

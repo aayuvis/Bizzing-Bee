@@ -7,9 +7,12 @@
      the working screens (Practice and the Library) stay quiet, as Bee always has;
    • level = the ONE volume (SB_VOL, default 40%), its own Music switch, off in Calm mode,
      ducked under a word, stopped when the tab is hidden;
+   • IT IS HEARD (owner, 29 Dec 2026: "music is not working too and switching music on and off button as well"): closing the
+     app on the map never leaves it silent; the switch in Settings turns it off and on, and lifts a mute or an empty
+     volume; what reaches the speaker is loud enough to notice and stays under a voice; one sound engine, opened in a tap;
    • music/CREDITS.md names the source and the licence of every loop.
    Proved by breaking: make the score random, drop the hidden-tab stop, or put music.js in
-   index.html — the matching check fails.                                                       */
+   index.html; save Focus again, quiet the bus to .3, or drop the switch's unmute — the matching check fails.                                                       */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const SRC = process.env.SRC || path.resolve(__dirname, '..');
@@ -75,6 +78,27 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
     return { p, st, back: SB_MUSIC.playing() }; });
   ok(hid.p === null && hid.st !== 'running', 'a hidden tab stops it (context ' + hid.st + ')');
   ok(hid.back === 'home', 'and showing the tab again brings it back');
+
+  /* the owner's own steps, on a device that still carries the old saved Focus */
+  const open2 = async (x) => { const p = await x.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + SRC + '/index.html'); await p.waitForFunction(() => document.querySelector('.sbs')); await p.waitForTimeout(900); await p.mouse.click(600, 30); await p.waitForFunction(() => window.SB_MUSIC && SB_MUSIC.playing(), null, { timeout: 9000 }).catch(() => {}); return p; };
+  const x2 = await b.newContext({ viewport: { width: 1100, height: 850 } });
+  await x2.addInitScript(s => { try { if (!localStorage.getItem('sb_t_seeded')) { localStorage.setItem('sb_saas_v2', JSON.stringify(s)); localStorage.setItem('sb_t_seeded', '1'); localStorage.setItem('sb_splash', '0'); localStorage.setItem('sb_w4_focus', '1'); } } catch (e) {}
+    /* everything on its way to the speaker is also measured */
+    const c0 = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode) { const A = this.context; if (!A._an) { A._an = A.createAnalyser(); A._an.fftSize = 2048; } c0.call(this, A._an); } return c0.apply(this, arguments); }; }, seed);
+  let p2 = await open2(x2); const on2 = () => p2.evaluate(() => window.SB_MUSIC ? SB_MUSIC.playing() : 'not loaded');
+  const heard = async () => p2.evaluate(async () => { const an = SB_MUSIC.ctx()._an, d = new Float32Array(2048); let s = 0, n = 0; const t = performance.now(); while (performance.now() - t < 5000) { an.getFloatTimeDomainData(d); for (const v of d) { s += v * v; n++; } await new Promise(r => setTimeout(r, 45)); } return Math.round(100 * Math.log10(s / n)) / 10; });
+  ok(await on2() === 'home', 'a device left in the old saved Focus plays (' + await on2() + ')');
+  const one = await p2.evaluate(() => SB_MUSIC.ctx() === audioCtx() && audioCtx().state); ok(one === 'running', 'it plays through the app\'s one sound engine, and that is running (' + one + ')');
+  await p2.waitForTimeout(1500); const dB = [await heard()]; await p2.evaluate(() => app.simpleTab('learn')); await p2.waitForTimeout(2200); const onMap = await on2(); dB.push(await heard());
+  ok(onMap === 'race' && dB.every(v => v > -37 && v < -22), 'at the default 40% it can be heard, and stays under a voice: Home ' + dB[0] + ' dB, Race Zone ' + dB[1] + ' dB');
+  await p2.evaluate(() => app.openTrail()); await p2.waitForTimeout(900); await p2.close(); p2 = await open2(x2);
+  ok(['home', 'race'].includes(await on2()), 'closed on the map and opened again, it still plays (' + await on2() + ')');
+  await p2.evaluate(() => app.openSettings()); await p2.waitForTimeout(900); const sw = () => p2.locator('[data-act="toggleMusic"]').first(); await sw().scrollIntoViewIfNeeded(); const want = () => p2.evaluate(() => ({ on: SB_VOL.musicOn(), m: SB_VOL.muted ? SB_VOL.muted() : null, lvl: SB_VOL.level() }));
+  const a0 = await want(); await sw().click(); await p2.waitForTimeout(600); const a1 = await want(), off = await on2(); await sw().click(); await p2.waitForTimeout(600); const a2 = await want();
+  ok(a0.on && !a1.on && off === null && a2.on, `the switch in Settings turns it off (${off}) and on again`);
+  for (const [n, f] of [['muted', () => { SB_VOL.setMusic(false); SB_VOL.setMuted(true); render(); }], ['at volume nought', () => { SB_VOL.setMusic(false); SB_VOL.set(0); render(); }]]) { await p2.evaluate(f); await p2.waitForTimeout(300); await sw().click(); await p2.waitForTimeout(500); await p2.evaluate(() => app.simpleTab('today')); await p2.waitForTimeout(900); const w = await want(), pl = await on2();
+    ok(w.on && w.lvl > 0 && pl === 'home', `switched on while ${n}, it is heard (${pl}, level ${w.lvl})`); await p2.evaluate(() => { SB_VOL.setMuted(false); app.openSettings(); }); await p2.waitForTimeout(700); }
+  await x2.close();
 
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close();

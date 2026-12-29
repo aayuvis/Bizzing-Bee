@@ -2894,7 +2894,7 @@ const app = {
 
   toggleSound:()=>{ set({sound:!state.sound}); try{ SB_STORE.set('sound',state.sound?'1':'0'); }catch(e){} if(state.sound) sfx('coin'); },
   /* ---- Settings §5 controls (FIX-BEE v2) ---- */
-  toggleMusic:()=>{ try{ if(window.SB_VOL) SB_VOL.setMusic(!SB_VOL.musicOn()); }catch(e){} render(); },
+  toggleMusic:()=>{ try{ if(SB_W4_MUSIC.toggle()&&state.calmMode) flash('Music is on. It rests while Calm mode is on.'); }catch(e){} render(); },
   setVolume:(v)=>{ try{ if(window.SB_VOL) SB_VOL.set(+v); }catch(e){} render(); },
   muteAll:()=>{ try{ if(window.SB_VOL) SB_VOL.setMuted(!SB_VOL.muted()); }catch(e){} render();
     try{ flash(SB_VOL.muted()?'Sound off — tap again to bring it back':'Sound on'); }catch(e){} },
@@ -3254,7 +3254,7 @@ const SCR_ACTS = {
   scrTools: 'vtExport vtTab vtBad vtPlay vtOk evoExport evoSelect evoClearTile evoNote evoRate',
   scrTeach: 'teachBack tcKid tcSrc tcLv tcTheme tcSize tcNew tcDrop tcDue tcAssignWords tcStop tcAssignStops tcFam tcCh tcAssignChs tcRemove tcPrint tcPrintGo tcPrintBack',
   scrHw: 'hwTab hwConcept hwStop hwStudy hwDeckTog hwSpell hwType hwCheck hwNext hwHear hwSlow hwSent hwLeave',
-  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld',
+  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld worldShow',
   scrSwipe: 'openSwipe swNext swPick swHear swMore',
   scrSimCoach: 'scTrap scTip',
   scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkSkip wkLes wkWords wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
@@ -4233,8 +4233,8 @@ const WORLD_FX={
   dino:'<span class="wh-fx drift" style="--c:#D9E8B0"></span>',
 };
 /* THE WORLDS ARE PAINTED (road to 4.5, P3.3 / P3.23 — "Shop worlds gradients", "world tiles are flat gradients with
-   dots"): every world's tile wears its OWN play-field painting (the sgw-* plate its games already run on), cut to the
-   tile's 2:1 band by tools/art/p3-gen.py --cut into app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
+   dots"): every world's tile is a picture of the world itself, its living scene with its own cast (tools/world-tiles.cjs,
+   from worlds-live.js), in app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
    Worlds tab, the Collection's world cards, Settings → Look and onboarding's world step all draw it; the world's gradient
    stays under it as the bed, its drawn motif and dot layer step aside (the painting is the place), and a locked world
    keeps each surface's own greying over a painting that still shows its place — never a flat block. Guard:
@@ -4295,9 +4295,7 @@ function hwSpell(w,max){ const L=String(w||'').length; max=max||32;
 function journeyName(){ return advModeOn()?'The Advanced Spelling Journey':'The Bizzing Bee Journey'; }
 /* ---- Focus mode in Supercharge ---------------------------------------------------
    Supercharge and everything it leads to is the deep-learning half of the app, so it runs
-   in Focus: music off and background held still. It does NOT touch the nav — the top nav is
-   never collapsed. We only ever undo what we switched on ourselves, so a manual toggle
-   elsewhere is respected. */
+   in Focus: the background is held still. The music has its own list of quiet screens (music.js). */
 const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','figurative',
   'typing','revisions','traps','adv',
   /* added after play-testing: "clicking on word atlas is not freezing the background as
@@ -4305,12 +4303,7 @@ const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','fig
      words are spelled, and the Coach is a reading screen — all belong in the quiet half of
      the app. */
   'trail','train','coachdesk','ipatrain']);
-function focusAutoSync(){ try{ const F=window.SB_W4_FOCUS; if(!F) return;
-    const want=FOCUS_NAVS.has(state.nav);
-    if(want && !F.on()){ F.toggle(); state._focusAuto=1; }
-    else if(!want && F.on() && state._focusAuto){ F.toggle(); state._focusAuto=0; }
-    else if(want) state._focusAuto=state._focusAuto||0;
-  }catch(e){} }
+function focusAutoSync(){ try{ SB_W4_FOCUS.set(FOCUS_NAVS.has(state.nav)); }catch(e){} }
 
 /* ---- Advanced Mode activation ----------------------------------------------------
    Advanced Mode can switch on three ways: paying coins, reaching Level 12, or reaching

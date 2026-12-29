@@ -17,7 +17,10 @@
   'use strict';
   var AC = null, bus = null, duckG = null, verbIn = null;
   var cur = null, startAt = 0, nextBar = 0, timer = null, fadeG = null;
-  var BASE = 0.3;                 // music bus at volume 100%; the default 40% gives 0.12
+  /* HOW LOUD. It played at -43 dB, some 22 dB under the recorded voice: on a tablet, nothing (owner, 29 Dec 2026: "music is not
+     working"). It sits about 11 under the voice now at every setting, and still drops under a word. `vol` evens the ten loops out
+     by what a small speaker gives back (above 350 Hz); tests/music.cjs renders all ten and holds them to it. */
+  var BASE = 1.05;
 
   /* ---------------------------------------------------------------- the score
      sc: scale steps from the root. prog: one chord per bar as a scale DEGREE (0 = tonic), 8 bars,
@@ -27,16 +30,16 @@
   var MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], DOR = [0, 2, 3, 5, 7, 9, 10],
       PENT = [0, 2, 4, 7, 9, 12, 14], MIXO = [0, 2, 4, 5, 7, 9, 10], LYD = [0, 2, 4, 6, 7, 9, 11];
   var SCORE = {
-    home:       { bpm: 96, root: 60, sc: MAJ,  prog: [0, 4, 5, 3, 0, 4, 3, 4], bass: [0, 4], mA: [4, null, 2, 4, 5, 4, 2, null], mB: [7, 6, 4, null, 2, 4, 2, 0], voice: ['triangle', 'sine', 'sine'], kit: 'soft' },
-    games:      { bpm: 112, root: 62, sc: MIXO, prog: [0, 6, 3, 0, 4, 3, 6, 4], bass: [0, 3, 4, 6], mA: [0, 2, 4, 2, 5, 4, 2, 4], mB: [7, null, 6, 4, 5, null, 4, 2], voice: ['square', 'triangle', 'triangle'], kit: 'drive' },
-    spellbound: { bpm: 100, root: 64, sc: PENT, prog: [0, 3, 4, 0, 5, 3, 4, 4], bass: [0, 4], mA: [2, 3, 4, null, 3, 2, 0, null], mB: [4, null, 5, 4, 3, 2, 3, null], voice: ['triangle', 'sine', 'sine'], kit: 'soft' },
-    aurora:     { bpm: 88, root: 69, sc: LYD,  prog: [0, 1, 0, 5, 3, 1, 4, 0], bass: [0], mA: [4, null, null, 6, null, null, 7, null], mB: [9, null, 7, null, 6, null, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
-    anime:      { bpm: 92, root: 64, sc: [0, 2, 3, 7, 8, 12, 14], prog: [0, 0, 3, 4, 0, 0, 3, 1], bass: [0, 5], mA: [4, 3, 2, null, 3, 2, 0, null], mB: [5, null, 4, 3, 2, null, 3, null], voice: ['triangle', 'sine', 'sine'], kit: 'block' },
-    science:    { bpm: 116, root: 67, sc: [0, 2, 4, 6, 7, 9, 11], prog: [0, 3, 1, 4, 0, 3, 5, 4], bass: [0, 2, 4, 6], mA: [0, 4, 2, 4, 1, 4, 2, 4], mB: [6, 4, 5, 3, 4, 2, 3, 1], voice: ['square', 'sine', 'triangle'], kit: 'tick' },
-    avatar:     { bpm: 88, root: 62, sc: DOR,  prog: [0, 3, 0, 6, 0, 3, 4, 4], bass: [0, 6], mA: [4, null, 3, 2, null, 0, 2, null], mB: [7, null, 6, 4, null, 3, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
-    godly:      { bpm: 88, root: 57, sc: MAJ,  prog: [0, 3, 4, 0, 5, 3, 1, 4], bass: [0], mA: [4, null, null, null, 2, null, 4, null], mB: [7, null, null, 5, null, null, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
-    race:       { bpm: 126, root: 52, sc: MIXO, prog: [0, 0, 6, 6, 3, 3, 4, 4], bass: [0, 1, 2, 3, 4, 5, 6, 7], mA: [0, 0, 2, 4, 0, 0, 5, 4], mB: [7, 6, 4, 2, 4, 5, 4, 2], voice: ['sawtooth', 'triangle', 'sawtooth'], kit: 'drive' },
-    dino:       { bpm: 88, root: 45, sc: MIN,  prog: [0, 5, 3, 4, 0, 5, 6, 4], bass: [0, 3, 4], mA: [4, null, 4, 2, 4, null, 5, null], mB: [7, null, 5, 4, 2, null, 0, null], voice: ['triangle', 'sine', 'sine'], kit: 'drums' }
+    home:       { vol: 1.15, bpm: 96, root: 60, sc: MAJ,  prog: [0, 4, 5, 3, 0, 4, 3, 4], bass: [0, 4], mA: [4, null, 2, 4, 5, 4, 2, null], mB: [7, 6, 4, null, 2, 4, 2, 0], voice: ['triangle', 'sine', 'sine'], kit: 'soft' },
+    games:      { vol: 1.35, bpm: 112, root: 62, sc: MIXO, prog: [0, 6, 3, 0, 4, 3, 6, 4], bass: [0, 3, 4, 6], mA: [0, 2, 4, 2, 5, 4, 2, 4], mB: [7, null, 6, 4, 5, null, 4, 2], voice: ['square', 'triangle', 'triangle'], kit: 'drive' },
+    spellbound: { vol: 1.05, bpm: 100, root: 64, sc: PENT, prog: [0, 3, 4, 0, 5, 3, 4, 4], bass: [0, 4], mA: [2, 3, 4, null, 3, 2, 0, null], mB: [4, null, 5, 4, 3, 2, 3, null], voice: ['triangle', 'sine', 'sine'], kit: 'soft' },
+    aurora:     { vol: 0.95, bpm: 88, root: 69, sc: LYD,  prog: [0, 1, 0, 5, 3, 1, 4, 0], bass: [0], mA: [4, null, null, 6, null, null, 7, null], mB: [9, null, 7, null, 6, null, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
+    anime:      { vol: 0.98, bpm: 92, root: 64, sc: [0, 2, 3, 7, 8, 12, 14], prog: [0, 0, 3, 4, 0, 0, 3, 1], bass: [0, 5], mA: [4, 3, 2, null, 3, 2, 0, null], mB: [5, null, 4, 3, 2, null, 3, null], voice: ['triangle', 'sine', 'sine'], kit: 'block' },
+    science:    { vol: 0.95, bpm: 116, root: 67, sc: [0, 2, 4, 6, 7, 9, 11], prog: [0, 3, 1, 4, 0, 3, 5, 4], bass: [0, 2, 4, 6], mA: [0, 4, 2, 4, 1, 4, 2, 4], mB: [6, 4, 5, 3, 4, 2, 3, 1], voice: ['square', 'sine', 'triangle'], kit: 'tick' },
+    avatar:     { vol: 1.02, bpm: 88, root: 62, sc: DOR,  prog: [0, 3, 0, 6, 0, 3, 4, 4], bass: [0, 6], mA: [4, null, 3, 2, null, 0, 2, null], mB: [7, null, 6, 4, null, 3, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
+    godly:      { vol: 1.48, bpm: 88, root: 57, sc: MAJ,  prog: [0, 3, 4, 0, 5, 3, 1, 4], bass: [0], mA: [4, null, null, null, 2, null, 4, null], mB: [7, null, null, 5, null, null, 4, null], voice: ['sine', 'sine', 'sine'], kit: null },
+    race:       { vol: 1.6, bpm: 126, root: 52, sc: MIXO, prog: [0, 0, 6, 6, 3, 3, 4, 4], bass: [0, 1, 2, 3, 4, 5, 6, 7], mA: [0, 0, 2, 4, 0, 0, 5, 4], mB: [7, 6, 4, 2, 4, 5, 4, 2], voice: ['sawtooth', 'triangle', 'sawtooth'], kit: 'drive' },
+    dino:       { vol: 1.28, bpm: 88, root: 45, sc: MIN,  prog: [0, 5, 3, 4, 0, 5, 6, 4], bass: [0, 3, 4], mA: [4, null, 4, 2, 4, null, 5, null], mB: [7, null, 5, 4, 2, null, 0, null], voice: ['triangle', 'sine', 'sine'], kit: 'drums' }
   };
   var FORM = [0, 0, 1, 0];          // A A B A, eight bars each — 32 bars
   var midi = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
@@ -44,9 +47,9 @@
   function loopSecs(id) { var S = SCORE[id]; return 32 * 4 * 60 / S.bpm; }
 
   function ensure() {
-    var A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
-    if (!AC) {
-      AC = new A();
+    var A = typeof audioCtx === 'function' ? audioCtx() : null; if (!A) return false;   /* the app's one sound engine: it was opened inside a tap (worlds4.js wake) */
+    if (AC !== A) {
+      AC = A; cur = null;
       bus = AC.createGain(); bus.gain.value = 0;
       duckG = AC.createGain(); duckG.gain.value = 1;
       var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = 0.3;
@@ -57,7 +60,6 @@
       verbIn.connect(d1); d1.connect(d2); d2.connect(fb); fb.connect(d1); d1.connect(wet); d2.connect(wet);
       wet.connect(bus); bus.connect(duckG); duckG.connect(lp); lp.connect(AC.destination);
     }
-    if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
     return true;
   }
   function level() { var v = 0; try { v = window.SB_VOL ? SB_VOL.level() : 0.4; } catch (e) {} return BASE * v; }
@@ -81,6 +83,9 @@
     src.connect(f); f.connect(g); g.connect(dest); src.start(at);
   }
 
+  /* nothing below 65 Hz: a tablet's speaker cannot sound it (the dinosaurs' bass was written at 27) */
+  function low(n) { while (n < 36) n += 12; return n; }
+
   /* one bar of the score, at time t */
   function bar(id, b, t, out) {
     var S = SCORE[id], beat = 60 / S.bpm, e8 = beat / 2;
@@ -89,11 +94,11 @@
     // pad: the chord's triad, held for the bar
     [0, 2, 4].forEach(function (k, i) { note(out, midi(S.root + deg(S.sc, chord + k) - 12), t + i * 0.012, beat * 3.7, pad, 0.05, 0.4, 0.6); });
     // bass
-    S.bass.forEach(function (p) { note(out, midi(rootN - 24 + (p % 4 === 3 ? 7 : 0)), t + p * e8, e8 * 1.6, bassV, 0.085, 0.01, 0.12); });
+    S.bass.forEach(function (p) { note(out, midi(low(rootN - 24) + (p % 4 === 3 ? 7 : 0)), t + p * e8, e8 * 1.6, bassV, 0.07, 0.01, 0.12); });
     // lead: the section's motif over this chord; the last bar of each eight answers
     var m = sec === 1 ? S.mB : S.mA;
     m.forEach(function (d, i) { if (d == null) return; if (b % 8 === 7 && i > 4) return;
-      note(out, midi(S.root + 12 + deg(S.sc, chord + d)), t + i * e8, e8 * (lead === 'square' || lead === 'sawtooth' ? 0.7 : 1.4), lead, lead === 'square' || lead === 'sawtooth' ? 0.022 : 0.045, 0.015, 0.3); });
+      note(out, midi(S.root + 12 + deg(S.sc, chord + d)), t + i * e8, e8 * (lead === 'square' || lead === 'sawtooth' ? 0.7 : 1.4), lead, lead === 'square' || lead === 'sawtooth' ? 0.045 : 0.07, 0.015, 0.3); });
     // a light kit
     if (S.kit === 'soft') { if (b % 2 === 1) noise(out, t + beat * 3.5, 0.06, 0.02); }
     else if (S.kit === 'drive') { for (var i = 0; i < 8; i++) noise(out, t + i * e8, 0.04, i % 2 ? 0.018 : 0.03); note(out, 55, t, 0.18, 'sine', 0.12, 0.005, 0.1); note(out, 55, t + beat * 2, 0.18, 'sine', 0.12, 0.005, 0.1); }
@@ -111,7 +116,7 @@
     if (!SCORE[id] || !ensure()) return;
     if (cur && cur.id === id) return;
     stop(0.6);
-    var out = AC.createGain(); out.gain.setValueAtTime(0.0001, AC.currentTime); out.gain.linearRampToValueAtTime(1, AC.currentTime + 1.2); out.connect(bus); out.connect(verbIn);
+    var out = AC.createGain(); out.gain.setValueAtTime(0.0001, AC.currentTime); out.gain.linearRampToValueAtTime(SCORE[id].vol || 1, AC.currentTime + 1.2); out.connect(bus); out.connect(verbIn);
     cur = { id: id, out: out, bar: 0, next: AC.currentTime + 0.12 };
     bus.gain.setTargetAtTime(level(), AC.currentTime, 0.1);
     pump(); if (!timer) timer = setInterval(pump, 200);
@@ -132,9 +137,6 @@
       if (document.visibilityState !== 'visible') return null;
       if (!window.SB_VOL || !SB_VOL.musicOn() || SB_VOL.level() <= 0) return null;
       if (state.calmMode || document.documentElement.classList.contains('w4-calm-forced')) return null;
-      /* Focus the CHILD switched on is silence. Focus the app switches on by itself for the quiet
-         screens (state._focusAuto) stills the backdrop; on the Atlas the world's loop still plays. */
-      try { if (window.SB_W4_FOCUS && SB_W4_FOCUS.on() && !state._focusAuto) return null; } catch (e) {}
       if (document.querySelector('.arc-play,.bz-play')) return 'games';
       var n = state.nav || 'home';
       if (GAMES[n]) return 'games';
@@ -163,6 +165,6 @@
     ctx: function () { return AC; }
   };
   document.addEventListener('visibilitychange', function () {
-    try { if (!AC) return; if (document.visibilityState !== 'visible') { stop(0.1); AC.suspend(); } else { AC.resume(); sync(); } } catch (e) {} });
+    try { if (!AC) return; if (document.visibilityState !== 'visible') { stop(0.1); AC.suspend(); } else sync(); } catch (e) {} });
   sync();
 })();

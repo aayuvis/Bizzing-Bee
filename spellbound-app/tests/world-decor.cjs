@@ -1,6 +1,8 @@
 /* A WORLD'S DECORATION SITS BEHIND THE CONTENT, NEVER OVER A CARD OR A CONTROL — @check
 
    Two owner-reported faults from the 3 Oct screenshot sweep:
+   (29 Dec 2026: the backdrop is not drawn inside the app any more — the five-tab page is opaque and hid it; a world's scene is
+   worlds-live.js, on the open ground at the top of the tabs, and it is held to the same rule here and in tests/worlds-live.cjs.)
    · Race Zone: the start countdown ("3 · 2 · 1 · GO!", 190px tall) and its five lights were
      position:fixed at z-index 70 — over #root (z-index 1) — so the giant digit crossed the
      Home cards on every visit and the lights sat on the coin pill in the top bar.
@@ -49,7 +51,7 @@ const SCAN = () => {
   });
   /* world layers that live outside #root (the backdrop, the countdown, the lights) */
   const rz = +getComputedStyle(document.getElementById('root')).zIndex || 0;
-  out.layers = [...document.body.children].filter(e => e.id !== 'root' && /(^|\s)w4-/.test(e.className || '')).map(e => {
+  out.layers = [...document.body.children].filter(e => e.id !== 'root' && /(^|\s)(w4-|wl(\s|$))/.test(e.className || '')).map(e => {
     const z = getComputedStyle(e).zIndex; return { cls: String(e.className).split(' ')[0], z, behind: getComputedStyle(e).position !== 'static' && z !== 'auto' && +z < rz }; });
   out.rootZ = rz;
   return out;
@@ -71,13 +73,13 @@ const SCAN = () => {
     for (const t of WORLDS) for (const mode of ['light', 'dusk']) {
       await pg.evaluate(([t, mode]) => { state.theme = t; app.setMode(mode); app.openCollection(); try { SB_W4_SYNC(); } catch (e) {} }, [t, mode]);
       await pg.waitForTimeout(t === 'race' ? 0 : 250);
-      if (t === 'race' && mode === 'light') await pg.waitForSelector('.w4-countdown', { timeout: 6000 }).catch(() => {});
+      if (t === 'race' && mode === 'light') await pg.waitForTimeout(1500);   // long enough for a countdown to have begun
       const r = await pg.evaluate(SCAN);
       cards += r.cards; marks += r.marks; over.push(...r.over); hits.push(...r.hits);
       r.layers.filter(l => !l.behind).forEach(l => layersBad.push(t + ' ' + mode + ': .' + l.cls + ' z-index ' + l.z + ' vs #root ' + r.rootZ));
       if (t === 'race' && mode === 'light') {
         const cd = r.layers.filter(l => l.cls === 'w4-countdown' || l.cls === 'w4-lights');
-        ok(cd.length >= 1 && cd.every(l => l.behind), W + 'px: the Race Zone countdown is on screen and sits BEHIND the app, never over a card (' + JSON.stringify(cd) + ')');
+        ok(!cd.length, W + 'px: Race Zone\'s old countdown does not play inside the app, where the opaque page hid it (its lights are on the stage now: tests/worlds-live.cjs) (' + JSON.stringify(cd) + ')');
       }
     }
     ok(cards > 30 && marks > 30, W + 'px: walked the medal shelf in all eight worlds, light and dusk — ' + cards + ' cards, ' + marks + ' card marks');

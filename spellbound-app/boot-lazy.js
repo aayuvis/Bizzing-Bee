@@ -196,6 +196,7 @@
     scrGrown: 'app3-grownups.js',  // the report card, the plan / cloud / account sheets
     scrGames: 'app3-games.js',     // the classic games under the Play tab
     scrSimple: 'app3-simple.js',   // the five-tab layout every child opens (index.html preloads it for a returning speller)
+    worldsLive: 'worlds-live.js',  // the child's world at the top of the five tabs: its scene, who is in it, the tap that sets it off
     scrWalk: 'app3-walk.js',       // the walk of one Atlas stop (scenes, building, picking, spelling), and the typed tests of a child's own list
     scrLists: 'app3-lists.js',     // My lists: a child's own word lists (#/mylists)
     scrSwipe: 'app3-swipe.js',     // the swipe cards: twelve of the feed's cards and the child's own words (#/swipe)
