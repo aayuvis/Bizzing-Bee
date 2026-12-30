@@ -16,7 +16,7 @@
      8. NO LAG ("word pronunciations are laggy"): with 0.7 s on every clip's way, the Gym's second and third word and Word Lore's next sounds are
         in memory before they are asked, and sound within 0.7 s of the word being on screen (fetched only then, the way alone is 0.7 s and the ask comes 0.2 s after the word);
      9. sw.js answers a player that asks for a piece of a clip with that piece (206), as an iPhone's player insists;
-     10. nobody plays a word by a bare new Audio: only voicePlay and the four narrations named here.
+     10. nobody plays a word by a bare new Audio: only voicePlay, the four narrations and the worlds' one kept player, named here.
    Playwright's evaluate counts as a tap, so each part waits out its tap (5 s) inside the page. Not covered: Safari itself.
    Run: node tests/voice-play.cjs                                                                                      */
 'use strict';
@@ -29,7 +29,8 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
 (async () => {
   /* 7 — read, not run */
   const bare = []; for (const f of fs.readdirSync(ROOT).filter((x) => /\.js$/.test(x))) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, i) => { if (/new Audio\(/.test(l) && !/^\s*(via|\*|\/\/)/.test(l)) bare.push([f, i + 1, l.trim()]); });
-  const NAMED = [[/^app3\.js$/, /new Audio\(c\[0\]\)|new Audio\(url\)|new Audio\('data:audio\/wav|voice\/ap\/|clip\.url/], [/^app3-walk\.js$/, /clip\.url/], [/^app3-tools\.js$/, /_vtA/], [/^saga2\.js$/, /voice\/d\//]];
+  const NAMED = [[/^app3\.js$/, /new Audio\(c\[0\]\)|new Audio\(url\)|new Audio\('data:audio\/wav|voice\/ap\/|clip\.url/], [/^app3-walk\.js$/, /clip\.url/], [/^app3-tools\.js$/, /_vtA/], [/^saga2\.js$/, /voice\/d\//],
+    [/^worlds-live\.js$/, /if \(snd\) \{ snd\.pause\(\); snd\.src = u; \} else snd = new Audio\(u\)/]];   /* a world's own sound: no word, and one player kept for all of them */
   const odd = bare.filter(([f, , l]) => !NAMED.some(([a, b]) => a.test(f) && b.test(l))); ok(bare.length >= 5 && !odd.length, `no word is played by a bare new Audio (${bare.length} lines read)` + odd.map((x) => ' — ' + x[0] + ':' + x[1]).join(''));
 
   const srv = await serve(ROOT);

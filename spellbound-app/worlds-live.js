@@ -256,7 +256,8 @@
       if (d.flash) fx.appendChild(gone(el('wl-flash'), 700)); if (d.slash) fx.appendChild(gone(el('wl-slash'), 700));
       if (d.go) d.go(st.P); setTimeout(function () { busy = 0; if (st) st.box.classList.remove('go'); }, 2500); }, at); }
   function gone(e, ms) { setTimeout(function () { e.remove(); }, ms); return e; }
-  function play(f) { try { if (state.sound === false || !window.SB_VOL || SB_VOL.fx() <= 0) return; if (snd) snd.pause(); snd = new Audio('app-art/' + f + '.mp3' + V); snd.volume = Math.min(1, SB_VOL.fx() * .5); SB_VOL.duck(1600); var p = snd.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function play(f) { try { if (state.sound === false || !window.SB_VOL || SB_VOL.fx() <= 0) return; /* ONE player, kept: a phone that let it sound at a tap lets it sound again without one, and a world just put on shows itself 0.9 s after the tap */
+    var u = 'app-art/' + f + '.mp3' + V; if (snd) { snd.pause(); snd.src = u; } else snd = new Audio(u); snd.volume = Math.min(1, SB_VOL.fx() * .5); SB_VOL.duck(1600); var p = snd.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 
   /* called after every redraw of the page (a watcher on #root), so app3 has nothing to remember */
   function sync() { try { var c = kid(), on = !!(c && state.screen === 'app' && state.nav === 'simple' && !state.sFind && document.querySelector('.wl-gap')), w = W[state.theme] ? state.theme : 'spellbound', put = last && last !== w && !!c, look = state.mode === 'dusk' ? 'dusk' : 'light';
