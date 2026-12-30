@@ -6652,6 +6652,10 @@ function render(){
     document.body.classList.toggle('sb-norise', k === _lastViewKey);
     _lastViewKey = k;
   }catch(e){}
+  /* THE GROWN-UPS PASS ENDS WITH THE SETTINGS SHEET, HOWEVER THE SHEET WAS LEFT: its X, Back, a sign-out, another screen. Only the X used to end it, so signing out
+     left the sheet open behind the front page, and Back kept the PIN pass for whoever opened Settings next. */
+  if(state.screen!=='app') state.settingsOpen=false;
+  if(!state.settingsOpen) state._setOpened=state._setGrown=false;
   // keep the legacy paid/free flag in lock-step with the active child's subscription tier
   try{ if(window.SB_ENT && state.children && state.children.length) state.premium = SB_ENT.isPaid(); }catch(e){}
   try{ mastSync(); }catch(e){}   // luMastered follows the active child's evidence record (FIX-BEE D5)

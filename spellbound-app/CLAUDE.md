@@ -73,6 +73,8 @@ Owner: "all the pages within me have the old design and have not been updated wi
   Frames and name plates are exempt: their edge is what a child buys.
 - **A sheet drawn by app3.js gets its world and look from `SB_SIMPLE.skin`** through `skinAttrs()`; never call `sbsCss` or `sbsWorld` from app3.js (app3-split). The Shop's coin pill is `SB_ME.coins`.
 - **A Settings action that reads no word record belongs in `WORDLESS`**, or its tap waits for the word files (the age range did).
+- **The Grown-ups PIN pass ends with the Settings sheet, however it was left**: `render()` clears `_setGrown` whenever the sheet is not up, and shuts the sheet off the app's own screens. Only its X used to: signing out left
+  it open and unlocked behind the front page, and Back kept the pass for whoever opened Settings next (live until this release). Never clear a pass at an exit; clear it where the screen is drawn. Guard: `tests/sign-out.cjs`, five ways out.
 - Guard: `tests/me-look.cjs` (seven breaks in its header). `world-decor` walks the Coach's Desk now, the one page left with decorated cards.
 
 ## My page holds the bee, the level and the medals; kudos are gone (26 Dec 2026, stamp 20261226c) — READ FIRST

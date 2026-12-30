@@ -6,9 +6,10 @@
    was a chip inside the account card, invisible unless a parent happened to be signed in —
    so a family playing offline had no sign-out at all. Renaming the first to "Exit to the
    start screen" described the mechanism honestly and answered a question nobody asks.
+   Proved by breaking (SB_ROOT, one file in a scratch root): the line that closes the sheet off the app gone; the line that ends the pass gone → each fails by name.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/sign-out.cjs */
 const { chromium } = require('playwright');
-const root = require('path').resolve(__dirname, '..');
+const root = process.env.SB_ROOT || require('path').resolve(__dirname, '..');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome'].find(p => require('fs').existsSync(p)) });
   const errs = [];
@@ -73,7 +74,18 @@ const root = require('path').resolve(__dirname, '..');
     if (drawer.me.out) errs.push('Sign out is on Me — it belongs behind the PIN');
     if (!drawer.me.hive) errs.push("Me does not end on the Hive (" + drawer.me.n + ' rows)');
   }
+  /* THE PIN PASS ENDS WITH THE SHEET (29 Dec 2026). Found by the line above once Settings wore the tabs' frame: signing out left the sheet open and unlocked, and
+     a way out other than its X kept the pass for the next person. Every way out, then Settings opened again: the Grown-ups part must be shut. */
+  const pass = await pg.evaluate(async () => { const W = (n) => new Promise((r) => setTimeout(r, n || 250)), open = () => !!document.querySelector('.bz-settings'), un = () => !!document.querySelector('[data-act="signOut"]'), out = [];
+    const ways = { 'signing out': () => document.querySelector('[data-act="signOut"]').click(), 'another screen': () => app.setNav('progress'), 'an address': () => { location.hash = '#/simple/learn'; }, 'adding a child': () => app.addChild(), 'its X': () => document.querySelector('[data-act="closeSettings"]').click() };
+    for (const k in ways) { state.screen = 'app'; app.openSimple('me'); await W(); app.openSettings(); await W(); app.setGrownOpen(); for (const d of state.parentPin) app.pinKey(d); await W();
+      if (!un()) { out.push(k + ': the PIN did not open the Grown-ups part'); continue; }
+      ways[k](); await W(400); if (open()) out.push(k + ': the sheet stayed open');
+      state.screen = 'app'; app.openSimple('me'); await W(); if (open()) out.push(k + ': the sheet came back by itself');
+      app.openSettings(); await W(); if (!open()) out.push(k + ': Settings did not open again'); if (un()) out.push(k + ': the Grown-ups part opened with no PIN'); app.closeSettings(); await W(); }
+    return out; });
+  pass.forEach((x) => errs.push('after ' + x));
   await b.close();
-  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — one "Sign out", behind the PIN in Settings → Grown-ups, and it really signs out; ☰ ends on Back to the Hive');
+  console.log(errs.length ? 'FAIL\n' + errs.join('\n') : 'PASS — one "Sign out", behind the PIN in Settings → Grown-ups, and it really signs out; the PIN pass ends with the sheet, by all five ways out; Me ends on the way back to the Hive');
   process.exit(errs.length ? 1 : 0);
 })();
