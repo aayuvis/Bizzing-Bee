@@ -63,6 +63,8 @@ please use that … from the archive", and "music is not working too and switchi
 - **Three reds in one evening were each "one run in many", and each was the app's own fault** (the PIN pass, the zoomed map, this). Make the bad moment happen on purpose (a frame between two timers, a file held back) before calling a red a flake.
 - **The fourth red that evening was the test's: it judged a draw.** lore-hubs held a random bot under 30% of 760 answers, with the bot and the page on two generators of one kind (a multiply and an add, both
   mod 2^32), which are not independent: 31.2%, an hour after 25.0% on the same app. It holds every pick now: right when it is the answer and only then, out of four different options. Never hold a guesser by an average.
+- **A stopped full run owes the tests it never reached.** The PIN fix changed `render()`, and three full runs then stopped before `no-default-login`, which opened Settings over the front page (no door does) and
+  failed two hours later. After a red: fix it, run every test the run had not reached (three at a time, ~20 min), and only then start the full run again. That test types the PIN and reads Grown-ups open now.
 - **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
   left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
 - Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).
