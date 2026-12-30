@@ -199,7 +199,10 @@ const TRICK_RANK={plain:0,dbl:1,vow:2,end:3,hom:4,silent:5,gk:6,fr:7,epon:8};   
 const _hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 /* Ask boot-lazy for a deferred data file at the door of the feature that needs
    it. Safe to call repeatedly and safe to call before boot-lazy exists. */
-function lazyNeed(what, cb){ try{ if(window.SB_LAZY) return SB_LAZY.need(what, cb); }catch(e){} if(cb) cb(); }
+function lazyNeed(what, cb){ if(cb===render) cb=landed; try{ if(window.SB_LAZY) return SB_LAZY.need(what, cb); }catch(e){} if(cb) cb(); }
+/* a file that lands is not the child's doing, so the redraw it asks for keeps the keyboard's place and waits for a finger that is down (boot-lazy redraws once it is up).
+   A plain render() here dropped both: Enter on a list's last card did nothing when the word file landed there. Guard: tests/focus-keep.cjs */
+function landed(){ if(window.SB_PRESSED&&SB_PRESSED()) return; const was=window.SB_RENDER_SOFT; window.SB_RENDER_SOFT=1; try{ render(); }finally{ window.SB_RENDER_SOFT=was; } }
 /* IS THE BOOT WORD TIER IN? (road to 4.5, P1.13 step 1) words-data.js + words-extra.js + words-patch.js left the first
    screen: boot-lazy group `words1`, first on the idle queue and in every word door's group. Home draws without it
    (SB_CURRICULUM carries what Home shows); anything that starts a drill or shows a meaning waits for it (callAct). */
@@ -218,7 +221,7 @@ const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGa
 /* the app's five tabs (app3-simple.js), read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
 function scrReady(g){ try{ return !window.SB_LAZY||SB_LAZY.ready(g); }catch(e){ return true; } }
-function scrDraw(g, fn){ if(scrReady(g)) return fn(); lazyNeed(g, ()=>render()); return ''; }
+function scrDraw(g, fn){ if(scrReady(g)) return fn(); lazyNeed(g, render); return ''; }
 function scrStub(g, k){ const f=function(){ const a=arguments, self=this;
     lazyNeed(g, ()=>{ const real=app[k]; if(typeof real==='function'&&real!==f&&!real._scr) real.apply(self&&self!==window?self:app, a); else render(); }); };
   f._scr=g; return f; }
@@ -842,11 +845,8 @@ function voiceUpgradeTip(){
     android:['On Android:','<b>Settings → System → Languages → Text-to-speech output</b> — make sure <b>Speech Services by Google</b> is the engine and its English voice data is downloaded.'],
     other:['Tip:','Add a higher-quality English voice in your device’s text-to-speech settings and it will appear in the list above.']};
   const t=tips[os];
-  if(hasPremium && os!=='other') return `<div style="margin-top:12px;font-size:12px;color:var(--good);font-weight:700">✓ A high-quality voice is installed on this device — pick a ✨ one above.</div>`;
-  return `<div style="margin-top:12px;background:color-mix(in srgb,var(--accent) 8%,var(--bg2));border:1px solid var(--line);border-radius:10px;padding:12px 14px">
-    <div style="display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800;font-size:12px;color:var(--accent);margin-bottom:4px">${iconSVG('spark',13)} Get a much nicer voice — ${esc(t[0])}</div>
-    <div style="font-size:12px;color:var(--text);line-height:1.6">${t[1]}</div>
-  </div>`; }
+  if(hasPremium && os!=='other') return `<p class="pg-s" style="margin-top:12px">A high-quality voice is installed on this device — pick a ✨ one above.</p>`;
+  return `<div class="pg-ask" style="margin-top:12px"><b>Get a much nicer voice — ${esc(t[0])}</b><p>${t[1]}</p></div>`; }
 function speak(){ deviceSpeak(curWord().w, 0.9); }
  // tortoise: same clip/voice, slowed (pitch preserved)
 function say(text,rate){ deviceSpeak(text, (rate||0.95)*(state.voiceRate||1)); }
@@ -2894,7 +2894,7 @@ const app = {
 
   toggleSound:()=>{ set({sound:!state.sound}); try{ SB_STORE.set('sound',state.sound?'1':'0'); }catch(e){} if(state.sound) sfx('coin'); },
   /* ---- Settings §5 controls (FIX-BEE v2) ---- */
-  toggleMusic:()=>{ try{ if(window.SB_VOL) SB_VOL.setMusic(!SB_VOL.musicOn()); }catch(e){} render(); },
+  toggleMusic:()=>{ try{ if(SB_W4_MUSIC.toggle()&&state.calmMode) flash('Music is on. It rests while Calm mode is on.'); }catch(e){} render(); },
   setVolume:(v)=>{ try{ if(window.SB_VOL) SB_VOL.set(+v); }catch(e){} render(); },
   muteAll:()=>{ try{ if(window.SB_VOL) SB_VOL.setMuted(!SB_VOL.muted()); }catch(e){} render();
     try{ flash(SB_VOL.muted()?'Sound off — tap again to bring it back':'Sound on'); }catch(e){} },
@@ -2925,37 +2925,34 @@ const app = {
       save(); render();
     },'Testing tools — grown-ups only'); },
   // Collectible trump card as a full-screen popup over the app.
-  showAvCard:(id,opts)=>{ opts=opts||{}; if(typeof window.SB_AV_CARD_HTML!=='function') return;
+  showAvCard:(id,opts)=>{ opts=opts||{}; if(typeof window.SB_AV_CARD_HTML!=='function'){ if(!opts.late) lazyNeed('avCards',()=>{ if(!document.querySelector('.avc-ov')) app.showAvCard(id,{late:1,unlocked:opts.unlocked}); }); return; }
     const c=active(); const owned=(typeof avOwned==='function')?avOwned(c,id):true; const wearing=c.avatar===id;
-    const ov=document.createElement('div'); ov.className='avc-ov';
-    const unlockBanner=opts.unlocked?'<div class="avc-unlock">✨ New card unlocked!</div>':'';
+    const ov=avOverlay('avc-ov',SB_AVATARS.byId[id]);
+    const unlockBanner=opts.unlocked?'<b class="avc-unlock">New card unlocked!</b>':'';
     /* an unowned card says, under the card, exactly how it is won (avRule) — FIX-BEE I3 */
     const _a=(window.SB_AVATARS&&SB_AVATARS.byId[id])||null; const _r=(!owned&&_a)?avRule(_a,c):null;
-    const ruleHTML=_r?('<div class="avc-rule av-rule" style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px">'+lockChip(_r.kind==='milestone'?'learn':(_r.kind==='plan'?'plan':'learn'),_r.text)
-      +(_r.price?'<button class="avc-use" data-avc-buy="'+id+'">Buy for '+_r.price+' Bizzing coins</button>':'')+'</div>'):'';
-    const actions=owned?(wearing?'<span class="avc-worn">Wearing ✓</span>':'<button class="avc-use" data-avc-use="'+id+'">Wear this avatar</button>'):ruleHTML;
-    ov.innerHTML='<div class="avc-wrap">'+unlockBanner+SB_AV_CARD_HTML(id,{owned})+actions+'<button class="avc-x" aria-label="Close">Close</button></div>';
+    const ruleHTML=_r?((_r.price?'<button class="sbs-go avc-use" data-avc-buy="'+id+'">Buy for '+_r.price+' Bizzing coins</button>':'<span class="avc-rule av-rule">'+lockChip(_r.kind==='plan'?'plan':'learn',_r.text)+'</span>')):'';
+    const actions=owned?(wearing?'<span class="avc-worn">Wearing ✓</span>':'<button class="sbs-go avc-use" data-avc-use="'+id+'">Wear this avatar</button>'):ruleHTML;
+    ov.innerHTML='<div class="mep pg-sheet avc-card avc-wrap"><button class="avc-x" aria-label="Close">'+iconSVG('close',22,2.8)+'</button>'+unlockBanner+SB_AV_CARD_HTML(id,{owned})+'<div class="avc-act">'+actions+'</div></div>';
     ov.onclick=e=>{ const useId=e.target.closest('[data-avc-use]'); if(useId){ app.wearAv(useId.getAttribute('data-avc-use')); ov.remove(); return; }
       const buyId=e.target.closest('[data-avc-buy]'); if(buyId){ ov.remove(); app.buyAvatar(buyId.getAttribute('data-avc-buy')); return; }
       if(e.target===ov||e.target.closest('.avc-x')) ov.remove(); };
-    document.body.appendChild(ov);
+    const prev=document.activeElement, key=e=>{ if(!ov.isConnected){ document.removeEventListener('keydown',key,true); return; } if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); document.removeEventListener('keydown',key,true); ov.remove(); try{ prev.focus({preventScroll:true}); }catch(_){} } };
+    document.addEventListener('keydown',key,true); document.body.appendChild(ov); try{ ov.querySelector('.avc-x').focus({preventScroll:true}); }catch(_){}
     try{ if(opts.unlocked&&typeof burstConfetti==='function') burstConfetti(120); }catch(e){} },
   // Avatar deck: tapping the avatar on Me fans out every card you own as a stack you
   // can flip through (arrows / swipe / keyboard) and wear straight from the card.
-  openAvDeck:(startId)=>{ if(typeof window.SB_AV_CARD_HTML!=='function'||!window.SB_AVATARS){ try{ app.showAvCard(startId); }catch(e){} return; }
+  openAvDeck:(startId,late)=>{ if(typeof window.SB_AV_CARD_HTML!=='function'||!window.SB_AVATARS){ if(!late) lazyNeed('avCards',()=>{ if(!document.querySelector('.avc-ov')) app.openAvDeck(startId,1); }); return; }
     const c=active();
     const ids=SB_AVATARS.list.filter(a=>avOwned(c,a.id)&&typeof SB_AV_CARD==='function'&&SB_AV_CARD(a.id)).map(a=>a.id);
     if(!ids.length){ try{ app.showAvCard(startId||c.avatar); }catch(e){} return; }
     let idx=ids.indexOf(startId||c.avatar); if(idx<0) idx=0;
-    const ov=document.createElement('div'); ov.className='avc-ov avdeck-ov';
+    const ov=avOverlay('avc-ov avdeck-ov',null);
     function paint(){ const id=ids[idx]; const cc=active(); const wearing=cc.avatar===id; const multi=ids.length>1;
-      const nav=multi?'<button class="avd-nav avd-prev" data-avd="prev" aria-label="Previous card">‹</button><button class="avd-nav avd-next" data-avd="next" aria-label="Next card">›</button>':'';
+      const nav=multi?'<button class="avd-nav avd-prev" data-avd="prev" aria-label="Previous card">'+iconSVG('arrowLeft',22,2.6)+'</button><button class="avd-nav avd-next" data-avd="next" aria-label="Next card">'+iconSVG('arrow',22,2.6)+'</button>':'';
       const count=multi?'<div class="avd-count">'+(idx+1)+' / '+ids.length+' owned</div>':'';
-      const action=wearing?'<span class="avc-worn">Wearing ✓</span>':'<button class="avc-use" data-avd="wear">Wear this avatar</button>';
-      ov.innerHTML='<div class="avdeck-stage">'
-        +'<div class="avd-ghost avd-g3"></div><div class="avd-ghost avd-g2"></div><div class="avd-ghost avd-g1"></div>'
-        +'<div class="avc-wrap avd-live">'+SB_AV_CARD_HTML(id,{owned:true})+'</div>'+nav+'</div>'
-        +'<div class="avd-bar">'+count+action+'<button class="avc-x" data-avd="close">Close</button></div>'; }
+      const action=wearing?'<span class="avc-worn">Wearing ✓</span>':'<button class="sbs-go avc-use" data-avd="wear">Wear this avatar</button>';
+      ov.innerHTML='<div class="mep pg-sheet avc-card avc-wrap avd-live"><button class="avc-x" data-avd="close" aria-label="Close">'+iconSVG('close',22,2.8)+'</button>'+SB_AV_CARD_HTML(id,{owned:true})+nav+'<div class="avc-act">'+action+count+'</div></div>'; }
     function go(n){ idx=(idx+n+ids.length)%ids.length; paint(); }
     function cleanup(){ document.removeEventListener('keydown',key); ov.remove(); }
     function key(e){ if(e.key==='ArrowLeft') go(-1); else if(e.key==='ArrowRight') go(1); else if(e.key==='Escape') cleanup(); }
@@ -4051,22 +4048,21 @@ function viewOnboarding(){
      choosing is shown at a size where you can actually see the choice. */
   const shell=(title,sub,body,art)=>`<div class="sb-onb-card">${art?`<div class="sb-onb-art">${art}</div>`:''}<h2>${title}</h2><p class="sb-onb-sub">${sub}</p>${body}</div>`;
   let card='';
+  /* one choice in a list of them: dark when it is the one chosen */
+  const opt=(act,arg,on,t,sub)=>`<button class="sb-onb-opt" data-act="${act}" data-arg="${arg}" aria-pressed="${on?'true':'false'}"><span><b>${t}</b><i>${sub}</i></span>${on?iconSVG('check',24,3):''}</button>`;
 
   if(k==='name'){
     /* THE POINT OF COLLECTION. privacy.html must be linked here — it is one of the four
        places the COPPA notice is required, and splitting the old combined step is exactly
        the kind of edit that loses it. */
     card=shell("What shall we call you?","Just a first name or a nickname — whatever your speller answers to.",
-      `<input data-inp="onDraftName" data-fkey="draftName" value="${escA(S.draft.name)}" placeholder="e.g. Ahana, or Fox" style="width:100%;padding:15px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:17px;font-weight:700;outline:none">
-      <p style="margin:18px 0 0;font-size:12px;color:var(--muted);font-weight:650;text-align:center;line-height:1.5">This name and the age range stay on this device — nothing is sent anywhere, and we never ask for a real name or an exact age.<br><a href="privacy.html" style="color:var(--muted);font-weight:700;font-size:12px;text-decoration:underline;text-underline-offset:3px">Privacy &amp; Parents' Notice</a></p>`, `<span class="sb-onb-wave">${bizzyWave()}</span>`);
+      `<input data-inp="onDraftName" data-fkey="draftName" aria-label="First name or nickname" value="${escA(S.draft.name)}" placeholder="e.g. Ahana, or Fox">
+      <p class="sb-onb-note">This name and the age range stay on this device — nothing is sent anywhere, and we never ask for a real name or an exact age. <a href="privacy.html">Privacy &amp; Parents' Notice</a></p>`, `<span class="sb-onb-wave">${bizzyWave()}</span>`);
 
   } else if(k==='age'){
     const cur=bandForAge(S.draft.age).k;
     card=shell("How old is "+esc(S.draft.name.trim()||'your speller')+"?","A range, never a birthday — it sets the starting word difficulty, and you can change it in Settings.",
-      `<div style="display:grid;gap:10px">${AGE_BANDS.map(b=>{ const on=b.k===cur;
-        return `<button data-act="onDraftBand" data-arg="${b.k}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:16px 18px;border-radius:14px;background:${on?'var(--accent)':'var(--surface2)'};border:2px solid ${on?'var(--accent)':'transparent'};color:${on?'#fff':'var(--text)'}">
-          <span><span style="display:block;font-family:var(--display);font-weight:800;font-size:18px">${b.n}</span><span style="display:block;font-size:12.5px;font-weight:650;opacity:.8;margin-top:2px">${b.sub}</span></span>
-          ${on?`<span style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:900">✓</span>`:''}</button>`; }).join('')}</div>`);
+      `<div class="sb-onb-list">${AGE_BANDS.map(b=>opt('onDraftBand',b.k,b.k===cur,b.n,b.sub)).join('')}</div>`);
 
   } else if(k==='place'){
     /* PLACEMENT (P1.7) — its own step, one decision: where to start. placement.js draws it (lazy); until it has
@@ -4087,22 +4083,17 @@ function viewOnboarding(){
 
   } else if(k==='world'){
     const worldCards=ONB_THEMES.map(id=>THEMES.find(t=>t.id===id)).filter(Boolean)
-      .map(t=>worldHeroCard(t, t.id===S.draft.theme, false, 'onbWorld', true)).join('');
+      .map(t=>worldHeroCard(t, t.id===S.draft.theme, true)).join('');
     card=shell("Choose a world","A world is the look of the app and a character that grows as your speller levels up. Two to start with — the rest unlock later. You can switch any time.",
-      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">${worldCards}</div>`);
+      `<div class="sb-onb-worlds">${worldCards}</div>`);
 
   } else {
-    const goals=[{v:5,label:'5 words a day',sub:'Light & breezy',ic:'sprout'},{v:10,label:'10 words a day',sub:'Recommended',ic:'spark'},{v:15,label:'15 words a day',sub:'Bee-ready',ic:'flame'}]
-      .map(g=>`<button data-act="pickGoal" data-arg="${g.v}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border-radius:14px;padding:16px 18px;cursor:pointer;transition:.15s;background:var(--surface2);border:2px solid ${S.draft.goal===g.v?'var(--accent)':'transparent'}">
-        <div><div style="font-family:var(--display);font-weight:800;font-size:17px">${g.label}</div><div style="font-size:13px;color:var(--muted);font-weight:600">${g.sub}</div></div>
-        <div style="width:40px;height:40px;border-radius:10px;background:var(--chip);color:var(--accent);display:grid;place-items:center">${iconSVG(g.ic,20)}</div></button>`).join('');
+    const goals=[[5,'5 words a day','Light & breezy'],[10,'10 words a day','Recommended'],[15,'15 words a day','Bee-ready']].map(g=>opt('pickGoal',g[0],S.draft.goal===g[0],g[1],g[2])).join('');
     card=shell("Set a daily goal","A small daily habit beats cramming. Pick a starting target.",
-      `<div style="display:grid;gap:11px">${goals}</div>
-      <div style="margin-top:18px">
-        <label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px">Big bee day <span style="font-weight:600">(optional)</span></label>
-        <p style="margin:0 0 8px;font-size:12px;color:var(--muted)">A competition coming up? Add the date — the app counts down to it and paces practice. You can set or change it in Settings any time.</p>
-        <input type="date" data-chg="onbBeeDate" value="${escA(S.draft.beeDate||'')}" style="width:100%;max-width:220px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:700;outline:none">
-      </div>`);
+      `<div class="sb-onb-list">${goals}</div>
+      <label for="onb-bee">Big bee day <span>(optional)</span></label>
+      <p class="sb-onb-note">A competition coming up? Add the date — the app counts down to it and paces practice. You can set or change it in Settings any time.</p>
+      <input id="onb-bee" type="date" data-chg="onbBeeDate" value="${escA(S.draft.beeDate||'')}">`);
     /* the "nicer voice" tip lived here — a grown-up's device instruction on a child's step, pointing at "the list above",
        which this step has never had. It sits under the voice list in Settings → Grown-ups now (review, 19 Dec 2026). */
     /* the dashed "Find my word difficulty first" card that sat here is gone (P1.7): placement is a step of its
@@ -4113,7 +4104,7 @@ function viewOnboarding(){
      100dvh, which on a phone is ~290px of nothing above the heading and a primary
      button hanging off the bottom edge once the dev banner takes its 56px. */
   const blocked=foot.blocked;
-  return `<div class="sb-onb">
+  return `<div class="sb-onb"${window.SB_SIMPLE?skinAttrs():''}>
     <div class="sb-onb-in">
       <div class="sb-onb-head">
         <div class="sb-onb-step">Step ${S.onbStep+1} of ${LAST+1}</div>
@@ -4122,7 +4113,7 @@ function viewOnboarding(){
       <div class="sb-onb-body">${card}</div>
       <div class="sb-onb-foot">
         <button class="sb-onb-back" data-act="onbBack">${S.onbStep===0?'Cancel':'Back'}</button>
-        <button class="sb-onb-next" data-act="${foot.act}"${blocked?' aria-disabled="true"':''} style="opacity:${blocked?'.5':'1'}">${foot.label}</button>
+        <button class="sb-onb-next" data-act="${foot.act}"${blocked?' aria-disabled="true"':''}>${foot.label}</button>
       </div>
     </div>
   </div>`;
@@ -4216,51 +4207,16 @@ const WORLD_ABOUT={
   race:'A floodlit circuit at lights-out, tyres warm and the grid full.',
   dino:'A lost valley of ferns and giants, mist still on the ground.',
 };
-/* Each tile moves the way its world moves. One keyframe set (index.html), one
-   layer per world, so a card is the place in miniature rather than a gradient. */
-const WORLD_FX={
-  spellbound:'<span class="wh-fx rise" style="--c:#FFD34D"></span>',
-  marquee:'<span class="wh-fx sweep" style="--c:#FFF3C9"></span>',
-  aurora:'<span class="wh-fx twinkle" style="--c:#fff"></span>',
-  anime:'<span class="wh-fx slide" style="--c:#FFD9E2"></span>',
-  science:'<span class="wh-fx rise" style="--c:#8FE0CC"></span>',
-  origami:'<span class="wh-fx glide" style="--c:#FFE8D0"></span>',
-  pixel:'<span class="wh-fx blink" style="--c:#9DB8F8"></span>',
-  avatar:'<span class="wh-fx fall" style="--c:#BFE9FF"></span>',
-  godly:'<span class="wh-fx spin" style="--c:#F6DC8A"></span>',
-  serpent:'<span class="wh-fx wave" style="--c:#7BE0A0"></span>',
-  race:'<span class="wh-fx scroll" style="--c:#FFD9CF"></span>',
-  dino:'<span class="wh-fx drift" style="--c:#D9E8B0"></span>',
-};
 /* THE WORLDS ARE PAINTED (road to 4.5, P3.3 / P3.23 — "Shop worlds gradients", "world tiles are flat gradients with
-   dots"): every world's tile wears its OWN play-field painting (the sgw-* plate its games already run on), cut to the
-   tile's 2:1 band by tools/art/p3-gen.py --cut into app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
+   dots"): every world's tile is a picture of the world itself, its living scene with its own cast (photographed on 29 Dec 2026
+   from the moving scene of that build, commit 3d14ef19f), in app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
    Worlds tab, the Collection's world cards, Settings → Look and onboarding's world step all draw it; the world's gradient
    stays under it as the bed, its drawn motif and dot layer step aside (the painting is the place), and a locked world
    keeps each surface's own greying over a painting that still shows its place — never a flat block. Guard:
    tests/p3-art.cjs (every world has its plate; a painted tile on all three surfaces). */
 const WORLD_PLATE={ spellbound:1, aurora:1, anime:1, science:1, avatar:1, godly:1, race:1, dino:1 };
 function worldPlateImg(id, eager){ return WORLD_PLATE[id]?`<img class="wh-plate" src="app-art/wt/${id}.webp" alt="" loading="${eager?'eager':'lazy'}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''; }
-function worldHeroCard(t, on, locked, act, eager){ const H=WORLD_HERO[t.id]||WORLD_HERO.spellbound; const ev=EVO[t.id]||EVO.spellbound; const pl=worldPlateImg(t.id, eager);
-  const badge=on?'<span style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.94);color:#241E33;font-weight:800;font-size:12px;font-family:var(--ui,var(--body))">Active ✓</span>'
-    :'';
-  /* The price used to sit as a badge over the artwork, where it competed with the world's
-     own title. It reads better as a line under the tile, beside what the world is. */
-  /* A locked world names the Level that opens it — a learning lock, never a price (FIX-BEE C4). */
-  const priceRow=locked?`<span style="display:block;margin-top:9px">${lockChip('plan',worldLockText(t.id))}</span>`:'';
-  return `<button data-act="${act||'pickTheme'}" data-arg="${t.id}"${act==='onbWorld'?` aria-pressed="${on?'true':'false'}"`:''} style="position:relative;text-align:left;border-radius:20px;overflow:hidden;background:var(--paper,var(--bg2));border:1px solid var(--line);box-shadow:${on?'0 0 0 2px '+t.c1+',var(--sh-raised)':'var(--sh-rest)'};${locked?'opacity:.94':''}">
-    <div class="wh-band${pl?' wh-painted':''}" style="position:relative;height:118px;${H.bg};${locked?(pl?'filter:grayscale(1) brightness(1.02)':'filter:grayscale(1) brightness(.96);opacity:.75'):''}">
-      ${pl}${locked||pl?'':(WORLD_FX[t.id]||'')}${pl?'':H.art}${badge}
-      <span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,7,26,0) ${pl?'30%':'42%'},rgba(10,7,26,${pl?'.62':'.42'}) 100%);pointer-events:none"></span>
-      <div style="position:absolute;left:16px;bottom:10px;right:12px">
-        <div style="font-family:${H.face};font-weight:800;font-size:26px;line-height:1;color:${H.ink};text-shadow:0 1px 6px rgba(0,0,0,.35)">${t.label}</div>
-        <div style="font-family:var(--ui,var(--body));font-weight:650;font-size:12px;letter-spacing:.08em;color:${H.ink};opacity:.85;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${H.tag}</div>
-      </div>
-    </div>
-    <div style="padding:10px 14px 12px">
-      <span style="display:block;font-family:var(--ui,var(--body));font-size:12.5px;font-weight:600;line-height:1.42;color:var(--muted)">${esc(WORLD_ABOUT[t.id]||'A world of its own — colours, type and cast.')}</span>
-      ${priceRow}
-    </div></button>`; }
+function worldHeroCard(t, on, eager){ return `<button class="sb-onb-w" data-act="onbWorld" data-arg="${t.id}" aria-pressed="${on?'true':'false'}"><span class="wh-band wh-painted" style="background:${(t.c1||'')}">${worldPlateImg(t.id, eager)}</span><span><b>${esc(t.label)}</b>${esc(WORLD_ABOUT[t.id]||'A world of its own — colours, type and cast.')}</span></button>`; }   /* onboarding's world step, its only place */
 /* One predicate for "is Advanced Mode on", so every surface agrees. Mirrors advUnlocked()
    inside advanced.js and falls back to the same arithmetic if that module has not loaded. */
 /* The Advanced Pack is a paid ADD-ON — not part of any tier, and not something a child
@@ -4295,9 +4251,7 @@ function hwSpell(w,max){ const L=String(w||'').length; max=max||32;
 function journeyName(){ return advModeOn()?'The Advanced Spelling Journey':'The Bizzing Bee Journey'; }
 /* ---- Focus mode in Supercharge ---------------------------------------------------
    Supercharge and everything it leads to is the deep-learning half of the app, so it runs
-   in Focus: music off and background held still. It does NOT touch the nav — the top nav is
-   never collapsed. We only ever undo what we switched on ourselves, so a manual toggle
-   elsewhere is respected. */
+   in Focus: the background is held still. The music has its own list of quiet screens (music.js). */
 const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','figurative',
   'typing','revisions','traps','adv',
   /* added after play-testing: "clicking on word atlas is not freezing the background as
@@ -4305,12 +4259,7 @@ const FOCUS_NAVS=new Set(['explore','concepts','journeys','builder','vocab','fig
      words are spelled, and the Coach is a reading screen — all belong in the quiet half of
      the app. */
   'trail','train','coachdesk','ipatrain']);
-function focusAutoSync(){ try{ const F=window.SB_W4_FOCUS; if(!F) return;
-    const want=FOCUS_NAVS.has(state.nav);
-    if(want && !F.on()){ F.toggle(); state._focusAuto=1; }
-    else if(!want && F.on() && state._focusAuto){ F.toggle(); state._focusAuto=0; }
-    else if(want) state._focusAuto=state._focusAuto||0;
-  }catch(e){} }
+function focusAutoSync(){ try{ SB_W4_FOCUS.set(FOCUS_NAVS.has(state.nav)); }catch(e){} }
 
 /* ---- Advanced Mode activation ----------------------------------------------------
    Advanced Mode can switch on three ways: paying coins, reaching Level 12, or reaching
@@ -4621,7 +4570,7 @@ function viewApp(){
      which carries the boot word tier) or the tier alone (words1) — the hive loader holds the page and the group is asked
      for; it renders when it lands. Reached by a tab, an address, a PIN pass or an opener, the same. */
   const _need=SCR_NAV[S.nav]||(!NAV_WORDLESS[S.nav]&&!wordsIn()?'words1':null);
-  if(_need&&!scrReady(_need)) content=(lazyNeed(_need,()=>render()), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
+  if(_need&&!scrReady(_need)) content=(lazyNeed(_need,render), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
   else if(S.nav==='simple') content=viewSimple();
   else if(S.nav==='mylists') content=viewMyLists();
   else if(S.nav==='swipe') content=viewSwipe();   /* the swipe cards (app3-swipe.js) */
@@ -5810,10 +5759,13 @@ function encounteredWords(key){ try{ const c=active(); if((c.builtLists||{})[key
    continents come with the Advanced Pack"; the way to the pack is this one quiet line, behind the Parent Zone's PIN,
    through the same door the Atlas used (ultraUpsell → the pack's page, which asks for the PIN again). Nothing when
    the pack is on — or under the testing unlock, which opens it anyway. */
+/* a layer over the page (Settings, a sheet, the PIN) in the tabs' look: the same palette and dusk, from app3-simple.js. Goes with class="sbs". */
+function skinAttrs(st){ let l=state.mode==='dusk'?'dusk':'light', w=''; try{ if(window.SB_SIMPLE) w=SB_SIMPLE.skin(state.theme,l); else lazyNeed('scrSimple',render); }catch(e){}
+  return ` data-sbs-look="${l}"`+(w?w.slice(0,-1)+(st||'')+'"':st?` style="${st.slice(1)}"`:''); }
+/* the ground the avatar card and the deck of them stand on: the page's own dimmed sheet, in the look the app is in */
+function avOverlay(cls,a){ const t=document.createElement('template'); t.innerHTML='<div class="sbs pg-ov mid '+cls+'"'+skinAttrs()+' role="dialog" aria-modal="true" aria-label="'+escA(a?a.name:'My avatars')+'"></div>'; return t.content.firstChild; }
 function advParentLine(){ try{ if(advModeOn(active())) return ''; }catch(e){ return ''; }
-  return `<div class="sb-pz-adv" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)">
-    <span style="flex:1;min-width:200px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:var(--muted)">${iconSVG('lock',14)} More continents on the Word Atlas, the Advanced Rounds and Ultra Champions, come with the Advanced Pack.</span>
-    <button data-act="ultraUpsell" style="min-height:44px;padding:0 14px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--text);font-weight:800;font-size:12.5px">About the pack</button></div>`; }
+  return `<section class="sbs-block sb-pz-adv"><div class="sbs-bt"><b>Advanced Pack</b><span>More continents on the Word Atlas, the Advanced Rounds and Ultra Champions, come with the Advanced Pack.</span></div><button class="sbs-btn" data-act="ultraUpsell">About the pack</button></section>`; }
  // 10 Championship
 const capWords=(s)=> String(s||'').toLowerCase().replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
    /* below this a theme cannot make an honest level ladder */
@@ -5845,16 +5797,14 @@ function viewSettings(){
       <button data-act="${act}" role="switch" aria-checked="${on?'true':'false'}" aria-labelledby="${id||('l-'+act)}" class="bz-sw${on?' on':''}"><span></span></button></div>`;
   const seg=(label,act,opts,cur,sub)=>`<div class="bz-row bz-row-col"><div class="bz-row-t"><span class="bz-row-l">${label}</span>${sub?`<span class="bz-row-s">${sub}</span>`:''}</div>
       <div class="bz-seg" role="radiogroup" aria-label="${escA(label)}">${opts.map(o=>`<button data-act="${act}" data-arg="${escA(o[0])}" role="radio" aria-checked="${o[0]===cur?'true':'false'}" class="${o[0]===cur?'on':''}">${o[1]}</button>`).join('')}</div></div>`;
-  const card=(n,id,title,icon,body,extra)=>`<section class="bz-set-sec" data-sec="${id}" aria-labelledby="bz-sec-${id}">
-      <h3 id="bz-sec-${id}"><span class="bz-set-n" aria-hidden="true">${n}</span>${icon?`<span class="bz-set-ic" aria-hidden="true">${iconSVG(icon,17,2.2)}</span>`:''}${title}${extra||''}</h3>
-      <div class="sb-card bz-set-card">${body}</div></section>`;
+  const card=(id,title,body,extra)=>`<section class="bz-set-sec" data-sec="${id}" aria-labelledby="bz-sec-${id}"><h3 id="bz-sec-${id}" class="sbs-h2">${title}${extra||''}</h3><div class="sb-card">${body}</div></section>`;
 
   /* ---- 1. Me ---- */
   const kids=(S.children||[]);
   const me=`<div class="bz-row bz-row-col"><label class="bz-row-l" for="bz-name">Display name <span class="bz-row-s" style="display:inline">— a nickname is perfect</span></label>
       <input id="bz-name" data-inp="profName" data-fkey="profName" value="${escA(c.name||'')}" maxlength="24" placeholder="e.g. Ahana, or Fox" autocomplete="off" class="bz-input"></div>
-    <div class="bz-row"><div class="bz-row-t" style="flex-direction:row;align-items:center;gap:12px"><span class="bz-set-av" aria-hidden="true">${avatarSVG(c.avatar||'bizzy',46)}</span><span><span class="bz-row-l">Avatar</span><span class="bz-row-s">${esc(((window.SB_AVATARS&&SB_AVATARS.byId[c.avatar])||{}).name||'Bizzy')}</span></span></div>
-      <button data-act="setOpenCollection" class="bz-btn">Change</button></div>
+    <div class="bz-row"><span class="bz-set-av" aria-hidden="true">${avatarSVG(c.avatar||'bizzy',60)}</span><div class="bz-row-t"><span class="bz-row-l">Avatar</span><span class="bz-row-s">${esc(((window.SB_AVATARS&&SB_AVATARS.byId[c.avatar])||{}).name||'Bizzy')}</span></div>
+      <button data-act="setOpenCollection" class="sbs-btn">Change</button></div>
     ${kids.length>1?`<div class="bz-row bz-row-col"><span class="bz-row-l">Switch child</span><div class="bz-seg" role="radiogroup" aria-label="Switch child">${kids.map((k,i)=>`<button data-act="setSwitchChild" data-arg="${i}" role="radio" aria-checked="${i===S.activeIdx?'true':'false'}" class="${i===S.activeIdx?'on':''}">${esc(k.name||'Speller')}</button>`).join('')}</div></div>`
       :`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Switch child</span><span class="bz-row-s">Only ${esc(c.name||'one speller')} on this device. A grown-up can add a child below.</span></div></div>`}`;
 
@@ -5869,10 +5819,9 @@ function viewSettings(){
 
   /* ---- 3. Look ---- */
   const modePref=S.modePref||S.mode||'light';
-  const worldThumbs=THEMES.map((t,i)=>{ const un=isThemeUnlocked(t.id); const on=t.id===S.theme; const H=(typeof WORLD_HERO!=='undefined'&&WORLD_HERO[t.id])||{};
-    return `<button data-act="${un?'pickTheme':'setOpenShopWorld'}" data-arg="${t.id}" class="bz-wthumb${on?' on':''}${un?'':' locked'}" aria-pressed="${on?'true':'false'}" aria-label="${escA(t.label+(un?(on?' — on':''):' — '+worldLockText(t.id)))}">
-        <span class="bz-wthumb-art" style="position:relative;overflow:hidden;${H.bg||''}">${worldPlateImg(t.id)}</span><span class="bz-wthumb-l">${esc(t.label)}</span>${un?'':`<span class="bz-wthumb-lock">${iconSVG('lock',11,2.4)} ${esc(worldLockText(t.id,true))}</span>`}</button>`; }).join('');
-  const look=`<div class="bz-row bz-row-col"><span class="bz-row-l">World</span><span class="bz-row-s">Each world repaints the app and brings its own cast and music.</span><div class="bz-wgrid">${worldThumbs}</div></div>`
+  const worldThumbs=THEMES.map((t,i)=>{ const un=isThemeUnlocked(t.id); const on=t.id===S.theme;
+    return `<button data-act="${un?'pickTheme':'setOpenShopWorld'}" data-arg="${t.id}" class="sbs-tile sbs-world${on?' on':''}${un?'':' locked'}" aria-pressed="${on?'true':'false'}" aria-label="${escA(t.label+(un?(on?' — on':''):' — '+worldLockText(t.id)))}"><span class="sbs-tp"><img src="app-art/wt/${t.id}.webp" alt="" loading="lazy"></span><span class="sbs-tt"><b>${esc(t.label)}</b>${un?'':`<span>${iconSVG('lock',14,2.4)} ${esc(worldLockText(t.id,true))}</span>`}</span></button>`; }).join('');
+  const look=`<div class="bz-row bz-row-col"><span class="bz-row-l">World</span><span class="bz-row-s">Each world repaints the app and brings its own cast and music.</span><div class="sbs-tiles">${worldThumbs}</div></div>`
     + seg('Light or dark','setModePref',[['light','Light'],['white','White'],['dusk','Dark'],['auto','Match device']],modePref)
     + seg('Text size','setTextSize',[['small','S'],['normal','M'],['large','L']],S.textSize||'normal')
     + seg('Style','setAgeMode',[['playful','Playful'],['focused','Focused']],(c.ageMode||((c.age||9)<=11?'playful':'focused')),'Playful has more colour and confetti; Focused is quieter.')
@@ -5888,7 +5837,7 @@ function viewSettings(){
   let grown;
   if(!S._setGrown){
     grown=`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Grown-ups only</span><span class="bz-row-s">Age range, daily targets, the plan, backup and the testing tools. ${pinSet()?'Needs the grown-up PIN.':'A grown-up chooses a PIN the first time.'} The PIN is a deterrent, not a lock.</span></div>
-      <button data-act="setGrownOpen" class="bz-btn bz-btn-lock">${iconSVG('lock',14,2.4)} Open</button></div>`;
+      <button data-act="setGrownOpen" class="sbs-btn">${iconSVG('lock',18,2.4)} Open</button></div>`;
   } else {
     const _tierId=(window.SB_ENT)?SB_ENT.tierId():'free'; const _tier=(window.SB_TIERS&&SB_TIERS[_tierId])||{name:'Free',badge:''};
     const _parent=(window.SB_AUTH)?SB_AUTH.current():null; const _advOn=advModeOn(c);
@@ -5901,44 +5850,42 @@ function viewSettings(){
       <div class="bz-row bz-row-col"><span class="bz-row-l">Daily targets</span><span class="bz-row-s">Progress and the report card show each day against them. Going past one is fine.</span>
         <div class="bz-nums">${num('Time on the app','setTgtApp',t.app,'min')}${num('Time practising','setTgtPrac',t.prac,'min')}${num('Words practised','setTgtWords',t.words,'words')}</div></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Plan</span><span class="bz-row-s">${esc(_tier.name)}${_parent?(' · signed in as '+esc(_parent.email)):' · playing offline'}</span></div>
-        <button data-act="openTiers" class="bz-btn">Manage plan</button></div>
+        <button data-act="openTiers" class="sbs-btn">Manage plan</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Advanced Pack</span><span class="bz-row-s">${S.devUnlock?'Testing unlock is on, so this reads as open.':(_advOn?'On — national-bee prep is live.':'An add-on with national-bee prep.')}</span></div>
         ${S.devUnlock?'':`<button data-act="toggleAdvPack" role="switch" aria-checked="${_advOn?'true':'false'}" aria-label="Advanced Pack" class="bz-sw${_advOn?' on':''}"><span></span></button>`}</div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Report card and backup</span><span class="bz-row-s">The weekly report, printables, backup, restore and erase.</span></div>
-        <button data-act="setNav" data-arg="parent" class="bz-btn">Open</button></div>
+        <button data-act="setNav" data-arg="parent" class="sbs-btn">Open</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Progress</span><span class="bz-row-s">Level, the Atlas, this week and every word met.</span></div>
-        <button data-act="setNav" data-arg="progress" class="bz-btn">Open</button></div>
+        <button data-act="setNav" data-arg="progress" class="sbs-btn">Open</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Teacher's Corner</span><span class="bz-row-s">Set homework for the spellers on this device: word lists, Atlas stops and chapters.</span></div>
-        <button data-act="openTeacher" class="bz-btn">Open</button></div>
+        <button data-act="openTeacher" class="sbs-btn">Open</button></div>
       ${sw('toggleFeed','Swipe cards',!state.feedOff,'Twelve cards at a time from across the app, picked from what your child is learning. Off takes them off Today.')}
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Grown-up PIN</span><span class="bz-row-s">${pinSet()?'Set. Change it any time.':'Not set yet.'}</span></div>
-        <button data-act="pinSetup" class="bz-btn">${pinSet()?'Change':'Set PIN'}</button></div>
+        <button data-act="pinSetup" class="sbs-btn">${pinSet()?'Change':'Set PIN'}</button></div>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Add a child</span><span class="bz-row-s">Each child keeps their own words, coins and collection.</span></div>
-        <button data-act="addChild" class="bz-btn">Add</button></div>
+        <button data-act="addChild" class="sbs-btn">Add</button></div>
       <div class="bz-row bz-row-col"><label class="bz-row-l" for="bz-voice">Device voice for sentences</label><span class="bz-row-s">Words use the app's recorded voice. Sentences use a voice on this device.</span>
         <select id="bz-voice" data-chg="voiceSetDevice" class="bz-input">${voiceOpts}</select>${voiceUpgradeTip()}</div>
-      ${_parent?'':`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Parent account</span><span class="bz-row-s">Optional, for cloud backup.</span></div><button data-act="openAuth" data-arg="signin" class="bz-btn">Sign in</button></div>`}
+      ${_parent?'':`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Parent account</span><span class="bz-row-s">Optional, for cloud backup.</span></div><button data-act="openAuth" data-arg="signin" class="sbs-btn">Sign in</button></div>`}
       <details class="bz-row bz-row-col bz-tools"><summary class="bz-row-l">Testing tools</summary>
         ${sw('toggleDevUnlock','Unlock everything',!!S.devUnlock,'Opens every gate for testing. It never changes a child’s coins or collection.')}
         ${sw('toggleTester','Tester mode',!!S.tester,'Shows content still under review on this device: the Analogies tab, Mock Analogy Bee and the Link Finder. Children never see it. ?tester=1 asks for this PIN first.')}
         ${(c&&c.devCoins)?sw('toggleDevCoins','Test coins',true,'Left on by an older build. Switch off to restore the real balance.'):''}
-        ${S.devUnlock?`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Report a bug</span><span class="bz-row-s">Notes stay on this device.</span></div><button data-act="bugToggle" class="bz-btn">Open</button></div>`:''}
-        <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Support console</span><span class="bz-row-s">Profiles and plans on this device. Local only.</span></div><button data-act="openAdmin" class="bz-btn">Open</button></div>
+        ${S.devUnlock?`<div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Report a bug</span><span class="bz-row-s">Notes stay on this device.</span></div><button data-act="bugToggle" class="sbs-btn">Open</button></div>`:''}
+        <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l">Support console</span><span class="bz-row-s">Profiles and plans on this device. Local only.</span></div><button data-act="openAdmin" class="sbs-btn">Open</button></div>
         ${sw('toggleResearch','Research capture',!!(window.SB_TM&&SB_TM.on()),'Logs taps and screens on this device only. Nothing is sent.')}
-        ${(window.SB_TM&&SB_TM.on())?`<div class="bz-row"><span class="bz-row-s">${fmtN(SB_TM.count())} events on this device</span><span style="display:flex;gap:8px"><button data-act="tmExport" class="bz-btn">Export</button><button data-act="tmClear" class="bz-btn">Clear</button></span></div>`:''}
+        ${(window.SB_TM&&SB_TM.on())?`<div class="bz-row"><span class="bz-row-s">${fmtN(SB_TM.count())} events on this device</span><span class="pg-btns"><button data-act="tmExport" class="sbs-btn">Export</button><button data-act="tmClear" class="sbs-btn">Clear</button></span></div>`:''}
       </details>
       <div class="bz-row"><div class="bz-row-t"><span class="bz-row-l" style="color:var(--bad,#D6453A)">Sign out</span><span class="bz-row-s">${_parent?('Signs '+esc(_parent.email)+' out and returns to the welcome screen.'):'Returns to the welcome screen.'}</span></div>
-        <button data-act="signOut" class="bz-btn" style="color:var(--bad,#D6453A)">Sign out</button></div>`;
+        <button data-act="signOut" class="sbs-btn" style="color:var(--bad,#D6453A)">Sign out</button></div>`;
   }
 
-  return `<div class="bz-settings">
-    <div class="bz-set-head"><button data-act="closeSettings" class="bz-set-back" aria-label="Back">${iconSVG('arrowLeft',16,2.4)}<span>Back</span></button>
-      <h2>${iconSVG('gear',20,2.2)} Settings</h2><span></span></div>
-    ${card(1,'me','Me','user',me)}
-    ${card(2,'sound','Sound &amp; music','volume',sound)}
-    ${card(3,'look','Look','palette',look)}
-    ${card(4,'comfort','Comfort','heart',comfort)}
-    ${card(5,'grownups','Grown-ups','lock',grown,`<span class="bz-set-lock">${iconSVG('lock',12,2.4)} PIN</span>`)}
+  return `<div class="pg bz-settings">${tabHead('Settings')}
+    ${card('me','Me',me)}
+    ${card('sound','Sound &amp; music',sound)}
+    ${card('look','Look',look)}
+    ${card('comfort','Comfort',comfort)}
+    ${card('grownups','Grown-ups',grown,`<span class="bz-set-lock">${iconSVG('lock',16,2.4)} PIN</span>`)}
     <footer class="bz-set-foot"><a href="privacy.html">Privacy</a><span aria-hidden="true">·</span><button data-act="devTap" class="bz-set-about">About Bizzing Bee</button><span aria-hidden="true">·</span><span>version ${esc(String(window.SB_ASSET_V||'').replace(/^\?v=/,'')||'dev')}</span></footer>
   </div>`;
 }
@@ -6509,11 +6456,10 @@ function overlays(){
   h+=bugUI();
   if(S.walletOpen) h+=scrDraw('scrMe',()=>viewWalletSheet());
   if(S.settingsOpen){
-    h+=`<div id="sb-set-ov" data-act="closeSettings" style="position:fixed;inset:0;z-index:76;background:rgba(10,8,20,.55);backdrop-filter:blur(6px);display:grid;place-items:start center;padding:18px;overflow:auto">
-      <div data-act="noop" data-trap="settings" role="dialog" aria-modal="true" aria-label="Settings" style="position:relative;width:100%;max-width:720px;background:var(--bg2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--glow);padding:clamp(16px,4vw,26px) clamp(16px,4vw,26px) 24px;margin:20px 0;${state._setOpened?'':'animation:sb-pop .3s ease both'}">
-        <button data-act="closeSettings" aria-label="Close settings" title="Close" style="position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);color:var(--text);display:grid;place-items:center;font-weight:900;font-size:16px">✕</button>
-        ${viewSettings()}
-      </div></div>`;
+    /* SETTINGS IS A PAGE, in the frame every page off Me has (29 Dec 2026, owner: "all the pages within me have the old design"): one X, Escape too.
+       It stays a layer in the code (state.settingsOpen), so it closes back onto whatever was under it, a drill included. */
+    h+=`<div id="sb-set-ov" class="sbs sbs-focus"${skinAttrs()} data-trap="settings" role="dialog" aria-modal="true" aria-label="Settings"><div class="sbs-fbar"><button class="sbs-x" data-act="closeSettings" aria-label="Close settings">${iconSVG('close',22,2.4)}</button></div>
+      <div class="sbs-main sbs-mainf mep">${viewSettings()}</div></div>`;
   }
   /* (road to 4.5, P0.23) THE OLD "GO PREMIUM" PAGE IS GONE. It sold "$59/yr", "4 worlds" and "never with
      coins" — none of which any plan does (SB_TIERS is the only place a price is decided, and worlds open
@@ -6527,16 +6473,14 @@ function overlays(){
         <div style="font-size:13px;color:var(--muted);line-height:1.5">The whole library, ${countTxt('library')} words — this one-time load takes a few seconds.</div>
         <div style="width:28px;height:28px;margin:14px auto 0;border:3px solid var(--surface2);border-top-color:var(--accent);border-radius:50%;animation:sb-spin .8s linear infinite"></div>
       </div></div>`;
-  if(S.pinDlg) h+=`<div style="position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;background:rgb(20 12 40 / .6)" data-act="pinCancel">
-    <div data-act="noop" data-pin-dlg role="dialog" aria-modal="true" aria-label="${escA(S.pinDlg.label)}" style="background:var(--paper,#fff);border-radius:20px;box-shadow:var(--sh-overlay);width:100%;max-width:320px;padding:26px 24px;text-align:center;animation:sb-pop .3s ease both">
-      <div style="display:flex;justify-content:center;color:var(--accent)">${SB_ICON('lock',{size:34})}</div>
-      <div style="font-family:var(--display);font-weight:800;font-size:19px;margin:4px 0 2px">${esc(S.pinDlg.label)}</div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.5">${S.pinDlg.make
-        ? (S.pinDlg.wrong?'<b style="color:var(--bad,#D6453A)">Those didn’t match — choose again</b>':S.pinDlg.first?'Type it again to check.':'Grown-ups: choose a 4-digit PIN. Plans, purchases and the parent zone will ask for it. It keeps small hands out — it is not a lock.')
-        : (S.pinDlg.wrong?'<b style="color:var(--bad,#D6453A)">Wrong PIN — try again</b>':'Ask a grown-up to enter the 4-digit PIN.')}</div>
-      <div style="display:flex;gap:9px;justify-content:center;margin-bottom:16px">${[0,1,2,3].map(i=>`<span style="width:15px;height:15px;border-radius:50%;border:2px solid var(--accent);display:inline-block;background:${i<S.pinDlg.typed.length?'var(--accent)':'transparent'}"></span>`).join('')}</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['1','2','3','4','5','6','7','8','9','del','0','x'].map(k=>k==='x'?`<button data-act="pinCancel" style="padding:13px 0;border-radius:12px;background:var(--surface2);font-weight:800;font-size:13px;color:var(--muted)">Cancel</button>`:`<button data-act="pinKey" data-arg="${k}" style="padding:13px 0;border-radius:12px;background:${k==='del'?'var(--surface2)':'var(--chip)'};font-weight:800;font-size:${k==='del'?'12px':'17px'};color:${k==='del'?'var(--muted)':'var(--accent)'}">${k==='del'?'⌫':k}</button>`).join('')}</div>
-    </div></div>`;
+  if(S.pinDlg){ const P=S.pinDlg, bad=(t)=>`<b class="pg-err">${t}</b>`;
+    h+=`<div class="sbs pg-ov mid"${skinAttrs(';z-index:130')} data-act="pinCancel"><div class="mep pg-sheet pz-pin" data-act="noop" data-pin-dlg role="dialog" aria-modal="true" aria-label="${escA(P.label)}">
+      <h2>${esc(P.label)}</h2><p class="pg-s">${P.make
+        ? (P.wrong?bad('Those didn’t match — choose again'):P.first?'Type it again to check.':'Grown-ups: choose a 4-digit PIN. Plans, purchases and the parent zone will ask for it. It keeps small hands out — it is not a lock.')
+        : (P.wrong?bad('Wrong PIN — try again'):'Ask a grown-up to enter the 4-digit PIN.')}</p>
+      <div class="pz-dots">${[0,1,2,3].map(i=>`<i${i<P.typed.length?' class="on"':''}></i>`).join('')}</div>
+      <div class="pz-keys">${['1','2','3','4','5','6','7','8','9','del','0','x'].map(k=>k==='x'?`<button data-act="pinCancel">Cancel</button>`:`<button data-act="pinKey" data-arg="${k}"${k==='del'?' aria-label="Delete"':''}>${k==='del'?'⌫':k}</button>`).join('')}</div>
+    </div></div>`; }
   if(S.toast) h+=`<div class="sb-toast" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:70;pointer-events:none;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:13px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:sb-pop .35s ease both;display:flex;align-items:center;gap:9px">${esc(S.toast)}</div>`;
   return h;
 }
@@ -6620,9 +6564,8 @@ const bkBtn=(act,label,bg,col,bd)=>`<button data-act="${act}" style="padding:10p
 function bkLandingLink(){ const S=state; const p=S.bkPending;
   return `<label style="position:relative;font-size:13px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer">Restore a backup<input type="file" accept=".json,application/json" data-file="bkPick" aria-label="Restore a household from a backup file" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:0"></label>
     ${(p||S.bkMsg)?`<div style="flex-basis:100%">${S.bkMsg?`<div class="sb-bk-msg" role="status" style="font-size:12.5px;font-weight:700;color:${S.bkMsg.bad?'var(--bad)':'var(--good)'}">${esc(S.bkMsg.t)}</div>`:''}${bkRestoreConfirm()}</div>`:''}`; }
-function bkRestoreConfirm(){ const p=state.bkPending; const btn=bkBtn; return p?`<div class="sb-bk-confirm" style="margin-top:12px;padding:12px;border-radius:11px;background:var(--surface2);border:1px solid var(--line)">
-      <div style="font-size:13px;line-height:1.5;font-weight:650;margin-bottom:9px">Restore <b>${esc(p.names.join(', ')||(p.kids+' speller'+(p.kids===1?'':'s')))}</b> from the backup made ${p.at?esc(new Date(p.at).toLocaleString()):'earlier'}? Everything Bizzing Bee holds on this device now is replaced by the file.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${btn('bkRestoreGo','Restore it','var(--accent)','#fff')}${btn('bkCancel','Cancel','var(--surface)','var(--text)','var(--line)')}</div></div>`:''; }
+function bkRestoreConfirm(){ const p=state.bkPending; return p?`<div class="pg-ask sb-bk-confirm"><p>Restore <b>${esc(p.names.join(', ')||(p.kids+' speller'+(p.kids===1?'':'s')))}</b> from the backup made ${p.at?esc(new Date(p.at).toLocaleString()):'earlier'}? Everything Bizzing Bee holds on this device now is replaced by the file.</p>
+      <div class="pg-btns">${bkBtn('bkRestoreGo','Restore it','var(--accent)','#fff')}${bkBtn('bkCancel','Cancel','var(--surface)','var(--text)','var(--line)')}</div></div>`:''; }
 /* a file input cannot dispatch through data-act (the value is a fake path); this one listener
    hands the File itself to its action */
 document.addEventListener('change', e=>{ try{ const el=e.target&&e.target.closest&&e.target.closest('[data-file]'); if(!el) return;
@@ -6712,6 +6655,10 @@ function render(){
     document.body.classList.toggle('sb-norise', k === _lastViewKey);
     _lastViewKey = k;
   }catch(e){}
+  /* THE GROWN-UPS PASS ENDS WITH THE SETTINGS SHEET, HOWEVER THE SHEET WAS LEFT: its X, Back, a sign-out, another screen. Only the X used to end it, so signing out
+     left the sheet open behind the front page, and Back kept the PIN pass for whoever opened Settings next. */
+  if(state.screen!=='app') state.settingsOpen=false;
+  if(!state.settingsOpen) state._setOpened=state._setGrown=false;
   // keep the legacy paid/free flag in lock-step with the active child's subscription tier
   try{ if(window.SB_ENT && state.children && state.children.length) state.premium = SB_ENT.isPaid(); }catch(e){}
   try{ mastSync(); }catch(e){}   // luMastered follows the active child's evidence record (FIX-BEE D5)
@@ -6873,7 +6820,7 @@ const WORDLESS=new Set(['noop','muteAll','openWallet','closeWallet','pinKey','pi
   'famSwitch','hqClear','openTeacher','openMedals','openHelp','openAvDeck',
   'simpleTab','simpleSwipe','simpleBack','simpleRegion','simpleFind',   /* the five tabs read no word record (tests/simple-layout.cjs draws them without the tier) */
   'simpleRev','simpleWorld','openShop','shopTab','wearAv','buyAvatar','buyWorld','buyItem','wearItem','buyFrame','wearFrame','showAvCard',   /* Me, Review's two pills and the Shop */
-  'toggleSound','toggleMusic','toggleReadAloud','setVoiceRate','pickTheme','setOpenShopWorld','setModePref','setTextSize','setAgeMode','toggleSplash','toggleReduceMotion','toggleCalm','toggleContrast','setA11yFont',   /* Settings: a switch tapped on a cold phone stood behind the loader (tests/cold-shell.cjs taps every one with the word file held back) */
+  'toggleSound','toggleMusic','toggleReadAloud','setVoiceRate','pickTheme','setOpenShopWorld','setModePref','setTextSize','setAgeMode','setAgeBand','toggleSplash','toggleReduceMotion','toggleCalm','toggleContrast','setA11yFont',   /* Settings: a switch tapped on a cold phone stood behind the loader (tests/cold-shell.cjs taps every one with the word file held back) */
   'hivePost']);   /* the Hive Post reads no word record: a tap there never waits on the word tier (Bee Circuit core) */
 let _wordsHeld=null;
 function wordsHold(fn){ if(wordsIn()){ fn(); return true; }

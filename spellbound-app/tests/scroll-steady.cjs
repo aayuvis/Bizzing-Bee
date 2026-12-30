@@ -32,7 +32,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m)
   const open = async (route, o) => { o = o || {};
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await c.newPage();
     p.on('pageerror', (e) => errs.push(route + ': ' + e.message));
-    await p.addInitScript((save) => { window.__land = []; addEventListener('sb-lazy', (e) => __land.push([performance.now(), e.detail]));
+    await p.addInitScript((save) => { window.__sc = 0; addEventListener('scroll', () => { window.__sc = performance.now(); }, true); window.__land = []; addEventListener('sb-lazy', (e) => __land.push([performance.now(), e.detail]));
       if (save) Object.defineProperty(navigator, 'connection', { value: { saveData: true, addEventListener() {} } }); }, !!o.saveData);
     const s = await c.newCDPSession(p);
     if (o.slow) { await s.send('Network.enable'); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 }); }
@@ -56,7 +56,9 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m)
           now.forEach((i) => { if (i.complete && i.naturalWidth) seen.add(i); });
           const src = window.__src = window.__src || {}; now.forEach((i) => { const k = i.getAttribute('src'); if (!k) return; const done = i.complete && i.naturalWidth > 0; if (!done && src[k]) __blank++; if (done) src[k] = 1; });
           window.__raf = requestAnimationFrame(tick); }; tick(); return performance.now(); }, PICS);
-      for (let i = 0; i < 9; i++) { await drag(p, s, i % 4 > 1); await p.waitForTimeout(420); }
+      /* a flick, then a look: files start only in a pause (boot-lazy QUIET_MS, 0.45 s). A page with a moving world draws every frame, so a flick coasts 0.46 s after the
+         finger lifts, as on a phone; the still page of before never coasted here, and a fixed 420 ms was a pause by luck (29 Dec 2026: two files in nine flicks) */
+      for (let i = 0; i < 9; i++) { await drag(p, s, i % 4 > 1); await p.waitForFunction(() => performance.now() - __sc > 560, null, { timeout: 4000 }).catch(() => {}); }
       await p.waitForTimeout(700);
       const r = await p.evaluate((t) => ({ gone: __gone, n: __pic.length, blank: __blank, top: Math.round(__top), land: __land.filter((x) => x[0] > t).length }), t0);
       ok(r.top > 250 && r.land >= 3 && r.n >= 3, `${name}: the page scrolled (${r.top}px) while ${r.land} files landed, over ${r.n} pictures`);

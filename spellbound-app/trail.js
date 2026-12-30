@@ -2236,7 +2236,9 @@
     const bd0 = el.firstElementChild; if (bd0 && bd0.offsetWidth < el.clientWidth) return;
     if (_mwMax !== Infinity && el.scrollLeft > _mwMax) el.scrollLeft = _mwMax;
     _mwScroll = el.scrollLeft;   // the camera position SURVIVES re-renders
-    if (el.classList.contains('zoomed')) _azTop = el.scrollTop;   // …and, zoomed, so does its height (P3.28)
+    /* …and, zoomed, so does its height (P3.28), but only once it HAS been put back (_camOk, azAfter): a redraw puts the camera back sideways first (mwClamp) and in
+       height a timer later, and on a busy phone a frame falls between them. That sideways scroll read the new board's 0 as the height, and the map jumped to its top */
+    if (el.classList.contains('zoomed') && el._camOk) _azTop = el.scrollTop;
     popFitSoon();
   } catch (_) {} }, true);
   /* THE STOP CARD STAYS ON SCREEN. Which side of its pin the callout opens on is decided
@@ -2840,17 +2842,15 @@
   }
 
   /* ---- world music, one pill on every board ---- */
-  /* the pill must never lie ("Music on off didnt work" — Amrita 8.25): turning music ON
-     also lifts an app-level mute (asking for music IS asking for sound), and if something
-     else still holds the tune back — Focus mode — the flash says so instead of 🎵. */
+  /* the pill must never lie ("Music on off didnt work" — Amrita 8.25): turning music ON also lifts a mute (SB_W4_MUSIC.toggle),
+     and when Calm mode still holds the tune back the flash says so. */
   app2.atlasMusic = () => { try {
     const on = SB_W4_MUSIC.toggle();
-    if (on && state.sound === false) { state.sound = true; try { save(); } catch (e) {} }
     SB_W4_MUSIC.sync();
     const playing = (() => { try { return SB_W4_MUSIC.playing(); } catch (e) { return false; } })();
     flash(!on ? '🔇 Music off'
       : playing ? '🎵 Music on — every world hums its own tune'
-      : (window.SB_W4_FOCUS && SB_W4_FOCUS.on()) ? '🎵 Music is set to play — turn Focus off to hear it'
+      : state.calmMode ? 'Music is on. It rests while Calm mode is on.'
       : '🎵 Music on');
   } catch (e) { flash('Music is still tuning up — one moment'); } render(); };
   function musicPill() {

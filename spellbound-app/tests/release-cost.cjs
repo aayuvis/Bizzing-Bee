@@ -15,6 +15,8 @@
      kin() not comparing the copy's own bytes → B runs the old app3.js · the list's stamp not compared → D runs the old one ·
      carry() only deleting the older caches → B and C send the 8 world pictures again · coreOf() always the worker's own cache → B
      sends 54 files again · kin() never asked → B sends 67 again.
+   A red "the new worker is not in charge" (B, C, D) is the app's: sw.js asks to take over more than once, because asked once it was left waiting in 4 runs of 18
+     with six of this test at a time on four cores (30 Dec 2026). To prove a change there, run six at a time; one alone never showed it.
    Run: node tests/release-cost.cjs   (~45 s)                                                                                 */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');

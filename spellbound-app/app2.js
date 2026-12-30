@@ -112,7 +112,7 @@ function iconSVG(name, size, sw){
 
 /* ---- delight: sound effects (Web Audio, no files) + confetti ---- */
 let _actx=null;
-function audioCtx(){ try{ if(!_actx) _actx=new (window.AudioContext||window.webkitAudioContext)(); if(_actx.state==='suspended') _actx.resume(); return _actx; }catch(e){ return null; } }
+function audioCtx(){ try{ if(!_actx||_actx.state==='closed') _actx=new (window.AudioContext||window.webkitAudioContext)(); if(_actx.state!=='running'){ const p=_actx.resume(); if(p&&p.catch) p.catch(()=>{}); } return _actx; }catch(e){ return null; } }
 /* ---- ONE VOLUME (FAMILY-STANDARD §5/§11, FIX-BEE v2) ----
    One master slider in Settings, 0–100, default 40. Music plays AT it; effects and the recorded
    voice are scaled so that the default leaves them where they always were (40 → ×1), and 0 is

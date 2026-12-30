@@ -157,75 +157,71 @@ function tcPrintView(c) { const t = tcS(), P = t.print, S = window.SB_HW; let bo
       const T = window.SB_TRAIL, u = !it.chk && T && (T.honey.units.concat(T.expedition.units || [])).find((x) => x.id === it.ref), ch = u && u.gi >= 0 ? (state.conceptData || [])[u.gi] : null;
       return `<section class="tc-sheet"><h3>Atlas stop: ${esc(S.title(it))}</h3><p class="tc-note">${esc(it.act || '')}${it.act ? ' · ' : ''}Where it sits in school: ${esc(it.chk ? 'a checkpoint quiz (no new words)' : tcGradeLine(it))}</p>${ch ? tcGuideHTML(ch) : ''}</section>`; }).join('') || '<p>Nothing open to print.</p>'; }
   return `<div class="tc-print" data-tc-print="${esc(String(P))}">
-    <div class="tc-noprint tc-pbar"><button class="tc-btn" data-act="tcPrintBack">${tcIc('arrowLeft', 16)} Back to the Corner</button><button class="tc-btn on" data-act="tcPrintGo">${tcIc('print', 16)} Print</button></div>
+    <div class="tc-noprint tc-pbar"><button class="tc-btn" data-act="tcPrintBack">${tcIc('arrowLeft', 16)} Back to the Corner</button><button class="tc-btn sbs-go" data-act="tcPrintGo">${tcIc('print', 16)} Print</button></div>
     <h2 class="tc-ph">${esc(title)}</h2><p class="tc-note">${esc((c.name || 'Speller') + ' · Ages ' + ageBandOf(c).n + ' · set in the Teacher’s Corner on this device')}</p>${body}</div>`; }
 
 /* ------------------------------------------------------------------ the screen */
 const tcIc = (n, s) => { try { return iconSVG(n, s || 18, 2.2); } catch (e) { return ''; } };
 function tcTitleNow(c, t, n) { return 'Words: ' + tcSrcLabel(c, t) + ', ' + n; }
 function tcCss() { if (document.getElementById('tc-css')) return; const st = document.createElement('style'); st.id = 'tc-css'; st.textContent = `
-.tc-page{max-width:880px;margin:0 auto}
-.tc-quiet{margin:-2px 0 14px;font-size:13px;color:var(--muted);line-height:1.5}
-.tc-kids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.tc-kid{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:4px 14px 4px 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink,var(--text));font-weight:800;font-size:14.5px;cursor:pointer}
-.tc-kid[aria-pressed="true"]{background:var(--paper,var(--bg2));border:2px solid var(--accent)}
-.tc-kav{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--paper,var(--bg2));line-height:0}
+.tc-page{display:flex;flex-direction:column;gap:14px}
+.tc-quiet{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
+.tc-card>.tc-quiet{margin:-4px 0 14px}
+.tc-kids{display:flex;flex-wrap:wrap;gap:8px}
+.tc-kid{display:inline-flex;align-items:center;gap:12px;min-height:60px;padding:6px 22px 6px 8px;border:0;border-radius:999px;background:var(--paper);color:var(--ink);font-weight:800;font-size:17px;line-height:1.2;text-align:left;cursor:pointer}
+.tc-kid[aria-pressed="true"]{background:var(--ink);color:var(--bg1)}
+.tc-kav{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--surface2);line-height:0}
 .tc-kav>svg,.tc-kav>img{width:100%;height:100%;display:block}
-.tc-ks{display:block;font-size:12px;font-weight:700;color:var(--muted)}
-.tc-card{padding:16px 18px;margin:0 0 14px}
-.tc-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--display);font-weight:800;font-size:17px;color:var(--ink,var(--text))}
-.tc-h .tc-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--accent);font-size:13px}
-.tc-where{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.tc-box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
-.tc-bl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.tc-bv{font-family:var(--display);font-weight:800;font-size:16px;margin:3px 0 2px;color:var(--ink,var(--text))}
-.tc-bs{font-size:12.5px;color:var(--muted);line-height:1.45}
-.tc-objs{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
-.tc-objs li{font-size:13px;line-height:1.45;color:var(--ink,var(--text))}
-.tc-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:var(--surface);border:1px solid var(--line);color:var(--ink,var(--text))}
-.tc-tag.ok{background:color-mix(in srgb,var(--good) 16%,var(--paper,var(--bg2)))}
-.tc-tag.ahead{background:var(--chip);border-style:dashed;color:var(--ink,var(--text))}
-.tc-tag.plan{background:var(--surface2);color:var(--ink,var(--text))}
-.tc-wchip{display:inline-block;font-family:var(--mono,monospace);font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--paper,var(--bg2));border:1px solid var(--line);margin:3px 4px 0 0;color:var(--ink,var(--text))}
-.tc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
-.tc-rl{font-size:12.5px;font-weight:800;color:var(--muted);min-width:64px}
-.tc-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink,var(--text));font-weight:800;font-size:13.5px;cursor:pointer}
-.tc-chip[aria-pressed="true"]{background:var(--paper,var(--bg2));border:2px solid var(--accent)}
-.tc-sel{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper,var(--bg2));color:var(--ink,var(--text));font-weight:700;font-size:14px;max-width:100%}
-.tc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink,var(--text));font-weight:800;font-size:14px;cursor:pointer}
-.tc-btn.on{border:2px solid var(--accent);background:var(--paper,var(--bg2))}
-.tc-btn[disabled]{opacity:.55;cursor:not-allowed}
-.tc-words{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
-.tc-word{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
-.tc-ww{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--ink,var(--text))}
-.tc-ww b{font-family:var(--mono,monospace);font-size:14px}
-.tc-x{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);background:var(--paper,var(--bg2));color:var(--ink,var(--text));cursor:pointer}
-.tc-pick{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
-.tc-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink,var(--text));text-align:left;cursor:pointer;font-size:14px}
-.tc-opt[aria-pressed="true"]{background:var(--paper,var(--bg2));border:2px solid var(--accent)}
-.tc-opt[disabled]{cursor:default;opacity:.8}
-.tc-box2{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);display:grid;place-items:center}
-.tc-opt[aria-pressed="true"] .tc-box2{border-color:var(--accent);background:var(--accent);color:var(--paper,#fff)}
-.tc-ot{flex:1;min-width:0}.tc-ot b{display:block;font-weight:800}.tc-ot span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
-.tc-fam{border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--surface)}
-.tc-famb{width:100%;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:0;background:transparent;font-weight:800;font-size:14px;color:var(--ink,var(--text));text-align:left;border-radius:12px}
-.tc-fam .tc-pick{padding:0 10px 10px}
-.tc-hw{display:flex;flex-direction:column;gap:6px}
-.tc-hwrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
-.tc-hwt{flex:1 1 200px;min-width:0;font-size:13.5px;line-height:1.4;color:var(--ink,var(--text))}
-.tc-hwt span{display:block;font-size:12.5px;color:var(--muted)}
-.tc-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
-.tc-print{max-width:900px;margin:0 auto;color:var(--ink,var(--text))}
-.tc-pbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-.tc-ph{font-family:var(--display);font-size:24px;margin:0 0 2px}
-.tc-note{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
-.tc-sheet{border-top:2px solid var(--line);padding-top:12px;margin-top:16px}
-.tc-sheet h3{font-family:var(--display);font-size:19px;margin:0 0 8px}.tc-sheet h4{font-size:14px;margin:12px 0 6px}
-.tc-lines{margin:0;padding-left:26px}.tc-lines li{margin:0 0 12px;font-size:13.5px;line-height:1.5}
+.tc-ks{display:block;font-size:15px;font-weight:500;opacity:.75}
+.tc-h{margin:0 0 14px;font-family:var(--display);font-weight:900;font-size:24px;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.tc-where{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px 28px}
+.tc-box{min-width:0}
+.tc-bl{font-size:15px;color:var(--muted)}
+.tc-bv{margin:2px 0 4px;font-weight:800;font-size:20px;line-height:1.2;color:var(--ink)}
+.tc-bs{font-size:15px;font-weight:500;color:var(--muted);line-height:1.45}.tc-bs b{color:var(--ink)}
+.tc-objs{margin:20px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.tc-objs li{font-size:16px;line-height:1.45;color:var(--ink)}
+.tc-tag{display:inline-flex;align-items:center;gap:5px;margin-right:4px;padding:2px 11px;border-radius:999px;font-size:15px;font-weight:700;background:var(--surface2);color:var(--ink)}
+.tc-tag.ok{background:color-mix(in srgb,var(--good) 20%,var(--paper))}
+.tc-tag.ahead{background:var(--chip)}
+.tc-wchip{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--surface2);font-size:15px;font-weight:700;margin:5px 5px 0 0;color:var(--ink)}
+.tc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.tc-rl{font-size:15px;font-weight:700;color:var(--muted);min-width:60px}
+.tc-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--surface2);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
+.tc-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg1)}
+.tc-sel{min-height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--surface2);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;max-width:100%}
+.tc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border:0;border-radius:14px;background:var(--surface2);color:var(--ink);font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
+.tc-btn.sbs-go{min-height:52px;padding:8px 24px;background:var(--s-acc);color:var(--s-acc-ink);font-weight:800;font-size:17px}
+.tc-btn[disabled]{opacity:.5;cursor:not-allowed}
+.tc-words{display:flex;flex-direction:column;margin:8px 0 16px}
+.tc-word{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0}
+.tc-word+.tc-word,.tc-hwrow+.tc-hwrow,.tc-fam{border-top:1px solid var(--line)}
+.tc-ww{flex:1;min-width:0;font-size:16px;line-height:1.4;color:var(--muted)}
+.tc-ww b{font-size:18px;color:var(--ink)}
+.tc-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--ink);cursor:pointer}
+.tc-pick{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+.tc-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;border:0;border-radius:16px;background:var(--surface2);color:var(--ink);text-align:left;cursor:pointer;font-size:17px}
+.tc-opt[aria-pressed="true"]{background:var(--chip)}
+.tc-opt[disabled]{cursor:default;opacity:.75}
+.tc-box2{flex:none;width:26px;height:26px;border-radius:8px;background:var(--paper);display:grid;place-items:center}
+.tc-opt[aria-pressed="true"] .tc-box2{background:var(--ink);color:var(--bg1)}
+.tc-ot{flex:1;min-width:0}.tc-ot b{display:block;font-weight:700;line-height:1.3}.tc-ot span{display:block;font-size:15px;line-height:1.35;color:var(--muted)}
+.tc-famb{width:100%;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:transparent;font-weight:700;font-size:17px;color:var(--ink);text-align:left}
+.tc-hwrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+.tc-hwt{flex:1 1 200px;min-width:0;font-size:17px;font-weight:700;line-height:1.35;color:var(--ink)}
+.tc-hwt span{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+.tc-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tc-print{color:var(--ink)}
+.tc-pbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.tc-ph{font-family:var(--display);font-weight:900;font-size:32px;line-height:1.05;letter-spacing:-.03em;margin:0 0 4px}
+.tc-note{font-size:15px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.tc-sheet{border-top:2px solid var(--line);padding-top:18px;margin-top:20px}
+.tc-sheet h3{font-weight:900;font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}.tc-sheet h4{font-size:17px;margin:14px 0 6px}
+.tc-lines{margin:0;padding-left:26px}.tc-lines li{margin:0 0 14px;font-size:16px;line-height:1.5}
 .tc-blank{display:inline-block;width:200px;max-width:45%;border-bottom:1.5px solid currentColor;margin-right:12px;height:1.2em;vertical-align:bottom}
-.tc-key{width:100%;border-collapse:collapse;font-size:12.5px}.tc-key th,.tc-key td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
-.tc-guide h4{font-size:15px;margin:6px 0}.tc-guide p,.tc-meth{font-size:13.5px;line-height:1.55;margin:0 0 8px}.tc-meth{white-space:pre-line}
-@media (max-width:560px){.tc-card{padding:14px}.tc-rl{min-width:0;flex-basis:100%}.tc-key{font-size:11.5px}}
+.tc-key{width:100%;border-collapse:collapse;font-size:15px}.tc-key th,.tc-key td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tc-guide h4{font-size:18px;margin:6px 0}.tc-guide p,.tc-meth{font-size:16px;line-height:1.55;margin:0 0 8px}.tc-meth{white-space:pre-line}
+@media (max-width:560px){.tc-rl{min-width:0;flex-basis:100%}.tc-key{font-size:14px}.tc-key th,.tc-key td{padding:6px 5px}}
 @media print{
   body:has(.tc-print) .sbs-fbar,body:has(.tc-print) .tc-noprint,body:has(.tc-print) .sb-demo-bar{display:none!important}
   body:has(.tc-print),body:has(.tc-print) #root,body:has(.tc-print) .sbs{background:#fff!important;color:#000!important}
@@ -236,9 +232,9 @@ function tcCss() { if (document.getElementById('tc-css')) return; const st = doc
   document.head.appendChild(st); }
 
 function tcLockedView() {
-  return `<div class="tc-page">${pageHead('Teacher’s Corner', '', '', null, 'goHome', 'Home', null, tcIc('users', 20))}
-    <div class="sb-card tc-card" data-tc-locked><p style="margin:0 0 12px">The Teacher’s Corner is for the grown-up who sets homework. It needs the grown-up PIN.</p>
-    <button class="tc-btn on" data-act="openTeacher">${tcIc('lock', 16)} Enter the grown-up PIN</button></div></div>`; }
+  return `<div class="tc-page">${tabHead('Teacher’s Corner')}
+    <div class="sb-card tc-card" data-tc-locked><p style="margin:0 0 16px">The Teacher’s Corner is for the grown-up who sets homework. It needs the grown-up PIN.</p>
+    <button class="tc-btn sbs-go" data-act="openTeacher">${tcIc('lock', 16)} Enter the grown-up PIN</button></div></div>`; }
 function tcKidsHTML(t) { const ks = state.children || [];
   return `<div class="tc-kids" role="group" aria-label="Choose a speller">${ks.map((k, i) => `<button class="tc-kid" data-act="tcKid" data-arg="${i}" aria-pressed="${i === t.k ? 'true' : 'false'}">
       <span class="tc-kav" aria-hidden="true">${(() => { try { return avatarSVG(k.avatar || 'bizzy', 40); } catch (e) { return ''; } })()}</span>
@@ -251,7 +247,7 @@ function tcWhereHTML(c) { const W = tcWhere(c); const B = (() => { try { return 
       const tag = !e ? '<span class="tc-tag">evidence loading</span>' : e.status === 'secure' ? `<span class="tc-tag ok">${tcIc('check', 12)} Secure</span>` : e.status === 'started' ? '<span class="tc-tag">On the way</span>' : '<span class="tc-tag">Not started</span>';
       return `<li data-tc-obj="${escA(o.id)}">${tag} ${esc(o.can)}${e && e.mastered ? ` <span class="tc-bs">— ${e.mastered} mastered</span>` : ''}</li>`; }).join('')}</ul>` : ''; } } catch (e) {}
   return `<section class="sb-card tc-card" data-tc-where aria-label="Where ${escA(c.name || 'they')} is">
-    <h3 class="tc-h">${tcIc('steps', 18)} Where ${esc(c.name || 'they')} is</h3>
+    <h3 class="tc-h">Where ${esc(c.name || 'they')} is</h3>
     <div class="tc-where">
       <div class="tc-box"><div class="tc-bl">Word Atlas</div><div class="tc-bv" data-tc-region>${esc(W ? W.region : 'Not started')}</div>
         <div class="tc-bs">${W ? (W.all ? esc(W.title) + '.' : 'Next: <b>' + esc(W.title) + '</b> — stop ' + W.stop + ' of ' + W.stops + ' here, tier ' + W.lap + '.') : 'The Atlas is still loading.'}</div></div>
@@ -265,59 +261,59 @@ function tcWordsHTML(c, t) { const D = tcDraw(c, t), th = t.src === 'theme' ? tc
   const title = tcTitleNow(c, t, D.words.length);
   const prm = t.src === 'level' ? `<div class="tc-row" role="group" aria-label="Level"><span class="tc-rl">Level</span>${TC_LEVELS.map(([k, l]) => chip('tcLv', k, t.lv === k, l)).join('')}</div>`
     : t.src === 'theme' ? `<div class="tc-row"><label class="tc-rl" for="tc-theme">Theme</label><select id="tc-theme" class="tc-sel" data-chg="tcTheme">${th.map((x) => `<option value="${escA(x.id)}"${x.id === t.th ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></div>`
-    : t.src === 'region' ? `<p class="tc-quiet" style="margin:0 0 10px">The words of ${esc(tcSrcLabel(c, t))}: the stops ${esc(c.name || 'they')} walked there and the one they are at.</p>`
-    : `<p class="tc-quiet" style="margin:0 0 10px">Words ${esc(c.name || 'they')} missed, or spelled right once and then slipped.</p>`;
+    : t.src === 'region' ? `<p class="tc-quiet">The words of ${esc(tcSrcLabel(c, t))}: the stops ${esc(c.name || 'they')} walked there and the one they are at.</p>`
+    : `<p class="tc-quiet">Words ${esc(c.name || 'they')} missed, or spelled right once and then slipped.</p>`;
   const list = D.wait ? `<p class="tc-quiet" role="status">${esc(D.wait)}</p>`
     : D.words.length ? `<div class="tc-words" data-tc-list="${escA(D.words.map((w) => w.w).join(','))}">${D.words.map((w) => `<div class="tc-word"><span class="tc-ww"><b>${esc(w.w)}</b>${w.d ? ' — ' + trunc(w.d, 96) : ''}</span>
-        <button class="tc-x" data-act="tcDrop" data-arg="${escA(w.w)}" aria-label="${escA('Remove ' + w.w + ' from the list')}">${tcIc('close', 16)}</button></div>`).join('')}</div>`
+        <button class="tc-x" data-act="tcDrop" data-arg="${escA(w.w)}" aria-label="${escA('Remove ' + w.w + ' from the list')}">${tcIc('close', 18)}</button></div>`).join('')}</div>`
     : `<p class="tc-quiet" role="status">${t.src === 'slip' ? 'Nothing slipped or missed to practise — a good sign.' : 'No words fit these choices yet.'}</p>`;
   return `<section class="sb-card tc-card" data-tc-words aria-label="A practice word list">
-    <h3 class="tc-h"><span class="tc-n">1</span> A practice word list</h3>
+    <h3 class="tc-h">A practice word list</h3>
     <div class="tc-row" role="group" aria-label="Where the words come from"><span class="tc-rl">From</span>${TC_SRCS.map(([k, l, ic]) => chip('tcSrc', k, t.src === k, l, ic)).join('')}</div>
     ${prm}
     <div class="tc-row" role="group" aria-label="How many words"><span class="tc-rl">Words</span>${TC_SIZES.map((n) => chip('tcSize', n, t.n === n, String(n))).join('')}
       <button class="tc-chip" data-act="tcNew">${tcIc('retry', 15)} New list</button></div>
     <p class="tc-bs" style="margin:0 0 4px"><b data-tc-title>${esc(title)}</b>${D.pool != null ? ` · picked from ${D.pool} word${D.pool === 1 ? '' : 's'} that fit ${esc(c.name || 'them')}` : ''}</p>
     ${list}
-    <div class="tc-acts"><button class="tc-btn on" data-act="tcAssignWords"${D.words.length ? '' : ' disabled'}>${tcIc('check', 16)} Set this list for ${esc(c.name || 'them')}</button>
+    <div class="tc-acts"><button class="tc-btn sbs-go" data-act="tcAssignWords"${D.words.length ? '' : ' disabled'}>${tcIc('check', 16)} Set this list for ${esc(c.name || 'them')}</button>
       <button class="tc-btn" data-act="tcPrint" data-arg="draft"${D.words.length ? '' : ' disabled'}>${tcIc('print', 16)} Print it with the answer key</button></div></section>`; }
 function tcStopsHTML(c, t, stops) { const S = window.SB_HW, set = new Set((S ? S.items(c) : []).filter((x) => x.kind === 'stop' && !x.done).map((x) => (x.crs || 'honey') + '|' + (x.chk ? 'chk:' : '') + x.ref));
   const nx = tcNextAfter(c), n = stops.filter((x) => t.stops[x.key] && !set.has(x.key)).length;
   return `<section class="sb-card tc-card" data-tc-stops aria-label="Atlas stops">
-    <h3 class="tc-h"><span class="tc-n">2</span> Atlas stops</h3>
-    <p class="tc-quiet" style="margin:0 0 8px">From where ${esc(c.name || 'they')} stands — only stops already open to them. ${nx ? 'The road opens one stop at a time: next comes ' + esc(nx) + ', once the stop before it is walked.' : ''}</p>
+    <h3 class="tc-h">Atlas stops</h3>
+    <p class="tc-quiet">From where ${esc(c.name || 'they')} stands — only stops already open to them. ${nx ? 'The road opens one stop at a time: next comes ' + esc(nx) + ', once the stop before it is walked.' : ''}</p>
     ${stops.length ? `<div class="tc-pick">${stops.map((x) => { const on = !!t.stops[x.key], already = set.has(x.key);
       return `<button class="tc-opt" data-act="tcStop" data-arg="${escA(x.key)}" data-tc-stop="${escA(x.ref)}" aria-pressed="${on && !already ? 'true' : 'false'}"${already ? ' disabled' : ''}>
-        <span class="tc-box2" aria-hidden="true">${on && !already ? tcIc('check', 13) : ''}</span>
+        <span class="tc-box2" aria-hidden="true">${on && !already ? tcIc('check', 16) : ''}</span>
         <span class="tc-ot"><b>${esc(tcShort(x.title))}</b><span>${esc(x.region)}${x.front ? ' · where ' + esc(c.name || 'they') + ' is now' : ' · open, not walked yet'}${x.chk ? ' · a checkpoint quiz' : ''}</span></span>
         ${already ? '<span class="tc-tag">Already set</span>' : ''}</button>`; }).join('')}</div>`
       : `<p class="tc-quiet" role="status">Every open stop is walked — the next one opens on the Atlas as ${esc(c.name || 'they')} goes.</p>`}
-    <div class="tc-acts"><button class="tc-btn on" data-act="tcAssignStops"${n ? '' : ' disabled'}>${tcIc('check', 16)} Set ${n || ''} stop${n === 1 ? '' : 's'} for ${esc(c.name || 'them')}</button></div></section>`; }
+    <div class="tc-acts"><button class="tc-btn" data-act="tcAssignStops"${n ? '' : ' disabled'}>${tcIc('check', 16)} Set ${n || ''} stop${n === 1 ? '' : 's'} for ${esc(c.name || 'them')}</button></div></section>`; }
 function tcChOpt(c, t, x) { const can = x.k === 'open' || x.k === 'ahead', on = can && !!t.chs[x.ci];
   return `<button class="tc-opt" data-act="tcCh" data-arg="${x.ci}" data-tc-ch="${x.ci}" data-tc-state="${x.k}" aria-pressed="${on ? 'true' : 'false'}"${can ? '' : ' disabled'}>
-    <span class="tc-box2" aria-hidden="true">${on ? tcIc('check', 13) : ''}</span>
+    <span class="tc-box2" aria-hidden="true">${on ? tcIc('check', 16) : ''}</span>
     <span class="tc-ot"><b>${esc(conceptShort(x.ch.title))}</b><span>${esc(String(x.ch.category || '').split(' — ')[0])}</span></span>
     ${x.tag ? `<span class="tc-tag ${x.k === 'ahead' ? 'ahead' : x.k === 'plan' ? 'plan' : x.k === 'done' ? 'ok' : ''}">${x.k === 'plan' ? tcIc('lock', 12) : x.k === 'ahead' ? tcIc('steps', 12) : ''}${esc(x.tag)}</span>` : ''}</button>`; }
 function tcChaptersHTML(c, t, stops) { const L = tcChapters(c);
-  if (!L) return `<section class="sb-card tc-card" data-tc-chs><h3 class="tc-h"><span class="tc-n">3</span> Chapters</h3><p class="tc-quiet" role="status">Getting the chapters…</p></section>`;
+  if (!L) return `<section class="sb-card tc-card" data-tc-chs><h3 class="tc-h">Chapters</h3><p class="tc-quiet" role="status">Getting the chapters…</p></section>`;
   const sug = tcSuggested(c, stops), top = sug.map((g) => L[g]).filter(Boolean), fams = {};
   L.forEach((x) => { if (sug.indexOf(x.ci) < 0) (fams[x.fam] = fams[x.fam] || []).push(x); });
   const n = L.filter((x) => (x.k === 'open' || x.k === 'ahead') && t.chs[x.ci]).length;
   return `<section class="sb-card tc-card" data-tc-chs aria-label="Chapters">
-    <h3 class="tc-h"><span class="tc-n">3</span> Chapters</h3>
-    <p class="tc-quiet" style="margin:0 0 8px">The chapters the stops teach come first. A chapter ahead of ${esc(c.name || 'their')}’s Atlas can be set too — it opens for ${esc(c.name || 'them')} alone. A chapter that comes with a plan stays with the plan.</p>
+    <h3 class="tc-h">Chapters</h3>
+    <p class="tc-quiet">The chapters the stops teach come first. A chapter ahead of ${esc(c.name || 'their')}’s Atlas can be set too — it opens for ${esc(c.name || 'them')} alone. A chapter that comes with a plan stays with the plan.</p>
     ${top.length ? `<div class="tc-pick" data-tc-sug>${top.map((x) => tcChOpt(c, t, x)).join('')}</div>` : ''}
     ${Object.keys(fams).map((f) => { const op = !!(t.fams && t.fams[f]); return `<div class="tc-fam" data-tc-fam="${escA(f)}"><button class="tc-famb" data-act="tcFam" data-arg="${escA(f)}" aria-expanded="${op ? 'true' : 'false'}"><span>${esc(f)} <span class="tc-bs" style="margin-left:6px">(${fams[f].length})</span></span><span aria-hidden="true">${op ? '−' : '+'}</span></button>${op ? `<div class="tc-pick">${fams[f].map((x) => tcChOpt(c, t, x)).join('')}</div>` : ''}</div>`; }).join('')}
-    <div class="tc-acts"><button class="tc-btn on" data-act="tcAssignChs"${n ? '' : ' disabled'}>${tcIc('check', 16)} Set ${n || ''} chapter${n === 1 ? '' : 's'} for ${esc(c.name || 'them')}</button></div></section>`; }
+    <div class="tc-acts"><button class="tc-btn" data-act="tcAssignChs"${n ? '' : ' disabled'}>${tcIc('check', 16)} Set ${n || ''} chapter${n === 1 ? '' : 's'} for ${esc(c.name || 'them')}</button></div></section>`; }
 function tcHomeworkHTML(c, t) { const S = window.SB_HW; if (!S) return ''; const its = S.items(c); S.sync(c);
   const open = its.filter((x) => !x.done), done = its.filter((x) => x.done);
   return `<section class="sb-card tc-card" data-tc-hw aria-label="${escA('Homework for ' + (c.name || 'them'))}">
-    <h3 class="tc-h">${tcIc('pencil', 18)} Homework for ${esc(c.name || 'them')}</h3>
+    <h3 class="tc-h">Homework for ${esc(c.name || 'them')}</h3>
     <div class="tc-row" role="group" aria-label="When what you set next is due"><span class="tc-rl">Due</span>${TC_DUES.map(([k, l]) => `<button class="tc-chip" data-act="tcDue" data-arg="${k}" aria-pressed="${t.due === k ? 'true' : 'false'}">${l}</button>`).join('')}<span class="tc-bs">for what you set next</span></div>
     ${open.length ? `<div class="tc-hw">${open.map((it) => `<div class="tc-hwrow" data-tc-item="${it.id}" data-kind="${it.kind}"><span class="tc-hwt">${esc(S.title(it))}<span>${({ words: 'Word list', stop: it.chk ? 'Checkpoint' : 'Atlas stop', concept: 'Chapter' })[it.kind]} · ${esc(S.dueTxt(it))} · ${esc(S.result(c, it))}${it.grant ? ' · opened ahead of the Atlas' : ''}</span></span>
         ${it.kind === 'words' ? `<button class="tc-btn" data-act="tcPrint" data-arg="${it.id}" aria-label="${escA('Print ' + S.title(it) + ' with its answer key')}">${tcIc('print', 15)} Print</button>` : ''}
         <button class="tc-btn" data-act="tcRemove" data-arg="${it.id}" aria-label="${escA('Remove ' + S.title(it))}">${tcIc('close', 15)} Remove</button></div>`).join('')}</div>`
-      : `<p class="tc-quiet" style="margin:0">Nothing open. Choose from the three below.</p>`}
+      : `<p class="tc-quiet">Nothing open. Choose from the three below.</p>`}
     <div class="tc-acts">${open.length ? `<button class="tc-btn" data-act="tcPrint" data-arg="all">${tcIc('print', 15)} Print all of it</button>` : ''}
       ${done.length ? `<span class="tc-bs">${done.length} finished — the report card in the Parent Zone has the details.</span>` : ''}</div></section>`; }
 function viewTeacher() { tcCss();
@@ -325,8 +321,8 @@ function viewTeacher() { tcCss();
   const t = tcS(), c = tcKid();
   if (t.print) return tcPrintView(c);
   const stops = tcOpenStops(c);
-  return `<div class="tc-page" data-tc-kid="${t.k}">${pageHead('Teacher’s Corner', '', 'For the grown-up guiding the spellers: set word lists, Atlas stops and chapters as homework.', null, 'teachBack', 'Parent zone', null, tcIc('users', 20))}
-    <p class="tc-quiet">The class here is the spellers on this device. Setting homework on another device needs the cloud, which the app does not have yet.</p>
+  return `<div class="tc-page" data-tc-kid="${t.k}">${tabHead('Teacher’s Corner', { right: `<button class="sbs-btn" data-act="teachBack" aria-label="Back to Parent zone">${tcIc('arrowLeft', 18)} Parent zone</button>` })}
+    <p class="tc-quiet">For the grown-up guiding the spellers: set word lists, Atlas stops and chapters as homework. The class here is the spellers on this device. Setting homework on another device needs the cloud, which the app does not have yet.</p>
     ${tcKidsHTML(t)}${tcWhereHTML(c)}${tcHomeworkHTML(c, t)}${tcWordsHTML(c, t)}${tcStopsHTML(c, t, stops)}${tcChaptersHTML(c, t, stops)}</div>`; }
 
 /* the focus stays on the control a key pressed (the drills' global Enter lives on other screens; this one has none) */

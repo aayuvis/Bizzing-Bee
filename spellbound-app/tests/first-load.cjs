@@ -89,7 +89,9 @@ const TARGET = { total: 1.5 * MB, js: 400 * KB };
    the two totals came down with it (665 → 655, 680 → 640). */
 /* THE APP MADE SIMPLER (25 Dec 2026): the original layout, the Word Gym page, My Feed's page, Word Forge, Bizzing Trivia and Hive Mind left. Measured: new visitor
    594 KB / JS 328, returning 554 / 346; the four came down with it (655 → 605, 366 → 333, 640 → 575, 377 → 351). */
-const CEILING = { 'new visitor': { total: 605 * KB, js: 333 * KB, img: 90 * KB }, 'returning speller': { total: 575 * KB, js: 351 * KB, img: 105 * KB } };
+/* A WORLD IS THE DESIGN OF THE BOXES (30 Dec 2026): what the avatars' cards say left both first screens (26 KB; avCards, at the tap that opens one), and the scene that stood
+   at the top of the tabs for a day left with its bee. Measured: new visitor 571 KB / JS 302, returning 532 / 320; the five came down (605 → 577, 333 → 306, 575 → 542, 351 → 326, images 105 → 80). */
+const CEILING = { 'new visitor': { total: 577 * KB, js: 306 * KB, img: 90 * KB }, 'returning speller': { total: 542 * KB, js: 326 * KB, img: 80 * KB } };
 /* Scripts that LEFT the boot list (P1.13) or never belonged on it. One coming back to a first screen fails, by name:
    the boot word tier and the ladder that rides with it are among them (step 1), app3's lazy screen files (step 2), and
    the Word Atlas's code and curriculum (step 3 — on BOTH first screens now; it used to be the opening page only, as

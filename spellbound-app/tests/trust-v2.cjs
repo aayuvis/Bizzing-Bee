@@ -234,7 +234,7 @@ const seed = { theme: 'spellbound', mode: 'light', premium: false, activeIdx: 0,
     const c = active(); const was = { tier: c.tier, prem: state.premium, dev: state.devUnlock };
     state.devUnlock = false; state.premium = false; SB_ENT.setTier(c, 'free'); state.pinDlg = null;
     app.setNav('parent'); await W(150); if (state.pinDlg) { for (const k of '2468') app.pinKey(k); await W(300); }
-    const card = () => { const b = document.querySelector('.sb-content [data-act="openTiers"]'); const box = b && b.closest('div[style*="border-radius:20px"]');
+    const card = () => { const b = document.querySelector('.sb-content [data-act="openTiers"]'); const box = b && b.closest('section');   /* 29 Dec 2026: the card is a plain section now, with no inline style to find it by */
       return { t: box ? box.textContent.replace(/\s+/g, ' ') : '', btn: !!b, old: !!document.querySelector('.sb-content [data-act="goPaywall"]') }; };
     const free = card();
     SB_ENT.setTier(c, 'regional'); render(); await W(150); const paid = card();

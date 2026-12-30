@@ -122,6 +122,8 @@
        SB_AVATAR draws the vector only for an id that does not. It arrives on the idle
        queue so the fallback still exists for any id added without a painting. */
     avatarArt: 'avatars-art.js',
+    /* what an avatar's own card says (20 KB): on every first screen until 29 Dec 2026, read only when a card is opened or printed */
+    avCards: 'avatar-cards.js',
     /* The music (FIX-BEE v2, standard §11): composed in code, ~9KB, never in the first load. The
        worlds4 shim asks for it after the child's first tap, when music is on. */
     music: 'music.js',
@@ -265,7 +267,7 @@
     scrGym: ['words1', 'wordband', 'scrShared', 'scrGym', 'trail', 'trailCode'],
     scrGrown: ['words1', 'wordband', 'scrShared', 'tips', 'scrMe', 'scrGrown', 'trail', 'trailCode'],   // scrMe: My page's bee and medals (SB_ME)
     scrGames: ['words1', 'wordband', 'scrShared', 'scrGames'],
-    scrMe: ['scrShared', 'scrMe'],
+    scrMe: ['scrShared', 'avCards', 'scrMe'],   // avCards: the Shop opens and prints the cards
     /* the first screen a child sees, so it stands on app3.js alone: nothing it draws is in app3-shared.js (app3-split §4) */
     scrSimple: ['scrSimple'],
     /* the walk reads the stop (trail, trailCode), its narrated chapter (concepts, cscript), the sentences it speaks and the
@@ -296,7 +298,7 @@
 
   var IDLE = ['words1', 'trail', 'trailCode', 'scrShared', 'scrGym', 'scrLib', 'scrGames', 'scrMe', 'scrGrown', 'scrTools', 'scrHw', 'scrTeach', 'scrSimple', 'scrWalk', 'scrLists', 'tips', 'feedEngine', 'feedMeta', 'feedView', 'scrSwipe', 'scrSimCoach', 'sents', 'words2', 'wordband', 'lore', 'saga2', 'concepts', 'trail', 'sounds', 'pron', 'voiceWords',
     'themeLore', 'fig', 'lessons', 'advConcepts', 'cscript', 'advTips', 'vocab26', 'finals500',
-    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avatarArt', 'etymSrc', 'famous', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
+    'scripps', 'southasia', 'voiceFrench', 'story', 'alts', 'syn', 'coachRules', 'avCards', 'avatarArt', 'etymSrc', 'famous', 'adv', 'circuitData', 'circuit', 'sync', 'circuitCases'];
 
   var state = {};          // name -> 'loading' | 'done'
   var waiters = {};        // name -> [cb]

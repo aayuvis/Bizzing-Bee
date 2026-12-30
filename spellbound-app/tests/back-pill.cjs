@@ -55,10 +55,11 @@ const root = require('path').resolve(__dirname, '..');
           const s=getComputedStyle(e); return s.borderRadius.indexOf('999') < 0 && parseFloat(s.borderTopWidth) < 1; }).map(e=>e.textContent.trim().slice(0,28));
         return out;
       });
+      /* My page is the same since the pages under Me took the tabs' look (29 Dec 2026): Me is a tab, so the X goes straight to it. */
       /* the medals and the Atlas have no page of their own above them (Home and My Hive's front left with the old layout, 25 Dec 2026):
          the frame's X is their one way back, and it is on every one of these screens */
       if (!r.pills && !r.x) errs.push(vp.n + ' ' + name + ': no way back');
-      if (!r.pills && !/^(hive|atlas)$/.test(name)) errs.push(vp.n + ' ' + name + ': no back pill');
+      if (!r.pills && !/^(hive|atlas|progress)$/.test(name)) errs.push(vp.n + ' ' + name + ': no back pill');
       if (r.ow) errs.push(vp.n + ' H-OVERFLOW on ' + name);
       /* a phone's pill is a 44px touch target (audit v4 P3; 48 on screen under #root's 1.09 zoom) */
       if (r.h && (vp.n === 'phone' ? (r.h < 44 || r.h > 52) : (r.h < 26 || r.h > 42))) errs.push(vp.n + ' ' + name + ': pill height ' + r.h);

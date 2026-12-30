@@ -6,7 +6,7 @@
    worlds     the Shop's Worlds tab and the Collection's world cards: eight painted plates that load, one per world, the
               world's own (app-art/wt/<id>.webp); no dot layer over a painting; a locked world is still its painting
    covers     Word Journeys: every cover a painting that loads, never grayscale, ten chapters in ten paintings
-   medals     the Collection's medal shelf: every medal drawn by its OWN group (data-medal = the shelf it sits on),
+   medals     the medal gallery: every medal drawn by its OWN group (data-medal = the group the medal of that name belongs to),
               twelve different medals for the twelve live groups, metals bronze → platinum within a group
    Proved by breaking (13 Oct 2026, six breaks, each in a scratch root of symlinks with ONE file replaced; the tree was
    never touched; every count below is light + dusk): the feed's band override taken out of bee-feed.css (2: "3:1",
@@ -99,9 +99,10 @@ const kid = () => ({ name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', th
       await pg.evaluate(() => { state.collTab = 'badges'; app.setNav('collection'); });
       await until(pg, () => document.querySelectorAll('[data-medal]').length >= 60, null, 20000);
       const m = await pg.evaluate(() => { const out = { wrong: [], groups: new Set(), metals: {} };
-        for (const sec of document.querySelectorAll('.sb-card')) { const t = sec.querySelector('.sb-ct'); if (!t) continue; const g = t.textContent.trim();
-          for (const s of sec.querySelectorAll('[data-medal]')) { out.groups.add(s.getAttribute('data-medal')); if (s.getAttribute('data-medal') !== g) out.wrong.push(g + '≠' + s.getAttribute('data-medal'));
-            (out.metals[g] = out.metals[g] || []).push(s.getAttribute('data-metal')); } }
+        /* one flat gallery since 29 Dec 2026 (the ones won first), not a card per group: the group is read from the medal's own row in badgeDefs, by its group and name (two groups share one name) */
+        const at = {}; for (const li of document.querySelectorAll('.bz-medals li')) { const s = li.querySelector('[data-medal]'); if (s) at[li.dataset.g + '|' + li.querySelector('b').textContent.trim()] = s; }
+        for (const d of badgeDefs()) { const s = at[d.g + '|' + d.name.trim()]; if (!s) { out.wrong.push('not shown: ' + d.name); continue; }
+          out.groups.add(s.getAttribute('data-medal')); if (s.getAttribute('data-medal') !== d.g) out.wrong.push(d.g + '≠' + s.getAttribute('data-medal')); (out.metals[d.g] = out.metals[d.g] || []).push(s.getAttribute('data-metal')); }
         return { wrong: out.wrong, groups: [...out.groups], metals: out.metals }; });
       ok(m.groups.length === 12 && !m.wrong.length, `${mode}: every medal is drawn by its own group's medal — ${m.groups.length} different medals` + (m.wrong.length ? ' — ' + m.wrong.slice(0, 3).join(', ') : ''));
       const at = m.metals.Atlas || [];

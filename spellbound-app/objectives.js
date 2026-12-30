@@ -158,7 +158,7 @@
     var regs = {}; ((G && G.regions) || []).forEach(function (r) { regs[r.act] = r; });
     var srcs = {}; ((G && G.sources) || []).forEach(function (s) { srcs[s.id] = s; });
     var T = W.SB_TRAIL, units = {}; ((T && T.honey && T.honey.units) || []).forEach(function (u) { units[u.id] = u; });
-    var chip = function (t, on) { return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;margin:2px 4px 0 0;background:' + (on ? 'var(--chip)' : 'var(--surface)') + ';border:1px solid var(--line);color:' + (on ? 'var(--accent)' : 'var(--muted)') + '">' + t + '</span>'; };
+    var chip = function (t, on) { return '<span class="rc-st' + (on ? ' on' : '') + '">' + t + '</span>'; };
     var acts = (T && T.honey && T.honey.acts) || [];
     var rows = acts.map(function (act) {
       var mine = o.filter(function (x) { return x.act === act.id; });
@@ -167,37 +167,37 @@
       var fw = R ? Object.keys(FWN).map(function (f) { return FWN[f] + ' ' + H(fwLabel(R, f)); }).join(' · ') : 'grade map loading';
       var objHTML = mine.map(function (x) { var e = ev && ev[x.id];
         var st = !e ? chip('evidence loading') : e.status === 'secure' ? chip('Secure ✓', true) : e.status === 'started' ? chip('On the way') : chip('Not started');
-        var nums = e && (e.mastered || e.learning || e.slipped) ? '<span style="font-size:12px;color:var(--muted)"> — ' + e.mastered + ' mastered' + (e.learning ? ', ' + e.learning + ' right once' : '') + (e.slipped ? ', ' + e.slipped + ' slipped' : '') + '</span>' : '';
-        return '<li data-obj="' + H(x.id) + '" data-obj-state="' + (e ? e.status : 'unknown') + '" style="margin:0 0 9px;list-style:none">' + st + ' <b style="font-size:13px">' + H(x.can) + '</b>' + nums +
-          '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px">Taught at ' + x.stops.length + ' stop' + (x.stops.length === 1 ? '' : 's') + ': ' +
-          x.stops.map(function (id, i) { return '<button data-act="trailUnit" data-arg="' + H(id) + '" style="padding:0;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px">' + H(x.labels[i]) + '</button>'; }).join(', ') +
+        var nums = e && (e.mastered || e.learning || e.slipped) ? '<span class="pg-s"> — ' + e.mastered + ' mastered' + (e.learning ? ', ' + e.learning + ' right once' : '') + (e.slipped ? ', ' + e.slipped + ' slipped' : '') + '</span>' : '';
+        return '<li data-obj="' + H(x.id) + '" data-obj-state="' + (e ? e.status : 'unknown') + '">' + st + ' <b>' + H(x.can) + '</b>' + nums +
+          '<div class="pg-s">Taught at ' + x.stops.length + ' stop' + (x.stops.length === 1 ? '' : 's') + ': ' +
+          x.stops.map(function (id, i) { return '<button data-act="trailUnit" data-arg="' + H(id) + '">' + H(x.labels[i]) + '</button>'; }).join(', ') +
           '. Practised in each stop’s Practice and Quiz.</div></li>'; }).join('');
       var gm = '';
       if (R) {
-        gm = '<div style="margin-top:6px"><div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0">Where this sits in school</div>' +
+        gm = '<div><h4 class="pg-h4">Where this sits in school</h4>' +
           Object.keys(FWN).map(function (f) { var m = R[f] || {}; var lab = fwLabel(R, f);
-            return '<div data-gm="' + f + '" style="font-size:12.5px;line-height:1.5;margin:0 0 6px"><b>' + FWN[f] + ': ' + H(lab) + '</b>' + (m.strength && !NM.test(lab) ? ' <span style="color:var(--muted)">(' + H(m.strength) + ')</span>' : '') +
-              (m.why ? '<div style="color:var(--muted)">' + H(m.why) + '</div>' : '') +
-              '<div style="font-size:11.5px;color:var(--muted)">Sources: ' + (m.sources || []).map(H).join(', ') + '</div></div>'; }).join('') +
-          '<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;min-height:24px">Stop by stop (' + (R.stops || []).length + ')</summary><ul style="margin:6px 0 0;padding:0">' +
+            return '<div data-gm="' + f + '" class="rc-gm"><b>' + FWN[f] + ': ' + H(lab) + '</b>' + (m.strength && !NM.test(lab) ? ' <span class="pg-s">(' + H(m.strength) + ')</span>' : '') +
+              (m.why ? '<div class="pg-s">' + H(m.why) + '</div>' : '') +
+              '<div class="pg-s">Sources: ' + (m.sources || []).map(H).join(', ') + '</div></div>'; }).join('') +
+          '<details><summary>Stop by stop (' + (R.stops || []).length + ')</summary><ul>' +
           (R.stops || []).map(function (s) { var u = units[s.unit];
-            return '<li data-gm-stop="' + H(s.unit) + '" style="list-style:none;font-size:12px;line-height:1.5;margin:0 0 6px"><b>' + H(shortTitle((u && u.title) || s.title)) + '</b> — ' +
+            return '<li data-gm-stop="' + H(s.unit) + '"><b>' + H(shortTitle((u && u.title) || s.title)) + '</b> — ' +
               Object.keys(FWN).map(function (f) { var lab = stopLabel(s[f]); var q = stopQuote(s[f]);
                 return FWN[f] + ' <span' + (q ? ' title="' + H(q) + '"' : '') + '>' + H(lab) + '</span>'; }).join(' · ') +
-              ((s.sources || []).length ? ' <span style="color:var(--muted)">[' + s.sources.map(H).join(', ') + ']</span>' : '') + '</li>'; }).join('') + '</ul></details></div>';
+              ((s.sources || []).length ? ' <span class="pg-s">[' + s.sources.map(H).join(', ') + ']</span>' : '') + '</li>'; }).join('') + '</ul></details></div>';
       }
       var open = act.id === here;
-      return '<details data-region="' + H(act.id) + '"' + (open ? ' open' : '') + ' style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--surface)">' +
-        '<summary style="cursor:pointer;min-height:24px"><b style="font-family:var(--display);font-size:14px">' + H(act.title) + '</b>' + (open ? ' <span style="font-size:11.5px;font-weight:800;color:var(--accent)">· here now</span>' : '') +
-        '<span style="display:block;font-size:12px;color:var(--muted);font-weight:650">' + (ev ? secure + ' of ' + mine.length + ' objective' + (mine.length === 1 ? '' : 's') + ' secure · ' : '') + fw + '</span></summary>' +
-        '<ul style="margin:10px 0 0;padding:0">' + objHTML + '</ul>' + gm + '</details>';
+      return '<details data-region="' + H(act.id) + '"' + (open ? ' open' : '') + ' class="sb-card rc-reg">' +
+        '<summary><b>' + H(act.title) + (open ? ' · here now' : '') + '</b>' +
+        '<span class="pg-s">' + (ev ? secure + ' of ' + mine.length + ' objective' + (mine.length === 1 ? '' : 's') + ' secure · ' : '') + fw + '</span></summary>' +
+        '<ul>' + objHTML + '</ul>' + gm + '</details>';
     }).join('');
-    var srcList = G ? '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:800;min-height:24px">The documents behind the grade map (' + G.sources.length + ')</summary><ul style="margin:6px 0 0;padding:0">' +
-      G.sources.map(function (s) { return '<li data-src="' + H(s.id) + '" style="list-style:none;font-size:12px;line-height:1.5;margin:0 0 6px"><b>' + H(s.id) + '</b> — ' + H(s.title) + '. <a href="' + H(s.url) + '" target="_blank" rel="noopener" style="color:var(--accent);word-break:break-all">' + H(s.url) + '</a>' +
-        '<span style="color:var(--muted)"> · read ' + H(s.fetched) + (s.url_reachable_from_sandbox === false ? ' from a public copy (the official site could not be reached when the map was made)' : '') + '</span></li>'; }).join('') + '</ul></details>' : '';
-    return '<div class="sb-rc-curriculum" style="margin-top:14px">' +
-      '<div style="font-family:var(--display);font-weight:800;font-size:15px">What they can do, region by region</div>' +
-      '<p style="margin:2px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.5">Each “I can…” comes from the stops that teach it, and moves only on evidence: it is <b>secure</b> once ' + SECURE_AT + ' of its words are mastered (spelled right on two different days). A word that slips comes back out of the count. ' +
+    var srcList = G ? '<details class="sb-card rc-reg"><summary><b>The documents behind the grade map (' + G.sources.length + ')</b></summary><ul>' +
+      G.sources.map(function (s) { return '<li data-src="' + H(s.id) + '"><b>' + H(s.id) + '</b> — ' + H(s.title) + '. <a href="' + H(s.url) + '" target="_blank" rel="noopener">' + H(s.url) + '</a>' +
+        '<span class="pg-s"> · read ' + H(s.fetched) + (s.url_reachable_from_sandbox === false ? ' from a public copy (the official site could not be reached when the map was made)' : '') + '</span></li>'; }).join('') + '</ul></details>' : '';
+    return '<div class="pg sb-rc-curriculum">' +
+      '<h2 class="sbs-h2">What they can do, region by region</h2>' +
+      '<p class="pg-s">Each “I can…” comes from the stops that teach it, and moves only on evidence: it is <b>secure</b> once ' + SECURE_AT + ' of its words are mastered (spelled right on two different days). A word that slips comes back out of the count. ' +
       'The school levels are a map, not a test result — US Common Core grade, England National Curriculum year and CBSE class, each from the documents listed below; where no document covers a stop it says “not mapped”.' + (G ? '' : ' <i>Loading the grade map…</i>') + '</p>' +
       rows + srcList + '</div>';
   }

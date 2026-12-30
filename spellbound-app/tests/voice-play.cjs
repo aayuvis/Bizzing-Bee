@@ -16,7 +16,7 @@
      8. NO LAG ("word pronunciations are laggy"): with 0.7 s on every clip's way, the Gym's second and third word and Word Lore's next sounds are
         in memory before they are asked, and sound within 0.7 s of the word being on screen (fetched only then, the way alone is 0.7 s and the ask comes 0.2 s after the word);
      9. sw.js answers a player that asks for a piece of a clip with that piece (206), as an iPhone's player insists;
-     10. nobody plays a word by a bare new Audio: only voicePlay and the four narrations named here.
+     10. nobody plays a word by a bare new Audio: only voicePlay, the four narrations and the worlds' one kept player, named here.
    Playwright's evaluate counts as a tap, so each part waits out its tap (5 s) inside the page. Not covered: Safari itself.
    Run: node tests/voice-play.cjs                                                                                      */
 'use strict';

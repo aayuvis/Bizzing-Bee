@@ -307,9 +307,10 @@ function viewSimpleShell(content, extra){
     const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     const deck = S.nav === 'swipe' && !!window.SB_SWIPE;
-    return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
-      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
-      <div class="sb-content sbs-main sbs-mainf">${content}</div></div>`;
+    const mep = /^(progress|shop|collection|help|teacher)$/.test(S.nav) ? ' mep' : '';   /* a page under Me: the world's ground shows round it; any other screen has its own (sbs-own) */
+    return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}${mep ? '' : ' sbs-own'}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
+      ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : S.nav === 'shop' && window.SB_ME ? SB_ME.coins() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
+      <div class="sb-content sbs-main sbs-mainf${mep}">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
   return `<div class="sbs" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
@@ -339,7 +340,7 @@ const sbsWorld = (id, look) => { const P = sbsPalette(id, look); return P ? ` da
    the world's painting under every short page. Ask the browser once (html.vh-plain). */
 function sbsVh(){ try{ const R=document.getElementById('root'), z=parseFloat(getComputedStyle(R).zoom)||1, p=document.createElement('i'); p.style.cssText='position:absolute;visibility:hidden;width:0;height:100dvh'; R.appendChild(p);
   const r=p.getBoundingClientRect().height/innerHeight; p.remove(); document.documentElement.classList.toggle('vh-plain',z!==1&&Math.abs(r-1)<Math.abs(r-z)); }catch(e){} }
-function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
+function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); addEventListener('scroll', () => document.documentElement.classList.toggle('sbs-past', scrollY > 6), { passive: true }); const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
 .sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1B7C44;--s-accd:#B57900;--s-hi:#4A35B8;
   --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);--s-vh:calc(100dvh / var(--rz,1));
   position:relative;z-index:1;min-height:var(--s-vh);background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
@@ -352,14 +353,14 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs .sbs-main{max-width:1000px;margin:0 auto;padding:20px 20px 110px}
 .sbs-page{display:flex;flex-direction:column;gap:14px}
 .sbs-h{margin:2px 0 6px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,10vw,60px);line-height:1;color:var(--s-ink)}
-.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0;background:var(--s-bg)}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:7px}.sbs-hrow .sbs-btn{padding:0 11px}.sbs-hrow .sbs-btn svg{display:none}.sbs-hrow .sbs-seek{width:44px;height:44px}.sbs .sbs-pill{padding:0 6px;gap:5px;font-size:17px;min-width:0}}
+.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:7px}.sbs-hrow .sbs-btn{padding:0 11px}.sbs-hrow .sbs-btn svg{display:none}.sbs-hrow .sbs-seek{width:44px;height:44px}.sbs .sbs-pill{padding:0 6px;gap:5px;font-size:17px;min-width:0}}
 .sbs-h2{margin:18px 0 0;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:26px;line-height:1.05;color:var(--s-ink)}
 .sbs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sbs-head .sbs-h{min-width:0}
 .sbs-seek{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border:0;border-radius:50%;background:var(--s-surf);color:var(--s-ink);cursor:pointer}
 .sbs-seek:focus-visible,.sbs-pill:focus-visible,.sbs-hit:focus-visible,.sbs-deck3:focus-visible{outline:3px solid var(--s-hi);outline-offset:2px}
 .sbs-pills{display:flex;gap:8px}.sbs-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:220px;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--s-surf2);color:var(--s-ink);font:800 18px/1 var(--s-text);cursor:pointer}
 .sbs-pill[aria-pressed="true"]{background:var(--s-ink);color:var(--s-bg)}
-.sbs-pile{align-items:stretch;gap:20px;padding:20px}.sbs-deck3{position:relative;flex:0 0 42%;max-width:300px;min-height:150px;padding:0;border:0;background:none;cursor:pointer}
+.sbs-pile{align-items:stretch;gap:20px;padding:18.5px 18.5px 18.5px calc(20px - var(--bx-l))}.sbs-deck3{position:relative;flex:0 0 42%;max-width:300px;min-height:150px;padding:0;border:0;background:none;cursor:pointer}
 .sbs-deck3 img{position:absolute;inset:0 0 16px;width:100%;height:calc(100% - 16px);object-fit:cover;border-radius:18px;z-index:2}.sbs[data-sbs-look="dusk"] .sbs-deck3 img{filter:brightness(.85)}
 .sbs-deck3 i{position:absolute;left:5%;right:5%;bottom:8px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--s-ink) 26%,var(--s-surf))}.sbs-deck3 i:first-child{left:11%;right:11%;bottom:0;background:color-mix(in srgb,var(--s-ink) 14%,var(--s-surf))}
 .sbs-pile-b{display:flex;flex-direction:column;justify-content:center;gap:16px;flex:1;min-width:0}.sbs-pile .sbs-bt{flex:0 1 auto}.sbs-pile .sbs-bt b{font-family:var(--s-display);font-weight:900;letter-spacing:-.02em;font-size:28px;line-height:1.05}.sbs-pile .sbs-go,.sbs-pile .sbs-btn{align-self:stretch}
@@ -371,7 +372,9 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs-hits{display:flex;flex-direction:column;gap:8px}.sbs-hit{display:flex;flex-direction:column;gap:2px;min-height:60px;padding:11px 16px;border:0;border-radius:16px;background:var(--s-surf);color:var(--s-ink);font:inherit;text-align:left;cursor:pointer}.sbs-hit b{font-size:19px;line-height:1.25}.sbs-hit b.w{font-family:var(--s-word);letter-spacing:.02em}.sbs-hit span{font-size:15px;line-height:1.35;color:var(--s-muted)}.sbs-hit.on{box-shadow:inset 0 0 0 3px var(--s-acc)}
 .sbs-world.on{box-shadow:inset 0 0 0 4px var(--s-acc)}.sbs-world .sbs-tp{aspect-ratio:2/1}.sbs-world.on .sbs-tp{margin:4px 4px 0;width:auto;border-radius:14px 14px 0 0}
 .sbs-tag{margin:0;font-size:15px;line-height:1.3;font-weight:700;color:var(--s-muted)}
-.sbs-block{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--s-surf);min-height:96px}
+.sbs{--bx-l:1.5px}
+/* what a box's edge takes (worlds4.css: 1.5px a side, --bx-l on the left), its padding gives: no world leaves the words less room */
+.sbs-block{display:flex;align-items:center;gap:16px;padding:16.5px 18.5px 16.5px calc(20px - var(--bx-l));border-radius:18px;background:var(--s-surf);min-height:96px}
 .sbs-block.sbs-now{background:var(--s-tint)}
 .sbs-num{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:56px;line-height:.9;min-width:1.2em;color:var(--s-ink)}
 .sbs-now .sbs-num{color:var(--s-ink)}
@@ -379,12 +382,12 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs-go{flex-shrink:0;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:var(--s-acc);color:var(--s-acc-ink);font:800 17px/1 var(--s-text);cursor:pointer}
 .sbs-go:focus-visible,.sbs-btn:focus-visible,.sbs-tab:focus-visible,.sbs-region:focus-visible,.sbs-chip:focus-visible,.sbs-tile:focus-visible,.sbs-x:focus-visible,.sbs .td-tool:focus-visible,.sbs .td-check:focus-visible,.sbs .td-next:focus-visible{outline:3px solid var(--s-acc);outline-offset:2px}
 .sbs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--s-surf2);color:var(--s-ink);font:700 16px/1.1 var(--s-text);cursor:pointer}
-.sbs-learn{padding:0;overflow:hidden;align-items:stretch;min-height:132px}
-.sbs-learn .sbs-art{width:38%;max-width:260px;object-fit:cover;flex-shrink:0}
+.sbs-learn{padding:0;align-items:stretch;min-height:132px}
+.sbs-learn .sbs-art{width:38%;max-width:260px;object-fit:cover;flex-shrink:0;border-radius:inherit;border-top-right-radius:0;border-bottom-right-radius:0}
 .sbs-learn-t{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1;min-width:0;padding:16px 0}.sbs-learn-t b{font-size:21px;line-height:1.2}.sbs-learn-t>span:last-child{color:var(--s-muted);font-size:15px}
 .sbs-learn>.sbs-go,.sbs-learn>.sbs-btn{align-self:center;margin-right:18px}
 .sbs-stats{display:flex;flex-wrap:wrap;gap:10px}.sbs-stats>*{flex:1 1 86px}
-.sbs-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:18px;background:var(--s-surf)}
+.sbs-stat{display:flex;flex-direction:column;gap:2px;padding:14.5px 14.5px 14.5px calc(16px - var(--bx-l));border-radius:18px;background:var(--s-surf)}
 .sbs-stat b{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:44px;line-height:1}.sbs-stat span{color:var(--s-muted);font-size:15px;line-height:1.3}
 .sbs-road{position:relative;border-radius:26px;background:var(--s-surf2);overflow:clip}
 .sbs-paint{position:absolute;inset:0}.sbs-paint img{position:sticky;top:0;display:block;width:100%;height:min(100%,100vh);height:min(100%,100lvh);object-fit:cover}
@@ -430,7 +433,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs-tt span{display:flex;align-items:center;gap:5px;color:var(--s-muted);font-size:14px;line-height:1.3}
 .sbs-chips{display:flex;flex-wrap:wrap;gap:8px}
 .sbs-chip{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--s-surf);color:var(--s-ink);font:700 17px/1 var(--s-text);text-transform:lowercase;cursor:pointer}
-.sbs-list{display:flex;flex-direction:column;gap:8px}.sbs-list .sbs-btn{justify-content:flex-start;min-height:56px;background:var(--s-surf);text-align:left}
+.sbs-list{display:flex;flex-direction:column;gap:8px}.sbs-list .sbs-btn{justify-content:flex-start;min-height:56px;padding:0 16.5px 0 calc(18px - var(--bx-l));background:var(--s-surf);text-align:left}
 .sbs-me .sbs-av{width:92px;height:92px;flex-shrink:0;border-radius:26px;overflow:hidden;background:var(--s-surf2);display:grid;place-items:center}
 .sbs-me .sbs-av>svg,.sbs-me .sbs-av>img{width:72px;height:72px;border-radius:50%}
 .sbs-brand{display:flex;align-items:center;gap:10px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:22px;line-height:1;color:var(--s-ink)}
@@ -489,9 +492,9 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 .sbs :focus-visible{outline-color:var(--s-hi)}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-in-r{animation:sbs-r .18s ease-out}:root:not([data-motion="off"]) .sbs-in-l{animation:sbs-l .18s ease-out}}
 @keyframes sbs-r{from{transform:translateX(32px);opacity:.3}}@keyframes sbs-l{from{transform:translateX(-32px);opacity:.3}}
-@media (max-width:560px){.sbs-pile{gap:14px;padding:16px}.sbs-deck3{flex-basis:100%;max-width:none;min-height:132px}.sbs-pile-b{flex:1 1 100%;gap:12px}.sbs-week{flex-wrap:nowrap;gap:12px}.sbs-week .sbs-bt{flex:0 1 112px}.sbs-block{flex-wrap:wrap}.sbs-block.sbs-week,.sbs-block.sc-tip{flex-wrap:nowrap}.sbs-block>.sbs-go,.sbs-block>.sbs-btn{width:100%}
-  .sbs-learn{flex-direction:column;gap:0}.sbs-learn .sbs-art{width:100%;max-width:none;height:112px}.sbs-learn-t{padding:14px 18px 12px}
-  .sbs-block.sbs-learn>.sbs-go,.sbs-block.sbs-learn>.sbs-btn{width:auto;align-self:stretch;margin:0 18px 18px}.sbs-stat{padding:12px}.sbs-stat b{font-size:36px}.sbs-stat span{font-size:14px}}
+@media (max-width:560px){.sbs-pile{gap:14px;padding:14.5px 14.5px 14.5px calc(16px - var(--bx-l))}.sbs-deck3{flex-basis:100%;max-width:none;min-height:132px}.sbs-pile-b{flex:1 1 100%;gap:12px}.sbs-week{flex-wrap:nowrap;gap:12px}.sbs-week .sbs-bt{flex:0 1 112px}.sbs-block{flex-wrap:wrap}.sbs-block.sbs-week,.sbs-block.sc-tip{flex-wrap:nowrap}.sbs-block>.sbs-go,.sbs-block>.sbs-btn{width:100%}
+  .sbs-learn{flex-direction:column;gap:0}.sbs-learn .sbs-art{width:100%;max-width:none;height:112px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.sbs-learn-t{padding:14px 18px 12px}
+  .sbs-block.sbs-learn>.sbs-go,.sbs-block.sbs-learn>.sbs-btn{width:auto;align-self:stretch;margin:0 18px 18px}.sbs-stat{padding:10.5px 10.5px 10.5px calc(12px - var(--bx-l))}.sbs-stat b{font-size:36px}.sbs-stat span{font-size:14px}}
 /* Today's ten inside the frame: today.js draws it, unchanged; only its look is the simple one. The X is its way out, so its own
    back pill and head step aside; the pips are the progress bar; the check is the one honey button. */
 .sbs .td-page .sb-phead,.sbs .td-page .sb-phead+p{display:none!important}
@@ -509,6 +512,8 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 .sbs .sb-mwhy>span+span{font-size:16px!important}.sbs .sb-miss>div:first-child{font-size:17px!important}.sbs .sb-mwhy+div{font-size:14px!important}
 .sbs .td-fh{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:32px;line-height:1.05;color:var(--s-ink)}
 .sbs-chip,.sbs .td-chip{max-width:100%;white-space:nowrap}.sbs .td-chip{border:0;background:var(--s-surf2);color:var(--s-ink);font-family:var(--s-text);font-size:16px}.sbs .td-chip.ok{box-shadow:inset 0 0 0 2px var(--s-good)}.sbs .td-chip.no{box-shadow:inset 0 0 0 2px var(--s-muted)}
+/* the page is clear while the world's quiet ground stands behind it (worlds4.css, "INSIDE THE APP"); Learn's title row takes a ground of its own once it scrolls over the road */
+.sbs-past .sbs-hrow{background:color-mix(in srgb,var(--s-bg) 92%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--s-bg) 92%,transparent);border-radius:10px}
 @media (min-width:900px){
   .sbs{display:grid;grid-template-columns:240px 1fr}
   .sbs.sbs-focus{display:block}
@@ -596,4 +601,4 @@ Object.assign(app, {
   simpleWorld: (id) => { if(isThemeUnlocked(id)) app.pickTheme(id); else app.openShop('worlds'); },
 });
 /* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
-window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple };
+window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple, skin: (id, look) => { sbsCss(); return sbsWorld(id, look); } };   /* skin: what app3's sheets wear (skinAttrs) */

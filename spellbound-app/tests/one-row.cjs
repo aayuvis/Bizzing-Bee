@@ -1,11 +1,11 @@
 /* WHERE ONE ROW IS PROMISED, IT IS ONE ROW (FIX2 #2 and #4, 3 Oct 2026) — @check
 
-   1. An avatar pack holds exactly eight and renders as ONE row. The pack row was auto-fill at
+   1. An avatar pack holds exactly eight and always fills its rows. The pack row was auto-fill at
       112px, so at a 1280px desktop it fit seven and every pack wrapped 7 + 1, leaving its
-      Legendary alone on a row. Now: eight across wherever a pack has room (every desktop width
-      measured here), four and four on a tablet, and on a phone two across (one at 360), each card lying down (25 Dec 2026:
-      four across left 60px for the words, and names broke in the middle) — never 7 + 1 or a ragged 3 + 3 + 2 —
-      with nothing on a card spilling out of it.
+      Legendary alone on a row. Now: four and four on a desktop and a tablet, two across on a phone — never 7 + 1 or a
+      ragged 3 + 3 + 2 — with nothing on a card spilling out of it. (It was eight across on a desktop until 29 Dec 2026,
+      when the Shop took the five tabs' look: the page is as wide as a tab's, and four large pictures read better in it
+      than eight small ones.)
    2. The landing header is one line on a phone. At 390 and 360 "Start free" wrapped onto a line
       of its own. Now every control sits on the bar's one line, "Start free" whole and on screen.
    3. A game's header is one line on a phone (audit v4 §4): every arcade engine and Bizzillionaire.
@@ -21,7 +21,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
   const b = await chromium.launch({ executablePath: process.env.SB_CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
   const errs = [];
   /* ---- 1. packs ---- */
-  const WANT = { 1440: '8', 1280: '8', 1180: '8', 1024: '8', 820: '4+4', 641: '4+4', 390: '2+2+2+2', 360: '1+1+1+1+1+1+1+1' };
+  const WANT = { 1440: '4+4', 1280: '4+4', 1180: '4+4', 1024: '4+4', 820: '4+4', 641: '4+4', 390: '2+2+2+2', 360: '2+2+2+2' };
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript(k => { if (!localStorage.getItem('t_seed')) { localStorage.setItem('sb_saas_v2', JSON.stringify({ theme: 'spellbound', mode: 'light', pin: '1234', activeIdx: 0, children: [k] })); localStorage.setItem('sb_splash', '0'); localStorage.setItem('t_seed', '1'); } }, KID);
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
@@ -44,7 +44,7 @@ const KID = { name: 'Ahana', age: 9, ageBand: '8-10', avatar: 'panda', theme: 's
       if (r.spill.length || r.ow) spill.push(`${w}px ${where}: ${r.ow ? 'page overflows; ' : ''}${r.spill.slice(0, 4).join(', ')}`);
     }
   }
-  ok(!bad.length, 'every pack is eight avatars in ONE row on a desktop (1024–1440), 4 + 4 on a tablet (820, 641) two across on a phone (390) and one on a small one (360), in the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
+  ok(!bad.length, 'every pack is eight avatars in full rows: 4 + 4 on a desktop (1024–1440) and a tablet (820, 641), two across on a phone (390, 360), in the Shop' + (bad.length ? ' — ' + bad.slice(0, 4).join(' | ') : ''));
   ok(!spill.length, 'nothing on an avatar card spills out of it at any of those widths' + (spill.length ? ' — ' + spill.slice(0, 4).join(' | ') : ''));
   await ctx.close();
 

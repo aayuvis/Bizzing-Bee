@@ -25,12 +25,16 @@ card = lambda k: "app.playCard('%s')" % k
 nav = lambda n, more='': more + "set({nav:'%s',screen:'app'})" % n
 START = "[...document.querySelectorAll('.arc-menu button,.arc-play button')].find(b=>/^start$/i.test(b.innerText.trim())).click()"
 MODE = "document.querySelector('[data-act=\"hubMode\"]').click()"
+world = lambda w, mode, tab: "active().unlockedThemes=THEMES.map((t)=>t.id);active().theme='%s';state.theme='%s';state.mode='%s';" % (w, w, mode) + nav('simple', "state.sTab='%s';" % tab)   # its moving ground, on the five tabs
 SCREENS = [  # name, what opens it, ms until it is drawn; '-' reloads the page (an arcade game leaves its overlay behind)
     ('mockbee', nav('mockbee'), 4500), ('mockbee-stage', 'app.mbStart()', 2500), ('analogy-bee', 'app.mbQuit();' + card('mockAnalogy'), 3500), ('gym', card('gym'), 3500), ('gym-round', MODE, 3000),
     ('lore', card('lore'), 3500), ('lore-round', MODE, 2500), ('daily-bee', card('dailyBee'), 12000),
     ('analogy-atlas', nav('analogy'), 3500), ('swipe', nav('swipe'), 6000), ('today', 'app.openToday()', 3000), ('lists', 'app.openMyLists()', 3000), ('shop', 'app.openShop()', 3500), ('study', nav('vocab'), 3000), ('atlas', nav('trail'), 3500),
     ('tab-today', nav('simple', "state.sTab='today';"), 2000), ('tab-learn', nav('simple', "state.sTab='learn';"), 2000), ('tab-review', nav('simple', "state.sTab='review';"), 2000),
     ('tab-explore', nav('simple', "state.sTab='explore';"), 2000), ('tab-me', nav('simple', "state.sTab='me';"), 2000),
+    *[('world-' + w, world(w, m, t), 4800) for w, m, t in (('race', 'light', 'today'), ('dino', 'light', 'today'), ('aurora', 'dusk', 'learn'), ('anime', 'light', 'today'), ('science', 'light', 'review'), ('avatar', 'light', 'explore'), ('godly', 'light', 'today'), ('spellbound', 'light', 'me'))],
+    ('my-page', nav('progress'), 3000), ('medals', 'app.openMedals()', 2500), ('help', 'app.openHelp()', 2500), ('avatar-card', "app.openShop('avatars');setTimeout(()=>app.showAvCard('bumble'),900)", 3000),
+    ('settings', "document.querySelectorAll('.avc-ov').forEach((e)=>e.remove());app.openSettings()", 2500), ('-', '', 4000),
     ('race', card('beeGrandPrix'), 3500), ('race-round', START, 7000), ('-', '', 4000), ('blaster', card('typeBlaster'), 3500), ('blaster-round', START, 4500), ('-', '', 4000),
     ('honeycomb', card('honeycombRun'), 4000), ('honeycomb-round', START, 4500)]
 view = WebKit2.WebView.new_with_context(WebKit2.WebContext.new_ephemeral())

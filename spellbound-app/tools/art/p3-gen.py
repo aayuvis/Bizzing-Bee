@@ -110,7 +110,7 @@ def save_webp(im, slot):
 
 def cut(slots):
     from PIL import Image
-    for s in slots:
+    for s in [s for s in slots if not s.get('by')]:   # a world's tile is a photograph (app3 WORLD_PLATE's note)
         fb = s['fallback']
         src = Image.open(os.path.join(APP, fb['from']))
         x0, y0, x1, y1 = fb['box']

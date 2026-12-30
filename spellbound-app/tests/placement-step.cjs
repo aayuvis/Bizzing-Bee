@@ -172,7 +172,8 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
   await pg2.tap('[data-act="goSignup"]'); await pg2.waitForTimeout(200);
   await pg2.fill('[data-inp="onDraftName"]', 'Ravi');
   const seen = [];
-  for (let i = 0; i < 6 && await pg2.evaluate(() => state.screen === 'onboarding'); i++) { seen.push(await pg2.evaluate(() => onbKey())); await pg2.tap('.sb-onb-next'); await pg2.waitForTimeout(220); }
+  for (let i = 0; i < 6 && await pg2.evaluate(() => state.screen === 'onboarding'); i++) { const at = await pg2.evaluate(() => onbKey()); seen.push(at); await pg2.tap('.sb-onb-next');
+    await pg2.waitForFunction((k) => state.screen !== 'onboarding' || onbKey() !== k, at, { timeout: 30000 }); }   /* the tap has landed: a fixed 220 ms was too short on a busy machine, and the next tap waited for a button that was leaving (29 Dec 2026) */
   ok(seen.join() === 'name,age,buddy,world,goal' && await pg2.evaluate(() => !((state.children[0] || {}).trail || {}).start), `an 8–10 speller walks the five steps and no placement (${seen.join(' → ')})`);
   await ctx2.close();
 

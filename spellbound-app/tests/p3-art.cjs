@@ -125,7 +125,7 @@ const themeIds = [...read('app2.js').slice(read('app2.js').indexOf('const THEMES
   .concat([...read('worlds4.js').split('/* ---------- 1. register')[0].matchAll(/id:'([a-z]+)'/g)].map((m) => m[1])).sort();
 const wBad = themeIds.filter((id) => !plateIds.includes(id) || !byOut['app-art/wt/' + id + '.webp']);
 ok(themeIds.length === 8 && plateIds.join() === themeIds.join() && !wBad.length, `WORLD_PLATE is the store's eight worlds (${plateIds.join(', ')}), each a 480×240 slot that ships` + some(wBad));
-ok(/function worldHeroCard\([^)]*\)\{[^\n]*worldPlateImg\(/.test(app3) && /worldPlateImg\(t\.id\)/.test(read('app3-me.js')) && /'onbWorld', true\)/.test(app3),
+ok(/function worldHeroCard\([^)]*\)\{[^\n]*worldPlateImg\(/.test(app3) && /worldPlateImg\(t\.id\)/.test(read('app3-me.js')) && /worldHeroCard\(t, [^\n]*, true\)\)/.test(app3),
   'the Collection\'s world card, the Shop\'s world tile and onboarding\'s world step (eager) draw the painted plate');
 
 /* ---- 6. the Journey covers ---- */
@@ -148,7 +148,8 @@ const noShape = groups.filter((g) => !G[g]);
 const shapes = groups.filter((g) => G[g]).map((g) => G[g].s());
 const shaped = groups.filter((g) => G[g]), dup = shaped.filter((g, i) => shapes.indexOf(shapes[i]) !== i);
 ok(groups.length === 12 && !noShape.length && !dup.length, `every one of the ${groups.length} live medal groups has its own medal, and no two groups share a shape` + some(noShape.concat(dup.map((d) => d + ' shares a shape'))));
-ok(/medalSVG\(b,60,b\.done,i,list\.length\)/.test(meSrc) && /scrDraw\('scrMe',\(\)=>medalSVG\(b, 96\)\)/.test(app3) && !/function medalSVG|const MEDAL_GROUP/.test(app3),
+/* one gallery since 29 Dec 2026, large for the ones won: the cell passes the medal's place in its own group, which is what picks its metal */
+ok(/const cell=[^\n]*medalSVG\(b,px,b\.done,i,n\)/.test(meSrc) && /scrDraw\('scrMe',\(\)=>medalSVG\(b, 96\)\)/.test(app3) && !/function medalSVG|const MEDAL_GROUP/.test(app3),
   'the Collection\'s medal shelf and the "Badge earned!" celebration (through scrDraw) draw through medalSVG, which lives in app3-me.js, off the first screen');
 
 /* ---- 8. Today's first picture ---- */

@@ -74,8 +74,9 @@ const ok = (b, m) => { console.log((b ? '  OK   ' : '  FAIL ') + m); if (!b) fai
   ok(r.famSum === m.retained, 'the concept families add up to exactly the retained count');
   ok(m.traps.length >= 1 && !r.trapWordsMastered, 'traps to help with come from real misses, and never list a mastered word');
   ok(r.R.time.feed && r.R.time.minutes === 20 && r.R.time.days === 2, 'time = 20 active minutes on 2 days — only Bee, only this child, only 7 days, no milestone rows');
-  /* audit v4 §4: the speller tiles printed '…' for the word difficulty of every child still calibrating */
-  ok(r.bands.length === 2 && r.bands.every(t => !/…|\.\.\./.test(t)) && /^Not yet after ~30 graded words · \d+ so far WORD DIFFICULTY$/.test(r.bands[0]) && /^2 of 6 WORD DIFFICULTY$/.test(r.bands[1]),
+  /* audit v4 §4: the speller tiles printed '…' for the word difficulty of every child still calibrating.
+     (Drawn as written, not in small capitals, since the pages under Me took the tabs' look, 29 Dec 2026.) */
+  ok(r.bands.length === 2 && r.bands.every(t => !/…|\.\.\./.test(t)) && /^Not yet after ~30 graded words · \d+ so far word difficulty$/.test(r.bands[0]) && /^2 of 6 word difficulty$/.test(r.bands[1]),
     'each speller tile says its word difficulty in words — "Not yet, after ~30 graded words" before there is one, "2 of 6" after a placement — never "…" (' + r.bands.join(' | ') + ')');
   ok(r.cardOrder.join('|') === 'TIME|PROGRESS|MASTERY', 'the Parent Zone card is laid out Time · Progress · Mastery');
   ok(/3 words mastered/.test(r.card) && /20 active minutes/.test(r.card) && /2 due for a re-check/.test(r.card) && /1 slipped since mastered/.test(r.card),

@@ -155,8 +155,8 @@ function badgeArtSVG(kind, size, won){
    thing that should not exist. c.freezes stays in old saves and is read by nothing. */
 const artCount = (c,k) => (((c.pow||{})[k])||0);
 /* HELP — one page, plain words, the family glossary (standard §21). */
-function viewHelp(){ const q=(h,b)=>`<details class="sb-card bz-help"><summary>${h}</summary><p>${b}</p></details>`;
-  return `<div style="max-width:720px;margin:0 auto">${pageHead('Help','','',null,'goHome','Home',null,iconSVG('help',20,2.2))}
+function viewHelp(){ const q=(h,b)=>`<details class="sb-card bz-help"><summary>${h}${iconSVG('chevronDown',20,2.6)}</summary><p>${b}</p></details>`;
+  return `<div class="pg">${tabHead('Help')}
     ${q('What do I do first?','Open Today and tap the honey button. It is always your next step: the swipe cards, then Today\'s ten, then the next stop on your road.')}
     ${q('How do I practise my own spelling words?','Tap My lists at the top of Learn and type or paste your words. They come ten at a time: cards to swipe, then a test. After every fifty words there is a test of 50, and at the end of the list a full spelling bee. Ready-made lists are there too, and any list can be printed.')}
     ${q('Where are the games and the books?','On Explore, with the Library. Your worlds, avatars, medals and the Shop are on Me.')}
@@ -220,26 +220,27 @@ function walletRowWords(g,c){ if(g.k<2) return ledgerWords(g.top,c);
 function walletRowsHTML(c,n){ const L=walletGroups(c,n);
   if(!L.length) return `<p class="bz-empty"><span class="bz-empty-m">${mascotSVG('think')}</span>No coins yet. Every right answer pays one — they land here.</p>`;
   return `<ol class="bz-ledger">${L.map(x=>{ const plus=x.n>0; const app=SHOP_APP_LABEL[x.a]||x.a;
-    return `<li${x.k>1?` data-k="${x.k}"`:''}><b class="${plus?'in':'out'}">${plus?'+':'−'}${Math.abs(x.n)}</b><span class="bz-ledger-w">${esc(walletRowWords(x,c))}</span><span class="bz-ledger-a${x.a==='bee'?'':' sib'}" title="${escA(app)}">${x.a==='bee'?iconSVG('hive',12,2.4):iconSVG('globe',12,2.4)} ${esc(app)}</span><span class="bz-ledger-t">${esc(fmtAgo(x.t))}</span></li>`; }).join('')}</ol>`; }
+    return `<li${x.k>1?` data-k="${x.k}"`:''}><b class="${plus?'in':'out'}">${plus?'+':'−'}${Math.abs(x.n)}</b><span class="bz-ledger-w">${esc(walletRowWords(x,c))}</span><span class="bz-ledger-a${x.a==='bee'?'':' sib'}" title="${escA(app)}">${x.a==='bee'?iconSVG('hive',15,2.4):iconSVG('globe',15,2.4)} ${esc(app)}</span><span class="bz-ledger-t">${esc(fmtAgo(x.t))}</span></li>`; }).join('')}</ol>`; }
 const WALLET_FOR='Bizzing coins come from learning — right answers, finished rounds, contests and mastery — in every Bizzing app. They buy looks at fixed prices: avatars, worlds, frames, name plates, backgrounds and Grand Prix paint. Never words, lessons, games or levels, and never real money.';
 function viewWalletSheet(){ if(!state.walletOpen) return ''; const c=active();
-  return `<div class="bz-sheet-ov" data-act="closeWallet"><div class="bz-sheet" data-act="noop" data-trap="wallet" role="dialog" aria-modal="true" aria-label="Your Bizzing coins">
-    <div class="bz-sheet-h"><h2>${iconSVG('coin',20,2.2)} Your Bizzing coins</h2><button data-act="closeWallet" class="bz-x" aria-label="Close">${iconSVG('close',18,2.4)}</button></div>
-    <div class="bz-bal"><span class="bz-bal-n">${fmtN(c.coins||0)}</span><span class="bz-bal-l">coins in your wallet</span></div>
+  return `<div class="sbs bz-sheet-ov pg-ov"${skinAttrs()} data-act="closeWallet"><div class="mep bz-sheet pg-sheet" data-act="noop" data-trap="wallet" role="dialog" aria-modal="true" aria-label="Your Bizzing coins">
+    <div class="pg-sheet-h"><h2>Your Bizzing coins</h2><button data-act="closeWallet" class="sbs-x" aria-label="Close">${iconSVG('close',22,2.4)}</button></div>
+    <div class="bz-bal">${coinIc(44)}<b>${fmtN(c.coins||0)}</b><span>coins in your wallet</span></div>
     <p class="bz-for">${WALLET_FOR}</p>
-    <h3 class="bz-sub">Where your coins came from</h3>
+    <button data-act="openShop" data-arg="avatars" class="sbs-go">Open the Shop</button>
+    <h3 class="pg-h3">Where your coins came from</h3>
     ${walletRowsHTML(c,30)}
-    <button data-act="openShop" data-arg="avatars" class="bz-btn bz-btn-wide">${iconSVG('shop',16,2.2)} Open the Shop</button>
   </div></div>`; }
-/* One avatar card in the family look. */
+/* One avatar card in the family look: the picture large, its name, its kind as a coloured dot and a word, and the one thing to do. What the
+   engine says of it ("120 coins", "Reach …") stands under a card that is not yours yet; on one that is, only the button speaks. */
 function avCardHTML(a,c){ c=c||active(); const s=avState(a,c); const own=avOwned(c,a.id); const on=c.avatar===a.id;
   const tier=SB_AVATARS.tierOf(a); const st=own?'owned':s.state;
   let act='';
-  if(on) act=`<span class="bz-av-on">${iconSVG('check',12,2.6)} Wearing</span>`;
+  if(on) act=`<span class="bz-av-on">${iconSVG('check',16,3)} Wearing</span>`;
   else if(own) act=`<button data-act="wearAv" data-arg="${a.id}" class="bz-av-btn">Wear</button>`;
-  else if(s.state==='buy') act=`<button data-act="buyAvatar" data-arg="${a.id}" class="bz-av-btn buy"${s.short?' aria-disabled="true"':''}>${coinIc(12)} ${s.price}</button>`;
+  else if(s.state==='buy') act=`<button data-act="buyAvatar" data-arg="${a.id}" class="bz-av-btn buy"${s.short?' aria-disabled="true"':''}>${coinIc(17)} ${s.price}</button>`;
   return `<figure class="bz-av" data-tier="${tier}" data-state="${st}" data-av="${a.id}">
-    <button data-act="showAvCard" data-arg="${a.id}" class="bz-av-art" aria-label="${escA(a.name+' — '+TIERS_LABEL[tier]+'. '+(own?'Yours':s.say))}">${avatarSVG(a.id,96)}</button>
+    <button data-act="showAvCard" data-arg="${a.id}" class="bz-av-art" aria-label="${escA(a.name+' — '+TIERS_LABEL[tier]+'. '+(own?'Yours':s.say))}">${avatarSVG(a.id,128)}</button>
     <figcaption>${esc(a.name)} <b>${TIERS_LABEL[tier]}</b></figcaption>
     <span class="bz-av-say av-rule">${esc(own?(tier==='common'?'Free for everyone':'Yours'):s.say)}</span>
     ${act}</figure>`; }
@@ -247,19 +248,19 @@ const TIERS_LABEL={ common:'Common', rare:'Rare', epic:'Epic', legendary:'Legend
 function avPacksHTML(c){ c=c||active();
   return SB_AVATARS.packs.map(p=>{ const avs=SB_AVATARS.list.filter(a=>a.pack===p.id); const ownedN=avs.filter(a=>avOwned(c,a.id)).length;
     const wid=worldIdOf(p.world); const wl=(THEMES.find(t=>t.id===wid)||{}).label||''; const open=avPackUnlocked(p.id);
-    return `<section class="sb-card bz-pack" data-pack="${p.id}">
-      <div class="bz-pack-h"><span class="bz-pack-sw" style="background:linear-gradient(135deg,${p.c1},${p.c2})"></span><h3>${esc(p.label)}</h3>
-        <span class="bz-pack-n">${ownedN}/${avs.length}</span><span class="bz-pack-w">${iconSVG(open?'globe':'lock',12,2.4)} ${esc(wl)}${open?'':' — '+esc(worldLockText(wid,true))}</span></div>
+    return `<section class="bz-pack" data-pack="${p.id}">
+      <div class="bz-pack-h"><h3 class="sbs-h2">${esc(p.label.replace(/ Pack$/,''))}</h3><span class="bz-pack-n">${ownedN} of ${avs.length}</span>
+        <span class="bz-pack-w">${iconSVG(open?'globe':'lock',16,2.4)} ${esc(wl)}${open?'':' — opens for '+esc(worldLockText(wid,true))}</span></div>
       <div class="bz-av-row">${avs.map(a=>avCardHTML(a,c)).join('')}</div></section>`; }).join(''); }
+/* the worlds as tiles, as on Me: the painting, and under it the name, what it is, its packs and the one button */
 function worldsShopHTML(c){ c=c||active();
-  return `<div class="wh-grid">${THEMES.map((t,i)=>{ const un=isThemeUnlocked(t.id); const n=i+1;
+  return `<div class="bz-worlds">${THEMES.map((t,i)=>{ const un=isThemeUnlocked(t.id); const n=i+1;
     const packs=SB_AVATARS.packs.filter(p=>p.world===n).map(p=>p.label.replace(/ Pack$/,'')).join(' · ');
-    const H=(typeof WORLD_HERO!=='undefined'&&WORLD_HERO[t.id])||{};
     return `<div class="bz-wcard${un?'':' locked'}" data-world="${t.id}">
-      <div class="bz-wcard-art${WORLD_PLATE[t.id]?' painted':''}" style="${H.bg||''}">${worldPlateImg(t.id)}${WORLD_PLATE[t.id]?'<span aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,7,26,0) 34%,rgba(10,7,26,.62) 100%)"></span>':''}${un?'':`<span class="bz-wcard-lock">${iconSVG('lock',14,2.4)}<span class="sb-sr">${esc(worldLockText(t.id))}</span></span>`}<b style="position:relative;font-family:${H.face||'inherit'};color:${H.ink||'#fff'}">${esc(t.label)}</b></div>
-      <div class="bz-wcard-b"><span class="bz-row-s">${esc(WORLD_ABOUT[t.id]||'')}</span>${packs?`<span class="bz-row-s"><b>Avatars:</b> ${esc(packs)}</span>`:''}
-        ${un?(t.id===state.theme?`<span class="bz-av-on">${iconSVG('check',12,2.6)} Your world now</span>`:`<button data-act="pickTheme" data-arg="${t.id}" class="bz-btn">Use this world</button>`)
-          :(n<=2?'':`<button data-act="buyWorld" data-arg="${t.id}" class="bz-btn buy">${coinIc(13)} ${WORLD_PRICE_COINS} coins</button><span class="bz-row-s">or with the family plan</span>`)}</div></div>`; }).join('')}</div>`; }
+      <div class="bz-wcard-art${WORLD_PLATE[t.id]?' painted':''}">${worldPlateImg(t.id)}</div>
+      <div class="bz-wcard-b"><b class="bz-wcard-n">${un?'':iconSVG('lock',18,2.6)}${esc(t.label)}${un?'':`<span class="sb-sr">${esc(worldLockText(t.id))}</span>`}</b><span class="bz-row-s">${esc(WORLD_ABOUT[t.id]||'')}</span>${packs?`<span class="bz-row-s"><b>Avatars:</b> ${esc(packs)}</span>`:''}
+        ${un?(t.id===state.theme?`<span class="bz-av-on">${iconSVG('check',16,3)} Your world now</span>`:`<button data-act="pickTheme" data-arg="${t.id}" class="sbs-btn">Use this world</button>`)
+          :(n<=2?'':`<button data-act="buyWorld" data-arg="${t.id}" class="sbs-btn">${coinIc(17)} ${WORLD_PRICE_COINS} coins</button><span class="bz-row-s">or with the family plan</span>`)}</div></div>`; }).join('')}</div>`; }
 /* THE LOOKS (road to 4.5, P3.17–P3.20; owner: frames, name plates, backgrounds and Grand Prix kart/trail skins — no hats
    or props). Every card is a row of SHOP_ITEMS (app3.js, the one price table) drawn as it will look on THIS child: their
    own avatar in the frame, their own name on the plate, their own card on the background, a kart in the paint, puffs in
@@ -279,36 +280,36 @@ function kartSwatch(col){ const b=col||'#C9C3D6';
 function trailSwatch(col){ const f=col==='rainbow'?['#F66','#FD5','#6D6','#6CF','#C8F']:[0,1,2,3,4].map(()=>'rgb('+col+')');
   return `<svg class="bz-look-trail" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true">${f.map((c,i)=>`<circle cx="${8+i*11}" cy="${22+(i%2?-4:3)}" r="${(5+i*1.4).toFixed(1)}" fill="${c}" opacity="${(.55+i*.09).toFixed(2)}"/>`).join('')}</svg>`; }
 function lookPrev(it,c){ const av=c.avatar||'bizzy';
-  if(it.k==='frame') return `<span class="bz-frame bz-frame-${it.id}" style="--fs:64px">${avatarSVG(av,64)}</span>`;
-  if(it.k==='plate') return `<span class="bz-look-name"><span class="bz-plate bz-plate-${it.id}">${esc(c.name||'Speller')}</span></span>`;
-  if(it.k==='bg') return `<span class="bz-look-bg bz-bg bz-bg-${it.id}">${avatarSVG(av,44)}</span>`;
-  return `<span class="bz-look-sw">${it.k==='kart'?kartSwatch(it.col):trailSwatch(it.col)}</span>`; }
+  if(it.k==='frame') return `<span class="bz-look-p"><span class="bz-frame bz-frame-${it.id}" style="--fs:84px">${avatarSVG(av,84)}</span></span>`;
+  if(it.k==='plate') return `<span class="bz-look-p"><span class="bz-plate bz-plate-${it.id}">${esc(c.name||'Speller')}</span></span>`;
+  if(it.k==='bg') return `<span class="bz-look-p bz-bg bz-bg-${it.id}">${avatarSVG(av,76)}</span>`;
+  return `<span class="bz-look-p">${it.k==='kart'?kartSwatch(it.col):trailSwatch(it.col)}</span>`; }
 function lookCard(it,c){ const own=shopOwns(c,it), w=shopWorn(c,it.k), on=own&&!!w&&w.id===it.id, key=it.k+':'+it.id, fr=it.k==='frame', race=!!SHOP_GAR[it.k];
   let act;
-  if(on) act=race?`<span class="bz-av-on">${iconSVG('check',12,2.6)} In your races</span>`
-    :`<button data-act="${fr?'wearFrame':'wearItem'}" data-arg="${fr?'':it.k+':'}" class="bz-btn">${iconSVG('check',12,2.6)} Wearing — take off</button>`;
-  else if(own) act=`<button data-act="${fr?'wearFrame':'wearItem'}" data-arg="${fr?it.id:key}" class="bz-btn">${race?'Race in it':'Wear'}</button>`;
+  if(on) act=race?`<span class="bz-av-on">${iconSVG('check',16,3)} In your races</span>`
+    :`<button data-act="${fr?'wearFrame':'wearItem'}" data-arg="${fr?'':it.k+':'}" class="sbs-btn">${iconSVG('check',16,3)} Wearing — take off</button>`;
+  else if(own) act=`<button data-act="${fr?'wearFrame':'wearItem'}" data-arg="${fr?it.id:key}" class="sbs-btn">${race?'Race in it':'Wear'}</button>`;
   else if(it.ms) act=lockChip('learn',it.ms.txt);
-  else act=`<button data-act="${fr?'buyFrame':'buyItem'}" data-arg="${fr?it.id:key}" class="bz-btn buy">${coinIc(13)} ${it.price} coins</button>`;
+  else act=`<button data-act="${fr?'buyFrame':'buyItem'}" data-arg="${fr?it.id:key}" class="sbs-btn">${coinIc(17)} ${it.price} coins</button>`;
   return `<div class="bz-fcard" data-look="${key}"${fr?` data-frame="${it.id}"`:''}>${lookPrev(it,c)}<b>${esc(it.name)}</b><span class="bz-row-s">${esc(it.about||'')}</span>${act}</div>`; }
-function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="bz-sub">${esc(SHOP_SEC[k][0])}</h3><p class="bz-row-s bz-looksec-p">${esc(SHOP_SEC[k][1])}</p>
+function lookSecs(c,kinds){ return kinds.map(k=>`<section class="bz-looksec" data-kind="${k}"><h3 class="sbs-h2">${esc(SHOP_SEC[k][0])}</h3><p class="pg-s">${esc(SHOP_SEC[k][1])}</p>
     <div class="bz-frames">${SHOP_ITEMS.filter(x=>x.k===k).map(it=>lookCard(it,c)).join('')}</div></section>`).join(''); }
 function extrasShopHTML(c){ c=c||active(); return meCardHTML(c)+lookSecs(c,['frame','plate','bg']); }
 function raceShopHTML(c){ c=c||active();
-  return `<p class="bz-row-s" style="margin:0 0 12px">For your Grand Prix kart. The garage in the race's start menu switches between the ones you own.</p>${lookSecs(c,['kart','trail'])}`; }
+  return `<p class="bz-for">For your Grand Prix kart. The garage in the race's start menu switches between the ones you own.</p>${lookSecs(c,['kart','trail'])}`; }
 /* ONE PAGE FOR EVERY LOOK (25 Dec 2026, owner: "merge shop and avatar page"): the avatars she has and the ones she can get, the
    worlds, the frames, plates and backgrounds, and the kart. Each card says what it is: worn, hers, its price, or what opens it. */
 function viewShop(){ const c=active(); const tab=state.shopTab||'avatars';
-  const T=(k,ic,l)=>`<button role="tab" aria-selected="${tab===k?'true':'false'}" data-act="shopTab" data-arg="${k}" class="bz-tab${tab===k?' on':''}">${iconSVG(ic,16,2.2)} ${l}</button>`;
+  const T=(k,l)=>`<button role="tab" aria-selected="${tab===k?'true':'false'}" data-act="shopTab" data-arg="${k}" class="sbs-pill">${l}</button>`;
   /* a Legendary whose milestone was just reached is recorded after this paint, once, with a line */
   if(tab==='avatars') setTimeout(()=>{ try{ if(state.nav==='shop') grantAvatarMilestones(); }catch(e){} },0);
   const body=tab==='worlds'?worldsShopHTML(c):tab==='extras'?extrasShopHTML(c):tab==='race'?raceShopHTML(c)
-    :`<div class="bz-shop-say"><p class="bz-for">You have ${avOwnedCount(c)} of ${SB_AVATARS.list.length}. Every price is fixed, and nothing is left to chance.</p><button data-act="printAvCards" class="bz-btn">${SB_ICON('printer',{size:15})} Print my cards</button></div>`+avPacksHTML(c);
-  return `<div class="bz-shop">
-    ${tabHead('Avatars and Shop',{right:`<button data-act="openWallet" class="bz-coin" aria-label="${escA(fmtN(c.coins||0)+' Bizzing coins — where they came from')}">${coinIc(16)} ${fmtN(c.coins||0)}</button>`})}
-    <div class="bz-tabs" role="tablist" aria-label="Avatars and Shop">${T('avatars','user','Avatars')}${T('worlds','globe','Worlds')}${T('extras','frame','Extras')}${T('race','flag','Grand Prix')}</div>
-    <div role="tabpanel">${body}</div>
-    <section class="sb-card bz-hist"><h3>${iconSVG('history',17,2.2)} Where your coins came from</h3><p class="bz-for" style="margin:0 0 10px">${WALLET_FOR}</p>${walletRowsHTML(c,30)}</section>
+    :`<div class="bz-shop-say"><p class="bz-for">You have ${avOwnedCount(c)} of ${SB_AVATARS.list.length}. Every price is fixed, and nothing is left to chance.</p><button data-act="printAvCards" class="sbs-btn">${SB_ICON('printer',{size:18})} Print my cards</button></div>`+avPacksHTML(c);
+  return `<div class="pg bz-shop">
+    ${tabHead('Avatars and Shop')}
+    <div class="pg-pills pg-tabs4" role="tablist" aria-label="Avatars and Shop">${T('avatars','Avatars')}${T('worlds','Worlds')}${T('extras','Extras')}${T('race','Grand Prix')}</div>
+    <div class="pg" role="tabpanel">${body}</div>
+    <section class="bz-hist"><h3 class="sbs-h2">Where your coins came from</h3><div class="sb-card"><p class="pg-s">${WALLET_FOR}</p>${walletRowsHTML(c,30)}</div></section>
   </div>`; }
 /* MEDALS: what she has won (medals, artifacts) and the Hive Post. Nothing here is bought: avatars and worlds are the page above.
    My page shows the last of them won (medalCard, below), beside the bee. */
@@ -374,49 +375,40 @@ function medalSVG(b, size, won, i, n){ size=size||96; if(won===undefined) won=tr
 /* THE HIVE POST (the Bee Circuit, circuit/BEE-CIRCUIT.md §3.1): the season's mail, the Suspect Board, the Visitors' Book
    and the stamps, as the Collection's fourth tab. circuit.js (boot-lazy `circuit`) draws it and keeps its state; this
    file only hosts it, and its one action hands each tap to SB_CIRCUIT.act. The tab's envelope is drawn, never an emoji. */
-const HIVE_POST_ICON='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;flex-shrink:0"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6 12 13l8.4-6.4"/></svg>';
+const HIVE_POST_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block;flex-shrink:0"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.6 12 13l8.4-6.4"/></svg>';
 function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'badges';
   if(tab!=='post') tab='badges';   // the Avatars and Worlds shelves are the Shop's tabs since 25 Dec 2026, artifacts are on the medals shelf
-  const tabBtn=(k,ic,l)=>`<button data-act="collTab" data-arg="${k}" style="flex:1;min-width:96px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;font-weight:800;font-size:13px;${tab===k?'background:var(--accent);color:#fff':'background:var(--surface2);color:var(--muted)'}">${ic.charAt(0)==='<'?ic:iconSVG(ic,15)} ${l}</button>`;
+  const tabBtn=(k,ic,l)=>`<button class="sbs-pill" data-act="collTab" data-arg="${k}" aria-pressed="${tab===k}">${ic.charAt(0)==='<'?ic:iconSVG(ic,20,2.2)} ${l}</button>`;
   let body='';
   if(tab==='post'){
-    body=window.SB_CIRCUIT?SB_CIRCUIT.postHTML(c):(lazyNeed('circuit',()=>render()), hiveLoader('Opening the Hive Post'));
+    body=window.SB_CIRCUIT?SB_CIRCUIT.postHTML(c):(lazyNeed('circuit',render), hiveLoader('Opening the Hive Post'));
   } else {
-    /* Artifacts live here now, not in a tab of their own. Both are proof of play — a badge
-       records something you did, an artifact is something you won for doing it — and
-       splitting them made the Hive look like it held two collections when it holds one. */
-    /* Artifacts are won, never bought — so each card states its earn route rather than a
-       price, and a zero card reads as "not yet" instead of "not paid for". */
+    /* ONE SHELF, WHAT SHE WON FIRST (29 Dec 2026, the new look): the medals won stand large and in colour; the rest are quiet rows under them, each
+       saying what earns it. The medal itself says its kind (medalSVG: twelve kinds, twelve shapes), so the shelf has no boxes and no kind headings. */
+    const B=badgeDefs(), nth={}; const M=B.map(b=>{ const i=nth[b.g]=(nth[b.g]==null?-1:nth[b.g])+1; return { b, i, n:B.filter(x=>x.g===b.g).length }; });
+    const cell=({b,i,n},px)=>`<li data-g="${escA(b.g)}"${b.done?' class="won"':''}>${medalSVG(b,px,b.done,i,n)}<span><b>${b.name}</b><span>${b.desc}</span></span></li>`;
+    const won=M.filter(x=>x.b.done&&!x.b.retired), kept=M.filter(x=>x.b.done&&x.b.retired), rest=M.filter(x=>!x.b.done);
+    const shelf=(L)=>`<ul class="bz-medals">${L.map(x=>cell(x,96)).join('')}</ul>`;
+    /* Artifacts live here now, not in a tab of their own: a medal records something you did, an artifact is something you won for doing it.
+       They are won, never bought — so each says how, and none held reads as "not yet" instead of "not paid for". */
     // Stage-ups are per LIST (gainXp), so the countdown reads the list being trained —
     // and goes quiet at the free-plan level cap, where no stage-up can fire.
     const _lp=levelFromXp(getList(c,activeListKey()).xp||0);
     const _capped=!state.premium && _lp.level>=levelCap();
     const _left=Math.max(1,(_lp.need||1)-(_lp.into||0));
     const inv=ART_DEFS.map(it=>{ const own=artCount(c,it.k);
-      return `<div style="display:flex;align-items:center;gap:12px;background:var(--paper,var(--bg2));border:1.5px solid ${own?'var(--treasure,#F0B429)':'var(--line)'};border-radius:14px;padding:12px 14px;margin-bottom:9px;${own?'':'opacity:.72'}">
-        <div style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--chip);color:var(--accent);flex-shrink:0;${own?'':'filter:grayscale(.6)'}">${iconSVG(it.ic,20)}</div>
-        <div style="min-width:0;flex:1"><div style="font-family:var(--display);font-weight:800;font-size:15px">${it.name}</div><div style="font-size:12px;color:var(--muted)">${it.desc}</div>
-          <div style="font-size:11.5px;font-weight:800;color:var(--accent);margin-top:3px">${it.how}</div></div>
-        <span style="font-family:var(--display);font-variant-numeric:tabular-nums;font-weight:900;font-size:14px;color:${own?'var(--good)':'var(--muted)'};white-space:nowrap">× ${own}</span></div>`; }).join('');
-    const artCard=`<div class="sb-card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;gap:9px;margin-bottom:4px"><span class="sb-ct" style="font-size:15px">Artifacts</span><span class="sb-cn">won by playing, never bought</span></div>
-      <p class="sb-cn" style="margin:0 0 12px;line-height:1.5">An edge in a game is something you earn in one. Spell words right and you win one${_capped?'. The next ones come with the family plan.':` — <b style="color:var(--text)">${_left} more right ${_left===1?'word':'words'}</b> wins the next.`}</p>
-      ${inv}</div>`;
-    const B=badgeDefs(); const won=B.filter(b=>b.done).length;
-    const groups=[...new Set(B.map(b=>b.g))];
-    body=groups.map(g=>{ const list=B.filter(b=>b.g===g); const w=list.filter(b=>b.done).length;
-      return `<div class="sb-card" style="margin-bottom:14px"><div style="display:flex;align-items:baseline;gap:9px;margin-bottom:12px"><span class="sb-ct" style="font-size:15px">${g}</span><span class="sb-cn">${w}/${list.length} won</span></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px">${list.map((b,i)=>`<div style="background:var(--paper,var(--bg2));border:1.5px solid ${b.done?'var(--treasure,#F0B429)':'var(--line)'};border-radius:14px;padding:13px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;${b.done?'':'opacity:.62'}">
-        <span style="width:62px;height:66px;display:grid;place-items:center">${medalSVG(b,60,b.done,i,list.length)}</span>
-        <span style="font-weight:800;font-size:12.5px;line-height:1.15">${b.name}</span>
-        <span class="sb-cn" style="font-size:11px">${b.desc}</span>
-        <span style="font-weight:800;font-size:10.5px;color:${b.done?'var(--good)':'var(--muted)'}">${b.done?'WON ✓':'LOCKED'}</span></div>`).join('')}</div></div>`; }).join('')
-      + `<div class="sb-cn" style="margin:4px 2px 14px">${won}/${B.length} medals won — each one names what earned it, and none is ever bought or taken back.</div>`
-      + artCard;
+      return `<li${own?'':' class="none"'}><span class="bz-arti">${iconSVG(it.ic,26,2.2)}</span><span class="sbs-bt"><b>${it.name.replace(/\s*[^\w\s]+\s*$/u,'')}</b><span>${it.desc} ${it.how}.</span></span><b class="bz-arti-n">× ${own}</b></li>`; }).join('');
+    body=`${won.length?`<h3 class="sbs-h2">${won.length} won</h3>${shelf(won)}`:`<section class="sbs-block"><span class="pg-bee" aria-hidden="true">${mascotSVG('happy')}</span><div class="sbs-bt"><b>Your first medal is waiting</b><span>Each one below says what earns it.</span></div></section>`}
+      ${kept.length?`<h3 class="sbs-h2">Kept from before</h3>${shelf(kept)}`:''}
+      ${rest.length?`<h3 class="sbs-h2">Still to win</h3><ul class="bz-medals rest">${rest.map(x=>cell(x,60)).join('')}</ul>`:''}
+      <p class="pg-s">Each medal names what earned it, and none is ever bought or taken back.</p>
+      <h3 class="sbs-h2">Artifacts</h3>
+      <section class="sb-card"><p class="pg-s">Won by playing, never bought. An edge in a game is something you earn in one. Spell words right and you win one${_capped?'. The next ones come with the family plan.':` — <b>${_left} more right ${_left===1?'word':'words'}</b> wins the next.`}</p>
+      <ul class="bz-artis">${inv}</ul></section>`;
   }
-  const bAll=badgeDefs();
-  return `<div style="max-width:920px;margin:0 auto">
+  return `<div class="pg">
     ${tabHead('Medals',{})}
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${tabBtn('badges','crown','Medals · '+bAll.filter(b=>b.done).length+'/'+bAll.length)}${tabBtn('post',HIVE_POST_ICON,'Hive Post')}</div>
+    <div class="pg-pills" role="group" aria-label="Medals or Hive Post">${tabBtn('badges','medal','Medals')}${tabBtn('post',HIVE_POST_ICON,'Hive Post')}</div>
     ${body}
   </div>`; }
 /* ---- THE BEE AND THE MEDALS, FOR MY PAGE (app3-grownups.js viewProgress, through SB_ME) ----
@@ -443,12 +435,14 @@ function beeCard(c){ ensureLists(c); const L=oneLevel(c), top=L.form>=9;
   </section>`; }
 /* the last medals won, and the next one she can win: what it is for is under its name. The whole shelf is one tap away. */
 function medalCard(){ const B=badgeDefs(), won=B.filter(b=>b.done), show=won.filter(b=>!b.retired).slice(-3), next=B.find(b=>!b.done&&!b.retired);
-  const cell=(b,on)=>`<div class="mp-medal${on?'':' next'}"><span aria-hidden="true">${medalSVG(b,60,on)}</span><b>${on?'':'Next: '}${esc(b.name)}</b><span class="sb-cs">${esc(b.desc)}</span></div>`;
-  return `<section class="sb-card mp-medals" data-medals>
-    <div class="mp-h"><h3>Medals</h3><span class="sb-cs">${won.length?won.length+' won':'your first is waiting'}</span></div>
-    <div class="mp-shelf">${show.map(b=>cell(b,1)).join('')}${next?cell(next,0):''}</div>
-    <button class="mp-btn" data-act="openMedals">See all the medals</button></section>`; }
-window.SB_ME={ bee:beeCard, medals:medalCard };
+  const cell=(b,on)=>`<div class="mp-medal${on?'':' next'}"><span aria-hidden="true">${medalSVG(b,84,on)}</span><b>${on?'':'Next: '}${esc(b.name)}</b><span class="sb-cs">${esc(b.desc)}</span></div>`;
+  return `<section class="mp-medals" data-medals>
+    <div class="pg-h2row"><h2 class="sbs-h2">Medals</h2><span class="pg-s">${won.length?won.length+' won':'your first is waiting'}</span></div>
+    <div class="sb-card"><div class="mp-shelf">${show.map(b=>cell(b,1)).join('')}${next?cell(next,0):''}</div>
+    <button class="sbs-btn" data-act="openMedals">See all the medals</button></div></section>`; }
+/* the wallet, in the bar of the Shop's frame beside the X (viewSimpleShell): in sight however far down the shop she is */
+function meCoins(){ const n=fmtN(active().coins||0); return `<button data-act="openWallet" class="bz-coin" aria-label="${escA(n+' Bizzing coins — where they came from')}">${coinIc(22)} ${n}</button>`; }
+window.SB_ME={ bee:beeCard, medals:medalCard, coins:meCoins };
 // Printable avatar collectible cards (Collection) — the trump-card front only, 4 per page,
 // then cut out. Backs were dropped: they doubled the paper for decoration, and the duplex
 // mirroring came out misaligned on any printer that feeds differently.
