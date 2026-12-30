@@ -150,7 +150,7 @@
 :root[data-motion="off"] [data-theme] .sb-card::after,
 :root[data-motion="off"] .w4-countdown b,
 :root[data-motion="off"] .w4-lights i{animation:none!important}
-:root[data-motion="off"] .w4-bg{display:none}
+:root[data-motion="off"] .w4-bg:not(.w4-app){display:none}
 /* small screens: keep the moving furniture light so the text stays the point */
 @media(max-width:560px){
   [data-theme="race"] .sb-card::before,[data-theme="race"] .sb-card::after{width:19px;height:19px;bottom:-8px}
@@ -547,3 +547,65 @@
   background:linear-gradient(180deg,transparent,rgba(255,255,255,.12),transparent);
   animation:w4-shimmer 3.2s ease-in-out infinite}
 @keyframes w4-shimmer{0%,100%{opacity:.25;transform:skewX(0deg)}50%{opacity:.6;transform:skewX(-3deg)}}
+
+
+/* ================= INSIDE THE APP: A QUIET GROUND (30 Dec 2026) =============================================
+   Owner, of the moving scene that stood under every tab's title: "Don't like theme animations and top banners as they take important real estate.
+   They should be part of the display as design of boxes as non intrusive backgrounds similar to the archived app version". So a world takes NO
+   room of its own. It is this layer behind the page, seen in the margins and between the boxes, and the boxes' own shape and picture (below).
+   It is on the five tabs and the pages under Me; a drill, a game or a lesson stands on its own plain page.
+   Slow, few, never over a box. Guard: tests/worlds-boxes.cjs. */
+/* the page is a thin sheet of its own colour over the ground: that veil is what keeps the small grey words at 4.5 to 1 whatever passes behind. Settings lies OVER a page and keeps its own ground */
+.w4-in .sbs:not(.sbs-focus),.w4-in .sbs:has(>.mep):not(#sb-set-ov){background:color-mix(in srgb,var(--s-bg) 48%,transparent)}
+/* and behind a page's title and its greeting a soft pool of the page's colour, which scrolls with them (plain sizes: min() in a gradient's size is dropped whole).
+   Under Me the page is a centred column of 1000px: the pool stands on the whole page there, or the column's left edge cut it with a line down the glass */
+.w4-in .sbs:not(.sbs-focus) .sbs-main{background:radial-gradient(350px 150px at 0 60px,color-mix(in srgb,var(--s-bg) 92%,transparent) 62%,transparent) no-repeat}
+.w4-in .sbs:has(>.mep):not(#sb-set-ov){background-image:radial-gradient(350px 150px at 0 128px,color-mix(in srgb,var(--s-bg) 92%,transparent) 62%,transparent);background-repeat:no-repeat}
+@media (min-width:900px){.w4-in .sbs:not(.sbs-focus) .sbs-main{background-image:radial-gradient(520px 170px at 0 70px,color-mix(in srgb,var(--s-bg) 92%,transparent) 62%,transparent)}
+  .w4-in .sbs:has(>.mep):not(#sb-set-ov){background-image:radial-gradient(520px 170px at calc(max(1000px,100%) / 2 - 500px) 138px,color-mix(in srgb,var(--s-bg) 92%,transparent) 62%,transparent)}}
+html:has(.sbs-own) .w4-app{display:none}
+.w4-app{opacity:.8}
+:root[data-motion="off"] .w4-app *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.w4-app *{animation-play-state:paused!important}}
+.w4-app .w4-car{animation-duration:26s!important;opacity:.5!important}
+[data-theme="race"] .w4-app .w4-carf{bottom:auto!important;top:92px;width:62px!important;opacity:.34!important;animation-duration:34s!important}
+.w4-app .w4-stand{top:9px;height:46px;opacity:.3;-webkit-mask:linear-gradient(90deg,transparent 48%,#000 78%);mask:linear-gradient(90deg,transparent 48%,#000 78%)}.w4-app .w4-chequer{animation:none!important;opacity:.5;height:9px}
+[data-theme="aurora"] .w4-app .w4o-vgswirl:not(.w4o-vgswirl2){left:auto!important;right:12vw;top:-3vh!important;opacity:.3}
+.w4-app .w4o-elmed.med-air{left:auto!important;right:min(34vw,360px);top:14px!important}
+
+/* ================= THE BOXES: a world is the shape of a box, its edge, one small mark and a faint picture ====
+   --bx-art comes from worlds4.js (boxArt: the archive's own drawings). The picture and the mark are at z-index -1 in a box that is its own stacking
+   context: on the box's ground, under every word and control. The mark straddles the top edge, where no box has words. */
+.sbs{--bx-r:20px;--bx-e:color-mix(in srgb,var(--s-acc) 42%,var(--s-surf));--bx-o:.2}
+.sbs[data-sbs-look="dusk"]{--bx-o:.24}.sbs .mep .sb-card{--bx-o:.13}
+.sbs :is(.sbs-block,.sbs-stat,.sbs-tile,.sbs-region,.sbs-list>.sbs-btn),.sbs .mep :is(.sb-card,.bz-mecard,.bz-wcard,.bz-fcard,.bz-av,.won,.hp-card,.tc-card){position:relative;isolation:isolate;border:1.5px solid var(--bx-e);border-radius:var(--bx-r)}
+.sbs .mep .sb-card{box-shadow:none}
+.sbs .sbs-block::before,.sbs .mep :is(.sb-card,.bz-mecard)::before{content:"";position:absolute;inset:0;width:auto;height:auto;transform:none;animation:none;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--bx-o);
+  background:var(--bx-art,none) right bottom/auto min(100%,150px) no-repeat;-webkit-mask:linear-gradient(90deg,transparent 42%,#000 84%);mask:linear-gradient(90deg,transparent 42%,#000 84%)}
+.sbs :is(.sbs-block,.sbs-stat)::after,.sbs .mep .sb-card::after{content:"";position:absolute;z-index:-1;inset:-9px 16px auto auto;width:36px;height:18px;opacity:1;transform:none;animation:none;border:0;border-radius:0;box-shadow:none;pointer-events:none;background:var(--bx-m,none) center/contain no-repeat}
+.sbs .sbs-stat::after{top:-7px;right:10px;width:28px;height:14px}
+/* a card of small print on a phone, and Help's one-line rows: the edge and the shape are enough */
+@media (max-width:700px){.sbs .mep .sb-card::before{display:none}}
+.sbs .mep .bz-help::before,.sbs .mep .bz-help::after{display:none}
+/* on a phone a box's button lies across its foot: the picture stands above it, beside the words */
+@media (max-width:560px){.sbs .sbs-block:is(:has(>.sbs-go,>.sbs-btn),.sbs-pile)::before{background-position:right bottom 72px;background-size:auto 98px}}
+[data-theme="spellbound"] .sbs{--bx-r:26px 12px 26px 12px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cpath%20d='M9%203h12l6%209-6%209H9l-6-9z'%20fill='%23F5B01A'%20stroke='%23fff'%20stroke-width='2.4'/%3E%3Cpath%20d='M33%206h8l4%206-4%206h-8l-4-6z'%20fill='%23FFD768'%20stroke='%23fff'%20stroke-width='2'/%3E%3C/svg%3E")}
+[data-theme="aurora"] .sbs{--bx-r:22px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cpath%20d='M18%201l2.9%208.1L29%2012l-8.1%202.9L18%2023l-2.9-8.1L7%2012l8.1-2.9z'%20fill='%235B6BE0'%20stroke='%23fff'%20stroke-width='1.6'/%3E%3Cpath%20d='M38%205l1.6%204.4L44%2011l-4.4%201.6L38%2017l-1.6-4.4L32%2011l4.4-1.6z'%20fill='%23F0C94A'%20stroke='%23fff'%20stroke-width='1.2'/%3E%3C/svg%3E")}
+[data-theme="aurora"] .sbs :is(.sbs-block,.sbs-stat){box-shadow:inset 0 0 26px color-mix(in srgb,var(--s-acc) 12%,transparent)}
+[data-theme="anime"] .sbs{--bx-r:8px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cellipse%20cx='14'%20cy='13'%20rx='5'%20ry='9'%20fill='%23F3B2C0'%20stroke='%23fff'%20stroke-width='1.6'%20transform='rotate(38%2014%2013)'/%3E%3Cellipse%20cx='28'%20cy='11'%20rx='4.4'%20ry='8'%20fill='%23E76D88'%20stroke='%23fff'%20stroke-width='1.6'%20transform='rotate(-24%2028%2011)'/%3E%3Cellipse%20cx='40'%20cy='14'%20rx='3.4'%20ry='6'%20fill='%23F3B2C0'%20stroke='%23fff'%20stroke-width='1.4'%20transform='rotate(62%2040%2014)'/%3E%3C/svg%3E")}
+[data-theme="anime"] .sbs :is(.sbs-block,.sbs-stat,.sbs-list>.sbs-btn),[data-theme="anime"] .sbs .mep .sb-card{border-left:5px solid var(--s-acc)}
+[data-theme="science"] .sbs{--bx-r:12px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Ccircle%20cx='14'%20cy='12'%20r='8'%20fill='%233BC0AA'%20stroke='%23fff'%20stroke-width='2'/%3E%3Ccircle%20cx='11.5'%20cy='9'%20r='2'%20fill='%23fff'%20opacity='.8'/%3E%3Ccircle%20cx='30'%20cy='9'%20r='5.4'%20fill='%23B14FC4'%20stroke='%23fff'%20stroke-width='1.8'/%3E%3Ccircle%20cx='41'%20cy='14'%20r='4'%20fill='%23F0A93C'%20stroke='%23fff'%20stroke-width='1.6'/%3E%3C/svg%3E")}
+[data-theme="science"] .sbs :is(.sbs-block,.sbs-stat),[data-theme="science"] .sbs .mep .sb-card{background-image:linear-gradient(color-mix(in srgb,var(--s-acc) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--s-acc) 8%,transparent) 1px,transparent 1px);background-size:22px 22px}
+[data-theme="avatar"] .sbs{--bx-r:28px 12px 24px 14px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2016'%3E%3Cg%20stroke='%23fff'%20stroke-width='2'%3E%3Ccircle%20cx='8'%20cy='8'%20r='6.4'%20fill='%238FD0DA'/%3E%3Ccircle%20cx='24'%20cy='8'%20r='6.4'%20fill='%233FA9D8'/%3E%3Ccircle%20cx='40'%20cy='8'%20r='6.4'%20fill='%235FB87A'/%3E%3Ccircle%20cx='56'%20cy='8'%20r='6.4'%20fill='%23F3A13C'/%3E%3C/g%3E%3C/svg%3E")}
+[data-theme="avatar"] .sbs .sbs-block::after,[data-theme="avatar"] .sbs .mep .sb-card::after{top:-7px;width:56px;height:14px}
+[data-theme="godly"] .sbs[data-sbs-look="light"]{--bx-o:.34}
+[data-theme="godly"] .sbs{--bx-r:14px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cg%20fill='%23C9971F'%20stroke='%23fff'%20stroke-width='.9'%3E%3Cellipse%20cx='8'%20cy='8'%20rx='3'%20ry='6'%20transform='rotate(-24%208%208)'/%3E%3Cellipse%20cx='12'%20cy='15'%20rx='3'%20ry='6'%20transform='rotate(-50%2012%2015)'/%3E%3Cellipse%20cx='19'%20cy='19'%20rx='3'%20ry='6'%20transform='rotate(-76%2019%2019)'/%3E%3Cellipse%20cx='40'%20cy='8'%20rx='3'%20ry='6'%20transform='rotate(24%2040%208)'/%3E%3Cellipse%20cx='36'%20cy='15'%20rx='3'%20ry='6'%20transform='rotate(50%2036%2015)'/%3E%3Cellipse%20cx='29'%20cy='19'%20rx='3'%20ry='6'%20transform='rotate(76%2029%2019)'/%3E%3Ccircle%20cx='24'%20cy='9'%20r='4.4'%20fill='%23FFD34D'/%3E%3C/g%3E%3C/svg%3E")}
+[data-theme="godly"] .sbs :is(.sbs-block,.sbs-stat),[data-theme="godly"] .sbs .mep .sb-card{box-shadow:inset 0 0 0 3px var(--s-surf),inset 0 0 0 4px color-mix(in srgb,var(--s-acc) 34%,transparent)}
+[data-theme="godly"] .sbs .sbs-block::after,[data-theme="godly"] .sbs .mep .sb-card::after{right:50%;margin-right:-18px}
+[data-theme="race"] .sbs{--bx-r:16px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='10.6'%20fill='%232A3554'%20stroke='%23A9B3C9'%20stroke-width='1.8'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='5.6'%20fill='%23D8DEE9'/%3E%3Cpath%20d='M7%2012h10M12%207v10'%20stroke='%236A748C'%20stroke-width='1.8'/%3E%3C/svg%3E")}
+[data-theme="race"] .sbs :is(.sbs-block,.sbs-stat)::after,[data-theme="race"] .sbs .mep .sb-card::after{top:auto;bottom:-10px;left:20px;right:20px;width:auto;height:19px;background:var(--bx-m) left/19px no-repeat,var(--bx-m) right/19px no-repeat}
+[data-theme="race"] .sbs .sbs-stat::after{left:12px;right:12px;bottom:-8px;height:15px;background-size:15px}
+[data-theme="dino"] .sbs{--bx-r:18px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2026%2012'%3E%3Cpath%20d='M1%2012C3%204%208%201%2013%200c5%201%2010%204%2012%2012z'%20fill='%237C9E45'/%3E%3Cpath%20d='M7%2012c1-4%203-6%206-7%203%201%205%203%206%207z'%20fill='%239DBB63'/%3E%3C/svg%3E")}
+[data-theme="dino"] .sbs :is(.sbs-block,.sbs-stat)::after,[data-theme="dino"] .sbs .mep .sb-card::after{top:-8px;left:24px;right:24px;width:auto;height:8px;background:var(--bx-m) left/18px 8px repeat-x;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+:root[data-contrast="high"] .sbs .sbs-block::before,:root[data-contrast="high"] .sbs .mep :is(.sb-card,.bz-mecard)::before{display:none}
+:root[data-contrast="high"] .sbs{--bx-e:var(--s-ink)}

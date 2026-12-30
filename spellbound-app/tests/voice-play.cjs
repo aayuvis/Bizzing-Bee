@@ -29,8 +29,7 @@ const seed = { theme: 'spellbound', mode: 'light', activeIdx: 0, children: [{ na
 (async () => {
   /* 7 — read, not run */
   const bare = []; for (const f of fs.readdirSync(ROOT).filter((x) => /\.js$/.test(x))) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, i) => { if (/new Audio\(/.test(l) && !/^\s*(via|\*|\/\/)/.test(l)) bare.push([f, i + 1, l.trim()]); });
-  const NAMED = [[/^app3\.js$/, /new Audio\(c\[0\]\)|new Audio\(url\)|new Audio\('data:audio\/wav|voice\/ap\/|clip\.url/], [/^app3-walk\.js$/, /clip\.url/], [/^app3-tools\.js$/, /_vtA/], [/^saga2\.js$/, /voice\/d\//],
-    [/^worlds-live\.js$/, /if \(snd\) \{ snd\.pause\(\); snd\.src = u; \} else snd = new Audio\(u\)/]];   /* a world's own sound: no word, and one player kept for all of them */
+  const NAMED = [[/^app3\.js$/, /new Audio\(c\[0\]\)|new Audio\(url\)|new Audio\('data:audio\/wav|voice\/ap\/|clip\.url/], [/^app3-walk\.js$/, /clip\.url/], [/^app3-tools\.js$/, /_vtA/], [/^saga2\.js$/, /voice\/d\//]];
   const odd = bare.filter(([f, , l]) => !NAMED.some(([a, b]) => a.test(f) && b.test(l))); ok(bare.length >= 5 && !odd.length, `no word is played by a bare new Audio (${bare.length} lines read)` + odd.map((x) => ' — ' + x[0] + ':' + x[1]).join(''));
 
   const srv = await serve(ROOT);

@@ -55,11 +55,7 @@ function sbsBtn(label, act, arg, ic){
   return `<button class="sbs-btn" data-act="${act}"${arg != null ? ` data-arg="${escA(String(arg))}"` : ''}>${ic ? sbsIc(ic, 18) : ''}<span>${esc(label)}</span></button>`; }
 /* every tab's title carries the search: words, games, stops and lessons (the top bar's own search, app3 headerSuggest) */
 const sbsSeek = () => `<button class="sbs-seek" data-act="simpleFind" aria-label="Search">${sbsIc('search', 24, 2.4)}</button>`;
-/* THE WORLD'S OPEN GROUND (worlds-live.js): the space under a tab's title where the child's world races, walks and flies, with nothing
-   over it. A tap sets it off. Its height is set here, from the first paint, so the page never jumps when the world arrives. */
-const sbsGap = () => { if(!window.SB_WLIVE) try{ SB_LAZY.need('worldsLive', null, 1); }catch(e){}   // the scene is on the page she opens, not after her first tap
-  return state.a11yMotion ? '<div class="wl-gap"></div>' : '<button class="wl-gap" data-act="worldShow" aria-label="Set your world off"></button>'; };
-const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>${sbsGap()}`;
+const sbsHead = (t) => `<div class="sbs-head"><h1 class="sbs-h">${esc(t)}</h1>${sbsSeek()}</div>`;
 const sbsStat = (n, label) => `<div class="sbs-stat"><b>${esc(String(n))}</b><span>${esc(label)}</span></div>`;
 const sbsArt = (act, dim) => `<img class="sbs-art${dim ? ' dim' : ''}" src="app-art/map-${escA(act)}.webp" alt="" loading="lazy">`;
 /* the next stop's card on Today, a first screen: its region's banner (880 × 244, ~30 KB), not the whole map (~140 KB) */
@@ -158,7 +154,7 @@ const sbsHex = (cls, inner, tag, chk) => { const f = (k) => chk ? `<circle class
 /* on the road a long name gives its first words ("Medical Suffixes", "neuro- / cardio- / osteo- …"); its walk opens with all of it */
 const sbsRoadName = (t) => { let s = String(t || '').replace(/^(Personality: )?(Words (About|from) )?| Vocabulary$/g, ''); const k = s.indexOf(': '); if(s.length > 30 && k > 13) s = s.slice(0, k); s = stopName(s); if(s.length > 34) s = s.split(' & ')[0]; const L = s.split(' / '); return L.length > 3 ? L.slice(0, 3).join(' / ') + ' …' : s; };
 /* a child's own words have their door beside the title, and it stays while the road scrolls (Learn opens at the stop they stand on) */
-const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>${sbsGap()}`;
+const sbsLearnHead = () => `<div class="sbs-hrow"><h1 class="sbs-h">Learn</h1>${sbsBtn('My lists', 'openMyLists', null, 'cards')}${sbsSeek()}</div>`;
 function sbsLearn(c){
   const R = sbsRoad(c);
   if(!R) return `<div class="sbs-page">${sbsLearnHead()}<section class="sbs-block"><div class="sbs-bt"><b>The road is still arriving</b></div></section></div>`;
@@ -266,7 +262,6 @@ function sbsMe(c){
     <section class="sbs-stats">${sbsStat(masteredCount(), 'words mastered')}${sbsStat(stops, stops === 1 ? 'stop walked' : 'stops walked')}${sbsStat(c.coins || 0, 'coins')}</section>
     ${others ? `<h2 class="sbs-h2">Switch speller</h2><section class="sbs-list">${others}</section>` : ''}
     <h2 class="sbs-h2">My world</h2>
-    <p class="sbs-tag">${state.a11yMotion ? '' : 'Tap your world at the top of the page to set it off. '}It fills up as you spell: 10, 25 and 50 right answers in a day each bring something new.</p>
     <section class="sbs-tiles" data-shelf="worlds">${worlds}</section>
     <h2 class="sbs-h2">My things</h2>
     <section class="sbs-list">
@@ -312,9 +307,10 @@ function viewSimpleShell(content, extra){
     const first = S.nav === 'firstword';   /* the first word owns the screen: no X (its own "Go straight to the lesson" is the way past) */
     const quiz = S.nav === 'trail' && S.trailView === 'quiz' && !!S.tq;   /* a stop's or a checkpoint's quiz wears the walk's clothes (.tq, trail.js viewQuiz) */
     const deck = S.nav === 'swipe' && !!window.SB_SWIPE;
-    return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
+    const mep = /^(progress|shop|collection|help|teacher)$/.test(S.nav) ? ' mep' : '';   /* a page under Me: the world's ground shows round it; any other screen has its own (sbs-own) */
+    return `<div class="sbs sbs-focus${deck ? ' sbs-deck' : ''}${mep ? '' : ' sbs-own'}" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
       ${first ? '' : `<div class="sbs-fbar"><button class="sbs-x" data-act="simpleBack" aria-label="${escA(S.nav === 'walk' && window.SB_WALK ? SB_WALK.clear(close, 'Exit') : close)}">${sbsIc('close', 22, 2.4)}</button>${S.nav === 'walk' && window.SB_WALK ? SB_WALK.bar() : deck ? SB_SWIPE.bar() : quiz ? sbsQuizBar() : S.nav === 'shop' && window.SB_ME ? SB_ME.coins() : ''}</div>`}${quiz ? `<img class="sbs-bg" src="app-art/map-${escA(sbsQuizAct())}.webp" alt="" loading="lazy">` : ''}
-      <div class="sb-content sbs-main sbs-mainf${/^(progress|shop|collection|help|teacher)$/.test(S.nav) ? ' mep' : ''}">${content}</div></div>`;
+      <div class="sb-content sbs-main sbs-mainf${mep}">${content}</div></div>`;
   }
   const tabs = SIMPLE_TABS.map(([k, l, ic]) => `<button class="sbs-tab" data-act="simpleTab" data-arg="${k}" aria-current="${k === tab ? 'page' : 'false'}">${sbsIc(ic, 22, k === tab ? 2.4 : 2)}<span>${l}</span></button>`).join('');
   return `<div class="sbs" data-sbs-look="${look}"${sbsWorld(S.theme, look)}>${extra || ''}${SB_SHELL.demoBar()}
@@ -344,7 +340,7 @@ const sbsWorld = (id, look) => { const P = sbsPalette(id, look); return P ? ` da
    the world's painting under every short page. Ask the browser once (html.vh-plain). */
 function sbsVh(){ try{ const R=document.getElementById('root'), z=parseFloat(getComputedStyle(R).zoom)||1, p=document.createElement('i'); p.style.cssText='position:absolute;visibility:hidden;width:0;height:100dvh'; R.appendChild(p);
   const r=p.getBoundingClientRect().height/innerHeight; p.remove(); document.documentElement.classList.toggle('vh-plain',z!==1&&Math.abs(r-1)<Math.abs(r-z)); }catch(e){} }
-function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
+function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); addEventListener('scroll', () => document.documentElement.classList.toggle('sbs-past', scrollY > 6), { passive: true }); const st = document.createElement('style'); st.id = 'sbs-css'; st.textContent = `
 .sbs{--s-bg:#F4F5F7;--s-rail:#FFFFFF;--s-surf:#FFFFFF;--s-surf2:#E9ECF0;--s-ink:#15171B;--s-muted:#596170;--s-acc:#F5B01A;--s-acc-ink:#15171B;--s-tint:#FFF3D2;--s-good:#1B7C44;--s-accd:#B57900;--s-hi:#4A35B8;
   --s-text:'Hanken Grotesk',system-ui,sans-serif;--s-display:var(--s-text);--s-word:var(--s-text);--display:var(--s-display);--s-vh:calc(100dvh / var(--rz,1));
   position:relative;z-index:1;min-height:var(--s-vh);background:var(--s-bg);color:var(--s-ink);font-family:var(--s-text);font-size:17px;line-height:1.5}
@@ -357,7 +353,7 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs .sbs-main{max-width:1000px;margin:0 auto;padding:20px 20px 110px}
 .sbs-page{display:flex;flex-direction:column;gap:14px}
 .sbs-h{margin:2px 0 6px;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,10vw,60px);line-height:1;color:var(--s-ink)}
-.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0;background:var(--s-bg)}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs-hrow{gap:7px}.sbs-hrow .sbs-btn{padding:0 11px}.sbs-hrow .sbs-btn svg{display:none}.sbs-hrow .sbs-seek{width:44px;height:44px}.sbs .sbs-pill{padding:0 6px;gap:5px;font-size:17px;min-width:0}}
+.sbs-hrow{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0;padding:8px 0}.sbs-hrow .sbs-h{margin:0}.sbs-hrow .sbs-btn{flex:0 1 auto;min-width:0;background:var(--s-surf)}@media (max-width:380px){.sbs .sbs-me{gap:12px}.sbs-hrow{gap:7px}.sbs-hrow .sbs-btn{padding:0 11px}.sbs-hrow .sbs-btn svg{display:none}.sbs-hrow .sbs-seek{width:44px;height:44px}.sbs .sbs-pill{padding:0 6px;gap:5px;font-size:17px;min-width:0}}
 .sbs-h2{margin:18px 0 0;font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:26px;line-height:1.05;color:var(--s-ink)}
 .sbs-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.sbs-head .sbs-h{min-width:0}
 .sbs-seek{display:grid;place-items:center;flex-shrink:0;width:50px;height:50px;border:0;border-radius:50%;background:var(--s-surf);color:var(--s-ink);cursor:pointer}
@@ -384,8 +380,8 @@ function sbsCss(){ if(document.getElementById('sbs-css')) return; sbsVh(); const
 .sbs-go{flex-shrink:0;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:var(--s-acc);color:var(--s-acc-ink);font:800 17px/1 var(--s-text);cursor:pointer}
 .sbs-go:focus-visible,.sbs-btn:focus-visible,.sbs-tab:focus-visible,.sbs-region:focus-visible,.sbs-chip:focus-visible,.sbs-tile:focus-visible,.sbs-x:focus-visible,.sbs .td-tool:focus-visible,.sbs .td-check:focus-visible,.sbs .td-next:focus-visible{outline:3px solid var(--s-acc);outline-offset:2px}
 .sbs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--s-surf2);color:var(--s-ink);font:700 16px/1.1 var(--s-text);cursor:pointer}
-.sbs-learn{padding:0;overflow:hidden;align-items:stretch;min-height:132px}
-.sbs-learn .sbs-art{width:38%;max-width:260px;object-fit:cover;flex-shrink:0}
+.sbs-learn{padding:0;align-items:stretch;min-height:132px}
+.sbs-learn .sbs-art{width:38%;max-width:260px;object-fit:cover;flex-shrink:0;border-radius:inherit;border-top-right-radius:0;border-bottom-right-radius:0}
 .sbs-learn-t{display:flex;flex-direction:column;justify-content:center;gap:3px;flex:1;min-width:0;padding:16px 0}.sbs-learn-t b{font-size:21px;line-height:1.2}.sbs-learn-t>span:last-child{color:var(--s-muted);font-size:15px}
 .sbs-learn>.sbs-go,.sbs-learn>.sbs-btn{align-self:center;margin-right:18px}
 .sbs-stats{display:flex;flex-wrap:wrap;gap:10px}.sbs-stats>*{flex:1 1 86px}
@@ -495,7 +491,7 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) .sbs-in-r{animation:sbs-r .18s ease-out}:root:not([data-motion="off"]) .sbs-in-l{animation:sbs-l .18s ease-out}}
 @keyframes sbs-r{from{transform:translateX(32px);opacity:.3}}@keyframes sbs-l{from{transform:translateX(-32px);opacity:.3}}
 @media (max-width:560px){.sbs-pile{gap:14px;padding:16px}.sbs-deck3{flex-basis:100%;max-width:none;min-height:132px}.sbs-pile-b{flex:1 1 100%;gap:12px}.sbs-week{flex-wrap:nowrap;gap:12px}.sbs-week .sbs-bt{flex:0 1 112px}.sbs-block{flex-wrap:wrap}.sbs-block.sbs-week,.sbs-block.sc-tip{flex-wrap:nowrap}.sbs-block>.sbs-go,.sbs-block>.sbs-btn{width:100%}
-  .sbs-learn{flex-direction:column;gap:0}.sbs-learn .sbs-art{width:100%;max-width:none;height:112px}.sbs-learn-t{padding:14px 18px 12px}
+  .sbs-learn{flex-direction:column;gap:0}.sbs-learn .sbs-art{width:100%;max-width:none;height:112px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.sbs-learn-t{padding:14px 18px 12px}
   .sbs-block.sbs-learn>.sbs-go,.sbs-block.sbs-learn>.sbs-btn{width:auto;align-self:stretch;margin:0 18px 18px}.sbs-stat{padding:12px}.sbs-stat b{font-size:36px}.sbs-stat span{font-size:14px}}
 /* Today's ten inside the frame: today.js draws it, unchanged; only its look is the simple one. The X is its way out, so its own
    back pill and head step aside; the pips are the progress bar; the check is the one honey button. */
@@ -514,14 +510,8 @@ html:has(.sbs) .sb-toast{width:max-content;background:#15171B!important;color:#f
 .sbs .sb-mwhy>span+span{font-size:16px!important}.sbs .sb-miss>div:first-child{font-size:17px!important}.sbs .sb-mwhy+div{font-size:14px!important}
 .sbs .td-fh{font-family:var(--s-display);font-weight:900;letter-spacing:-.03em;font-size:32px;line-height:1.05;color:var(--s-ink)}
 .sbs-chip,.sbs .td-chip{max-width:100%;white-space:nowrap}.sbs .td-chip{border:0;background:var(--s-surf2);color:var(--s-ink);font-family:var(--s-text);font-size:16px}.sbs .td-chip.ok{box-shadow:inset 0 0 0 2px var(--s-good)}.sbs .td-chip.no{box-shadow:inset 0 0 0 2px var(--s-muted)}
-/* the world's ground: open under the title, and the page's own colour from its foot down */
-.wl-gap{display:block;width:100%;height:124px;margin:-8px 0 0;padding:0;border:0;border-radius:18px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}div.wl-gap{cursor:default}
-@media (max-height:700px){.wl-gap{height:96px}}@media (max-height:480px){.wl-gap{height:60px}}@media (min-width:700px) and (min-height:700px){.wl-gap{height:176px}}
-.wl-on .sbs:not(.sbs-focus){background:linear-gradient(transparent calc(var(--wl-h) - 22px),var(--s-bg) var(--wl-h))}
-.wl-on .sbs-rail,.wl-on .sbs-top{background-color:var(--s-rail)}
-.wl-on:not(.wl-past) .sbs-hrow{background:none}.wl-on .sbs-h,.wl-on .sbs-page>.sbs-tag:first-child{transition:color .15s}
-.wl-on[data-wl-ink="w"] .sbs-head .sbs-h,.wl-on[data-wl-ink="w"]:not(.wl-past) .sbs-hrow .sbs-h,.wl-on[data-wl-ink="w"] .sbs-page>.sbs-tag:first-child{color:#fff;text-shadow:0 2px 12px rgba(6,8,30,.55)}
-.wl-on[data-wl-ink="k"] .sbs-head .sbs-h,.wl-on[data-wl-ink="k"]:not(.wl-past) .sbs-hrow .sbs-h,.wl-on[data-wl-ink="k"] .sbs-page>.sbs-tag:first-child{color:#15171B}
+/* the page is clear while the world's quiet ground stands behind it (worlds4.css, "INSIDE THE APP"); Learn's title row takes a ground of its own once it scrolls over the road */
+.sbs-past .sbs-hrow{background:color-mix(in srgb,var(--s-bg) 92%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--s-bg) 92%,transparent);border-radius:10px}
 @media (min-width:900px){
   .sbs{display:grid;grid-template-columns:240px 1fr}
   .sbs.sbs-focus{display:block}
@@ -606,9 +596,7 @@ Object.assign(app, {
   simpleFind: (x) => { state.hq = ''; state.hqSel = -1; set({ sFind: x !== 'close' }); try{ window.scrollTo(0, 0); const i = document.querySelector('.sbs-fbox input'); if(i) i.focus(); }catch(e){} },
   /* a tap outside the box empties the search first (app3's own rule), so this one carries what was typed */
   simpleAll: (q) => { state.hq = String(q || ''); app.hqGo(); },
-  worldShow: () => { try{ if(window.SB_WLIVE) SB_WLIVE.show(); }catch(e){} },
-  /* a world put on is seen at once: the page goes back to its top, where it is */
-  simpleWorld: (id) => { if(isThemeUnlocked(id)){ app.pickTheme(id); try{ window.scrollTo({ top: 0, behavior: state.a11yMotion ? 'auto' : 'smooth' }); }catch(e){} } else app.openShop('worlds'); },
+  simpleWorld: (id) => { if(isThemeUnlocked(id)) app.pickTheme(id); else app.openShop('worlds'); },
 });
 /* what the swipe cards and the Coach pill draw with (app3-swipe.js, app3-simcoach.js; their groups carry this file) */
 window.SB_SIMPLE = { ic: sbsIc, btn: sbsBtn, go: sbsGo, week: sbsWeek, road: sbsRoad, home: viewSimple, skin: (id, look) => { sbsCss(); return sbsWorld(id, look); } };   /* skin: what app3's sheets wear (skinAttrs) */

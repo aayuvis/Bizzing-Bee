@@ -26,7 +26,7 @@ const ok = (b, msg) => { console.log((b ? '  OK   ' : '  FAIL ') + msg); if (!b)
     state.children = [{ name: 'T', avatar: 'bee', coins: 0, pow: {}, age: 10, lists: { default: { xp: 10 } }, activeList: 'default',
       missed: [], unlockedThemes: [], unlockedConcepts: {}, unlockedLists: {}, questPath: 'journey',
       trail: { lap: 1, done: {}, chk: {}, seen: {}, elap: 1, edone: {}, echk: {} } }];
-    state.activeIdx = 0; state.screen = 'landing';   // the front page and setup: inside the app the world is worlds-live.js (tests/worlds-live.cjs)
+    state.activeIdx = 0; state.screen = 'landing';   // the front page and setup: in the app a world has fewer pieces (tests/worlds-boxes.cjs)
     const out = {};
     for (const w of ['godly', 'race', 'dino', 'anime', 'science', 'spellbound', 'aurora', 'avatar']) {
       state.theme = w; SB_W4_SYNC(); await W(120);

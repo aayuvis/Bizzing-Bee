@@ -171,15 +171,16 @@
   window.SB_W4_SOUND=function(id){
     try{
       if(typeof state!=='undefined' && state.sound===false) return;
-      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-      window._sbAC=window._sbAC||new AC(); var ac=window._sbAC; if(ac.state==='suspended') ac.resume();
+      /* the app's ONE engine and its volume (app2): an engine of its own, opened after the tap was over, stays silent on an iPhone */
+      var ac=audioCtx(), lv=window.SB_VOL?SB_VOL.fx():1; if(!ac||!(lv>0)) return;
+      var out=ac.createGain(); out.gain.value=Math.min(1.5,lv); out.connect(ac.destination);
       var t=ac.currentTime;
       var tone=function(f,at,dur,type,vol,slideTo){ var o=ac.createOscillator(), g=ac.createGain();
         o.type=type||'sine'; o.frequency.setValueAtTime(f,t+at);
         if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+at+dur);
         g.gain.setValueAtTime(0.0001,t+at); g.gain.exponentialRampToValueAtTime(vol||0.14,t+at+0.02);
         g.gain.exponentialRampToValueAtTime(0.0001,t+at+dur);
-        o.connect(g); g.connect(ac.destination); o.start(t+at); o.stop(t+at+dur+0.05); };
+        o.connect(g); g.connect(out); o.start(t+at); o.stop(t+at+dur+0.05); };
       if(id==='serpent'){                       // hisssss — band-passed noise, fading away
         var len=Math.floor(ac.sampleRate*0.9), buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
         for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.4); }
@@ -187,7 +188,7 @@
         var bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(5200,t); bp.Q.value=1.1;
         bp.frequency.exponentialRampToValueAtTime(2600,t+0.9);
         var g2=ac.createGain(); g2.gain.setValueAtTime(0.16,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
-        src.connect(bp); bp.connect(g2); g2.connect(ac.destination); src.start(t); src.stop(t+0.95);
+        src.connect(bp); bp.connect(g2); g2.connect(out); src.start(t); src.stop(t+0.95);
       }
       else if(id==='race'){                     // three lights then a rev
         tone(700,0,0.10,'square',0.10); tone(700,0.22,0.10,'square',0.10); tone(1050,0.44,0.14,'square',0.12);
@@ -275,7 +276,9 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
   var CUR=null, layer=null;
   function el(cls,style,html){ var d=document.createElement('div'); d.className=cls||'';
     if(style) d.style.cssText=style; if(html!=null) d.innerHTML=html; return d; }
-  function rnd(a,b){ return a+Math.random()*(b-a); }
+  /* its own dice, thrown the same way every time: Math.random belongs to the questions */
+  var sd=7; function dice(){ sd=(sd*16807)%2147483647; return sd/2147483647; }
+  function rnd(a,b){ return a+dice()*(b-a); }
 
   var SNAKE='<svg viewBox="0 0 200 60" width="100%" height="100%"><path d="M0 40 q25 -22 50 0 q25 22 50 0 q25 -22 50 0 q25 22 50 0" fill="none" stroke="#2E7D52" stroke-width="13" stroke-linecap="round"/><path d="M0 40 q25 -22 50 0 q25 22 50 0 q25 -22 50 0 q25 22 50 0" fill="none" stroke="#8FD9A8" stroke-width="3" stroke-linecap="round" opacity=".45"/><ellipse cx="196" cy="40" rx="13" ry="10" fill="#3FA86A"/><circle cx="193" cy="37" r="2.2" fill="#FFE07A"/><circle cx="199" cy="37" r="2.2" fill="#FFE07A"/><path d="M196 49 l0 6 l-4 3 M196 55 l4 3" stroke="#E0453A" stroke-width="1.6" fill="none"/></svg>';
   var BUG='<svg viewBox="0 0 30 30" width="100%" height="100%"><ellipse cx="15" cy="17" rx="8" ry="9" fill="#2E7D52"/><circle cx="15" cy="8" r="4.5" fill="#3FA86A"/><path d="M7 12 l-6 -4 M23 12 l6 -4 M6 18 h-6 M24 18 h6 M8 24 l-5 5 M22 24 l5 5" stroke="#1E5B39" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="7" r="1.2" fill="#FFE07A"/><circle cx="17" cy="7" r="1.2" fill="#FFE07A"/></svg>';
@@ -549,15 +552,37 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
         +'<path d="M-14 0 l-9 -6 q3 6 0 12z" fill="#F5F2E8"/><circle cx="4" cy="0" r="4.2" fill="#E88A5C"/><circle cx="12" cy="-3" r="1.3" fill="#26404E"/></g>'
         +'<g transform="translate(50 88)"><path d="M0 -8 q9 4 9 12 q0 9 -9 13 q-9 -4 -9 -13 q0 -8 9 -12z" fill="#26404E" transform="rotate(-90)"/>'
         +'<path d="M14 0 l9 -6 q-3 6 0 12z" fill="#26404E"/><circle cx="-4" cy="0" r="4.2" fill="#F5F2E8"/><circle cx="-12" cy="3" r="1.3" fill="#F5F2E8"/></g></svg>';
-  /* the earlier worlds' own drawings, shared: the opening screen, the front page's backdrop (build, below) and the live stage at the
-     top of the five tabs (worlds-live.js) all draw from this one drawer */
+  /* the earlier worlds' own drawings, shared: the opening screen, the backdrop behind the page (build, below) and the faint picture
+     in a box (boxArt) all draw from this one drawer */
   window.SB_W4_ART = { BRACHIO: BRACHIO, RAPTOR: RAPTOR, PTERO: PTERO, TREE: TREE, FERN: FERN, BEE: BEE_S, CAR: carSVG, STAND: STAND, RFLAG: RFLAG,
     GANTRY: GANTRY, SWIRL: VG_SWIRL, MOON: VG_MOON, HILLS: VG_HILLS, CYPRESS: VG_CYPRESS, PLANET: PLANET2, PETAL: PETAL, TORII: TORII, FUJI: FUJI, BOUGH: BOUGH,
     LANTERN: LANTERN, PAGODA: PAGODA, BIRD: BIRD, CRANE: CRANE2, BEAKER: BEAKER, POUR: POUR, REACT: REACT, FLASK: FLASK, TESLA: TESLA, BENZ: BENZ, STEAM: STEAM,
     MICRO: MICRO, HELIX: HELIX, ATOM: ATOM, MED: MED, AIR: G_AIR, WATER: G_WATER, EARTH: G_EARTH, FIRE: G_FIRE, ISLE: ISLE, GUST: GUST, LEAF: LEAF_E, FLAME: FLAME_E,
     DROP: DROP_E, KOI: KOI, TEMPLE: TEMPLE, BENDW: BENDW, BENDF: BENDF, COLUMN: COLUMN, LAUREL: LAUREL, CLOUD: CLOUD };
-  function build(world){
-    layer=el('w4-bg');
+  /* THE BOXES (30 Dec 2026). Owner: a world "should be part of the display as design of boxes as non intrusive backgrounds similar to the archived
+     app version". So every box carries a faint picture at its right end, put together here from the same drawings as the backdrop (never a second
+     drawing of the same dinosaur), and worlds4.css, "THE BOXES", gives it the world's shape, edge and mark. [drawing, x, y, width, height, turned?]
+     on a 320 x 120 board; the page fades it out toward the words. Guard: tests/worlds-boxes.cjs. */
+  var CELL='<svg viewBox="0 0 48 42" width="100%" height="100%"><path d="M12 1h24l11 20-11 20H12L1 21z" fill="#F5B01A" fill-opacity=".55" stroke="#D98E04" stroke-width="2.4"/></svg>';
+  function disc(c){ return '<svg viewBox="0 0 10 10" width="100%" height="100%"><circle cx="5" cy="5" r="5" fill="'+c+'"/></svg>'; }
+  function star(c){ return '<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="'+c+'"/></svg>'; }
+  var ROAD='<svg viewBox="0 0 280 32" width="100%" height="100%"><path d="M0 0h280v32H0z" fill="#5C6884"/><path d="M0 3h280" stroke="#E0503C" stroke-width="6" stroke-dasharray="16 16"/><path d="M4 19h280" stroke="#fff" stroke-width="3" stroke-dasharray="22 18"/></svg>';
+  var BOXES={
+    spellbound:function(){ var o=[]; [[270,-8],[234,13],[270,34],[198,34],[234,55],[162,55],[270,76],[198,76],[234,97],[126,76],[90,97],[162,97]].forEach(function(q){ o.push([CELL,q[0],q[1],46,40]); }); return o.concat([[BEE_S,176,6,46,34]]); },
+    aurora:function(){ return [[VG_SWIRL,96,26,190,95],[PLANET2('#7D8CF0','#A9B4F7','#7D8CF0',null),236,4,84,62],[PLANET2('#E0885A','#F0B48A','#E0885A',null),150,2,34,25],[star('#F0C94A'),206,10,16,16],[star('#F0C94A'),120,20,10,10],[star('#F0C94A'),288,74,12,12]]; },
+    anime:function(){ return [[disc('#EE8FA4'),196,10,74,74],[FUJI,120,30,190,100],[BOUGH,190,-6,136,68],[PETAL,150,24,13,13],[PETAL,176,58,10,10],[PETAL,118,70,9,9]]; },
+    science:function(){ return [[ATOM,232,2,84,84],[MOLECULE,150,34,76,76],[FLASK,258,60,52,61],[BEAKER('#B14FC4',30),206,72,38,47],[BENZ,110,12,34,34]]; },
+    avatar:function(){ return [[MED('#6FBFCB',G_AIR),256,2,56,56],[MED('#3FA9D8',G_WATER),194,20,56,56],[MED('#5FB87A',G_EARTH),256,64,56,56],[MED('#F3A13C',G_FIRE),132,58,56,56],[GUST,150,8,44,25]]; },
+    godly:function(){ return [[CLOUD,150,78,170,51],[COLUMN,268,-10,28,140],[COLUMN,226,10,24,120],[COLUMN,188,28,20,100],[CLOUD,70,92,120,36],[LAUREL,140,36,34,34]]; },
+    race:function(){ return [[ROAD,40,88,280,32],[RFLAG,250,2,60,52],[carSVG('#2456D6',7),178,54,128,49],[carSVG('#E0503C',3),92,66,78,30]]; },
+    dino:function(){ return [[TREE(240),276,0,45,120],[BRACHIO,120,6,160,112,1],[PTERO,96,4,64,32],[FERN,268,56,50,66],[FERN,84,78,34,45,1]]; }
+  };
+  function boxArt(w){ var f=BOXES[w]; if(!f) return 'none';
+    return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120">'+f().map(function(q){
+      var v=q[0].replace('width="100%" height="100%"','x="0" y="0" width="'+q[3]+'" height="'+q[4]+'"');
+      return '<g transform="translate('+(q[5]?q[1]+q[3]:q[1])+' '+q[2]+')'+(q[5]?' scale(-1 1)':'')+'">'+v+'</g>'; }).join('')+'</svg>').replace(/'/g,'%27')+'")'; }
+  function build(world,app){
+    sd=7; layer=el('w4-bg'+(app?' w4-app':''));
     if(world==='godly'){
       layer.appendChild(el('w4-godrays'));
       layer.appendChild(el('w4-glow'));
@@ -593,15 +618,15 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
       layer.appendChild(el('w4-rflag','left:2vw;bottom:24vh;width:58px;aspect-ratio:70/60', RFLAG));
       layer.appendChild(el('w4-rflag','right:2vw;bottom:26vh;width:48px;aspect-ratio:70/60;animation-delay:-1.1s;transform:scaleX(-1)', RFLAG));
       var cols=['#3B6FE0','#FFC83D','#2456D6','#2FA35C'];
-      for(var ci=0;ci<4;ci++) layer.appendChild(el('w4-car','bottom:'+rnd(3,20).toFixed(1)+'vh;width:'+rnd(90,180).toFixed(0)+'px;animation-duration:'+rnd(4.5,9).toFixed(1)+'s;animation-delay:-'+rnd(0,8).toFixed(1)+'s;opacity:'+rnd(.4,.72).toFixed(2), carSVG(cols[ci%cols.length])));
-      for(var li=0;li<10;li++) layer.appendChild(el('w4-line','top:'+rnd(6,92).toFixed(1)+'vh;width:'+rnd(60,190).toFixed(0)+'px;animation-duration:'+rnd(1.1,2.6).toFixed(2)+'s;animation-delay:-'+rnd(0,2).toFixed(2)+'s'));
+      for(var ci=0;ci<(app?2:4);ci++) layer.appendChild(el('w4-car','bottom:'+rnd(3,20).toFixed(1)+'vh;width:'+rnd(90,180).toFixed(0)+'px;animation-duration:'+rnd(4.5,9).toFixed(1)+'s;animation-delay:-'+rnd(0,8).toFixed(1)+'s;opacity:'+rnd(.4,.72).toFixed(2), carSVG(cols[ci%cols.length])));
+      for(var li=0;li<(app?0:10);li++) layer.appendChild(el('w4-line','top:'+rnd(6,92).toFixed(1)+'vh;width:'+rnd(60,190).toFixed(0)+'px;animation-duration:'+rnd(1.1,2.6).toFixed(2)+'s;animation-delay:-'+rnd(0,2).toFixed(2)+'s'));
       /* Aug-31 strengthening: the start gantry and its light tree, kerb stripes
          at both walls, two more cars in the far lane, heat shimmer off the track */
-      layer.appendChild(el('w4-gantry','', GANTRY));
+      if(!app) layer.appendChild(el('w4-gantry','', GANTRY));
       layer.appendChild(el('w4-kerb','left:0'));
       layer.appendChild(el('w4-kerb','right:0;transform:scaleX(-1)'));
-      for(var c2=0;c2<2;c2++) layer.appendChild(el('w4-car','bottom:'+rnd(24,34).toFixed(1)+'vh;width:'+rnd(56,80).toFixed(0)+'px;animation-duration:'+rnd(3.4,5).toFixed(1)+'s;animation-delay:-'+rnd(0,4).toFixed(1)+'s;opacity:.35', carSVG(c2?'#E0453A':'#2FD08C')));
-      layer.appendChild(el('w4-shimmer',''));
+      for(var c2=0;c2<(app?1:2);c2++) layer.appendChild(el('w4-car w4-carf','bottom:'+rnd(24,34).toFixed(1)+'vh;width:'+rnd(56,80).toFixed(0)+'px;animation-duration:'+rnd(3.4,5).toFixed(1)+'s;animation-delay:-'+rnd(0,4).toFixed(1)+'s;opacity:.35', carSVG(c2?'#E0453A':'#2FD08C')));
+      if(!app) layer.appendChild(el('w4-shimmer',''));
     } else if(world==='dino'){
       layer.appendChild(el('w4-haze'));
       // a treeline of tall conifers, back row hazier than the front
@@ -669,11 +694,11 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
         /* The band itself is STARS: hundreds of grains, gaussian-clustered about the axis so
            the middle is dense and the edges thin out — a river of stars, not a ribbon. */
         var TINT=['#FFF6E0','#FFFFFF','#DFE9F8','#FFEFC2'];
-        for(var md=0;md<250;md++){ var t=Math.random();
-          var off=((Math.random()+Math.random()+Math.random())-1.5)*9;   // ~gaussian, vmin
-          var sz=(Math.random()<.82)?rnd(1,2.2):rnd(2.2,3.6);
+        for(var md=0;md<(app?60:250);md++){ var t=dice();
+          var off=((dice()+dice()+dice())-1.5)*9;   // ~gaussian, vmin
+          var sz=(dice()<.82)?rnd(1,2.2):rnd(2.2,3.6);
           layer.appendChild(el('w4o-mwstar','left:calc('+(t*100).toFixed(1)+'vw + '+off.toFixed(1)+'vmin);top:calc('+(100-t*100).toFixed(1)+'vh + '+off.toFixed(1)+'vmin);width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;background:'+TINT[md%4]+';opacity:'+rnd(.35,.85).toFixed(2)+';animation-duration:'+rnd(1.8,5.2).toFixed(1)+'s;animation-delay:-'+rnd(0,4).toFixed(1)+'s')); }
-        for(var mb=0;mb<12;mb++){ var tb=Math.random(), ob=((Math.random()+Math.random())-1)*7;
+        for(var mb=0;mb<12;mb++){ var tb=dice(), ob=((dice()+dice())-1)*7;
           layer.appendChild(el('w4o-mwstar w4o-mwbright','left:calc('+(tb*100).toFixed(1)+'vw + '+ob.toFixed(1)+'vmin);top:calc('+(100-tb*100).toFixed(1)+'vh + '+ob.toFixed(1)+'vmin);width:'+rnd(3.4,5).toFixed(1)+'px;height:'+rnd(3.4,5).toFixed(1)+'px;animation-duration:'+rnd(2.2,4.4).toFixed(1)+'s;animation-delay:-'+rnd(0,4).toFixed(1)+'s')); }
       })();
       layer.appendChild(el('w4o-vg w4o-vgswirl','left:4vw;top:7vh;width:min(52vw,620px);aspect-ratio:2/1', VG_SWIRL));
@@ -682,7 +707,7 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
       layer.appendChild(el('w4o-vghills','', VG_HILLS));
       for(var st=0;st<13;st++){ var sz=rnd(8,22);
         layer.appendChild(el('w4o-vgstar','left:'+rnd(3,94).toFixed(1)+'vw;top:'+rnd(3,60).toFixed(1)+'vh;width:'+sz.toFixed(0)+'px;height:'+sz.toFixed(0)+'px;animation-duration:'+rnd(2.4,5.5).toFixed(1)+'s;animation-delay:-'+rnd(0,4).toFixed(1)+'s')); }
-      layer.appendChild(el('w4o-shoot','right:26vw;top:14vh;animation-delay:-6s'));
+      if(!app) layer.appendChild(el('w4o-shoot','right:26vw;top:14vh;animation-delay:-6s'));
       // a whole solar neighbourhood, drifting at different depths and speeds
       [[PLANET2('#7D8CF0','#A9B4F7','#A9B4F7',null),'16vh',110,'90s','.7','0s'],
        [PLANET2('#E0885A','#F0B48A','#F6DC8A',null),'8vh',72,'130s','.55','-40s'],
@@ -837,17 +862,19 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
       var w=(typeof state!=='undefined' && state && state.theme)||null;
       var SCENED=window.SB_W4.ids.concat(['spellbound','marquee','aurora','anime','science','origami','pixel','avatar']);
       var mine=SCENED.indexOf(w)>=0;
-      if(!mine){ if(layer){ layer.remove(); layer=null; } document.documentElement.classList.remove('w4-on'); raceStop(); CUR=null; return; }
-      /* INSIDE THE APP THE WORLD IS worlds-live.js (29 Dec 2026). The five-tab page is opaque, so this layer went on running where nobody
-         could see it. It is drawn for the front page and setup, whose grounds are clear; its countdown and its sound go with it. */
-      if(state.screen==='app'){ if(layer){ layer.remove(); layer=null; } raceStop(); CUR=null; document.documentElement.classList.add('w4-on'); return; }
-      if(w===CUR) return;
+      var R=document.documentElement;
+      if(!mine){ if(layer){ layer.remove(); layer=null; } R.classList.remove('w4-on','w4-in'); raceStop(); CUR=null; return; }
+      /* INSIDE THE APP it is a quiet ground behind the boxes: fewer things on it, slower, no countdown (worlds4.css, "INSIDE THE APP").
+         It is drawn again when the window's width changes: a phone turned on its side has other margins. */
+      var app=state.screen==='app', key=w+(app?'|app|'+Math.round(innerWidth/160):'');
+      if(key===CUR) return;
       raceStop();
-      var first=(CUR!==w);
+      var was=CUR&&CUR.split('|')[0];
       if(layer){ layer.remove(); layer=null; }
-      CUR=w; build(w); document.documentElement.classList.add('w4-on');
-      if(first){ try{ if(window.SB_W4_SOUND && w!=='race') SB_W4_SOUND(w); }catch(e){}
-        if(w==='race') raceCountdown(); }
+      CUR=key; build(w,app); R.style.setProperty('--bx-art',boxArt(w)); R.classList.add('w4-on'); R.classList.toggle('w4-in',app);
+      /* its sound: on the front page as before, and in the app when a child puts another world on, never for opening the app */
+      if(was!==w&&(!app||was)){ try{ if(window.SB_W4_SOUND && (w!=='race'||app)) SB_W4_SOUND(w); }catch(e){} }
+      if(w==='race'&&!app) raceCountdown();
     }catch(e){}
   }
   /* The lair cycles its three serpents across the cards. Cards are re-created on every

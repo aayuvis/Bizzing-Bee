@@ -5,7 +5,9 @@
    My page, the Parent zone, the Shop's four tabs, Medals, the Hive Post, Settings (a child's and a grown-up's), Help, the
    Teacher's Corner, add child, and the sheets those open (the wallet, the PIN, the plans, sign in, the backup, the avatar
    card) are opened at 390 (light) and 1280 (dusk) and measured, not read off the stylesheet:
-     FLAT       no card, row, tile, tab or button has a border, a shadow or the old hexagon sticker (::before / ::after).
+     FLAT       no row, tile, tab or button has a border, a shadow or the old hexagon sticker (::before / ::after). A CARD has one edge, its world's
+                (--bx-e), no shadow outside it, and its world's mark only UNDER its words (z-index below 0): since 30 Dec 2026 a world is the
+                design of the boxes (owner: "they should be part of the display as design of boxes"; tests/worlds-boxes.cjs).
                 A rule BETWEEN two rows (one side only) is allowed, and so is the ring round the one that is chosen.
      TYPE       every visible word is in the page's own face — no Fraunces, no mono — and is 14px or larger as drawn;
                 the page's title is 900 and at least 32px, at the content's left edge.
@@ -70,11 +72,12 @@ const MEASURE = (sel) => {
   const nm = (e) => (e.className && e.className.baseVal === undefined ? '.' + String(e.className).trim().split(/\s+/)[0] : e.tagName.toLowerCase()) + ' "' + (e.innerText || '').trim().slice(0, 18).replace(/\s+/g, ' ') + '"';
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'], out = { border: [], shadow: [], sticker: [], face: [], small: [], go: [], tabs: [], rare: [] };
   const box_ = [...box.querySelectorAll('*')].filter((e) => !e.closest('svg') && !e.matches('.bz-frame,.bz-plate') && shown(e));   /* a frame and a name plate are the goods: a child buys their edge */
-  for (const e of box_) { const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+  const CARD = '.sb-card,.sbs-block,.sbs-stat,.sbs-tile,.bz-mecard,.bz-wcard,.bz-fcard,.bz-av,.won,.hp-card,.tc-card', edge = (() => { const s = document.createElement('i'); s.style.cssText = 'color:var(--bx-e)'; box.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; })();
+  for (const e of box_) { const cs = getComputedStyle(e), r = e.getBoundingClientRect(), card = e.matches(CARD), mine = card && SIDES.every((s) => cs['border' + s + 'Color'] === edge && parseFloat(cs['border' + s + 'Width']) <= 2);
     const drawn = SIDES.filter((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none' && !/rgba\(.*, 0\)$|transparent/.test(cs['border' + s + 'Color']));
-    if (drawn.length > 1 && r.height > 30 && !e.matches('td,th')) out.border.push(nm(e));                  /* a printed table keeps its lines */
-    if (/(^|\s)(?!0px 0px 0px 0px)\d/.test(cs.boxShadow) && cs.boxShadow !== 'none' && r.height > 30 && !/^(rgb|color)[^)]*\) 0px 0px 0px \d+px( inset)?$/.test(cs.boxShadow)) out.shadow.push(nm(e));
-    if (e.matches('.sb-card,.sbs-block,.bz-av,.hp-card,.hp-row,.tc-card')) for (const p of ['::before', '::after']) { const q = getComputedStyle(e, p); if (q.content !== 'none' && q.content !== 'normal' && q.display !== 'none') out.sticker.push(nm(e) + p); }
+    if (drawn.length > 1 && r.height > 30 && !mine && !e.matches('td,th')) out.border.push(nm(e));                  /* a printed table keeps its lines */
+    if (/(^|\s)(?!0px 0px 0px 0px)\d/.test(cs.boxShadow) && cs.boxShadow !== 'none' && r.height > 30 && !(card && cs.boxShadow.split(/,(?![^(]*\))/).every((x) => /inset/.test(x))) && !/^(rgb|color)[^)]*\) 0px 0px 0px \d+px( inset)?$/.test(cs.boxShadow)) out.shadow.push(nm(e));
+    if (e.matches('.sb-card,.sbs-block,.bz-av,.hp-card,.hp-row,.tc-card')) for (const p of ['::before', '::after']) { const q = getComputedStyle(e, p); if (q.content !== 'none' && q.content !== 'normal' && q.display !== 'none' && !(+q.zIndex < 0 && cs.isolation === 'isolate')) out.sticker.push(nm(e) + p); }
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()); if (!own && !e.matches('input,select')) continue;
     const size = parseFloat(cs.fontSize) * Z(e); if (size < 13.95) out.small.push(nm(e) + ' ' + size.toFixed(1));
     if (/fraunces|georgia|^serif|mono|courier|fredoka|bungee|baloo/i.test(cs.fontFamily.split(',')[0])) out.face.push(nm(e) + ' ' + cs.fontFamily.split(',')[0]); }

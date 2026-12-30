@@ -3251,7 +3251,7 @@ const SCR_ACTS = {
   scrTools: 'vtExport vtTab vtBad vtPlay vtOk evoExport evoSelect evoClearTile evoNote evoRate',
   scrTeach: 'teachBack tcKid tcSrc tcLv tcTheme tcSize tcNew tcDrop tcDue tcAssignWords tcStop tcAssignStops tcFam tcCh tcAssignChs tcRemove tcPrint tcPrintGo tcPrintBack',
   scrHw: 'hwTab hwConcept hwStop hwStudy hwDeckTog hwSpell hwType hwCheck hwNext hwHear hwSlow hwSent hwLeave',
-  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld worldShow',
+  scrSimple: 'simpleTab simpleSwipe simpleBack simpleRegion simpleStop simpleGo simpleRev simpleRevise simpleCheck simpleFind simpleAll simpleWorld',
   scrSwipe: 'openSwipe swNext swPick swHear swMore',
   scrSimCoach: 'scTrap scTip',
   scrWalk: 'wkNext wkPut wkPick wkPeek wkCheck wkLater wkSkip wkLes wkWords wkHear wkSlow wkSent wkType wkAgain wkNextStop wkRoad wkMore',
@@ -4208,8 +4208,8 @@ const WORLD_ABOUT={
   dino:'A lost valley of ferns and giants, mist still on the ground.',
 };
 /* THE WORLDS ARE PAINTED (road to 4.5, P3.3 / P3.23 — "Shop worlds gradients", "world tiles are flat gradients with
-   dots"): every world's tile is a picture of the world itself, its living scene with its own cast (tools/world-tiles.cjs,
-   from worlds-live.js), in app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
+   dots"): every world's tile is a picture of the world itself, its living scene with its own cast (photographed on 29 Dec 2026
+   from the moving scene of that build, commit 3d14ef19f), in app-art/wt/<id>.webp at 480x240 — the size it is drawn. The Shop's
    Worlds tab, the Collection's world cards, Settings → Look and onboarding's world step all draw it; the world's gradient
    stays under it as the bed, its drawn motif and dot layer step aside (the painting is the place), and a locked world
    keeps each surface's own greying over a painting that still shows its place — never a flat block. Guard:

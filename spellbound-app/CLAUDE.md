@@ -40,22 +40,30 @@ handlers. App lives in this folder; open `index.html` to run.
   (`SAGA_ART`/`WORLD_ART`/`SB_AVATAR`); hand-drawn canvas is fine when richly shaded.
 - **Never** put a real model identifier in commits, PRs, code, or any pushed artifact.
 
-## The worlds move again, in their own art; the music is heard (29 Dec 2026, stamp 20261229a) — READ FIRST
-Owner: "the backgrounds were awesome earlier and now they dont do anything … no cars racing no dinosaurs … we need to update what the themes do", "we had done beautiful art in the previous worlds …
-please use that … from the archive", and "music is not working too and switching music on and off button as well". The five-tab page is opaque: `.w4-bg` ran behind it, unseen.
-- **`worlds-live.js` (`SB_WLIVE`, lazy, kicked by `sbsGap()`) is the world inside the app**: one layer `#wl` BESIDE #root (a redraw never restarts it), as tall as the title and the open ground under it
-  (`.wl-gap`), on the five tabs only. `.w4-bg` and the countdown now show on the front page and in setup only; `SB_LIVE` is the screen-reader's announcer, not this.
-- **The art is one drawer, `SB_W4_ART` (worlds4.js)**: the opening, the front page and the stage draw the same brachiosaurus, cars, swirl, Fuji, flask, seals, columns. A new piece goes in the drawer, never inline.
-  The painted honeybee is `app-art/hive-bee.webp` here (the .svg only wraps the same picture, and Safari can show such a wrapper blank).
-- **A drawing faces right.** `P.cross({left:1})` sends it left and turns it round (`turned()`); the bee faces left, so it says `back`/`bee`. The first cut ran every raptor and comet backwards.
-- **What a world does**: it moves; a tap, a finger or Enter sets it off (lights out, the pack, the star shower) with its own stinger; 10, 25 and 50 right answers in a day each bring something new, said once by name.
-  A count of what is done, never what is left. A world put on performs.
-- **Sizes come from the ground (`P.u`), never vw/vh; chances from its own generator, never Math.random** (the questions own that one). Flyers and steam keep under the title on its side; `.wl-scrim` stands above the scene
-  there, which is what holds the greeting at 13:1 where the bare scene gives 5.8:1.
-- **A world's tile is a photograph of its stage**: rerun `tools/world-tiles.cjs` when a stage or the drawer changes.
+## A world is the page's quiet ground and the design of its boxes (30 Dec 2026, stamp 20261230a) — READ FIRST
+Owner, on the moving scene that stood at the top of every tab for one review build: "Don't like theme animations and top banners as they take important real estate. They should be part of the display as
+design of boxes as non intrusive backgrounds similar to the archived app version". Before it: "the backgrounds were awesome earlier and now they dont do anything", "please use that … from the archive".
+- **A WORLD TAKES NO ROOM OF ITS OWN.** No banner, no strip, no scene in the page's flow: the first box stands right under the title. The scene (`worlds-live.js`, `.wl-gap`, the day's additions at 10 / 25 / 50, the tap that
+  set it off) is gone; its code is commit `3d14ef19f`.
+- **The ground** (worlds4.js `build(world, app)`, worlds4.css "INSIDE THE APP"): the archive's own backdrop, behind #root, on the five tabs and the pages under Me (`html.w4-in`). In the app it has fewer pieces, slower (a car takes 26 s),
+  no countdown, no lights, no shooting star. A drill, a game or a lesson has its own plain page (`.sbs-own` on the frame), and Settings, which lies over a page, keeps its own ground.
+- **What keeps words readable is a sheet, not luck**: the page is 48% its own colour over the ground, and a pool of 92% stands behind the title and the greeting (on `.sbs-main`; under Me on `.sbs` itself, because a
+  centred column cut the pool with a line down a wide screen). It scrolls with them.
+- **The boxes** (worlds4.css "THE BOXES"): one edge (`--bx-e`), one corner shape (`--bx-r`), one small mark astride the edge (`--bx-m`, `::after`) and one faint picture (`--bx-art`, `::before`), all at z-index -1 in a box that is
+  its own stacking context. The picture is put together by `boxArt` from **the one drawer, `SB_W4_ART`**: never a second drawing of the same dinosaur. Not on `.sbs-stat`, on Help's rows, or on a card of small print on a phone. A new world owes a
+  `BOXES` row and the three variables. Nothing in a box moves.
+- **Under Reduce motion the ground stands still and stays** (`data-motion="off"` and the device's own setting); high contrast takes the pictures out.
+- **Lessons.** `:has()` inside `:has()` is not CSS: the whole rule is dropped, silently. So is `min()` in a gradient's size. A thing that may pass behind words is tested at its WORST moment (stopped right behind them), never at twelve fixed ones:
+  those had passed with the pool not drawn at all. And a test that still passes with the part taken out has told you the part is not there.
+- The archive's `.sb-card` rules (spinning wheels, hopping plates) still dress the few pages with old cards; they are reset inside `.mep`, or they turn a box's picture round.
+- **A world's sound** (`SB_W4_SOUND`) plays when a child puts another world on, on the app's ONE engine (`audioCtx()`) and at its volume: an engine opened after the tap is silent on an iPhone.
+- A world's tile (`app-art/wt/`) is a photograph taken from that scene on 29 Dec; the tool that took it left with it.
+- Guard: **`tests/worlds-boxes.cjs`** (its header lists thirteen breaks), `world-decor`, `me-look`, `simple-worlds`.
+
+## The music is heard, and what the evening of three reds taught (29 Dec 2026) — READ FIRST
+Owner: "music is not working too and switching music on and off button as well".
 - **Music had three faults.** (1) Focus was saved on the device when the app closed on the map, and nothing in this layout could clear it: `SB_W4_FOCUS` lives in memory now, and the music does not ask it. (2) It played 22 dB under
   the voice: `BASE` 1.05, a `vol` per loop, no bass under 65 Hz. (3) Safari opens sound only inside a tap: `wake()` opens the app's ONE engine (`audioCtx()`, app2) on touchend, click and keydown. The switch also lifts a mute or an empty volume.
-- **The worlds' sounds share ONE kept `Audio`** (`play()`, worlds-live.js): a world just put on shows itself 0.9 s after the tap, when an iPhone refuses a new player. `tests/voice-play.cjs` names the exact line.
 - **A zoomed map's height is read back only once it was put back** (`_camOk`, the scroll listener in trail.js). A redraw restores the camera in two timers; a frame between them made the listener keep the new
   board's 0, and the stop just picked stood under the window (atlas-layout failed one run in many: the fault was the app's, not the test's). Its new check puts a frame between every timer on purpose.
 - **`lazyNeed(file, render)`, with `render` itself and never `() => render()`**: app3 turns it into `landed`, a redraw that keeps the keyboard's place and waits for a finger that is down. The plain one dropped the
@@ -66,10 +74,10 @@ please use that … from the archive", and "music is not working too and switchi
 - **A stopped full run owes the tests it never reached.** The PIN fix changed `render()`, and three full runs then stopped before `no-default-login`, which opened Settings over the front page (no door does) and
   failed two hours later. After a red: fix it, run every test the run had not reached (three at a time, ~20 min), and only then start the full run again. That test types the PIN and reads Grown-ups open now.
 - **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
-  left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
-- Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).
+  left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338).
+- Guards: `tests/music.cjs` (its header lists the breaks), `tests/cold-shell.cjs` (the card).
 - **What a moving page does to a test**: Chromium draws every frame there, so a flick COASTS 0.46 s after the finger lifts, as on a phone; on the still page of before it never did here. A test that waits for a pause
-  asks when the last scroll was (scroll-steady: 22 files land in its pauses now, 2 with the old fixed sleep). A tab's own colour is the last colour of `.sbs`'s background: its top is clear.
+  asks when the last scroll was (scroll-steady: 22 files land in its pauses now, 2 with the old fixed sleep). A tab's own colour is `.sbs`'s background without its alpha (a thin sheet over the ground).
 - **The runner takes the node tests three at a time** (`tests/lib/run.cjs`; none reads a clock or writes outside a temp folder); browser tests stay one at a time. The full run had come within 3 minutes of the 2 hours a background job may last.
 
 ## The pages under Me wear the tabs' look (29 Dec 2026, stamp 20261229a) — READ FIRST
@@ -79,7 +87,7 @@ Owner: "all the pages within me have the old design and have not been updated wi
   world and dusk carry through.
 - Classes: `pg-*` shared (title, pills, sheet), `mp-*` My page, `pz-*` Parent zone and PIN, `bz-*` Settings, Shop, medals and wallet, `rc-*` report card, `tc-*` Teacher's Corner, `hp-*` Hive Post (circuit.js),
   `avc-*` / `avd-*` avatar card and deck, `sb-onb-*` / `sb-pl-*` add child and placement.
-- **The rules**: no border, shadow or hexagon on a card; no serif or mono; nothing under 14px; one `.sbs-go` a screen; a tab is a `.sbs-pill`, dark when chosen; rarity is a dot and a word; Settings has one X.
+- **The rules**: a card wears its world's edge and mark and nothing else (the section above): no outside shadow, no border on a row, tab or button; no serif or mono; nothing under 14px; one `.sbs-go` a screen; a tab is a `.sbs-pill`, dark when chosen; rarity is a dot and a word; Settings has one X.
   Frames and name plates are exempt: their edge is what a child buys.
 - **A sheet drawn by app3.js gets its world and look from `SB_SIMPLE.skin`** through `skinAttrs()`; never call `sbsCss` or `sbsWorld` from app3.js (app3-split). The Shop's coin pill is `SB_ME.coins`.
 - **A Settings action that reads no word record belongs in `WORDLESS`**, or its tap waits for the word files (the age range did).

@@ -1,8 +1,7 @@
 /* A WORLD'S DECORATION SITS BEHIND THE CONTENT, NEVER OVER A CARD OR A CONTROL — @check
 
    Two owner-reported faults from the 3 Oct screenshot sweep:
-   (29 Dec 2026: the backdrop is not drawn inside the app any more — the five-tab page is opaque and hid it; a world's scene is
-   worlds-live.js, on the open ground at the top of the tabs, and it is held to the same rule here and in tests/worlds-live.cjs.)
+   (30 Dec 2026: the backdrop is the quiet ground behind the tabs and the pages under Me again; tests/worlds-boxes.cjs holds it and the boxes there.)
    · Race Zone: the start countdown ("3 · 2 · 1 · GO!", 190px tall) and its five lights were
      position:fixed at z-index 70 — over #root (z-index 1) — so the giant digit crossed the
      Home cards on every visit and the lights sat on the coin pill in the top bar.
@@ -51,7 +50,7 @@ const SCAN = () => {
   });
   /* world layers that live outside #root (the backdrop, the countdown, the lights) */
   const rz = +getComputedStyle(document.getElementById('root')).zIndex || 0;
-  out.layers = [...document.body.children].filter(e => e.id !== 'root' && /(^|\s)(w4-|wl(\s|$))/.test(e.className || '')).map(e => {
+  out.layers = [...document.body.children].filter(e => e.id !== 'root' && /(^|\s)w4-/.test(e.className || '')).map(e => {
     const z = getComputedStyle(e).zIndex; return { cls: String(e.className).split(' ')[0], z, behind: getComputedStyle(e).position !== 'static' && z !== 'auto' && +z < rz }; });
   out.rootZ = rz;
   return out;
@@ -79,7 +78,7 @@ const SCAN = () => {
       r.layers.filter(l => !l.behind).forEach(l => layersBad.push(t + ' ' + mode + ': .' + l.cls + ' z-index ' + l.z + ' vs #root ' + r.rootZ));
       if (t === 'race' && mode === 'light') {
         const cd = r.layers.filter(l => l.cls === 'w4-countdown' || l.cls === 'w4-lights');
-        ok(!cd.length, W + 'px: Race Zone\'s old countdown does not play inside the app, where the opaque page hid it (its lights are on the stage now: tests/worlds-live.cjs) (' + JSON.stringify(cd) + ')');
+        ok(!cd.length, W + 'px: Race Zone\'s countdown and its lights do not play inside the app (' + JSON.stringify(cd) + ')');
       }
     }
     ok(cards > 30 && marks > 30, W + 'px: walked the Coach’s Desk in all eight worlds, light and dusk — ' + cards + ' cards, ' + marks + ' card marks');

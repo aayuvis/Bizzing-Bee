@@ -95,7 +95,6 @@ const ABOVE = [
   ['analogy.js', 'ART[id].img', 'the region map IS the Analogy Atlas screen'],
   ['trail.js', 'sb-vill-moth', 'the moth is drawn only when it appears, in view'],
   ['index.html', 'spl-art', 'the opening splash is the whole screen'],
-  ['worlds-live.js', 'hive-bee.webp', 'the bees flying in the scene at the top of the five tabs (the honey world)'],
   ['saga2.js', 'tb-glitch', 'a sprite inside a running game'],
   ['saga2.js', 'ss-sprite', 'a sprite inside a running game'],
   ['app3-simple.js', "app-art/feed/' + (fin", 'the pile of swipe cards is the first picture of the first screen (Bee Simple\'s Today); index.html preloads it'],
