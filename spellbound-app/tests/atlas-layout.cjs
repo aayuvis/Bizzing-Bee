@@ -30,6 +30,7 @@
       ::after hidden → the 44px check fails; the camera clamp measured against a doubly-zoomed width → the earned-edge
       check fails; the point under the fingers not kept → "stays put" fails (its tolerance was 3% and let that through
       — it is 0.5% now, the gesture holding to 0.0%).
+      A redraw keeps the window's place with a frame between its timers: the scroll listener without `_camOk` (trail.js, live until 29 Dec 2026) → every stop comes back at height 0.
    Run: NODE_PATH=/opt/node22/lib/node_modules node tests/atlas-layout.cjs */
 const { chromium } = require('playwright');
 const SRC = process.env.SRC || __dirname + '/..';
@@ -305,6 +306,17 @@ const atlas = (pg, mode, dev) => pg.evaluate(async ([mode, dev]) => {
           if (pr.left < L - 1 || pr.right > R + 1 || pr.top < wr.top - 1 || pr.bottom > wr.bottom + 1) out.push(a + ': ' + Math.round(pr.left) + '–' + Math.round(pr.right) + ' / ' + Math.round(pr.top) + '–' + Math.round(pr.bottom) + ' in ' + Math.round(L) + '–' + Math.round(R) + ' / ' + Math.round(wr.top) + '–' + Math.round(wr.bottom)); }
         return { out, z: (document.querySelector('.act-zoom-n') || {}).textContent }; });
       ok(!pop.out.length, `390px zoomed (${pop.z}): the stop card stays inside the window for the first, middle and last stops${pop.out.length ? ' — ' + pop.out.join(' | ') : ''}`);
+      /* a redraw keeps a zoomed window's place though the phone draws a frame between the redraw's own timers (29 Dec 2026: the check above failed one run in many,
+         and it was the map: the height came back as 0, so the stop just picked stood below the window). Each timer here waits two frames for the one before it. */
+      const kept = await pg.evaluate(async () => { const W = n => new Promise(r => setTimeout(r, n)), out = []; let n = 0;
+        const slow = fn => { const T = window.setTimeout, q = []; window.setTimeout = (f, ms, ...r) => (ms ? T.call(window, f, ms, ...r) : (q.push(f), 0)); try { fn(); } finally { window.setTimeout = T; }
+          return new Promise(done => { const next = () => { const f = q.shift(); if (!f) return done(); n++; try { f(); } catch (e) {} requestAnimationFrame(() => requestAnimationFrame(next)); }; T.call(window, next, 0); }); };
+        const at = () => { const p = document.getElementById('sb-pan'); return [Math.round(p.scrollLeft), Math.round(p.scrollTop)]; };
+        for (const e of [...document.querySelectorAll('.atlas-stop')].map(x => +x.dataset.arg)) { app.trailPick(e); await W(350); const a = at(); await slow(() => render()); await W(150); const z = at();
+          out.push({ e, a, z, ok: Math.abs(a[0] - z[0]) <= 2 && Math.abs(a[1] - z[1]) <= 2 }); }
+        return { out, n }; });
+      const lost = kept.out.filter(x => !x.ok);
+      ok(kept.out.length >= 3 && kept.n >= 2 * kept.out.length && kept.out.some(x => x.a[1] > 50) && !lost.length, `390px zoomed: a redraw on a busy phone keeps the window where it was (${kept.out.length} stops)` + lost.slice(0, 3).map(x => ` — stop ${x.e}: ${x.a} → ${x.z}`).join(''));
       /* the reveal law holds zoomed: the window never passes the earned edge */
       const rv = await pg.evaluate(async () => { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         let pan = document.getElementById('sb-pan'); pan.scrollLeft = 1e6; pan.dispatchEvent(new Event('scroll')); await new Promise(r => setTimeout(r, 80));

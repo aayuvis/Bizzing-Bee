@@ -2236,7 +2236,9 @@
     const bd0 = el.firstElementChild; if (bd0 && bd0.offsetWidth < el.clientWidth) return;
     if (_mwMax !== Infinity && el.scrollLeft > _mwMax) el.scrollLeft = _mwMax;
     _mwScroll = el.scrollLeft;   // the camera position SURVIVES re-renders
-    if (el.classList.contains('zoomed')) _azTop = el.scrollTop;   // …and, zoomed, so does its height (P3.28)
+    /* …and, zoomed, so does its height (P3.28), but only once it HAS been put back (_camOk, azAfter): a redraw puts the camera back sideways first (mwClamp) and in
+       height a timer later, and on a busy phone a frame falls between them. That sideways scroll read the new board's 0 as the height, and the map jumped to its top */
+    if (el.classList.contains('zoomed') && el._camOk) _azTop = el.scrollTop;
     popFitSoon();
   } catch (_) {} }, true);
   /* THE STOP CARD STAYS ON SCREEN. Which side of its pin the callout opens on is decided

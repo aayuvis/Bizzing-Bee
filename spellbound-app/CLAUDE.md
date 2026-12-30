@@ -56,6 +56,8 @@ please use that … from the archive", and "music is not working too and switchi
 - **Music had three faults.** (1) Focus was saved on the device when the app closed on the map, and nothing in this layout could clear it: `SB_W4_FOCUS` lives in memory now, and the music does not ask it. (2) It played 22 dB under
   the voice: `BASE` 1.05, a `vol` per loop, no bass under 65 Hz. (3) Safari opens sound only inside a tap: `wake()` opens the app's ONE engine (`audioCtx()`, app2) on touchend, click and keydown. The switch also lifts a mute or an empty volume.
 - **The worlds' sounds share ONE kept `Audio`** (`play()`, worlds-live.js): a world just put on shows itself 0.9 s after the tap, when an iPhone refuses a new player. `tests/voice-play.cjs` names the exact line.
+- **A zoomed map's height is read back only once it was put back** (`_camOk`, the scroll listener in trail.js). A redraw restores the camera in two timers; a frame between them made the listener keep the new
+  board's 0, and the stop just picked stood under the window (atlas-layout failed one run in many: the fault was the app's, not the test's). Its new check puts a frame between every timer on purpose.
 - **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
   left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
 - Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).
