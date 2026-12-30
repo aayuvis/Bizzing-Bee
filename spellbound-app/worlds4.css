@@ -554,7 +554,7 @@
    They should be part of the display as design of boxes as non intrusive backgrounds similar to the archived app version". So a world takes NO
    room of its own. It is this layer behind the page, seen in the margins and between the boxes, and the boxes' own shape and picture (below).
    It is on the five tabs and the pages under Me; a drill, a game or a lesson stands on its own plain page.
-   Slow, few, never over a box. Guard: tests/worlds-boxes.cjs. */
+   Slow, few, soon at rest, never over a box. Guard: tests/worlds-boxes.cjs. */
 /* the page is a thin sheet of its own colour over the ground: that veil is what keeps the small grey words at 4.5 to 1 whatever passes behind. Settings lies OVER a page and keeps its own ground */
 .w4-in .sbs:not(.sbs-focus),.w4-in .sbs:has(>.mep):not(#sb-set-ov){background:color-mix(in srgb,var(--s-bg) 48%,transparent)}
 /* and behind a page's title and its greeting a soft pool of the page's colour, which scrolls with them (plain sizes: min() in a gradient's size is dropped whole).
@@ -565,8 +565,12 @@
   .w4-in .sbs:has(>.mep):not(#sb-set-ov){background-image:radial-gradient(520px 170px at calc(max(1000px,100%) / 2 - 500px) 138px,color-mix(in srgb,var(--s-bg) 92%,transparent) 62%,transparent)}}
 html:has(.sbs-own) .w4-app{display:none}
 .w4-app{opacity:.8}
-:root[data-motion="off"] .w4-app *{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){.w4-app *{animation-play-state:paused!important}}
+/* STILL, AND FOR A MOMENT ALIVE. A ground that never stopped cost a phone 26 to 106% of a processor core with nobody touching it (360 pulsing cells, 72 stars, drawings
+   moving inside themselves), and held a new release's worker back. Everything on it is a still picture; when a child comes to a tab a few large light things drift for 15 s
+   (html.w4-go, worlds4.js stir()), slow down and stop. A thing that may move is an element of its own moved by transform: never a part of a drawing, never a filter,
+   a margin or a background's place. At rest it costs nothing. */
+.w4-app *,.w4-app *::before,.w4-app *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:no-preference){:root.w4-go:not([data-motion="off"]) .w4-app>:is(.w4-car,.w4-ptero,.w4o-across,.w4-cloudband,.w4-lantern,.w4o-isle,.w4-cloudshelf,.w4o-rise:not(.w4o-ember)){animation-play-state:running!important}}
 .w4-app .w4-car{animation-duration:26s!important;opacity:.5!important}
 [data-theme="race"] .w4-app .w4-carf{bottom:auto!important;top:92px;width:62px!important;opacity:.34!important;animation-duration:34s!important}
 .w4-app .w4-stand{top:9px;height:46px;opacity:.3;-webkit-mask:linear-gradient(90deg,transparent 48%,#000 78%);mask:linear-gradient(90deg,transparent 48%,#000 78%)}.w4-app .w4-chequer{animation:none!important;opacity:.5;height:9px}
@@ -593,6 +597,7 @@ html:has(.sbs-own) .w4-app{display:none}
 [data-theme="aurora"] .sbs{--bx-r:22px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cpath%20d='M18%201l2.9%208.1L29%2012l-8.1%202.9L18%2023l-2.9-8.1L7%2012l8.1-2.9z'%20fill='%235B6BE0'%20stroke='%23fff'%20stroke-width='1.6'/%3E%3Cpath%20d='M38%205l1.6%204.4L44%2011l-4.4%201.6L38%2017l-1.6-4.4L32%2011l4.4-1.6z'%20fill='%23F0C94A'%20stroke='%23fff'%20stroke-width='1.2'/%3E%3C/svg%3E")}
 [data-theme="aurora"] .sbs :is(.sbs-block,.sbs-stat){box-shadow:inset 0 0 26px color-mix(in srgb,var(--s-acc) 12%,transparent)}
 [data-theme="anime"] .sbs{--bx-r:8px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Cellipse%20cx='14'%20cy='13'%20rx='5'%20ry='9'%20fill='%23F3B2C0'%20stroke='%23fff'%20stroke-width='1.6'%20transform='rotate(38%2014%2013)'/%3E%3Cellipse%20cx='28'%20cy='11'%20rx='4.4'%20ry='8'%20fill='%23E76D88'%20stroke='%23fff'%20stroke-width='1.6'%20transform='rotate(-24%2028%2011)'/%3E%3Cellipse%20cx='40'%20cy='14'%20rx='3.4'%20ry='6'%20fill='%23F3B2C0'%20stroke='%23fff'%20stroke-width='1.4'%20transform='rotate(62%2040%2014)'/%3E%3C/svg%3E")}
+[data-theme="anime"] .sbs{--bx-l:5px}
 [data-theme="anime"] .sbs :is(.sbs-block,.sbs-stat,.sbs-list>.sbs-btn),[data-theme="anime"] .sbs .mep .sb-card{border-left:5px solid var(--s-acc)}
 [data-theme="science"] .sbs{--bx-r:12px;--bx-m:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2024'%3E%3Ccircle%20cx='14'%20cy='12'%20r='8'%20fill='%233BC0AA'%20stroke='%23fff'%20stroke-width='2'/%3E%3Ccircle%20cx='11.5'%20cy='9'%20r='2'%20fill='%23fff'%20opacity='.8'/%3E%3Ccircle%20cx='30'%20cy='9'%20r='5.4'%20fill='%23B14FC4'%20stroke='%23fff'%20stroke-width='1.8'/%3E%3Ccircle%20cx='41'%20cy='14'%20r='4'%20fill='%23F0A93C'%20stroke='%23fff'%20stroke-width='1.6'/%3E%3C/svg%3E")}
 [data-theme="science"] .sbs :is(.sbs-block,.sbs-stat),[data-theme="science"] .sbs .mep .sb-card{background-image:linear-gradient(color-mix(in srgb,var(--s-acc) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--s-acc) 8%,transparent) 1px,transparent 1px);background-size:22px 22px}

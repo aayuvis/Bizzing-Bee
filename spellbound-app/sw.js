@@ -54,7 +54,10 @@ var LOOK = 2500;                              // how long a look in the cache ma
 
 /* Nothing is precached at install: the page hands over what it already has (below), so a
    first visit never downloads the app twice. */
-self.addEventListener('install', function (e) { e.waitUntil(self.skipWaiting()); });
+/* …and it asks to take over more than once (30 Dec 2026). Asked while the old worker was just finishing something, Chromium can miss the moment: the new one was
+   installed, the old one had nothing left to do, and nothing moved for as long as the page stayed open (4 of 18 on a busy machine; none of 18 asked again). */
+self.addEventListener('install', function (e) { e.waitUntil(self.skipWaiting());
+  [1000, 3000, 8000].forEach(function (t) { setTimeout(function () { self.skipWaiting(); }, t); }); });
 
 /* every stamp's cache but one, newest first */
 function others(core) {

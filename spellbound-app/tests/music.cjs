@@ -36,7 +36,8 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
   await pg.goto('file://' + SRC + '/index.html'); await pg.waitForTimeout(2600);
   await pg.evaluate(() => { state.screen = 'app'; state.nav = 'home'; render(); });
   ok(!(await pg.evaluate(() => !!window.SB_MUSIC)), 'before any tap, the music file has not been fetched');
-  await pg.mouse.click(600, 400); await pg.waitForFunction(() => !!window.SB_MUSIC, null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(300);
+  /* the first tap is on the title: a blind point on the page was the Swipe cards' button once the banner had gone, and they opened over Home's tune */
+  await pg.click('.sbs-page .sbs-h'); await pg.waitForFunction(() => !!window.SB_MUSIC, null, { timeout: 8000 }).catch(() => {}); await pg.waitForTimeout(300);
   const W = ms => pg.waitForTimeout(ms);
   ok(await pg.evaluate(() => !!window.SB_MUSIC), 'after the first tap it arrives through boot-lazy');
 
@@ -49,12 +50,13 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
   ok(sc.same, 'the score is written, not rolled: bar 5 of Race Zone is the same notes whatever Math.random returns');
   ok(sc.distinct === 10, 'and the ten loops are ten different pieces of music');
 
-  const where = async (fn) => { await pg.evaluate(fn); await W(900); return pg.evaluate(() => SB_MUSIC.playing()); };
-  ok(await where(() => app.setNav('home')) === 'home', 'Home plays the Home loop');
-  ok(await where(() => app.openTrail && app.openTrail()) === 'race', 'the Atlas plays the world\'s own loop (Race Zone)');
-  ok(await where(() => app.openGames()) === 'games', 'the Arcade plays the games loop');
-  ok(await where(() => app.openToday()) === null, 'Today\'s ten stays quiet — the working screens are still');
-  ok(await where(() => app.setNav('homework')) === null, 'and so does My homework');
+  /* a screen's file may still be landing: wait for the tune that is due (8 s at most), then it has to hold. A fixed 0.9 s read the screen before (30 Dec 2026, three tests at once) */
+  const where = async (fn, due) => { await pg.evaluate(fn); await pg.waitForFunction((d) => SB_MUSIC.playing() === d, due, { timeout: 8000 }).catch(() => {}); await W(900); return pg.evaluate(() => SB_MUSIC.playing()); };
+  ok(await where(() => app.setNav('home'), 'home') === 'home', 'Home plays the Home loop');
+  ok(await where(() => app.openTrail && app.openTrail(), 'race') === 'race', 'the Atlas plays the world\'s own loop (Race Zone)');
+  ok(await where(() => app.openGames(), 'games') === 'games', 'the Arcade plays the games loop');
+  ok(await where(() => app.openToday(), null) === null, 'Today\'s ten stays quiet — the working screens are still');
+  ok(await where(() => app.setNav('homework'), null) === null, 'and so does My homework');
   /* the five tabs: Explore holds the games, Learn is the road, Review is a working screen, Today and Me are Home */
   const tabs = {}; for (const t of ['explore', 'learn', 'review', 'me', 'today']) { await pg.evaluate(t => app.simpleTab(t), t); await W(900); tabs[t] = await pg.evaluate(() => SB_MUSIC.want()); }
   ok(tabs.explore === 'games' && tabs.learn === 'race' && tabs.review === null && tabs.me === 'home' && tabs.today === 'home', 'each tab has its own: ' + Object.entries(tabs).map(x => x.join(' ')).join(' · '));
@@ -62,11 +64,11 @@ ok(fs.existsSync(credits) && /composed in code for Bizzing/i.test(fs.readFileSyn
 
   const lv = await pg.evaluate(() => ({ pct: SB_VOL.pct(), on: SB_VOL.musicOn() }));
   ok(lv.pct === 40 && lv.on, 'music is on at the default 40% volume');
-  ok(await where(() => { state.calmMode = true; render(); }) === null, 'Calm mode turns the music off');
+  ok(await where(() => { state.calmMode = true; render(); }, null) === null, 'Calm mode turns the music off');
   await pg.evaluate(() => { state.calmMode = false; render(); }); await W(800);
-  ok(await where(() => { SB_VOL.setMusic(false); }) === null, 'the Music switch turns it off');
+  ok(await where(() => { SB_VOL.setMusic(false); }, null) === null, 'the Music switch turns it off');
   await pg.evaluate(() => SB_VOL.setMusic(true)); await W(800);
-  ok(await where(() => { SB_VOL.setMuted(true); }) === null, 'Mute (one tap in ☰) silences it');
+  ok(await where(() => { SB_VOL.setMuted(true); }, null) === null, 'Mute (one tap in ☰) silences it');
   await pg.evaluate(() => SB_VOL.setMuted(false)); await W(800);
   ok(await pg.evaluate(() => SB_MUSIC.playing()) === 'home', 'and it comes back');
 

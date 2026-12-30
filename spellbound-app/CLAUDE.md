@@ -47,6 +47,10 @@ design of boxes as non intrusive backgrounds similar to the archived app version
   set it off) is gone; its code is commit `3d14ef19f`.
 - **The ground** (worlds4.js `build(world, app)`, worlds4.css "INSIDE THE APP"): the archive's own backdrop, behind #root, on the five tabs and the pages under Me (`html.w4-in`). In the app it has fewer pieces, slower (a car takes 26 s),
   no countdown, no lights, no shooting star. A drill, a game or a lesson has its own plain page (`.sbs-own` on the frame), and Settings, which lies over a page, keeps its own ground.
+- **THE GROUND IS A STILL PICTURE THAT STIRS.** When a child comes to a tab, two to twelve things drift for 15 s (`stir`, `html.w4-go`), slow down and stop. The first cut never stopped and took 26 to 106% of a processor core
+  on every tab for ever, with nobody touching the screen (360 pulsing cells; a heavy page also held a new release's worker back). What may move is the list `MOVES` (worlds4.js) = the `:is(…)` in worlds4.css: whole elements, moved by
+  transform alone, never a part of a drawing, a filter, a margin or a background's place. `fix()` turns everything else into plain style as it stands (a PAUSED animation still costs a layer), so dusk builds the ground anew.
+- **What a box's edge takes, its padding gives** (`--bx-l`, the left edge: 1.5px, anime 5px). A file that sets its own padding on `.sbs-block`, `.sbs-stat`, `.sbs-week` or `.sbs-pile` owes the same `calc(… - var(--bx-l))`, or a long word is 3px too wide at 360px.
 - **What keeps words readable is a sheet, not luck**: the page is 48% its own colour over the ground, and a pool of 92% stands behind the title and the greeting (on `.sbs-main`; under Me on `.sbs` itself, because a
   centred column cut the pool with a line down a wide screen). It scrolls with them.
 - **The boxes** (worlds4.css "THE BOXES"): one edge (`--bx-e`), one corner shape (`--bx-r`), one small mark astride the edge (`--bx-m`, `::after`) and one faint picture (`--bx-art`, `::before`), all at z-index -1 in a box that is
@@ -58,7 +62,10 @@ design of boxes as non intrusive backgrounds similar to the archived app version
 - The archive's `.sb-card` rules (spinning wheels, hopping plates) still dress the few pages with old cards; they are reset inside `.mep`, or they turn a box's picture round.
 - **A world's sound** (`SB_W4_SOUND`) plays when a child puts another world on, on the app's ONE engine (`audioCtx()`) and at its volume: an engine opened after the tap is silent on an iPhone.
 - A world's tile (`app-art/wt/`) is a photograph taken from that scene on 29 Dec; the tool that took it left with it.
-- Guard: **`tests/worlds-boxes.cjs`** (its header lists thirteen breaks), `world-decor`, `me-look`, `simple-worlds`.
+- **A new release's worker asks to take over more than once** (sw.js, install). Asked once, on a busy machine Chromium sometimes left it waiting for as long as the page stayed open, with the old worker idle: 4 of 18, and none of 54 since. How it was
+  found: the old worker was made to list its own unfinished events, and there were none. release-cost was red one run in many for it.
+- **A blind click at a point is not "a tap on the page"**: music.cjs tapped (600, 400) and, once the banner was gone, that was a Start button. Tap the title.
+- Guard: **`tests/worlds-boxes.cjs`** (its header lists eighteen breaks), `world-decor`, `me-look`, `simple-worlds`.
 
 ## The music is heard, and what the evening of three reds taught (29 Dec 2026) — READ FIRST
 Owner: "music is not working too and switching music on and off button as well".

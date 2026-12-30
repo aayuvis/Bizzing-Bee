@@ -852,6 +852,15 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
   }
 
   var CALM_NAVS=['train','revisions','explore','concepts','vocab','typing','figurative','journeys','themes','own'];
+  /* INSIDE THE APP the ground is still. Coming to a tab stirs it: for 15 s the few things worlds4.css names drift, then they slow down and stop where they are */
+  var AT='', REST=0;
+  function pace(r){ try{ layer.getAnimations({subtree:true}).forEach(function(a){ if(a.playbackRate!==r&&(r===1||a.playState==='running')) a.updatePlaybackRate(r); }); }catch(e){} }
+  function slow(n){ if(!n){ document.documentElement.classList.remove('w4-go'); pace(1); return; } pace(n/5); REST=setTimeout(slow,350,n-1); }
+  /* a paused piece is still a layer of its own to the browser, and the comb has 360: what never moves here is fixed as it stands and stops being an animation */
+  var MOVES='.w4-car,.w4-ptero,.w4o-across,.w4-cloudband,.w4-lantern,.w4o-isle,.w4-cloudshelf,.w4o-rise:not(.w4o-ember)';
+  function fix(){ try{ var g=layer.getAnimations({subtree:true}).map(function(a){ return a.effect.pseudoElement?null:a.effect.target; }).filter(function(e,i,l){ return e&&!e.matches(MOVES)&&l.indexOf(e)===i; });
+      g.map(function(e){ var c=getComputedStyle(e); return [e,c.opacity,c.transform,c.backgroundPosition]; }).forEach(function(x){ var s=x[0].style; s.setProperty('animation','none','important'); s.opacity=x[1]; s.transform=x[2]; if(x[0].matches('.w4o-comb')) s.backgroundPosition=x[3]; }); }catch(e){} }
+  function stir(){ clearTimeout(REST); pace(1); document.documentElement.classList.add('w4-go'); REST=setTimeout(slow,15000,4); }
   function sync(){
     try{
       // working screens get stillness: no backdrop, no moving card chrome
@@ -865,13 +874,14 @@ window.SB_W4_FOCUS=(function(){ var v=false; return { on:function(){ return v; }
       var R=document.documentElement;
       if(!mine){ if(layer){ layer.remove(); layer=null; } R.classList.remove('w4-on','w4-in'); raceStop(); CUR=null; return; }
       /* INSIDE THE APP it is a quiet ground behind the boxes: fewer things on it, slower, no countdown (worlds4.css, "INSIDE THE APP").
-         It is drawn again when the window's width changes: a phone turned on its side has other margins. */
-      var app=state.screen==='app', key=w+(app?'|app|'+Math.round(innerWidth/160):'');
+         It is drawn again when the window's width changes (a phone turned on its side has other margins) and when day turns to dusk (fix() keeps each piece as it stood). */
+      var app=state.screen==='app', key=w+(app?'|app|'+Math.round(innerWidth/160)+'|'+R.getAttribute('data-mode'):'');
+      var at=app?w+state.nav+(state.sTab||''):''; if(at!==AT){ AT=at; if(app) stir(); else { clearTimeout(REST); R.classList.remove('w4-go'); } }
       if(key===CUR) return;
       raceStop();
       var was=CUR&&CUR.split('|')[0];
       if(layer){ layer.remove(); layer=null; }
-      CUR=key; build(w,app); R.style.setProperty('--bx-art',boxArt(w)); R.classList.add('w4-on'); R.classList.toggle('w4-in',app);
+      CUR=key; build(w,app); if(app) fix(); R.style.setProperty('--bx-art',boxArt(w)); R.classList.add('w4-on'); R.classList.toggle('w4-in',app);
       /* its sound: on the front page as before, and in the app when a child puts another world on, never for opening the app */
       if(was!==w&&(!app||was)){ try{ if(window.SB_W4_SOUND && (w!=='race'||app)) SB_W4_SOUND(w); }catch(e){} }
       if(w==='race'&&!app) raceCountdown();
