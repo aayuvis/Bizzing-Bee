@@ -58,6 +58,9 @@ please use that … from the archive", and "music is not working too and switchi
 - **The worlds' sounds share ONE kept `Audio`** (`play()`, worlds-live.js): a world just put on shows itself 0.9 s after the tap, when an iPhone refuses a new player. `tests/voice-play.cjs` names the exact line.
 - **A zoomed map's height is read back only once it was put back** (`_camOk`, the scroll listener in trail.js). A redraw restores the camera in two timers; a frame between them made the listener keep the new
   board's 0, and the stop just picked stood under the window (atlas-layout failed one run in many: the fault was the app's, not the test's). Its new check puts a frame between every timer on purpose.
+- **`lazyNeed(file, render)`, with `render` itself and never `() => render()`**: app3 turns it into `landed`, a redraw that keeps the keyboard's place and waits for a finger that is down. The plain one dropped the
+  focus when a file landed, and Enter on a list's last card did nothing (my-lists, one full run in many). There Enter is the card's button wherever the focus is. Guard: `tests/focus-keep.cjs` §5–6.
+- **Three reds in one evening were each "one run in many", and each was the app's own fault** (the PIN pass, the zoomed map, this). Make the bad moment happen on purpose (a frame between two timers, a file held back) before calling a red a flake.
 - **What an avatar's card says is lazy** (`avCards`: avatar-cards.js, 20 KB, was on every first screen); `showAvCard` and `openAvDeck` ask for it at the tap, the Shop's group carries it. `avatar-greetings.js` had no reader
   left and is gone. First load: new visitor 301 KB of JS (ceiling 306), returning child 333 (338). That paid twice over for the stage's 13 KB.
 - Guards: `tests/worlds-live.cjs`, `tests/music.cjs` (their headers list the breaks), `tests/world-decor.cjs`, `tests/cold-shell.cjs` (the card).

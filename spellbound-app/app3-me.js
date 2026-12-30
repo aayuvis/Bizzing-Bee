@@ -381,7 +381,7 @@ function viewCollection(){ const S=state; const c=active(); let tab=S.collTab||'
   const tabBtn=(k,ic,l)=>`<button class="sbs-pill" data-act="collTab" data-arg="${k}" aria-pressed="${tab===k}">${ic.charAt(0)==='<'?ic:iconSVG(ic,20,2.2)} ${l}</button>`;
   let body='';
   if(tab==='post'){
-    body=window.SB_CIRCUIT?SB_CIRCUIT.postHTML(c):(lazyNeed('circuit',()=>render()), hiveLoader('Opening the Hive Post'));
+    body=window.SB_CIRCUIT?SB_CIRCUIT.postHTML(c):(lazyNeed('circuit',render), hiveLoader('Opening the Hive Post'));
   } else {
     /* ONE SHELF, WHAT SHE WON FIRST (29 Dec 2026, the new look): the medals won stand large and in colour; the rest are quiet rows under them, each
        saying what earns it. The medal itself says its kind (medalSVG: twelve kinds, twelve shapes), so the shelf has no boxes and no kind headings. */

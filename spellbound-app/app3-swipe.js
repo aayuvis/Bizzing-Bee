@@ -230,7 +230,9 @@ let _swWheel = 0;
 window.addEventListener('wheel', (e) => { if(!swShown() || !swTopEl() || Math.abs(e.deltaY) < 24 || Date.now() - _swWheel < 520) return; _swWheel = Date.now(); swTurn(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 window.addEventListener('keydown', (e) => { try{ if(!swShown() || state.screen !== 'app' || state.settingsOpen || state.pinDlg || document.querySelector('[data-trap]') || e.ctrlKey || e.metaKey || e.altKey) return;
   const H = swLent(), k = e.key, own = () => e.preventDefault(); if(k === 'Escape'){ own(); app.simpleBack(); return; }
-  if(H && !swTopEl()) return; const x = H ? null : swCard(swRec()); if(!H && !x) return; const ask = swAsks(x);
+  /* the end of a list's cards: Enter is its button, wherever the keyboard stands, as on every card before it (held down, it stops here) */
+  if(H && !swTopEl()){ const b = document.querySelector('.sw-fin .sw-next'); if(b && (k === 'Enter' || k === ' ') && !e.repeat && !(e.target && e.target.tagName === 'BUTTON')){ own(); b.click(); } return; }
+  const x = H ? null : swCard(swRec()); if(!H && !x) return; const ask = swAsks(x);
   if(ask && x.k === 'two' && (k === 'ArrowLeft' || k === 'ArrowRight')){ own(); swPick(k === 'ArrowLeft' ? 0 : 1); return; }
   if(/^[1-4]$/.test(k)){ own(); swPick(+k - 1); return; }
   if(k === 'h' || k === 'H'){ own(); app.swHear(); return; }

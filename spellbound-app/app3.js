@@ -199,7 +199,10 @@ const TRICK_RANK={plain:0,dbl:1,vow:2,end:3,hom:4,silent:5,gk:6,fr:7,epon:8};   
 const _hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 /* Ask boot-lazy for a deferred data file at the door of the feature that needs
    it. Safe to call repeatedly and safe to call before boot-lazy exists. */
-function lazyNeed(what, cb){ try{ if(window.SB_LAZY) return SB_LAZY.need(what, cb); }catch(e){} if(cb) cb(); }
+function lazyNeed(what, cb){ if(cb===render) cb=landed; try{ if(window.SB_LAZY) return SB_LAZY.need(what, cb); }catch(e){} if(cb) cb(); }
+/* a file that lands is not the child's doing, so the redraw it asks for keeps the keyboard's place and waits for a finger that is down (boot-lazy redraws once it is up).
+   A plain render() here dropped both: Enter on a list's last card did nothing when the word file landed there. Guard: tests/focus-keep.cjs */
+function landed(){ if(window.SB_PRESSED&&SB_PRESSED()) return; const was=window.SB_RENDER_SOFT; window.SB_RENDER_SOFT=1; try{ render(); }finally{ window.SB_RENDER_SOFT=was; } }
 /* IS THE BOOT WORD TIER IN? (road to 4.5, P1.13 step 1) words-data.js + words-extra.js + words-patch.js left the first
    screen: boot-lazy group `words1`, first on the idle queue and in every word door's group. Home draws without it
    (SB_CURRICULUM carries what Home shows); anything that starts a drill or shows a meaning waits for it (callAct). */
@@ -218,7 +221,7 @@ const SCR_GROUP = { scrLib:'scrLib', scrGym:'scrGym', scrGrown:'scrGrown', scrGa
 /* the app's five tabs (app3-simple.js), read by its shell and by today.js's shownWords (a tab label is on the page) */
 const SIMPLE_TABS = [['today','Today','sun'],['learn','Learn','book'],['review','Review','retry'],['explore','Explore','globe'],['me','Me','user']];
 function scrReady(g){ try{ return !window.SB_LAZY||SB_LAZY.ready(g); }catch(e){ return true; } }
-function scrDraw(g, fn){ if(scrReady(g)) return fn(); lazyNeed(g, ()=>render()); return ''; }
+function scrDraw(g, fn){ if(scrReady(g)) return fn(); lazyNeed(g, render); return ''; }
 function scrStub(g, k){ const f=function(){ const a=arguments, self=this;
     lazyNeed(g, ()=>{ const real=app[k]; if(typeof real==='function'&&real!==f&&!real._scr) real.apply(self&&self!==window?self:app, a); else render(); }); };
   f._scr=g; return f; }
@@ -4567,7 +4570,7 @@ function viewApp(){
      which carries the boot word tier) or the tier alone (words1) — the hive loader holds the page and the group is asked
      for; it renders when it lands. Reached by a tab, an address, a PIN pass or an opener, the same. */
   const _need=SCR_NAV[S.nav]||(!NAV_WORDLESS[S.nav]&&!wordsIn()?'words1':null);
-  if(_need&&!scrReady(_need)) content=(lazyNeed(_need,()=>render()), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
+  if(_need&&!scrReady(_need)) content=(lazyNeed(_need,render), hiveLoader(_need==='words1'?'fetching the words…':'opening…'));
   else if(S.nav==='simple') content=viewSimple();
   else if(S.nav==='mylists') content=viewMyLists();
   else if(S.nav==='swipe') content=viewSwipe();   /* the swipe cards (app3-swipe.js) */
@@ -5757,7 +5760,7 @@ function encounteredWords(key){ try{ const c=active(); if((c.builtLists||{})[key
    through the same door the Atlas used (ultraUpsell → the pack's page, which asks for the PIN again). Nothing when
    the pack is on — or under the testing unlock, which opens it anyway. */
 /* a layer over the page (Settings, a sheet, the PIN) in the tabs' look: the same palette and dusk, from app3-simple.js. Goes with class="sbs". */
-function skinAttrs(st){ let l=state.mode==='dusk'?'dusk':'light', w=''; try{ if(window.SB_SIMPLE) w=SB_SIMPLE.skin(state.theme,l); else lazyNeed('scrSimple',()=>render()); }catch(e){}
+function skinAttrs(st){ let l=state.mode==='dusk'?'dusk':'light', w=''; try{ if(window.SB_SIMPLE) w=SB_SIMPLE.skin(state.theme,l); else lazyNeed('scrSimple',render); }catch(e){}
   return ` data-sbs-look="${l}"`+(w?w.slice(0,-1)+(st||'')+'"':st?` style="${st.slice(1)}"`:''); }
 /* the ground the avatar card and the deck of them stand on: the page's own dimmed sheet, in the look the app is in */
 function avOverlay(cls,a){ const t=document.createElement('template'); t.innerHTML='<div class="sbs pg-ov mid '+cls+'"'+skinAttrs()+' role="dialog" aria-modal="true" aria-label="'+escA(a?a.name:'My avatars')+'"></div>'; return t.content.firstChild; }
